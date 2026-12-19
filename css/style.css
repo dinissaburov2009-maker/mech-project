@@ -1,4 +1,4 @@
-/* ============ Super Mechs Web — css/style.css (Stage 1: Battle 800x480 Exact Sync) ============ */
+/* ============ Super Mechs Web — css/style.css (Stage 1: Battle 800x480 + Original UI Skins) ============ */
 
 :root {
   --bg: #12161d;
@@ -145,6 +145,7 @@ button, select, input { font: inherit; color: inherit; }
 .card img { width: 100%; height: 90px; object-fit: cover; border-radius: 6px; background: #0c0f14; }
 .card-title { font-weight: 700; font-size: 14px; }
 .card-sub { font-size: 12px; color: var(--muted); }
+.card-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .screen-actions { margin-top: auto; padding-top: 8px; display: flex; justify-content: flex-end; }
 .screen-actions .btn { width: min(260px, 100%); }
 
@@ -173,6 +174,7 @@ button, select, input { font: inherit; color: inherit; }
 
 .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
 .slot {
+  position: relative;
   background: var(--panel-2);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -203,7 +205,8 @@ button, select, input { font: inherit; color: inherit; }
   font-size: 13px;
 }
 .stat-row { display: flex; justify-content: space-between; gap: 6px; }
-.stat-name { color: var(--muted); }
+.stat-name { color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+.stat-name img { width: 16px; height: 16px; object-fit: contain; }
 .stat-value { font-weight: 700; }
 .stat-value.up { color: var(--ok); }
 .stat-value.down { color: var(--danger); }
@@ -215,7 +218,8 @@ button, select, input { font: inherit; color: inherit; }
   padding: 8px 12px;
   font-weight: 700;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 4px;
 }
 .weight.warn { border-color: var(--accent); color: var(--accent); }
 .weight.over { border-color: var(--danger); color: var(--danger); }
@@ -285,7 +289,7 @@ button, select, input { font: inherit; color: inherit; }
 .card.disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* ---------- Arena Shop ---------- */
-.shop-pips { display: flex; gap: 3px; flex-wrap: wrap; }
+.shop-pips, .shop-level { display: flex; gap: 3px; flex-wrap: wrap; }
 .shop-pip { width: 10px; height: 10px; border-radius: 2px; background: #141922; border: 1px solid var(--border); }
 .shop-pip.on { background: var(--accent); border-color: #f8c46b; }
 
@@ -334,7 +338,7 @@ button, select, input { font: inherit; color: inherit; }
   top: 0;
   left: 0;
   right: 0;
-  padding: 1.1% 1.25% 0;
+  padding: 1.0% 1.15% 0;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -343,16 +347,16 @@ button, select, input { font: inherit; color: inherit; }
 }
 
 .hud-mech {
-  width: 38.5%;
+  width: 38.6%;
   pointer-events: auto;
-  background: linear-gradient(180deg, rgba(28, 34, 46, 0.92), rgba(13, 17, 24, 0.9));
-  border: 1.5px solid #4e5d75;
+  background: linear-gradient(180deg, rgba(28, 35, 48, 0.93), rgba(12, 16, 23, 0.91));
+  border: 1.5px solid #52637d;
   border-radius: 5px;
-  padding: 0.85% 1.1% 1%;
+  padding: 0.8% 1.05% 0.95%;
   display: flex;
   flex-direction: column;
-  gap: 0.26em;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 10px rgba(0, 0, 0, 0.72);
+  gap: 0.24em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 3px 10px rgba(0, 0, 0, 0.72);
 }
 
 .hud-head { display: flex; align-items: center; gap: 0.45em; }
@@ -386,14 +390,15 @@ button, select, input { font: inherit; color: inherit; }
 
 .hud-overheat {
   flex: 0 0 auto;
-  width: 1.3em;
-  height: 1.3em;
+  width: 1.35em;
+  height: 1.35em;
   border-radius: 3px;
-  background: rgba(255, 72, 24, 0.25) center / contain no-repeat;
+  background: rgba(255, 72, 24, 0.2) center / contain no-repeat;
   border: 1px solid #ff6a2a;
 }
+.hud-overheat.has-skin { background-color: transparent; border: none; }
 .hud-overheat.slow { animation: ohBlink 1.1s ease-in-out infinite; }
-.hud-overheat.fast { animation: ohBlink 0.35s ease-in-out infinite; border-color: #ff2626; }
+.hud-overheat.fast { animation: ohBlink 0.35s ease-in-out infinite; }
 @keyframes ohBlink {
   0%, 100% { opacity: 1; filter: drop-shadow(0 0 4px #ff5100); }
   50% { opacity: 0.3; filter: none; }
@@ -402,7 +407,6 @@ button, select, input { font: inherit; color: inherit; }
 .hud-sub-row { display: flex; align-items: center; justify-content: space-between; gap: 0.3em; min-height: 1.05em; }
 .hud-side-ap { display: flex; align-items: center; gap: 0.18em; cursor: help; }
 .hud-enemy .hud-side-ap { justify-content: flex-end; }
-.hud-ap-icon { width: 0.92em; height: 0.92em; display: inline-block; object-fit: contain; }
 
 .hud-resists { display: flex; align-items: center; gap: 0.22em; }
 .hud-res-flag {
@@ -410,7 +414,7 @@ button, select, input { font: inherit; color: inherit; }
   align-items: center;
   gap: 0.14em;
   padding: 0.05em 0.28em;
-  background: rgba(8, 12, 18, 0.8);
+  background: rgba(8, 12, 18, 0.82);
   border: 1px solid rgba(110, 128, 155, 0.55);
   border-radius: 3px;
   font-size: 0.68em;
@@ -421,7 +425,7 @@ button, select, input { font: inherit; color: inherit; }
 .hud-res-flag img { width: 1em; height: 1em; object-fit: contain; }
 .hud-res-flag.neg { color: #ff6b6b; border-color: rgba(224, 72, 62, 0.7); }
 
-/* ---------- BMBar (HP / Energy / Heat with icons & tick marks) ---------- */
+/* ---------- BMBar (HP 4px ticks / Energy & Heat 3px ticks) ---------- */
 .hud-bars { display: flex; flex-direction: column; gap: 0.18em; }
 .hud-bar-row { display: flex; align-items: center; gap: 0.26em; width: 100%; }
 .hud-bar-icon {
@@ -465,8 +469,14 @@ button, select, input { font: inherit; color: inherit; }
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: repeating-linear-gradient(90deg, transparent 0 5px, rgba(0, 0, 0, 0.36) 5px 6px);
   z-index: 1;
+}
+.hud-hp .hud-bar-ticks {
+  background-image: repeating-linear-gradient(90deg, transparent 0 4px, rgba(0, 0, 0, 0.32) 4px 5px);
+}
+.hud-energy .hud-bar-ticks,
+.hud-heat .hud-bar-ticks {
+  background-image: repeating-linear-gradient(90deg, transparent 0 3px, rgba(0, 0, 0, 0.32) 3px 4px);
 }
 .hud-bar-text {
   position: relative;
@@ -482,7 +492,7 @@ button, select, input { font: inherit; color: inherit; }
 }
 .hud-bar.neg .hud-bar-text { color: #ff453a; }
 
-/* ---------- Center Controls & Timer (BMBattleTimerDisplay) ---------- */
+/* ---------- Center Controls & Timer (BMBattleTimerDisplay + BMButton_pictureI/C) ---------- */
 .hud-center {
   width: 21%;
   pointer-events: auto;
@@ -491,12 +501,12 @@ button, select, input { font: inherit; color: inherit; }
   align-items: center;
   gap: 0.3em;
 }
-.hud-controls { display: flex; align-items: center; justify-content: center; gap: 0.28em; width: 100%; }
+.hud-controls { display: flex; align-items: center; justify-content: center; gap: 0.25em; width: 100%; }
 .hud-icon-btn {
-  width: 1.95em;
-  height: 1.95em;
+  width: 2.05em;
+  height: 2.05em;
   padding: 0.16em;
-  background: linear-gradient(180deg, #2d3748, #151b24);
+  background: linear-gradient(180deg, #2d3748, #151b24) center / contain no-repeat;
   border: 1.5px solid #5a6b85;
   border-radius: 5px;
   cursor: pointer;
@@ -509,9 +519,19 @@ button, select, input { font: inherit; color: inherit; }
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
   touch-action: manipulation;
 }
+.hud-icon-btn.has-skin {
+  background-color: transparent;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
 .hud-icon-btn:active { transform: translateY(1px) scale(0.95); }
-.hud-icon-btn img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
-.hud-icon-btn.battle-leave { border-color: #8c4844; }
+.hud-icon-btn img { width: 64%; height: 64%; object-fit: contain; display: block; pointer-events: none; }
+.hud-icon-btn:not(.has-skin) img { width: 100%; height: 100%; }
+.hud-icon-btn.battle-leave:not(.has-skin) { border-color: #8c4844; }
 
 .hud-turn-row { display: flex; align-items: center; justify-content: center; gap: 0.35em; }
 .hud-turn {
@@ -527,10 +547,10 @@ button, select, input { font: inherit; color: inherit; }
 }
 
 .hud-timer {
-  width: 1.95em;
-  height: 1.95em;
+  width: 2.0em;
+  height: 2.0em;
   border-radius: 50%;
-  background: radial-gradient(circle, #18202c 60%, #0a0d12);
+  background: radial-gradient(circle, #18202c 60%, #0a0d12) center / contain no-repeat;
   border: 2px solid #3fbf6f;
   display: flex;
   align-items: center;
@@ -643,7 +663,7 @@ button, select, input { font: inherit; color: inherit; }
 .battle-mech-tooltip {
   position: absolute;
   top: 21.5%;
-  width: 28%;
+  width: 28.5%;
   padding: 0.45em 0.6em;
   background: linear-gradient(180deg, rgba(22, 28, 38, 0.95), rgba(11, 15, 22, 0.95));
   border: 1.5px solid #6c7f9c;
@@ -655,7 +675,7 @@ button, select, input { font: inherit; color: inherit; }
   z-index: 16;
   display: flex;
   flex-direction: column;
-  gap: 0.2em;
+  gap: 0.22em;
 }
 .battle-mech-tooltip-left { left: 1.5%; border-left: 3px solid #f0a030; }
 .battle-mech-tooltip-right { right: 1.5%; border-right: 3px solid #e0483e; }
@@ -671,13 +691,15 @@ button, select, input { font: inherit; color: inherit; }
   text-overflow: ellipsis;
 }
 .battle-mech-tooltip-right .bmt-title { color: #ff8e86; }
-.bmt-row { display: flex; justify-content: space-between; gap: 0.4em; line-height: 1.25; }
-.bmt-k { color: #9fb0c7; }
-.bmt-v { font-weight: 800; color: #fff; }
+.bmt-row { display: flex; justify-content: space-between; align-items: center; gap: 0.35em; line-height: 1.25; }
+.bmt-k { color: #9fb0c7; display: inline-flex; align-items: center; gap: 0.28em; min-width: 0; }
+.bmt-ico { width: 1.2em; height: 1.2em; object-fit: contain; flex: 0 0 auto; }
+.bmt-v { font-weight: 800; color: #fff; white-space: nowrap; }
 .bmt-v.dmg { color: #ff7a70; }
 .bmt-v.ene { color: #5eb8ff; }
 .bmt-v.hea { color: #ff9447; }
 .bmt-v.ok { color: #67e68d; }
+.bmt-uses { display: inline-flex; gap: 3px; align-items: center; }
 .bmt-warn { color: #ff6b60; font-weight: 800; font-size: 0.94em; margin-top: 0.1em; }
 
 /* ---------- Bottom Interface (BMScreenBattleInterfaceBottom: 90px tray, 8/10 x 76x76 + Autoplay/1x2x) ---------- */
@@ -745,10 +767,10 @@ button, select, input { font: inherit; color: inherit; }
   width: auto;
   max-width: 9.5%;
   padding: 0;
-  background: linear-gradient(180deg, #3a4559, #222936 52%, #171c26);
-  border: 2px solid #6a7b96;
+  background: linear-gradient(180deg, #3c485c, #242c3b 52%, #171c26);
+  border: 2px solid #6c7e9c;
   border-radius: 6px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 3px 6px rgba(0, 0, 0, 0.65);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 6px rgba(0, 0, 0, 0.65);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -765,10 +787,11 @@ button, select, input { font: inherit; color: inherit; }
   cursor: not-allowed;
   box-shadow: none;
 }
-.b-btn.is-disabled .b-btn-icon { opacity: 0.42; filter: grayscale(0.45); }
+.b-btn.is-disabled .b-btn-icon { opacity: 0.45; filter: grayscale(0.4); }
 .b-btn.is-selected { border-color: #ffd059; box-shadow: 0 0 0 2px rgba(240, 160, 48, 0.75); }
-.b-btn.is-blank { background: linear-gradient(180deg, #1d232e, #12161e); border-color: #354052; cursor: default; box-shadow: none; opacity: 0.72; }
-.b-btn.is-blank img { width: 96%; height: 96%; object-fit: contain; opacity: 0.85; }
+.b-btn.is-blank { background: linear-gradient(180deg, #1d232e, #12161e); border-color: #354052; cursor: default; box-shadow: none; opacity: 0.75; }
+.b-btn.is-blank.has-skin { background: transparent; border: none; box-shadow: none; opacity: 1; }
+.b-btn.is-blank img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .b-btn.is-back { border-color: #7c8ca6; background: linear-gradient(180deg, #434f66, #242c3b); }
 .b-btn.is-cancel { border-color: #cf564e; background: linear-gradient(180deg, #5e2522, #331312); }
 
@@ -786,6 +809,11 @@ button, select, input { font: inherit; color: inherit; }
   pointer-events: none;
   z-index: 3;
 }
+/* TASK-MOBILE-NUMS: скрыть цифры горячих клавиш на тач-устройствах (BMScreenBattle.USE_NUMBER_KEYS_FOR_INTERFACE = false) */
+@media (hover: none), (pointer: coarse) {
+  .b-btn-num { display: none !important; }
+}
+body.is-touch .b-btn-num { display: none !important; }
 
 .b-btn-uses {
   position: absolute;
@@ -885,14 +913,16 @@ button, select, input { font: inherit; color: inherit; }
 .battle-autoplay-panel {
   flex: 0 0 auto;
   height: 84.4%;
+  max-width: 21%;
   display: flex;
   gap: 0.28em;
-  align-items: stretch;
+  align-items: center;
   padding-left: 0.45%;
   border-left: 1px solid rgba(110, 128, 155, 0.45);
 }
 .b-side-ctrl {
   min-width: 3.4em;
+  height: 100%;
   padding: 0.15em 0.38em;
   background: linear-gradient(180deg, #2d3748, #161c26);
   border: 1.5px solid #586882;
@@ -919,6 +949,22 @@ button, select, input { font: inherit; color: inherit; }
   background: linear-gradient(180deg, #9c6216, #5a370a);
   border-color: #ffd059;
   color: #ffe8ad;
+}
+.b-side-ctrl.has-skin {
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  height: 100%;
+}
+.b-side-ctrl-img {
+  height: 100%;
+  width: auto;
+  max-width: 5.8em;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
 }
 .b-side-ctrl:active { transform: scale(0.95); }
 
