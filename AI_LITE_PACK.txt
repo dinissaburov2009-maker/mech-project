@@ -2687,6 +2687,9 @@ startBtn.addEventListener('click', startGame);
 
 prepare();
 </script>
+<!-- Eruda: консоль на странице (временно, потом удалить) -->
+<script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+<script>eruda.init();</script>
 </body>
 </html>
 
@@ -65481,57 +65484,57 @@ package net.battleMechsMulti.events
 
 
 
-===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/helpers/BMMultiplayerCallToActionHelper.as =====
-package net.battleMechsMulti.helpers
+===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMMarketingManager.as =====
+package net.battleMechsMulti.managers
 {
-   import net.battleMechsMulti.managers.BMDataManager;
-   import net.battleMechsMulti.managers.BMTutorialManager;
-   import net.battleMechsMulti.managers.singlePlayer.BMSinglePlayerManager;
-   
-   public class BMMultiplayerCallToActionHelper
+   public class BMMarketingManager
    {
       
-      public function BMMultiplayerCallToActionHelper()
+      private static var _giftKeys:Array = [];
+      
+      private static var _targetScreen:int = 0;
+      
+      private static var _unseenNotifications:Array = [];
+      
+      public function BMMarketingManager()
       {
          super();
-         throw new Error("Do not instantiate this class");
       }
       
-      public static function shouldDirectPlayerToMultiplayer() : Boolean
+      public static function setTargetScreen(param1:int) : void
       {
-         var _loc7_:uint = 0;
-         var _loc8_:Boolean = false;
-         var _loc9_:Boolean = false;
-         var _loc10_:Boolean = false;
-         if(BMTutorialManager.gi().isTutorialActive())
-         {
-            return false;
-         }
-         var _loc1_:int = BMSinglePlayerManager.STORY_ID_CAMPAIGN_1V1;
-         var _loc2_:int = 0;
-         var _loc3_:BMDataManager = BMDataManager.getInstance();
-         var _loc4_:BMSinglePlayerManager = _loc3_.singlePlayerM;
-         if(_loc3_.getGeneralSetting("allowMultiplayerCallToAction",0) == 0)
-         {
-            return false;
-         }
-         if(_loc4_.didCompleteChapter(BMSinglePlayerManager.STORY_ID_CAMPAIGN_1V1,3,0))
-         {
-            return false;
-         }
-         var _loc5_:int = _loc4_.getRecommendedMissionSlot(_loc1_,_loc2_);
-         var _loc6_:* = _loc4_.didCompleteCampaign(_loc1_,_loc2_);
-         for each(_loc7_ in _loc4_.missionsItemBoxSlots[_loc1_])
-         {
-            _loc8_ = Boolean(_loc6_) || _loc5_ > _loc7_;
-            _loc9_ = _loc4_.didCompleteSlot(_loc1_,_loc7_,_loc2_);
-            _loc10_ = _loc4_.getSpecificMissionDB(_loc1_,_loc7_).onlineWinsRequired <= _loc3_.myProfile.ladderWins;
-            if(_loc8_ && !_loc9_ && !_loc10_)
-            {
-               return true;
-            }
-         }
-         return false;
+         _targetScreen = param1;
+      }
+      
+      public static function getTargetScreenAndClear() : int
+      {
+         var _loc1_:int = _targetScreen;
+         _targetScreen = 0;
+         return _loc1_;
+      }
+      
+      public static function addGiftKey(param1:String) : void
+      {
+         _giftKeys.push(param1);
+      }
+      
+      public static function getGiftKeysAndClear() : Array
+      {
+         var _loc1_:Array = _giftKeys.concat();
+         _giftKeys.length = 0;
+         return _loc1_;
+      }
+      
+      public static function addUnseenNotification(param1:String) : void
+      {
+         _unseenNotifications.push(param1);
+      }
+      
+      public static function getUnseenNotificationsAndClear() : Array
+      {
+         var _loc1_:Array = _unseenNotifications.concat();
+         _unseenNotifications.length = 0;
+         return _loc1_;
       }
    }
 }
@@ -65539,4 +65542,21 @@ package net.battleMechsMulti.helpers
 
 
 
-=== END OF LITE PACK (84/1201 filtered gameplay files) ===
+===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/mobiles/buttons/BMButton2.as =====
+package net.battleMechsMulti.mobiles.buttons
+{
+   [Embed(source="/_assets/assets.swf", symbol="symbol5317")]
+   public class BMButton2 extends BMButton
+   {
+      
+      public function BMButton2()
+      {
+         super();
+      }
+   }
+}
+
+
+
+
+=== END OF LITE PACK (85/1201 filtered gameplay files) ===
