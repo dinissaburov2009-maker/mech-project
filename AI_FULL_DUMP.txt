@@ -366407,10 +366407,12 @@ export async function onShow() {
 
 
 ===== FILE: js/config.js =====
-// ============ Super Mechs Web — js/config.js (v2) ============
+// ============ Super Mechs Web — js/config.js (v3, Stage 1 Battle Sync) ============
 // Все настройки, пути к файлам и правила игры в одном месте.
-// Источники: gamerules.py, arenashop.py, BMMechView.as, BMBattleManager.as,
-// AI_UI_ASSETS_LIST.txt, data/items.json.
+// Источники: gamerules.py, arenashop.py, BMDataManager.as, BMScreenBattle.as,
+// BMScreenBattleInterfaceTop.as, BMScreenBattleInterfaceBottom.as, BMButtonBattle.as,
+// BMActionRange.as, BMBar.as, BMFlyingNumber.as, BMBattleTimerDisplay.as,
+// BMMechView.as, BMBattleManager.as, AI_UI_ASSETS_LIST.txt, data/items.json.
 // Пометка "VERIFY" = значение не подтверждено исходниками, проверять перед использованием.
 
 // ---------- Paths ----------
@@ -366460,16 +366462,28 @@ export const BUILD = {
 
 export const MAX_ALLOWED_WEIGHT = BUILD.MAX_WEIGHT + BUILD.OVERLOAD; // 1010
 
-// ---------- Arena (gamerules.py, BMBattleManager.as) ----------
+// ---------- Arena & Camera (BMDataManager.as, BMScreenBattle.as, BMActionRange.as) ----------
 export const ARENA = {
+  STAGE_WIDTH: 800,                          // BMDataManager.STAGE_WIDTH
+  STAGE_HEIGHT: 480,                         // BMDataManager.STAGE_HEIGHT
   SIZE: 10,                                  // клетки 0..9
-  CELL_PX: 200,                              // шаг клетки в пикселях оригинала
+  CELL_PX: 200,                              // BMScreenBattle.FLOOR_STEP_SIZE
   START_POSITIONS: [[4, 5], [3, 6], [2, 8]], // варианты стартовых клеток (как в gamerules.py)
-  AP_MAX: 2,                                 // очки действий за ход
-  AP_FIRST_TURN_FIRST_PLAYER: 1,             // в 1-й ход первого игрока только 1 AP
+  AP_MAX: 2,                                 // BMScreenBattle.AP_MAX
+  AP_FIRST_TURN_FIRST_PLAYER: 1,             // BMScreenBattle.AP_ONE
+  VIEW_SCALE_MINIMUM: 0.771,                 // BMScreenBattle.VIEW_SCALE_MINIMUM
+  ZOOM_VIEW_CHANGE_FRAMES: 16,               // BMScreenBattle.ZOOM_VIEW_CHANGE_FRAMES
+  MOVING_MAIN_HOLDER_PER_FRAME_RATIO: 0.2,   // BMScreenBattle.MOVING_MAIN_HOLDER_PER_FRAME_RATIO
+  MOVING_MAIN_HOLDER_MIN_CHANGE_IN_PIXELS: 0.5,
+  DISTANCE_FROM_MECHS_TO_SCREEN_BORDERS_RATIO: 1.7,
+  ZOOM_OUT_MAIN_HOLDER_DISTANCE_FROM_BORDER: 35,
+  MECH_SIZE_RATIO: 0.7,                      // BMScreenBattle.MECH_SIZE_RATIO
+  ACTION_RANGE_LINES_IN_STEP: 5,             // BMActionRange.LINES_IN_STEP
+  ACTION_RANGE_ALPHA_PER_FRAME: 0.25,        // BMActionRange.ALPHA_CHANGE_PER_FRAME
+  ACTION_RANGE_Y_OFFSET: -9,                 // BMScreenBattle: actionRange.y -= 9
 };
 
-// ---------- Battle rules (раздел 4C мастер-промта) ----------
+// ---------- Battle rules & UI metrics (BMScreenBattleInterfaceBottom.as, BMBar.as, BMBattleTimerDisplay.as) ----------
 export const BATTLE = {
   MIN_DAMAGE_AFTER_RESIST: 1,   // max(1, rolled - resist), если урон есть
   MIN_DRAIN_STAT: 1,            // Cap/Regen/Cooling Drain не опускают стат ниже 1
@@ -366477,18 +366491,49 @@ export const BATTLE = {
   MANUAL_COOL_AP: 1,            // ручной Cool Down тратит 1 AP
   SHUTDOWN_COOLING_MULT: 2,     // при полном Shutdown heat -= heatCooling * 2
   WEAPON_USES_PER_TURN: 1,      // одно оружие нельзя использовать дважды за ход
+  BUTTON_SIZE: 76,              // BMScreenBattleInterfaceBottom.BUTTON_SIZE
+  BUTTON_SIZE_SHRINK: 61,       // BMScreenBattleInterfaceBottom.BUTTON_SIZE_SHRINK
+  BUTTON_GAP: 6,                // _loc2_ = 6 в refreshScreen()
+  INTERFACE_HEIGHT: 90,         // BMScreenBattleInterfaceBottom.INTERFACE_HEIGHT
+  INTERFACE_MOTION_RATIO: 0.3,  // BMScreenBattleInterfaceBottom.INTERFACE_MOTION_RATIO
+  DISABLED_BUTTON_Y_ADDON: 7,   // BMScreenBattleInterfaceBottom.DISABLED_BUTTON_Y_ADDON
+  MAX_BUTTONS_IN_ROW: 10,       // MAX_BUTTONS_IN_ROW_REGULAR
+  MAX_BUTTONS_WITH_AUTOPILOT: 8,// MAX_BUTTONS_IN_ROW_REGULAR_WITH_AUTO_PILOT
+  ITEM_DISTANCE_FROM_BORDER: 10,// ITEM_DISTANCE_FROM_BORDER
+  TURN_TIMER_SECONDS: 30,       // BMBattleTimerDisplay._secondsMax
+  BAR_CUBIC_NORMAL: 3,          // BMBar.CUBIC_ANIMATION_MODIFIER_IN_NORAML_SPEED
+  BAR_CUBIC_SLOW: 12,           // BMBar.CUBIC_ANIMATION_MODIFIER_IN_SLOW_SPEED
+  SFX_VOLUME_RATIO: 0.4,        // BMSoundManager: _loc7_ = 0.4 * param2
 };
 
-// ---------- Mech animation (BMMechView.as, BMBattleManager.as) ----------
+// ---------- Mech animation & Battle timings (BMMechView.as, BMScreenBattle.as, BMFlyingNumber.as) ----------
 export const ANIM = {
-  WALKING_FRAMES: 18,       // MECH_WALKING_FRAMES
-  JUMPING_FRAMES: 30,       // MECH_JUMPING_FRAMES
-  BREATHING_FRAMES: 80,     // период "дыхания"
-  BREATHING_AMPLITUDE: 10,  // px
-  LIMP_HP_RATIO: 0.25,      // при HP <= 25% мех хромает
-  LIMP_SPEED_MULT: 0.5,     // скорость шага при хромоте
-  FPS: 30,                  // frameRate="30" в BMmClientCC (SWF)
-  DRONE_OFFSET: { x: -80, y: -90 }, // положение дрона относительно торса
+  WALKING_FRAMES: 18,             // BMScreenBattle.MECH_WALKING_FRAMES
+  JUMPING_FRAMES: 30,             // BMScreenBattle.MECH_JUMPING_FRAMES
+  BREATHING_FRAMES: 80,           // BMMechView.BREATHING_FRAMES
+  BREATHING_AMPLITUDE: 10,        // BMMechView.BREATHING_MOTION (px)
+  LIMP_HP_RATIO: 0.25,            // BMScreenBattle.MECH_LIMP_EFFECT_HP_RATIO
+  LIMP_SPEED_MULT: 0.5,           // скорость шага при хромоте
+  FPS: 30,                        // frameRate="30" в BMmClientCC (SWF)
+  DRONE_OFFSET: { x: -80, y: -90 },
+  DELAY_DEFAULT_FRAMES: 10,       // BMScreenBattle.DELAY_NEW_ACTION_FRAMES_DEFAULT
+  DELAY_FIRE_FRAMES: 35,          // BMScreenBattle.DELAY_NEW_ACTION_FRAMES_FIRE
+  DELAY_DRONE_FRAMES: 40,         // BMScreenBattle.DELAY_NEW_ACTION_FRAMES_DRONE_ACTIVATED
+  DELAY_END_TURN_FRAMES: 40,      // BMScreenBattle.DELAY_NEW_ACTION_FRAMES_END_TURN
+  ENERGY_REGEN_DELAY_FRAMES: 20,  // BMScreenBattle.ENERGY_REGENERATION_DELAY_FRAMES
+  FLYING_NUMBER_Y_ADDON: -30,     // BMScreenBattle.FLYING_NUMBER_Y_ADDON
+  FLYING_NUMBER_DELAY_FRAMES: 10, // BMScreenBattle.FLYING_NUMBER_DELAY_FRAMES
+  FLYING_NUMBER_INIT_Y_SPEED: -8, // BMFlyingNumber.INITIAL_Y_SPEED
+  FLYING_NUMBER_Y_REDUCE_RATIO: 0.9,
+  FLYING_NUMBER_Y_MIN: 0.5,
+  FLYING_NUMBER_HOLD_FRAMES: 18,  // BMFlyingNumber.DELAY_FRAMES_BEFORE_ALPHA_OUT
+  DAMAGED_EFFECT_HP_RATIO: 0.4,   // BMScreenBattle.DAMAGED_EFFECT_HP_RATIO
+  OVERHEAT_EFFECT_RATIO: 0.9,     // BMScreenBattle.OVERHEAT_EFFECT_RATIO
+  OVERHEAT_WARNING_RATIO_SLOW: 0.75, // BMScreenBattleInterfaceTop.OVERHEAT_WARNING_RATIO_SLOW
+  OVERHEAT_WARNING_RATIO_FAST: 1,    // BMScreenBattleInterfaceTop.OVERHEAT_WARNING_RATIO_FAST
+  FIRE_JUMP_HEIGHT: 200,          // BMMechView.FIRE_JUMP_HEIGHT
+  FIRE_JUMP_JUMP_FRAMES: 20,      // BMMechView.FIRE_JUMP_JUMP_FRAMES
+  FIRE_JUMP_LANDING_FRAMES: 20,   // BMMechView.FIRE_JUMP_LANDING_FRAMES
 };
 
 // Порядок слоёв меха, снизу вверх (BMMechView.as, раздел 4B)
@@ -366579,13 +366624,13 @@ export const ITEM_TYPE_NAMES = {
 
 export const ELEMENTS = ['PHYSICAL', 'EXPLOSIVE', 'ELECTRIC', 'COMBINED'];
 
-// ---------- Arena Shop (arenashop.py) ----------
+// ---------- Arena Shop (arenashop.py, BMMechStatsResolver.as) ----------
 const TYPICAL = [0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 20];
 const DOUBLED = TYPICAL.map((x) => x * 2);
 const NEGATIVE = TYPICAL.map((x) => -x);
 const HP_ADDON = [0, 10, 30, 60, 90, 120, 150, 180, 220, 260, 300, 350];
 
-// progression[level] = прибавка. absolute=true: value + addon, иначе: round(value * (1 + addon / 100))
+// progression[level] = прибавка. absolute=true: value + addon, иначе: ceil/round(value * (1 + addon / 100))
 export const ARENA_SHOP = {
   energy_capacity:      { progression: TYPICAL,  absolute: false, stat: 'eneCap' },
   energy_regeneration:  { progression: TYPICAL,  absolute: false, stat: 'eneReg' },
@@ -366628,8 +366673,8 @@ export const STAT_TO_SHOP_CATEGORY = {
   backfire: 'backfire_reduction',
 };
 
-// Цены улучшений Arena Shop: в arenashop.py и справочниках цен НЕТ (они приходили с сервера).
-// Не придумываем: поле остаётся null, пока цены не найдены в AS3 (BMScreenArenaShop.as / BMPlayerSkillData.as).
+// Цены улучшений Arena Shop: в AS3-клиенте приходят с сервера (BMPlayerSkillsManager.parseData).
+// Поле остаётся null до добавления клиентской таблицы цен в Этапе 5.
 export const ARENA_SHOP_COSTS = null; // VERIFY
 
 // Применить бафы Arena Shop к одному стату (apply_buffs из stats.py).
@@ -366791,6 +366836,27 @@ export const STAT_ICONS = {
   unknownItem: 'icon_unknownItem',
 };
 
+// ---------- Battle HUD & Arena UI asset keys (BMScreenBattleInterfaceTop/Bottom.as, BMActionRange.as) ----------
+// Перед загрузкой проверять наличие в sorted/ui_catalog.json через Assets.getUiCatalogEntry(name).
+export const BATTLE_UI = {
+  apPoint: 'mcActionPoint_111',
+  barFill: 'mcBarFill_19',
+  rangeLine: 'mcActionRangeLine',
+  rangeBorder: 'mcActionRangeBorder',
+  moveArrow: 'mcActionMoveArrow',
+  teleportArrow: 'mcActionTeleportArrow',
+  zoomIn: 'interface_zoomIn',
+  zoomOut: 'interface_zoomOut',
+  quit: 'interface_quit',
+  options: 'interface_options',
+  pause: 'interface_pause',
+  play: 'interface_play',
+  blankButton: 'mcBlankBattleButton',
+  turnMarker1: 'mcMechTurnMarker1',
+  turnMarker2: 'mcMechTurnMarker2',
+  overheat: 'mcOverheat_800',
+};
+
 // ---------- Empty slot icons (sorted/ui/) ----------
 export const EMPTY_SLOT_ICONS = {
   TORSO: 'emptyItem_torso',
@@ -366837,7 +366903,7 @@ export function urlAsset(category, name, frames = 1, frame = 1) {
 }
 
 export const urlBackground = (name) => urlAsset('backgrounds', name);
-// urlUi: для одно­кадровых ассетов. Для многокадровых передавай frames и frame
+// urlUi: для однокадровых ассетов. Для многокадровых передавай frames и frame
 // (число кадров бери из ui_catalog.json через assets.js).
 export const urlUi = (name, frames = 1, frame = 1) => urlAsset('ui', name, frames, frame);
 export const urlEffectFrame = (name, frame = 1, frames = 2) => urlAsset('effects', name, frames, frame);

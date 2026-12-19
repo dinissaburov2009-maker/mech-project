@@ -4819,10 +4819,12 @@ export async function onShow() {
 
 
 ===== FILE: js/config.js =====
-// ============ Super Mechs Web — js/config.js (v2) ============
+// ============ Super Mechs Web — js/config.js (v3, Stage 1 Battle Sync) ============
 // Все настройки, пути к файлам и правила игры в одном месте.
-// Источники: gamerules.py, arenashop.py, BMMechView.as, BMBattleManager.as,
-// AI_UI_ASSETS_LIST.txt, data/items.json.
+// Источники: gamerules.py, arenashop.py, BMDataManager.as, BMScreenBattle.as,
+// BMScreenBattleInterfaceTop.as, BMScreenBattleInterfaceBottom.as, BMButtonBattle.as,
+// BMActionRange.as, BMBar.as, BMFlyingNumber.as, BMBattleTimerDisplay.as,
+// BMMechView.as, BMBattleManager.as, AI_UI_ASSETS_LIST.txt, data/items.json.
 // Пометка "VERIFY" = значение не подтверждено исходниками, проверять перед использованием.
 
 // ---------- Paths ----------
@@ -4872,16 +4874,28 @@ export const BUILD = {
 
 export const MAX_ALLOWED_WEIGHT = BUILD.MAX_WEIGHT + BUILD.OVERLOAD; // 1010
 
-// ---------- Arena (gamerules.py, BMBattleManager.as) ----------
+// ---------- Arena & Camera (BMDataManager.as, BMScreenBattle.as, BMActionRange.as) ----------
 export const ARENA = {
+  STAGE_WIDTH: 800,                          // BMDataManager.STAGE_WIDTH
+  STAGE_HEIGHT: 480,                         // BMDataManager.STAGE_HEIGHT
   SIZE: 10,                                  // клетки 0..9
-  CELL_PX: 200,                              // шаг клетки в пикселях оригинала
+  CELL_PX: 200,                              // BMScreenBattle.FLOOR_STEP_SIZE
   START_POSITIONS: [[4, 5], [3, 6], [2, 8]], // варианты стартовых клеток (как в gamerules.py)
-  AP_MAX: 2,                                 // очки действий за ход
-  AP_FIRST_TURN_FIRST_PLAYER: 1,             // в 1-й ход первого игрока только 1 AP
+  AP_MAX: 2,                                 // BMScreenBattle.AP_MAX
+  AP_FIRST_TURN_FIRST_PLAYER: 1,             // BMScreenBattle.AP_ONE
+  VIEW_SCALE_MINIMUM: 0.771,                 // BMScreenBattle.VIEW_SCALE_MINIMUM
+  ZOOM_VIEW_CHANGE_FRAMES: 16,               // BMScreenBattle.ZOOM_VIEW_CHANGE_FRAMES
+  MOVING_MAIN_HOLDER_PER_FRAME_RATIO: 0.2,   // BMScreenBattle.MOVING_MAIN_HOLDER_PER_FRAME_RATIO
+  MOVING_MAIN_HOLDER_MIN_CHANGE_IN_PIXELS: 0.5,
+  DISTANCE_FROM_MECHS_TO_SCREEN_BORDERS_RATIO: 1.7,
+  ZOOM_OUT_MAIN_HOLDER_DISTANCE_FROM_BORDER: 35,
+  MECH_SIZE_RATIO: 0.7,                      // BMScreenBattle.MECH_SIZE_RATIO
+  ACTION_RANGE_LINES_IN_STEP: 5,             // BMActionRange.LINES_IN_STEP
+  ACTION_RANGE_ALPHA_PER_FRAME: 0.25,        // BMActionRange.ALPHA_CHANGE_PER_FRAME
+  ACTION_RANGE_Y_OFFSET: -9,                 // BMScreenBattle: actionRange.y -= 9
 };
 
-// ---------- Battle rules (раздел 4C мастер-промта) ----------
+// ---------- Battle rules & UI metrics (BMScreenBattleInterfaceBottom.as, BMBar.as, BMBattleTimerDisplay.as) ----------
 export const BATTLE = {
   MIN_DAMAGE_AFTER_RESIST: 1,   // max(1, rolled - resist), если урон есть
   MIN_DRAIN_STAT: 1,            // Cap/Regen/Cooling Drain не опускают стат ниже 1
@@ -4889,18 +4903,49 @@ export const BATTLE = {
   MANUAL_COOL_AP: 1,            // ручной Cool Down тратит 1 AP
   SHUTDOWN_COOLING_MULT: 2,     // при полном Shutdown heat -= heatCooling * 2
   WEAPON_USES_PER_TURN: 1,      // одно оружие нельзя использовать дважды за ход
+  BUTTON_SIZE: 76,              // BMScreenBattleInterfaceBottom.BUTTON_SIZE
+  BUTTON_SIZE_SHRINK: 61,       // BMScreenBattleInterfaceBottom.BUTTON_SIZE_SHRINK
+  BUTTON_GAP: 6,                // _loc2_ = 6 в refreshScreen()
+  INTERFACE_HEIGHT: 90,         // BMScreenBattleInterfaceBottom.INTERFACE_HEIGHT
+  INTERFACE_MOTION_RATIO: 0.3,  // BMScreenBattleInterfaceBottom.INTERFACE_MOTION_RATIO
+  DISABLED_BUTTON_Y_ADDON: 7,   // BMScreenBattleInterfaceBottom.DISABLED_BUTTON_Y_ADDON
+  MAX_BUTTONS_IN_ROW: 10,       // MAX_BUTTONS_IN_ROW_REGULAR
+  MAX_BUTTONS_WITH_AUTOPILOT: 8,// MAX_BUTTONS_IN_ROW_REGULAR_WITH_AUTO_PILOT
+  ITEM_DISTANCE_FROM_BORDER: 10,// ITEM_DISTANCE_FROM_BORDER
+  TURN_TIMER_SECONDS: 30,       // BMBattleTimerDisplay._secondsMax
+  BAR_CUBIC_NORMAL: 3,          // BMBar.CUBIC_ANIMATION_MODIFIER_IN_NORAML_SPEED
+  BAR_CUBIC_SLOW: 12,           // BMBar.CUBIC_ANIMATION_MODIFIER_IN_SLOW_SPEED
+  SFX_VOLUME_RATIO: 0.4,        // BMSoundManager: _loc7_ = 0.4 * param2
 };
 
-// ---------- Mech animation (BMMechView.as, BMBattleManager.as) ----------
+// ---------- Mech animation & Battle timings (BMMechView.as, BMScreenBattle.as, BMFlyingNumber.as) ----------
 export const ANIM = {
-  WALKING_FRAMES: 18,       // MECH_WALKING_FRAMES
-  JUMPING_FRAMES: 30,       // MECH_JUMPING_FRAMES
-  BREATHING_FRAMES: 80,     // период "дыхания"
-  BREATHING_AMPLITUDE: 10,  // px
-  LIMP_HP_RATIO: 0.25,      // при HP <= 25% мех хромает
-  LIMP_SPEED_MULT: 0.5,     // скорость шага при хромоте
-  FPS: 30,                  // frameRate="30" в BMmClientCC (SWF)
-  DRONE_OFFSET: { x: -80, y: -90 }, // положение дрона относительно торса
+  WALKING_FRAMES: 18,             // BMScreenBattle.MECH_WALKING_FRAMES
+  JUMPING_FRAMES: 30,             // BMScreenBattle.MECH_JUMPING_FRAMES
+  BREATHING_FRAMES: 80,           // BMMechView.BREATHING_FRAMES
+  BREATHING_AMPLITUDE: 10,        // BMMechView.BREATHING_MOTION (px)
+  LIMP_HP_RATIO: 0.25,            // BMScreenBattle.MECH_LIMP_EFFECT_HP_RATIO
+  LIMP_SPEED_MULT: 0.5,           // скорость шага при хромоте
+  FPS: 30,                        // frameRate="30" в BMmClientCC (SWF)
+  DRONE_OFFSET: { x: -80, y: -90 },
+  DELAY_DEFAULT_FRAMES: 10,       // BMScreenBattle.DELAY_NEW_ACTION_FRAMES_DEFAULT
+  DELAY_FIRE_FRAMES: 35,          // BMScreenBattle.DELAY_NEW_ACTION_FRAMES_FIRE
+  DELAY_DRONE_FRAMES: 40,         // BMScreenBattle.DELAY_NEW_ACTION_FRAMES_DRONE_ACTIVATED
+  DELAY_END_TURN_FRAMES: 40,      // BMScreenBattle.DELAY_NEW_ACTION_FRAMES_END_TURN
+  ENERGY_REGEN_DELAY_FRAMES: 20,  // BMScreenBattle.ENERGY_REGENERATION_DELAY_FRAMES
+  FLYING_NUMBER_Y_ADDON: -30,     // BMScreenBattle.FLYING_NUMBER_Y_ADDON
+  FLYING_NUMBER_DELAY_FRAMES: 10, // BMScreenBattle.FLYING_NUMBER_DELAY_FRAMES
+  FLYING_NUMBER_INIT_Y_SPEED: -8, // BMFlyingNumber.INITIAL_Y_SPEED
+  FLYING_NUMBER_Y_REDUCE_RATIO: 0.9,
+  FLYING_NUMBER_Y_MIN: 0.5,
+  FLYING_NUMBER_HOLD_FRAMES: 18,  // BMFlyingNumber.DELAY_FRAMES_BEFORE_ALPHA_OUT
+  DAMAGED_EFFECT_HP_RATIO: 0.4,   // BMScreenBattle.DAMAGED_EFFECT_HP_RATIO
+  OVERHEAT_EFFECT_RATIO: 0.9,     // BMScreenBattle.OVERHEAT_EFFECT_RATIO
+  OVERHEAT_WARNING_RATIO_SLOW: 0.75, // BMScreenBattleInterfaceTop.OVERHEAT_WARNING_RATIO_SLOW
+  OVERHEAT_WARNING_RATIO_FAST: 1,    // BMScreenBattleInterfaceTop.OVERHEAT_WARNING_RATIO_FAST
+  FIRE_JUMP_HEIGHT: 200,          // BMMechView.FIRE_JUMP_HEIGHT
+  FIRE_JUMP_JUMP_FRAMES: 20,      // BMMechView.FIRE_JUMP_JUMP_FRAMES
+  FIRE_JUMP_LANDING_FRAMES: 20,   // BMMechView.FIRE_JUMP_LANDING_FRAMES
 };
 
 // Порядок слоёв меха, снизу вверх (BMMechView.as, раздел 4B)
@@ -4991,13 +5036,13 @@ export const ITEM_TYPE_NAMES = {
 
 export const ELEMENTS = ['PHYSICAL', 'EXPLOSIVE', 'ELECTRIC', 'COMBINED'];
 
-// ---------- Arena Shop (arenashop.py) ----------
+// ---------- Arena Shop (arenashop.py, BMMechStatsResolver.as) ----------
 const TYPICAL = [0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 20];
 const DOUBLED = TYPICAL.map((x) => x * 2);
 const NEGATIVE = TYPICAL.map((x) => -x);
 const HP_ADDON = [0, 10, 30, 60, 90, 120, 150, 180, 220, 260, 300, 350];
 
-// progression[level] = прибавка. absolute=true: value + addon, иначе: round(value * (1 + addon / 100))
+// progression[level] = прибавка. absolute=true: value + addon, иначе: ceil/round(value * (1 + addon / 100))
 export const ARENA_SHOP = {
   energy_capacity:      { progression: TYPICAL,  absolute: false, stat: 'eneCap' },
   energy_regeneration:  { progression: TYPICAL,  absolute: false, stat: 'eneReg' },
@@ -5040,8 +5085,8 @@ export const STAT_TO_SHOP_CATEGORY = {
   backfire: 'backfire_reduction',
 };
 
-// Цены улучшений Arena Shop: в arenashop.py и справочниках цен НЕТ (они приходили с сервера).
-// Не придумываем: поле остаётся null, пока цены не найдены в AS3 (BMScreenArenaShop.as / BMPlayerSkillData.as).
+// Цены улучшений Arena Shop: в AS3-клиенте приходят с сервера (BMPlayerSkillsManager.parseData).
+// Поле остаётся null до добавления клиентской таблицы цен в Этапе 5.
 export const ARENA_SHOP_COSTS = null; // VERIFY
 
 // Применить бафы Arena Shop к одному стату (apply_buffs из stats.py).
@@ -5203,6 +5248,27 @@ export const STAT_ICONS = {
   unknownItem: 'icon_unknownItem',
 };
 
+// ---------- Battle HUD & Arena UI asset keys (BMScreenBattleInterfaceTop/Bottom.as, BMActionRange.as) ----------
+// Перед загрузкой проверять наличие в sorted/ui_catalog.json через Assets.getUiCatalogEntry(name).
+export const BATTLE_UI = {
+  apPoint: 'mcActionPoint_111',
+  barFill: 'mcBarFill_19',
+  rangeLine: 'mcActionRangeLine',
+  rangeBorder: 'mcActionRangeBorder',
+  moveArrow: 'mcActionMoveArrow',
+  teleportArrow: 'mcActionTeleportArrow',
+  zoomIn: 'interface_zoomIn',
+  zoomOut: 'interface_zoomOut',
+  quit: 'interface_quit',
+  options: 'interface_options',
+  pause: 'interface_pause',
+  play: 'interface_play',
+  blankButton: 'mcBlankBattleButton',
+  turnMarker1: 'mcMechTurnMarker1',
+  turnMarker2: 'mcMechTurnMarker2',
+  overheat: 'mcOverheat_800',
+};
+
 // ---------- Empty slot icons (sorted/ui/) ----------
 export const EMPTY_SLOT_ICONS = {
   TORSO: 'emptyItem_torso',
@@ -5249,7 +5315,7 @@ export function urlAsset(category, name, frames = 1, frame = 1) {
 }
 
 export const urlBackground = (name) => urlAsset('backgrounds', name);
-// urlUi: для одно­кадровых ассетов. Для многокадровых передавай frames и frame
+// urlUi: для однокадровых ассетов. Для многокадровых передавай frames и frame
 // (число кадров бери из ui_catalog.json через assets.js).
 export const urlUi = (name, frames = 1, frame = 1) => urlAsset('ui', name, frames, frame);
 export const urlEffectFrame = (name, frame = 1, frames = 2) => urlAsset('effects', name, frames, frame);
@@ -65249,501 +65315,526 @@ package net.battleMechsMulti.managers
 
 
 
-===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMGoogleGamesManager.as =====
+===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMGuestABTestManager.as =====
 package net.battleMechsMulti.managers
 {
-   import com.distriqt.extension.googleidentity.GoogleIdentity;
-   import com.distriqt.extension.googleidentity.GoogleIdentityOptions;
-   import com.distriqt.extension.googleidentity.GoogleIdentityOptionsBuilder;
-   import com.distriqt.extension.googleidentity.events.GoogleIdentityEvent;
-   import flash.events.DataEvent;
-   import flash.events.Event;
-   import flash.events.EventDispatcher;
-   import net.battleMechsMulti.session.BMMSession;
-   import net.battleMechsMulti.session.LoginServices;
-   import net.tacticsoft.responders.events.ExternalLoginConflictEvent;
-   import net.tacticsoft.responders.events.ExternalSessionEvents;
+   import flash.net.SharedObject;
+   import net.battleMechsMulti.session.BMDomainResolver;
+   import net.battleMechsMulti.session.BMPlatformUtils;
+   import net.battlegate.events.BGSocketEvent;
+   import net.tacticsoft.global.BMMClientFlashVars;
+   import net.tacticsoft.managers.BMMSocketManager;
    
-   public class BMGoogleGamesManager extends EventDispatcher
+   public class BMGuestABTestManager
    {
       
-      private static var _instance:BMGoogleGamesManager;
+      private static var guestSocketM:BMMSocketManager;
       
-      public static const SIGN_IN_FAILED:String = "SIGN_IN_FAILED";
+      private static const SHARED_OBJECT_NAME:String = "BMGuestABTestManager";
       
-      public static const SIGN_IN_SUCCEEDED:String = "SIGN_IN_SUCCEEDED";
-      
-      public static const SIGNED_OUT:String = "SIGNED_OUT";
-      
-      private var _currentGamesID:String = null;
-      
-      private var _currentGamesName:String = null;
-      
-      private var _currentPlayerHiResImageUrl:String = null;
-      
-      private var _currentPlayerIconImageUrl:String = null;
-      
-      private var _currentToken:String = null;
-      
-      private var _didInitGoogleGames:Boolean = false;
-      
-      private var _isCallingSilentSignIn:Boolean = false;
-      
-      private var _session:BMSessionManager;
-      
-      private var _alreadyCallingSignIn:Boolean = false;
-      
-      private var achivmentKeysConversion:Object = {
-         1025:"CgkI7szDuOQPEAIQAg",
-         1026:"CgkI7szDuOQPEAIQBg",
-         1027:"CgkI7szDuOQPEAIQAw",
-         1028:"CgkI7szDuOQPEAIQBA",
-         1029:"CgkI7szDuOQPEAIQBQ",
-         1030:"CgkI7szDuOQPEAIQBw",
-         1031:"CgkI7szDuOQPEAIQCA",
-         1032:"CgkI7szDuOQPEAIQCQ",
-         1040:"CgkI7szDuOQPEAIQCg",
-         1043:"CgkI7szDuOQPEAIQCw",
-         1049:"CgkI7szDuOQPEAIQDA",
-         1055:"CgkI7szDuOQPEAIQDQ",
-         1056:"CgkI7szDuOQPEAIQDg",
-         1060:"CgkI7szDuOQPEAIQDw",
-         1063:"CgkI7szDuOQPEAIQEA",
-         1066:"CgkI7szDuOQPEAIQEQ",
-         1070:"CgkI7szDuOQPEAIQEg",
-         1073:"CgkI7szDuOQPEAIQEw",
-         1100:"CgkI7szDuOQPEAIQFA",
-         1090:"CgkI7szDuOQPEAIQFQ",
-         1091:"CgkI7szDuOQPEAIQFg",
-         1103:"CgkI7szDuOQPEAIQFw",
-         1120:"CgkI7szDuOQPEAIQGA",
-         1033:"CgkI7szDuOQPEAIQGQ",
-         1046:"CgkI7szDuOQPEAIQGg",
-         1041:"CgkI7szDuOQPEAIQGw",
-         1044:"CgkI7szDuOQPEAIQHA",
-         1050:"CgkI7szDuOQPEAIQHQ",
-         1061:"CgkI7szDuOQPEAIQHg",
-         1064:"CgkI7szDuOQPEAIQHw",
-         1067:"CgkI7szDuOQPEAIQIA",
-         1071:"CgkI7szDuOQPEAIQIQ",
-         1074:"CgkI7szDuOQPEAIQIg",
-         1101:"CgkI7szDuOQPEAIQIw",
-         1104:"CgkI7szDuOQPEAIQJA",
-         1034:"CgkI7szDuOQPEAIQJQ",
-         1047:"CgkI7szDuOQPEAIQJg",
-         1042:"CgkI7szDuOQPEAIQJw",
-         1045:"CgkI7szDuOQPEAIQKA",
-         1051:"CgkI7szDuOQPEAIQKQ",
-         1062:"CgkI7szDuOQPEAIQKg",
-         1065:"CgkI7szDuOQPEAIQKw",
-         1068:"CgkI7szDuOQPEAIQLA",
-         1072:"CgkI7szDuOQPEAIQLQ",
-         1075:"CgkI7szDuOQPEAIQLg",
-         1102:"CgkI7szDuOQPEAIQLw",
-         1105:"CgkI7szDuOQPEAIQMA",
-         1035:"CgkI7szDuOQPEAIQMQ",
-         1048:"CgkI7szDuOQPEAIQMg",
-         1001:"CgkI7szDuOQPEAIQNA",
-         1002:"CgkI7szDuOQPEAIQNQ",
-         1003:"CgkI7szDuOQPEAIQNw",
-         1004:"CgkI7szDuOQPEAIQOA",
-         1005:"CgkI7szDuOQPEAIQOQ",
-         1006:"CgkI7szDuOQPEAIQOg",
-         1007:"CgkI7szDuOQPEAIQOw",
-         1008:"CgkI7szDuOQPEAIQPA",
-         1009:"CgkI7szDuOQPEAIQPQ",
-         1010:"CgkI7szDuOQPEAIQPg",
-         1011:"CgkI7szDuOQPEAIQPw",
-         1012:"CgkI7szDuOQPEAIQQA",
-         1013:"CgkI7szDuOQPEAIQQQ",
-         1014:"CgkI7szDuOQPEAIQQg",
-         1015:"CgkI7szDuOQPEAIQQw",
-         1016:"CgkI7szDuOQPEAIQRA",
-         1017:"CgkI7szDuOQPEAIQRQ",
-         1018:"CgkI7szDuOQPEAIQRg",
-         1019:"CgkI7szDuOQPEAIQRw",
-         1020:"CgkI7szDuOQPEAIQSA",
-         1021:"CgkI7szDuOQPEAIQSQ",
-         1022:"CgkI7szDuOQPEAIQMw",
-         1023:"CgkI7szDuOQPEAIQSg"
-      };
-      
-      public function BMGoogleGamesManager()
+      public function BMGuestABTestManager()
       {
          super();
-         if(BMGoogleGamesManager._instance)
-         {
-            throw new Error("BMGoogleGamesManager is a singleton, see BMGoogleGamesManager.getInstance()");
-         }
-         this.initialize();
       }
       
-      public static function getInstance() : BMGoogleGamesManager
+      private static function doABTestGet(param1:*) : void
+      {
+         var lastDevice:String = null;
+         var $event:* = param1;
+         lastDevice = "2";
+         var minLimit:uint = uint.MAX_VALUE / 2;
+         var maxLimit:uint = uint.MAX_VALUE;
+         var range:uint = maxLimit - minLimit;
+         var so:SharedObject = SharedObject.getLocal(SHARED_OBJECT_NAME);
+         var id:uint = uint(so.data.id);
+         if(!id)
+         {
+            id = Math.ceil(Math.random() * range) + minLimit;
+            so.data.id = id;
+            try
+            {
+               so.flush();
+            }
+            catch(err:Error)
+            {
+               TsLogger.log("BMGuestABTestManager Error: shared object couldn\'t flush");
+            }
+         }
+         guestSocketM.sendCommand("BMM_GUEST_GET_AB_TEST_DEFINITION",{
+            "version":BMExternalAssetsManager.getInstance().getVersionNumber(),
+            "platform":BMPlatformUtils.sourcePlatform,
+            "lastDevice":lastDevice,
+            "id":id
+         });
+      }
+      
+      private static function onABTestGotData(param1:*) : void
+      {
+         var so:SharedObject;
+         var $event:* = param1;
+         var data:Object = guestSocketM.bgSocket.dataStack.pop().data;
+         guestSocketM.close();
+         so = SharedObject.getLocal(SHARED_OBJECT_NAME);
+         so.data.exists = true;
+         so.data.abTestFlags = data.abTestFlags;
+         so.data.definitionID = data.definitionID;
+         try
+         {
+            so.flush();
+         }
+         catch(err:Error)
+         {
+            TsLogger.log("BMGuestABTestManager Error: shared object couldn\'t flush");
+         }
+         TsLogger.log("Got bucket: " + so.data.definitionID);
+      }
+      
+      public static function fetchData() : void
+      {
+         var _loc1_:SharedObject = SharedObject.getLocal(SHARED_OBJECT_NAME);
+         if(_loc1_.data.exists)
+         {
+            return;
+         }
+         guestSocketM = new BMMSocketManager(false);
+         guestSocketM.addEventListener(BGSocketEvent.CONNECTED,doABTestGet);
+         guestSocketM.addEventListener(BGSocketEvent.DATA_AVAILABLE,onABTestGotData);
+         var _loc2_:BMMClientFlashVars = new BMMClientFlashVars(GlobalAccess.stage);
+         guestSocketM.connect(BMDomainResolver.getDomain(true),_loc2_.authServicePort);
+      }
+      
+      public static function hasData() : Boolean
+      {
+         var _loc1_:SharedObject = SharedObject.getLocal(SHARED_OBJECT_NAME);
+         return Boolean(_loc1_.data.exists);
+      }
+      
+      public static function hasKey(param1:String) : Boolean
+      {
+         var _loc2_:SharedObject = SharedObject.getLocal(SHARED_OBJECT_NAME);
+         return _loc2_.data.abTestFlags.hasOwnProperty(param1);
+      }
+      
+      public static function getValue(param1:String) : *
+      {
+         var _loc2_:SharedObject = SharedObject.getLocal(SHARED_OBJECT_NAME);
+         return _loc2_.data.abTestFlags[param1];
+      }
+      
+      public static function getDefinitionID() : int
+      {
+         var _loc1_:SharedObject = SharedObject.getLocal(SHARED_OBJECT_NAME);
+         return _loc1_.data.definitionID;
+      }
+      
+      public static function clear() : void
+      {
+         var _loc1_:SharedObject = SharedObject.getLocal(SHARED_OBJECT_NAME);
+         _loc1_.clear();
+      }
+   }
+}
+
+
+
+
+===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMKeyboardManager.as =====
+package net.battleMechsMulti.managers
+{
+   import flash.display.MovieClip;
+   import flash.display.Stage;
+   import flash.events.KeyboardEvent;
+   
+   public class BMKeyboardManager extends MovieClip
+   {
+      
+      private static var _instance:BMKeyboardManager;
+      
+      private static var _allowInstantiation:Boolean;
+      
+      private var _stagePointer:*;
+      
+      private var _outputFunction:Function;
+      
+      private var _keyLeft:Boolean;
+      
+      private var _keyRight:Boolean;
+      
+      private var _keyUp:Boolean;
+      
+      private var _keyDown:Boolean;
+      
+      private var _keyEnter:Boolean;
+      
+      private var _key1:Boolean;
+      
+      private var _key2:Boolean;
+      
+      private var _key3:Boolean;
+      
+      private var _key4:Boolean;
+      
+      private var _key5:Boolean;
+      
+      private var _key6:Boolean;
+      
+      private var _key7:Boolean;
+      
+      private var _key8:Boolean;
+      
+      private var _key9:Boolean;
+      
+      private var _key10:Boolean;
+      
+      private var __up:Number;
+      
+      private var __down:Number;
+      
+      private var __left:Number;
+      
+      private var __right:Number;
+      
+      private var __enter:Number;
+      
+      private var __key1A:Number;
+      
+      private var __key1B:Number;
+      
+      private var __key2A:Number;
+      
+      private var __key2B:Number;
+      
+      private var __key3A:Number;
+      
+      private var __key3B:Number;
+      
+      private var __key4A:Number;
+      
+      private var __key4B:Number;
+      
+      private var __key5A:Number;
+      
+      private var __key5B:Number;
+      
+      private var __key6A:Number;
+      
+      private var __key6B:Number;
+      
+      private var __key7A:Number;
+      
+      private var __key7B:Number;
+      
+      private var __key8A:Number;
+      
+      private var __key8B:Number;
+      
+      private var __key9A:Number;
+      
+      private var __key9B:Number;
+      
+      private var __key10A:Number;
+      
+      private var __key10B:Number;
+      
+      private var _last9Chars:String;
+      
+      private var _keyboardData:Object;
+      
+      private var _activator:String;
+      
+      public function BMKeyboardManager()
+      {
+         super();
+         if(!_allowInstantiation)
+         {
+            throw new Error("Error: Instantiation failed: Use BMKeyboardManager.getInstance() instead of new.");
+         }
+      }
+      
+      public static function getInstance() : BMKeyboardManager
       {
          if(_instance == null)
          {
-            _instance = new BMGoogleGamesManager();
+            _allowInstantiation = true;
+            _instance = new BMKeyboardManager();
+            _allowInstantiation = false;
          }
          return _instance;
       }
       
-      public static function gi() : BMGoogleGamesManager
+      public function initialize() : void
       {
-         return getInstance();
+         TsLogger.log("BMKeyboardManager initialized");
+         this._activator = "";
+         this.setControls();
+         this.resetControlParameters();
       }
       
-      public function get currentGamesID() : String
+      public function get activator() : String
       {
-         return this._currentGamesID;
+         return this._activator;
       }
       
-      public function set currentGamesID(param1:String) : void
+      public function setStagePointer(param1:Stage) : void
       {
-         this._currentGamesID = param1;
+         this._stagePointer = param1;
       }
       
-      public function get currentToken() : String
+      public function setKeyboardOutputFunction(param1:Function, param2:String) : void
       {
-         return this._currentToken;
+         this._outputFunction = param1;
       }
       
-      public function set currentGamesName(param1:String) : void
+      public function removeKeyboardOutputFunction(param1:String) : void
       {
-         this._currentGamesName = param1;
+         this._outputFunction = null;
       }
       
-      public function get currentPlayerHiResImageUrl() : String
+      public function activateMe(param1:String) : void
       {
-         return this._currentPlayerHiResImageUrl;
-      }
-      
-      public function set currentPlayerHiResImageUrl(param1:String) : void
-      {
-         this._currentPlayerHiResImageUrl = param1;
-      }
-      
-      public function get currentPlayerIconImageUrl() : String
-      {
-         return this._currentPlayerIconImageUrl;
-      }
-      
-      public function set currentPlayerIconImageUrl(param1:String) : void
-      {
-         this._currentPlayerIconImageUrl = param1;
-      }
-      
-      private function initialize() : void
-      {
-         TsLogger.log("BMGoogleGamesManager :: initialize()");
-         GoogleIdentity.service.addEventListener(GoogleIdentityEvent.SETUP_COMPLETE,this.setupCompleteHandler);
-         GoogleIdentity.service.addEventListener(GoogleIdentityEvent.SIGN_IN,this.signInHandler);
-         GoogleIdentity.service.addEventListener(GoogleIdentityEvent.SIGN_OUT,this.signOutHandler);
-         GoogleIdentity.service.addEventListener(GoogleIdentityEvent.ERROR,this.errorHandler);
-         GoogleIdentity.service.addEventListener(GoogleIdentityEvent.TOKEN_UPDATED,this.tokenUpdatedHandler);
-         GoogleIdentity.service.addEventListener(GoogleIdentityEvent.TOKEN_FAILED,this.tokenFailedHandler);
-         var _loc1_:GoogleIdentityOptionsBuilder = new GoogleIdentityOptionsBuilder(GoogleIdentityOptions.DEFAULT_GAMES_SIGN_IN);
-         _loc1_.requestIdToken(false);
-         _loc1_.requestEmail(false);
-         _loc1_.requestProfile(false);
-         _loc1_.requestServerAuthCode();
-         _loc1_.setAndroidServerClientID("542358169198-20k5lcuoqkn63h67o3438l03j1t9hnvd.apps.googleusercontent.com");
-         _loc1_.setClientID("542358169198-20k5lcuoqkn63h67o3438l03j1t9hnvd.apps.googleusercontent.com");
-         _loc1_.setServerClientID("542358169198-20k5lcuoqkn63h67o3438l03j1t9hnvd.apps.googleusercontent.com");
-         GoogleIdentity.service.setup(_loc1_.build());
-      }
-      
-      public function SetSession(param1:BMSessionManager) : void
-      {
-         if(this._session != null)
+         this.resetControlParameters();
+         if(this._activator != param1)
          {
-            this.removeSessionLoginEventListeners();
-            this._session.removeEventListener(ExternalSessionEvents.EXTERNAL_LOGOUT_TRUE,this.onExternalLogoutTrue);
-            this._session.removeEventListener(ExternalSessionEvents.EXTERNAL_LOGOUT_FAULT,this.onExternalLogoutFault);
-            this._session.removeEventListener(BMMSession.GOT_USER_SESSION,this.onGotUserData);
-         }
-         this._session = param1;
-         this._session.addEventListener(BMMSession.GOT_USER_SESSION,this.onGotUserData);
-      }
-      
-      private function onGotUserData(param1:Event) : void
-      {
-         if(this.isExternalLoggedIn() && !this.isLocalLoggedIn())
-         {
-            GoogleIdentity.service.signIn();
+            this._activator = param1;
+            this._stagePointer.addEventListener(KeyboardEvent.KEY_DOWN,this.keyDown);
+            this._stagePointer.addEventListener(KeyboardEvent.KEY_UP,this.keyUp);
          }
       }
       
-      private function addSessionLoginEventListeners() : void
+      public function deactivateMe() : void
       {
-         this.removeSessionLoginEventListeners();
-         this._session.addEventListener(ExternalSessionEvents.EXTERNAL_LOGIN_TRUE,this.onExternalLoginTrue);
-         this._session.addEventListener(ExternalSessionEvents.EXTERNAL_LOGIN_FAULT,this.onExternalLoginFault);
-         this._session.addEventListener(ExternalSessionEvents.EXTERNAL_LOGIN_CONFLICT,this.onExternalLoginConflict);
-         this._session.addEventListener(ExternalSessionEvents.EXTERNAL_RELOGIN,this.onExternalReLogin);
+         this._stagePointer.removeEventListener(KeyboardEvent.KEY_DOWN,this.keyDown);
+         this._stagePointer.removeEventListener(KeyboardEvent.KEY_UP,this.keyUp);
+         this._activator = "";
       }
       
-      private function removeSessionLoginEventListeners() : void
+      private function setControls() : void
       {
-         this._session.removeEventListener(ExternalSessionEvents.EXTERNAL_LOGIN_TRUE,this.onExternalLoginTrue);
-         this._session.removeEventListener(ExternalSessionEvents.EXTERNAL_LOGIN_FAULT,this.onExternalLoginFault);
-         this._session.removeEventListener(ExternalSessionEvents.EXTERNAL_LOGIN_CONFLICT,this.onExternalLoginConflict);
-         this._session.removeEventListener(ExternalSessionEvents.EXTERNAL_RELOGIN,this.onExternalReLogin);
+         this.__up = 38;
+         this.__down = 40;
+         this.__left = 37;
+         this.__right = 39;
+         this.__enter = 13;
+         this.__key1A = 49;
+         this.__key1B = 97;
+         this.__key2A = 50;
+         this.__key2B = 98;
+         this.__key3A = 51;
+         this.__key3B = 99;
+         this.__key4A = 52;
+         this.__key4B = 100;
+         this.__key5A = 53;
+         this.__key5B = 101;
+         this.__key6A = 54;
+         this.__key6B = 102;
+         this.__key7A = 55;
+         this.__key7B = 103;
+         this.__key8A = 56;
+         this.__key8B = 104;
+         this.__key9A = 57;
+         this.__key9B = 105;
+         this.__key10A = 48;
+         this.__key10B = 96;
       }
       
-      public function isSupported() : Boolean
+      private function resetControlParameters() : void
       {
-         return GoogleIdentity.isSupported;
+         this._keyLeft = false;
+         this._keyRight = false;
+         this._keyUp = false;
+         this._keyDown = false;
+         this._keyEnter = false;
+         this._key1 = false;
+         this._key2 = false;
+         this._key3 = false;
+         this._key4 = false;
+         this._key5 = false;
+         this._key6 = false;
+         this._key7 = false;
+         this._key8 = false;
+         this._key9 = false;
+         this._key10 = false;
+         this._keyboardData = new Object();
+         this._keyboardData.xAxis = "none";
+         this._keyboardData.yAxis = "none";
+         this._keyboardData.enter = false;
+         this._keyboardData.debuggerActivated = false;
       }
       
-      public function isFullyLoggedIn() : Boolean
+      private function keyDown(param1:KeyboardEvent) : void
       {
-         return this.isExternalLoggedIn() && Boolean(this.isLocalLoggedIn());
-      }
-      
-      public function isExternalLoggedIn() : Boolean
-      {
-         if(this._session == null)
+         switch(param1.keyCode)
          {
-            return false;
-         }
-         return this._session.isExternalLoggedIn(LoginServices.GOOGLE_PLAY);
-      }
-      
-      private function isLocalLoggedIn() : *
-      {
-         if(this.isSupported())
-         {
-            return GoogleIdentity.service.isSignedIn();
-         }
-         return false;
-      }
-      
-      public function logIn() : void
-      {
-         TsLogger.log("BMGoogleGamesManager :: signIn()");
-         if(!this.isSupported())
-         {
-            TsLogger.log("GoogleGames not supported");
-            return;
-         }
-         if(this._alreadyCallingSignIn)
-         {
-            TsLogger.log("GoogleGames alreadyCallingSignIn");
-            return;
-         }
-         this._alreadyCallingSignIn = true;
-         if(!GoogleIdentity.service.isSignedIn())
-         {
-            this._isCallingSilentSignIn = false;
-            GoogleIdentity.service.signIn();
-         }
-         else
-         {
-            this._isCallingSilentSignIn = true;
-            GoogleIdentity.service.signInSilently();
-         }
-      }
-      
-      public function logOutLocal() : *
-      {
-         if(this.isLocalLoggedIn())
-         {
-            GoogleIdentity.service.signOut();
-         }
-      }
-      
-      public function logOut() : void
-      {
-         TsLogger.log("BMGoogleGamesManager :: logOut()");
-         this.logOutLocal();
-         if(this.isExternalLoggedIn())
-         {
-            this._session.addEventListener(ExternalSessionEvents.EXTERNAL_LOGOUT_TRUE,this.onExternalLogoutTrue);
-            this._session.addEventListener(ExternalSessionEvents.EXTERNAL_LOGOUT_FAULT,this.onExternalLogoutFault);
-            this._session.doExternalLogout(LoginServices.GOOGLE_PLAY);
-         }
-         else
-         {
-            this.LogOutFinish();
-         }
-      }
-      
-      private function onExternalLogoutTrue(param1:DataEvent) : void
-      {
-         this._session.removeEventListener(ExternalSessionEvents.EXTERNAL_LOGOUT_TRUE,this.onExternalLogoutTrue);
-         this._session.removeEventListener(ExternalSessionEvents.EXTERNAL_LOGOUT_FAULT,this.onExternalLogoutFault);
-         this.LogOutFinish();
-      }
-      
-      private function onExternalLogoutFault(param1:Event) : void
-      {
-         this._session.removeEventListener(ExternalSessionEvents.EXTERNAL_LOGOUT_TRUE,this.onExternalLogoutTrue);
-         this._session.removeEventListener(ExternalSessionEvents.EXTERNAL_LOGOUT_FAULT,this.onExternalLogoutFault);
-      }
-      
-      public function externalLoginResolveConflict(param1:Number) : void
-      {
-         this._session.mergeAccounts(param1,LoginServices.GOOGLE_PLAY,this.currentGamesID,this._currentToken);
-      }
-      
-      private function LogOutFinish() : *
-      {
-         TsLogger.log("BMGoogleGamesManager :: LogOutFinish()");
-         this._currentToken = null;
-         this._alreadyCallingSignIn = false;
-         dispatchEvent(new Event(SIGNED_OUT));
-      }
-      
-      private function onSignedOut(param1:* = null) : void
-      {
-         this.logOut();
-      }
-      
-      private function onSignedIn(param1:*) : void
-      {
-         TsLogger.log("BMGoogleGamesManager :: onSignedIn() ");
-      }
-      
-      private function onExternalLoginTrue(param1:Event = null) : void
-      {
-         this.removeSessionLoginEventListeners();
-         this._alreadyCallingSignIn = false;
-         dispatchEvent(new Event(SIGN_IN_SUCCEEDED));
-      }
-      
-      private function onExternalLoginFault(param1:Event) : void
-      {
-         this.removeSessionLoginEventListeners();
-         this._alreadyCallingSignIn = false;
-         this.signInFailed("Failed to log in to Game with Google Play");
-      }
-      
-      private function signInFailed(param1:String = null) : void
-      {
-         this.logOut();
-         dispatchEvent(new Event(SIGN_IN_FAILED));
-         if(param1 != null)
-         {
-            BMScreensManager.getInstance().screenConfirmation.displayCustomMessage(param1);
-         }
-      }
-      
-      private function onExternalLoginConflict(param1:ExternalLoginConflictEvent) : void
-      {
-         this.removeSessionLoginEventListeners();
-         dispatchEvent(param1);
-      }
-      
-      private function onExternalReLogin(param1:Event) : void
-      {
-         this.removeSessionLoginEventListeners();
-      }
-      
-      private function onSignedInError(param1:*) : void
-      {
-         this._alreadyCallingSignIn = false;
-         TsLogger.log("BMGoogleGamesManager :: onSignedInError() - ");
-         this.signInFailed();
-         if(BMLoginManager.gi().isGuestOrSaveLoginAsFlow)
-         {
-            BMLoginManager.gi().reOpenLoginAs();
-         }
-      }
-      
-      public function showAchievements() : void
-      {
-         TsLogger.log("BMGoogleGamesManager :: showAchievements()");
-         if(!this.isLocalLoggedIn())
-         {
-            return;
-         }
-      }
-      
-      public function unlockAchievement(param1:Number) : void
-      {
-         if(!this.isLocalLoggedIn())
-         {
-            return;
-         }
-         TsLogger.log("BMGoogleGamesManager :: unlockAchievement " + param1);
-         var _loc2_:* = this.achivmentKeysConversion[param1];
-         if(_loc2_ == undefined)
-         {
-            TsLogger.log("BMGoogleGamesManager :: cannot find gplay achievementId for " + param1);
-            return;
-         }
-      }
-      
-      private function setupCompleteHandler(param1:GoogleIdentityEvent) : void
-      {
-         TsLogger.log("setupCompleteHandler");
-      }
-      
-      private function signInHandler(param1:GoogleIdentityEvent) : void
-      {
-         TsLogger.log("signInHandler");
-         if(this._isCallingSilentSignIn && (param1.user.serverAuthCode == null || param1.user.serverAuthCode.length == 0))
-         {
-            this._isCallingSilentSignIn = false;
-            GoogleIdentity.service.signIn();
-            return;
-         }
-         if(this._alreadyCallingSignIn)
-         {
-            GoogleIdentity.service.getToken("Sen7Oh2KwkMeKEqkljkrcqAh");
-         }
-      }
-      
-      private function signOutHandler(param1:GoogleIdentityEvent) : void
-      {
-         TsLogger.log("signOutHandler");
-         this.logOut();
-      }
-      
-      private function errorHandler(param1:GoogleIdentityEvent) : void
-      {
-         TsLogger.log("errorHandler");
-         if(!this._alreadyCallingSignIn)
-         {
-            return;
-         }
-         this._alreadyCallingSignIn = false;
-         var _loc2_:String = null;
-         switch(param1.errorCode)
-         {
-            case 8:
-               _loc2_ = "Internal error, please contact support";
+            case this.__left:
+               this._keyLeft = true;
                break;
-            case 12501:
-               this._session.clearLastLoginError();
+            case this.__right:
+               this._keyRight = true;
                break;
-            default:
-               _loc2_ = param1.error;
+            case this.__up:
+               this._keyUp = true;
+               break;
+            case this.__down:
+               this._keyDown = true;
+               break;
+            case this.__enter:
+               this._keyEnter = true;
+               break;
+            case this.__key1A:
+            case this.__key1B:
+               this._key1 = true;
+               break;
+            case this.__key2A:
+            case this.__key2B:
+               this._key2 = true;
+               break;
+            case this.__key3A:
+            case this.__key3B:
+               this._key3 = true;
+               break;
+            case this.__key4A:
+            case this.__key4B:
+               this._key4 = true;
+               break;
+            case this.__key5A:
+            case this.__key5B:
+               this._key5 = true;
+               break;
+            case this.__key6A:
+            case this.__key6B:
+               this._key6 = true;
+               break;
+            case this.__key7A:
+            case this.__key7B:
+               this._key7 = true;
+               break;
+            case this.__key8A:
+            case this.__key8B:
+               this._key8 = true;
+               break;
+            case this.__key9A:
+            case this.__key9B:
+               this._key9 = true;
+               break;
+            case this.__key10A:
+            case this.__key10B:
+               this._key10 = true;
          }
-         this.signInFailed(_loc2_);
+         this._last9Chars += String.fromCharCode(param1.charCode);
+         if(this._last9Chars.length > 9)
+         {
+            this._last9Chars = this._last9Chars.substr(this._last9Chars.length - 9,9);
+         }
+         this._keyboardData.debuggerActivated = false;
+         if(this._last9Chars == "liran1234")
+         {
+            this._keyboardData.debuggerActivated = true;
+         }
+         this.activateKeyboard();
       }
       
-      private function tokenUpdatedHandler(param1:GoogleIdentityEvent) : void
+      private function keyUp(param1:KeyboardEvent) : void
       {
-         TsLogger.log("tokenUpdatedHandler");
-         this._currentToken = param1.user.authentication.accessToken;
-         if(!this._didInitGoogleGames)
+         switch(param1.keyCode)
          {
-            this._didInitGoogleGames = true;
+            case this.__left:
+               this._keyLeft = false;
+               break;
+            case this.__right:
+               this._keyRight = false;
+               break;
+            case this.__up:
+               this._keyUp = false;
+               break;
+            case this.__down:
+               this._keyDown = false;
+               break;
+            case this.__enter:
+               this._keyEnter = false;
+               break;
+            case this.__key1A:
+            case this.__key1B:
+               this._key1 = false;
+               break;
+            case this.__key2A:
+            case this.__key2B:
+               this._key2 = false;
+               break;
+            case this.__key3A:
+            case this.__key3B:
+               this._key3 = false;
+               break;
+            case this.__key4A:
+            case this.__key4B:
+               this._key4 = false;
+               break;
+            case this.__key5A:
+            case this.__key5B:
+               this._key5 = false;
+               break;
+            case this.__key6A:
+            case this.__key6B:
+               this._key6 = false;
+               break;
+            case this.__key7A:
+            case this.__key7B:
+               this._key7 = false;
+               break;
+            case this.__key8A:
+            case this.__key8B:
+               this._key8 = false;
+               break;
+            case this.__key9A:
+            case this.__key9B:
+               this._key9 = false;
+               break;
+            case this.__key10A:
+            case this.__key10B:
+               this._key10 = false;
          }
-         this._alreadyCallingSignIn = false;
-         this.addSessionLoginEventListeners();
-         this._session.doExternalLogin(LoginServices.GOOGLE_PLAY,param1.user.userID,this._currentToken);
+         this.activateKeyboard();
       }
       
-      private function tokenFailedHandler(param1:GoogleIdentityEvent) : void
+      private function activateKeyboard() : void
       {
-         TsLogger.log("tokenFailedHandler");
-         if(!this._alreadyCallingSignIn)
+         this._keyboardData.xAxis = "none";
+         if(this._keyLeft)
          {
-            return;
+            this._keyboardData.xAxis = "left";
          }
-         this.signInFailed(param1.error);
+         else if(this._keyRight)
+         {
+            this._keyboardData.xAxis = "right";
+         }
+         this._keyboardData.yAxis = "none";
+         if(this._keyUp)
+         {
+            this._keyboardData.yAxis = "up";
+         }
+         else if(this._keyDown)
+         {
+            this._keyboardData.yAxis = "down";
+         }
+         this._keyboardData.enter = false;
+         if(this._keyEnter)
+         {
+            this._keyboardData.enter = true;
+         }
+         this._keyboardData.numberKey = -1;
+         var _loc1_:uint = 1;
+         while(_loc1_ <= 10)
+         {
+            if(this["_key" + _loc1_])
+            {
+               this._keyboardData.numberKey = _loc1_;
+               _loc1_ = 10;
+            }
+            _loc1_++;
+         }
+         if(this._outputFunction != null)
+         {
+            this._outputFunction(this._keyboardData);
+         }
       }
    }
 }
@@ -65751,113 +65842,57 @@ package net.battleMechsMulti.managers
 
 
 
-===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMLoginServicesManager.as =====
+===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMMarketingManager.as =====
 package net.battleMechsMulti.managers
 {
-   import net.battleMechsMulti.session.LoginServices;
-   
-   public class BMLoginServicesManager
+   public class BMMarketingManager
    {
       
-      public function BMLoginServicesManager()
+      private static var _giftKeys:Array = [];
+      
+      private static var _targetScreen:int = 0;
+      
+      private static var _unseenNotifications:Array = [];
+      
+      public function BMMarketingManager()
       {
          super();
       }
       
-      public static function getActiveServices() : Array
+      public static function setTargetScreen(param1:int) : void
       {
-         var _loc1_:Array = new Array();
-         _loc1_.push(LoginServices.FACEBOOK);
-         _loc1_.push(LoginServices.SUPERMECHS);
-         _loc1_.push(LoginServices.GOOGLE_PLAY);
+         _targetScreen = param1;
+      }
+      
+      public static function getTargetScreenAndClear() : int
+      {
+         var _loc1_:int = _targetScreen;
+         _targetScreen = 0;
          return _loc1_;
       }
       
-      public static function isServiceActive(param1:String) : *
+      public static function addGiftKey(param1:String) : void
       {
-         return getActiveServices().indexOf(param1) >= 0;
+         _giftKeys.push(param1);
       }
       
-      public static function getServiceDisplayName(param1:String) : *
+      public static function getGiftKeysAndClear() : Array
       {
-         switch(param1)
-         {
-            case LoginServices.FACEBOOK:
-               return "FACEBOOK";
-            case LoginServices.SUPERMECHS:
-               return "SUPERMECHS";
-            case LoginServices.GOOGLE_PLAY:
-               return "GOOGLE PLAY";
-            case LoginServices.GAME_CENTER:
-               return "GAME CENTER";
-            case LoginServices.KONGREGATE:
-               return "KONGREGATE";
-            default:
-               TsLogger.log("getServiceDisplayName() :: Unknown service " + param1);
-               return null;
-         }
+         var _loc1_:Array = _giftKeys.concat();
+         _giftKeys.length = 0;
+         return _loc1_;
       }
       
-      public static function getServiceSubtitle(param1:String) : *
+      public static function addUnseenNotification(param1:String) : void
       {
-         switch(param1)
-         {
-            case LoginServices.SUPERMECHS:
-               return "ACCOUNT";
-            default:
-               return null;
-         }
+         _unseenNotifications.push(param1);
       }
       
-      public static function isServiceImplemented(param1:String) : *
+      public static function getUnseenNotificationsAndClear() : Array
       {
-         switch(param1)
-         {
-            case LoginServices.GAME_CENTER:
-               return true;
-            default:
-               return true;
-         }
-      }
-   }
-}
-
-
-
-
-===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/inventory/InventorySizeState.as =====
-package net.battleMechsMulti.managers.inventory
-{
-   public class InventorySizeState
-   {
-      
-      public var maxSize:int = 100;
-      
-      public var expansionTokensCost:int;
-      
-      public var expansionSlotsIncrease:int;
-      
-      public var gracePeriodFinishTime:int = 0;
-      
-      public function InventorySizeState(param1:Object = null)
-      {
-         super();
-         if(param1 == null)
-         {
-            return;
-         }
-         this.maxSize = param1.maxSize;
-         this.expansionTokensCost = param1.expansionTokensCost;
-         this.expansionSlotsIncrease = param1.expansionSlotsIncrease;
-         if(param1.hasOwnProperty("gracePeriodFinishTime"))
-         {
-            this.gracePeriodFinishTime = param1.gracePeriodFinishTime;
-         }
-      }
-      
-      public function isInGracePeriod() : Boolean
-      {
-         return this.gracePeriodFinishTime > 0;
+         var _loc1_:Array = _unseenNotifications.concat();
+         _unseenNotifications.length = 0;
+         return _loc1_;
       }
    }
 }
