@@ -33,26 +33,29 @@ jobs:
           mkdir -p /tmp/ffdec
           unzip -q ffdec.zip -d /tmp/ffdec
 
-      - name: Extract SWF files
+      - name: Clean old and extract clean SWF files
         run: |
           FFDEC_JAR=$(find /tmp/ffdec -name "ffdec.jar" | head -n 1)
+          rm -rf extracted
           mkdir -p extracted
           for swf in raw_assets/*.swf; do
             name=$(basename "$swf" .swf)
             echo "=== Extracting $name ==="
-            for type in script image sound symbolClass shape; do
-              echo "  -> $type"
-              xvfb-run -a java -Xmx4g -jar "$FFDEC_JAR" -export "$type" "extracted/$name" "$swf" >/tmp/ffdec.log 2>&1 || {
+            for type in script image sound symbolClass; do
+              mkdir -p "extracted/$name/$type"
+              xvfb-run -a java -Xmx4g -jar "$FFDEC_JAR" -export "$type" "extracted/$name/$type" "$swf" >/tmp/ffdec.log 2>&1 || {
                 echo "  WARN: $name ($type) failed:"
-                tail -n 20 /tmp/ffdec.log
+                tail -n 15 /tmp/ffdec.log
               }
+              find "extracted/$name/$type" -type d -empty -delete || true
             done
             if [[ "$name" == itemsLibrary* ]]; then
-              echo "  -> sprite"
-              xvfb-run -a java -Xmx4g -jar "$FFDEC_JAR" -export sprite "extracted/$name" "$swf" >/tmp/ffdec.log 2>&1 || {
+              mkdir -p "extracted/$name/sprite"
+              xvfb-run -a java -Xmx4g -jar "$FFDEC_JAR" -format sprite:png -export sprite "extracted/$name/sprite" "$swf" >/tmp/ffdec.log 2>&1 || {
                 echo "  WARN: $name (sprite) failed:"
-                tail -n 20 /tmp/ffdec.log
+                tail -n 15 /tmp/ffdec.log
               }
+              find "extracted/$name/sprite" -type d -empty -delete || true
             fi
           done
           echo "=== Summary ==="
@@ -63,10 +66,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add extracted/
+          git add -A extracted/
           if git diff --staged --quiet; then
             echo "Nothing to commit"
           else
-            git commit -m "Extract SWF assets [skip ci]"
+            git commit -m "Clean and organize extracted SWF assets [skip ci]"
             git push
           fi
