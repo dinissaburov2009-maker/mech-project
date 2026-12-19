@@ -5648,18 +5648,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download sprites
+      - name: Copy item images
         run: |
-          mkdir -p data
-          curl -fL -o data/items_sprites.png "https://cdn.discordapp.com/attachments/996245427189985330/996251950985265172/unknown.png" \
-          || curl -fL -o data/items_sprites.png "https://cdn.jsdelivr.net/gh/ctrlraul/workshop-unlimited@master/public/gfx/items.png"
-          file data/items_sprites.png
+          git clone --depth 1 https://github.com/ctrlraul/supermechs-item-images.git /tmp/imgs
+          mkdir -p data/item_images
+          cp /tmp/imgs/reloaded/png/*.png data/item_images/
+          ls data/item_images | wc -l
+      - name: Check coverage
+        run: |
+          python3 - <<'EOF'
+          import json, os, re
+          n = lambda s: re.sub(r'[^a-z0-9]', '', s.lower())
+          files = {n(f[:-4]): f for f in os.listdir('data/item_images') if f.endswith('.png')}
+          items = json.load(open('data/items.json'))['items']
+          missing = [i['name'] for i in items if n(i['name']) not in files]
+          out = f"items: {len(items)}\nmissing: {len(missing)}\n" + "\n".join(missing)
+          open('data/item_images_report.txt', 'w').write(out)
+          print(out)
+          EOF
       - name: Commit
         run: |
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data/items_sprites.png
-          git commit -m "add items_sprites.png" || echo "nothing to commit"
+          git add data/item_images data/item_images_report.txt
+          git commit -m "add item images" || echo "nothing to commit"
           git push
 
 
@@ -361187,448 +361199,203 @@ package soundsLibrary_sound_fla
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover" />
-  <title>Super Mechs Web — Арена</title>
-  <style>
-    :root { --bg:#0b0f17; --p1:#131a26; --p2:#1b2434; --bd:#2b3850; --tx:#eef3fb; --mu:#8a9bb5; --hp:#2ecc71; --ht:#ff6b2b; --en:#25b8ff; --ac:#f59e0b; }
-    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; }
-    html,body { margin:0; padding:0; width:100%; height:100dvh; overflow:hidden; background:var(--bg); color:var(--tx); touch-action:manipulation; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
-    .app { display:flex; flex-direction:column; width:100%; height:100dvh; max-width:1040px; margin:0 auto; padding:env(safe-area-inset-top,4px) 8px env(safe-area-inset-bottom,6px); gap:6px; }
-    .hud { display:grid; grid-template-columns:1fr auto 1fr; gap:6px; flex-shrink:0; }
-    .card { background:linear-gradient(180deg,var(--p2),var(--p1)); border:1px solid var(--bd); border-radius:10px; padding:6px 8px; display:flex; flex-direction:column; gap:4px; min-width:0; }
-    .card.enemy { border-color:#4b2933; }
-    .card.on { box-shadow:0 0 0 1px var(--ac),0 0 12px rgba(245,158,11,.25); }
-    .chead { display:flex; align-items:center; justify-content:space-between; gap:4px; font-size:12px; font-weight:800; }
-    .cname { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .pips { display:flex; gap:4px; flex-shrink:0; }
-    .pip { width:10px; height:10px; border-radius:3px; background:#233044; border:1px solid #3c4d6b; }
-    .pip.on { background:#fbbf24; border-color:#fde68a; box-shadow:0 0 6px #fbbf24; }
-    .bars { display:flex; flex-direction:column; gap:3px; }
-    .track { position:relative; height:13px; background:#090d14; border-radius:6px; border:1px solid #263147; overflow:hidden; }
-    .fill { height:100%; width:100%; transition:width .24s ease; }
-    .fill.hp { background:linear-gradient(90deg,#1ea358,#38d97c); }
-    .fill.hp.low { background:linear-gradient(90deg,#b91c1c,#ef4444); }
-    .fill.ht { background:linear-gradient(90deg,#ea580c,#ff8a3d); }
-    .fill.ht.over { background:linear-gradient(90deg,#dc2626,#ff3b3b); }
-    .fill.en { background:linear-gradient(90deg,#0284c7,#38bdf8); }
-    .blbl { position:absolute; inset:0; display:flex; align-items:center; justify-content:space-between; padding:0 5px; font-size:9.5px; font-weight:700; text-shadow:0 1px 2px #000; pointer-events:none; }
-    .hub { background:var(--p1); border:1px solid var(--bd); border-radius:10px; padding:5px 7px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; min-width:76px; gap:3px; }
-    .tbadge { font-size:11px; font-weight:800; color:var(--ac); text-align:center; line-height:1.15; }
-    .dbadge { font-size:10px; color:var(--mu); font-weight:700; }
-    .abtn-row { display:flex; gap:4px; }
-    .mbtn { background:#1d283a; color:var(--tx); border:1px solid #354764; border-radius:6px; padding:3px 6px; font-size:11px; font-weight:700; cursor:pointer; }
-    .mbtn.on { background:#d97706; border-color:#fbbf24; }
-    .arena { position:relative; flex:1; min-height:165px; background:#090d15; border:1px solid var(--bd); border-radius:12px; overflow:hidden; }
-    canvas { display:block; width:100%; height:100%; }
-    .banner { position:absolute; top:8px; left:50%; transform:translateX(-50%); background:rgba(11,15,23,.86); border:1px solid rgba(255,255,255,.15); border-radius:999px; padding:4px 12px; font-size:11px; font-weight:700; color:#fde68a; white-space:nowrap; max-width:92%; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }
-    .ctrl { flex-shrink:0; display:flex; flex-direction:column; gap:6px; }
-    .log { background:var(--p1); border:1px solid var(--bd); border-radius:8px; padding:5px 9px; font-size:11.5px; color:#d2deef; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .urow { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
-    .wgrid { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; }
-    @media (min-width:720px) { .wgrid { grid-template-columns:repeat(4,1fr); } }
-    button.cbtn { background:linear-gradient(180deg,#1f2b3f,#161f2f); color:var(--tx); border:1px solid #354764; border-radius:10px; padding:8px 5px; font-size:12px; font-weight:700; cursor:pointer; }
-    button.cbtn:active:not(:disabled),.wbtn:active:not(:disabled) { transform:scale(.97); }
-    button.cbtn:disabled,.wbtn:disabled { opacity:.4; cursor:not-allowed; filter:grayscale(.45); }
-    button.cbtn.cool { background:linear-gradient(180deg,#0e7490,#164e63); border-color:#22d3ee; }
-    button.cbtn.end { background:linear-gradient(180deg,#b45309,#78350f); border-color:#f59e0b; }
-    .wbtn { background:linear-gradient(180deg,#1d283b,#141c2b); color:var(--tx); border:1px solid #344562; border-radius:10px; padding:6px 7px; display:flex; align-items:center; gap:7px; text-align:left; cursor:pointer; min-height:54px; }
-    .wbtn.t-heat:not(:disabled) { border-left:3px solid var(--ht); }
-    .wbtn.t-energy:not(:disabled) { border-left:3px solid var(--en); }
-    .wbtn.t-phys:not(:disabled) { border-left:3px solid var(--ac); }
-    .wico { width:34px; height:34px; object-fit:contain; flex-shrink:0; background:rgba(0,0,0,.35); border-radius:6px; padding:2px; }
-    .wmeta { min-width:0; flex:1; display:flex; flex-direction:column; gap:2px; }
-    .wtit { font-size:11.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .wst { font-size:10px; color:#b7c7de; display:flex; flex-wrap:wrap; gap:4px; }
-    .tg { padding:1px 4px; border-radius:4px; background:rgba(255,255,255,.08); font-weight:700; }
-    .tg.r { color:#fde68a; } .tg.d { color:#86efac; } .tg.h { color:#fdba74; } .tg.e { color:#7dd3fc; } .tg.er { color:#fca5a5; background:rgba(239,68,68,.2); }
-    .modal { position:fixed; inset:0; background:rgba(5,8,14,.84); display:none; align-items:center; justify-content:center; padding:18px; z-index:20; }
-    .modal.open { display:flex; }
-    .mbox { width:100%; max-width:340px; background:linear-gradient(180deg,#1b2537,#121926); border:1px solid #3c4f70; border-radius:14px; padding:20px; text-align:center; }
-    .rbtn { width:100%; padding:12px; border:0; border-radius:10px; background:linear-gradient(180deg,#f59e0b,#d97706); color:#fff; font-size:15px; font-weight:800; cursor:pointer; margin-top:12px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#14181f">
+<title>Super Mechs Web</title>
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div class="app">
-    <header class="hud">
-      <section class="card on" id="pCard">
-        <div class="chead"><span class="cname">ИГРОК</span><div class="pips" id="pAp"><span class="pip on"></span><span class="pip on"></span></div></div>
-        <div class="bars">
-          <div class="track"><div class="fill hp" id="pHpB"></div><div class="blbl"><span>HP</span><span id="pHpT"></span></div></div>
-          <div class="track"><div class="fill ht" id="pHtB"></div><div class="blbl"><span>HEAT</span><span id="pHtT"></span></div></div>
-          <div class="track"><div class="fill en" id="pEnB"></div><div class="blbl"><span>EN</span><span id="pEnT"></span></div></div>
-        </div>
-      </section>
-      <div class="hub">
-        <div class="tbadge" id="tBadge">ХОД 1<br>ВАШ ХОД</div>
-        <div class="dbadge" id="dBadge">ДИСТ: 5</div>
-        <div class="abtn-row">
-          <button class="mbtn" id="musBtn" title="Музыка">🎵</button>
-          <button class="mbtn on" id="sfxBtn" title="Звук">🔊</button>
-        </div>
-      </div>
-      <section class="card enemy" id="eCard">
-        <div class="chead"><span class="cname">БОТ MK-II</span><div class="pips" id="eAp"><span class="pip"></span><span class="pip"></span></div></div>
-        <div class="bars">
-          <div class="track"><div class="fill hp" id="eHpB"></div><div class="blbl"><span>HP</span><span id="eHpT"></span></div></div>
-          <div class="track"><div class="fill ht" id="eHtB"></div><div class="blbl"><span>HEAT</span><span id="eHtT"></span></div></div>
-          <div class="track"><div class="fill en" id="eEnB"></div><div class="blbl"><span>EN</span><span id="eEnT"></span></div></div>
-        </div>
-      </section>
-    </header>
-    <main class="arena">
-      <canvas id="cv"></canvas>
-      <div class="banner" id="banner">Бой начался! У вас 2 действия.</div>
-    </main>
-    <footer class="ctrl">
-      <div class="log" id="log">Дрон атакует автоматически в начале каждого хода.</div>
-      <div class="urow">
-        <button class="cbtn" id="bLeft">◀ Назад</button>
-        <button class="cbtn" id="bRight">Вперёд ▶</button>
-        <button class="cbtn cool" id="bCool">❄ Охлад</button>
-        <button class="cbtn end" id="bEnd">⏭ Конец</button>
-      </div>
-      <div class="wgrid" id="wGrid"></div>
-    </footer>
-  </div>
-  <div class="modal" id="modal">
-    <div class="mbox">
-      <h2 id="mTit" style="margin:0 0 8px">ПОБЕДА!</h2>
-      <p id="mSub" style="margin:0;font-size:13px;color:var(--mu)"></p>
-      <button class="rbtn" id="rBtn">Новый бой</button>
+
+<!-- Экран загрузки / статус -->
+<div id="boot" class="boot">
+  <div class="boot-title">SUPER MECHS</div>
+  <div id="boot-status" class="boot-status">Запуск…</div>
+  <button id="boot-start" class="btn btn-primary" hidden>Нажми, чтобы начать</button>
+</div>
+
+<div id="app" class="app" hidden>
+
+  <!-- ===== МЕНЮ ===== -->
+  <section id="screen-menu" class="screen" data-screen="menu">
+    <div class="menu-logo">SUPER MECHS</div>
+    <nav class="menu-buttons">
+      <button class="btn btn-primary" data-goto="arena-select">Быстрый бой</button>
+      <button class="btn" data-goto="campaign">Кампания</button>
+      <button class="btn" data-goto="hangar">Ангар</button>
+      <button class="btn" data-goto="shop">Arena Shop</button>
+    </nav>
+    <div class="menu-footer">
+      <button id="btn-music" class="btn btn-small" type="button">Музыка: вкл</button>
+      <span id="menu-coins" class="coins">Arena Coins: 0</span>
     </div>
-  </div>
-  <audio id="bgm" loop preload="none">
-    <source src="sorted/audio/music/music2.mp3" type="audio/mpeg" />
-    <source src="raw_assets/music2.mp3" type="audio/mpeg" />
-  </audio>
-  <script>
-  (() => {
-    const CELLS = 8, $ = id => document.getElementById(id), cv = $("cv"), cx = cv.getContext("2d"), bgm = $("bgm");
-    const FB = {
-      pT:"sorted/items/torsos/torso1.png", pL:"sorted/items/legs/leg60A.png", pS:"sorted/items/legs/leg60A_shadow.png",
-      pW:"sorted/items/weapons/topBlasterB1C.png", pD:"sorted/items/drones/droneBasic1A.png",
-      eT:"sorted/items/torsos/torso1.png", eL:"sorted/items/legs/leg61A.png", eS:"sorted/items/legs/leg61A_shadow.png",
-      eW:"sorted/items/weapons/topBlasterB1C.png", eD:"sorted/items/drones/droneRanged1C.png"
-    };
-    const imgs = new Map(), img = s => {
-      if (!s) return null; if (imgs.has(s)) return imgs.get(s);
-      const i = new Image(); i.ok = false; i.onload = () => i.ok = true; i.src = s; imgs.set(s, i); return i;
-    };
-    let actx = null, sfxOn = true;
-    const AC = window.AudioContext || window.webkitAudioContext;
-    function sfx(k) {
-      if (!sfxOn || !AC) return; if (!actx) actx = new AC(); if (actx.state === "suspended") actx.resume();
-      const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
-      o.connect(g); g.connect(actx.destination);
-      const map = { step:["triangle",115,45,.1,.16], heat:["sawtooth",460,130,.22,.13], energy:["sine",860,290,.2,.13], phys:["square",190,52,.18,.15], cool:["sine",300,640,.2,.1], boom:["sawtooth",140,32,.35,.22] };
-      const [tp,f1,f2,d,v] = map[k] || map.phys;
-      o.type = tp; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d);
-      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.01);
-      o.start(t); o.stop(t + d + 0.01);
+  </section>
+
+  <!-- ===== ВЫБОР АРЕНЫ (быстрый бой) ===== -->
+  <section id="screen-arena-select" class="screen" data-screen="arena-select" hidden>
+    <header class="topbar">
+      <button class="btn btn-small" data-goto="menu">Назад</button>
+      <h2>Быстрый бой</h2>
+    </header>
+    <div id="arena-list" class="card-list"></div>
+    <div class="screen-actions">
+      <button id="btn-start-battle" class="btn btn-primary" type="button">В бой</button>
+    </div>
+  </section>
+
+  <!-- ===== АНГАР ===== -->
+  <section id="screen-hangar" class="screen" data-screen="hangar" hidden>
+    <header class="topbar">
+      <button class="btn btn-small" data-goto="menu">Назад</button>
+      <h2>Ангар</h2>
+      <label class="toggle">
+        <input id="sandbox-toggle" type="checkbox">
+        <span>Песочница</span>
+      </label>
+    </header>
+
+    <div class="tabs" id="mech-tabs">
+      <button class="tab active" data-mech="0">Мех 1</button>
+      <button class="tab" data-mech="1">Мех 2</button>
+      <button class="tab" data-mech="2">Мех 3</button>
+    </div>
+
+    <div class="hangar-layout">
+      <div class="hangar-mech">
+        <canvas id="hangar-canvas" width="480" height="420"></canvas>
+        <div id="hangar-slots" class="slots"></div>
+      </div>
+      <div class="hangar-side">
+        <div id="hangar-stats" class="stats"></div>
+        <div id="hangar-weight" class="weight"></div>
+        <div id="hangar-filters" class="filters"></div>
+        <div id="hangar-inventory" class="inventory"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== КАМПАНИЯ ===== -->
+  <section id="screen-campaign" class="screen" data-screen="campaign" hidden>
+    <header class="topbar">
+      <button class="btn btn-small" data-goto="menu">Назад</button>
+      <h2>Кампания</h2>
+      <select id="difficulty">
+        <option value="normal">Normal</option>
+        <option value="hard">Hard</option>
+        <option value="insane">Insane</option>
+      </select>
+    </header>
+    <div id="campaign-list" class="card-list"></div>
+  </section>
+
+  <!-- ===== ARENA SHOP ===== -->
+  <section id="screen-shop" class="screen" data-screen="shop" hidden>
+    <header class="topbar">
+      <button class="btn btn-small" data-goto="menu">Назад</button>
+      <h2>Arena Shop</h2>
+      <span id="shop-coins" class="coins">0</span>
+    </header>
+    <div id="shop-list" class="card-list"></div>
+  </section>
+
+  <!-- ===== БОЙ ===== -->
+  <section id="screen-battle" class="screen screen-battle" data-screen="battle" hidden>
+    <div id="battle-top" class="battle-top"></div>
+    <div class="battle-stage">
+      <canvas id="battle-canvas" width="960" height="540"></canvas>
+    </div>
+    <div id="battle-bottom" class="battle-bottom"></div>
+    <button id="btn-leave-battle" class="btn btn-small battle-leave" type="button">Выйти</button>
+  </section>
+
+</div>
+
+<!-- Всплывающее сообщение -->
+<div id="toast" class="toast" hidden></div>
+
+<!-- Навигация между экранами (работает сама, без остальных файлов) -->
+<script>
+(function () {
+  var current = 'menu';
+
+  window.showScreen = function (name) {
+    var target = document.getElementById('screen-' + name);
+    if (!target) { return; }
+    var all = document.querySelectorAll('.screen');
+    for (var i = 0; i < all.length; i++) { all[i].hidden = true; }
+    target.hidden = false;
+    current = name;
+    window.dispatchEvent(new CustomEvent('screenchange', { detail: { screen: name } }));
+  };
+
+  window.getScreen = function () { return current; };
+
+  window.toast = function (text) {
+    var t = document.getElementById('toast');
+    t.textContent = text;
+    t.hidden = false;
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(function () { t.hidden = true; }, 2500);
+  };
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-goto]');
+    if (btn) { window.showScreen(btn.getAttribute('data-goto')); }
+  });
+})();
+</script>
+
+<!-- Мягкий запуск: подгружает файлы по мере их появления в репозитории -->
+<script type="module">
+const status = document.getElementById('boot-status');
+const startBtn = document.getElementById('boot-start');
+const boot = document.getElementById('boot');
+const app = document.getElementById('app');
+
+function say(text) { status.textContent = text; }
+
+async function tryImport(path) {
+  try { return await import(path); }
+  catch (err) { console.warn('Нет файла или ошибка в', path, err); return null; }
+}
+
+async function start() {
+  say('Загружаю данные…');
+
+  const items = await tryImport('./js/items.js');
+  if (items && typeof items.loadItems === 'function') {
+    try {
+      const data = await items.loadItems();
+      say('Предметов загружено: ' + (data && data.list ? data.list.length : '?'));
+    } catch (err) {
+      console.error(err);
+      say('Ошибка загрузки items.json — открой консоль браузера');
     }
-    const S = { turn:1, act:"player", busy:false, over:false, shake:0, projs:[], parts:[], flts:[], p:null, e:null };
-    const mkMechs = () => ({
-      p: {
-        id:"player", name:"ИГРОК", cell:1, vx:1, hp:780, maxHp:780, ht:0, hCap:300, cool:58, en:240, eCap:240, reg:52, ap:2, flash:0, rec:0,
-        sp:{ t:FB.pT, l:FB.pL, s:FB.pS, top:FB.pW, side:FB.pW, d:FB.pD },
-        drone:{ name:"Дрон MK-I", min:2, max:5, dmg:38, hd:16, ed:0, tp:"heat" },
-        wpns:[
-          { name:"Бластер B1", tp:"heat", min:2, max:4, dmg:76, hd:34, ed:0, sh:18, ec:0, push:1, cdM:0, cd:0, uses:99, ic:FB.pW },
-          { name:"Плазма Луч", tp:"energy", min:3, max:6, dmg:94, hd:0, ed:42, sh:10, ec:26, push:0, cdM:1, cd:0, uses:4, ic:FB.pW },
-          { name:"Молот-Пушка", tp:"phys", min:1, max:2, dmg:118, hd:0, ed:0, sh:8, ec:0, push:1, cdM:0, cd:0, uses:3, ic:FB.pW },
-          { name:"Гарпун", tp:"phys", min:2, max:5, dmg:36, hd:0, ed:0, sh:12, ec:12, push:-2, cdM:2, cd:0, uses:2, ic:FB.pW }
-        ]
-      },
-      e: {
-        id:"enemy", name:"БОТ MK-II", cell:6, vx:6, hp:760, maxHp:760, ht:0, hCap:280, cool:54, en:220, eCap:220, reg:48, ap:0, flash:0, rec:0,
-        sp:{ t:FB.eT, l:FB.eL, s:FB.eS, top:FB.eW, side:FB.eW, d:FB.eD },
-        drone:{ name:"Рейндж-Дрон", min:3, max:6, dmg:34, hd:0, ed:18, tp:"energy" },
-        wpns:[
-          { name:"Огнемёт MK-II", tp:"heat", min:2, max:4, dmg:70, hd:30, ed:0, sh:16, ec:0, push:1, cdM:0, cd:0, uses:99, ic:FB.eW },
-          { name:"Шокер", tp:"energy", min:3, max:6, dmg:84, hd:0, ed:36, sh:10, ec:22, push:0, cdM:1, cd:0, uses:4, ic:FB.eW },
-          { name:"Таран", tp:"phys", min:1, max:2, dmg:104, hd:0, ed:0, sh:8, ec:0, push:1, cdM:0, cd:0, uses:3, ic:FB.eW },
-          { name:"Магнит-Трос", tp:"phys", min:2, max:5, dmg:32, hd:0, ed:0, sh:10, ec:12, push:-2, cdM:2, cd:0, uses:2, ic:FB.eW }
-        ]
-      }
-    });
-    const dist = () => Math.abs(S.e.cell - S.p.cell), wait = ms => new Promise(r => setTimeout(r, ms));
-    const flt = (cell, txt, col) => S.flts.push({ cell, y:0, txt, col, life:1 });
-    function sparks(cell, col, n = 14) {
-      for (let i = 0; i < n; i++) {
-        const a = Math.random() * Math.PI * 2, v = 40 + Math.random() * 150;
-        S.parts.push({ cell, ox:0, oy:-46, vx:Math.cos(a)*v, vy:Math.sin(a)*v-35, r:2+Math.random()*3, col, life:.45+Math.random()*.3 });
-      }
-    }
-    const canW = (m, w) => {
-      const d = dist();
-      if (m.ap <= 0) return [false,"Нет ОД"];
-      if (w.uses <= 0) return [false,"Пусто"];
-      if (w.cd > 0) return [false,`КД ${w.cd}`];
-      if (w.ec > 0 && m.en < w.ec) return [false,"Мало EN"];
-      if (d < w.min || d > w.max) return [false,`Дист ${w.min}-${w.max}`];
-      return [true,""];
-    };
-    function updBar(m, pf) {
-      const hp = Math.max(0, m.hp / m.maxHp * 100), ht = Math.min(100, m.ht / m.hCap * 100), en = Math.max(0, m.en / m.eCap * 100);
-      $(pf+"HpB").style.width = hp + "%"; $(pf+"HpB").classList.toggle("low", hp < 30);
-      $(pf+"HtB").style.width = ht + "%"; $(pf+"HtB").classList.toggle("over", m.ht >= m.hCap);
-      $(pf+"EnB").style.width = en + "%";
-      $(pf+"HpT").textContent = `${Math.max(0,Math.round(m.hp))} / ${m.maxHp}`;
-      $(pf+"HtT").textContent = `${Math.round(m.ht)} / ${m.hCap}`;
-      $(pf+"EnT").textContent = `${Math.round(m.en)} / ${m.eCap}`;
-    }
-    function ui() {
-      updBar(S.p, "p"); updBar(S.e, "e");
-      $("pCard").classList.toggle("on", S.act === "player" && !S.over);
-      $("eCard").classList.toggle("on", S.act === "enemy" && !S.over);
-      [...$("pAp").children].forEach((x,i) => x.classList.toggle("on", i < S.p.ap));
-      [...$("eAp").children].forEach((x,i) => x.classList.toggle("on", i < S.e.ap));
-      $("tBadge").innerHTML = `ХОД ${S.turn}<br>${S.act === "player" ? "ВАШ ХОД" : "ХОД БОТА"}`;
-      $("dBadge").textContent = `ДИСТ: ${dist()}`;
-      const lock = S.act !== "player" || S.busy || S.over || S.p.ap <= 0;
-      $("bLeft").disabled = lock || S.p.cell <= 0;
-      $("bRight").disabled = lock || S.p.cell + 1 >= S.e.cell;
-      $("bCool").disabled = lock;
-      $("bEnd").disabled = S.act !== "player" || S.busy || S.over;
-      const g = $("wGrid"); g.innerHTML = "";
-      S.p.wpns.forEach((w, i) => {
-        const [ok, er] = canW(S.p, w), b = document.createElement("button");
-        b.className = `wbtn t-${w.tp}`; b.disabled = lock || !ok;
-        b.innerHTML = `<img class="wico" src="${w.ic}" alt=""><div class="wmeta"><div class="wtit">${w.name}${w.uses<90?` (${w.uses})`:""}</div><div class="wst"><span class="tg r">${w.min}-${w.max}</span><span class="tg d">${w.dmg}⚡</span>${w.hd?`<span class="tg h">+${w.hd}🔥</span>`:""}${w.ed?`<span class="tg e">-${w.ed}🔋</span>`:""}${w.ec?`<span class="tg e">-${w.ec}EN</span>`:""}${!ok?`<span class="tg er">${er}</span>`:""}</div></div>`;
-        b.onclick = () => fireAction(S.p, S.e, i);
-        g.appendChild(b);
-      });
-    }
-    function checkEnd() {
-      if (S.p.hp > 0 && S.e.hp > 0) return false;
-      S.over = true; S.busy = false; sfx("boom");
-      const win = S.e.hp <= 0;
-      $("mTit").textContent = win ? "ПОБЕДА!" : "ПОРАЖЕНИЕ";
-      $("mSub").textContent = win ? `Бот уничтожен на ${S.turn}-м ходу.` : `Ваш мех разрушен на ${S.turn}-м ходу.`;
-      $("modal").classList.add("open"); ui(); return true;
-    }
-    async function moveMech(m, delta) {
-      const nx = m.cell + delta, oth = m.id === "player" ? S.e : S.p;
-      if (nx < 0 || nx >= CELLS || nx === oth.cell) return false;
-      m.cell = nx; m.ap = Math.max(0, m.ap - 1); sfx("step");
-      $("log").textContent = `${m.name} шагнул на клетку ${nx + 1}.`;
-      ui(); await wait(260); return true;
-    }
-    async function coolMech(m) {
-      m.ap = Math.max(0, m.ap - 1);
-      const hc = Math.min(m.ht, Math.round(m.cool * 1.15)), eg = Math.min(m.eCap - m.en, Math.round(m.reg * 1.15));
-      m.ht -= hc; m.en += eg; sfx("cool");
-      if (hc) flt(m.cell, `-${hc} HEAT`, "#38bdf8");
-      if (eg) flt(m.cell, `+${eg} EN`, "#7dd3fc");
-      $("log").textContent = `${m.name} охладился (-${hc} 🔥, +${eg} 🔋).`;
-      ui(); await wait(340);
-    }
-    async function launchProj(fromCell, toCell, tp) {
-      const col = tp === "heat" ? "#ff7b33" : tp === "energy" ? "#38bdf8" : "#fbbf24";
-      S.projs.push({ x:fromCell, to:toCell, t:0, col, tp });
-      await wait(240);
-    }
-    async function applyHit(att, def, w, isDrone = false) {
-      att.rec = att.id === "player" ? -8 : 8;
-      if (!isDrone) {
-        att.ht = Math.min(att.hCap + 40, att.ht + w.sh);
-        att.en = Math.max(0, att.en - w.ec);
-        if (w.uses < 90) w.uses--;
-        if (w.cdM > 0) w.cd = w.cdM;
-      }
-      sfx(w.tp);
-      await launchProj(att.cell, def.cell, w.tp);
-      const dmg = Math.round(w.dmg * (0.94 + Math.random() * 0.12));
-      def.hp = Math.max(0, def.hp - dmg);
-      def.flash = 1; S.shake = 7;
-      sparks(def.cell, w.tp === "heat" ? "#ff7b33" : w.tp === "energy" ? "#38bdf8" : "#fbbf24", 16);
-      flt(def.cell, `-${dmg}`, "#ff6b6b");
-      if (w.hd) { def.ht += w.hd; flt(def.cell, `+${w.hd}🔥`, "#fb923c"); }
-      if (w.ed) { const dEn = Math.min(def.en, w.ed); def.en -= dEn; if (dEn) flt(def.cell, `-${dEn}🔋`, "#38bdf8"); }
-      if (w.push) {
-        const dir = att.cell < def.cell ? 1 : -1, step = w.push > 0 ? dir : -dir, cnt = Math.abs(w.push);
-        for (let i = 0; i < cnt; i++) {
-          const nc = def.cell + step;
-          if (nc >= 0 && nc < CELLS && nc !== att.cell) def.cell = nc;
-        }
-      }
-      $("log").textContent = `${att.name} (${w.name}) → -${dmg} HP${w.hd?` +${w.hd}🔥`:""}${w.ed?` -${w.ed}🔋`:""}.`;
-      ui(); await wait(260);
-    }
-    async function fireAction(att, def, idx) {
-      if (S.busy || S.over) return;
-      const w = att.wpns[idx];
-      if (!canW(att, w)[0]) return;
-      S.busy = true; att.ap = Math.max(0, att.ap - 1); ui();
-      await applyHit(att, def, w, false);
-      if (checkEnd()) return;
-      if (att.id === "player") {
-        S.busy = false; ui();
-        if (att.ap <= 0) await endTurn();
-      }
-    }
-    async function startTurn(who) {
-      if (S.over) return;
-      S.act = who; S.busy = true;
-      const m = who === "player" ? S.p : S.e, opp = who === "player" ? S.e : S.p;
-      m.wpns.forEach(w => { if (w.cd > 0) w.cd--; });
-      m.ht = Math.max(0, m.ht - m.cool);
-      m.en = Math.min(m.eCap, m.en + m.reg);
-      if (m.ht >= m.hCap) {
-        const od = Math.round(m.hCap * 0.22);
-        m.hp = Math.max(0, m.hp - od); m.ht = Math.round(m.hCap * 0.68); m.ap = 0;
-        sfx("boom"); sparks(m.cell, "#ff4d4d", 18); flt(m.cell, `ПЕРЕГРЕВ -${od}`, "#ff4d4d");
-        $("banner").textContent = `${m.name}: ПЕРЕГРЕВ! Потеря хода (-${od} HP).`;
-        $("log").textContent = `${m.name} перегрелся и пропускает ход.`;
-        ui(); await wait(900);
-        if (checkEnd()) return;
-        S.busy = false; await endTurn(); return;
-      }
-      m.ap = 2;
-      $("banner").textContent = who === "player" ? `Ход ${S.turn}: ваш ход (2 ОД)` : `Ход ${S.turn}: ходит Бот MK-II`;
-      ui(); await wait(320);
-      const d = dist(), dr = m.drone;
-      if (d >= dr.min && d <= dr.max) {
-        await applyHit(m, opp, { ...dr, sh:0, ec:0, push:0, uses:99, cdM:0 }, true);
-        if (checkEnd()) return;
-      }
-      S.busy = false; ui();
-      if (who === "enemy") await aiTurn();
-    }
-    async function aiTurn() {
-      if (S.over) return;
-      S.busy = true; ui();
-      while (S.e.ap > 0 && !S.over) {
-        await wait(420);
-        if (S.e.ht >= S.e.hCap * 0.8) { await coolMech(S.e); continue; }
-        const avail = S.e.wpns.map((w, i) => ({ w, i })).filter(x => canW(S.e, x.w)[0]);
-        if (avail.length) {
-          avail.sort((a, b) => b.w.dmg - a.w.dmg);
-          S.e.ap--; ui();
-          await applyHit(S.e, S.p, avail[0].w, false);
-          if (checkEnd()) return;
-        } else {
-          const d = dist(), step = d > 4 ? -1 : d < 2 ? 1 : -1;
-          const moved = await moveMech(S.e, step);
-          if (!moved) await coolMech(S.e);
-        }
-      }
-      await wait(380);
-      S.busy = false;
-      await endTurn();
-    }
-    async function endTurn() {
-      if (S.busy || S.over) return;
-      if (S.act === "player") await startTurn("enemy");
-      else { S.turn++; await startTurn("player"); }
-    }
-    async function enrichSprites() {
-      try {
-        const res = await fetch("sorted/catalog.json"); if (!res.ok) return;
-        const cat = await res.json(), pool = { torsos:[], weapons:[] };
-        for (const [k, v] of Object.entries(cat)) {
-          if (v && v.src && v.frames === 1 && !k.includes("shadow") && pool[v.category]) pool[v.category].push({ k, src:v.src });
-        }
-        const pick = (arr, rx) => { const f = arr.filter(x => rx.test(x.k)); return f.length ? f[Math.floor(Math.random()*Math.min(f.length,20))].src : null; };
-        const et = pick(pool.torsos, /^torso[2-9]/), ps = pick(pool.weapons, /^side/), ew = pick(pool.weapons, /^top/);
-        if (et) S.e.sp.t = et;
-        if (ps) { S.p.sp.side = ps; S.p.wpns[2].ic = ps; }
-        if (ew) S.e.sp.top = ew;
-        [S.p, S.e].forEach(m => { Object.values(m.sp).forEach(img); m.wpns.forEach(w => img(w.ic)); });
-        ui();
-      } catch (_) {}
-    }
-    function drawMech(m, cellW, padX, floorY, dt) {
-      m.vx += (m.cell - m.vx) * Math.min(1, dt * 10);
-      m.rec *= Math.pow(0.05, dt); m.flash = Math.max(0, m.flash - dt * 3.5);
-      const x = padX + (m.vx + 0.5) * cellW + m.rec, dir = m.id === "player" ? 1 : -1;
-      const sc = Math.max(0.55, Math.min(1.05, cellW / 108));
-      const bob = Math.sin(performance.now() * 0.004 + (dir > 0 ? 0 : 2)) * 2.2 * sc;
-      cx.save(); cx.translate(x, floorY); cx.scale(dir * sc, sc);
-      const sImg = img(m.sp.s), lImg = img(m.sp.l), tImg = img(m.sp.t), sideImg = img(m.sp.side), topImg = img(m.sp.top), dImg = img(m.sp.d);
-      if (sImg && sImg.ok) { cx.globalAlpha = .45; cx.drawImage(sImg, -46, -14, 92, 22); cx.globalAlpha = 1; }
-      else { cx.fillStyle = "rgba(0,0,0,.45)"; cx.beginPath(); cx.ellipse(0, -2, 34, 9, 0, 0, Math.PI*2); cx.fill(); }
-      if (lImg && lImg.ok) cx.drawImage(lImg, -36, -62, 72, 62);
-      if (tImg && tImg.ok) cx.drawImage(tImg, -38, -110 + bob, 76, 60);
-      if (topImg && topImg.ok) cx.drawImage(topImg, -14, -126 + bob, 58, 36);
-      if (sideImg && sideImg.ok) cx.drawImage(sideImg, 8, -90 + bob, 52, 34);
-      if (dImg && dImg.ok) cx.drawImage(dImg, -68, -146 + bob * 1.8, 44, 44);
-      if (m.flash > 0) {
-        cx.fillStyle = `rgba(255,110,80,${m.flash * 0.45})`;
-        cx.beginPath(); cx.arc(0, -68, 44, 0, Math.PI * 2); cx.fill();
-      }
-      cx.restore();
-    }
-    let last = performance.now();
-    function loop(now) {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      const dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
-      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      S.shake = Math.max(0, S.shake - dt * 22);
-      const sx = (Math.random() - .5) * S.shake, sy = (Math.random() - .5) * S.shake;
-      cx.save(); cx.translate(sx, sy);
-      const bg = cx.createLinearGradient(0, 0, 0, h);
-      bg.addColorStop(0, "#0b1322"); bg.addColorStop(.72, "#162033"); bg.addColorStop(1, "#0d1118");
-      cx.fillStyle = bg; cx.fillRect(-10, -10, w + 20, h + 20);
-      const floorY = h * 0.78, padX = Math.max(16, w * 0.05), cellW = (w - padX * 2) / CELLS;
-      cx.fillStyle = "#171f2d"; cx.fillRect(0, floorY, w, h - floorY + 10);
-      cx.strokeStyle = "#334460"; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(0, floorY); cx.lineTo(w, floorY); cx.stroke();
-      for (let i = 0; i < CELLS; i++) {
-        const cx0 = padX + i * cellW;
-        cx.fillStyle = i === S.p.cell ? "rgba(46,204,113,.15)" : i === S.e.cell ? "rgba(239,68,68,.15)" : "rgba(255,255,255,.03)";
-        cx.fillRect(cx0 + 2, floorY + 6, cellW - 4, 24);
-        cx.strokeStyle = "rgba(255,255,255,.1)"; cx.lineWidth = 1; cx.strokeRect(cx0 + 2, floorY + 6, cellW - 4, 24);
-        cx.fillStyle = "#8a9bb5"; cx.font = "bold 11px sans-serif"; cx.textAlign = "center";
-        cx.fillText(String(i + 1), cx0 + cellW / 2, floorY + 22);
-      }
-      drawMech(S.p, cellW, padX, floorY, dt);
-      drawMech(S.e, cellW, padX, floorY, dt);
-      S.projs = S.projs.filter(p => {
-        p.t += dt * 4.5; const px = padX + (p.x + (p.to - p.x) * Math.min(1, p.t) + 0.5) * cellW, py = floorY - 72;
-        cx.fillStyle = p.col; cx.shadowColor = p.col; cx.shadowBlur = 12;
-        cx.beginPath(); cx.arc(px, py, 6, 0, Math.PI * 2); cx.fill(); cx.shadowBlur = 0;
-        return p.t < 1;
-      });
-      S.parts = S.parts.filter(pt => {
-        pt.life -= dt; pt.ox += pt.vx * dt; pt.oy += pt.vy * dt; pt.vy += 260 * dt;
-        const px = padX + (pt.cell + 0.5) * cellW + pt.ox, py = floorY + pt.oy;
-        cx.globalAlpha = Math.max(0, pt.life * 1.6); cx.fillStyle = pt.col;
-        cx.beginPath(); cx.arc(px, py, pt.r, 0, Math.PI * 2); cx.fill(); cx.globalAlpha = 1;
-        return pt.life > 0;
-      });
-      S.flts = S.flts.filter(f => {
-        f.life -= dt * 0.9; f.y -= dt * 36;
-        const fx = padX + (f.cell + 0.5) * cellW, fy = floorY - 125 + f.y;
-        cx.globalAlpha = Math.max(0, f.life); cx.font = "900 14px sans-serif"; cx.textAlign = "center";
-        cx.fillStyle = "#000"; cx.fillText(f.txt, fx + 1, fy + 1);
-        cx.fillStyle = f.col; cx.fillText(f.txt, fx, fy); cx.globalAlpha = 1;
-        return f.life > 0;
-      });
-      cx.restore(); requestAnimationFrame(loop);
-    }
-    function init() {
-      const m = mkMechs(); S.p = m.p; S.e = m.e; S.turn = 1; S.act = "player"; S.busy = false; S.over = false;
-      S.projs = []; S.parts = []; S.flts = [];
-      $("modal").classList.remove("open");
-      [S.p, S.e].forEach(x => { Object.values(x.sp).forEach(img); x.wpns.forEach(w => img(w.ic)); });
-      enrichSprites();
-      startTurn("player");
-    }
-    $("bLeft").onclick = async () => { if (!S.busy && S.act === "player" && S.p.ap > 0) { S.busy = true; ui(); await moveMech(S.p, -1); S.busy = false; ui(); if (S.p.ap <= 0) await endTurn(); } };
-    $("bRight").onclick = async () => { if (!S.busy && S.act === "player" && S.p.ap > 0) { S.busy = true; ui(); await moveMech(S.p, 1); S.busy = false; ui(); if (S.p.ap <= 0) await endTurn(); } };
-    $("bCool").onclick = async () => { if (!S.busy && S.act === "player" && S.p.ap > 0) { S.busy = true; ui(); await coolMech(S.p); S.busy = false; ui(); if (S.p.ap <= 0) await endTurn(); } };
-    $("bEnd").onclick = () => endTurn();
-    $("rBtn").onclick = () => init();
-    $("sfxBtn").onclick = () => { sfxOn = !sfxOn; $("sfxBtn").classList.toggle("on", sfxOn); $("sfxBtn").textContent = sfxOn ? "🔊" : "🔇"; };
-    $("musBtn").onclick = () => {
-      if (bgm.paused) { bgm.volume = 0.4; bgm.play().catch(()=>{}); $("musBtn").classList.add("on"); }
-      else { bgm.pause(); $("musBtn").classList.remove("on"); }
-    };
-    init(); requestAnimationFrame(loop);
-  })();
-  </script>
+  } else {
+    say('js/items.js пока не добавлен');
+  }
+
+  const audio = await tryImport('./js/audio.js');
+  window.__audio = audio;
+
+  const main = await tryImport('./js/main.js');
+  window.__main = main;
+
+  startBtn.hidden = false;
+}
+
+startBtn.addEventListener('click', () => {
+  // первое касание включает звук (требование браузеров)
+  if (window.__audio && typeof window.__audio.unlock === 'function') {
+    try { window.__audio.unlock(); } catch (e) { console.warn(e); }
+  }
+  boot.hidden = true;
+  app.hidden = false;
+  window.showScreen('menu');
+});
+
+start();
+</script>
 </body>
 </html>
 
