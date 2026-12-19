@@ -1,0 +1,22 @@
+name: Get sprites sheet
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download sprites
+        run: |
+          mkdir -p data
+          curl -fL -o data/items_sprites.png "https://cdn.discordapp.com/attachments/996245427189985330/996251950985265172/unknown.png" \
+          || curl -fL -o data/items_sprites.png "https://cdn.jsdelivr.net/gh/ctrlraul/workshop-unlimited@master/public/gfx/items.png"
+          file data/items_sprites.png
+      - name: Commit
+        run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/items_sprites.png
+          git commit -m "add items_sprites.png" || echo "nothing to commit"
+          git push
