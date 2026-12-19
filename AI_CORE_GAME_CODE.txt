@@ -1,7 +1,8 @@
 === SUPER MECHS WEB PROJECT — FULL CORE INDEX ===
-Core code files: 5336
+Core code files: 5337
 --- CORE FILES INDEX ---
 .github/workflows/extract.yml
+.github/workflows/extract_ui_effects.yml
 .github/workflows/pack_for_ai.yml
 .github/workflows/setup.yml
 .github/workflows/sort.yml
@@ -5416,6 +5417,221 @@ jobs:
           else
             git commit -m "Clean and organize extracted SWF assets [skip ci]"
             git push
+          fi
+
+
+
+===== FILE: .github/workflows/extract_ui_effects.yml =====
+name: Extract UI, Backgrounds & Effects
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/extract_ui_effects.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  extract_ui:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install tools and FFDec
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb unzip wget
+          wget -q https://github.com/jindrapetrik/jpexs-decompiler/releases/download/version26.5.0/ffdec_26.5.0.zip -O /tmp/ffdec.zip
+          mkdir -p /tmp/ffdec
+          unzip -q /tmp/ffdec.zip -d /tmp/ffdec
+
+      - name: Export and sort UI, backgrounds and effects
+        run: |
+          FFDEC_JAR=$(find /tmp/ffdec -name "ffdec.jar" | head -n 1)
+          rm -rf /tmp/swf_sprites
+          mkdir -p /tmp/swf_sprites
+
+          for name in generalLibrary generalLibraryExt bmmClientCC; do
+            swf="raw_assets/${name}.swf"
+            if [ -f "$swf" ]; then
+              echo "=== Exporting sprites from $name ==="
+              mkdir -p "/tmp/swf_sprites/$name"
+              xvfb-run -a java -Xmx4g -jar "$FFDEC_JAR" -format sprite:png -export sprite "/tmp/swf_sprites/$name" "$swf" >/tmp/ffdec_ui.log 2>&1 || {
+                echo "WARN: $name sprite export issue:"
+                tail -n 15 /tmp/ffdec_ui.log
+              }
+            fi
+          done
+
+          python3 - << 'PYEOF'
+          import json
+          import pathlib
+          import re
+          import shutil
+
+          ROOT = pathlib.Path(".")
+          TMP_SPRITES = pathlib.Path("/tmp/swf_sprites")
+
+          for d in ("sorted/backgrounds", "sorted/ui", "sorted/effects"):
+              shutil.rmtree(ROOT / d, ignore_errors=True)
+              (ROOT / d).mkdir(parents=True, exist_ok=True)
+
+          BG_PREFIXES = (
+              "grp_background_", "grp_floor_", "grp_missionfloor",
+              "map_floor", "mcfloorbuff", "mcmechshadow", "screenmainmenuplatform"
+          )
+          EFFECT_PREFIXES = (
+              "effect_", "explosion", "megaexplosion", "smallexplosion",
+              "energyexplosion", "laser", "flame", "heat", "electricity",
+              "grp_energy", "bullet", "mcbullet", "rocket", "grenade",
+              "orb", "shockwave", "grpbeam", "machinegunfire", "shotgunfire",
+              "stomp", "shutdownanim", "teleport", "chargeengine", "jumpjet",
+              "repair", "shieldabsorb", "mcshield", "mcmechhologram", "spark",
+              "skullfire", "gloworange", "debrie_", "dirt", "defaultdamagedecal",
+              "mcshutdown", "mcoverheat", "snow_bullet", "chicken"
+          )
+          UI_PREFIXES = (
+              "action_", "icon_", "localicon_", "emptyitem_", "occupieditem",
+              "grpitemcard", "mcitemcard", "grpitembox", "mcitembox",
+              "mcactionpoint", "mcactionrange", "mcactionmovearrow",
+              "mcactionteleportarrow", "mcactionerrormessage", "mcfly",
+              "mcturnownermessage", "mcmechbattletip", "mcmechbattletooltip",
+              "mcmechturnmarker", "mcmechequipment", "mcequipmentslotsocket",
+              "mcbarfill", "bmbar", "bmbutton", "bmbasicbutton", "bmbackbtn",
+              "bmclosebtn", "bmworkshop", "mbworkshop", "workshopiteminfo",
+              "workshopweight", "screenbattleinterface", "battlebonusicon",
+              "battlecreditsicon", "grp_interfaceframe", "grp_rank", "grpcardpower",
+              "listitem", "subtype_", "interface_", "mcstar", "mcemptyitembox",
+              "mcunknownitem", "mcbattlean", "mcfinishmove", "mcmarker_green",
+              "mchealth", "bmmultipl", "bmarenashop", "arenashop", "screenmainmenu",
+              "animationpicture_"
+          )
+
+          def classify(name: str):
+              low = name.lower()
+              if any(low.startswith(p) for p in BG_PREFIXES):
+                  return "backgrounds"
+              if any(low.startswith(p) for p in EFFECT_PREFIXES):
+                  return "effects"
+              if any(low.startswith(p) for p in UI_PREFIXES):
+                  return "ui"
+              if "battle" in low and ("button" in low or "bar" in low or "interface" in low or "bg" in low or "background" in low):
+                  return "ui"
+              return None
+
+          def frame_num(fn: str) -> int:
+              m = re.findall(r"\d+", fn)
+              return int(m[0]) if m else 0
+
+          catalog = {}
+          counts = {"backgrounds": 0, "ui": 0, "effects": 0}
+
+          for lib in ("generalLibrary", "generalLibraryExt", "bmmClientCC"):
+              sp_dir = TMP_SPRITES / lib
+              csv_file = ROOT / "extracted" / lib / "symbolClass" / "symbols.csv"
+              if not sp_dir.is_dir() or not csv_file.is_file():
+                  continue
+
+              id_to_dir = {}
+              for d in sp_dir.iterdir():
+                  if not d.is_dir():
+                      continue
+                  m = re.match(r"^DefineSprite_(\d+)(?:_|$)", d.name)
+                  if m:
+                      id_to_dir[m.group(1)] = d
+
+              for line in csv_file.read_text("utf-8-sig", errors="ignore").splitlines():
+                  if ";" not in line:
+                      continue
+                  sid, cls = line.strip().split(";", 1)
+                  sid = sid.strip()
+                  raw_name = cls.strip().strip('"').split(".")[-1]
+                  if not raw_name or sid not in id_to_dir:
+                      continue
+
+                  cat = classify(raw_name)
+                  if not cat:
+                      continue
+
+                  src_folder = id_to_dir[sid]
+                  pngs = sorted(
+                      (p for p in src_folder.iterdir() if p.is_file() and p.suffix.lower() == ".png"),
+                      key=lambda p: frame_num(p.name)
+                  )
+                  if not pngs:
+                      continue
+
+                  # Cap extreme accidental loops
+                  pngs = pngs[:60]
+
+                  key = raw_name if raw_name not in catalog else f"{lib}_{raw_name}"
+                  out_root = ROOT / "sorted" / cat
+
+                  if len(pngs) == 1:
+                      dst = out_root / f"{key}.png"
+                      shutil.copy2(pngs[0], dst)
+                      files = [dst.relative_to(ROOT).as_posix()]
+                  else:
+                      frame_dir = out_root / key
+                      frame_dir.mkdir(parents=True, exist_ok=True)
+                      files = []
+                      for idx, src_png in enumerate(pngs, start=1):
+                          dst = frame_dir / f"{idx}.png"
+                          shutil.copy2(src_png, dst)
+                          files.append(dst.relative_to(ROOT).as_posix())
+
+                  catalog[key] = {
+                      "category": cat,
+                      "source": lib,
+                      "frames": len(files),
+                      "files": files
+                  }
+                  counts[cat] += 1
+
+          (ROOT / "sorted" / "ui_catalog.json").write_text(
+              json.dumps(catalog, ensure_ascii=False, indent=2), encoding="utf-8"
+          )
+
+          lines = [
+              "=== EXTRACTED ORIGINAL UI, BACKGROUNDS & EFFECTS ===",
+              f"Backgrounds: {counts['backgrounds']} | UI: {counts['ui']} | Effects: {counts['effects']}",
+              ""
+          ]
+          for cat in ("backgrounds", "ui", "effects"):
+              lines.append(f"--- {cat.upper()} ({counts[cat]}) ---")
+              for k, v in sorted(catalog.items()):
+                  if v["category"] == cat:
+                      sample = v["files"][0]
+                      lines.append(f"{k} | frames={v['frames']} | {sample}")
+              lines.append("")
+
+          (ROOT / "AI_UI_ASSETS_LIST.txt").write_text("\n".join(lines), encoding="utf-8")
+          print("Done!", counts)
+          PYEOF
+
+          du -sh sorted/* || true
+
+      - name: Commit extracted UI, backgrounds and effects
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sorted/backgrounds sorted/ui sorted/effects sorted/ui_catalog.json AI_UI_ASSETS_LIST.txt
+          if [ -n "$(git status --porcelain)" ]; then
+            git commit -m "feat: extract original backgrounds, UI and effects [skip ci]"
+            git push
+          else
+            echo "No changes to commit."
           fi
 
 
