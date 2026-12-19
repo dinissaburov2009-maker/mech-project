@@ -1,5 +1,5 @@
 === SUPER MECHS WEB PROJECT — LITE ENGINE & ASSETS PACK ===
-Filtered gameplay code files: 1195 (out of 5344 core files)
+Filtered gameplay code files: 1196 (out of 5345 core files)
 
 --- MUSIC (10) ---
 sorted/audio/music/music2.mp3
@@ -509,6 +509,7 @@ js/assets.js
 js/audio.js
 js/config.js
 js/items.js
+js/mech.js
 README.md
 sorted/ui_catalog.json
 extracted/bmmClientCC/script/scripts/BMBar2.as
@@ -4335,6 +4336,1001 @@ export function createItemInstance(itemOrId, maxed = true) {
   const tier = maxed ? item.finalTier : item.startTier;
   const level = maxed ? getTierMaxLevelIndex(item, tier) : 0;
   return { id: item.id, tier, level };
+}
+
+
+
+===== FILE: js/mech.js =====
+// js/mech.js
+// Mech builds for Super Mechs Web: slots, weight/overload, stat resolving,
+// resistance-stack rule, Arena Shop buffs and localStorage persistence.
+//
+// Sources of truth:
+//   - gamerules.py / mech.py / tools/stats.py / arenashop.py (AI_FORMULAS_REF.txt)
+//   - BMMechBattleData.as (HP / energy / heat / resistances are summed over
+//     TORSO + LEGS + MODULES only), BMMechStatsResolver.as (shop uses Math.ceil)
+//
+// This file reads the RAW data/items.json records itself (it does not depend on
+// the shape of js/items.js). Items equipped in a build are stored as plain refs:
+//   { id: <items.json id>, tier: 'common'|'rare'|'epic'|'legendary'|'mythical'|'divine', level: <0..maxLevel> }
+
+import * as CFG from './config.js';
+
+// ---------------------------------------------------------------------------
+// 1. Constants and rules
+// ---------------------------------------------------------------------------
+
+const TIER_ORDER = ['common', 'rare', 'epic', 'legendary', 'mythical', 'divine'];
+const TIER_INITIAL = { C: 0, R: 1, E: 2, L: 3, M: 4, D: 5 };
+// Max level (0-based, inclusive) of each tier. Divine has no max_ block -> static stats.
+const FALLBACK_MAX_LEVEL = { common: 10, rare: 20, epic: 30, legendary: 40, mythical: 50, divine: 0 };
+
+function pickNumber(...candidates) {
+  for (const c of candidates) {
+    if (typeof c === 'number' && Number.isFinite(c)) return c;
+  }
+  return undefined;
+}
+
+const BUILD_CFG = (CFG && typeof CFG.BUILD === 'object' && CFG.BUILD) || {};
+
+export const RULES = Object.freeze({
+  MAX_WEIGHT: pickNumber(BUILD_CFG.MAX_WEIGHT, BUILD_CFG.maxWeight) ?? 1000,
+  OVERLOAD: pickNumber(BUILD_CFG.OVERLOAD, BUILD_CFG.overload) ?? 10,
+  // HP lost per kg above MAX_WEIGHT (STAT_PENALTIES_PER_KG[hit_points] = 15)
+  HP_PENALTY_PER_KG:
+    pickNumber(
+      BUILD_CFG.HP_PENALTY_PER_KG,
+      BUILD_CFG.STAT_PENALTIES_PER_KG && BUILD_CFG.STAT_PENALTIES_PER_KG.health,
+      BUILD_CFG.STAT_PENALTIES_PER_KG && BUILD_CFG.STAT_PENALTIES_PER_KG.hit_points
+    ) ?? 15,
+  // items.json stat keys that may occur in at most ONE module of a mech
+  EXCLUSIVE_STATS: Object.freeze(['phyRes', 'expRes', 'eleRes']),
+  MECH_COUNT: pickNumber(BUILD_CFG.MECH_COUNT, BUILD_CFG.mechCount) ?? 3,
+});
+
+/** Absolute weight limit: above it the mech cannot enter a battle. */
+export const MAX_ALLOWED_WEIGHT = RULES.MAX_WEIGHT + RULES.OVERLOAD;
+
+// Slots in a mech build (ids are used as keys in saved builds).
+export const SLOT_DEFS = Object.freeze([
+  { id: 'torso', type: 'TORSO' },
+  { id: 'legs', type: 'LEGS' },
+  { id: 'top1', type: 'TOP_WEAPON' },
+  { id: 'top2', type: 'TOP_WEAPON' },
+  { id: 'side1', type: 'SIDE_WEAPON' },
+  { id: 'side2', type: 'SIDE_WEAPON' },
+  { id: 'side3', type: 'SIDE_WEAPON' },
+  { id: 'side4', type: 'SIDE_WEAPON' },
+  { id: 'drone', type: 'DRONE' },
+  { id: 'module1', type: 'MODULE' },
+  { id: 'module2', type: 'MODULE' },
+  { id: 'module3', type: 'MODULE' },
+  { id: 'module4', type: 'MODULE' },
+  { id: 'module5', type: 'MODULE' },
+  { id: 'module6', type: 'MODULE' },
+  { id: 'module7', type: 'MODULE' },
+  { id: 'module8', type: 'MODULE' },
+  { id: 'charge', type: 'CHARGE' },
+  { id: 'hook', type: 'HOOK' },
+  { id: 'teleporter', type: 'TELEPORTER' },
+]);
+
+export const SLOT_IDS = Object.freeze(SLOT_DEFS.map((s) => s.id));
+const SLOT_TYPE = new Map(SLOT_DEFS.map((s) => [s.id, s.type]));
+
+/** Slot ids that accept the given items.json type, in build order. */
+export function slotsForType(type) {
+  return SLOT_DEFS.filter((s) => s.type === type).map((s) => s.id);
+}
+
+/** items.json type required by a slot id (or undefined). */
+export function slotType(slotId) {
+  return SLOT_TYPE.get(slotId);
+}
+
+// Types whose stats count towards HP / energy / heat / resistances of the mech (BMMechBattleData.as).
+const BODY_STAT_TYPES = new Set(['TORSO', 'LEGS', 'MODULE']);
+// Types that deal damage and therefore receive Arena Shop damage buffs.
+const DAMAGE_TYPES = new Set(['TOP_WEAPON', 'SIDE_WEAPON', 'DRONE', 'TELEPORTER', 'CHARGE', 'HOOK', 'LEGS']);
+
+// ---------------------------------------------------------------------------
+// 2. Arena Shop (progressions from arenashop.py; rounding from BMMechStatsResolver.as)
+// ---------------------------------------------------------------------------
+
+const TYPICAL = [0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 20];
+const DOUBLED = TYPICAL.map((x) => x * 2);
+const NEGATIVE = TYPICAL.map((x) => -x);
+const HP_PROGRESSION = [0, 10, 30, 60, 90, 120, 150, 180, 220, 260, 300, 350];
+
+const SHOP_DEFAULTS = {
+  energy_capacity: TYPICAL,
+  energy_regeneration: TYPICAL,
+  energy_damage: TYPICAL,
+  heat_capacity: TYPICAL,
+  heat_cooling: TYPICAL,
+  heat_damage: TYPICAL,
+  physical_damage: TYPICAL,
+  explosive_damage: TYPICAL,
+  electric_damage: TYPICAL,
+  physical_resistance: DOUBLED,
+  explosive_resistance: DOUBLED,
+  electric_resistance: DOUBLED,
+  total_hp: HP_PROGRESSION, // absolute HP addon, not a percent
+  backfire_reduction: NEGATIVE,
+};
+
+function readShopProgression(category) {
+  const fromCfg = CFG && CFG.ARENA_SHOP && CFG.ARENA_SHOP[category];
+  if (Array.isArray(fromCfg) && fromCfg.length > 0) return fromCfg;
+  if (fromCfg && Array.isArray(fromCfg.progression) && fromCfg.progression.length > 0) {
+    return fromCfg.progression;
+  }
+  return SHOP_DEFAULTS[category];
+}
+
+export const SHOP_CATEGORIES = Object.freeze(Object.keys(SHOP_DEFAULTS));
+const SHOP_PROGRESSION = Object.fromEntries(SHOP_CATEGORIES.map((c) => [c, readShopProgression(c)]));
+
+/** Maximum Arena Shop level of a category. */
+export function shopMaxLevel(category) {
+  const p = SHOP_PROGRESSION[category];
+  return p ? p.length - 1 : 0;
+}
+
+/** Bonus of a category at a level: percent (or absolute HP for total_hp). */
+export function shopBonus(category, level) {
+  const p = SHOP_PROGRESSION[category];
+  if (!p) return 0;
+  const lv = clampInt(level, 0, p.length - 1);
+  return p[lv];
+}
+
+/** items.json stat key -> Arena Shop category (damage-like keys of single items). */
+const ITEM_STAT_TO_CATEGORY = {
+  phyDmg: 'physical_damage',
+  expDmg: 'explosive_damage',
+  eleDmg: 'electric_damage',
+  eneDmg: 'energy_damage',
+  heaDmg: 'heat_damage',
+  backfire: 'backfire_reduction',
+};
+
+function freshShop() {
+  return Object.fromEntries(SHOP_CATEGORIES.map((c) => [c, 0]));
+}
+
+function normalizeShop(shop) {
+  const out = freshShop();
+  if (shop && typeof shop === 'object') {
+    for (const c of SHOP_CATEGORIES) {
+      if (c in shop) out[c] = clampInt(shop[c], 0, shopMaxLevel(c));
+    }
+  }
+  return out;
+}
+
+// BMMechStatsResolver.getValueSub: Math.ceil(value * (100 + bonus) / 100)
+function buffPercent(value, category, shop) {
+  const pct = shopBonus(category, shop[category]);
+  if (pct === 0) return value;
+  return Math.ceil((value * (100 + pct)) / 100);
+}
+
+/**
+ * Applies Arena Shop buffs to the stats of ONE item (damage, energy/heat damage, backfire).
+ * Range-like values (arrays) are buffed element-wise. Returns a new object.
+ */
+export function buffItemStats(stats, shop) {
+  const s = normalizeShop(shop);
+  const out = {};
+  for (const [key, value] of Object.entries(stats)) {
+    const category = ITEM_STAT_TO_CATEGORY[key];
+    if (!category) {
+      out[key] = Array.isArray(value) ? value.slice() : value;
+    } else if (Array.isArray(value)) {
+      out[key] = value.map((v) => (typeof v === 'number' ? buffPercent(v, category, s) : v));
+    } else if (typeof value === 'number') {
+      out[key] = buffPercent(value, category, s);
+    } else {
+      out[key] = value;
+    }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// 3. Small helpers
+// ---------------------------------------------------------------------------
+
+function clampInt(value, min, max) {
+  const n = Math.trunc(Number(value));
+  if (!Number.isFinite(n)) return min;
+  return Math.min(max, Math.max(min, n));
+}
+
+// Python's round(): ties go to the even integer (matches the reference lerp()).
+function roundHalfEven(x) {
+  const f = Math.floor(x);
+  const d = x - f;
+  if (d < 0.5) return f;
+  if (d > 0.5) return f + 1;
+  return f % 2 === 0 ? f : f + 1;
+}
+
+// supermechs/serial/stat_providers.py: lower + round((upper - lower) * weight)
+function lerp(lower, upper, weight) {
+  return lower + roundHalfEven((upper - lower) * weight);
+}
+
+function lerpStat(lower, upper, weight) {
+  if (Array.isArray(upper)) {
+    const low = Array.isArray(lower) ? lower : [];
+    return upper.map((u, i) => (typeof u === 'number' && typeof low[i] === 'number' ? lerp(low[i], u, weight) : u));
+  }
+  if (typeof upper === 'number' && typeof lower === 'number') return lerp(lower, upper, weight);
+  return upper;
+}
+
+function copyStat(value) {
+  return Array.isArray(value) ? value.slice() : value;
+}
+
+function mergeBlock(target, block) {
+  for (const [key, value] of Object.entries(block)) target[key] = copyStat(value);
+}
+
+function has(obj, key) {
+  return obj != null && obj[key] !== undefined && obj[key] !== null;
+}
+
+function num(value) {
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0;
+}
+
+// ---------------------------------------------------------------------------
+// 4. Item registry (raw data/items.json records)
+// ---------------------------------------------------------------------------
+
+const REG = {
+  ready: false,
+  list: [],
+  byId: new Map(),
+  byName: new Map(),
+  meta: new Map(), // id -> { start, end, requireJump }
+  warnings: [],
+};
+
+function buildMeta(raw) {
+  let start = 0;
+  let end = 5;
+  const range = typeof raw.transform_range === 'string' ? raw.transform_range.split('-') : null;
+  if (range && range.length === 2 && range[0] in TIER_INITIAL && range[1] in TIER_INITIAL) {
+    start = TIER_INITIAL[range[0]];
+    end = TIER_INITIAL[range[1]];
+  } else {
+    const present = TIER_ORDER.map((t, i) => (raw[t] ? i : -1)).filter((i) => i >= 0);
+    if (present.length) {
+      start = present[0];
+      end = present[present.length - 1];
+    }
+  }
+  // supermechs/serial/items.py: tag "require_jump" if the START stage has advance/retreat
+  const startBlock = raw[TIER_ORDER[start]] || {};
+  const requireJump = has(startBlock, 'advance') || has(startBlock, 'retreat');
+  return { start, end, requireJump };
+}
+
+function registerItems(list) {
+  REG.list = [];
+  REG.byId.clear();
+  REG.byName.clear();
+  REG.meta.clear();
+  REG.warnings = [];
+  for (const raw of list) {
+    if (!raw || typeof raw.id !== 'number' || typeof raw.type !== 'string') continue;
+    REG.list.push(raw);
+    REG.byId.set(raw.id, raw);
+    REG.byName.set(String(raw.name).toLowerCase(), raw);
+    const meta = buildMeta(raw);
+    REG.meta.set(raw.id, meta);
+    // Some items (3 mythical torsos) have no weight in the source data.
+    const weight = getItemStats(raw, TIER_ORDER[meta.start], 0).weight;
+    if (typeof weight !== 'number') {
+      REG.warnings.push(`Item "${raw.name}" (id ${raw.id}) has no weight in items.json; counted as 0 kg.`);
+    }
+  }
+  REG.ready = REG.list.length > 0;
+}
+
+function looksLikeRawList(list) {
+  return Array.isArray(list) && list.length > 0 && typeof list[0] === 'object' && 'transform_range' in list[0];
+}
+
+/**
+ * Loads item data and the saved state. Safe to call more than once.
+ * options.items: optional array of RAW items.json records (otherwise data/items.json is fetched).
+ */
+export async function initMech(options = {}) {
+  let list = null;
+  const given = options.items && options.items.list ? options.items.list : options.items;
+  if (looksLikeRawList(given)) list = given;
+
+  if (!list) {
+    const url = (CFG && CFG.PATHS && (CFG.PATHS.items || CFG.PATHS.itemsJson)) || 'data/items.json';
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`mech.js: cannot load ${url} (${response.status})`);
+    const json = await response.json();
+    list = Array.isArray(json) ? json : json.items;
+  }
+  registerItems(list);
+  loadState();
+  for (const w of REG.warnings) console.warn('[mech]', w);
+  emit('init');
+  return REG.ready;
+}
+
+export function isReady() {
+  return REG.ready;
+}
+
+export function getAllItems() {
+  return REG.list.slice();
+}
+
+export function getItemById(id) {
+  return REG.byId.get(id) || null;
+}
+
+export function getItemByName(name) {
+  return REG.byName.get(String(name).toLowerCase()) || null;
+}
+
+export function getItemsByType(type) {
+  return REG.list.filter((i) => i.type === type);
+}
+
+/** Items that can be put into the given slot id. */
+export function getItemsForSlot(slotId) {
+  const type = slotType(slotId);
+  return type ? getItemsByType(type) : [];
+}
+
+export function getDataWarnings() {
+  return REG.warnings.slice();
+}
+
+function toRaw(itemOrId) {
+  if (itemOrId && typeof itemOrId === 'object') return itemOrId;
+  return REG.byId.get(itemOrId) || null;
+}
+
+function metaOf(raw) {
+  return REG.meta.get(raw.id) || buildMeta(raw);
+}
+
+// ---------------------------------------------------------------------------
+// 5. Tiers, levels and stats of a single item
+// ---------------------------------------------------------------------------
+
+function levelCap(tier) {
+  if (tier === 'divine') return 0;
+  const cfgMax = CFG && CFG.MAX_LEVEL;
+  const fromCfg = cfgMax && pickNumber(cfgMax[tier], cfgMax[String(tier).toUpperCase()]);
+  if (typeof fromCfg === 'number' && fromCfg > 0) return fromCfg;
+  return FALLBACK_MAX_LEVEL[tier];
+}
+
+/** Tier names this item can have, lowest first (from transform_range). */
+export function itemTiers(itemOrId) {
+  const raw = toRaw(itemOrId);
+  if (!raw) return [];
+  const { start, end } = metaOf(raw);
+  return TIER_ORDER.slice(start, end + 1);
+}
+
+/** Highest 0-based level of the item at a tier (0 if the tier has static stats). */
+export function itemMaxLevel(itemOrId, tier) {
+  const raw = toRaw(itemOrId);
+  if (!raw) return 0;
+  const t = itemTiers(raw).includes(tier) ? tier : itemTiers(raw)[0];
+  return raw['max_' + t] ? levelCap(t) : 0;
+}
+
+/** Stats of an item at tier/level (items.json keys). Arrays are [min, max]. */
+export function getItemStats(itemOrId, tier, level = 0) {
+  const raw = toRaw(itemOrId);
+  if (!raw) return {};
+  const meta = metaOf(raw);
+  let tierIndex = TIER_ORDER.indexOf(tier);
+  if (tierIndex < meta.start) tierIndex = meta.start;
+  if (tierIndex > meta.end) tierIndex = meta.end;
+
+  // Stats not repeated in a higher tier carry over from the lower ones (rolling merge).
+  const stats = {};
+  for (let i = meta.start; i <= tierIndex; i++) {
+    const block = raw[TIER_ORDER[i]];
+    if (block) mergeBlock(stats, block);
+  }
+
+  const tierName = TIER_ORDER[tierIndex];
+  const maxBlock = raw['max_' + tierName];
+  if (!maxBlock) return stats;
+
+  const maxLevel = levelCap(tierName);
+  const lv = clampInt(level, 0, maxLevel);
+  if (lv === 0 || maxLevel === 0) return stats;
+  if (lv === maxLevel) {
+    mergeBlock(stats, maxBlock);
+    return stats;
+  }
+  const weight = lv / maxLevel;
+  for (const [key, upper] of Object.entries(maxBlock)) {
+    stats[key] = lerpStat(stats[key], upper, weight);
+  }
+  return stats;
+}
+
+/** Creates an item ref. Defaults: first tier, level 0. */
+export function makeItemRef(id, tier, level = 0) {
+  const raw = toRaw(id);
+  if (!raw) return null;
+  const tiers = itemTiers(raw);
+  const t = tiers.includes(tier) ? tier : tiers[0];
+  return { id: raw.id, tier: t, level: clampInt(level, 0, itemMaxLevel(raw, t)) };
+}
+
+/** Creates an item ref at final tier and max level. */
+export function makeMaxedRef(id) {
+  const raw = toRaw(id);
+  if (!raw) return null;
+  const tiers = itemTiers(raw);
+  const t = tiers[tiers.length - 1];
+  return { id: raw.id, tier: t, level: itemMaxLevel(raw, t) };
+}
+
+/** Level text shown in the UI: "max" at final tier and level, otherwise level + 1. */
+export function itemDisplayLevel(ref) {
+  const raw = ref && toRaw(ref.id);
+  if (!raw) return '';
+  const tiers = itemTiers(raw);
+  const finalTier = tiers[tiers.length - 1];
+  if (ref.tier === finalTier && ref.level >= itemMaxLevel(raw, ref.tier)) return 'max';
+  return String(ref.level + 1);
+}
+
+/** Whether the item needs jumping legs (has advance/retreat). */
+export function itemRequiresJump(itemOrId) {
+  const raw = toRaw(itemOrId);
+  return raw ? metaOf(raw).requireJump : false;
+}
+
+function sanitizeRef(ref) {
+  if (!ref || typeof ref !== 'object') return null;
+  return makeItemRef(ref.id, ref.tier, ref.level);
+}
+
+// ---------------------------------------------------------------------------
+// 6. Builds: creation, equip rules, validation
+// ---------------------------------------------------------------------------
+
+export function createEmptyBuild(name = '') {
+  return { name, slots: {} };
+}
+
+function cloneBuild(build) {
+  const slots = {};
+  for (const [slotId, ref] of Object.entries(build.slots || {})) {
+    if (ref) slots[slotId] = { id: ref.id, tier: ref.tier, level: ref.level };
+  }
+  return { name: build.name || '', slots };
+}
+
+// Resolved parts of a build, in SLOT_DEFS order. Unknown items are skipped.
+function resolveParts(build) {
+  const parts = [];
+  for (const def of SLOT_DEFS) {
+    const ref = build.slots && build.slots[def.id];
+    if (!ref) continue;
+    const raw = REG.byId.get(ref.id);
+    if (!raw) continue;
+    parts.push({ slot: def.id, slotType: def.type, ref, raw, stats: getItemStats(raw, ref.tier, ref.level) });
+  }
+  return parts;
+}
+
+function exclusiveKeys(stats) {
+  return RULES.EXCLUSIVE_STATS.filter((k) => has(stats, k));
+}
+
+function legsJump(build) {
+  const ref = build.slots && build.slots.legs;
+  if (!ref) return null; // unknown: no legs yet
+  const raw = REG.byId.get(ref.id);
+  if (!raw) return null;
+  return num(getItemStats(raw, ref.tier, ref.level).jump);
+}
+
+function buildNeedsJump(build, ignoreSlot) {
+  for (const [slotId, ref] of Object.entries(build.slots || {})) {
+    if (!ref || slotId === ignoreSlot) continue;
+    if (itemRequiresJump(ref.id)) return true;
+  }
+  return false;
+}
+
+/**
+ * Checks whether a ref may be placed into a slot of a build.
+ * Does NOT check weight (weight only blocks entering a battle, see validateBuild).
+ * Returns { ok, reason?, message? }.
+ */
+export function canEquip(build, slotId, ref) {
+  const type = slotType(slotId);
+  if (!type) return fail('BAD_SLOT', 'Неизвестный слот');
+  const clean = sanitizeRef(ref);
+  if (!clean) return fail('UNKNOWN_ITEM', 'Неизвестный предмет');
+  const raw = REG.byId.get(clean.id);
+  if (raw.type !== type) return fail('WRONG_SLOT', 'Предмет не подходит для этого слота');
+  if (ref.tier !== undefined && !itemTiers(raw).includes(ref.tier)) {
+    return fail('TIER_UNREACHABLE', 'У предмета нет такого тира');
+  }
+
+  const stats = getItemStats(raw, clean.tier, clean.level);
+
+  // Resistance stack: phyRes/expRes/eleRes at most once among all modules.
+  if (type === 'MODULE') {
+    const mine = exclusiveKeys(stats);
+    if (mine.length) {
+      for (const other of SLOT_IDS) {
+        if (slotType(other) !== 'MODULE' || other === slotId) continue;
+        const otherRef = build.slots && build.slots[other];
+        if (!otherRef || !REG.byId.has(otherRef.id)) continue;
+        const otherKeys = exclusiveKeys(getItemStats(otherRef.id, otherRef.tier, otherRef.level));
+        if (mine.some((k) => otherKeys.includes(k))) {
+          return fail('RESIST_STACK', 'Резист уже есть в другом модуле (можно только один модуль на каждый резист)');
+        }
+      }
+    }
+  }
+
+  // Items with advance/retreat need legs that can jump (tag "require_jump").
+  if (type === 'LEGS') {
+    if (num(stats.jump) <= 0 && buildNeedsJump(build, 'legs')) {
+      return fail('REQUIRE_JUMP', 'Этим ногам не хватает прыжка для установленного оружия');
+    }
+  } else if (metaOf(raw).requireJump) {
+    const jump = legsJump(build);
+    if (jump !== null && jump <= 0) {
+      return fail('REQUIRE_JUMP', 'Для этого предмета нужны ноги с прыжком');
+    }
+  }
+  return { ok: true };
+}
+
+function fail(reason, message) {
+  return { ok: false, reason, message };
+}
+
+/** First free slot of the type in a build, or null if all are taken. */
+export function findFreeSlot(build, type) {
+  for (const id of slotsForType(type)) {
+    if (!(build.slots && build.slots[id])) return id;
+  }
+  return null;
+}
+
+/**
+ * Full build validation. errors block entering a battle, warnings do not.
+ * opts.shop overrides the stored Arena Shop levels.
+ */
+export function validateBuild(build, opts = {}) {
+  const errors = [];
+  const warnings = [];
+  const add = (list, code, message, slot) => list.push(slot ? { code, message, slot } : { code, message });
+
+  for (const [slotId, ref] of Object.entries(build.slots || {})) {
+    if (!ref) continue;
+    if (!slotType(slotId)) {
+      add(errors, 'BAD_SLOT', 'Неизвестный слот', slotId);
+    } else if (!REG.byId.has(ref.id)) {
+      add(errors, 'UNKNOWN_ITEM', 'Неизвестный предмет', slotId);
+    } else if (REG.byId.get(ref.id).type !== slotType(slotId)) {
+      add(errors, 'WRONG_SLOT', 'Предмет в неподходящем слоте', slotId);
+    }
+  }
+
+  if (!(build.slots && build.slots.torso)) add(errors, 'NO_TORSO', 'Не установлен торс', 'torso');
+  if (!(build.slots && build.slots.legs)) add(errors, 'NO_LEGS', 'Не установлены ноги', 'legs');
+
+  // Re-check module resist stacking and jump requirement on the stored build.
+  for (const slotId of SLOT_IDS) {
+    const ref = build.slots && build.slots[slotId];
+    if (!ref || !REG.byId.has(ref.id)) continue;
+    const without = cloneBuild(build);
+    delete without.slots[slotId];
+    const res = canEquip(without, slotId, ref);
+    if (!res.ok && (res.reason === 'RESIST_STACK' || res.reason === 'REQUIRE_JUMP')) {
+      add(errors, res.reason, res.message, slotId);
+    }
+  }
+
+  const stats = computeMechStats(build, opts);
+  if (stats.overweight) {
+    add(errors, 'OVERWEIGHT', `Перевес: ${stats.weight} кг при пределе ${MAX_ALLOWED_WEIGHT} кг`);
+  } else if (stats.overloadKg > 0) {
+    add(warnings, 'OVERLOADED', `Перегруз ${stats.overloadKg} кг: −${stats.hpPenalty} HP`);
+  }
+  if (stats.invalidHp && build.slots && build.slots.torso) {
+    add(errors, 'INVALID_HP', 'После штрафа за перегруз HP меньше 1');
+  }
+  if (!stats.weaponCount) add(warnings, 'NO_WEAPONS', 'Нет оружия');
+
+  return { ok: errors.length === 0, errors, warnings, stats };
+}
+
+// ---------------------------------------------------------------------------
+// 7. Mech stats
+// ---------------------------------------------------------------------------
+
+/**
+ * Final stats of a build.
+ *   opts.shop                  Arena Shop levels (default: stored levels)
+ *   opts.applyOverloadPenalty  false -> no HP penalty for overload (default true)
+ * Returned fields (all numbers unless noted):
+ *   weight, overloadKg, overweight(bool), hpPenalty,
+ *   hp (final max HP), invalidHp(bool),
+ *   energyMax, energyRegen, heatMax, heatCooling,
+ *   resist { phy, exp, ele }, walk, jump, weaponCount,
+ *   base { ... same values before Arena Shop and before overload penalty }
+ */
+export function computeMechStats(build, opts = {}) {
+  const shop = normalizeShop(opts.shop !== undefined ? opts.shop : state.shop);
+  const parts = resolveParts(build);
+
+  let weight = 0;
+  let weaponCount = 0;
+  const sum = { health: 0, eneCap: 0, eneReg: 0, heaCap: 0, heaCol: 0, phyRes: 0, expRes: 0, eleRes: 0 };
+  let legs = null;
+  for (const part of parts) {
+    weight += num(part.stats.weight);
+    if (part.slotType === 'TOP_WEAPON' || part.slotType === 'SIDE_WEAPON') weaponCount++;
+    if (part.slotType === 'LEGS') legs = part;
+    if (BODY_STAT_TYPES.has(part.slotType)) {
+      for (const key of Object.keys(sum)) sum[key] += num(part.stats[key]);
+    }
+  }
+
+  const overloadKg = Math.max(0, weight - RULES.MAX_WEIGHT);
+  const hpPenalty = opts.applyOverloadPenalty === false ? 0 : overloadKg * RULES.HP_PENALTY_PER_KG;
+  const hpAddon = shopBonus('total_hp', shop.total_hp);
+  const hp = sum.health - hpPenalty + hpAddon;
+
+  return {
+    weight,
+    overloadKg,
+    overweight: weight > MAX_ALLOWED_WEIGHT,
+    hpPenalty,
+    hp,
+    invalidHp: hp < 1,
+    energyMax: buffPercent(sum.eneCap, 'energy_capacity', shop),
+    energyRegen: buffPercent(sum.eneReg, 'energy_regeneration', shop),
+    heatMax: buffPercent(sum.heaCap, 'heat_capacity', shop),
+    heatCooling: buffPercent(sum.heaCol, 'heat_cooling', shop),
+    resist: {
+      phy: buffPercent(sum.phyRes, 'physical_resistance', shop),
+      exp: buffPercent(sum.expRes, 'explosive_resistance', shop),
+      ele: buffPercent(sum.eleRes, 'electric_resistance', shop),
+    },
+    walk: legs ? num(legs.stats.walk) : 0,
+    jump: legs ? num(legs.stats.jump) : 0,
+    weaponCount,
+    base: {
+      hp: sum.health,
+      energyMax: sum.eneCap,
+      energyRegen: sum.eneReg,
+      heatMax: sum.heaCap,
+      heatCooling: sum.heaCol,
+      resist: { phy: sum.phyRes, exp: sum.expRes, ele: sum.eleRes },
+    },
+  };
+}
+
+/** Total weight of a build in kg. */
+export function buildWeight(build) {
+  return computeMechStats(build).weight;
+}
+
+/**
+ * Snapshot of a build for battle.js / render.js / ai.js.
+ * Item stats of damage dealers already include Arena Shop buffs (item.stats),
+ * unbuffed values stay in item.baseStats. Returns null if the build cannot fight
+ * (check validateBuild for the reasons) unless opts.force is true.
+ *   items: { torso, legs, drone, charge, hook, teleporter }  (item or null)
+ *   top:   [top1, top2]    side: [side1..side4]    modules: [module1..module8]  (item or null)
+ */
+export function getBattleMech(build, opts = {}) {
+  const shop = normalizeShop(opts.shop !== undefined ? opts.shop : state.shop);
+  const check = validateBuild(build, { ...opts, shop });
+  if (!check.ok && !opts.force) return null;
+
+  const bySlot = {};
+  for (const part of resolveParts(build)) {
+    const buffed = DAMAGE_TYPES.has(part.slotType) ? buffItemStats(part.stats, shop) : part.stats;
+    bySlot[part.slot] = {
+      slot: part.slot,
+      id: part.raw.id,
+      name: part.raw.name,
+      type: part.raw.type,
+      element: part.raw.element,
+      tags: (part.raw.tags || []).slice(),
+      tier: part.ref.tier,
+      level: part.ref.level,
+      stats: buffed,
+      baseStats: part.stats,
+      attachment: part.raw.attachment || null,
+      raw: part.raw,
+    };
+  }
+  const pick = (ids) => ids.map((id) => bySlot[id] || null);
+  return {
+    name: build.name || '',
+    stats: check.stats,
+    items: {
+      torso: bySlot.torso || null,
+      legs: bySlot.legs || null,
+      drone: bySlot.drone || null,
+      charge: bySlot.charge || null,
+      hook: bySlot.hook || null,
+      teleporter: bySlot.teleporter || null,
+    },
+    top: pick(['top1', 'top2']),
+    side: pick(['side1', 'side2', 'side3', 'side4']),
+    modules: pick(SLOT_IDS.filter((id) => slotType(id) === 'MODULE')),
+    errors: check.errors,
+    warnings: check.warnings,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 8. State: mechs, Arena Shop, sandbox flag, localStorage
+// ---------------------------------------------------------------------------
+
+const STORE_VERSION = 1;
+const STORE_KEY =
+  (CFG && CFG.STORAGE && typeof CFG.STORAGE === 'object' && (CFG.STORAGE.mechs || CFG.STORAGE.mechState)) ||
+  'supermechs.mechs.v1';
+
+const state = {
+  sandbox: false,
+  selected: 0,
+  mechs: Array.from({ length: RULES.MECH_COUNT }, (_, i) => createEmptyBuild(`Mech ${i + 1}`)),
+  shop: freshShop(),
+};
+
+let memoryStore = null; // used if localStorage is unavailable
+
+function storageGet() {
+  try {
+    if (typeof localStorage !== 'undefined') return localStorage.getItem(STORE_KEY);
+  } catch (e) {
+    /* private mode or blocked storage */
+  }
+  return memoryStore;
+}
+
+function storageSet(text) {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(STORE_KEY, text);
+      return;
+    }
+  } catch (e) {
+    /* fall through to memory */
+  }
+  memoryStore = text;
+}
+
+function storageRemove() {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.removeItem(STORE_KEY);
+  } catch (e) {
+    /* ignore */
+  }
+  memoryStore = null;
+}
+
+export function saveState() {
+  const payload = {
+    version: STORE_VERSION,
+    sandbox: state.sandbox,
+    selected: state.selected,
+    shop: state.shop,
+    mechs: state.mechs.map((m) => ({ name: m.name, slots: m.slots })),
+  };
+  storageSet(JSON.stringify(payload));
+}
+
+function loadState() {
+  let data = null;
+  try {
+    const text = storageGet();
+    data = text ? JSON.parse(text) : null;
+  } catch (e) {
+    data = null;
+  }
+  if (!data || data.version !== STORE_VERSION) return;
+
+  state.sandbox = !!data.sandbox;
+  state.selected = clampInt(data.selected, 0, RULES.MECH_COUNT - 1);
+  state.shop = normalizeShop(data.shop);
+  if (Array.isArray(data.mechs)) {
+    for (let i = 0; i < RULES.MECH_COUNT; i++) {
+      const saved = data.mechs[i];
+      const build = createEmptyBuild(saved && typeof saved.name === 'string' ? saved.name : `Mech ${i + 1}`);
+      if (saved && saved.slots && typeof saved.slots === 'object') {
+        for (const slotId of SLOT_IDS) {
+          const ref = sanitizeRef(saved.slots[slotId]);
+          if (ref && REG.byId.get(ref.id).type === slotType(slotId)) build.slots[slotId] = ref;
+        }
+      }
+      state.mechs[i] = build;
+    }
+  }
+}
+
+function emit(reason, mechIndex) {
+  if (typeof window === 'undefined' || typeof CustomEvent === 'undefined') return;
+  window.dispatchEvent(new CustomEvent('mech:change', { detail: { reason, mech: mechIndex } }));
+}
+
+function checkIndex(index) {
+  return Number.isInteger(index) && index >= 0 && index < state.mechs.length;
+}
+
+export function getMechCount() {
+  return state.mechs.length;
+}
+
+/** Build of the mech (0-based index). The returned object is live: change it only through equip/unequip. */
+export function getMech(index) {
+  return checkIndex(index) ? state.mechs[index] : null;
+}
+
+export function getSelectedMech() {
+  return state.selected;
+}
+
+export function setSelectedMech(index) {
+  if (!checkIndex(index)) return false;
+  state.selected = index;
+  saveState();
+  emit('select', index);
+  return true;
+}
+
+export function renameMech(index, name) {
+  if (!checkIndex(index)) return false;
+  state.mechs[index].name = String(name).slice(0, 24);
+  saveState();
+  emit('rename', index);
+  return true;
+}
+
+/**
+ * Puts an item into a slot (replacing what is there).
+ * Returns { ok, reason?, message?, replaced? }.
+ */
+export function equip(index, slotId, ref) {
+  if (!checkIndex(index)) return fail('BAD_MECH', 'Нет такого меха');
+  const clean = sanitizeRef(ref);
+  const check = canEquip(state.mechs[index], slotId, clean || ref);
+  if (!check.ok) return check;
+  const replaced = state.mechs[index].slots[slotId] || null;
+  state.mechs[index].slots[slotId] = clean;
+  saveState();
+  emit('equip', index);
+  return { ok: true, replaced };
+}
+
+/** Equips into the first free slot of the item's type. Returns the same result plus { slot }. */
+export function equipAuto(index, ref) {
+  if (!checkIndex(index)) return fail('BAD_MECH', 'Нет такого меха');
+  const raw = ref && toRaw(ref.id);
+  if (!raw) return fail('UNKNOWN_ITEM', 'Неизвестный предмет');
+  const slot = findFreeSlot(state.mechs[index], raw.type);
+  if (!slot) return fail('NO_FREE_SLOT', 'Нет свободного слота');
+  const result = equip(index, slot, ref);
+  return result.ok ? { ...result, slot } : result;
+}
+
+/** Changes tier and/or level of an equipped item. Returns { ok, reason?, message? }. */
+export function updateEquipped(index, slotId, changes) {
+  if (!checkIndex(index)) return fail('BAD_MECH', 'Нет такого меха');
+  const current = state.mechs[index].slots[slotId];
+  if (!current) return fail('EMPTY_SLOT', 'Слот пуст');
+  const tier = changes && changes.tier !== undefined ? changes.tier : current.tier;
+  const level = changes && changes.level !== undefined ? changes.level : current.level;
+  return equip(index, slotId, { id: current.id, tier, level });
+}
+
+export function unequip(index, slotId) {
+  if (!checkIndex(index) || !slotType(slotId)) return false;
+  if (!state.mechs[index].slots[slotId]) return false;
+  delete state.mechs[index].slots[slotId];
+  saveState();
+  emit('unequip', index);
+  return true;
+}
+
+export function clearMech(index) {
+  if (!checkIndex(index)) return false;
+  state.mechs[index].slots = {};
+  saveState();
+  emit('clear', index);
+  return true;
+}
+
+/** Stats / validation / battle snapshot of a stored mech (0-based index). */
+export function getMechStats(index, opts) {
+  return checkIndex(index) ? computeMechStats(state.mechs[index], opts) : null;
+}
+
+export function validateMech(index, opts) {
+  return checkIndex(index) ? validateBuild(state.mechs[index], opts) : null;
+}
+
+export function getBattleMechByIndex(index, opts) {
+  return checkIndex(index) ? getBattleMech(state.mechs[index], opts) : null;
+}
+
+// --- Arena Shop levels -------------------------------------------------------
+
+export function getShop() {
+  return { ...state.shop };
+}
+
+export function setShopLevel(category, level) {
+  if (!SHOP_CATEGORIES.includes(category)) return false;
+  state.shop[category] = clampInt(level, 0, shopMaxLevel(category));
+  saveState();
+  emit('shop');
+  return true;
+}
+
+export function maxShop() {
+  for (const c of SHOP_CATEGORIES) state.shop[c] = shopMaxLevel(c);
+  saveState();
+  emit('shop');
+}
+
+export function resetShop() {
+  state.shop = freshShop();
+  saveState();
+  emit('shop');
+}
+
+// --- Sandbox flag ------------------------------------------------------------
+
+export function isSandbox() {
+  return state.sandbox;
+}
+
+export function setSandbox(enabled) {
+  state.sandbox = !!enabled;
+  saveState();
+  emit('sandbox');
+}
+
+// --- Reset -------------------------------------------------------------------
+
+/** Wipes mechs, Arena Shop and sandbox flag (also from localStorage). */
+export function resetAll() {
+  state.sandbox = false;
+  state.selected = 0;
+  state.shop = freshShop();
+  state.mechs = Array.from({ length: RULES.MECH_COUNT }, (_, i) => createEmptyBuild(`Mech ${i + 1}`));
+  storageRemove();
+  emit('reset');
 }
 
 
@@ -64528,1052 +65524,6 @@ package net.battleMechsMulti.screens
 
 
 
-===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/screens/BMScreenBattleInterfaceEmotes.as =====
-package net.battleMechsMulti.screens
-{
-   import flash.display.MovieClip;
-   import flash.display.Sprite;
-   import flash.text.TextField;
-   import net.battleMechsMulti.data.BattleTypeResolver;
-   import net.battleMechsMulti.managers.BMScreensManager;
-   import net.battleMechsMulti.mobiles.BMPlayerData;
-   import net.battleMechsMulti.mobiles.BMPlayerProfile;
-   import net.battleMechsMulti.mobiles.buttons.BMButtonEmote;
-   import net.battleMechsMulti.mobiles.buttons.BMButton_pictureI;
-   
-   [Embed(source="/_assets/assets.swf", symbol="symbol3802")]
-   public class BMScreenBattleInterfaceEmotes extends BMBaseScreen
-   {
-      
-      public var mcButtonsHolder:Sprite;
-      
-      public var mcBackground:Sprite;
-      
-      public var txtChatInput:TextField;
-      
-      public var mcSizer_btnChatEnable:Sprite;
-      
-      public var mcSizer_btnChatDisable:Sprite;
-      
-      public var mcSizer_btnSendMessage:Sprite;
-      
-      public var mcSizer_btnEmote1:Sprite;
-      
-      public var mcSizer_btnEmote2:Sprite;
-      
-      public var mcSizer_btnEmote3:Sprite;
-      
-      public var mcSizer_btnEmote4:Sprite;
-      
-      public var mcSizer_btnEmote5:Sprite;
-      
-      public var mcSizer_btnEmote6:Sprite;
-      
-      public var mcSizer_btnEmote7:Sprite;
-      
-      public var mcSizer_btnEmote8:Sprite;
-      
-      public var btnEmote1:BMButtonEmote;
-      
-      public var btnEmote2:BMButtonEmote;
-      
-      public var btnEmote3:BMButtonEmote;
-      
-      public var btnEmote4:BMButtonEmote;
-      
-      public var btnEmote5:BMButtonEmote;
-      
-      public var btnEmote6:BMButtonEmote;
-      
-      public var btnEmote7:BMButtonEmote;
-      
-      public var btnEmote8:BMButtonEmote;
-      
-      public var btnSendMessage:BMButton_pictureI;
-      
-      public var btnChatEnable:BMButton_pictureI;
-      
-      public var btnChatDisable:BMButton_pictureI;
-      
-      public var mcSandClock:MovieClip;
-      
-      private var _firestRefresh:Boolean = true;
-      
-      private var _buttonPictures:Array = new Array();
-      
-      private var _emoteCooldown:uint;
-      
-      private var _screenStatus:String;
-      
-      private var _sendMessageCooldown:Number;
-      
-      private const EXIT_Y_POS:Number = -150;
-      
-      private var EMOTE_COOLDOWN:uint = 200;
-      
-      public const TOTAL_EMOTES:uint = 8;
-      
-      private const SEND_MESSAGE_COOLDOWN:uint = 60;
-      
-      public function BMScreenBattleInterfaceEmotes()
-      {
-         super();
-      }
-      
-      public function initialize() : void
-      {
-         generateSingletonClassesPointers("");
-         setLanguageManagerScreenName("battleInterfaceBottom");
-         this.txtChatInput.restrict = "^<>&";
-      }
-      
-      public function refreshScreen() : void
-      {
-         var _loc1_:Function = null;
-         var _loc2_:Function = null;
-         var _loc3_:Function = null;
-         var _loc4_:uint = 0;
-         var _loc5_:Function = null;
-         var _loc6_:Function = null;
-         var _loc7_:Function = null;
-         if(this._firestRefresh)
-         {
-            this._buttonPictures[1] = "welcome";
-            this._buttonPictures[2] = "wellPlayed";
-            this._buttonPictures[3] = "happy";
-            this._buttonPictures[4] = "showOff";
-            this._buttonPictures[5] = "bored";
-            this._buttonPictures[6] = "angry";
-            this._buttonPictures[7] = "tease";
-            this._buttonPictures[8] = "threaten";
-            _loc1_ = this.emoteClicked;
-            _loc2_ = this.emoteMouseOver;
-            _loc3_ = this.emoteMouseOut;
-            _loc4_ = 1;
-            while(_loc4_ <= this.TOTAL_EMOTES)
-            {
-               screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_INTERFACE_EMOTES,"btnEmote" + _loc4_,"emote");
-               this["btnEmote" + _loc4_].initialize("",_loc4_,_loc1_,_loc2_,_loc3_,dataM.runAsMobile);
-               this["btnEmote" + _loc4_].setPicture(externalAssetsM.getAsset("general","emote_" + this._buttonPictures[_loc4_]));
-               _loc4_++;
-            }
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_INTERFACE_EMOTES,"btnChatEnable","pictureI");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_INTERFACE_EMOTES,"btnChatDisable","pictureI");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_INTERFACE_EMOTES,"btnSendMessage","pictureI");
-            _loc5_ = this.chatEnableClicked;
-            _loc6_ = this.chatDisableClicked;
-            _loc7_ = this.sendChatMessageClicked;
-            if(dataM.runAsMobile)
-            {
-               _loc7_ = null;
-            }
-            this.btnChatEnable.initialize("","",externalAssetsM.getAsset("general","interface_chatUnBlock"),null,_loc5_,dataM.runAsMobile);
-            this.btnChatDisable.initialize("","",externalAssetsM.getAsset("general","interface_chatBlock"),null,_loc6_,dataM.runAsMobile);
-            this.btnSendMessage.initialize("","",externalAssetsM.getAsset("general","interface_chat"),null,_loc7_,dataM.runAsMobile);
-            this._firestRefresh = false;
-         }
-         if(dataM.clientRunningLocally || dataM.specialUser)
-         {
-         }
-         this._emoteCooldown = this.EMOTE_COOLDOWN;
-         this._screenStatus = "closed";
-         y = this.EXIT_Y_POS;
-         this.txtChatInput.text = "";
-         this._sendMessageCooldown = 0;
-         this.refreshSendMessageButton();
-         this.refreshChatEnableDisableButtons();
-      }
-      
-      public function onEnterFrameTrigger() : void
-      {
-         ++this._emoteCooldown;
-         if(parent != null)
-         {
-            if(this._emoteCooldown == this.EMOTE_COOLDOWN)
-            {
-               this.refreshEmoteButtons();
-               this.hideSandClock();
-            }
-            this.openCloseHandler();
-            if(this._sendMessageCooldown > 0)
-            {
-               --this._sendMessageCooldown;
-               if(this._sendMessageCooldown == 0)
-               {
-                  this.refreshSendMessageButton();
-               }
-            }
-         }
-      }
-      
-      private function openCloseHandler() : void
-      {
-         switch(this._screenStatus)
-         {
-            case "opening":
-               if(y < -1)
-               {
-                  y += Math.abs(y * 0.3);
-               }
-               else
-               {
-                  y = 0;
-                  if(screensM.screenBattleInterfaceEmotes.parent != null)
-                  {
-                     screensM.screenBattleInterfaceEmotes.parent.removeChild(screensM.screenBattleInterfaceEmotes);
-                  }
-                  screensM.screenBattleInterfaceTop.addChild(screensM.screenBattleInterfaceEmotes);
-                  this._screenStatus = "opened";
-               }
-               break;
-            case "closing":
-               if(y > this.EXIT_Y_POS + 1)
-               {
-                  y -= (y - this.EXIT_Y_POS) * 0.3;
-               }
-               else
-               {
-                  y = this.EXIT_Y_POS;
-                  this.removeMe();
-                  this._screenStatus = "closed";
-               }
-               break;
-            case "opened":
-            case "closed":
-         }
-      }
-      
-      public function openMe() : void
-      {
-         if(this._screenStatus == "closed")
-         {
-            if(screensM.screenBattleInterfaceEmotes.parent != null)
-            {
-               screensM.screenBattleInterfaceEmotes.parent.removeChild(screensM.screenBattleInterfaceEmotes);
-            }
-            screensM.screenBattleInterfaceTop.mcEmotesAnimationHolder.addChild(screensM.screenBattleInterfaceEmotes);
-            if(this._emoteCooldown >= this.EMOTE_COOLDOWN)
-            {
-               this.hideSandClock();
-            }
-            else
-            {
-               this.showSandClock();
-            }
-            this.refreshEmoteButtons();
-            this._screenStatus = "opening";
-         }
-      }
-      
-      public function closeMe() : void
-      {
-         if(this._screenStatus == "opened")
-         {
-            this._screenStatus = "closing";
-            if(screensM.screenBattleInterfaceEmotes.parent != null)
-            {
-               screensM.screenBattleInterfaceEmotes.parent.removeChild(screensM.screenBattleInterfaceEmotes);
-            }
-            screensM.screenBattleInterfaceTop.mcEmotesAnimationHolder.addChild(screensM.screenBattleInterfaceEmotes);
-         }
-      }
-      
-      public function getStatus() : String
-      {
-         return this._screenStatus;
-      }
-      
-      public function chatDisableClicked() : void
-      {
-         var _loc1_:BMPlayerProfile = dataM["player" + dataM.player1PlayerID + "Profile"];
-         _loc1_.allowBattleChatMessages = false;
-         this.refreshEmoteButtons();
-         this.refreshChatEnableDisableButtons();
-         this.refreshSendMessageButton();
-      }
-      
-      public function chatEnableClicked() : void
-      {
-         var _loc1_:BMPlayerProfile = dataM["player" + dataM.player1PlayerID + "Profile"];
-         _loc1_.allowBattleChatMessages = true;
-         this.refreshEmoteButtons();
-         this.refreshChatEnableDisableButtons();
-         this.refreshSendMessageButton();
-      }
-      
-      private function refreshChatEnableDisableButtons() : void
-      {
-         var _loc1_:BMPlayerProfile = dataM["player" + dataM.player1PlayerID + "Profile"];
-         if(_loc1_.allowBattleChatMessages)
-         {
-            this.btnChatEnable.visible = false;
-            this.btnChatDisable.visible = true;
-         }
-         else
-         {
-            this.btnChatEnable.visible = true;
-            this.btnChatDisable.visible = false;
-         }
-      }
-      
-      public function refreshSendMessageButton() : void
-      {
-         var _loc1_:BMPlayerProfile = dataM["player" + dataM.player1PlayerID + "Profile"];
-         if(_loc1_.allowBattleChatMessages)
-         {
-            if(this._sendMessageCooldown == 0)
-            {
-               this.btnSendMessage.enableMe();
-            }
-            else
-            {
-               this.btnSendMessage.disableMe();
-            }
-         }
-         else
-         {
-            this.btnSendMessage.disableMe();
-         }
-      }
-      
-      public function chatEnterClicked() : void
-      {
-         this.sendChatMessageClicked();
-      }
-      
-      public function sendChatMessageClicked() : void
-      {
-         var _loc2_:String = null;
-         var _loc3_:uint = 0;
-         var _loc4_:String = null;
-         var _loc5_:String = null;
-         var _loc6_:uint = 0;
-         var _loc1_:BMPlayerProfile = dataM["player" + dataM.player1PlayerID + "Profile"];
-         if(_loc1_.allowBattleChatMessages)
-         {
-            _loc2_ = "";
-            _loc3_ = 0;
-            while(_loc3_ < this.txtChatInput.text.length)
-            {
-               _loc5_ = this.txtChatInput.text.substr(_loc3_,1);
-               if(_loc5_ != "")
-               {
-                  _loc2_ += _loc5_;
-               }
-               _loc3_++;
-            }
-            _loc4_ = this.txtChatInput.text;
-            if(_loc2_ != "")
-            {
-               if(BattleTypeResolver.isBattleOnServer)
-               {
-                  remoteM.battle_sendMessage(_loc4_);
-               }
-               this._sendMessageCooldown = this.SEND_MESSAGE_COOLDOWN;
-               this.refreshSendMessageButton();
-            }
-            this.txtChatInput.text = "";
-            this.closeMe();
-            screensM.screenBattleInterfaceTop.btnEmotesOpen.visible = true;
-            screensM.screenBattleInterfaceTop.btnEmotesClose.visible = false;
-            if(BattleTypeResolver.isBattleOnServer == false)
-            {
-               _loc6_ = 1;
-               screensM.screenBattleInterfaceTop.sendMessageSuccess(_loc4_,_loc6_);
-            }
-         }
-      }
-      
-      public function refreshEmoteButtons() : void
-      {
-         var _loc1_:BMPlayerProfile = dataM["player" + dataM.player1PlayerID + "Profile"];
-         if(_loc1_.allowBattleChatMessages)
-         {
-            if(this._emoteCooldown >= this.EMOTE_COOLDOWN)
-            {
-               this.enableAllButtons();
-            }
-            else
-            {
-               this.disableAllButtons();
-            }
-         }
-         else
-         {
-            this.disableAllButtons();
-         }
-      }
-      
-      public function emoteClicked(param1:uint) : void
-      {
-         var _loc2_:BMPlayerData = null;
-         var _loc3_:uint = 0;
-         if(this._screenStatus == "opened")
-         {
-            _loc2_ = dataM.playersData[dataM.player1PlayerID];
-            if(BattleTypeResolver.isBattleOnServer)
-            {
-               screensM.screenBattle.tauntClicked(param1);
-            }
-            else
-            {
-               _loc3_ = 1;
-               screensM.screenBattle.activateTaunt(_loc3_,param1);
-            }
-            this._emoteCooldown = 0;
-            this.closeMe();
-            screensM.screenBattleInterfaceTop.btnEmotesOpen.visible = true;
-            screensM.screenBattleInterfaceTop.btnEmotesClose.visible = false;
-         }
-      }
-      
-      public function emoteMouseOver(param1:uint) : void
-      {
-      }
-      
-      public function emoteMouseOut(param1:uint) : void
-      {
-      }
-      
-      private function enableAllButtons() : void
-      {
-         var _loc1_:uint = 1;
-         while(_loc1_ <= this.TOTAL_EMOTES)
-         {
-            this["btnEmote" + _loc1_].enableMe();
-            this["btnEmote" + _loc1_].deactivatePressedEffect();
-            this["btnEmote" + _loc1_].y = this["mcSizer_btnEmote" + _loc1_].y;
-            _loc1_++;
-         }
-      }
-      
-      private function disableAllButtons() : void
-      {
-         var _loc1_:uint = 1;
-         while(_loc1_ <= this.TOTAL_EMOTES)
-         {
-            this["btnEmote" + _loc1_].disableMe();
-            this["btnEmote" + _loc1_].activatePressedEffect();
-            this["btnEmote" + _loc1_].y = this["mcSizer_btnEmote" + _loc1_].y + 4;
-            _loc1_++;
-         }
-      }
-      
-      private function hideSandClock() : void
-      {
-         this.mcSandClock.gotoAndStop("animOff");
-         this.mcSandClock.visible = false;
-      }
-      
-      private function showSandClock() : void
-      {
-         this.mcSandClock.gotoAndStop("animOn");
-         this.mcSandClock.visible = true;
-      }
-      
-      public function removeMe() : void
-      {
-         this.hideSandClock();
-         if(screensM.screenBattleInterfaceEmotes.parent != null)
-         {
-            screensM.screenBattleInterfaceEmotes.parent.removeChild(screensM.screenBattleInterfaceEmotes);
-         }
-      }
-   }
-}
-
-
-
-
-===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/screens/BMScreenBattleOptions.as =====
-package net.battleMechsMulti.screens
-{
-   import flash.display.MovieClip;
-   import flash.display.Sprite;
-   import flash.display.StageQuality;
-   import flash.text.TextField;
-   import net.battleMechsMulti.managers.BMDataManager;
-   import net.battleMechsMulti.managers.BMScreensManager;
-   import net.battleMechsMulti.mobiles.BMPlayerProfile;
-   import net.battleMechsMulti.mobiles.buttons.BMButton;
-   import net.battleMechsMulti.mobiles.buttons.BMButton_pictureE;
-   
-   [Embed(source="/_assets/assets.swf", symbol="symbol3717")]
-   public class BMScreenBattleOptions extends BMBaseScreen
-   {
-      
-      public var mcIconsHolder:Sprite;
-      
-      public var mcButtonsHolder:Sprite;
-      
-      public var mcBackground:MovieClip;
-      
-      public var mcLines:MovieClip;
-      
-      public var mcSizer_btnBreathingOn:Sprite;
-      
-      public var mcSizer_btnBreathingOff:Sprite;
-      
-      public var mcSizer_btnParticlesMinus:Sprite;
-      
-      public var mcSizer_btnParticlesPlus:Sprite;
-      
-      public var mcSizer_btnQualityMinus:Sprite;
-      
-      public var mcSizer_btnQualityPlus:Sprite;
-      
-      public var mcSizer_btnMusicOn:Sprite;
-      
-      public var mcSizer_btnMusicOff:Sprite;
-      
-      public var mcSizer_btnSoundOn:Sprite;
-      
-      public var mcSizer_btnSoundOff:Sprite;
-      
-      public var mcSizer_btnPerformanceFrame:Sprite;
-      
-      public var mcSizer_btnPerformanceTimer1:Sprite;
-      
-      public var mcSizer_btnPerformanceTimer2:Sprite;
-      
-      public var mcSizer_btnPerformanceTimer3:Sprite;
-      
-      public var mcSizer_btnPerformanceTimer10:Sprite;
-      
-      public var mcSizer_btnSlowCPUOff:Sprite;
-      
-      public var mcSizer_btnSlowCPUOn:Sprite;
-      
-      public var mcSizer_btnBack:Sprite;
-      
-      public var mcButtonMarker_music:Sprite;
-      
-      public var mcButtonMarker_sound:Sprite;
-      
-      public var mcButtonMarker_breathing:Sprite;
-      
-      public var btnBreathingOn:BMButton;
-      
-      public var btnBreathingOff:BMButton;
-      
-      public var btnParticlesMinus:BMButton_pictureE;
-      
-      public var btnParticlesPlus:BMButton_pictureE;
-      
-      public var btnQualityMinus:BMButton_pictureE;
-      
-      public var btnQualityPlus:BMButton_pictureE;
-      
-      public var btnMusicOn:BMButton;
-      
-      public var btnMusicOff:BMButton;
-      
-      public var btnSoundOn:BMButton;
-      
-      public var btnSoundOff:BMButton;
-      
-      public var btnPerformanceFrame:BMButton;
-      
-      public var btnPerformanceTimer1:BMButton;
-      
-      public var btnPerformanceTimer2:BMButton;
-      
-      public var btnPerformanceTimer3:BMButton;
-      
-      public var btnPerformanceTimer10:BMButton;
-      
-      public var btnSlowCPUOff:BMButton;
-      
-      public var btnSlowCPUOn:BMButton;
-      
-      public var btnBack:BMButton_pictureE;
-      
-      public var txtTitle:TextField;
-      
-      public var txtMusic:TextField;
-      
-      public var txtSound:TextField;
-      
-      public var txtMechsBreathingTitle:TextField;
-      
-      public var txtParticleEffectsTitle:TextField;
-      
-      public var txtParticleEffectsLevel:TextField;
-      
-      public var txtQualityTitle:TextField;
-      
-      public var txtQualityLevel:TextField;
-      
-      private var _initialGameSettings:String;
-      
-      private var _firstRefresh:Boolean = true;
-      
-      public function BMScreenBattleOptions()
-      {
-         super();
-      }
-      
-      public function initialize() : void
-      {
-         generateSingletonClassesPointers("");
-         setLanguageManagerScreenName("options");
-      }
-      
-      public function refreshScreen() : void
-      {
-         var _loc2_:Function = null;
-         var _loc3_:Function = null;
-         var _loc4_:Function = null;
-         var _loc5_:Function = null;
-         var _loc6_:Function = null;
-         var _loc7_:Function = null;
-         var _loc8_:Function = null;
-         var _loc9_:Function = null;
-         var _loc10_:Function = null;
-         var _loc11_:Function = null;
-         var _loc12_:Function = null;
-         var _loc13_:Function = null;
-         if(this._firstRefresh)
-         {
-            if(dataM.runAsMobile == false)
-            {
-               screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnQualityMinus","pictureE");
-               screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnQualityPlus","pictureE");
-            }
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnBreathingOn","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnBreathingOff","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnParticlesMinus","pictureE");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnParticlesPlus","pictureE");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnMusicOn","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnMusicOff","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnSoundOn","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnSoundOff","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnPerformanceFrame","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnPerformanceTimer1","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnPerformanceTimer2","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnPerformanceTimer3","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnPerformanceTimer10","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnSlowCPUOff","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnSlowCPUOn","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnBack","pictureE");
-            _loc2_ = this.breathingOnClicked;
-            _loc3_ = this.breathingOffClicked;
-            _loc4_ = this.particlesMinusClicked;
-            _loc5_ = this.particlesPlusClicked;
-            _loc6_ = this.qualityMinusClicked;
-            _loc7_ = this.qualityPlusClicked;
-            _loc8_ = this.musicOnClicked;
-            _loc9_ = this.musicOffClicked;
-            _loc10_ = this.soundOnClicked;
-            _loc11_ = this.soundOffClicked;
-            _loc12_ = this.performanceClicked;
-            _loc13_ = this.backClicked;
-            if(dataM.runAsMobile)
-            {
-               _loc2_ = null;
-               _loc3_ = null;
-               _loc4_ = null;
-               _loc5_ = null;
-               _loc6_ = null;
-               _loc7_ = null;
-               _loc8_ = null;
-               _loc9_ = null;
-               _loc10_ = null;
-               _loc11_ = null;
-               _loc12_ = null;
-               _loc13_ = null;
-            }
-            if(!dataM.runAsMobile)
-            {
-               this.btnQualityMinus.initialize("","",externalAssetsM.getAsset("general","interface_minus"),[],_loc6_,dataM.runAsMobile);
-               this.btnQualityPlus.initialize("","",externalAssetsM.getAsset("general","interface_plus"),[],_loc7_,dataM.runAsMobile);
-               this.btnQualityMinus.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-               this.btnQualityPlus.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            }
-            this.btnBreathingOn.initialize(getScreenText("on"),"blue",null,[],_loc2_,dataM.runAsMobile);
-            this.btnBreathingOff.initialize(getScreenText("off"),"blue",null,[],_loc3_,dataM.runAsMobile);
-            this.btnParticlesMinus.initialize("","",externalAssetsM.getAsset("general","interface_minus"),[],_loc4_,dataM.runAsMobile);
-            this.btnParticlesPlus.initialize("","",externalAssetsM.getAsset("general","interface_plus"),[],_loc5_,dataM.runAsMobile);
-            this.btnMusicOn.initialize(getScreenText("on"),"blue",null,[],_loc8_,dataM.runAsMobile);
-            this.btnMusicOff.initialize(getScreenText("off"),"blue",null,[],_loc9_,dataM.runAsMobile);
-            this.btnSoundOn.initialize(getScreenText("on"),"blue",null,[],_loc10_,dataM.runAsMobile);
-            this.btnSoundOff.initialize(getScreenText("off"),"blue",null,[],_loc11_,dataM.runAsMobile);
-            this.btnPerformanceFrame.initialize("FRAME","",null,["frame"],_loc12_,dataM.runAsMobile);
-            this.btnPerformanceTimer1.initialize("T1 : 15","",null,["timer1"],_loc12_,dataM.runAsMobile);
-            this.btnPerformanceTimer2.initialize("T2 : 35","",null,["timer2"],_loc12_,dataM.runAsMobile);
-            this.btnPerformanceTimer3.initialize("T3 : 45","",null,["timer3"],_loc12_,dataM.runAsMobile);
-            this.btnPerformanceTimer10.initialize("T10 : 100","",null,["timer10"],_loc12_,dataM.runAsMobile);
-            this.btnSlowCPUOff.initialize("SLOW OFF","",null,["slowOff"],_loc12_,dataM.runAsMobile);
-            this.btnSlowCPUOn.initialize("SLOW ON","",null,["slowOn"],_loc12_,dataM.runAsMobile);
-            this.btnBack.initialize("","",externalAssetsM.getAsset("general","interface_cancel"),null,_loc13_,dataM.runAsMobile);
-            this.btnBreathingOn.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnBreathingOff.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnParticlesMinus.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnParticlesPlus.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnMusicOn.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnMusicOff.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnSoundOn.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnSoundOff.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnBack.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.languageUpdate();
-            this._firstRefresh = false;
-         }
-         else if(lastLanguageID != dataM.languageID)
-         {
-            this.languageUpdate();
-         }
-         var _loc1_:BMPlayerProfile = dataM["player" + dataM.player1PlayerID + "Profile"];
-         this._initialGameSettings = _loc1_.gameSettings;
-         this.refreshButtons();
-         this.btnPerformanceFrame.visible = false;
-         this.btnPerformanceTimer1.visible = false;
-         this.btnPerformanceTimer2.visible = false;
-         this.btnPerformanceTimer3.visible = false;
-         this.btnPerformanceTimer10.visible = false;
-         this.btnSlowCPUOff.visible = false;
-         this.btnSlowCPUOn.visible = false;
-         if(dataM.specialUser || dataM.clientRunningLocally)
-         {
-            this.btnPerformanceFrame.visible = true;
-            this.btnPerformanceTimer1.visible = true;
-            this.btnPerformanceTimer2.visible = true;
-            this.btnPerformanceTimer3.visible = true;
-            this.btnPerformanceTimer10.visible = true;
-            this.btnSlowCPUOff.visible = true;
-            this.btnSlowCPUOn.visible = true;
-         }
-      }
-      
-      private function languageUpdate() : void
-      {
-         updateTextAndFormat(this.txtTitle,getScreenText("title"));
-         updateTextAndFormat(this.txtMusic,getScreenText("music"));
-         updateTextAndFormat(this.txtSound,getScreenText("sound"));
-         updateTextAndFormat(this.txtParticleEffectsTitle,getScreenText("particleEffects"));
-         updateTextAndFormat(this.txtMechsBreathingTitle,getScreenText("mechsBreathing"));
-         updateTextAndFormat(this.txtQualityTitle,getScreenText("quality"));
-         if(dataM.runAsMobile)
-         {
-            screensM.createMultipleTextsBitmap("battleOption_titles",[this.txtTitle,this.txtMusic,this.txtSound,this.txtParticleEffectsTitle,this.txtMechsBreathingTitle,this.txtQualityTitle],"",this);
-         }
-         this.btnBreathingOn.setButtonName(getScreenText("on"));
-         this.btnBreathingOff.setButtonName(getScreenText("off"));
-         this.btnMusicOn.setButtonName(getScreenText("on"));
-         this.btnMusicOff.setButtonName(getScreenText("off"));
-         this.btnSoundOn.setButtonName(getScreenText("on"));
-         this.btnSoundOff.setButtonName(getScreenText("off"));
-      }
-      
-      public function performanceClicked(param1:String) : void
-      {
-         switch(param1)
-         {
-            case "slowOff":
-               dataM.generalSpeedRatio = 1;
-               break;
-            case "slowOn":
-               dataM.generalSpeedRatio = 2;
-               break;
-            default:
-               screensM.setOnEnterFrameType(param1);
-         }
-      }
-      
-      private function refreshButtons() : void
-      {
-         if(dataM.runAsMobile == false)
-         {
-            this.refreshQualityButtons();
-         }
-         this.refreshParticleEffectsButtons();
-         this.refreshParticleEffectsText();
-         this.refreshQualityText();
-         if(dataM.myProfile.getSetting("music") == 1)
-         {
-            this.mcButtonMarker_music.x = this.btnMusicOn.x;
-            this.mcButtonMarker_music.y = this.btnMusicOn.y;
-         }
-         else
-         {
-            this.mcButtonMarker_music.x = this.btnMusicOff.x;
-            this.mcButtonMarker_music.y = this.btnMusicOff.y;
-         }
-         if(dataM.myProfile.getSetting("sound") == 1)
-         {
-            this.mcButtonMarker_sound.x = this.btnSoundOn.x;
-            this.mcButtonMarker_sound.y = this.btnSoundOn.y;
-         }
-         else
-         {
-            this.mcButtonMarker_sound.x = this.btnSoundOff.x;
-            this.mcButtonMarker_sound.y = this.btnSoundOff.y;
-         }
-      }
-      
-      public function refreshGameSettings(param1:String, param2:Number) : void
-      {
-         var _loc3_:BMPlayerProfile = null;
-         if(dataM.gameType != BMDataManager.GAME_TYPE_TUTORIAL)
-         {
-            _loc3_ = dataM["player" + dataM.ONLINE_PLAYER_ID + "Profile"];
-            _loc3_.setSetting(param1,param2);
-         }
-      }
-      
-      public function breathingOnClicked() : void
-      {
-         dataM.breathingEffect = true;
-         this.refreshGameSettings("breathing",1);
-         this.refreshButtons();
-         this.mcButtonMarker_breathing.x = this.btnBreathingOn.x;
-      }
-      
-      public function breathingOffClicked() : void
-      {
-         dataM.breathingEffect = false;
-         this.refreshGameSettings("breathing",0);
-         this.refreshButtons();
-         this.mcButtonMarker_breathing.x = this.btnBreathingOff.x;
-      }
-      
-      public function particlesMinusClicked() : void
-      {
-         if(dataM.movieClipParticleEffectsLevel > 0)
-         {
-            --dataM.movieClipParticleEffectsLevel;
-            if(dataM.movieClipParticleEffectsLevel == 0)
-            {
-               dataM.movieClipParticleEffects = false;
-               effectsM.setAllSparksAndDebriesForDeletion();
-            }
-            else
-            {
-               dataM.movieClipParticleEffects = true;
-            }
-         }
-         dataM.refreshMovieClipParticlesRatio();
-         this.refreshParticleEffectsButtons();
-         this.refreshParticleEffectsText();
-         this.refreshGameSettings("particles",dataM.movieClipParticleEffectsLevel);
-      }
-      
-      public function particlesPlusClicked() : void
-      {
-         if(dataM.movieClipParticleEffectsLevel < 3)
-         {
-            ++dataM.movieClipParticleEffectsLevel;
-         }
-         dataM.movieClipParticleEffects = true;
-         dataM.refreshMovieClipParticlesRatio();
-         this.refreshParticleEffectsButtons();
-         this.refreshParticleEffectsText();
-         this.refreshGameSettings("particles",dataM.movieClipParticleEffectsLevel);
-      }
-      
-      private function refreshParticleEffectsButtons() : void
-      {
-         this.btnParticlesMinus.enableMe();
-         this.btnParticlesPlus.enableMe();
-         if(dataM.movieClipParticleEffectsLevel == 0)
-         {
-            this.btnParticlesMinus.disableMe();
-         }
-         else if(dataM.movieClipParticleEffectsLevel == 3)
-         {
-            this.btnParticlesPlus.disableMe();
-         }
-      }
-      
-      private function refreshParticleEffectsText() : void
-      {
-         var _loc1_:String = "";
-         switch(dataM.movieClipParticleEffectsLevel)
-         {
-            case 0:
-               _loc1_ = getScreenText("off");
-               break;
-            case 1:
-               _loc1_ = getScreenText("low");
-               break;
-            case 2:
-               _loc1_ = getScreenText("medium");
-               break;
-            case 3:
-               _loc1_ = getScreenText("high");
-         }
-         updateTextAndFormat(this.txtParticleEffectsLevel,_loc1_);
-         if(dataM.runAsMobile)
-         {
-            screensM.createMultipleTextsBitmap("battleOptions_txtParticleEffectsLevel",[this.txtParticleEffectsLevel],"",this);
-         }
-      }
-      
-      public function qualityMinusClicked() : void
-      {
-         switch(screensM.stagePointer.quality)
-         {
-            case "BEST":
-            case "best":
-            case "HIGH":
-            case "high":
-               screensM.stagePointer.quality = StageQuality.MEDIUM;
-               break;
-            case "MEDIUM":
-            case "medium":
-               screensM.stagePointer.quality = StageQuality.LOW;
-         }
-         this.refreshQualityButtons();
-         this.refreshQualityText();
-         this.refreshGameSettings("quality",this.getQualityNumber());
-      }
-      
-      public function qualityPlusClicked() : void
-      {
-         switch(screensM.stagePointer.quality)
-         {
-            case "MEDIUM":
-            case "medium":
-               screensM.stagePointer.quality = StageQuality.HIGH;
-               break;
-            case "LOW":
-            case "low":
-               screensM.stagePointer.quality = StageQuality.MEDIUM;
-         }
-         this.refreshQualityButtons();
-         this.refreshQualityText();
-         this.refreshGameSettings("quality",this.getQualityNumber());
-      }
-      
-      private function refreshQualityButtons() : void
-      {
-         this.btnQualityMinus.enableMe();
-         this.btnQualityPlus.enableMe();
-         switch(screensM.stagePointer.quality)
-         {
-            case "BEST":
-            case "best":
-            case "HIGH":
-            case "high":
-               this.btnQualityPlus.disableMe();
-               break;
-            case "LOW":
-            case "low":
-               this.btnQualityMinus.disableMe();
-         }
-      }
-      
-      private function refreshQualityText() : void
-      {
-         var _loc1_:String = "";
-         if(dataM.runAsMobile)
-         {
-            _loc1_ = getScreenText("high");
-         }
-         else
-         {
-            switch(screensM.stagePointer.quality)
-            {
-               case "BEST":
-               case "best":
-               case "HIGH":
-               case "high":
-                  _loc1_ = getScreenText("high");
-                  break;
-               case "MEDIUM":
-               case "medium":
-                  _loc1_ = getScreenText("medium");
-                  break;
-               case "LOW":
-               case "low":
-                  _loc1_ = getScreenText("low");
-            }
-         }
-         updateTextAndFormat(this.txtQualityLevel,_loc1_);
-         if(dataM.runAsMobile)
-         {
-            screensM.createMultipleTextsBitmap("battleOptions_txtQualityLevel",[this.txtQualityLevel],"",this);
-         }
-      }
-      
-      private function getQualityNumber() : Number
-      {
-         var _loc1_:Number = 2;
-         switch(screensM.stagePointer.quality)
-         {
-            case "MEDIUM":
-            case "medium":
-               _loc1_ = 1;
-               break;
-            case "LOW":
-            case "low":
-               _loc1_ = 0;
-         }
-         return _loc1_;
-      }
-      
-      public function musicOnClicked() : void
-      {
-         if(dataM.myProfile.getSetting("music") == 0)
-         {
-            soundM.setMusic(true,screensM.isScreenOpened(BMScreensManager.SCR_BATTLE));
-            this.refreshGameSettings("music",1);
-            this.refreshButtons();
-         }
-      }
-      
-      public function musicOffClicked() : void
-      {
-         if(dataM.myProfile.getSetting("music") == 1)
-         {
-            soundM.setMusic(false,screensM.isScreenOpened(BMScreensManager.SCR_BATTLE));
-            this.refreshGameSettings("music",0);
-            this.refreshButtons();
-         }
-      }
-      
-      public function soundOnClicked() : void
-      {
-         if(dataM.myProfile.getSetting("sound") == 0)
-         {
-            soundM.setSound(true);
-            this.refreshGameSettings("sound",1);
-            this.refreshButtons();
-         }
-      }
-      
-      public function soundOffClicked() : void
-      {
-         if(dataM.myProfile.getSetting("sound") == 1)
-         {
-            soundM.setSound(false);
-            this.refreshGameSettings("sound",0);
-            this.refreshButtons();
-         }
-      }
-      
-      public function backClicked() : void
-      {
-         var _loc1_:BMPlayerProfile = null;
-         if(screensM.isScreenOpened(BMScreensManager.SCR_BATTLE))
-         {
-            screensM.stagePointer.focus = screensM.screenBattle;
-         }
-         if(dataM.gameType != BMDataManager.GAME_TYPE_TUTORIAL)
-         {
-            _loc1_ = dataM["player" + dataM.ONLINE_PLAYER_ID + "Profile"];
-            if(this._initialGameSettings != _loc1_.gameSettings)
-            {
-               remoteM.lobby_setSettings(_loc1_.gameSettings);
-            }
-         }
-         screensM.removeScreen(BMScreensManager.SCR_BATTLE_OPTIONS);
-      }
-   }
-}
-
-
-
-
 ===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/events/BMDynamicEvent.as =====
 package net.battleMechsMulti.events
 {
@@ -65672,57 +65622,95 @@ package net.battleMechsMulti.helpers
 
 
 
-===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMMarketingManager.as =====
-package net.battleMechsMulti.managers
+===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/helpers/BMGameShortcutsHelper.as =====
+package net.battleMechsMulti.helpers
 {
-   public class BMMarketingManager
+   public class BMGameShortcutsHelper
    {
       
-      private static var _giftKeys:Array = [];
+      private static const SHORTCUT_DISABLE_ALL_SHORTCUTS:Boolean = false;
       
-      private static var _targetScreen:int = 0;
+      private static const SHORTCUT_SCREEN_ITEM_CARDS:Boolean = true;
       
-      private static var _unseenNotifications:Array = [];
+      private static const SHORTCUT_GAME_SPEED:Boolean = false;
       
-      public function BMMarketingManager()
+      private static const SHORTCUT_LEVEL_UP:Boolean = false;
+      
+      private static const SHORTCUT_MISSION_COMPLETED:Boolean = false;
+      
+      private static const SHORTCUT_SHOP:Boolean = true;
+      
+      private static const SHORTCUT_VS:Boolean = true;
+      
+      private static const SHORTCUT_MECH_DESTRUCTION:Boolean = true;
+      
+      private static const SHORTCUT_BATTLE_RESULT_SCREEN:Boolean = false;
+      
+      private static const SHORTCUT_BATTLE_STOMP_GUIDE:Boolean = true;
+      
+      private static const SHORTCUT_BATTLE_EXTRA_DAMAGE:Boolean = false;
+      
+      private static const SHORTCUT_OPENING_SEQUENCE:Boolean = true;
+      
+      public function BMGameShortcutsHelper()
       {
          super();
+         throw new Error("Don\'t construct this class");
       }
       
-      public static function setTargetScreen(param1:int) : void
+      public static function extraDamamgeShortcut() : Boolean
       {
-         _targetScreen = param1;
+         return false;
       }
       
-      public static function getTargetScreenAndClear() : int
+      public static function missionCompletedShortcut() : Boolean
       {
-         var _loc1_:int = _targetScreen;
-         _targetScreen = 0;
-         return _loc1_;
+         return false;
       }
       
-      public static function addGiftKey(param1:String) : void
+      public static function battleStompGuideShortcut() : Boolean
       {
-         _giftKeys.push(param1);
+         return false;
       }
       
-      public static function getGiftKeysAndClear() : Array
+      public static function battleResultScreenShortcut() : Boolean
       {
-         var _loc1_:Array = _giftKeys.concat();
-         _giftKeys.length = 0;
-         return _loc1_;
+         return false;
       }
       
-      public static function addUnseenNotification(param1:String) : void
+      public static function mechDestructionShortcut() : Boolean
       {
-         _unseenNotifications.push(param1);
+         return false;
       }
       
-      public static function getUnseenNotificationsAndClear() : Array
+      public static function vsShortcut() : Boolean
       {
-         var _loc1_:Array = _unseenNotifications.concat();
-         _unseenNotifications.length = 0;
-         return _loc1_;
+         return false;
+      }
+      
+      public static function shopShortcut() : Boolean
+      {
+         return false;
+      }
+      
+      public static function openingSequenceShortcut() : Boolean
+      {
+         return false;
+      }
+      
+      public static function screenItemCardsShortcut() : Boolean
+      {
+         return false;
+      }
+      
+      public static function gameSpeedShortcut() : Boolean
+      {
+         return false;
+      }
+      
+      public static function levelUpShortcut() : Boolean
+      {
+         return false;
       }
    }
 }
@@ -65730,4 +65718,62 @@ package net.battleMechsMulti.managers
 
 
 
-=== END OF LITE PACK (82/1195 filtered gameplay files) ===
+===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/helpers/BMMultiplayerCallToActionHelper.as =====
+package net.battleMechsMulti.helpers
+{
+   import net.battleMechsMulti.managers.BMDataManager;
+   import net.battleMechsMulti.managers.BMTutorialManager;
+   import net.battleMechsMulti.managers.singlePlayer.BMSinglePlayerManager;
+   
+   public class BMMultiplayerCallToActionHelper
+   {
+      
+      public function BMMultiplayerCallToActionHelper()
+      {
+         super();
+         throw new Error("Do not instantiate this class");
+      }
+      
+      public static function shouldDirectPlayerToMultiplayer() : Boolean
+      {
+         var _loc7_:uint = 0;
+         var _loc8_:Boolean = false;
+         var _loc9_:Boolean = false;
+         var _loc10_:Boolean = false;
+         if(BMTutorialManager.gi().isTutorialActive())
+         {
+            return false;
+         }
+         var _loc1_:int = BMSinglePlayerManager.STORY_ID_CAMPAIGN_1V1;
+         var _loc2_:int = 0;
+         var _loc3_:BMDataManager = BMDataManager.getInstance();
+         var _loc4_:BMSinglePlayerManager = _loc3_.singlePlayerM;
+         if(_loc3_.getGeneralSetting("allowMultiplayerCallToAction",0) == 0)
+         {
+            return false;
+         }
+         if(_loc4_.didCompleteChapter(BMSinglePlayerManager.STORY_ID_CAMPAIGN_1V1,3,0))
+         {
+            return false;
+         }
+         var _loc5_:int = _loc4_.getRecommendedMissionSlot(_loc1_,_loc2_);
+         var _loc6_:* = _loc4_.didCompleteCampaign(_loc1_,_loc2_);
+         for each(_loc7_ in _loc4_.missionsItemBoxSlots[_loc1_])
+         {
+            _loc8_ = Boolean(_loc6_) || _loc5_ > _loc7_;
+            _loc9_ = _loc4_.didCompleteSlot(_loc1_,_loc7_,_loc2_);
+            _loc10_ = _loc4_.getSpecificMissionDB(_loc1_,_loc7_).onlineWinsRequired <= _loc3_.myProfile.ladderWins;
+            if(_loc8_ && !_loc9_ && !_loc10_)
+            {
+               return true;
+            }
+         }
+         return false;
+      }
+   }
+}
+
+
+
+
+=== END OF LITE PACK (82/1196 filtered gameplay files) ===
