@@ -505,7 +505,7 @@ extracted/bmmClientCC/image/2326.png
 .nojekyll
 css/style.css
 index.html
-js/jsj
+js/config.js
 README.md
 sorted/ui_catalog.json
 extracted/bmmClientCC/script/scripts/BMBar2.as
@@ -2683,8 +2683,448 @@ prepare();
 
 
 
-===== FILE: js/jsj =====
-dd
+===== FILE: js/config.js =====
+// ============ Super Mechs Web — js/config.js (v2) ============
+// Все настройки, пути к файлам и правила игры в одном месте.
+// Источники: gamerules.py, arenashop.py, BMMechView.as, BMBattleManager.as,
+// AI_UI_ASSETS_LIST.txt, data/items.json.
+// Пометка "VERIFY" = значение не подтверждено исходниками, проверять перед использованием.
+
+// ---------- Paths ----------
+export const PATHS = {
+  itemsJson: 'data/items.json',
+  itemImages: 'data/item_images/',              // Archimonde.png, BatteryArmor.png ...
+  // OPTIONAL: файла может не быть в репозитории. Читать только через try/catch, при 404 игнорировать.
+  // Точный регистр имён берётся из ключей spritesMap в data/items.json.
+  itemImagesIndexOptional: 'data/item_images_index.json',
+  catalog: 'sorted/catalog.json',              // внутренние имена SWF (torso1, drone12A...), для основных предметов НЕ используется
+  uiCatalog: 'sorted/ui_catalog.json',         // фоны, UI, эффекты с числом кадров
+  backgrounds: 'sorted/backgrounds/',
+  ui: 'sorted/ui/',
+  effects: 'sorted/effects/',
+  music: 'sorted/audio/music/',
+  sfx: 'sorted/audio/sfx/',
+  unknownItemIcon: 'sorted/ui/icon_unknownItem.png', // fallback, если картинка предмета не найдена
+};
+
+// ---------- localStorage keys ----------
+export const STORAGE = {
+  save: 'smw_save_v1',
+  settings: 'smw_settings_v1',
+};
+
+// ---------- Build rules (gamerules.py) ----------
+export const BUILD = {
+  MAX_WEIGHT: 1000,        // максимальный вес без перегруза
+  OVERLOAD: 10,            // допустимый перегруз сверху (до 1010 включительно)
+  HP_PENALTY_PER_KG: 15,   // штраф к HP за каждый кг сверх 1000
+  MIN_HP_AFTER_PENALTY: 1, // если HP после штрафа < 1 — выход в бой запрещён
+  SLOTS: {
+    TORSO: 1,
+    LEGS: 1,
+    TOP_WEAPON: 2,         // top1, top2
+    SIDE_WEAPON: 4,        // side1..side4
+    DRONE: 1,
+    MODULE: 8,             // module1..module8
+    CHARGE: 1,
+    HOOK: 1,
+    TELEPORTER: 1,
+  },
+  // Резисты могут встречаться только на одном модуле меха (EXCLUSIVE_STATS)
+  EXCLUSIVE_RESISTS: ['phyRes', 'expRes', 'eleRes'],
+  MECH_SLOTS_COUNT: 3,     // сохранённых сборок
+};
+
+export const MAX_ALLOWED_WEIGHT = BUILD.MAX_WEIGHT + BUILD.OVERLOAD; // 1010
+
+// ---------- Arena (gamerules.py, BMBattleManager.as) ----------
+export const ARENA = {
+  SIZE: 10,                                  // клетки 0..9
+  CELL_PX: 200,                              // шаг клетки в пикселях оригинала
+  START_POSITIONS: [[4, 5], [3, 6], [2, 8]], // варианты стартовых клеток (как в gamerules.py)
+  AP_MAX: 2,                                 // очки действий за ход
+  AP_FIRST_TURN_FIRST_PLAYER: 1,             // в 1-й ход первого игрока только 1 AP
+};
+
+// ---------- Battle rules (раздел 4C мастер-промта) ----------
+export const BATTLE = {
+  MIN_DAMAGE_AFTER_RESIST: 1,   // max(1, rolled - resist), если урон есть
+  MIN_DRAIN_STAT: 1,            // Cap/Regen/Cooling Drain не опускают стат ниже 1
+  FORCED_COOL_AP: 1,            // принудительное охлаждение тратит 1 AP
+  MANUAL_COOL_AP: 1,            // ручной Cool Down тратит 1 AP
+  SHUTDOWN_COOLING_MULT: 2,     // при полном Shutdown heat -= heatCooling * 2
+  WEAPON_USES_PER_TURN: 1,      // одно оружие нельзя использовать дважды за ход
+};
+
+// ---------- Mech animation (BMMechView.as, BMBattleManager.as) ----------
+export const ANIM = {
+  WALKING_FRAMES: 18,       // MECH_WALKING_FRAMES
+  JUMPING_FRAMES: 30,       // MECH_JUMPING_FRAMES
+  BREATHING_FRAMES: 80,     // период "дыхания"
+  BREATHING_AMPLITUDE: 10,  // px
+  LIMP_HP_RATIO: 0.25,      // при HP <= 25% мех хромает
+  LIMP_SPEED_MULT: 0.5,     // скорость шага при хромоте
+  FPS: 30,                  // frameRate="30" в BMmClientCC (SWF)
+  DRONE_OFFSET: { x: -80, y: -90 }, // положение дрона относительно торса
+};
+
+// Порядок слоёв меха, снизу вверх (BMMechView.as, раздел 4B)
+export const MECH_LAYERS = [
+  'shadow',        // mcMechShadow
+  'chargeEngine',  // только при рывке
+  'side2',
+  'side4',
+  'top2',
+  'harpoon',
+  'leg2',          // задняя нога
+  'drone',
+  'torso',
+  'top1',
+  'leg1',          // передняя нога
+  'side1',
+  'side3',
+];
+
+// ---------- Tiers ----------
+export const TIERS = ['common', 'rare', 'epic', 'legendary', 'mythical', 'divine'];
+
+export const TIER_NAMES = {
+  common: 'Common', rare: 'Rare', epic: 'Epic',
+  legendary: 'Legendary', mythical: 'Mythical', divine: 'Divine',
+};
+
+export const TIER_COLORS = {
+  common: '#9aa4b2', rare: '#4a90e2', epic: '#a463d9',
+  legendary: '#f0a030', mythical: '#e0483e', divine: '#3fd6c6',
+};
+
+// Иконки тиров: sorted/ui/icon_tier0..5 (многокадровые, 2 кадра: см. resolveUi в assets.js)
+export const TIER_ICONS = {
+  common: 'icon_tier0', rare: 'icon_tier1', epic: 'icon_tier2',
+  legendary: 'icon_tier3', mythical: 'icon_tier4', divine: 'icon_tier5',
+};
+
+// Максимальный уровень предмета (divine — один уровень)
+export const MAX_LEVEL = {
+  common: 10, rare: 20, epic: 30, legendary: 40, mythical: 50, divine: 1,
+};
+
+// Интерполяция статов между базой тира и max_<тир>:
+// value = base + round((max - base) * (level / maxLevel)), level 0-based (0..maxLevel)
+export function interpolateStat(base, max, level, maxLevel) {
+  if (max === undefined || max === null) { return base; }
+  if (!maxLevel) { return base; }
+  const lv = Math.max(0, Math.min(level, maxLevel));
+  return base + Math.round((max - base) * (lv / maxLevel));
+}
+
+// ---------- Boost / transform costs (VERIFY: данные с вики из прошлого чата) ----------
+export const COSTS = {
+  boost: {
+    epic_1_30: 53901,
+    legendary_1_40: 190041,
+    legendary_base_1_40: 238780,
+    mythical_1_50: 632220,
+    legendary_base_mythical_1_50: 790240,
+  },
+  transform: {
+    common_to_rare: { items: 2, gold: 0 },
+    rare_to_epic: { items: 3, gold: 0 },
+    epic_to_legendary: { items: 4, gold: 50000 },
+    legendary_to_mythical: { items: 5, gold: 100000 },
+  },
+  // VERIFY: Divine-значения не подтверждены исходниками
+  divine: {
+    common: { relics: 2, gold: 100000 },
+    rare: { relics: 3, gold: 200000 },
+    epic: { relics: 4, gold: 500000 },
+    legendary: { relics: 5, gold: 1000000 },
+  },
+};
+
+// ---------- Item types (как в data/items.json) ----------
+export const ITEM_TYPES = [
+  'TORSO', 'LEGS', 'TOP_WEAPON', 'SIDE_WEAPON', 'DRONE', 'MODULE',
+  'CHARGE', 'HOOK', 'TELEPORTER',
+];
+
+export const ITEM_TYPE_NAMES = {
+  TORSO: 'Торсы', LEGS: 'Ноги', TOP_WEAPON: 'Верхнее оружие',
+  SIDE_WEAPON: 'Боковое оружие', DRONE: 'Дроны', MODULE: 'Модули',
+  CHARGE: 'Charge', HOOK: 'Крюк', TELEPORTER: 'Телепорт',
+};
+
+export const ELEMENTS = ['PHYSICAL', 'EXPLOSIVE', 'ELECTRIC', 'COMBINED'];
+
+// ---------- Arena Shop (arenashop.py) ----------
+const TYPICAL = [0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 20];
+const DOUBLED = TYPICAL.map((x) => x * 2);
+const NEGATIVE = TYPICAL.map((x) => -x);
+const HP_ADDON = [0, 10, 30, 60, 90, 120, 150, 180, 220, 260, 300, 350];
+
+// progression[level] = прибавка. absolute=true: value + addon, иначе: round(value * (1 + addon / 100))
+export const ARENA_SHOP = {
+  energy_capacity:      { progression: TYPICAL,  absolute: false, stat: 'eneCap' },
+  energy_regeneration:  { progression: TYPICAL,  absolute: false, stat: 'eneReg' },
+  energy_damage:        { progression: TYPICAL,  absolute: false, stat: 'eneDmg' },
+  heat_capacity:        { progression: TYPICAL,  absolute: false, stat: 'heaCap' },
+  heat_cooling:         { progression: TYPICAL,  absolute: false, stat: 'heaCol' },
+  heat_damage:          { progression: TYPICAL,  absolute: false, stat: 'heaDmg' },
+  physical_damage:      { progression: TYPICAL,  absolute: false, stat: 'phyDmg' },
+  explosive_damage:     { progression: TYPICAL,  absolute: false, stat: 'expDmg' },
+  electric_damage:      { progression: TYPICAL,  absolute: false, stat: 'eleDmg' },
+  physical_resistance:  { progression: DOUBLED,  absolute: false, stat: 'phyRes' },
+  explosive_resistance: { progression: DOUBLED,  absolute: false, stat: 'expRes' },
+  electric_resistance:  { progression: DOUBLED,  absolute: false, stat: 'eleRes' },
+  total_hp:             { progression: HP_ADDON, absolute: true,  stat: 'health' },
+  backfire_reduction:   { progression: NEGATIVE, absolute: false, stat: 'backfire' },
+};
+
+export const ARENA_SHOP_CATEGORIES = Object.keys(ARENA_SHOP);
+
+// Максимальный уровень категории = длина прогрессии - 1
+export const ARENA_SHOP_MAX_LEVEL = Object.fromEntries(
+  ARENA_SHOP_CATEGORIES.map((c) => [c, ARENA_SHOP[c].progression.length - 1]),
+);
+
+// Ключ стата в items.json -> категория Arena Shop (STAT_TO_CATEGORY из AI_FORMULAS_REF.txt)
+export const STAT_TO_SHOP_CATEGORY = {
+  eneCap: 'energy_capacity',
+  eneReg: 'energy_regeneration',
+  eneDmg: 'energy_damage',
+  heaCap: 'heat_capacity',
+  heaCol: 'heat_cooling',
+  heaDmg: 'heat_damage',
+  phyDmg: 'physical_damage',
+  expDmg: 'explosive_damage',
+  eleDmg: 'electric_damage',
+  phyRes: 'physical_resistance',
+  expRes: 'explosive_resistance',
+  eleRes: 'electric_resistance',
+  health: 'total_hp',
+  backfire: 'backfire_reduction',
+};
+
+// Цены улучшений Arena Shop: в arenashop.py и справочниках цен НЕТ (они приходили с сервера).
+// Не придумываем: поле остаётся null, пока цены не найдены в AS3 (BMScreenArenaShop.as / BMPlayerSkillData.as).
+export const ARENA_SHOP_COSTS = null; // VERIFY
+
+// Применить бафы Arena Shop к одному стату (apply_buffs из stats.py).
+// shop: { category: level }. HP по умолчанию пропускается (skipHp = true), как в buff_stats.
+export function buffStatValue(statKey, value, shop, skipHp = true) {
+  const category = STAT_TO_SHOP_CATEGORY[statKey];
+  if (!category) { return value; }
+  if (category === 'total_hp' && skipHp) { return value; }
+  const data = ARENA_SHOP[category];
+  const level = (shop && shop[category]) || 0;
+  const addon = Math.trunc(data.progression[level] || 0);
+  return data.absolute ? value + addon : Math.round(value * (1 + addon / 100));
+}
+
+// ---------- Item images ----------
+// Правило: normalize(ключ spritesMap) -> точный ключ + ".png" (GitHub Pages чувствителен к регистру).
+// Здесь только исключения. Строка = имя файла в data/item_images/, null = сразу fallback.
+export const IMAGE_ALIASES = {
+  'Basic Teleporter': 'TeleporterMarkI.png',
+  'Flame Battery Armor': null,  // нет в reloaded/png -> PATHS.unknownItemIcon
+  'Energy Fortress': null,      // нет в reloaded/png -> PATHS.unknownItemIcon
+  'Repulser': null,             // нет в reloaded/png -> PATHS.unknownItemIcon (AdvancedRepulser.png не подтверждён)
+};
+
+// ---------- Arenas ----------
+export const ARENAS = [
+  { id: 1, name: 'Арена 1', background: 'Grp_background_1', floor: 'Grp_floor_1' },
+  { id: 2, name: 'Арена 2', background: 'Grp_background_2', floor: 'Grp_floor_2' },
+  { id: 3, name: 'Арена 3', background: 'Grp_background_3', floor: 'Grp_floor_3' },
+  { id: 4, name: 'Арена 4', background: 'Grp_background_4', floor: 'Grp_floor_4' },
+  { id: 5, name: 'Арена 5', background: 'Grp_background_5', floor: 'Grp_floor_5' },
+  { id: 6, name: 'Арена 6', background: 'Grp_background_6', floor: 'Grp_floor_6' },
+  { id: 7, name: 'Арена 7', background: 'Grp_background_7', floor: 'Grp_floor_7' },
+  { id: 8, name: 'Арена 8', background: 'Grp_background_8', floor: 'Grp_floor_8' },
+  { id: 9, name: 'Арена 9', background: 'Grp_background_9', floor: 'Grp_floor_9' },
+];
+
+// Полы миссий кампании: Grp_missionFloor1 ... Grp_missionFloor9 (+ Grp_missionFloor100)
+export const MISSION_FLOORS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+export const MECH_SHADOW = 'mcMechShadow'; // лежит в sorted/backgrounds/
+
+// ---------- Music (sorted/audio/music/) ----------
+// Пары "base + loop": сначала играет base, затем loop по кругу.
+export const MUSIC = {
+  menu: ['music2.mp3'],
+  hangar: ['music3.mp3'],
+  battle: ['music4.mp3', 'music5.mp3', 'music6.mp3', 'music7.mp3'],
+  battleLoops: [
+    { base: 'music8_base.mp3', loop: 'music8_loop.mp3' },
+    { base: 'music9_base.mp3', loop: 'music9_loop.mp3' },
+  ],
+  volume: 0.4,
+};
+
+// ---------- SFX (sorted/audio/sfx/) ----------
+export const SFX = {
+  click: 'buttonClick.mp3',
+  hover: 'buttonRollover.mp3',
+  step: 'footStep.mp3',
+  equip: 'itemEquipped.mp3',
+  bought: 'itemBought.mp3',
+  levelUp: 'levelUp.mp3',
+  missionComplete: 'missionComplete.mp3',
+  matchFound: 'matchFound.mp3',
+  horn: ['horn1.mp3', 'horn2.mp3'],
+  hit: ['getHit1.mp3', 'getHit2.mp3', 'getHit3.mp3'],
+  explosion: { small: 'explosionSmall.mp3', medium: 'explosionMedium.mp3', big: 'explosionBig.mp3' },
+  fire: {
+    bullet: ['fireBullet1.mp3', 'fireBullet2.mp3'],
+    charge: ['fireCharge1.mp3', 'fireCharge2.mp3', 'fireCharge3.mp3'],
+    grenade: ['fireGrenade1.mp3'],
+    laser: ['fireLaser1.mp3', 'fireLaser2.mp3', 'fireLaser3.mp3'],
+    machineGun: ['fireMachineGun1.mp3', 'fireMachineGun2.mp3', 'fireMachineGun3.mp3'],
+    rocket: ['fireRocket1.mp3', 'fireRocket2.mp3'],
+    shotgun: ['fireShotgun1.mp3'],
+    flame: ['flameThrower.mp3'],
+  },
+  heatBomb: 'heatBombBlast.mp3',
+  charge: 'charge.mp3',
+  chargeEnergy: 'chargeEnergy.mp3',
+  shieldOn: 'shieldOn.mp3',
+  shieldOff: 'shieldOff.mp3',
+  shutDown: 'shutDown.mp3',
+  droneOn: 'droneOn.mp3',
+  droneOff: 'droneOff.mp3',
+  droneRepair: 'droneRepair.mp3',
+  teleportAppear: 'teleportAppear.mp3',
+  teleportDisappear: 'teleportDisappear.mp3',
+  kitUsed: 'kitUsed.mp3',
+  openBox: 'openBox.mp3',
+};
+
+// ---------- Battle action icons (sorted/ui/) ----------
+export const ACTION_ICONS = {
+  back: 'action_back',
+  cancel: 'action_cancel',
+  charge: 'action_charge',
+  drone: 'action_drone',
+  hook: 'action_harpoon',
+  jumpLeft: 'action_jumpLeft',
+  jumpRight: 'action_jumpRight',
+  kits: 'action_kits',
+  movement: 'action_movement',
+  shield: 'action_shield',
+  shutDown: 'action_shutDown',
+  skipTurn: 'action_shutDown',   // исправлено: action_finish* — это иконки добивания
+  skipEngineBooster: 'action_skipEngineBooster',
+  specials: 'action_specials',
+  stomp: 'action_stomp',
+  switchMech: 'action_switchMech',
+  teleport: 'action_teleport',
+  walkLeft: 'action_walkLeft',
+  walkRight: 'action_walkRight',
+  weapons: 'action_weapons',
+};
+
+// Иконки добивания (finish moves)
+export const FINISH_ICONS = [
+  'action_finish1', 'action_finish2', 'action_finish3', 'action_finish4',
+  'action_finish5', 'action_finish6', 'action_finish7', 'action_finish8',
+];
+
+// ---------- Stat icons (sorted/ui/) ----------
+export const STAT_ICONS = {
+  health: 'icon_HP',
+  energy: 'icon_energy',
+  energyRegen: 'icon_energyRegeneration',
+  heat: 'icon_heat',
+  heatCooling: 'icon_heatCooling',
+  range: 'icon_range',
+  push: 'icon_push',
+  pull: 'icon_pull',
+  recoil: 'icon_pushSelf',
+  retreat: 'icon_pushSelf',
+  advance: 'icon_pullSelf',
+  phyRes: 'icon_resist_physical',
+  expRes: 'icon_resist_explosive',
+  eleRes: 'icon_resist_electric',
+  phyDmg: 'icon_damageType_physical',
+  expDmg: 'icon_damageType_explosive',
+  eleDmg: 'icon_damageType_electric',
+  phyResDmg: 'icon_damageResist_physical',
+  expResDmg: 'icon_damageResist_explosive',
+  eleResDmg: 'icon_damageResist_electric',
+  heaDmg: 'icon_damageType_explosivePlus',
+  heaCapDmg: 'icon_damageHeatBase',
+  heaColDmg: 'icon_damageHeatAddon',
+  eneDmg: 'icon_damageType_electricPlus',
+  eneCapDmg: 'icon_damageEnergyBase',
+  eneRegDmg: 'icon_damageEnergyAddon',
+  walk: 'icon_movement_walk',
+  jump: 'icon_movement_jump',
+  weight: 'icon_weight',
+  uses: 'icon_uses',
+  backfire: 'icon_hpCost',
+  ap: 'icon_actionPoint',
+  gold: 'icon_gold',
+  unknownItem: 'icon_unknownItem',
+};
+
+// ---------- Empty slot icons (sorted/ui/) ----------
+export const EMPTY_SLOT_ICONS = {
+  TORSO: 'emptyItem_torso',
+  LEGS: 'emptyItem_leg',
+  TOP_WEAPON: 'emptyItem_topWeaponLeft',
+  TOP_WEAPON_RIGHT: 'emptyItem_topWeaponRight',
+  SIDE_WEAPON: 'emptyItem_sideWeaponLeft',
+  SIDE_WEAPON_RIGHT: 'emptyItem_sideWeaponRight',
+  DRONE: 'emptyItem_drone',
+  MODULE: 'emptyItem_module',
+  CHARGE: 'emptyItem_charge',
+  HOOK: 'emptyItem_harpoon',
+  TELEPORTER: 'emptyItem_teleport',
+};
+
+// ---------- Multi-frame UI assets (sorted/ui/<name>/1.png ...) ----------
+// Справочно: реальное число кадров читается из sorted/ui_catalog.json через assets.js.
+export const MULTI_FRAME_UI = {
+  mcActionPoint_111: 2,
+  mcBarFill_19: 7,
+  mcActionRangeLine: 2,
+  mcActionRangeBorder: 2,
+  mcActionMoveArrow: 2,
+  mcActionTeleportArrow: 3,
+  icon_tier0: 2, icon_tier1: 2, icon_tier2: 2, icon_tier3: 2, icon_tier4: 2, icon_tier5: 2,
+};
+
+// ---------- Start values ----------
+export const START = {
+  gold: 0,
+  arenaCoins: 0,
+  sandbox: false, // "Песочница": все предметы открыты
+};
+
+// ---------- URL helpers ----------
+// Универсальное правило путей (ui_catalog.json):
+//   frames === 1 -> sorted/<category>/<name>.png
+//   frames  >  1 -> sorted/<category>/<name>/<frame>.png  (frame с 1)
+// category: 'backgrounds' | 'ui' | 'effects'
+export function urlAsset(category, name, frames = 1, frame = 1) {
+  const base = PATHS[category];
+  if (!base) { throw new Error('Unknown asset category: ' + category); }
+  return frames > 1 ? `${base}${name}/${frame}.png` : `${base}${name}.png`;
+}
+
+export const urlBackground = (name) => urlAsset('backgrounds', name);
+// urlUi: для одно­кадровых ассетов. Для многокадровых передавай frames и frame
+// (число кадров бери из ui_catalog.json через assets.js).
+export const urlUi = (name, frames = 1, frame = 1) => urlAsset('ui', name, frames, frame);
+export const urlEffectFrame = (name, frame = 1, frames = 2) => urlAsset('effects', name, frames, frame);
+export const urlMusic = (file) => `${PATHS.music}${file}`;
+export const urlSfx = (file) => `${PATHS.sfx}${file}`;
+export const urlItemImage = (file) => `${PATHS.itemImages}${file}`;
+
+// Нормализация имени предмета для сопоставления с ключами spritesMap:
+// без пробелов и спецсимволов, без учёта регистра.
+export const normalizeName = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 
 
 
@@ -64483,584 +64923,6 @@ package net.battleMechsMulti.helpers
 
 
 
-===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMAndroidStoreKitManager.as =====
-package net.battleMechsMulti.managers
-{
-   import com.distriqt.extension.inappbilling.BillingService;
-   import com.distriqt.extension.inappbilling.ErrorCodes;
-   import com.distriqt.extension.inappbilling.InAppBilling;
-   import com.distriqt.extension.inappbilling.Product;
-   import com.distriqt.extension.inappbilling.Purchase;
-   import com.distriqt.extension.inappbilling.PurchaseRequest;
-   import com.distriqt.extension.inappbilling.events.InAppBillingEvent;
-   import com.distriqt.extension.inappbilling.events.PurchaseEvent;
-   import flash.events.EventDispatcher;
-   import flash.net.SharedObject;
-   import net.battleMechsMulti.events.AndroidStoreEvent;
-   import net.tacticsoft.events.DynamicEvent;
-   import net.tacticsoft.managers.BMMSessionManager;
-   import net.tacticsoft.responders.AndroidPurchasingResponder;
-   import net.tacticsoft.utils.MiscUtils;
-   
-   public class BMAndroidStoreKitManager extends EventDispatcher
-   {
-      
-      private static var _instance:BMAndroidStoreKitManager;
-      
-      private static const PUBLIC_KEY:String = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuE4KHnfSqJ9VRFdcJwE8g8bJLZmE6RwKgZ0wvp9UoExo6pKDZ2uXJGiuUVo07mjDiY08XhvzANBqINFc3hHid3iwdTa6GmeU46o/v0K5yuhDAdszApcr6GHc87VA6BhEhL7bR4H8TRCjCxMKNupvXcsDYEk5Hb/W6Zc/PmHL/hGDzrgbLZ4Z5DS12RApjzzwPH6vYJtvfw6oH8JP4L0VTsKofTS+PUpmiYqzf26QFMPHS13he9QqhijUDWO7eYnfNiCey7pbJuaCSWdiF9YcvCcP+D0tiFTUimADAznbDh7ANeNYjXPAMNfYB+lURPFsstNTsqwvtWhVEhmDTrvMLwIDAQAB";
-      
-      private var purchasePending:Object;
-      
-      private var validProducts:Array = [];
-      
-      private var tsProducts:Array = [];
-      
-      private var purchaseSO:SharedObject;
-      
-      private var androidPurchasingResponder:AndroidPurchasingResponder;
-      
-      public var productsAvailable:Boolean = false;
-      
-      public var restoreTransactionsNeeded:Boolean = false;
-      
-      private var _pendingPurchases:Vector.<Purchase>;
-      
-      private var _initialized:Boolean = false;
-      
-      private var testMode:Boolean = false;
-      
-      public function BMAndroidStoreKitManager()
-      {
-         super();
-         TsLogger.log("BMAndroidStoreKitManager :: Constructor.");
-         if(BMAndroidStoreKitManager._instance)
-         {
-            throw new Error("BMAndroidStoreKitManager is a singleton, see BMAndroidStoreKitManager.getInstance()");
-         }
-         this.initialize();
-      }
-      
-      public static function getInstance() : BMAndroidStoreKitManager
-      {
-         if(_instance == null)
-         {
-            _instance = new BMAndroidStoreKitManager();
-         }
-         return _instance;
-      }
-      
-      public static function gi() : BMAndroidStoreKitManager
-      {
-         return getInstance();
-      }
-      
-      private function initialize() : void
-      {
-         if(!this._initialized)
-         {
-            if(!InAppBilling.isSupported)
-            {
-               TsLogger.log("BMAndroidStoreKitManager :: initialize() - StoreKit only works on android !");
-               if(!this.testMode)
-               {
-                  dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.STOREKIT_UNAVAILABLE));
-                  return;
-               }
-            }
-            if(!this.testMode)
-            {
-               InAppBilling.service.addEventListener(InAppBillingEvent.SETUP_SUCCESS,this.onSetupComplete);
-               InAppBilling.service.addEventListener(InAppBillingEvent.SETUP_FAILURE,this.onSetupFailure);
-               InAppBilling.service.addEventListener(InAppBillingEvent.PRODUCTS_LOADED,this.onItemDetails);
-               InAppBilling.service.addEventListener(InAppBillingEvent.PRODUCTS_FAILED,this.onItemDetailsFailed);
-               InAppBilling.service.addEventListener(PurchaseEvent.GET_PURCHASES_COMPLETE,this.onInventoryLoaded);
-               InAppBilling.service.addEventListener(PurchaseEvent.GET_PURCHASES_FAILED,this.onInventoryFailed);
-               InAppBilling.service.addEventListener(PurchaseEvent.PURCHASES_UPDATED,this.onPurchasesUpdated);
-               InAppBilling.service.addEventListener(PurchaseEvent.PURCHASE_FAILED,this.onPurchaseFailed);
-               InAppBilling.service.addEventListener(InAppBillingEvent.FINISH_SUCCESS,this.finishPurchase_successHandler);
-               InAppBilling.service.addEventListener(InAppBillingEvent.FINISH_FAILED,this.finishPurchase_failedHandler);
-               InAppBilling.service.addEventListener(InAppBillingEvent.CONSUME_SUCCESS,this.onConsumed);
-               InAppBilling.service.addEventListener(InAppBillingEvent.CONSUME_FAILED,this.onConsumeFailed);
-               InAppBilling.service.setup(new BillingService().setGooglePlayPublicKey(PUBLIC_KEY));
-            }
-            this.purchaseSO = SharedObject.getLocal("iabPurchaseSO","/");
-            if(!this.purchaseSO.data.created)
-            {
-               this.purchaseSO.data.created = new Date();
-               this.purchaseSO.data.currentPlayerID = null;
-               this.purchaseSO.data.previousPlayerID = null;
-               this.purchaseSO.data.purchaseMap = {};
-               this.purchaseSO.flush();
-            }
-            if(this.purchaseSO.data.purchaseMap == null)
-            {
-               this.purchaseSO.data.purchaseMap = {};
-               this.purchaseSO.flush();
-            }
-            this.androidPurchasingResponder = new AndroidPurchasingResponder(BMMSessionManager.gi("").session.serviceURL);
-            this._initialized = true;
-            if(this.testMode)
-            {
-               this.initializeProducts();
-            }
-         }
-      }
-      
-      private function get useEXOrderFunctions() : Boolean
-      {
-         return BMDataManager.getInstance().getGeneralSetting("androidPurchaseEX",0) == 1;
-      }
-      
-      public function playerUserConnected(param1:uint) : void
-      {
-         if(this.purchaseSO.data.currentPlayerID != null)
-         {
-            this.purchaseSO.data.previousPlayerID = this.purchaseSO.data.currentPlayerID;
-         }
-         this.purchaseSO.data.currentPlayerID = param1;
-         this.purchaseSO.flush();
-      }
-      
-      private function onItemDetails(param1:InAppBillingEvent) : void
-      {
-         var _loc2_:Product = null;
-         var _loc3_:Object = null;
-         TsLogger.log("BMAndroidStoreKitManager :: onItemDetails() - ");
-         for each(_loc2_ in param1.data)
-         {
-            _loc3_ = {};
-            _loc3_.productId = _loc2_.id;
-            _loc3_.title = _loc2_.title.replace(" (Super Mechs)","");
-            _loc3_.description = _loc2_.description;
-            _loc3_.price = Number(_loc2_.price).toPrecision(6);
-            _loc3_.localId = _loc2_.currencyCode;
-            _loc3_.localizedPrice = _loc2_.price;
-            _loc3_.displayPrice = _loc2_.price + " " + _loc2_.currencyCode;
-            _loc3_.tsProduct = this.tsProducts[_loc2_.id];
-            _loc3_.sort = uint(_loc3_.tsProduct.count);
-            this.validProducts[_loc2_.id] = _loc3_;
-         }
-         this.productsAvailable = true;
-         dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.PRODUCT_DETAILS_LOADED));
-         this.purchaseSO.data.previousValidProducts = this.validProducts;
-         this.purchaseSO.flush();
-         this.loadPendingPurchases();
-      }
-      
-      private function onItemDetailsFailed(param1:InAppBillingEvent) : void
-      {
-         TsLogger.log("BMAndroidStoreKitManager :: onItemDetailsFailed() - Error event:");
-         TsLogger.log("[" + param1.errorCode + "] " + param1.message);
-         dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.PRODUCT_DETAILS_FAILED));
-      }
-      
-      public function loadPendingPurchases() : void
-      {
-         TsLogger.log("BMAndroidStoreKitManager :: loadPlayerInventory");
-         InAppBilling.service.getPurchases();
-      }
-      
-      private function onInventoryFailed(param1:PurchaseEvent) : void
-      {
-         TsLogger.log("BMAndroidStoreKitManager :: onInventoryFailed() - Error event:");
-         TsLogger.log("[" + param1.errorCode + "] " + param1.message);
-      }
-      
-      private function onInventoryLoaded(param1:PurchaseEvent) : void
-      {
-         var _loc2_:Purchase = null;
-         TsLogger.log("BMAndroidStoreKitManager :: onInventoryLoaded");
-         this._pendingPurchases = param1.data;
-         if(this._pendingPurchases != null && this._pendingPurchases.length > 0)
-         {
-            for each(_loc2_ in this._pendingPurchases)
-            {
-               BMDataManager.getInstance().trackEvent(BMDataManager.ANALYTICS_PRIORITY_HIGHEST,"Monetization","PendingPurchaseLoaded",_loc2_.productId,_loc2_.transactionDate.time,_loc2_.transactionId,_loc2_.developerPayload);
-               this.consumeItem(_loc2_);
-            }
-         }
-         if(this.hasPendingPurchases)
-         {
-            dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.NEW_PENDING_PURCHASES));
-         }
-      }
-      
-      public function get hasPendingPurchases() : *
-      {
-         return this._pendingPurchases != null && this._pendingPurchases.length > 0;
-      }
-      
-      public function hasPendingPurchase(param1:String) : Boolean
-      {
-         var _loc2_:Purchase = null;
-         if(this._pendingPurchases == null)
-         {
-            return false;
-         }
-         for each(_loc2_ in InAppBilling.service.getPendingPurchases())
-         {
-            if(_loc2_.productId == param1)
-            {
-               return true;
-            }
-         }
-         return false;
-      }
-      
-      public function processNextPendingPurchase() : *
-      {
-         if(!this.hasPendingPurchases)
-         {
-            return;
-         }
-         var _loc1_:Purchase = this._pendingPurchases.shift();
-         this.purchasePending = {};
-         this.purchasePending.purchase = _loc1_;
-         this.purchasePending.purchaseToken = _loc1_.transactionId;
-         this.purchasePending.itemId = _loc1_.productId;
-         this.purchaseSO.data.purchasePending = this.purchasePending;
-         this.purchaseSO.flush();
-         this.androidPurchasingResponder.addEventListener(AndroidPurchasingResponder.EVENT_COMPLETEORDER_RESULT,this.onCompleteOrderResult);
-         this.androidPurchasingResponder.addEventListener(AndroidPurchasingResponder.EVENT_COMPLETEORDER_FAULT,this.onCompleteOrderFault);
-         this.completeOrderImpl(null,_loc1_.originalMessage);
-      }
-      
-      private function completeOrderImpl(param1:*, param2:*) : *
-      {
-         if(this.useEXOrderFunctions)
-         {
-            this.androidPurchasingResponder.completeOrderEX(BMDataManager.getInstance().userID,param1,param2);
-         }
-         else
-         {
-            this.androidPurchasingResponder.completeOrder(param1,param2);
-         }
-      }
-      
-      public function initializeProducts(param1:InAppBillingEvent = null) : void
-      {
-         TsLogger.log("BMAndroidStoreKitManager :: initializeProducts() - ");
-         this.androidPurchasingResponder.addEventListener(AndroidPurchasingResponder.EVENT_GETPRODUCTLIST_RESULT,this.onGetProductListResult);
-         this.androidPurchasingResponder.addEventListener(AndroidPurchasingResponder.EVENT_GETPRODUCTLIST_FAULT,this.onGetProductListFault);
-         this.androidPurchasingResponder.getProductList();
-      }
-      
-      private function onSetupComplete(param1:InAppBillingEvent) : void
-      {
-         TsLogger.log("BMAndroidStoreKitManager :: onSetupComplete() - ");
-         this.initializeProducts(null);
-      }
-      
-      private function onSetupFailure(param1:InAppBillingEvent) : void
-      {
-         TsLogger.log("BMAndroidStoreKitManager :: onSetupFailure() - ");
-      }
-      
-      private function onGetProductListResult(param1:DynamicEvent) : void
-      {
-         TsLogger.log("BMAndroidStoreKitManager :: onGetProductListResult() - ");
-         this.androidPurchasingResponder.removeEventListener(AndroidPurchasingResponder.EVENT_GETPRODUCTLIST_RESULT,this.onGetProductListResult);
-         this.androidPurchasingResponder.removeEventListener(AndroidPurchasingResponder.EVENT_GETPRODUCTLIST_FAULT,this.onGetProductListFault);
-         this.loadProductDetails(param1.result);
-      }
-      
-      private function onGetProductListFault(param1:DynamicEvent) : void
-      {
-         TsLogger.log("BMAndroidStoreKitManager :: onGetProductListFault() - ");
-         this.androidPurchasingResponder.removeEventListener(AndroidPurchasingResponder.EVENT_GETPRODUCTLIST_RESULT,this.onGetProductListResult);
-         this.androidPurchasingResponder.removeEventListener(AndroidPurchasingResponder.EVENT_GETPRODUCTLIST_FAULT,this.onGetProductListFault);
-         dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.PRODUCT_DETAILS_FAILED));
-         dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.STOREKIT_UNAVAILABLE));
-      }
-      
-      private function loadProductDetails(param1:Object) : void
-      {
-         var _loc3_:Object = null;
-         var _loc4_:String = null;
-         TsLogger.log("BMAndroidStoreKitManager :: loadProductDetails() - ");
-         var _loc2_:Array = [];
-         for each(_loc3_ in param1)
-         {
-            _loc4_ = String(_loc3_["android_id"]);
-            _loc2_.push(_loc4_);
-            this.tsProducts[_loc4_] = _loc3_;
-         }
-         if(!this.testMode && Boolean(InAppBilling.isSupported))
-         {
-            InAppBilling.service.getProducts(_loc2_);
-         }
-         else
-         {
-            TsLogger.log("BMAndroidStoreKitManager :: loadProductDetails() - Manually adding products.");
-            this.validProducts["com.supermechs.superapp.1"] = {};
-            this.validProducts["com.supermechs.superapp.1"].productId = "com.supermechs.superapp.1";
-            this.validProducts["com.supermechs.superapp.1"].title = "200 Tokens";
-            this.validProducts["com.supermechs.superapp.1"].description = "200 Tokens for use in game.";
-            this.validProducts["com.supermechs.superapp.1"].localizedPrice = "4.99";
-            this.validProducts["com.supermechs.superapp.1"].tsProduct = this.tsProducts["com.supermechs.superapp.1"];
-            this.validProducts["com.supermechs.superapp.1"].sort = uint(this.tsProducts["com.supermechs.superapp.1"].count);
-            this.validProducts["com.supermechs.superapp.2"] = {};
-            this.validProducts["com.supermechs.superapp.2"].productId = "com.supermechs.superapp.2";
-            this.validProducts["com.supermechs.superapp.2"].title = "400 Tokens";
-            this.validProducts["com.supermechs.superapp.2"].description = "400 Tokens for use in game.";
-            this.validProducts["com.supermechs.superapp.2"].localizedPrice = "7.99";
-            this.validProducts["com.supermechs.superapp.2"].tsProduct = this.tsProducts["com.supermechs.superapp.2"];
-            this.validProducts["com.supermechs.superapp.2"].sort = uint(this.tsProducts["com.supermechs.superapp.2"].count);
-            this.validProducts["com.supermechs.superapp.3"] = {};
-            this.validProducts["com.supermechs.superapp.3"].productId = "com.supermechs.superapp.3";
-            this.validProducts["com.supermechs.superapp.3"].title = "1000 Tokens";
-            this.validProducts["com.supermechs.superapp.3"].description = "1000 Tokens for use in game.";
-            this.validProducts["com.supermechs.superapp.3"].localizedPrice = "17.99";
-            this.validProducts["com.supermechs.superapp.3"].tsProduct = this.tsProducts["com.supermechs.superapp.3"];
-            this.validProducts["com.supermechs.superapp.3"].sort = uint(this.tsProducts["com.supermechs.superapp.3"].count);
-            this.productsAvailable = true;
-            dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.PRODUCT_DETAILS_LOADED));
-         }
-      }
-      
-      public function doPurchase(param1:String) : Boolean
-      {
-         TsLogger.log("BMAndroidStoreKitManager :: doPurchase() - productID: " + param1);
-         if(!this._initialized)
-         {
-            TsLogger.log("BMAndroidStoreKitManager :: doPurchase() - Not initialized!");
-            return false;
-         }
-         if(this.validProducts[param1] == undefined)
-         {
-            TsLogger.log("BMAndroidStoreKitManager :: doPurchase() - Product does not exist!");
-            MiscUtils.traceObject(this.validProducts,9);
-            return false;
-         }
-         if(this.purchasePending)
-         {
-            TsLogger.log("BMAndroidStoreKitManager :: doPurchase() - Purchase already in progress!");
-            return false;
-         }
-         if(this.hasPendingPurchase(param1))
-         {
-            this.processNextPendingPurchase();
-            return true;
-         }
-         this.purchasePending = this.validProducts[param1];
-         this.purchaseSO.data.purchasePending = this.purchasePending;
-         this.purchaseSO.flush();
-         this.androidPurchasingResponder.addEventListener(AndroidPurchasingResponder.EVENT_CREATEORDER_RESULT,this.onCreateOrderResult);
-         this.androidPurchasingResponder.addEventListener(AndroidPurchasingResponder.EVENT_CREATEORDER_FAULT,this.onCreateOrderFault);
-         dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.PURCHASE_CREATINGORDER));
-         if(this.useEXOrderFunctions)
-         {
-            this.androidPurchasingResponder.createOrderEX(BMDataManager.getInstance().userID,this.purchasePending);
-         }
-         else
-         {
-            this.androidPurchasingResponder.createOrder(this.purchasePending);
-         }
-         return true;
-      }
-      
-      protected function onCreateOrderResult(param1:DynamicEvent) : void
-      {
-         TsLogger.log("BMAndroidStoreKitManager :: onCreateOrderResult(" + param1.result + ") - ");
-         this.androidPurchasingResponder.removeEventListener(AndroidPurchasingResponder.EVENT_CREATEORDER_RESULT,this.onCreateOrderResult);
-         this.androidPurchasingResponder.removeEventListener(AndroidPurchasingResponder.EVENT_CREATEORDER_FAULT,this.onCreateOrderFault);
-         if(param1.result != false)
-         {
-            this.purchasePending = param1.result;
-            this.purchaseSO.data.purchasePending = this.purchasePending;
-            this.purchaseSO.data.purchaseMap[this.purchasePending.productData.productId] = this.purchasePending;
-            this.purchaseSO.flush();
-         }
-         if(param1.result != false && Boolean(this.purchasePending))
-         {
-            if(this.purchasePending.productData)
-            {
-               if(this.purchasePending.productData.productId)
-               {
-                  dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.PURCHASE_ORDERCREATED));
-                  InAppBilling.service.makePurchase(new PurchaseRequest(this.purchasePending.productData.productId).setApplicationUsername(this.purchasePending.GUID));
-                  return;
-               }
-            }
-         }
-         else if(param1.result == false && Boolean(this.purchasePending))
-         {
-            TsLogger.log("BMAndroidStoreKitManager :: onCreateOrderResult() - Create order failed, but have pending purchase.");
-         }
-         TsLogger.log("BMAndroidStoreKitManager :: onCreateOrderResult() - could not get product info from createOrder!");
-         dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.PURCHASE_ORDERCREATEFAULT));
-         this.deletePending();
-      }
-      
-      protected function onCreateOrderFault(param1:DynamicEvent) : void
-      {
-         TsLogger.log("BMAndroidStoreKitManager :: onCreateOrderFault() - ");
-         this.androidPurchasingResponder.removeEventListener(AndroidPurchasingResponder.EVENT_CREATEORDER_RESULT,this.onCreateOrderResult);
-         this.androidPurchasingResponder.removeEventListener(AndroidPurchasingResponder.EVENT_CREATEORDER_FAULT,this.onCreateOrderFault);
-         MiscUtils.traceObject(param1.fault,9);
-         this.deletePending();
-         dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.PURCHASE_ORDERCREATEFAULT,false,false,param1.fault));
-      }
-      
-      private function deletePending() : void
-      {
-         TsLogger.log("BMAndroidStoreKitManager :: deletePending()");
-         this.purchaseSO.data.purchasePending = null;
-         delete this.purchaseSO.data.purchasePending;
-         this.purchaseSO.flush();
-         this.purchasePending = null;
-      }
-      
-      protected function addPurchaseToInventory(param1:Purchase) : void
-      {
-         TsLogger.log("BMAndroidStoreKitManager :: addPurchaseToInventory()");
-         if(this.purchasePending == null)
-         {
-            TsLogger.log("BMAndroidStoreKitManager :: onPurchaseSuccess() - Verifying with no pending transaction.");
-            this.purchasePending = {};
-            this.purchasePending.productData = this.purchaseSO.data.previousValidProducts[param1.productId];
-         }
-         this.purchasePending.purchase = param1;
-         this.purchasePending.purchaseToken = param1.transactionId;
-         this.purchasePending.itemId = param1.productId;
-         this.purchaseSO.data.purchasePending = this.purchasePending;
-         this.purchaseSO.flush();
-         this.androidPurchasingResponder.addEventListener(AndroidPurchasingResponder.EVENT_COMPLETEORDER_RESULT,this.onCompleteOrderResult);
-         this.androidPurchasingResponder.addEventListener(AndroidPurchasingResponder.EVENT_COMPLETEORDER_FAULT,this.onCompleteOrderFault);
-         this.completeOrderImpl(this.purchasePending,param1.originalMessage);
-      }
-      
-      protected function onCompleteOrderResult(param1:DynamicEvent) : void
-      {
-         TsLogger.log("BMAndroidStoreKitManager :: onCompleteOrderResult()");
-         this.androidPurchasingResponder.removeEventListener(AndroidPurchasingResponder.EVENT_COMPLETEORDER_RESULT,this.onCompleteOrderResult);
-         this.androidPurchasingResponder.removeEventListener(AndroidPurchasingResponder.EVENT_COMPLETEORDER_FAULT,this.onCompleteOrderFault);
-         var _loc2_:Object = param1.result;
-         var _loc3_:Object = {
-            "purchaseValue":_loc2_.productData.price,
-            "trackingCost":Number(_loc2_.productData.tsProduct.cost),
-            "trackingID":_loc2_.GUID,
-            "trackingName":_loc2_.productData.title,
-            "trackingSKU":_loc2_.productData.productId,
-            "localizedCost":_loc2_.productData.price,
-            "localizedCurrency":_loc2_.productData.localId
-         };
-         var _loc4_:AndroidStoreEvent = new AndroidStoreEvent(AndroidStoreEvent.PURCHASE_SUCCEEDED,false,false,_loc3_);
-         this.finishTransaction(this.purchasePending.purchase);
-         dispatchEvent(_loc4_);
-         this.processNextPendingPurchase();
-      }
-      
-      protected function onCompleteOrderFault(param1:DynamicEvent) : void
-      {
-         TsLogger.log("BMAndroidStoreKitManager :: onCompleteOrderFault()");
-         this.androidPurchasingResponder.removeEventListener(AndroidPurchasingResponder.EVENT_COMPLETEORDER_RESULT,this.onCompleteOrderResult);
-         this.androidPurchasingResponder.removeEventListener(AndroidPurchasingResponder.EVENT_COMPLETEORDER_FAULT,this.onCompleteOrderFault);
-         MiscUtils.traceObject(param1.fault,9);
-         dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.PURCHASE_FAILED));
-         this.loadPendingPurchases();
-      }
-      
-      private function finishTransaction(param1:Purchase) : void
-      {
-         TsLogger.log("BMAndroidStoreKitManager :: finishTransaction(" + param1.productId + ") - Calling manualFinishTransaction.");
-         InAppBilling.service.finishPurchase(param1);
-         this.purchaseSO.data.purchaseMap[param1.productId] = null;
-         this.purchaseSO.flush();
-         this.deletePending();
-      }
-      
-      private function finishPurchase_successHandler(param1:InAppBillingEvent) : void
-      {
-         TsLogger.log("BMAndroidStoreKitManager :: finishPurchase_successHandler()");
-         this.consumeItem(param1.data[0]);
-      }
-      
-      private function finishPurchase_failedHandler(param1:InAppBillingEvent) : void
-      {
-         TsLogger.log("BMAndroidStoreKitManager :: finishPurchase_failedHandler() - Error event:");
-         TsLogger.log("[" + param1.errorCode + "] " + param1.message);
-      }
-      
-      private function consumeItem(param1:Purchase) : void
-      {
-         TsLogger.log("BMAndroidStoreKitManager :: consumeItem " + param1.productId);
-         InAppBilling.service.consumePurchase(param1);
-      }
-      
-      private function onConsumed(param1:InAppBillingEvent) : void
-      {
-         TsLogger.log("BMAndroidStoreKitManager :: onConsumed() - ");
-         MiscUtils.traceObject(param1,999);
-      }
-      
-      private function onConsumeFailed(param1:InAppBillingEvent) : void
-      {
-         TsLogger.log("BMAndroidStoreKitManager :: onConsumeFailed() - Error event:");
-         TsLogger.log("[" + param1.errorCode + "] " + param1.message);
-      }
-      
-      protected function onPurchasesUpdated(param1:PurchaseEvent) : void
-      {
-         var _loc2_:Purchase = null;
-         this.traceStoreEvent(param1);
-         for each(_loc2_ in param1.data)
-         {
-            switch(_loc2_.transactionState)
-            {
-               case Purchase.STATE_PURCHASING:
-               case Purchase.STATE_DEFERRED:
-                  break;
-               case Purchase.STATE_PURCHASED:
-                  this.addPurchaseToInventory(_loc2_);
-                  break;
-               case Purchase.STATE_FAILED:
-               case Purchase.STATE_REFUNDED:
-               case Purchase.STATE_RESTORED:
-               case Purchase.STATE_REMOVED:
-               case Purchase.STATE_NOTALLOWED:
-                  this.finishTransaction(_loc2_);
-                  break;
-               case Purchase.STATE_CANCELLED:
-                  this.finishTransaction(_loc2_);
-                  dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.PURCHASE_CANCELLED));
-            }
-         }
-      }
-      
-      protected function onPurchaseFailed(param1:PurchaseEvent) : void
-      {
-         TsLogger.log("BMAndroidStoreKitManager :: onPurchaseFailed() - " + param1.errorCode);
-         this.deletePending();
-         if(Boolean(param1.data) && param1.data.length > 0)
-         {
-            this.finishTransaction(param1.data[0]);
-         }
-         if(param1.errorCode == ErrorCodes.ITEM_ALREADY_OWNED)
-         {
-            this.loadPendingPurchases();
-         }
-         else
-         {
-            dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.PURCHASE_FAILED));
-         }
-      }
-      
-      public function getValidProducts() : Array
-      {
-         return this.validProducts;
-      }
-      
-      private function traceStoreEvent(param1:*) : void
-      {
-         MiscUtils.traceObject(param1,9);
-      }
-   }
-}
-
-
-
-
 ===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMBattleCreditsManager.as =====
 package net.battleMechsMulti.managers
 {
@@ -65396,6 +65258,252 @@ package net.battleMechsMulti.managers
 
 
 
+===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMDraggingManager.as =====
+package net.battleMechsMulti.managers
+{
+   import flash.events.MouseEvent;
+   import net.battleMechsMulti.mobiles.BMBaseClass;
+   import net.battleMechsMulti.mobiles.BMItem;
+   
+   public class BMDraggingManager extends BMBaseClass
+   {
+      
+      private static var _instance:BMDraggingManager;
+      
+      private static var _allowInstantiation:Boolean;
+      
+      private var _item:BMItem;
+      
+      private var _dragAfterMouseMoved:Boolean;
+      
+      private var _draggingHandler:Boolean = false;
+      
+      public var dragOrigin:String;
+      
+      public var dragTileID:Number;
+      
+      public var dragEquipmentType:String;
+      
+      public var dragEquipmentID:Number;
+      
+      public var dragMechID:Number;
+      
+      public function BMDraggingManager()
+      {
+         super();
+         if(!_allowInstantiation)
+         {
+            throw new Error("Error: Instantiation failed: Use BMDraggingManager.getInstance() instead of new.");
+         }
+      }
+      
+      public static function getInstance() : BMDraggingManager
+      {
+         if(_instance == null)
+         {
+            _allowInstantiation = true;
+            _instance = new BMDraggingManager();
+            _allowInstantiation = false;
+         }
+         return _instance;
+      }
+      
+      public function initialize() : void
+      {
+         generateSingletonClassesPointers("draggingManager");
+         mouseEnabled = false;
+         mouseChildren = false;
+      }
+      
+      public function onEnterFrameTrigger() : void
+      {
+         this.draggingHandler();
+      }
+      
+      public function activateDragging(param1:BMItem, param2:Boolean) : void
+      {
+         this._item = param1;
+         this._dragAfterMouseMoved = param2;
+         if(this._dragAfterMouseMoved)
+         {
+            screensM.stagePointer.addEventListener(MouseEvent.MOUSE_MOVE,this.mouseMoved);
+         }
+         else
+         {
+            this.activateDraggingSub();
+         }
+      }
+      
+      private function activateDraggingSub() : void
+      {
+         addChild(this._item);
+         this._draggingHandler = true;
+      }
+      
+      public function deactivateDragging() : void
+      {
+         if(this._item == null)
+         {
+            return;
+         }
+         this._item.removeMe();
+         if(this._item.parent != null)
+         {
+            removeChild(this._item);
+         }
+         this._item = null;
+         this._draggingHandler = false;
+         screensM.stagePointer.removeEventListener(MouseEvent.MOUSE_MOVE,this.mouseMoved);
+      }
+      
+      private function draggingHandler() : void
+      {
+         if(this._draggingHandler)
+         {
+            this._item.x = screensM.stagePointer.mouseX;
+            this._item.y = screensM.stagePointer.mouseY;
+         }
+      }
+      
+      private function mouseMoved(param1:MouseEvent) : void
+      {
+         screensM.stagePointer.removeEventListener(MouseEvent.MOUSE_MOVE,this.mouseMoved);
+         this.activateDraggingSub();
+      }
+      
+      public function get item() : BMItem
+      {
+         return this._item;
+      }
+   }
+}
+
+
+
+
+===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMGuestABTestManager.as =====
+package net.battleMechsMulti.managers
+{
+   import flash.net.SharedObject;
+   import net.battleMechsMulti.session.BMDomainResolver;
+   import net.battleMechsMulti.session.BMPlatformUtils;
+   import net.battlegate.events.BGSocketEvent;
+   import net.tacticsoft.global.BMMClientFlashVars;
+   import net.tacticsoft.managers.BMMSocketManager;
+   
+   public class BMGuestABTestManager
+   {
+      
+      private static var guestSocketM:BMMSocketManager;
+      
+      private static const SHARED_OBJECT_NAME:String = "BMGuestABTestManager";
+      
+      public function BMGuestABTestManager()
+      {
+         super();
+      }
+      
+      private static function doABTestGet(param1:*) : void
+      {
+         var lastDevice:String = null;
+         var $event:* = param1;
+         lastDevice = "2";
+         var minLimit:uint = uint.MAX_VALUE / 2;
+         var maxLimit:uint = uint.MAX_VALUE;
+         var range:uint = maxLimit - minLimit;
+         var so:SharedObject = SharedObject.getLocal(SHARED_OBJECT_NAME);
+         var id:uint = uint(so.data.id);
+         if(!id)
+         {
+            id = Math.ceil(Math.random() * range) + minLimit;
+            so.data.id = id;
+            try
+            {
+               so.flush();
+            }
+            catch(err:Error)
+            {
+               TsLogger.log("BMGuestABTestManager Error: shared object couldn\'t flush");
+            }
+         }
+         guestSocketM.sendCommand("BMM_GUEST_GET_AB_TEST_DEFINITION",{
+            "version":BMExternalAssetsManager.getInstance().getVersionNumber(),
+            "platform":BMPlatformUtils.sourcePlatform,
+            "lastDevice":lastDevice,
+            "id":id
+         });
+      }
+      
+      private static function onABTestGotData(param1:*) : void
+      {
+         var so:SharedObject;
+         var $event:* = param1;
+         var data:Object = guestSocketM.bgSocket.dataStack.pop().data;
+         guestSocketM.close();
+         so = SharedObject.getLocal(SHARED_OBJECT_NAME);
+         so.data.exists = true;
+         so.data.abTestFlags = data.abTestFlags;
+         so.data.definitionID = data.definitionID;
+         try
+         {
+            so.flush();
+         }
+         catch(err:Error)
+         {
+            TsLogger.log("BMGuestABTestManager Error: shared object couldn\'t flush");
+         }
+         TsLogger.log("Got bucket: " + so.data.definitionID);
+      }
+      
+      public static function fetchData() : void
+      {
+         var _loc1_:SharedObject = SharedObject.getLocal(SHARED_OBJECT_NAME);
+         if(_loc1_.data.exists)
+         {
+            return;
+         }
+         guestSocketM = new BMMSocketManager(false);
+         guestSocketM.addEventListener(BGSocketEvent.CONNECTED,doABTestGet);
+         guestSocketM.addEventListener(BGSocketEvent.DATA_AVAILABLE,onABTestGotData);
+         var _loc2_:BMMClientFlashVars = new BMMClientFlashVars(GlobalAccess.stage);
+         guestSocketM.connect(BMDomainResolver.getDomain(true),_loc2_.authServicePort);
+      }
+      
+      public static function hasData() : Boolean
+      {
+         var _loc1_:SharedObject = SharedObject.getLocal(SHARED_OBJECT_NAME);
+         return Boolean(_loc1_.data.exists);
+      }
+      
+      public static function hasKey(param1:String) : Boolean
+      {
+         var _loc2_:SharedObject = SharedObject.getLocal(SHARED_OBJECT_NAME);
+         return _loc2_.data.abTestFlags.hasOwnProperty(param1);
+      }
+      
+      public static function getValue(param1:String) : *
+      {
+         var _loc2_:SharedObject = SharedObject.getLocal(SHARED_OBJECT_NAME);
+         return _loc2_.data.abTestFlags[param1];
+      }
+      
+      public static function getDefinitionID() : int
+      {
+         var _loc1_:SharedObject = SharedObject.getLocal(SHARED_OBJECT_NAME);
+         return _loc1_.data.definitionID;
+      }
+      
+      public static function clear() : void
+      {
+         var _loc1_:SharedObject = SharedObject.getLocal(SHARED_OBJECT_NAME);
+         _loc1_.clear();
+      }
+   }
+}
+
+
+
+
 ===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMLoginServicesManager.as =====
 package net.battleMechsMulti.managers
 {
@@ -65497,4 +65605,4 @@ package net.battleMechsMulti.managers.upgrade
 
 
 
-=== END OF LITE PACK (86/1192 filtered gameplay files) ===
+=== END OF LITE PACK (87/1192 filtered gameplay files) ===
