@@ -1,4 +1,4 @@
-/* ============ Super Mechs Web — css/style.css (Stage 1: Battle 800x480) ============ */
+/* ============ Super Mechs Web — css/style.css (Stage 1: Battle 800x480 Exact Sync) ============ */
 
 :root {
   --bg: #12161d;
@@ -334,7 +334,7 @@ button, select, input { font: inherit; color: inherit; }
   top: 0;
   left: 0;
   right: 0;
-  padding: 1.2% 1.25% 0;
+  padding: 1.1% 1.25% 0;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -348,17 +348,17 @@ button, select, input { font: inherit; color: inherit; }
   background: linear-gradient(180deg, rgba(28, 34, 46, 0.92), rgba(13, 17, 24, 0.9));
   border: 1.5px solid #4e5d75;
   border-radius: 5px;
-  padding: 0.9% 1.2% 1.1%;
+  padding: 0.85% 1.1% 1%;
   display: flex;
   flex-direction: column;
-  gap: 0.3em;
+  gap: 0.26em;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 10px rgba(0, 0, 0, 0.72);
 }
 
 .hud-head { display: flex; align-items: center; gap: 0.45em; }
 .hud-avatar {
   flex: 0 0 auto;
-  width: 17%;
+  width: 16.5%;
   aspect-ratio: 1;
   background: radial-gradient(circle at 50% 45%, #263142, #0b0f17);
   border: 1.5px solid #657691;
@@ -371,7 +371,7 @@ button, select, input { font: inherit; color: inherit; }
 .hud-avatar img { width: 92%; height: 92%; object-fit: contain; display: block; }
 .hud-enemy .hud-avatar img { transform: scaleX(-1); }
 
-.hud-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.18em; }
+.hud-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.16em; }
 .hud-name-row { display: flex; align-items: center; gap: 0.35em; }
 .hud-enemy .hud-name-row { justify-content: flex-end; }
 .hud-name {
@@ -400,11 +400,11 @@ button, select, input { font: inherit; color: inherit; }
 }
 
 .hud-sub-row { display: flex; align-items: center; justify-content: space-between; gap: 0.3em; min-height: 1.05em; }
-.hud-side-ap { display: flex; align-items: center; gap: 0.18em; }
+.hud-side-ap { display: flex; align-items: center; gap: 0.18em; cursor: help; }
 .hud-enemy .hud-side-ap { justify-content: flex-end; }
 .hud-ap-icon { width: 0.92em; height: 0.92em; display: inline-block; object-fit: contain; }
 
-.hud-resists { display: flex; align-items: center; gap: 0.24em; }
+.hud-resists { display: flex; align-items: center; gap: 0.22em; }
 .hud-res-flag {
   display: inline-flex;
   align-items: center;
@@ -416,20 +416,35 @@ button, select, input { font: inherit; color: inherit; }
   font-size: 0.68em;
   font-weight: 800;
   color: #e6ecf5;
+  cursor: help;
 }
 .hud-res-flag img { width: 1em; height: 1em; object-fit: contain; }
 .hud-res-flag.neg { color: #ff6b6b; border-color: rgba(224, 72, 62, 0.7); }
 
-/* ---------- BMBar (HP / Energy / Heat with tick marks) ---------- */
-.hud-bars { display: flex; flex-direction: column; gap: 0.2em; }
+/* ---------- BMBar (HP / Energy / Heat with icons & tick marks) ---------- */
+.hud-bars { display: flex; flex-direction: column; gap: 0.18em; }
+.hud-bar-row { display: flex; align-items: center; gap: 0.26em; width: 100%; }
+.hud-bar-icon {
+  flex: 0 0 auto;
+  width: 1em;
+  height: 1em;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8));
+}
+.hud-bar-icon[src=""], .hud-bar-icon:not([src]) { display: none; }
+
 .hud-bar {
   position: relative;
-  height: 1.05em;
+  flex: 1;
+  min-width: 0;
+  height: 1.04em;
   background: #0a0d13;
   border: 1px solid #3c485b;
   border-radius: 3px;
   overflow: hidden;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85);
+  cursor: help;
 }
 .hud-bar-fill {
   position: absolute;
@@ -437,7 +452,7 @@ button, select, input { font: inherit; color: inherit; }
   bottom: 0;
   left: 0;
   width: 100%;
-  transition: width 0.26s cubic-bezier(0.2, 0.85, 0.3, 1);
+  transition: width 0.24s cubic-bezier(0.2, 0.85, 0.3, 1);
 }
 .hud-enemy .hud-bar-fill { left: auto; right: 0; }
 .hud-hp .hud-bar-fill { background: linear-gradient(180deg, #ffe259, #f5b81d 55%, #b97d0b); }
@@ -460,21 +475,21 @@ button, select, input { font: inherit; color: inherit; }
   text-align: center;
   font-size: 0.72em;
   font-weight: 800;
-  line-height: 1.42em;
+  line-height: 1.4em;
   color: #fff;
   text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
   white-space: nowrap;
 }
-.hud-bar.neg .hud-bar-text { color: #ff3b30; }
+.hud-bar.neg .hud-bar-text { color: #ff453a; }
 
-/* ---------- Center Controls, Timer & AP ---------- */
+/* ---------- Center Controls & Timer (BMBattleTimerDisplay) ---------- */
 .hud-center {
   width: 21%;
   pointer-events: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.28em;
+  gap: 0.3em;
 }
 .hud-controls { display: flex; align-items: center; justify-content: center; gap: 0.28em; width: 100%; }
 .hud-icon-btn {
@@ -512,8 +527,8 @@ button, select, input { font: inherit; color: inherit; }
 }
 
 .hud-timer {
-  width: 1.9em;
-  height: 1.9em;
+  width: 1.95em;
+  height: 1.95em;
   border-radius: 50%;
   background: radial-gradient(circle, #18202c 60%, #0a0d12);
   border: 2px solid #3fbf6f;
@@ -522,14 +537,27 @@ button, select, input { font: inherit; color: inherit; }
   justify-content: center;
   font-size: 0.78em;
   font-weight: 900;
-  color: #fff;
+  color: #7dff9d;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
 }
 .hud-timer.warn { border-color: #f5c623; color: #ffe259; }
 .hud-timer.danger { border-color: #e0483e; color: #ff7a70; }
-.hud-timer.off { border-color: #556070; color: #8b98ab; opacity: 0.7; }
+.hud-timer.alert {
+  border-color: #ff2b2b;
+  color: #ff5d55;
+  animation: timerAlert 0.4s ease-in-out infinite;
+}
+.hud-timer.off {
+  border-color: #465161;
+  background: #141922;
+  color: #6b778a;
+  opacity: 0.85;
+}
+@keyframes timerAlert {
+  0%, 100% { box-shadow: 0 0 10px rgba(255, 45, 45, 0.85); transform: scale(1); }
+  50% { box-shadow: 0 0 2px rgba(255, 45, 45, 0.3); transform: scale(0.95); }
+}
 
-.hud-ap { display: flex; align-items: center; justify-content: center; gap: 0.28em; min-height: 1em; }
 .ap-pip {
   width: 1.05em;
   height: 1.05em;
@@ -541,7 +569,7 @@ button, select, input { font: inherit; color: inherit; }
 .ap-pip.used { background-color: #141923; border-color: #465369; box-shadow: none; opacity: 0.55; }
 .ap-pip.has-img { background-color: transparent; border: none; border-radius: 0; box-shadow: none; }
 
-/* ---------- Center Banners & Tooltip ---------- */
+/* ---------- Center Banners, HUD Tooltip & BMMechBattleTooltip ---------- */
 .battle-banner, .battle-announcer, .battle-error {
   position: absolute;
   left: 50%;
@@ -583,7 +611,7 @@ button, select, input { font: inherit; color: inherit; }
   text-shadow: 0 1px 3px #000;
 }
 .battle-error {
-  top: 45%;
+  top: 44%;
   padding: 0.35em 1em;
   background: rgba(110, 18, 18, 0.92);
   border: 1.5px solid #ff6a60;
@@ -597,21 +625,62 @@ button, select, input { font: inherit; color: inherit; }
 .battle-tooltip {
   position: absolute;
   left: 50%;
-  bottom: 23.5%;
+  top: 22%;
   transform: translateX(-50%);
-  max-width: 78%;
-  padding: 0.55em 0.8em;
-  background: rgba(14, 18, 26, 0.95);
+  max-width: 72%;
+  padding: 0.45em 0.8em;
+  background: rgba(12, 16, 24, 0.95);
   border: 1.5px solid #637591;
   border-radius: 6px;
-  font-size: 0.8em;
+  font-size: 0.78em;
   color: #e8edf5;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.85);
   pointer-events: none;
   z-index: 16;
+  text-align: center;
 }
 
-/* ---------- Bottom Interface (BMScreenBattleInterfaceBottom: 90px tray, 10 x 76x76) ---------- */
+.battle-mech-tooltip {
+  position: absolute;
+  top: 21.5%;
+  width: 28%;
+  padding: 0.45em 0.6em;
+  background: linear-gradient(180deg, rgba(22, 28, 38, 0.95), rgba(11, 15, 22, 0.95));
+  border: 1.5px solid #6c7f9c;
+  border-radius: 5px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.85);
+  font-size: 0.72em;
+  color: #e8edf5;
+  pointer-events: none;
+  z-index: 16;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+}
+.battle-mech-tooltip-left { left: 1.5%; border-left: 3px solid #f0a030; }
+.battle-mech-tooltip-right { right: 1.5%; border-right: 3px solid #e0483e; }
+.bmt-title {
+  font-weight: 900;
+  font-size: 1.05em;
+  color: #ffd37a;
+  border-bottom: 1px solid rgba(110, 128, 155, 0.35);
+  padding-bottom: 0.15em;
+  margin-bottom: 0.1em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.battle-mech-tooltip-right .bmt-title { color: #ff8e86; }
+.bmt-row { display: flex; justify-content: space-between; gap: 0.4em; line-height: 1.25; }
+.bmt-k { color: #9fb0c7; }
+.bmt-v { font-weight: 800; color: #fff; }
+.bmt-v.dmg { color: #ff7a70; }
+.bmt-v.ene { color: #5eb8ff; }
+.bmt-v.hea { color: #ff9447; }
+.bmt-v.ok { color: #67e68d; }
+.bmt-warn { color: #ff6b60; font-weight: 800; font-size: 0.94em; margin-top: 0.1em; }
+
+/* ---------- Bottom Interface (BMScreenBattleInterfaceBottom: 90px tray, 8/10 x 76x76 + Autoplay/1x2x) ---------- */
 .battle-bottom {
   position: absolute;
   left: 0;
@@ -629,9 +698,9 @@ button, select, input { font: inherit; color: inherit; }
 .battle-bottom.is-hidden { transform: translateY(105%); }
 
 .battle-info-text {
-  margin-bottom: 0.28em;
-  padding: 0.18em 0.85em;
-  background: rgba(9, 12, 18, 0.86);
+  margin-bottom: 0.26em;
+  padding: 0.16em 0.85em;
+  background: rgba(9, 12, 18, 0.88);
   border: 1px solid #4e5d75;
   border-radius: 4px;
   font-size: 0.78em;
@@ -644,25 +713,37 @@ button, select, input { font: inherit; color: inherit; }
   text-overflow: ellipsis;
 }
 
-.battle-buttons {
+.battle-bottom-row {
   width: 100%;
   height: 79.8%;
   padding: 0 0.75%;
-  background: linear-gradient(180deg, rgba(35, 42, 56, 0.92), rgba(16, 20, 28, 0.96) 55%, rgba(10, 12, 18, 0.98));
+  background: linear-gradient(180deg, rgba(35, 42, 56, 0.94), rgba(16, 20, 28, 0.97) 55%, rgba(10, 12, 18, 0.99));
   border-top: 2px solid #596984;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 -4px 16px rgba(0, 0, 0, 0.7);
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.75%;
+  justify-content: space-between;
+  gap: 0.6%;
   pointer-events: auto;
+}
+
+.battle-buttons {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45%;
 }
 
 .b-btn {
   position: relative;
-  flex: 0 0 auto;
-  width: 9.5%;
+  flex: 0 1 auto;
+  height: 84.4%;
   aspect-ratio: 1;
+  width: auto;
+  max-width: 9.5%;
   padding: 0;
   background: linear-gradient(180deg, #3a4559, #222936 52%, #171c26);
   border: 2px solid #6a7b96;
@@ -685,13 +766,26 @@ button, select, input { font: inherit; color: inherit; }
   box-shadow: none;
 }
 .b-btn.is-disabled .b-btn-icon { opacity: 0.42; filter: grayscale(0.45); }
-.b-btn.is-selected { border-color: #ffd059; box-shadow: 0 0 0 2px rgba(240, 160, 48, 0.7); }
+.b-btn.is-selected { border-color: #ffd059; box-shadow: 0 0 0 2px rgba(240, 160, 48, 0.75); }
 .b-btn.is-blank { background: linear-gradient(180deg, #1d232e, #12161e); border-color: #354052; cursor: default; box-shadow: none; opacity: 0.72; }
 .b-btn.is-blank img { width: 96%; height: 96%; object-fit: contain; opacity: 0.85; }
 .b-btn.is-back { border-color: #7c8ca6; background: linear-gradient(180deg, #434f66, #242c3b); }
 .b-btn.is-cancel { border-color: #cf564e; background: linear-gradient(180deg, #5e2522, #331312); }
 
 .b-btn-icon { width: 73.7%; height: 73.7%; object-fit: contain; pointer-events: none; display: block; }
+.b-btn-icon.is-mirrored { transform: scaleX(-1); }
+
+.b-btn-num {
+  position: absolute;
+  left: 5%;
+  bottom: 4%;
+  font-size: 0.56em;
+  font-weight: 800;
+  color: rgba(232, 237, 245, 0.72);
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+  z-index: 3;
+}
 
 .b-btn-uses {
   position: absolute;
@@ -704,8 +798,8 @@ button, select, input { font: inherit; color: inherit; }
   pointer-events: none;
 }
 .b-use-pip {
-  width: 14%;
-  max-width: 8px;
+  width: 13%;
+  max-width: 7px;
   aspect-ratio: 1;
   border-radius: 50%;
   background: #4ce874;
@@ -725,13 +819,39 @@ button, select, input { font: inherit; color: inherit; }
   z-index: 3;
 }
 .b-lock-ico {
-  width: 1.35em;
-  height: 1.35em;
+  width: 1.3em;
+  height: 1.3em;
   padding: 1px;
   border-radius: 3px;
   background: rgba(12, 14, 20, 0.88);
   border: 1px solid #ff5c52;
   object-fit: contain;
+}
+
+.b-btn-block-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  background: rgba(8, 10, 15, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 4;
+}
+.b-btn-block-mark {
+  width: 36%;
+  height: 36%;
+  border-radius: 50%;
+  background: rgba(180, 32, 28, 0.92);
+  border: 1.5px solid #ff9c94;
+  color: #fff;
+  font-size: 0.78em;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
 }
 
 .b-btn-state {
@@ -740,7 +860,7 @@ button, select, input { font: inherit; color: inherit; }
   top: 5%;
   padding: 0.06em 0.3em;
   border-radius: 3px;
-  font-size: 0.58em;
+  font-size: 0.56em;
   font-weight: 900;
   pointer-events: none;
   z-index: 3;
@@ -755,11 +875,52 @@ button, select, input { font: inherit; color: inherit; }
   padding: 0.04em 0.25em;
   border-radius: 3px;
   background: rgba(8, 11, 16, 0.85);
-  font-size: 0.58em;
+  font-size: 0.56em;
   font-weight: 800;
   color: #ffd37a;
   pointer-events: none;
 }
+
+/* ---------- Autoplay & 1x/2x panel (BMAutoplayAndGameSpeedPanel2) ---------- */
+.battle-autoplay-panel {
+  flex: 0 0 auto;
+  height: 84.4%;
+  display: flex;
+  gap: 0.28em;
+  align-items: stretch;
+  padding-left: 0.45%;
+  border-left: 1px solid rgba(110, 128, 155, 0.45);
+}
+.b-side-ctrl {
+  min-width: 3.4em;
+  padding: 0.15em 0.38em;
+  background: linear-gradient(180deg, #2d3748, #161c26);
+  border: 1.5px solid #586882;
+  border-radius: 5px;
+  font-size: 0.62em;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 0.3px;
+  color: #b7c4d6;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.b-side-ctrl span { font-size: 1.15em; color: #fff; }
+.b-side-ctrl.active {
+  background: linear-gradient(180deg, #246840, #133b24);
+  border-color: #5ae88f;
+  color: #caffdd;
+}
+.b-side-ctrl.fast {
+  background: linear-gradient(180deg, #9c6216, #5a370a);
+  border-color: #ffd059;
+  color: #ffe8ad;
+}
+.b-side-ctrl:active { transform: scale(0.95); }
 
 .action-bar, .weapon-bar { display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto; }
 .action-btn, .weapon-btn {
@@ -773,6 +934,22 @@ button, select, input { font: inherit; color: inherit; }
 }
 .action-btn.active, .weapon-btn.selected { border-color: var(--accent); }
 .action-btn.disabled, .weapon-btn.disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ---------- Battle Options Stepper ---------- */
+.opt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  font-weight: 700;
+}
+.opt-label { color: var(--text); }
+.opt-stepper { display: flex; align-items: center; gap: 8px; }
+.opt-val { min-width: 54px; text-align: center; color: var(--accent); font-weight: 800; }
 
 /* ---------- Modals & Toast ---------- */
 .modal {
