@@ -9,11 +9,13 @@
 </head>
 <body>
 
-<!-- Экран загрузки / статус -->
+<noscript>Для игры нужен включённый JavaScript.</noscript>
+
+<!-- ===== Экран загрузки / статус ===== -->
 <div id="boot" class="boot">
   <div class="boot-title">SUPER MECHS</div>
   <div id="boot-status" class="boot-status">Запуск…</div>
-  <button id="boot-start" class="btn btn-primary" hidden>Нажми, чтобы начать</button>
+  <button id="boot-start" class="btn btn-primary" type="button" hidden>Нажми, чтобы начать</button>
 </div>
 
 <div id="app" class="app" hidden>
@@ -22,10 +24,10 @@
   <section id="screen-menu" class="screen" data-screen="menu">
     <div class="menu-logo">SUPER MECHS</div>
     <nav class="menu-buttons">
-      <button class="btn btn-primary" data-goto="arena-select">Быстрый бой</button>
-      <button class="btn" data-goto="campaign">Кампания</button>
-      <button class="btn" data-goto="hangar">Ангар</button>
-      <button class="btn" data-goto="shop">Arena Shop</button>
+      <button class="btn btn-primary" type="button" data-goto="arena-select">Быстрый бой</button>
+      <button class="btn" type="button" data-goto="campaign">Кампания</button>
+      <button class="btn" type="button" data-goto="hangar">Ангар</button>
+      <button class="btn" type="button" data-goto="shop">Arena Shop</button>
     </nav>
     <div class="menu-footer">
       <button id="btn-music" class="btn btn-small" type="button">Музыка: вкл</button>
@@ -36,10 +38,23 @@
   <!-- ===== ВЫБОР АРЕНЫ (быстрый бой) ===== -->
   <section id="screen-arena-select" class="screen" data-screen="arena-select" hidden>
     <header class="topbar">
-      <button class="btn btn-small" data-goto="menu">Назад</button>
+      <button class="btn btn-small" type="button" data-goto="menu">Назад</button>
       <h2>Быстрый бой</h2>
     </header>
+
+    <div class="section-label">Арена</div>
     <div id="arena-list" class="card-list"></div>
+
+    <div class="section-label">Сложность бота</div>
+    <div id="ai-level-list" class="filters"></div>
+
+    <div class="section-label">Твой мех</div>
+    <div id="arena-mech-tabs" class="tabs">
+      <button class="tab active" type="button" data-mech="0">Мех 1</button>
+      <button class="tab" type="button" data-mech="1">Мех 2</button>
+      <button class="tab" type="button" data-mech="2">Мех 3</button>
+    </div>
+
     <div class="screen-actions">
       <button id="btn-start-battle" class="btn btn-primary" type="button">В бой</button>
     </div>
@@ -48,7 +63,7 @@
   <!-- ===== АНГАР ===== -->
   <section id="screen-hangar" class="screen" data-screen="hangar" hidden>
     <header class="topbar">
-      <button class="btn btn-small" data-goto="menu">Назад</button>
+      <button class="btn btn-small" type="button" data-goto="menu">Назад</button>
       <h2>Ангар</h2>
       <label class="toggle">
         <input id="sandbox-toggle" type="checkbox">
@@ -57,9 +72,9 @@
     </header>
 
     <div class="tabs" id="mech-tabs">
-      <button class="tab active" data-mech="0">Мех 1</button>
-      <button class="tab" data-mech="1">Мех 2</button>
-      <button class="tab" data-mech="2">Мех 3</button>
+      <button class="tab active" type="button" data-mech="0">Мех 1</button>
+      <button class="tab" type="button" data-mech="1">Мех 2</button>
+      <button class="tab" type="button" data-mech="2">Мех 3</button>
     </div>
 
     <div class="hangar-layout">
@@ -79,9 +94,9 @@
   <!-- ===== КАМПАНИЯ ===== -->
   <section id="screen-campaign" class="screen" data-screen="campaign" hidden>
     <header class="topbar">
-      <button class="btn btn-small" data-goto="menu">Назад</button>
+      <button class="btn btn-small" type="button" data-goto="menu">Назад</button>
       <h2>Кампания</h2>
-      <select id="difficulty">
+      <select id="difficulty" aria-label="Сложность">
         <option value="normal">Normal</option>
         <option value="hard">Hard</option>
         <option value="insane">Insane</option>
@@ -93,7 +108,7 @@
   <!-- ===== ARENA SHOP ===== -->
   <section id="screen-shop" class="screen" data-screen="shop" hidden>
     <header class="topbar">
-      <button class="btn btn-small" data-goto="menu">Назад</button>
+      <button class="btn btn-small" type="button" data-goto="menu">Назад</button>
       <h2>Arena Shop</h2>
       <span id="shop-coins" class="coins">0</span>
     </header>
@@ -102,20 +117,93 @@
 
   <!-- ===== БОЙ ===== -->
   <section id="screen-battle" class="screen screen-battle" data-screen="battle" hidden>
-    <div id="battle-top" class="battle-top"></div>
+
+    <!-- Верхний HUD: два меха, полосы HP / Heat / Energy, пипы AP -->
+    <div id="battle-top" class="battle-top">
+      <div class="hud-mech hud-player" id="hud-player">
+        <div class="hud-name" id="hud-player-name">Игрок</div>
+        <div class="hud-bar hud-hp"><div class="hud-bar-fill"></div><span class="hud-bar-text"></span></div>
+        <div class="hud-bar hud-heat"><div class="hud-bar-fill"></div><span class="hud-bar-text"></span></div>
+        <div class="hud-bar hud-energy"><div class="hud-bar-fill"></div><span class="hud-bar-text"></span></div>
+      </div>
+
+      <div class="hud-center">
+        <div id="hud-turn" class="hud-turn">Ход</div>
+        <div id="hud-ap" class="hud-ap" aria-label="Очки действий"></div>
+      </div>
+
+      <div class="hud-mech hud-enemy" id="hud-enemy">
+        <div class="hud-name" id="hud-enemy-name">Бот</div>
+        <div class="hud-bar hud-hp"><div class="hud-bar-fill"></div><span class="hud-bar-text"></span></div>
+        <div class="hud-bar hud-heat"><div class="hud-bar-fill"></div><span class="hud-bar-text"></span></div>
+        <div class="hud-bar hud-energy"><div class="hud-bar-fill"></div><span class="hud-bar-text"></span></div>
+      </div>
+    </div>
+
     <div class="battle-stage">
       <canvas id="battle-canvas" width="960" height="540"></canvas>
+      <div id="battle-banner" class="battle-banner" hidden></div>
     </div>
-    <div id="battle-bottom" class="battle-bottom"></div>
+
+    <!-- Нижняя панель: действия (иконки sorted/ui/action_*) и оружие -->
+    <div id="battle-bottom" class="battle-bottom">
+      <div id="battle-actions" class="action-bar"></div>
+      <div id="battle-weapons" class="weapon-bar"></div>
+    </div>
+
     <button id="btn-leave-battle" class="btn btn-small battle-leave" type="button">Выйти</button>
   </section>
 
 </div>
 
+<!-- ===== Модальное окно предмета (осмотр, выбор тира и уровня, прокачка) ===== -->
+<div id="item-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="item-modal-title">
+  <div class="modal-backdrop" data-modal-close></div>
+  <div class="modal-card">
+    <header class="modal-head">
+      <h3 id="item-modal-title">Предмет</h3>
+      <button class="btn btn-small" type="button" data-modal-close aria-label="Закрыть">✕</button>
+    </header>
+    <div class="modal-body">
+      <div class="modal-preview">
+        <img id="item-modal-img" alt="">
+        <div id="item-modal-meta" class="modal-meta"></div>
+      </div>
+      <div class="section-label">Тир</div>
+      <div id="item-modal-tiers" class="filters"></div>
+      <div class="section-label">Уровень</div>
+      <div class="level-row">
+        <button id="item-level-minus" class="btn btn-small" type="button" aria-label="Уровень минус">−</button>
+        <input id="item-level-range" type="range" min="0" max="10" value="0">
+        <button id="item-level-plus" class="btn btn-small" type="button" aria-label="Уровень плюс">+</button>
+        <span id="item-level-text" class="level-text">1</span>
+      </div>
+      <div id="item-modal-stats" class="stats"></div>
+    </div>
+    <footer class="modal-foot">
+      <button id="item-modal-action" class="btn btn-primary" type="button">Надеть</button>
+      <button id="item-modal-secondary" class="btn" type="button" hidden>Убрать</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ===== Итог боя ===== -->
+<div id="result-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="result-title">
+  <div class="modal-backdrop"></div>
+  <div class="modal-card modal-result">
+    <h3 id="result-title">Бой окончен</h3>
+    <div id="result-body" class="modal-body"></div>
+    <footer class="modal-foot">
+      <button id="result-again" class="btn btn-primary" type="button">Ещё раз</button>
+      <button id="result-menu" class="btn" type="button">В меню</button>
+    </footer>
+  </div>
+</div>
+
 <!-- Всплывающее сообщение -->
 <div id="toast" class="toast" hidden></div>
 
-<!-- Навигация между экранами (работает сама, без остальных файлов) -->
+<!-- Навигация между экранами, модалки и toast (работают сами, без остальных файлов) -->
 <script>
 (function () {
   var current = 'menu';
@@ -140,9 +228,31 @@
     window.__toastTimer = setTimeout(function () { t.hidden = true; }, 2500);
   };
 
+  window.openModal = function (id) {
+    var m = document.getElementById(id);
+    if (m) { m.hidden = false; }
+  };
+
+  window.closeModal = function (id) {
+    var m = document.getElementById(id);
+    if (m) { m.hidden = true; }
+  };
+
   document.addEventListener('click', function (e) {
-    var btn = e.target.closest('[data-goto]');
-    if (btn) { window.showScreen(btn.getAttribute('data-goto')); }
+    var go = e.target.closest('[data-goto]');
+    if (go) { window.showScreen(go.getAttribute('data-goto')); return; }
+
+    var close = e.target.closest('[data-modal-close]');
+    if (close) {
+      var modal = close.closest('.modal');
+      if (modal) { modal.hidden = true; }
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') { return; }
+    var open = document.querySelector('#item-modal:not([hidden])');
+    if (open) { open.hidden = true; }
   });
 })();
 </script>
@@ -154,6 +264,8 @@ const startBtn = document.getElementById('boot-start');
 const boot = document.getElementById('boot');
 const app = document.getElementById('app');
 
+let started = false;
+
 function say(text) { status.textContent = text; }
 
 async function tryImport(path) {
@@ -161,7 +273,7 @@ async function tryImport(path) {
   catch (err) { console.warn('Нет файла или ошибка в', path, err); return null; }
 }
 
-async function start() {
+async function prepare() {
   say('Загружаю данные…');
 
   const items = await tryImport('./js/items.js');
@@ -177,26 +289,42 @@ async function start() {
     say('js/items.js пока не добавлен');
   }
 
-  const audio = await tryImport('./js/audio.js');
-  window.__audio = audio;
-
-  const main = await tryImport('./js/main.js');
-  window.__main = main;
+  window.__audio = await tryImport('./js/audio.js');
+  window.__main = await tryImport('./js/main.js');
 
   startBtn.hidden = false;
 }
 
-startBtn.addEventListener('click', () => {
+async function startGame() {
+  if (started) { return; }
+  started = true;
+
   // первое касание включает звук (требование браузеров)
   if (window.__audio && typeof window.__audio.unlock === 'function') {
-    try { window.__audio.unlock(); } catch (e) { console.warn(e); }
+    try { window.__audio.unlock(); } catch (e) { console.warn('audio.unlock:', e); }
   }
+
   boot.hidden = true;
   app.hidden = false;
   window.showScreen('menu');
-});
 
-start();
+  // main.js стартует только после разблокировки звука
+  const main = window.__main;
+  if (main && typeof main.init === 'function') {
+    try { await main.init(); }
+    catch (err) {
+      console.error('main.init:', err);
+      window.toast('Ошибка запуска игры — открой консоль браузера');
+    }
+  }
+
+  // то же самое событием, если main.js слушает его вместо init()
+  window.dispatchEvent(new CustomEvent('game:start'));
+}
+
+startBtn.addEventListener('click', startGame);
+
+prepare();
 </script>
 </body>
 </html>
