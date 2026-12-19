@@ -115,45 +115,140 @@
     <div id="shop-list" class="card-list"></div>
   </section>
 
-  <!-- ===== БОЙ ===== -->
+  <!-- ===== БОЙ (сцена 800x480: BMScreenBattle + InterfaceTop + InterfaceBottom) ===== -->
   <section id="screen-battle" class="screen screen-battle" data-screen="battle" hidden>
+    <div id="battle-viewport" class="battle-viewport">
+      <canvas id="battle-canvas" width="800" height="480"></canvas>
 
-    <!-- Верхний HUD: два меха, полосы HP / Heat / Energy, пипы AP -->
-    <div id="battle-top" class="battle-top">
-      <div class="hud-mech hud-player" id="hud-player">
-        <div class="hud-name" id="hud-player-name">Игрок</div>
-        <div class="hud-bar hud-hp"><div class="hud-bar-fill"></div><span class="hud-bar-text"></span></div>
-        <div class="hud-bar hud-heat"><div class="hud-bar-fill"></div><span class="hud-bar-text"></span></div>
-        <div class="hud-bar hud-energy"><div class="hud-bar-fill"></div><span class="hud-bar-text"></span></div>
+      <!-- Верхний HUD поверх сцены (BMScreenBattleInterfaceTop) -->
+      <div id="battle-top" class="battle-top">
+        <!-- Левая сторона: Игрок -->
+        <div class="hud-mech hud-player" id="hud-player">
+          <div class="hud-head">
+            <div id="hud-player-avatar" class="hud-avatar">
+              <img id="hud-player-avatar-img" alt="">
+            </div>
+            <div class="hud-meta">
+              <div class="hud-name-row">
+                <div class="hud-name" id="hud-player-name">Игрок</div>
+                <div id="hud-player-overheat" class="hud-overheat" hidden></div>
+              </div>
+              <div class="hud-sub-row">
+                <div id="hud-player-ap" class="hud-side-ap" aria-label="AP игрока"></div>
+                <div id="hud-player-resists" class="hud-resists"></div>
+              </div>
+            </div>
+          </div>
+          <div class="hud-bars">
+            <div class="hud-bar hud-hp">
+              <div class="hud-bar-fill"></div>
+              <div class="hud-bar-ticks"></div>
+              <span class="hud-bar-text"></span>
+            </div>
+            <div class="hud-bar hud-energy">
+              <div class="hud-bar-fill"></div>
+              <div class="hud-bar-ticks"></div>
+              <span class="hud-bar-text"></span>
+            </div>
+            <div class="hud-bar hud-heat">
+              <div class="hud-bar-fill"></div>
+              <div class="hud-bar-ticks"></div>
+              <span class="hud-bar-text"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Центр: ход, AP, таймер и кнопки управления (zoom / options / quit) -->
+        <div class="hud-center">
+          <div class="hud-controls">
+            <button id="btn-zoom-in" class="hud-icon-btn" type="button" title="Приблизить" aria-label="Приблизить"></button>
+            <button id="btn-zoom-out" class="hud-icon-btn" type="button" title="Отдалить" aria-label="Отдалить"></button>
+            <button id="btn-battle-options" class="hud-icon-btn" type="button" title="Настройки" aria-label="Настройки"></button>
+            <button id="btn-leave-battle" class="hud-icon-btn battle-leave" type="button" title="Выйти из боя" aria-label="Выйти из боя">✕</button>
+          </div>
+          <div class="hud-turn-row">
+            <div id="hud-timer" class="hud-timer" hidden>30</div>
+            <div id="hud-turn" class="hud-turn">Ход</div>
+          </div>
+          <div id="hud-ap" class="hud-ap" aria-label="Очки действий"></div>
+        </div>
+
+        <!-- Правая сторона: Противник -->
+        <div class="hud-mech hud-enemy" id="hud-enemy">
+          <div class="hud-head">
+            <div class="hud-meta">
+              <div class="hud-name-row">
+                <div id="hud-enemy-overheat" class="hud-overheat" hidden></div>
+                <div class="hud-name" id="hud-enemy-name">Бот</div>
+              </div>
+              <div class="hud-sub-row">
+                <div id="hud-enemy-resists" class="hud-resists"></div>
+                <div id="hud-enemy-ap" class="hud-side-ap" aria-label="AP противника"></div>
+              </div>
+            </div>
+            <div id="hud-enemy-avatar" class="hud-avatar">
+              <img id="hud-enemy-avatar-img" alt="">
+            </div>
+          </div>
+          <div class="hud-bars">
+            <div class="hud-bar hud-hp">
+              <div class="hud-bar-fill"></div>
+              <div class="hud-bar-ticks"></div>
+              <span class="hud-bar-text"></span>
+            </div>
+            <div class="hud-bar hud-energy">
+              <div class="hud-bar-fill"></div>
+              <div class="hud-bar-ticks"></div>
+              <span class="hud-bar-text"></span>
+            </div>
+            <div class="hud-bar hud-heat">
+              <div class="hud-bar-fill"></div>
+              <div class="hud-bar-ticks"></div>
+              <span class="hud-bar-text"></span>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="hud-center">
-        <div id="hud-turn" class="hud-turn">Ход</div>
-        <div id="hud-ap" class="hud-ap" aria-label="Очки действий"></div>
-      </div>
-
-      <div class="hud-mech hud-enemy" id="hud-enemy">
-        <div class="hud-name" id="hud-enemy-name">Бот</div>
-        <div class="hud-bar hud-hp"><div class="hud-bar-fill"></div><span class="hud-bar-text"></span></div>
-        <div class="hud-bar hud-heat"><div class="hud-bar-fill"></div><span class="hud-bar-text"></span></div>
-        <div class="hud-bar hud-energy"><div class="hud-bar-fill"></div><span class="hud-bar-text"></span></div>
-      </div>
-    </div>
-
-    <div class="battle-stage">
-      <canvas id="battle-canvas" width="960" height="540"></canvas>
+      <!-- Баннеры центра сцены (mcTurnOwnerMessage, mcBattleAnnouncer, mcActionErrorMessage) -->
       <div id="battle-banner" class="battle-banner" hidden></div>
-    </div>
+      <div id="battle-announcer" class="battle-announcer" hidden></div>
+      <div id="battle-error" class="battle-error" hidden></div>
 
-    <!-- Нижняя панель: действия (иконки sorted/ui/action_*) и оружие -->
-    <div id="battle-bottom" class="battle-bottom">
-      <div id="battle-actions" class="action-bar"></div>
-      <div id="battle-weapons" class="weapon-bar"></div>
-    </div>
+      <!-- Всплывающая подсказка по кнопке / меху -->
+      <div id="battle-tooltip" class="battle-tooltip" hidden></div>
 
-    <button id="btn-leave-battle" class="btn btn-small battle-leave" type="button">Выйти</button>
+      <!-- Нижняя панель боя (BMScreenBattleInterfaceBottom: 10 кнопок 76x76 + mcInfoText) -->
+      <div id="battle-bottom" class="battle-bottom">
+        <div id="battle-info-text" class="battle-info-text" hidden></div>
+        <div id="battle-buttons" class="battle-buttons"></div>
+        <!-- Совместимость со старыми DOM-id -->
+        <div id="battle-actions" class="action-bar" hidden></div>
+        <div id="battle-weapons" class="weapon-bar" hidden></div>
+      </div>
+    </div>
   </section>
 
+</div>
+
+<!-- ===== Настройки боя (BMScreenBattleOptions) ===== -->
+<div id="battle-options-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="battle-options-title">
+  <div class="modal-backdrop" data-modal-close></div>
+  <div class="modal-card modal-result">
+    <header class="modal-head">
+      <h3 id="battle-options-title">Настройки боя</h3>
+      <button class="btn btn-small" type="button" data-modal-close aria-label="Закрыть">✕</button>
+    </header>
+    <div class="modal-body">
+      <button id="opt-music-toggle" class="btn" type="button">Музыка: вкл</button>
+      <button id="opt-sfx-toggle" class="btn" type="button">Звуки: вкл</button>
+      <button id="opt-speed-toggle" class="btn" type="button">Скорость боя: 1x</button>
+    </div>
+    <footer class="modal-foot">
+      <button id="opt-surrender" class="btn" type="button">Выйти в меню</button>
+      <button class="btn btn-primary" type="button" data-modal-close>Продолжить</button>
+    </footer>
+  </div>
 </div>
 
 <!-- ===== Модальное окно предмета (осмотр, выбор тира и уровня, прокачка) ===== -->
@@ -251,7 +346,7 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') { return; }
-    var open = document.querySelector('#item-modal:not([hidden])');
+    var open = document.querySelector('#item-modal:not([hidden]), #battle-options-modal:not([hidden])');
     if (open) { open.hidden = true; }
   });
 })();
