@@ -12382,5 +12382,227 @@
     "img": "sorted/items/modules/module_regularEnergyHeatCap5.png",
     "frames": 1,
     "src": "extracted/itemsLibrary3/sprite/DefineSprite_3_com.supermechs.items3.module_regularEnergyHeatCap5/1.png"
+  },
+  "jumpJetAnim": {
+    "category": "other",
+    "img": "sorted/items/other/jumpJetAnim.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_2446_com.supermechs.generalLibrary.jumpJetAnim/1.png"
+  },
+  "jumpJetAnim_fast": {
+    "category": "other",
+    "img": "sorted/items/other/jumpJetAnim_fast.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_2445_com.supermechs.generalLibrary.jumpJetAnim_fast/1.png"
+  },
+  "jumpJetAnimManual": {
+    "category": "other",
+    "img": "sorted/items/other/jumpJetAnimManual.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_2444_com.supermechs.generalLibrary.jumpJetAnimManual/1.png"
+  },
+  "achievement_harpoonKills": {
+    "category": "other",
+    "img": "sorted/items/other/achievement_harpoonKills.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_2233_com.supermechs.generalLibrary.achievement_harpoonKills/1.png"
+  },
+  "campaignMission_equipHarpoon": {
+    "category": "other",
+    "img": "sorted/items/other/campaignMission_equipHarpoon.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_2188_com.supermechs.generalLibrary.campaignMission_equipHarpoon/1.png"
+  },
+  "action_harpoon": {
+    "category": "other",
+    "img": "sorted/items/other/action_harpoon.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_2123_com.supermechs.generalLibrary.action_harpoon/1.png"
+  },
+  "emptyItem_harpoon": {
+    "category": "other",
+    "img": "sorted/items/other/emptyItem_harpoon.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_2061_com.supermechs.generalLibrary.emptyItem_harpoon/1.png"
+  },
+  "subType_inventory_harpoon": {
+    "category": "other",
+    "img": "sorted/items/other/subType_inventory_harpoon.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_1677_com.supermechs.generalLibrary.subType_inventory_harpoon/1.png"
+  },
+  "emptyItem_harpoon2": {
+    "category": "other",
+    "img": "sorted/items/other/emptyItem_harpoon2.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_1676_com.supermechs.generalLibrary.emptyItem_harpoon2/1.png"
+  },
+  "mo_jeep": {
+    "category": "other",
+    "img": "sorted/items/other/mo_jeep.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_1174_com.supermechs.generalLibrary.mo_jeep/1.png"
+  },
+  "mo_jeep_1": {
+    "category": "other",
+    "img": "sorted/items/other/mo_jeep_1.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_1173_com.supermechs.generalLibrary.mo_jeep_1/1.png"
+  },
+  "mo_jeep_1_x2": {
+    "category": "other",
+    "img": "sorted/items/other/mo_jeep_1_x2.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_1172_com.supermechs.generalLibrary.mo_jeep_1_x2/1.png"
+  },
+  "mo_jeep_1_x3": {
+    "category": "other",
+    "img": "sorted/items/other/mo_jeep_1_x3.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_1170_com.supermechs.generalLibrary.mo_jeep_1_x3/1.png"
+  },
+  "mo_jeep_2": {
+    "category": "other",
+    "img": "sorted/items/other/mo_jeep_2.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_1168_com.supermechs.generalLibrary.mo_jeep_2/1.png"
+  },
+  "mo_jeep_2_x2": {
+    "category": "other",
+    "img": "sorted/items/other/mo_jeep_2_x2.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_1167_com.supermechs.generalLibrary.mo_jeep_2_x2/1.png"
+  },
+  "mo_jeep_2_x3": {
+    "category": "other",
+    "img": "sorted/items/other/mo_jeep_2_x3.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_1165_com.supermechs.generalLibrary.mo_jeep_2_x3/1.png"
+  },
+  "mo_jeep_3": {
+    "category": "other",
+    "img": "sorted/items/other/mo_jeep_3.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_1161_com.supermechs.generalLibrary.mo_jeep_3/1.png"
+  },
+  "mo_jeep_3_x2": {
+    "category": "other",
+    "img": "sorted/items/other/mo_jeep_3_x2.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_1158_com.supermechs.generalLibrary.mo_jeep_3_x2/1.png"
+  },
+  "mo_jeep_3_x3": {
+    "category": "other",
+    "img": "sorted/items/other/mo_jeep_3_x3.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_1154_com.supermechs.generalLibrary.mo_jeep_3_x3/1.png"
+  },
+  "mo_tank": {
+    "category": "other",
+    "img": "sorted/items/other/mo_tank.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_1115_com.supermechs.generalLibrary.mo_tank/1.png"
+  },
+  "mo_tank_1": {
+    "category": "other",
+    "img": "sorted/items/other/mo_tank_1.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_1114_com.supermechs.generalLibrary.mo_tank_1/1.png"
+  },
+  "mo_tank_1_x2": {
+    "category": "other",
+    "img": "sorted/items/other/mo_tank_1_x2.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_1113_com.supermechs.generalLibrary.mo_tank_1_x2/1.png"
+  },
+  "mo_tank_1_x3": {
+    "category": "other",
+    "img": "sorted/items/other/mo_tank_1_x3.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_1111_com.supermechs.generalLibrary.mo_tank_1_x3/1.png"
+  },
+  "mo_tank_2": {
+    "category": "other",
+    "img": "sorted/items/other/mo_tank_2.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_1109_com.supermechs.generalLibrary.mo_tank_2/1.png"
+  },
+  "mo_tank_2_x2": {
+    "category": "other",
+    "img": "sorted/items/other/mo_tank_2_x2.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_1108_com.supermechs.generalLibrary.mo_tank_2_x2/1.png"
+  },
+  "mo_tank_2_x3": {
+    "category": "other",
+    "img": "sorted/items/other/mo_tank_2_x3.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_1106_com.supermechs.generalLibrary.mo_tank_2_x3/1.png"
+  },
+  "mo_tank_3": {
+    "category": "other",
+    "img": "sorted/items/other/mo_tank_3.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_1102_com.supermechs.generalLibrary.mo_tank_3/1.png"
+  },
+  "mo_tank_3_x2": {
+    "category": "other",
+    "img": "sorted/items/other/mo_tank_3_x2.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_1099_com.supermechs.generalLibrary.mo_tank_3_x2/1.png"
+  },
+  "mo_tank_3_x3": {
+    "category": "other",
+    "img": "sorted/items/other/mo_tank_3_x3.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_1095_com.supermechs.generalLibrary.mo_tank_3_x3/1.png"
+  },
+  "mo_animatedJeep": {
+    "category": "other",
+    "img": "sorted/items/other/mo_animatedJeep.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_797_com.supermechs.generalLibrary.mo_animatedJeep/1.png"
+  },
+  "grpMapJeepTorsoSideCockpit_1268": {
+    "category": "other",
+    "img": "sorted/items/other/grpMapJeepTorsoSideCockpit_1268.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_787_generalLibrary_fla.grpMapJeepTorsoSideCockpit_1268/1.png"
+  },
+  "grpMapJeepTorsoUpCockpit_1260": {
+    "category": "other",
+    "img": "sorted/items/other/grpMapJeepTorsoUpCockpit_1260.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_773_generalLibrary_fla.grpMapJeepTorsoUpCockpit_1260/1.png"
+  },
+  "grpMapJeepTorsoDownCockpit_1252": {
+    "category": "other",
+    "img": "sorted/items/other/grpMapJeepTorsoDownCockpit_1252.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_760_generalLibrary_fla.grpMapJeepTorsoDownCockpit_1252/1.png"
+  },
+  "mo_animatedTank": {
+    "category": "other",
+    "img": "sorted/items/other/mo_animatedTank.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_752_com.supermechs.generalLibrary.mo_animatedTank/1.png"
+  },
+  "grpMapTankTorsoSideCockpit_1301": {
+    "category": "other",
+    "img": "sorted/items/other/grpMapTankTorsoSideCockpit_1301.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_741_generalLibrary_fla.grpMapTankTorsoSideCockpit_1301/1.png"
+  },
+  "grpMapTankTorsoUpCockpit_1292": {
+    "category": "other",
+    "img": "sorted/items/other/grpMapTankTorsoUpCockpit_1292.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_724_generalLibrary_fla.grpMapTankTorsoUpCockpit_1292/1.png"
+  },
+  "grpMapTankTorsoDownCockpit_1283": {
+    "category": "other",
+    "img": "sorted/items/other/grpMapTankTorsoDownCockpit_1283.png",
+    "frames": 1,
+    "src": "extracted/generalLibrary/sprites/DefineSprite_707_generalLibrary_fla.grpMapTankTorsoDownCockpit_1283/1.png"
   }
 }
