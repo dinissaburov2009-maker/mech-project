@@ -44,6 +44,16 @@ function saveSel() {
 
 export function getSelection() { return { ...sel }; }
 
+/** Начисляет Arena Coins (используется campaign.js). Возвращает новый баланс. */
+export function addCoins(n) {
+  const add = Math.floor(Number(n));
+  if (!Number.isFinite(add) || add === 0) return sel.coins;
+  sel.coins = Math.max(0, sel.coins + add);
+  saveSel();
+  updateCoins();
+  return sel.coins;
+}
+
 // ---------------------------------------------------------------------------
 // генератор мехов бота (и стартового меха игрока)
 // ---------------------------------------------------------------------------
@@ -276,6 +286,7 @@ function bindArenaSelect() {
       if (!tab) return;
       sel.mech = Number(tab.dataset.mech) || 0;
       tabs.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t === tab));
+      try { Mech.setSelectedMech(sel.mech); } catch (err) { /* ignore */ }
       saveSel();
     });
   }
@@ -415,7 +426,14 @@ async function loadOptional() {
 
 function onScreen(name) {
   if (name === 'menu') { music('menu'); updateMusicButton(); updateCoins(); return; }
-  if (name === 'arena-select') { renderMechTabs(); return; }
+  if (name === 'arena-select') {
+    try {
+      const m = Number(Mech.getSelectedMech());
+      if (Number.isInteger(m) && m >= 0 && m < Mech.getMechCount()) { sel.mech = m; saveSel(); }
+    } catch (e) { /* ignore */ }
+    renderMechTabs();
+    return;
+  }
   if (name === 'shop') { updateCoins(); renderShop(); return; }
   if (name === 'hangar' || name === 'campaign') {
     const m = optional[name];
@@ -450,6 +468,7 @@ async function doInit() {
     return;
   }
   loadSel();
+  try { Mech.setSelectedMech(sel.mech); } catch (err) { /* ignore */ }
   renderArenaSelect();
   bindArenaSelect();
   bindMenu();
