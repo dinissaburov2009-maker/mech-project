@@ -218,14 +218,15 @@ function elementColor(el) {
 }
 
 function elementEffect(el) {
-  if (el === 'EXPLOSIVE') { return 'explosion1'; }
-  if (el === 'ELECTRIC') { return 'energyExplosion'; }
-  return 'spark1';
+  if (el === 'EXPLOSIVE') { return 'effect_explosionMedium1'; }
+  if (el === 'ELECTRIC') { return 'effect_electricity2'; }
+  return 'effect_getHitSpark1';
 }
 
 // ---------- Battle Engine ----------
 export class Battle {
   constructor(cfg = {}) {
+    this.cfg = { ...cfg };
     this.arenaId = cfg.arenaId || 1;
     this.aiLevel = cfg.aiLevel || 3;
     this.onEnd = typeof cfg.onEnd === 'function' ? cfg.onEnd : null;
@@ -237,17 +238,25 @@ export class Battle {
     this.particlesLevel = savedOpts.particles ?? 3;
     this.autoplay = Boolean(savedOpts.autoplay);
 
-    const startPair = ARENA.START_POSITIONS[0] || [4, 5];
+    const positions = ARENA.START_POSITIONS || [[4, 5]];
+    const startPair = positions[cfg.startIndex ?? 0] || positions[0] || [4, 5];
     const pCell = cfg.playerCell ?? startPair[0];
     const eCell = cfg.enemyCell ?? startPair[1];
+
+    const playerMech = normalizeBattleMech(cfg.mechA || cfg.player, 'player', pCell);
+    const enemyMech = normalizeBattleMech(cfg.mechB || cfg.enemy, 'enemy', eCell);
+    if (Array.isArray(cfg.names)) {
+      if (cfg.names[0]) { playerMech.name = cfg.names[0]; }
+      if (cfg.names[1]) { enemyMech.name = cfg.names[1]; }
+    }
 
     this.state = {
       turn: 'player',
       turnNumber: 1,
       over: false,
       winner: null,
-      player: normalizeBattleMech(cfg.mechA || cfg.player, 'player', pCell),
-      enemy: normalizeBattleMech(cfg.mechB || cfg.enemy, 'enemy', eCell),
+      player: playerMech,
+      enemy: enemyMech,
     };
 
     this.submenu = 'menu'; // 'menu' | 'weapons' | 'movement' | 'specials' | 'teleport'
@@ -317,6 +326,8 @@ export class Battle {
       optParticlesPlus: q('opt-particles-plus'),
       optSpeed: q('opt-speed-toggle'),
       optSurrender: q('opt-surrender'),
+      resultAgain: q('result-again'),
+      resultMenu: q('result-menu'),
     };
   }
 
@@ -505,7 +516,7 @@ export class Battle {
   }
 
   async start() {
-    await Assets.preloadBattleCore(this.arenaId);
+    await Assets.loadUiCatalog();
     if (this.destroyed) { return; }
 
     this.setupStaticIcons();
@@ -523,6 +534,7 @@ export class Battle {
       this.renderer.start();
     }
 
+    Assets.preloadBattleCore(this.arenaId).catch(() => {});
     Audio.playMusic('battle');
     playSfxSafe(SFX.horn);
     await this.beginTurn('player', true);
@@ -634,6 +646,18 @@ export class Battle {
     on(this.dom.optSurrender, 'click', () => {
       window.closeModal?.('battle-options-modal');
       this.forfeit();
+    });
+
+    on(this.dom.resultAgain, 'click', () => {
+      playSfxSafe(SFX.click);
+      window.closeModal?.('result-modal');
+      startBattle(this.cfg);
+    });
+    on(this.dom.resultMenu, 'click', () => {
+      playSfxSafe(SFX.click);
+      window.closeModal?.('result-modal');
+      stopBattle();
+      window.showScreen?.('menu');
     });
 
     // Top HUD bar & resist tooltips
@@ -1067,11 +1091,11 @@ export class Battle {
       m.teleporter.usedThisTurn = true;
       if (m.teleporter.usesLeft > 0) { m.teleporter.usesLeft -= 1; }
       playSfxSafe(SFX.teleportDisappear);
-      this.renderer?.spawnEffect('teleport1', this.renderer.getCellX(m.cell), this.renderer.getGroundY() - 60);
+      this.renderer?.spawnEffect('effect_teleport', this.renderer.getCellX(m.cell), this.renderer.getGroundY() - 60);
       await this.waitFrames(12);
       m.cell = target;
       playSfxSafe(SFX.teleportAppear);
-      this.renderer?.spawnEffect('teleport2', this.renderer.getCellX(m.cell), this.renderer.getGroundY() - 60);
+      this.renderer?.spawnEffect('effect_teleport', this.renderer.getCellX(m.cell), this.renderer.getGroundY() - 60);
       this.updateHud();
       await this.waitFrames(ANIM.DELAY_DEFAULT_FRAMES);
       return true;
@@ -1097,7 +1121,7 @@ export class Battle {
       o.hp -= dmg;
       playSfxSafe(SFX.hit);
       this.renderer?.shake(8, 12);
-      this.renderer?.spawnEffect('spark1', this.renderer.getCellX(o.cell), this.renderer.getGroundY() - 75);
+      this.renderer?.spawnEffect('effect_getHitSpark1', this.renderer.getCellX(o.cell), this.renderer.getGroundY() - 75);
       this.renderer?.spawnFloatText(this.renderer.getCellX(o.cell), this.renderer.getGroundY() - 95, `-${dmg}`, '#ffe159');
       this.updateHud();
       this.checkVictory();
@@ -1306,10 +1330,10 @@ export class Battle {
     this.renderer?.shake(15, 22);
     playSfxSafe(SFX.explosion.big);
     if (this.renderer) {
-      this.renderer.spawnEffect('megaExplosion', this.renderer.getCellX(deadCell), this.renderer.getGroundY() - 75);
+      this.renderer.spawnEffect('effect_explosionBig1', this.renderer.getCellX(deadCell), this.renderer.getGroundY() - 75);
     }
 
-    setTimeout(() => this.showResult(winner), 950);
+    setTimeout(() => { this.showResult(winner); }, 950);
     return true;
   }
 
@@ -1321,7 +1345,7 @@ export class Battle {
     this.showResult('enemy');
   }
 
-  showResult(winner) {
+  async showResult(winner) {
     const win = winner === 'player';
     playSfxSafe(win ? SFX.missionComplete : SFX.explosion.medium);
     const modal = document.getElementById('result-modal');
@@ -1346,7 +1370,7 @@ export class Battle {
 
     let customHtml = null;
     if (this.onEnd) {
-      customHtml = this.onEnd(summary);
+      try { customHtml = await this.onEnd(summary); } catch (err) { console.error('onEnd:', err); }
     }
 
     if (body) {
@@ -1780,7 +1804,6 @@ export class Battle {
       addM(ACTION_ICONS.jumpLeft, ACTION_ICONS.jumpRight, true, `Прыжок влево (${m.jump})`, -1, 'jump', this.canJump('player', -1));
       addM(ACTION_ICONS.jumpRight, null, false, `Прыжок вправо (${m.jump})`, 1, 'jump', this.canJump('player', 1));
 
-      // Highlight all valid movement cells in movement submenu
       const validCells = [];
       for (const d of [-1, 1]) {
         const wC = this.getWalkTarget('player', d);
@@ -1875,7 +1898,6 @@ export class Battle {
       this.setInfoText('Нажмите на подсвеченную клетку арены для телепорта');
     }
 
-    // 8 buttons beside Autoplay/Speed panel (or 10 if more slots needed)
     const useTen = slots.length > BATTLE.MAX_BUTTONS_WITH_AUTOPILOT;
     if (this.dom.autoplayPanel) { this.dom.autoplayPanel.hidden = useTen; }
     const targetSlots = useTen ? BATTLE.MAX_BUTTONS_IN_ROW : BATTLE.MAX_BUTTONS_WITH_AUTOPILOT;
@@ -1923,7 +1945,6 @@ export class Battle {
       };
       btn.appendChild(img);
 
-      // Hotkey index (1..9, 0)
       const numEl = document.createElement('span');
       numEl.className = 'b-btn-num';
       numEl.textContent = idx === 9 ? '0' : String(idx + 1);
@@ -1984,7 +2005,6 @@ export class Battle {
         this.clearPreviews();
       });
 
-      // Mobile 5-frame (~167ms) hold for BMMechBattleTooltip + range/hologram preview
       btn.addEventListener('pointerdown', (e) => {
         if (e.pointerType !== 'touch') { return; }
         clearTimeout(this.holdTimer);
@@ -2032,6 +2052,7 @@ export class Battle {
 
 export async function startBattle(cfg = {}) {
   stopBattle();
+  window.showScreen?.('battle');
   activeBattle = new Battle(cfg);
   await activeBattle.start();
   return activeBattle;
