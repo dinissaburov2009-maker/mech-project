@@ -362474,21 +362474,20 @@ prepare();
 
 ===== FILE: js/ai.js =====
 // ============ Super Mechs Web — js/ai.js ============
-// Tactical AI for Battle v3 (compatible with js/battle.js).
-// Supports 5 difficulty levels, lightweight 1-2 AP lookahead simulation,
-// drone toggle loop protection, and all action types (including stomp).
+// Tactical AI for Battle v3 (compatible with js/battle.js, js/main.js, js/campaign.js).
+// AI_LEVELS is an Array [{ id: 1..5, name, ... }] as expected by main.js & campaign.js.
 
 import { ARENA } from './config.js';
 
-export const AI_LEVELS = {
-  1: { name: 'Новичок',  noise: 45, depth: 1, threatWeight: 0.0, randomChance: 0.45 },
-  2: { name: 'Боец',     noise: 18, depth: 1, threatWeight: 0.15, randomChance: 0.15 },
-  3: { name: 'Тактик',   noise: 6,  depth: 1, threatWeight: 0.45, randomChance: 0.0 },
-  4: { name: 'Ветеран',  noise: 2,  depth: 2, threatWeight: 0.75, randomChance: 0.0 },
-  5: { name: 'Мастер',   noise: 0,  depth: 2, threatWeight: 1.0,  randomChance: 0.0 },
-};
+export const AI_LEVELS = [
+  { id: 1, name: 'Новичок', noise: 45, depth: 1, threatWeight: 0.0,  randomChance: 0.45 },
+  { id: 2, name: 'Боец',    noise: 18, depth: 1, threatWeight: 0.15, randomChance: 0.15 },
+  { id: 3, name: 'Тактик',  noise: 6,  depth: 1, threatWeight: 0.45, randomChance: 0.0  },
+  { id: 4, name: 'Ветеран', noise: 2,  depth: 2, threatWeight: 0.75, randomChance: 0.0  },
+  { id: 5, name: 'Мастер',  noise: 0,  depth: 2, threatWeight: 1.0,  randomChance: 0.0  },
+];
 
-const MAX_CELL = (ARENA?.CELL_COUNT || 10) - 1;
+const MAX_CELL = (ARENA?.CELL_COUNT || ARENA?.SIZE || 10) - 1;
 const droneToggledTurns = new WeakMap();
 
 // ---------- Helpers ----------
@@ -362498,9 +362497,53 @@ function clamp(v, min, max) {
 
 function avgVal(val) {
   if (Array.isArray(val)) {
-    return ((Number(val[0]) || 0) + (Number(val[1]) || 0)) * 0.5;
+    const a = Number(val[0]) || 0;
+    const b = Number(val[1] ?? a) || 0;
+    return (a + b) * 0.5;
   }
   return Number(val) || 0;
+}
+
+function getRange(st) {
+  if (!st || st.range === undefined || st.range === null) { return [0, 99]; }
+  if (Array.isArray(st.range)) {
+    return [Number(st.range[0]) || 0, Number(st.range[1] ?? st.range[0]) || 99];
+  }
+  const r = Number(st.range);
+  return Number.isFinite(r) ? [r, r] : [0, 99];
+}
+
+function getEnergyCost(st) {
+  return Number(st?.eneCost ?? st?.energyCost ?? 0) || 0;
+}
+
+function getHeatCost(st) {
+  return Number(st?.heaCost ?? st?.heatCost ?? 0) || 0;
+}
+
+function isUsesDepleted(obj) {
+  if (!obj) { return true; }
+  if (typeof obj.usesLeft === 'number') {
+    return obj.usesLeft === 0;
+  }
+  if (typeof obj.uses === 'number' && obj.uses >= 0) {
+    return obj.uses === 0;
+  }
+  return false;
+}
+
+function isUsedThisTurn(obj) {
+  return Boolean(obj && (obj.usedThisTurn || obj.firedThisTurn || obj.used));
+}
+
+function cloneWrap(w) {
+  if (!w) { return null; }
+  return {
+    ...w,
+    stats: w.stats || {},
+    usesLeft: typeof w.usesLeft === 'number' ? w.usesLeft : (typeof w.uses === 'number' ? w.uses : -1),
+    usedThisTurn: Boolean(w.usedThisTurn || w.firedThisTurn),
+  };
 }
 
 function cloneMech(m) {
@@ -362520,17 +362563,15 @@ function cloneMech(m) {
     phyRes: m.phyRes || 0,
     expRes: m.expRes || 0,
     eleRes: m.eleRes || 0,
-    weapons: Array.isArray(m.weapons)
-      ? m.weapons.map((w) => ({
-          ...w,
-          stats: w.stats || {},
-        }))
-      : [],
-    drone: m.drone ? { ...m.drone, stats: m.drone.stats || {} } : null,
-    charge: m.charge ? { ...m.charge, stats: m.charge.stats || {} } : null,
-    hook: m.hook ? { ...m.hook, stats: m.hook.stats || {} } : null,
-    teleporter: m.teleporter ? { ...m.teleporter, stats: m.teleporter.stats || {} } : null,
-    legs: m.legs ? { ...m.legs, stats: m.legs.stats || {} } : null,
+    walk: m.walk ?? m.walkSteps ?? 1,
+    jump: m.jump ?? m.jumpSteps ?? 0,
+    shutdown: Boolean(m.shutdown),
+    weapons: Array.isArray(m.weapons) ? m.weapons.map(cloneWrap) : [],
+    drone: cloneWrap(m.drone),
+    charge: cloneWrap(m.charge),
+    hook: cloneWrap(m.hook),
+    teleporter: cloneWrap(m.teleporter),
+    legs: cloneWrap(m.legs || m.mech?.items?.legs),
   };
 }
 
@@ -362556,22 +362597,18 @@ function wasDroneToggledThisTurn(battle, side) {
   return droneToggledTurns.get(battle) === getTurnMarker(battle, side);
 }
 
-// Compute best distance bounds from active offensive weapons
 function getPreferredDistanceRange(me) {
   const mins = [];
   const maxs = [];
   for (const w of me.weapons || []) {
-    if (!w) { continue; }
-    if (w.uses !== null && w.uses !== undefined && w.uses <= 0) { continue; }
-    const rMin = Number(w.rangeMin ?? w.stats?.range?.[0] ?? 1);
-    const rMax = Number(w.rangeMax ?? w.stats?.range?.[1] ?? 1);
+    if (!w || isUsesDepleted(w)) { continue; }
+    const [rMin, rMax] = getRange(w.stats);
     mins.push(rMin);
     maxs.push(rMax);
   }
   if (mins.length === 0) {
     return { min: 1, max: 3 };
   }
-  // Median-like sweet spot covering most weapons
   mins.sort((a, b) => a - b);
   maxs.sort((a, b) => a - b);
   const mid = Math.floor(mins.length / 2);
@@ -362581,18 +362618,13 @@ function getPreferredDistanceRange(me) {
 function countWeaponsInRange(me, dist, checkResources = true) {
   let count = 0;
   for (const w of me.weapons || []) {
-    if (!w || w.firedThisTurn) { continue; }
-    if (w.uses !== null && w.uses !== undefined && w.uses <= 0) { continue; }
-    if (w.jumpRequired && dist < 1) { continue; }
-    const rMin = Number(w.rangeMin ?? w.stats?.range?.[0] ?? 1);
-    const rMax = Number(w.rangeMax ?? w.stats?.range?.[1] ?? 1);
+    if (!w || isUsedThisTurn(w) || isUsesDepleted(w)) { continue; }
+    const [rMin, rMax] = getRange(w.stats);
     if (dist < rMin || dist > rMax) { continue; }
     if (checkResources) {
-      const eCost = Number(w.energyCost ?? w.stats?.energyCost ?? 0);
-      const hpCost = Number(w.hpCost ?? w.stats?.hpCost ?? 0);
-      const bf = Number(w.backfire ?? w.stats?.backfire ?? 0);
+      const eCost = getEnergyCost(w.stats);
+      const bf = Number(w.stats?.backfire ?? 0);
       if (me.energy < eCost) { continue; }
-      if (hpCost > 0 && me.hp <= hpCost) { continue; }
       if (bf > 0 && me.hp <= bf) { continue; }
     }
     count += 1;
@@ -362614,22 +362646,15 @@ function estimateWeaponImpact(attacker, defender, stats) {
   const heaDmg = avgVal(s.heaDmg);
   const eneOverflow = eneDmg > defender.energy ? (eneDmg - defender.energy) : 0;
 
-  const hpDamage = phyHit + expHit + eleHit + eneOverflow;
-  const backfire = avgVal(s.backfire) + avgVal(s.hpCost);
-  const eCost = avgVal(s.energyCost);
-  const hCost = avgVal(s.heatCost);
-  const resShred = avgVal(s.phyResDmg) + avgVal(s.expResDmg) + avgVal(s.eleResDmg);
-  const capDmg = avgVal(s.eneCapDmg) + avgVal(s.heaCapDmg);
-
   return {
-    hpDamage,
+    hpDamage: phyHit + expHit + eleHit + eneOverflow,
     eneDmg,
     heaDmg,
-    backfire,
-    eCost,
-    hCost,
-    resShred,
-    capDmg,
+    backfire: avgVal(s.backfire) + avgVal(s.hpCost),
+    eCost: getEnergyCost(s),
+    hCost: getHeatCost(s),
+    resShred: avgVal(s.phyResDmg) + avgVal(s.expResDmg) + avgVal(s.eleResDmg),
+    capDmg: avgVal(s.eneCapDmg) + avgVal(s.heaCapDmg),
   };
 }
 
@@ -362637,82 +362662,100 @@ function estimateWeaponImpact(attacker, defender, stats) {
 function getSimActions(sim, side) {
   const m = sim[side];
   const o = sim[side === 'player' ? 'enemy' : 'player'];
-  if (!m || !o || m.ap <= 0 || m.hp <= 0 || o.hp <= 0) {
+  if (!m || !o || m.ap <= 0 || m.hp <= 0 || o.hp <= 0 || m.shutdown) {
     return [];
   }
 
   const dist = Math.abs(m.cell - o.cell);
   const actions = [];
 
-  for (const dir of [-1, 1]) {
-    const wc = m.cell + dir;
-    if (wc >= 0 && wc <= MAX_CELL && wc !== o.cell) {
-      actions.push({ type: 'walk', dir, cell: wc });
+  if (m.walk > 0) {
+    for (const dir of [-1, 1]) {
+      let c = m.cell;
+      for (let i = 0; i < m.walk; i++) {
+        const n = c + dir;
+        if (n < 0 || n > MAX_CELL || n === o.cell) { break; }
+        c = n;
+      }
+      if (c !== m.cell) { actions.push({ type: 'walk', dir, cell: c }); }
     }
-    const jc = m.cell + dir * 2;
-    if (jc >= 0 && jc <= MAX_CELL && jc !== o.cell) {
-      actions.push({ type: 'jump', dir, cell: jc });
+  }
+
+  if (m.jump > 0) {
+    for (const dir of [-1, 1]) {
+      let t = clamp(m.cell + dir * m.jump, 0, MAX_CELL);
+      if (t === o.cell) {
+        const over = t + dir;
+        t = over >= 0 && over <= MAX_CELL ? over : t - dir;
+      }
+      if (t !== m.cell && t !== o.cell) {
+        actions.push({ type: 'jump', dir, targetCell: t, cell: t });
+      }
     }
   }
 
   for (const w of m.weapons || []) {
-    if (!w || w.firedThisTurn) { continue; }
-    if (w.uses !== null && w.uses !== undefined && w.uses <= 0) { continue; }
-    const rMin = Number(w.rangeMin ?? w.stats?.range?.[0] ?? 1);
-    const rMax = Number(w.rangeMax ?? w.stats?.range?.[1] ?? 1);
+    if (!w || isUsedThisTurn(w) || isUsesDepleted(w)) { continue; }
+    const [rMin, rMax] = getRange(w.stats);
     if (dist < rMin || dist > rMax) { continue; }
-    const eCost = Number(w.energyCost ?? w.stats?.energyCost ?? 0);
-    const hpCost = Number(w.hpCost ?? w.stats?.hpCost ?? 0);
-    const bf = Number(w.backfire ?? w.stats?.backfire ?? 0);
+    const eCost = getEnergyCost(w.stats);
+    const bf = Number(w.stats?.backfire ?? 0);
     if (m.energy < eCost) { continue; }
-    if (hpCost > 0 && m.hp <= hpCost) { continue; }
     if (bf > 0 && m.hp <= bf) { continue; }
     actions.push({ type: 'weapon', weapon: w, slot: w.slot });
   }
 
-  if (m.charge && !m.charge.firedThisTurn && (m.charge.uses === null || m.charge.uses > 0)) {
+  if (m.legs && dist === 1) {
+    const ls = m.legs.stats || {};
+    if (avgVal(ls.phyDmg) + avgVal(ls.expDmg) + avgVal(ls.eleDmg) > 0) {
+      actions.push({ type: 'stomp', stats: ls });
+    }
+  }
+
+  if (m.charge && !isUsedThisTurn(m.charge) && !isUsesDepleted(m.charge)) {
     const s = m.charge.stats || {};
-    const rMin = Number(s.range?.[0] ?? 2);
-    const rMax = Number(s.range?.[1] ?? 4);
-    const eCost = Number(s.energyCost ?? 0);
-    const stepSign = o.cell > m.cell ? 1 : -1;
-    const dest = o.cell - stepSign;
-    if (dist >= rMin && dist <= rMax && m.energy >= eCost && dest >= 0 && dest <= MAX_CELL && dest !== m.cell) {
-      actions.push({ type: 'charge', cell: dest });
+    if (dist > 1 && m.energy >= getEnergyCost(s)) {
+      const stepSign = o.cell > m.cell ? 1 : -1;
+      const dest = o.cell - stepSign;
+      if (dest >= 0 && dest <= MAX_CELL && dest !== m.cell) {
+        actions.push({ type: 'charge', cell: dest });
+      }
     }
   }
 
-  if (m.hook && !m.hook.firedThisTurn && (m.hook.uses === null || m.hook.uses > 0)) {
+  if (m.hook && !isUsedThisTurn(m.hook) && !isUsesDepleted(m.hook)) {
     const s = m.hook.stats || {};
-    const rMin = Number(s.range?.[0] ?? 2);
-    const rMax = Number(s.range?.[1] ?? 5);
-    const eCost = Number(s.energyCost ?? 0);
-    const stepSign = o.cell > m.cell ? 1 : -1;
-    const pullCell = m.cell + stepSign;
-    if (dist >= rMin && dist <= rMax && m.energy >= eCost && pullCell >= 0 && pullCell <= MAX_CELL) {
-      actions.push({ type: 'hook', cell: pullCell });
+    const [rMin, rMax] = getRange(s);
+    if (dist >= rMin && dist <= rMax && dist > 1 && m.energy >= getEnergyCost(s)) {
+      const stepSign = o.cell > m.cell ? 1 : -1;
+      const pullCell = m.cell + stepSign;
+      if (pullCell >= 0 && pullCell <= MAX_CELL) {
+        actions.push({ type: 'hook', cell: pullCell });
+      }
     }
   }
 
-  if (m.teleporter && !m.teleporter.firedThisTurn && (m.teleporter.uses === null || m.teleporter.uses > 0)) {
-    const s = m.teleporter.stats || {};
-    const eCost = Number(s.energyCost ?? 0);
-    if (m.energy >= eCost) {
-      const rMin = Number(s.range?.[0] ?? 1);
-      const rMax = Number(s.range?.[1] ?? 9);
+  if (m.teleporter && !isUsedThisTurn(m.teleporter) && !isUsesDepleted(m.teleporter)) {
+    if (m.energy >= getEnergyCost(m.teleporter.stats)) {
       for (let c = 0; c <= MAX_CELL; c++) {
-        if (c === m.cell || c === o.cell) { continue; }
-        const d = Math.abs(c - m.cell);
-        if (d >= rMin && d <= rMax) {
-          actions.push({ type: 'teleporter', cell: c });
+        if (c !== m.cell && c !== o.cell) {
+          actions.push({ type: 'teleport', targetCell: c, cell: c });
         }
       }
     }
   }
 
-  actions.push({ type: 'coolDown' });
+  actions.push({ type: 'cooldown' });
   actions.push({ type: 'skip' });
   return actions;
+}
+
+function normalizeActType(t) {
+  if (t === 'coolDown' || t === 'cool') { return 'cooldown'; }
+  if (t === 'teleporter') { return 'teleport'; }
+  if (t === 'droneToggle') { return 'drone'; }
+  if (t === 'move') { return 'walk'; }
+  return t;
 }
 
 function applySimAction(sim, side, act) {
@@ -362723,94 +362766,111 @@ function applySimAction(sim, side, act) {
   const m = next[side];
   const o = next[side === 'player' ? 'enemy' : 'player'];
   const signToEnemy = o.cell >= m.cell ? 1 : -1;
+  const type = normalizeActType(act?.type);
 
-  if (!act || act.type === 'skip') {
+  if (!act || type === 'skip' || type === 'pass') {
     m.ap = 0;
     return next;
   }
 
-  if (act.type === 'coolDown') {
+  if (type === 'cooldown') {
     m.heat = Math.max(0, m.heat - m.heatCooling);
     m.ap = Math.max(0, m.ap - 1);
     return next;
   }
 
-  if (act.type === 'droneToggle') {
+  if (type === 'drone') {
     if (m.drone) {
       m.drone.active = act.active !== undefined ? Boolean(act.active) : !m.drone.active;
     }
     return next;
   }
 
-  if (act.type === 'walk' || act.type === 'jump' || act.type === 'teleporter') {
-    if (act.type === 'teleporter' && m.teleporter) {
-      const s = m.teleporter.stats || {};
-      m.energy = Math.max(0, m.energy - (Number(s.energyCost) || 0));
-      m.heat += Number(s.heatCost) || 0;
-      m.teleporter.firedThisTurn = true;
-      if (m.teleporter.uses !== null && m.teleporter.uses !== undefined) {
-        m.teleporter.uses = Math.max(0, m.teleporter.uses - 1);
+  if (type === 'walk' || type === 'jump' || type === 'teleport') {
+    if (type === 'walk') {
+      const dir = act.dir < 0 ? -1 : 1;
+      let c = m.cell;
+      for (let i = 0; i < (m.walk || 1); i++) {
+        const n = c + dir;
+        if (n < 0 || n > MAX_CELL || n === o.cell) { break; }
+        c = n;
       }
-    }
-    if (typeof act.cell === 'number') {
-      m.cell = clamp(act.cell, 0, MAX_CELL);
+      m.cell = c;
+    } else if (type === 'jump') {
+      const t = act.targetCell ?? act.cell;
+      if (typeof t === 'number') {
+        m.cell = clamp(t, 0, MAX_CELL);
+      } else {
+        const dir = act.dir < 0 ? -1 : 1;
+        let dest = clamp(m.cell + dir * (m.jump || 2), 0, MAX_CELL);
+        if (dest === o.cell) {
+          const over = dest + dir;
+          dest = over >= 0 && over <= MAX_CELL ? over : dest - dir;
+        }
+        m.cell = dest;
+      }
+    } else if (type === 'teleport') {
+      if (m.teleporter) {
+        const s = m.teleporter.stats || {};
+        m.energy = Math.max(0, m.energy - getEnergyCost(s));
+        m.heat += getHeatCost(s);
+        m.teleporter.usedThisTurn = true;
+        if (m.teleporter.usesLeft > 0) { m.teleporter.usesLeft -= 1; }
+      }
+      const t = act.targetCell ?? act.cell;
+      if (typeof t === 'number') { m.cell = clamp(t, 0, MAX_CELL); }
     }
     m.ap = Math.max(0, m.ap - 1);
     return next;
   }
 
-  if (act.type === 'charge') {
+  if (type === 'charge') {
     const s = m.charge?.stats || {};
     const dmg = avgVal(s.phyDmg ?? s.damage ?? 0);
     const hit = dmg > 0 ? Math.max(1, dmg - (o.phyRes || 0)) : 0;
-    m.energy = Math.max(0, m.energy - (Number(s.energyCost) || 0));
-    m.heat += Number(s.heatCost) || 0;
+    m.energy = Math.max(0, m.energy - getEnergyCost(s));
+    m.heat += getHeatCost(s);
     o.hp -= hit;
-    if (typeof act.cell === 'number') {
-      m.cell = clamp(act.cell, 0, MAX_CELL);
-    }
+    m.cell = typeof act.cell === 'number' ? clamp(act.cell, 0, MAX_CELL) : clamp(o.cell - signToEnemy, 0, MAX_CELL);
     if (m.charge) {
-      m.charge.firedThisTurn = true;
-      if (m.charge.uses !== null && m.charge.uses !== undefined) {
-        m.charge.uses = Math.max(0, m.charge.uses - 1);
-      }
+      m.charge.usedThisTurn = true;
+      if (m.charge.usesLeft > 0) { m.charge.usesLeft -= 1; }
     }
     m.ap = Math.max(0, m.ap - 1);
     return next;
   }
 
-  if (act.type === 'hook') {
+  if (type === 'hook') {
     const s = m.hook?.stats || {};
     const dmg = avgVal(s.phyDmg ?? s.damage ?? 0);
     const hit = dmg > 0 ? Math.max(1, dmg - (o.phyRes || 0)) : 0;
-    m.energy = Math.max(0, m.energy - (Number(s.energyCost) || 0));
-    m.heat += Number(s.heatCost) || 0;
+    m.energy = Math.max(0, m.energy - getEnergyCost(s));
+    m.heat += getHeatCost(s);
     o.hp -= hit;
-    if (typeof act.cell === 'number') {
-      o.cell = clamp(act.cell, 0, MAX_CELL);
-    }
+    const pullTo = clamp(m.cell + signToEnemy, 0, MAX_CELL);
+    if (pullTo !== m.cell) { o.cell = pullTo; }
     if (m.hook) {
-      m.hook.firedThisTurn = true;
-      if (m.hook.uses !== null && m.hook.uses !== undefined) {
-        m.hook.uses = Math.max(0, m.hook.uses - 1);
-      }
+      m.hook.usedThisTurn = true;
+      if (m.hook.usesLeft > 0) { m.hook.usesLeft -= 1; }
     }
     m.ap = Math.max(0, m.ap - 1);
     return next;
   }
 
-  if (act.type === 'stomp') {
-    const s = act.weapon?.stats || act.stats || m.legs?.stats || {};
+  if (type === 'stomp') {
+    const s = act.stats || act.weapon?.stats || m.legs?.stats || {};
     const impact = estimateWeaponImpact(m, o, s);
     m.energy = Math.max(0, m.energy - impact.eCost);
     m.heat += impact.hCost;
     m.hp -= impact.backfire;
     o.hp -= impact.hpDamage;
+    const push = Number(s.push ?? 0);
+    if (push > 0) { o.cell = clamp(o.cell + signToEnemy * push, 0, MAX_CELL); }
     m.ap = Math.max(0, m.ap - 1);
     return next;
   }
 
-  if (act.type === 'weapon') {
+  if (type === 'weapon') {
     const w = (m.weapons || []).find((x) => x.slot === (act.slot || act.weapon?.slot)) || act.weapon;
     if (w) {
       const s = w.stats || {};
@@ -362825,14 +362885,12 @@ function applySimAction(sim, side, act) {
       o.expRes -= avgVal(s.expResDmg);
       o.eleRes -= avgVal(s.eleResDmg);
 
-      const push = Number(w.push ?? s.push ?? 0);
-      const pull = Number(w.pull ?? s.pull ?? 0);
-      const adv = Number(w.advance ?? s.advance ?? 0);
-      const ret = Number(w.retreat ?? s.retreat ?? 0);
+      const push = Number(s.push ?? 0);
+      const pull = Number(s.pull ?? 0);
+      const adv = Number(s.advance ?? 0);
+      const ret = Number(s.retreat ?? s.recoil ?? 0);
 
-      if (push > 0) {
-        o.cell = clamp(o.cell + signToEnemy * push, 0, MAX_CELL);
-      }
+      if (push > 0) { o.cell = clamp(o.cell + signToEnemy * push, 0, MAX_CELL); }
       if (pull > 0) {
         const dest = clamp(o.cell - signToEnemy * pull, 0, MAX_CELL);
         o.cell = dest === m.cell ? clamp(m.cell + signToEnemy, 0, MAX_CELL) : dest;
@@ -362848,10 +362906,8 @@ function applySimAction(sim, side, act) {
         m.cell = dest;
       }
 
-      w.firedThisTurn = true;
-      if (w.uses !== null && w.uses !== undefined) {
-        w.uses = Math.max(0, w.uses - 1);
-      }
+      w.usedThisTurn = true;
+      if (w.usesLeft > 0) { w.usesLeft -= 1; }
     }
     m.ap = Math.max(0, m.ap - 1);
     return next;
@@ -362869,11 +362925,9 @@ function evaluateState(sim, side, threatWeight = 0.5) {
   if (m.hp <= 0) { return -50000; }
 
   let score = 0;
-  // HP advantage
   score += (m.hp - o.hp) * 1.1;
   score += (m.hp / Math.max(1, m.hpMax) - o.hp / Math.max(1, o.hpMax)) * 120;
 
-  // Heat & Shutdown risk
   const myExcessHeat = Math.max(0, m.heat - m.heatMax);
   if (myExcessHeat > 0) {
     const shutdownRisk = m.heat - m.heatCooling > m.heatMax;
@@ -362891,7 +362945,6 @@ function evaluateState(sim, side, threatWeight = 0.5) {
     score += enemyExcessHeat * 1.4;
   }
 
-  // Energy advantage & Energy Break pressure
   if (m.energyMax > 0) {
     const eRatio = m.energy / m.energyMax;
     if (eRatio < 0.2) { score -= (0.2 - eRatio) * 120; }
@@ -362900,10 +362953,8 @@ function evaluateState(sim, side, threatWeight = 0.5) {
     score += 75;
   }
 
-  // Resist shred bonus
   score -= (o.phyRes + o.expRes + o.eleRes) * 1.5;
 
-  // Positional value
   const dist = Math.abs(m.cell - o.cell);
   const pref = getPreferredDistanceRange(m);
   if (dist >= pref.min && dist <= pref.max) {
@@ -362914,13 +362965,11 @@ function evaluateState(sim, side, threatWeight = 0.5) {
   }
   score += countWeaponsInRange(m, dist, true) * 24;
 
-  // Drone value
   if (m.drone) {
     const ds = m.drone.stats || {};
-    const rMin = Number(ds.range?.[0] ?? 1);
-    const rMax = Number(ds.range?.[1] ?? 9);
-    const eCost = Number(ds.energyCost ?? 0);
-    const hCost = Number(ds.heatCost ?? 0);
+    const [rMin, rMax] = getRange(ds);
+    const eCost = getEnergyCost(ds);
+    const hCost = getHeatCost(ds);
     const inRange = dist >= rMin && dist <= rMax;
     const canAfford = m.energy >= eCost && (m.heat + hCost <= m.heatMax + m.heatCooling);
     if (m.drone.active) {
@@ -362928,19 +362977,14 @@ function evaluateState(sim, side, threatWeight = 0.5) {
     }
   }
 
-  // Opponent next-turn threat (for levels 3..5)
   if (threatWeight > 0) {
     let bestEnemyDmg = 0;
     for (const ew of o.weapons || []) {
-      if (!ew) { continue; }
-      if (ew.uses !== null && ew.uses !== undefined && ew.uses <= 0) { continue; }
-      const rMin = Number(ew.rangeMin ?? ew.stats?.range?.[0] ?? 1);
-      const rMax = Number(ew.rangeMax ?? ew.stats?.range?.[1] ?? 1);
+      if (!ew || isUsesDepleted(ew)) { continue; }
+      const [rMin, rMax] = getRange(ew.stats);
       if (dist >= rMin && dist <= rMax) {
         const imp = estimateWeaponImpact(o, m, ew.stats);
-        if (imp.hpDamage > bestEnemyDmg) {
-          bestEnemyDmg = imp.hpDamage;
-        }
+        if (imp.hpDamage > bestEnemyDmg) { bestEnemyDmg = imp.hpDamage; }
       }
     }
     score -= bestEnemyDmg * 0.45 * threatWeight;
@@ -362950,66 +362994,54 @@ function evaluateState(sim, side, threatWeight = 0.5) {
 }
 
 function scoreSingleAction(sim, side, act, cfg) {
-  if (act.type === 'skip') {
+  const type = normalizeActType(act?.type);
+  if (type === 'skip' || type === 'pass') {
     return -15;
   }
 
-  if (act.type === 'droneToggle') {
+  if (type === 'drone') {
     const m = sim[side];
     const o = sim[side === 'player' ? 'enemy' : 'player'];
     if (!m.drone) { return -999; }
     const ds = m.drone.stats || {};
     const dist = Math.abs(m.cell - o.cell);
-    const rMin = Number(ds.range?.[0] ?? 1);
-    const rMax = Number(ds.range?.[1] ?? 9);
-    const eCost = Number(ds.energyCost ?? 0);
-    const hCost = Number(ds.heatCost ?? 0);
+    const [rMin, rMax] = getRange(ds);
+    const eCost = getEnergyCost(ds);
+    const hCost = getHeatCost(ds);
     const hpCost = Number(ds.hpCost ?? 0);
     const bf = Number(ds.backfire ?? 0);
-    const wantActive = Boolean(act.active);
+    const wantActive = act.active !== undefined ? Boolean(act.active) : !m.drone.active;
 
     const useful = dist >= rMin && dist <= rMax
       && m.energy >= eCost
       && m.hp > hpCost + bf + 15
       && (m.heat + hCost <= m.heatMax + Math.floor(m.heatCooling * 0.5));
 
-    // Strict hysteresis so ON and OFF never oscillate
-    if (wantActive) {
-      return useful ? 55 : -80;
-    }
+    if (wantActive) { return useful ? 55 : -80; }
     return !useful ? 35 : -80;
   }
 
   const next = applySimAction(sim, side, act);
   let score = evaluateState(next, side, cfg.threatWeight);
 
-  // Small situational nudges
   const m = sim[side];
   const o = sim[side === 'player' ? 'enemy' : 'player'];
   const beforeDist = Math.abs(m.cell - o.cell);
 
-  if (act.type === 'coolDown') {
-    if (m.heat <= m.heatMax * 0.45) {
-      score -= 85;
-    } else if (m.heat > m.heatMax) {
-      score += 110;
-    }
+  if (type === 'cooldown') {
+    if (m.heat <= m.heatMax * 0.45) { score -= 85; }
+    else if (m.heat > m.heatMax) { score += 110; }
   }
 
-  if (act.type === 'walk' || act.type === 'jump' || act.type === 'teleporter') {
+  if (type === 'walk' || type === 'jump' || type === 'teleport') {
     const afterDist = Math.abs(next[side].cell - next[side === 'player' ? 'enemy' : 'player'].cell);
     const beforeAvail = countWeaponsInRange(m, beforeDist, true);
     const afterAvail = countWeaponsInRange(next[side], afterDist, true);
-    if (afterAvail > beforeAvail) {
-      score += 32;
-    }
-    if (act.type === 'teleporter') {
-      // Save single-use teleporter unless gaining big positional or kill advantage
-      score -= 25;
-    }
+    if (afterAvail > beforeAvail) { score += 32; }
+    if (type === 'teleport') { score -= 25; }
   }
 
-  if (act.type === 'weapon' || act.type === 'stomp' || act.type === 'charge' || act.type === 'hook') {
+  if (type === 'weapon' || type === 'stomp' || type === 'charge' || type === 'hook') {
     score += 18;
   }
 
@@ -363023,7 +363055,7 @@ export function nextAction(battle, side = 'enemy', level = 3) {
   }
 
   const m = battle.getMech(side);
-  if (!m || m.ap <= 0 || m.hp <= 0) {
+  if (!m || m.ap <= 0 || m.hp <= 0 || m.shutdown) {
     return { type: 'skip' };
   }
 
@@ -363035,38 +363067,37 @@ export function nextAction(battle, side = 'enemy', level = 3) {
     return { type: 'skip' };
   }
 
-  // Prevent infinite loop on 0-AP droneToggle
   const allowDroneToggle = !wasDroneToggledThisTurn(battle, side);
   const candidates = allowDroneToggle
     ? rawActions
-    : rawActions.filter((a) => a.type !== 'droneToggle');
+    : rawActions.filter((a) => normalizeActType(a.type) !== 'drone');
 
   if (candidates.length === 0) {
     return { type: 'skip' };
   }
 
-  const cfg = AI_LEVELS[clamp(Number(level) || 3, 1, 5)] || AI_LEVELS[3];
+  const lv = clamp(Math.round(Number(level) || 3), 1, AI_LEVELS.length);
+  const cfg = AI_LEVELS[lv - 1] || AI_LEVELS[2];
   const sim = createSimState(battle);
 
-  // Level 1 occasional random non-skip pick
   if (cfg.randomChance > 0 && Math.random() < cfg.randomChance) {
-    const nonSkip = candidates.filter((a) => a.type !== 'skip');
+    const nonSkip = candidates.filter((a) => normalizeActType(a.type) !== 'skip');
     if (nonSkip.length > 0) {
       const pick = nonSkip[Math.floor(Math.random() * nonSkip.length)];
-      if (pick.type === 'droneToggle') { markDroneToggled(battle, side); }
+      if (normalizeActType(pick.type) === 'drone') { markDroneToggled(battle, side); }
       return pick;
     }
   }
 
   const baseEval = evaluateState(sim, side, cfg.threatWeight);
-  let bestAct = candidates.find((a) => a.type === 'skip') || candidates[0];
+  let bestAct = candidates.find((a) => normalizeActType(a.type) === 'skip') || candidates[0];
   let bestScore = -Infinity;
 
   for (const act of candidates) {
+    const type = normalizeActType(act.type);
     let score = scoreSingleAction(sim, side, act, cfg);
 
-    // 2-AP lookahead for Veteran (4) and Master (5)
-    if (cfg.depth >= 2 && m.ap >= 2 && act.type !== 'skip' && act.type !== 'coolDown' && act.type !== 'droneToggle') {
+    if (cfg.depth >= 2 && m.ap >= 2 && type !== 'skip' && type !== 'cooldown' && type !== 'drone') {
       const simAfter1 = applySimAction(sim, side, act);
       const oSide = side === 'player' ? 'enemy' : 'player';
       if (simAfter1[oSide].hp > 0 && simAfter1[side].ap > 0) {
@@ -363074,9 +363105,7 @@ export function nextAction(battle, side = 'enemy', level = 3) {
         let bestFollow = -Infinity;
         for (const act2 of followUps) {
           const s2 = scoreSingleAction(simAfter1, side, act2, cfg);
-          if (s2 > bestFollow) {
-            bestFollow = s2;
-          }
+          if (s2 > bestFollow) { bestFollow = s2; }
         }
         if (Number.isFinite(bestFollow)) {
           score = score * 0.35 + bestFollow * 0.65;
@@ -363088,8 +363117,7 @@ export function nextAction(battle, side = 'enemy', level = 3) {
       score += (Math.random() * 2 - 1) * cfg.noise;
     }
 
-    // Do not take strictly harmful moves over skip when nothing helps
-    if (act.type === 'skip') {
+    if (type === 'skip') {
       score = baseEval - 8;
     }
 
@@ -363099,7 +363127,7 @@ export function nextAction(battle, side = 'enemy', level = 3) {
     }
   }
 
-  if (bestAct && bestAct.type === 'droneToggle') {
+  if (bestAct && normalizeActType(bestAct.type) === 'drone') {
     markDroneToggled(battle, side);
   }
 
@@ -363120,9 +363148,8 @@ export function AI_VERIFY() {
     heat: 20, heatMax: 200, heatCooling: 40,
     phyRes: 10, expRes: 10, eleRes: 10,
     weapons: [{
-      slot: 'top1', name: 'TestCannon', rangeMin: 1, rangeMax: 4,
-      phyDmg: [80, 100], energyCost: 20, heatCost: 20, uses: 5, firedThisTurn: false,
-      stats: { range: [1, 4], phyDmg: [80, 100], energyCost: 20, heatCost: 20 },
+      slot: 'top1', usesLeft: 5, usedThisTurn: false,
+      stats: { range: [1, 4], phyDmg: [80, 100], eneCost: 20, heaCost: 20 },
     }],
     drone: null, charge: null, hook: null, teleporter: null,
   };
@@ -363132,18 +363159,18 @@ export function AI_VERIFY() {
     getEnemy: (s) => (s === 'player' ? mockEnemy : mockPlayer),
     getDistance: () => Math.abs(mockPlayer.cell - mockEnemy.cell),
     getAvailableActions: () => [
-      { type: 'walk', dir: 1, cell: 4 },
-      { type: 'weapon', weapon: mockEnemy.weapons[0], slot: 'top1' },
-      { type: 'coolDown' },
+      { type: 'walk', dir: 1 },
+      { type: 'weapon', weapon: mockEnemy.weapons[0] },
+      { type: 'cooldown' },
       { type: 'skip' },
     ],
   };
 
   const act = nextAction(mockBattle, 'enemy', 5);
   return {
-    ok: Boolean(act && act.type === 'weapon'),
+    ok: Boolean(act && act.type === 'weapon') && Array.isArray(AI_LEVELS) && AI_LEVELS.length === 5,
     chosen: act?.type || null,
-    levels: Object.keys(AI_LEVELS).length,
+    levels: AI_LEVELS.length,
   };
 }
 
