@@ -367125,29 +367125,26 @@ export async function onShow() {
 
 
 ===== FILE: js/config.js =====
-// ============ Super Mechs Web — js/config.js (v3, Stage 1 Battle Sync) ============
+// ============ Super Mechs Web — js/config.js (v3.1, Stage 1 Battle Sync) ============
 // Все настройки, пути к файлам и правила игры в одном месте.
-// Источники: gamerules.py, arenashop.py, BMDataManager.as, BMScreenBattle.as,
-// BMScreenBattleInterfaceTop.as, BMScreenBattleInterfaceBottom.as, BMButtonBattle.as,
+// Источники: BMDataManager.as, BMScreenBattle.as, BMScreenBattleInterfaceTop.as,
+// BMScreenBattleInterfaceBottom.as, BMScreenBattleOptions.as, BMButtonBattle.as,
 // BMActionRange.as, BMBar.as, BMFlyingNumber.as, BMBattleTimerDisplay.as,
-// BMMechView.as, BMBattleManager.as, AI_UI_ASSETS_LIST.txt, data/items.json.
-// Пометка "VERIFY" = значение не подтверждено исходниками, проверять перед использованием.
+// BMMechBattleTooltip.as, BMMechView.as, BMBattleManager.as, data/items.json.
 
 // ---------- Paths ----------
 export const PATHS = {
   itemsJson: 'data/items.json',
-  itemImages: 'data/item_images/',              // Archimonde.png, BatteryArmor.png ...
-  // OPTIONAL: файла может не быть в репозитории. Читать только через try/catch, при 404 игнорировать.
-  // Точный регистр имён берётся из ключей spritesMap в data/items.json.
+  itemImages: 'data/item_images/',
   itemImagesIndexOptional: 'data/item_images_index.json',
-  catalog: 'sorted/catalog.json',              // внутренние имена SWF (torso1, drone12A...), для основных предметов НЕ используется
-  uiCatalog: 'sorted/ui_catalog.json',         // фоны, UI, эффекты с числом кадров
+  catalog: 'sorted/catalog.json',
+  uiCatalog: 'sorted/ui_catalog.json',
   backgrounds: 'sorted/backgrounds/',
   ui: 'sorted/ui/',
   effects: 'sorted/effects/',
   music: 'sorted/audio/music/',
   sfx: 'sorted/audio/sfx/',
-  unknownItemIcon: 'sorted/ui/icon_unknownItem.png', // fallback, если картинка предмета не найдена
+  unknownItemIcon: 'sorted/ui/icon_unknownItem.png',
 };
 
 // ---------- localStorage keys ----------
@@ -367156,117 +367153,124 @@ export const STORAGE = {
   settings: 'smw_settings_v1',
 };
 
-// ---------- Build rules (gamerules.py) ----------
+// ---------- Build rules ----------
 export const BUILD = {
-  MAX_WEIGHT: 1000,        // максимальный вес без перегруза
-  OVERLOAD: 10,            // допустимый перегруз сверху (до 1010 включительно)
-  HP_PENALTY_PER_KG: 15,   // штраф к HP за каждый кг сверх 1000
-  MIN_HP_AFTER_PENALTY: 1, // если HP после штрафа < 1 — выход в бой запрещён
+  MAX_WEIGHT: 1000,
+  OVERLOAD: 10,
+  HP_PENALTY_PER_KG: 15,
+  MIN_HP_AFTER_PENALTY: 1,
   SLOTS: {
     TORSO: 1,
     LEGS: 1,
-    TOP_WEAPON: 2,         // top1, top2
-    SIDE_WEAPON: 4,        // side1..side4
+    TOP_WEAPON: 2,
+    SIDE_WEAPON: 4,
     DRONE: 1,
-    MODULE: 8,             // module1..module8
+    MODULE: 8,
     CHARGE: 1,
     HOOK: 1,
     TELEPORTER: 1,
   },
-  // Резисты могут встречаться только на одном модуле меха (EXCLUSIVE_STATS)
   EXCLUSIVE_RESISTS: ['phyRes', 'expRes', 'eleRes'],
-  MECH_SLOTS_COUNT: 3,     // сохранённых сборок
+  MECH_SLOTS_COUNT: 3,
 };
 
 export const MAX_ALLOWED_WEIGHT = BUILD.MAX_WEIGHT + BUILD.OVERLOAD; // 1010
 
 // ---------- Arena & Camera (BMDataManager.as, BMScreenBattle.as, BMActionRange.as) ----------
 export const ARENA = {
-  STAGE_WIDTH: 800,                          // BMDataManager.STAGE_WIDTH
-  STAGE_HEIGHT: 480,                         // BMDataManager.STAGE_HEIGHT
+  STAGE_WIDTH: 800,
+  STAGE_HEIGHT: 480,
+  GROUND_Y: 344,                             // Поднято над нижней панелью 90px (390..480)
   SIZE: 10,                                  // клетки 0..9
+  CELL_COUNT: 10,
   CELL_PX: 200,                              // BMScreenBattle.FLOOR_STEP_SIZE
-  START_POSITIONS: [[4, 5], [3, 6], [2, 8]], // варианты стартовых клеток (как в gamerules.py)
-  AP_MAX: 2,                                 // BMScreenBattle.AP_MAX
-  AP_FIRST_TURN_FIRST_PLAYER: 1,             // BMScreenBattle.AP_ONE
-  VIEW_SCALE_MINIMUM: 0.771,                 // BMScreenBattle.VIEW_SCALE_MINIMUM
-  ZOOM_VIEW_CHANGE_FRAMES: 16,               // BMScreenBattle.ZOOM_VIEW_CHANGE_FRAMES
-  MOVING_MAIN_HOLDER_PER_FRAME_RATIO: 0.2,   // BMScreenBattle.MOVING_MAIN_HOLDER_PER_FRAME_RATIO
+  START_POSITIONS: [[4, 5], [3, 6], [2, 8]],
+  AP_MAX: 2,
+  AP_FIRST_TURN_FIRST_PLAYER: 1,
+  VIEW_SCALE_MINIMUM: 0.771,
+  ZOOM_VIEW_CHANGE_FRAMES: 16,
+  MOVING_MAIN_HOLDER_PER_FRAME_RATIO: 0.2,
   MOVING_MAIN_HOLDER_MIN_CHANGE_IN_PIXELS: 0.5,
   DISTANCE_FROM_MECHS_TO_SCREEN_BORDERS_RATIO: 1.7,
   ZOOM_OUT_MAIN_HOLDER_DISTANCE_FROM_BORDER: 35,
-  MECH_SIZE_RATIO: 0.7,                      // BMScreenBattle.MECH_SIZE_RATIO
-  ACTION_RANGE_LINES_IN_STEP: 5,             // BMActionRange.LINES_IN_STEP
-  ACTION_RANGE_ALPHA_PER_FRAME: 0.25,        // BMActionRange.ALPHA_CHANGE_PER_FRAME
-  ACTION_RANGE_Y_OFFSET: -9,                 // BMScreenBattle: actionRange.y -= 9
+  MECH_SIZE_RATIO: 0.7,
+  ACTION_RANGE_LINES_IN_STEP: 5,
+  ACTION_RANGE_ALPHA_PER_FRAME: 0.25,
+  ACTION_RANGE_Y_OFFSET: -9,
+  STEP_NUMBER_OFFSET_Y: 14,
+  DISPLAY_STEP_NUMBERS: true,
 };
 
-// ---------- Battle rules & UI metrics (BMScreenBattleInterfaceBottom.as, BMBar.as, BMBattleTimerDisplay.as) ----------
+// ---------- Battle rules & UI metrics ----------
 export const BATTLE = {
-  MIN_DAMAGE_AFTER_RESIST: 1,   // max(1, rolled - resist), если урон есть
-  MIN_DRAIN_STAT: 1,            // Cap/Regen/Cooling Drain не опускают стат ниже 1
-  FORCED_COOL_AP: 1,            // принудительное охлаждение тратит 1 AP
-  MANUAL_COOL_AP: 1,            // ручной Cool Down тратит 1 AP
-  SHUTDOWN_COOLING_MULT: 2,     // при полном Shutdown heat -= heatCooling * 2
-  WEAPON_USES_PER_TURN: 1,      // одно оружие нельзя использовать дважды за ход
-  BUTTON_SIZE: 76,              // BMScreenBattleInterfaceBottom.BUTTON_SIZE
-  BUTTON_SIZE_SHRINK: 61,       // BMScreenBattleInterfaceBottom.BUTTON_SIZE_SHRINK
-  BUTTON_GAP: 6,                // _loc2_ = 6 в refreshScreen()
-  INTERFACE_HEIGHT: 90,         // BMScreenBattleInterfaceBottom.INTERFACE_HEIGHT
-  INTERFACE_MOTION_RATIO: 0.3,  // BMScreenBattleInterfaceBottom.INTERFACE_MOTION_RATIO
-  DISABLED_BUTTON_Y_ADDON: 7,   // BMScreenBattleInterfaceBottom.DISABLED_BUTTON_Y_ADDON
-  MAX_BUTTONS_IN_ROW: 10,       // MAX_BUTTONS_IN_ROW_REGULAR
-  MAX_BUTTONS_WITH_AUTOPILOT: 8,// MAX_BUTTONS_IN_ROW_REGULAR_WITH_AUTO_PILOT
-  ITEM_DISTANCE_FROM_BORDER: 10,// ITEM_DISTANCE_FROM_BORDER
-  TURN_TIMER_SECONDS: 30,       // BMBattleTimerDisplay._secondsMax
-  BAR_CUBIC_NORMAL: 3,          // BMBar.CUBIC_ANIMATION_MODIFIER_IN_NORAML_SPEED
-  BAR_CUBIC_SLOW: 12,           // BMBar.CUBIC_ANIMATION_MODIFIER_IN_SLOW_SPEED
-  SFX_VOLUME_RATIO: 0.4,        // BMSoundManager: _loc7_ = 0.4 * param2
+  MIN_DAMAGE_AFTER_RESIST: 1,
+  MIN_DRAIN_STAT: 1,
+  FORCED_COOL_AP: 1,
+  MANUAL_COOL_AP: 1,
+  SHUTDOWN_COOLING_MULT: 2,
+  WEAPON_USES_PER_TURN: 1,
+  BUTTON_SIZE: 76,
+  BUTTON_SIZE_SHRINK: 61,
+  BUTTON_GAP: 6,
+  INTERFACE_HEIGHT: 90,
+  INTERFACE_MOTION_RATIO: 0.3,
+  DISABLED_BUTTON_Y_ADDON: 7,
+  MAX_BUTTONS_IN_ROW: 10,
+  MAX_BUTTONS_WITH_AUTOPILOT: 8,
+  ITEM_DISTANCE_FROM_BORDER: 10,
+  TURN_TIMER_SECONDS: 30,
+  BAR_CUBIC_NORMAL: 3,
+  BAR_CUBIC_SLOW: 12,
+  SFX_VOLUME_RATIO: 0.4,
+  MOBILE_TOOLTIP_HOLD_FRAMES: 5,             // ~167мс удержания на тач-экранах
+  TOOLTIP_X_POS: 90,                         // BMMechBattleTooltip X от края
+  HEAT_CRITICAL_ALERT_FRAMES: 65,
+  SHUTTING_DOWN_ALERT_FRAMES: 65,
 };
 
-// ---------- Mech animation & Battle timings (BMMechView.as, BMScreenBattle.as, BMFlyingNumber.as) ----------
+// ---------- Mech animation & Battle timings (30 FPS) ----------
 export const ANIM = {
-  WALKING_FRAMES: 18,             // BMScreenBattle.MECH_WALKING_FRAMES
-  JUMPING_FRAMES: 30,             // BMScreenBattle.MECH_JUMPING_FRAMES
-  BREATHING_FRAMES: 80,           // BMMechView.BREATHING_FRAMES
-  BREATHING_AMPLITUDE: 10,        // BMMechView.BREATHING_MOTION (px)
-  LIMP_HP_RATIO: 0.25,            // BMScreenBattle.MECH_LIMP_EFFECT_HP_RATIO
-  LIMP_SPEED_MULT: 0.5,           // скорость шага при хромоте
-  FPS: 30,                        // frameRate="30" в BMmClientCC (SWF)
+  WALKING_FRAMES: 18,
+  JUMPING_FRAMES: 30,
+  BREATHING_FRAMES: 80,
+  BREATHING_AMPLITUDE: 10,
+  LIMP_HP_RATIO: 0.25,
+  LIMP_SPEED_MULT: 0.5,
+  FPS: 30,
   DRONE_OFFSET: { x: -80, y: -90 },
-  DELAY_DEFAULT_FRAMES: 10,       // BMScreenBattle.DELAY_NEW_ACTION_FRAMES_DEFAULT
-  DELAY_FIRE_FRAMES: 35,          // BMScreenBattle.DELAY_NEW_ACTION_FRAMES_FIRE
-  DELAY_DRONE_FRAMES: 40,         // BMScreenBattle.DELAY_NEW_ACTION_FRAMES_DRONE_ACTIVATED
-  DELAY_END_TURN_FRAMES: 40,      // BMScreenBattle.DELAY_NEW_ACTION_FRAMES_END_TURN
-  ENERGY_REGEN_DELAY_FRAMES: 20,  // BMScreenBattle.ENERGY_REGENERATION_DELAY_FRAMES
-  FLYING_NUMBER_Y_ADDON: -30,     // BMScreenBattle.FLYING_NUMBER_Y_ADDON
-  FLYING_NUMBER_DELAY_FRAMES: 10, // BMScreenBattle.FLYING_NUMBER_DELAY_FRAMES
-  FLYING_NUMBER_INIT_Y_SPEED: -8, // BMFlyingNumber.INITIAL_Y_SPEED
+  DELAY_DEFAULT_FRAMES: 10,
+  DELAY_FIRE_FRAMES: 35,
+  DELAY_DRONE_FRAMES: 40,
+  DELAY_END_TURN_FRAMES: 40,
+  ENERGY_REGEN_DELAY_FRAMES: 20,
+  FLYING_NUMBER_Y_ADDON: -30,
+  FLYING_NUMBER_DELAY_FRAMES: 10,
+  FLYING_NUMBER_INIT_Y_SPEED: -8,
   FLYING_NUMBER_Y_REDUCE_RATIO: 0.9,
   FLYING_NUMBER_Y_MIN: 0.5,
-  FLYING_NUMBER_HOLD_FRAMES: 18,  // BMFlyingNumber.DELAY_FRAMES_BEFORE_ALPHA_OUT
-  DAMAGED_EFFECT_HP_RATIO: 0.4,   // BMScreenBattle.DAMAGED_EFFECT_HP_RATIO
-  OVERHEAT_EFFECT_RATIO: 0.9,     // BMScreenBattle.OVERHEAT_EFFECT_RATIO
-  OVERHEAT_WARNING_RATIO_SLOW: 0.75, // BMScreenBattleInterfaceTop.OVERHEAT_WARNING_RATIO_SLOW
-  OVERHEAT_WARNING_RATIO_FAST: 1,    // BMScreenBattleInterfaceTop.OVERHEAT_WARNING_RATIO_FAST
-  FIRE_JUMP_HEIGHT: 200,          // BMMechView.FIRE_JUMP_HEIGHT
-  FIRE_JUMP_JUMP_FRAMES: 20,      // BMMechView.FIRE_JUMP_JUMP_FRAMES
-  FIRE_JUMP_LANDING_FRAMES: 20,   // BMMechView.FIRE_JUMP_LANDING_FRAMES
+  FLYING_NUMBER_HOLD_FRAMES: 18,
+  DAMAGED_EFFECT_HP_RATIO: 0.4,
+  OVERHEAT_EFFECT_RATIO: 0.9,
+  OVERHEAT_WARNING_RATIO_SLOW: 0.75,
+  OVERHEAT_WARNING_RATIO_FAST: 1,
+  FIRE_JUMP_HEIGHT: 200,
+  FIRE_JUMP_JUMP_FRAMES: 20,
+  FIRE_JUMP_LANDING_FRAMES: 20,
 };
 
-// Порядок слоёв меха, снизу вверх (BMMechView.as, раздел 4B)
+// Порядок слоёв меха, снизу вверх (BMMechView.as)
 export const MECH_LAYERS = [
-  'shadow',        // mcMechShadow
-  'chargeEngine',  // только при рывке
+  'shadow',
+  'chargeEngine',
   'side2',
   'side4',
   'top2',
   'harpoon',
-  'leg2',          // задняя нога
+  'leg2',
   'drone',
   'torso',
   'top1',
-  'leg1',          // передняя нога
+  'leg1',
   'side1',
   'side3',
 ];
@@ -367284,19 +367288,15 @@ export const TIER_COLORS = {
   legendary: '#f0a030', mythical: '#e0483e', divine: '#3fd6c6',
 };
 
-// Иконки тиров: sorted/ui/icon_tier0..5 (многокадровые, 2 кадра: см. resolveUi в assets.js)
 export const TIER_ICONS = {
   common: 'icon_tier0', rare: 'icon_tier1', epic: 'icon_tier2',
   legendary: 'icon_tier3', mythical: 'icon_tier4', divine: 'icon_tier5',
 };
 
-// Максимальный уровень предмета (divine — один уровень)
 export const MAX_LEVEL = {
   common: 10, rare: 20, epic: 30, legendary: 40, mythical: 50, divine: 1,
 };
 
-// Интерполяция статов между базой тира и max_<тир>:
-// value = base + round((max - base) * (level / maxLevel)), level 0-based (0..maxLevel)
 export function interpolateStat(base, max, level, maxLevel) {
   if (max === undefined || max === null) { return base; }
   if (!maxLevel) { return base; }
@@ -367304,7 +367304,7 @@ export function interpolateStat(base, max, level, maxLevel) {
   return base + Math.round((max - base) * (lv / maxLevel));
 }
 
-// ---------- Boost / transform costs (VERIFY: данные с вики из прошлого чата) ----------
+// ---------- Boost / transform costs (VERIFY) ----------
 export const COSTS = {
   boost: {
     epic_1_30: 53901,
@@ -367319,7 +367319,6 @@ export const COSTS = {
     epic_to_legendary: { items: 4, gold: 50000 },
     legendary_to_mythical: { items: 5, gold: 100000 },
   },
-  // VERIFY: Divine-значения не подтверждены исходниками
   divine: {
     common: { relics: 2, gold: 100000 },
     rare: { relics: 3, gold: 200000 },
@@ -367328,7 +367327,7 @@ export const COSTS = {
   },
 };
 
-// ---------- Item types (как в data/items.json) ----------
+// ---------- Item types ----------
 export const ITEM_TYPES = [
   'TORSO', 'LEGS', 'TOP_WEAPON', 'SIDE_WEAPON', 'DRONE', 'MODULE',
   'CHARGE', 'HOOK', 'TELEPORTER',
@@ -367342,13 +367341,12 @@ export const ITEM_TYPE_NAMES = {
 
 export const ELEMENTS = ['PHYSICAL', 'EXPLOSIVE', 'ELECTRIC', 'COMBINED'];
 
-// ---------- Arena Shop (arenashop.py, BMMechStatsResolver.as) ----------
+// ---------- Arena Shop ----------
 const TYPICAL = [0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 20];
 const DOUBLED = TYPICAL.map((x) => x * 2);
 const NEGATIVE = TYPICAL.map((x) => -x);
 const HP_ADDON = [0, 10, 30, 60, 90, 120, 150, 180, 220, 260, 300, 350];
 
-// progression[level] = прибавка. absolute=true: value + addon, иначе: ceil/round(value * (1 + addon / 100))
 export const ARENA_SHOP = {
   energy_capacity:      { progression: TYPICAL,  absolute: false, stat: 'eneCap' },
   energy_regeneration:  { progression: TYPICAL,  absolute: false, stat: 'eneReg' },
@@ -367368,12 +367366,10 @@ export const ARENA_SHOP = {
 
 export const ARENA_SHOP_CATEGORIES = Object.keys(ARENA_SHOP);
 
-// Максимальный уровень категории = длина прогрессии - 1
 export const ARENA_SHOP_MAX_LEVEL = Object.fromEntries(
   ARENA_SHOP_CATEGORIES.map((c) => [c, ARENA_SHOP[c].progression.length - 1]),
 );
 
-// Ключ стата в items.json -> категория Arena Shop (STAT_TO_CATEGORY из AI_FORMULAS_REF.txt)
 export const STAT_TO_SHOP_CATEGORY = {
   eneCap: 'energy_capacity',
   eneReg: 'energy_regeneration',
@@ -367391,12 +367387,8 @@ export const STAT_TO_SHOP_CATEGORY = {
   backfire: 'backfire_reduction',
 };
 
-// Цены улучшений Arena Shop: в AS3-клиенте приходят с сервера (BMPlayerSkillsManager.parseData).
-// Поле остаётся null до добавления клиентской таблицы цен в Этапе 5.
-export const ARENA_SHOP_COSTS = null; // VERIFY
+export const ARENA_SHOP_COSTS = null; // VERIFY (Этап 5)
 
-// Применить бафы Arena Shop к одному стату (apply_buffs из stats.py).
-// shop: { category: level }. HP по умолчанию пропускается (skipHp = true), как в buff_stats.
 export function buffStatValue(statKey, value, shop, skipHp = true) {
   const category = STAT_TO_SHOP_CATEGORY[statKey];
   if (!category) { return value; }
@@ -367408,13 +367400,11 @@ export function buffStatValue(statKey, value, shop, skipHp = true) {
 }
 
 // ---------- Item images ----------
-// Правило: normalize(ключ spritesMap) -> точный ключ + ".png" (GitHub Pages чувствителен к регистру).
-// Здесь только исключения. Строка = имя файла в data/item_images/, null = сразу fallback.
 export const IMAGE_ALIASES = {
   'Basic Teleporter': 'TeleporterMarkI.png',
-  'Flame Battery Armor': null,  // нет в reloaded/png -> PATHS.unknownItemIcon
-  'Energy Fortress': null,      // нет в reloaded/png -> PATHS.unknownItemIcon
-  'Repulser': null,             // нет в reloaded/png -> PATHS.unknownItemIcon (AdvancedRepulser.png не подтверждён)
+  'Flame Battery Armor': null,
+  'Energy Fortress': null,
+  'Repulser': null,
 };
 
 // ---------- Arenas ----------
@@ -367430,13 +367420,11 @@ export const ARENAS = [
   { id: 9, name: 'Арена 9', background: 'Grp_background_9', floor: 'Grp_floor_9' },
 ];
 
-// Полы миссий кампании: Grp_missionFloor1 ... Grp_missionFloor9 (+ Grp_missionFloor100)
 export const MISSION_FLOORS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-export const MECH_SHADOW = 'mcMechShadow'; // лежит в sorted/backgrounds/
+export const MECH_SHADOW = 'mcMechShadow';
 
 // ---------- Music (sorted/audio/music/) ----------
-// Пары "base + loop": сначала играет base, затем loop по кругу.
 export const MUSIC = {
   menu: ['music2.mp3'],
   hangar: ['music3.mp3'],
@@ -367452,6 +367440,7 @@ export const MUSIC = {
 export const SFX = {
   click: 'buttonClick.mp3',
   hover: 'buttonRollover.mp3',
+  clockTick: 'clockTick.mp3',
   step: 'footStep.mp3',
   equip: 'itemEquipped.mp3',
   bought: 'itemBought.mp3',
@@ -367499,7 +367488,7 @@ export const ACTION_ICONS = {
   movement: 'action_movement',
   shield: 'action_shield',
   shutDown: 'action_shutDown',
-  skipTurn: 'action_shutDown',   // исправлено: action_finish* — это иконки добивания
+  skipTurn: 'action_shutDown',
   skipEngineBooster: 'action_skipEngineBooster',
   specials: 'action_specials',
   stomp: 'action_stomp',
@@ -367510,7 +367499,6 @@ export const ACTION_ICONS = {
   weapons: 'action_weapons',
 };
 
-// Иконки добивания (finish moves)
 export const FINISH_ICONS = [
   'action_finish1', 'action_finish2', 'action_finish3', 'action_finish4',
   'action_finish5', 'action_finish6', 'action_finish7', 'action_finish8',
@@ -367554,8 +367542,7 @@ export const STAT_ICONS = {
   unknownItem: 'icon_unknownItem',
 };
 
-// ---------- Battle HUD & Arena UI asset keys (BMScreenBattleInterfaceTop/Bottom.as, BMActionRange.as) ----------
-// Перед загрузкой проверять наличие в sorted/ui_catalog.json через Assets.getUiCatalogEntry(name).
+// ---------- Battle HUD & Arena UI asset keys ----------
 export const BATTLE_UI = {
   apPoint: 'mcActionPoint_111',
   barFill: 'mcBarFill_19',
@@ -367563,16 +367550,25 @@ export const BATTLE_UI = {
   rangeBorder: 'mcActionRangeBorder',
   moveArrow: 'mcActionMoveArrow',
   teleportArrow: 'mcActionTeleportArrow',
+  guideArrow: 'mcGuideArrowHollow',
   zoomIn: 'interface_zoomIn',
   zoomOut: 'interface_zoomOut',
   quit: 'interface_quit',
   options: 'interface_options',
   pause: 'interface_pause',
   play: 'interface_play',
+  minus: 'interface_minus',
+  plus: 'interface_plus',
+  cancel: 'interface_cancel',
   blankButton: 'mcBlankBattleButton',
-  turnMarker1: 'mcMechTurnMarker1',
-  turnMarker2: 'mcMechTurnMarker2',
+  turnMarker1: 'generalLibraryExt_mcMechTurnMarker1',
+  turnMarker2: 'generalLibraryExt_mcMechTurnMarker2',
+  turnMarker1Alt: 'mcMechTurnMarker1',
+  turnMarker2Alt: 'mcMechTurnMarker2',
   overheat: 'mcOverheat_800',
+  glowOrange: 'glowOrange',
+  mapBorder: 'mcMapBorder',
+  stepNumberLine: 'mcStepNumberLine',
 };
 
 // ---------- Empty slot icons (sorted/ui/) ----------
@@ -367590,8 +367586,7 @@ export const EMPTY_SLOT_ICONS = {
   TELEPORTER: 'emptyItem_teleport',
 };
 
-// ---------- Multi-frame UI assets (sorted/ui/<name>/1.png ...) ----------
-// Справочно: реальное число кадров читается из sorted/ui_catalog.json через assets.js.
+// ---------- Multi-frame UI assets ----------
 export const MULTI_FRAME_UI = {
   mcActionPoint_111: 2,
   mcBarFill_19: 7,
@@ -367606,14 +367601,10 @@ export const MULTI_FRAME_UI = {
 export const START = {
   gold: 0,
   arenaCoins: 0,
-  sandbox: false, // "Песочница": все предметы открыты
+  sandbox: false,
 };
 
 // ---------- URL helpers ----------
-// Универсальное правило путей (ui_catalog.json):
-//   frames === 1 -> sorted/<category>/<name>.png
-//   frames  >  1 -> sorted/<category>/<name>/<frame>.png  (frame с 1)
-// category: 'backgrounds' | 'ui' | 'effects'
 export function urlAsset(category, name, frames = 1, frame = 1) {
   const base = PATHS[category];
   if (!base) { throw new Error('Unknown asset category: ' + category); }
@@ -367621,16 +367612,12 @@ export function urlAsset(category, name, frames = 1, frame = 1) {
 }
 
 export const urlBackground = (name) => urlAsset('backgrounds', name);
-// urlUi: для однокадровых ассетов. Для многокадровых передавай frames и frame
-// (число кадров бери из ui_catalog.json через assets.js).
 export const urlUi = (name, frames = 1, frame = 1) => urlAsset('ui', name, frames, frame);
 export const urlEffectFrame = (name, frame = 1, frames = 2) => urlAsset('effects', name, frames, frame);
 export const urlMusic = (file) => `${PATHS.music}${file}`;
 export const urlSfx = (file) => `${PATHS.sfx}${file}`;
 export const urlItemImage = (file) => `${PATHS.itemImages}${file}`;
 
-// Нормализация имени предмета для сопоставления с ключами spritesMap:
-// без пробелов и спецсимволов, без учёта регистра.
 export const normalizeName = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 
 

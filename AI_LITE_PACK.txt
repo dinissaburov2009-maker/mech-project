@@ -5537,29 +5537,26 @@ export async function onShow() {
 
 
 ===== FILE: js/config.js =====
-// ============ Super Mechs Web — js/config.js (v3, Stage 1 Battle Sync) ============
+// ============ Super Mechs Web — js/config.js (v3.1, Stage 1 Battle Sync) ============
 // Все настройки, пути к файлам и правила игры в одном месте.
-// Источники: gamerules.py, arenashop.py, BMDataManager.as, BMScreenBattle.as,
-// BMScreenBattleInterfaceTop.as, BMScreenBattleInterfaceBottom.as, BMButtonBattle.as,
+// Источники: BMDataManager.as, BMScreenBattle.as, BMScreenBattleInterfaceTop.as,
+// BMScreenBattleInterfaceBottom.as, BMScreenBattleOptions.as, BMButtonBattle.as,
 // BMActionRange.as, BMBar.as, BMFlyingNumber.as, BMBattleTimerDisplay.as,
-// BMMechView.as, BMBattleManager.as, AI_UI_ASSETS_LIST.txt, data/items.json.
-// Пометка "VERIFY" = значение не подтверждено исходниками, проверять перед использованием.
+// BMMechBattleTooltip.as, BMMechView.as, BMBattleManager.as, data/items.json.
 
 // ---------- Paths ----------
 export const PATHS = {
   itemsJson: 'data/items.json',
-  itemImages: 'data/item_images/',              // Archimonde.png, BatteryArmor.png ...
-  // OPTIONAL: файла может не быть в репозитории. Читать только через try/catch, при 404 игнорировать.
-  // Точный регистр имён берётся из ключей spritesMap в data/items.json.
+  itemImages: 'data/item_images/',
   itemImagesIndexOptional: 'data/item_images_index.json',
-  catalog: 'sorted/catalog.json',              // внутренние имена SWF (torso1, drone12A...), для основных предметов НЕ используется
-  uiCatalog: 'sorted/ui_catalog.json',         // фоны, UI, эффекты с числом кадров
+  catalog: 'sorted/catalog.json',
+  uiCatalog: 'sorted/ui_catalog.json',
   backgrounds: 'sorted/backgrounds/',
   ui: 'sorted/ui/',
   effects: 'sorted/effects/',
   music: 'sorted/audio/music/',
   sfx: 'sorted/audio/sfx/',
-  unknownItemIcon: 'sorted/ui/icon_unknownItem.png', // fallback, если картинка предмета не найдена
+  unknownItemIcon: 'sorted/ui/icon_unknownItem.png',
 };
 
 // ---------- localStorage keys ----------
@@ -5568,117 +5565,124 @@ export const STORAGE = {
   settings: 'smw_settings_v1',
 };
 
-// ---------- Build rules (gamerules.py) ----------
+// ---------- Build rules ----------
 export const BUILD = {
-  MAX_WEIGHT: 1000,        // максимальный вес без перегруза
-  OVERLOAD: 10,            // допустимый перегруз сверху (до 1010 включительно)
-  HP_PENALTY_PER_KG: 15,   // штраф к HP за каждый кг сверх 1000
-  MIN_HP_AFTER_PENALTY: 1, // если HP после штрафа < 1 — выход в бой запрещён
+  MAX_WEIGHT: 1000,
+  OVERLOAD: 10,
+  HP_PENALTY_PER_KG: 15,
+  MIN_HP_AFTER_PENALTY: 1,
   SLOTS: {
     TORSO: 1,
     LEGS: 1,
-    TOP_WEAPON: 2,         // top1, top2
-    SIDE_WEAPON: 4,        // side1..side4
+    TOP_WEAPON: 2,
+    SIDE_WEAPON: 4,
     DRONE: 1,
-    MODULE: 8,             // module1..module8
+    MODULE: 8,
     CHARGE: 1,
     HOOK: 1,
     TELEPORTER: 1,
   },
-  // Резисты могут встречаться только на одном модуле меха (EXCLUSIVE_STATS)
   EXCLUSIVE_RESISTS: ['phyRes', 'expRes', 'eleRes'],
-  MECH_SLOTS_COUNT: 3,     // сохранённых сборок
+  MECH_SLOTS_COUNT: 3,
 };
 
 export const MAX_ALLOWED_WEIGHT = BUILD.MAX_WEIGHT + BUILD.OVERLOAD; // 1010
 
 // ---------- Arena & Camera (BMDataManager.as, BMScreenBattle.as, BMActionRange.as) ----------
 export const ARENA = {
-  STAGE_WIDTH: 800,                          // BMDataManager.STAGE_WIDTH
-  STAGE_HEIGHT: 480,                         // BMDataManager.STAGE_HEIGHT
+  STAGE_WIDTH: 800,
+  STAGE_HEIGHT: 480,
+  GROUND_Y: 344,                             // Поднято над нижней панелью 90px (390..480)
   SIZE: 10,                                  // клетки 0..9
+  CELL_COUNT: 10,
   CELL_PX: 200,                              // BMScreenBattle.FLOOR_STEP_SIZE
-  START_POSITIONS: [[4, 5], [3, 6], [2, 8]], // варианты стартовых клеток (как в gamerules.py)
-  AP_MAX: 2,                                 // BMScreenBattle.AP_MAX
-  AP_FIRST_TURN_FIRST_PLAYER: 1,             // BMScreenBattle.AP_ONE
-  VIEW_SCALE_MINIMUM: 0.771,                 // BMScreenBattle.VIEW_SCALE_MINIMUM
-  ZOOM_VIEW_CHANGE_FRAMES: 16,               // BMScreenBattle.ZOOM_VIEW_CHANGE_FRAMES
-  MOVING_MAIN_HOLDER_PER_FRAME_RATIO: 0.2,   // BMScreenBattle.MOVING_MAIN_HOLDER_PER_FRAME_RATIO
+  START_POSITIONS: [[4, 5], [3, 6], [2, 8]],
+  AP_MAX: 2,
+  AP_FIRST_TURN_FIRST_PLAYER: 1,
+  VIEW_SCALE_MINIMUM: 0.771,
+  ZOOM_VIEW_CHANGE_FRAMES: 16,
+  MOVING_MAIN_HOLDER_PER_FRAME_RATIO: 0.2,
   MOVING_MAIN_HOLDER_MIN_CHANGE_IN_PIXELS: 0.5,
   DISTANCE_FROM_MECHS_TO_SCREEN_BORDERS_RATIO: 1.7,
   ZOOM_OUT_MAIN_HOLDER_DISTANCE_FROM_BORDER: 35,
-  MECH_SIZE_RATIO: 0.7,                      // BMScreenBattle.MECH_SIZE_RATIO
-  ACTION_RANGE_LINES_IN_STEP: 5,             // BMActionRange.LINES_IN_STEP
-  ACTION_RANGE_ALPHA_PER_FRAME: 0.25,        // BMActionRange.ALPHA_CHANGE_PER_FRAME
-  ACTION_RANGE_Y_OFFSET: -9,                 // BMScreenBattle: actionRange.y -= 9
+  MECH_SIZE_RATIO: 0.7,
+  ACTION_RANGE_LINES_IN_STEP: 5,
+  ACTION_RANGE_ALPHA_PER_FRAME: 0.25,
+  ACTION_RANGE_Y_OFFSET: -9,
+  STEP_NUMBER_OFFSET_Y: 14,
+  DISPLAY_STEP_NUMBERS: true,
 };
 
-// ---------- Battle rules & UI metrics (BMScreenBattleInterfaceBottom.as, BMBar.as, BMBattleTimerDisplay.as) ----------
+// ---------- Battle rules & UI metrics ----------
 export const BATTLE = {
-  MIN_DAMAGE_AFTER_RESIST: 1,   // max(1, rolled - resist), если урон есть
-  MIN_DRAIN_STAT: 1,            // Cap/Regen/Cooling Drain не опускают стат ниже 1
-  FORCED_COOL_AP: 1,            // принудительное охлаждение тратит 1 AP
-  MANUAL_COOL_AP: 1,            // ручной Cool Down тратит 1 AP
-  SHUTDOWN_COOLING_MULT: 2,     // при полном Shutdown heat -= heatCooling * 2
-  WEAPON_USES_PER_TURN: 1,      // одно оружие нельзя использовать дважды за ход
-  BUTTON_SIZE: 76,              // BMScreenBattleInterfaceBottom.BUTTON_SIZE
-  BUTTON_SIZE_SHRINK: 61,       // BMScreenBattleInterfaceBottom.BUTTON_SIZE_SHRINK
-  BUTTON_GAP: 6,                // _loc2_ = 6 в refreshScreen()
-  INTERFACE_HEIGHT: 90,         // BMScreenBattleInterfaceBottom.INTERFACE_HEIGHT
-  INTERFACE_MOTION_RATIO: 0.3,  // BMScreenBattleInterfaceBottom.INTERFACE_MOTION_RATIO
-  DISABLED_BUTTON_Y_ADDON: 7,   // BMScreenBattleInterfaceBottom.DISABLED_BUTTON_Y_ADDON
-  MAX_BUTTONS_IN_ROW: 10,       // MAX_BUTTONS_IN_ROW_REGULAR
-  MAX_BUTTONS_WITH_AUTOPILOT: 8,// MAX_BUTTONS_IN_ROW_REGULAR_WITH_AUTO_PILOT
-  ITEM_DISTANCE_FROM_BORDER: 10,// ITEM_DISTANCE_FROM_BORDER
-  TURN_TIMER_SECONDS: 30,       // BMBattleTimerDisplay._secondsMax
-  BAR_CUBIC_NORMAL: 3,          // BMBar.CUBIC_ANIMATION_MODIFIER_IN_NORAML_SPEED
-  BAR_CUBIC_SLOW: 12,           // BMBar.CUBIC_ANIMATION_MODIFIER_IN_SLOW_SPEED
-  SFX_VOLUME_RATIO: 0.4,        // BMSoundManager: _loc7_ = 0.4 * param2
+  MIN_DAMAGE_AFTER_RESIST: 1,
+  MIN_DRAIN_STAT: 1,
+  FORCED_COOL_AP: 1,
+  MANUAL_COOL_AP: 1,
+  SHUTDOWN_COOLING_MULT: 2,
+  WEAPON_USES_PER_TURN: 1,
+  BUTTON_SIZE: 76,
+  BUTTON_SIZE_SHRINK: 61,
+  BUTTON_GAP: 6,
+  INTERFACE_HEIGHT: 90,
+  INTERFACE_MOTION_RATIO: 0.3,
+  DISABLED_BUTTON_Y_ADDON: 7,
+  MAX_BUTTONS_IN_ROW: 10,
+  MAX_BUTTONS_WITH_AUTOPILOT: 8,
+  ITEM_DISTANCE_FROM_BORDER: 10,
+  TURN_TIMER_SECONDS: 30,
+  BAR_CUBIC_NORMAL: 3,
+  BAR_CUBIC_SLOW: 12,
+  SFX_VOLUME_RATIO: 0.4,
+  MOBILE_TOOLTIP_HOLD_FRAMES: 5,             // ~167мс удержания на тач-экранах
+  TOOLTIP_X_POS: 90,                         // BMMechBattleTooltip X от края
+  HEAT_CRITICAL_ALERT_FRAMES: 65,
+  SHUTTING_DOWN_ALERT_FRAMES: 65,
 };
 
-// ---------- Mech animation & Battle timings (BMMechView.as, BMScreenBattle.as, BMFlyingNumber.as) ----------
+// ---------- Mech animation & Battle timings (30 FPS) ----------
 export const ANIM = {
-  WALKING_FRAMES: 18,             // BMScreenBattle.MECH_WALKING_FRAMES
-  JUMPING_FRAMES: 30,             // BMScreenBattle.MECH_JUMPING_FRAMES
-  BREATHING_FRAMES: 80,           // BMMechView.BREATHING_FRAMES
-  BREATHING_AMPLITUDE: 10,        // BMMechView.BREATHING_MOTION (px)
-  LIMP_HP_RATIO: 0.25,            // BMScreenBattle.MECH_LIMP_EFFECT_HP_RATIO
-  LIMP_SPEED_MULT: 0.5,           // скорость шага при хромоте
-  FPS: 30,                        // frameRate="30" в BMmClientCC (SWF)
+  WALKING_FRAMES: 18,
+  JUMPING_FRAMES: 30,
+  BREATHING_FRAMES: 80,
+  BREATHING_AMPLITUDE: 10,
+  LIMP_HP_RATIO: 0.25,
+  LIMP_SPEED_MULT: 0.5,
+  FPS: 30,
   DRONE_OFFSET: { x: -80, y: -90 },
-  DELAY_DEFAULT_FRAMES: 10,       // BMScreenBattle.DELAY_NEW_ACTION_FRAMES_DEFAULT
-  DELAY_FIRE_FRAMES: 35,          // BMScreenBattle.DELAY_NEW_ACTION_FRAMES_FIRE
-  DELAY_DRONE_FRAMES: 40,         // BMScreenBattle.DELAY_NEW_ACTION_FRAMES_DRONE_ACTIVATED
-  DELAY_END_TURN_FRAMES: 40,      // BMScreenBattle.DELAY_NEW_ACTION_FRAMES_END_TURN
-  ENERGY_REGEN_DELAY_FRAMES: 20,  // BMScreenBattle.ENERGY_REGENERATION_DELAY_FRAMES
-  FLYING_NUMBER_Y_ADDON: -30,     // BMScreenBattle.FLYING_NUMBER_Y_ADDON
-  FLYING_NUMBER_DELAY_FRAMES: 10, // BMScreenBattle.FLYING_NUMBER_DELAY_FRAMES
-  FLYING_NUMBER_INIT_Y_SPEED: -8, // BMFlyingNumber.INITIAL_Y_SPEED
+  DELAY_DEFAULT_FRAMES: 10,
+  DELAY_FIRE_FRAMES: 35,
+  DELAY_DRONE_FRAMES: 40,
+  DELAY_END_TURN_FRAMES: 40,
+  ENERGY_REGEN_DELAY_FRAMES: 20,
+  FLYING_NUMBER_Y_ADDON: -30,
+  FLYING_NUMBER_DELAY_FRAMES: 10,
+  FLYING_NUMBER_INIT_Y_SPEED: -8,
   FLYING_NUMBER_Y_REDUCE_RATIO: 0.9,
   FLYING_NUMBER_Y_MIN: 0.5,
-  FLYING_NUMBER_HOLD_FRAMES: 18,  // BMFlyingNumber.DELAY_FRAMES_BEFORE_ALPHA_OUT
-  DAMAGED_EFFECT_HP_RATIO: 0.4,   // BMScreenBattle.DAMAGED_EFFECT_HP_RATIO
-  OVERHEAT_EFFECT_RATIO: 0.9,     // BMScreenBattle.OVERHEAT_EFFECT_RATIO
-  OVERHEAT_WARNING_RATIO_SLOW: 0.75, // BMScreenBattleInterfaceTop.OVERHEAT_WARNING_RATIO_SLOW
-  OVERHEAT_WARNING_RATIO_FAST: 1,    // BMScreenBattleInterfaceTop.OVERHEAT_WARNING_RATIO_FAST
-  FIRE_JUMP_HEIGHT: 200,          // BMMechView.FIRE_JUMP_HEIGHT
-  FIRE_JUMP_JUMP_FRAMES: 20,      // BMMechView.FIRE_JUMP_JUMP_FRAMES
-  FIRE_JUMP_LANDING_FRAMES: 20,   // BMMechView.FIRE_JUMP_LANDING_FRAMES
+  FLYING_NUMBER_HOLD_FRAMES: 18,
+  DAMAGED_EFFECT_HP_RATIO: 0.4,
+  OVERHEAT_EFFECT_RATIO: 0.9,
+  OVERHEAT_WARNING_RATIO_SLOW: 0.75,
+  OVERHEAT_WARNING_RATIO_FAST: 1,
+  FIRE_JUMP_HEIGHT: 200,
+  FIRE_JUMP_JUMP_FRAMES: 20,
+  FIRE_JUMP_LANDING_FRAMES: 20,
 };
 
-// Порядок слоёв меха, снизу вверх (BMMechView.as, раздел 4B)
+// Порядок слоёв меха, снизу вверх (BMMechView.as)
 export const MECH_LAYERS = [
-  'shadow',        // mcMechShadow
-  'chargeEngine',  // только при рывке
+  'shadow',
+  'chargeEngine',
   'side2',
   'side4',
   'top2',
   'harpoon',
-  'leg2',          // задняя нога
+  'leg2',
   'drone',
   'torso',
   'top1',
-  'leg1',          // передняя нога
+  'leg1',
   'side1',
   'side3',
 ];
@@ -5696,19 +5700,15 @@ export const TIER_COLORS = {
   legendary: '#f0a030', mythical: '#e0483e', divine: '#3fd6c6',
 };
 
-// Иконки тиров: sorted/ui/icon_tier0..5 (многокадровые, 2 кадра: см. resolveUi в assets.js)
 export const TIER_ICONS = {
   common: 'icon_tier0', rare: 'icon_tier1', epic: 'icon_tier2',
   legendary: 'icon_tier3', mythical: 'icon_tier4', divine: 'icon_tier5',
 };
 
-// Максимальный уровень предмета (divine — один уровень)
 export const MAX_LEVEL = {
   common: 10, rare: 20, epic: 30, legendary: 40, mythical: 50, divine: 1,
 };
 
-// Интерполяция статов между базой тира и max_<тир>:
-// value = base + round((max - base) * (level / maxLevel)), level 0-based (0..maxLevel)
 export function interpolateStat(base, max, level, maxLevel) {
   if (max === undefined || max === null) { return base; }
   if (!maxLevel) { return base; }
@@ -5716,7 +5716,7 @@ export function interpolateStat(base, max, level, maxLevel) {
   return base + Math.round((max - base) * (lv / maxLevel));
 }
 
-// ---------- Boost / transform costs (VERIFY: данные с вики из прошлого чата) ----------
+// ---------- Boost / transform costs (VERIFY) ----------
 export const COSTS = {
   boost: {
     epic_1_30: 53901,
@@ -5731,7 +5731,6 @@ export const COSTS = {
     epic_to_legendary: { items: 4, gold: 50000 },
     legendary_to_mythical: { items: 5, gold: 100000 },
   },
-  // VERIFY: Divine-значения не подтверждены исходниками
   divine: {
     common: { relics: 2, gold: 100000 },
     rare: { relics: 3, gold: 200000 },
@@ -5740,7 +5739,7 @@ export const COSTS = {
   },
 };
 
-// ---------- Item types (как в data/items.json) ----------
+// ---------- Item types ----------
 export const ITEM_TYPES = [
   'TORSO', 'LEGS', 'TOP_WEAPON', 'SIDE_WEAPON', 'DRONE', 'MODULE',
   'CHARGE', 'HOOK', 'TELEPORTER',
@@ -5754,13 +5753,12 @@ export const ITEM_TYPE_NAMES = {
 
 export const ELEMENTS = ['PHYSICAL', 'EXPLOSIVE', 'ELECTRIC', 'COMBINED'];
 
-// ---------- Arena Shop (arenashop.py, BMMechStatsResolver.as) ----------
+// ---------- Arena Shop ----------
 const TYPICAL = [0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 20];
 const DOUBLED = TYPICAL.map((x) => x * 2);
 const NEGATIVE = TYPICAL.map((x) => -x);
 const HP_ADDON = [0, 10, 30, 60, 90, 120, 150, 180, 220, 260, 300, 350];
 
-// progression[level] = прибавка. absolute=true: value + addon, иначе: ceil/round(value * (1 + addon / 100))
 export const ARENA_SHOP = {
   energy_capacity:      { progression: TYPICAL,  absolute: false, stat: 'eneCap' },
   energy_regeneration:  { progression: TYPICAL,  absolute: false, stat: 'eneReg' },
@@ -5780,12 +5778,10 @@ export const ARENA_SHOP = {
 
 export const ARENA_SHOP_CATEGORIES = Object.keys(ARENA_SHOP);
 
-// Максимальный уровень категории = длина прогрессии - 1
 export const ARENA_SHOP_MAX_LEVEL = Object.fromEntries(
   ARENA_SHOP_CATEGORIES.map((c) => [c, ARENA_SHOP[c].progression.length - 1]),
 );
 
-// Ключ стата в items.json -> категория Arena Shop (STAT_TO_CATEGORY из AI_FORMULAS_REF.txt)
 export const STAT_TO_SHOP_CATEGORY = {
   eneCap: 'energy_capacity',
   eneReg: 'energy_regeneration',
@@ -5803,12 +5799,8 @@ export const STAT_TO_SHOP_CATEGORY = {
   backfire: 'backfire_reduction',
 };
 
-// Цены улучшений Arena Shop: в AS3-клиенте приходят с сервера (BMPlayerSkillsManager.parseData).
-// Поле остаётся null до добавления клиентской таблицы цен в Этапе 5.
-export const ARENA_SHOP_COSTS = null; // VERIFY
+export const ARENA_SHOP_COSTS = null; // VERIFY (Этап 5)
 
-// Применить бафы Arena Shop к одному стату (apply_buffs из stats.py).
-// shop: { category: level }. HP по умолчанию пропускается (skipHp = true), как в buff_stats.
 export function buffStatValue(statKey, value, shop, skipHp = true) {
   const category = STAT_TO_SHOP_CATEGORY[statKey];
   if (!category) { return value; }
@@ -5820,13 +5812,11 @@ export function buffStatValue(statKey, value, shop, skipHp = true) {
 }
 
 // ---------- Item images ----------
-// Правило: normalize(ключ spritesMap) -> точный ключ + ".png" (GitHub Pages чувствителен к регистру).
-// Здесь только исключения. Строка = имя файла в data/item_images/, null = сразу fallback.
 export const IMAGE_ALIASES = {
   'Basic Teleporter': 'TeleporterMarkI.png',
-  'Flame Battery Armor': null,  // нет в reloaded/png -> PATHS.unknownItemIcon
-  'Energy Fortress': null,      // нет в reloaded/png -> PATHS.unknownItemIcon
-  'Repulser': null,             // нет в reloaded/png -> PATHS.unknownItemIcon (AdvancedRepulser.png не подтверждён)
+  'Flame Battery Armor': null,
+  'Energy Fortress': null,
+  'Repulser': null,
 };
 
 // ---------- Arenas ----------
@@ -5842,13 +5832,11 @@ export const ARENAS = [
   { id: 9, name: 'Арена 9', background: 'Grp_background_9', floor: 'Grp_floor_9' },
 ];
 
-// Полы миссий кампании: Grp_missionFloor1 ... Grp_missionFloor9 (+ Grp_missionFloor100)
 export const MISSION_FLOORS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-export const MECH_SHADOW = 'mcMechShadow'; // лежит в sorted/backgrounds/
+export const MECH_SHADOW = 'mcMechShadow';
 
 // ---------- Music (sorted/audio/music/) ----------
-// Пары "base + loop": сначала играет base, затем loop по кругу.
 export const MUSIC = {
   menu: ['music2.mp3'],
   hangar: ['music3.mp3'],
@@ -5864,6 +5852,7 @@ export const MUSIC = {
 export const SFX = {
   click: 'buttonClick.mp3',
   hover: 'buttonRollover.mp3',
+  clockTick: 'clockTick.mp3',
   step: 'footStep.mp3',
   equip: 'itemEquipped.mp3',
   bought: 'itemBought.mp3',
@@ -5911,7 +5900,7 @@ export const ACTION_ICONS = {
   movement: 'action_movement',
   shield: 'action_shield',
   shutDown: 'action_shutDown',
-  skipTurn: 'action_shutDown',   // исправлено: action_finish* — это иконки добивания
+  skipTurn: 'action_shutDown',
   skipEngineBooster: 'action_skipEngineBooster',
   specials: 'action_specials',
   stomp: 'action_stomp',
@@ -5922,7 +5911,6 @@ export const ACTION_ICONS = {
   weapons: 'action_weapons',
 };
 
-// Иконки добивания (finish moves)
 export const FINISH_ICONS = [
   'action_finish1', 'action_finish2', 'action_finish3', 'action_finish4',
   'action_finish5', 'action_finish6', 'action_finish7', 'action_finish8',
@@ -5966,8 +5954,7 @@ export const STAT_ICONS = {
   unknownItem: 'icon_unknownItem',
 };
 
-// ---------- Battle HUD & Arena UI asset keys (BMScreenBattleInterfaceTop/Bottom.as, BMActionRange.as) ----------
-// Перед загрузкой проверять наличие в sorted/ui_catalog.json через Assets.getUiCatalogEntry(name).
+// ---------- Battle HUD & Arena UI asset keys ----------
 export const BATTLE_UI = {
   apPoint: 'mcActionPoint_111',
   barFill: 'mcBarFill_19',
@@ -5975,16 +5962,25 @@ export const BATTLE_UI = {
   rangeBorder: 'mcActionRangeBorder',
   moveArrow: 'mcActionMoveArrow',
   teleportArrow: 'mcActionTeleportArrow',
+  guideArrow: 'mcGuideArrowHollow',
   zoomIn: 'interface_zoomIn',
   zoomOut: 'interface_zoomOut',
   quit: 'interface_quit',
   options: 'interface_options',
   pause: 'interface_pause',
   play: 'interface_play',
+  minus: 'interface_minus',
+  plus: 'interface_plus',
+  cancel: 'interface_cancel',
   blankButton: 'mcBlankBattleButton',
-  turnMarker1: 'mcMechTurnMarker1',
-  turnMarker2: 'mcMechTurnMarker2',
+  turnMarker1: 'generalLibraryExt_mcMechTurnMarker1',
+  turnMarker2: 'generalLibraryExt_mcMechTurnMarker2',
+  turnMarker1Alt: 'mcMechTurnMarker1',
+  turnMarker2Alt: 'mcMechTurnMarker2',
   overheat: 'mcOverheat_800',
+  glowOrange: 'glowOrange',
+  mapBorder: 'mcMapBorder',
+  stepNumberLine: 'mcStepNumberLine',
 };
 
 // ---------- Empty slot icons (sorted/ui/) ----------
@@ -6002,8 +5998,7 @@ export const EMPTY_SLOT_ICONS = {
   TELEPORTER: 'emptyItem_teleport',
 };
 
-// ---------- Multi-frame UI assets (sorted/ui/<name>/1.png ...) ----------
-// Справочно: реальное число кадров читается из sorted/ui_catalog.json через assets.js.
+// ---------- Multi-frame UI assets ----------
 export const MULTI_FRAME_UI = {
   mcActionPoint_111: 2,
   mcBarFill_19: 7,
@@ -6018,14 +6013,10 @@ export const MULTI_FRAME_UI = {
 export const START = {
   gold: 0,
   arenaCoins: 0,
-  sandbox: false, // "Песочница": все предметы открыты
+  sandbox: false,
 };
 
 // ---------- URL helpers ----------
-// Универсальное правило путей (ui_catalog.json):
-//   frames === 1 -> sorted/<category>/<name>.png
-//   frames  >  1 -> sorted/<category>/<name>/<frame>.png  (frame с 1)
-// category: 'backgrounds' | 'ui' | 'effects'
 export function urlAsset(category, name, frames = 1, frame = 1) {
   const base = PATHS[category];
   if (!base) { throw new Error('Unknown asset category: ' + category); }
@@ -6033,16 +6024,12 @@ export function urlAsset(category, name, frames = 1, frame = 1) {
 }
 
 export const urlBackground = (name) => urlAsset('backgrounds', name);
-// urlUi: для однокадровых ассетов. Для многокадровых передавай frames и frame
-// (число кадров бери из ui_catalog.json через assets.js).
 export const urlUi = (name, frames = 1, frame = 1) => urlAsset('ui', name, frames, frame);
 export const urlEffectFrame = (name, frame = 1, frames = 2) => urlAsset('effects', name, frames, frame);
 export const urlMusic = (file) => `${PATHS.music}${file}`;
 export const urlSfx = (file) => `${PATHS.sfx}${file}`;
 export const urlItemImage = (file) => `${PATHS.itemImages}${file}`;
 
-// Нормализация имени предмета для сопоставления с ключами spritesMap:
-// без пробелов и спецсимволов, без учёта регистра.
 export const normalizeName = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 
 
@@ -64509,1262 +64496,1136 @@ package net.battleMechsMulti.managers
 
 
 
-===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMDraggingManager.as =====
+===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMComputerManager.as =====
 package net.battleMechsMulti.managers
 {
-   import flash.events.MouseEvent;
-   import net.battleMechsMulti.mobiles.BMBaseClass;
-   import net.battleMechsMulti.mobiles.BMItem;
-   
-   public class BMDraggingManager extends BMBaseClass
-   {
-      
-      private static var _instance:BMDraggingManager;
-      
-      private static var _allowInstantiation:Boolean;
-      
-      private var _item:BMItem;
-      
-      private var _dragAfterMouseMoved:Boolean;
-      
-      private var _draggingHandler:Boolean = false;
-      
-      public var dragOrigin:String;
-      
-      public var dragTileID:Number;
-      
-      public var dragEquipmentType:String;
-      
-      public var dragEquipmentID:Number;
-      
-      public var dragMechID:Number;
-      
-      public function BMDraggingManager()
-      {
-         super();
-         if(!_allowInstantiation)
-         {
-            throw new Error("Error: Instantiation failed: Use BMDraggingManager.getInstance() instead of new.");
-         }
-      }
-      
-      public static function getInstance() : BMDraggingManager
-      {
-         if(_instance == null)
-         {
-            _allowInstantiation = true;
-            _instance = new BMDraggingManager();
-            _allowInstantiation = false;
-         }
-         return _instance;
-      }
-      
-      public function initialize() : void
-      {
-         generateSingletonClassesPointers("draggingManager");
-         mouseEnabled = false;
-         mouseChildren = false;
-      }
-      
-      public function onEnterFrameTrigger() : void
-      {
-         this.draggingHandler();
-      }
-      
-      public function activateDragging(param1:BMItem, param2:Boolean) : void
-      {
-         this._item = param1;
-         this._dragAfterMouseMoved = param2;
-         if(this._dragAfterMouseMoved)
-         {
-            screensM.stagePointer.addEventListener(MouseEvent.MOUSE_MOVE,this.mouseMoved);
-         }
-         else
-         {
-            this.activateDraggingSub();
-         }
-      }
-      
-      private function activateDraggingSub() : void
-      {
-         addChild(this._item);
-         this._draggingHandler = true;
-      }
-      
-      public function deactivateDragging() : void
-      {
-         if(this._item == null)
-         {
-            return;
-         }
-         this._item.removeMe();
-         if(this._item.parent != null)
-         {
-            removeChild(this._item);
-         }
-         this._item = null;
-         this._draggingHandler = false;
-         screensM.stagePointer.removeEventListener(MouseEvent.MOUSE_MOVE,this.mouseMoved);
-      }
-      
-      private function draggingHandler() : void
-      {
-         if(this._draggingHandler)
-         {
-            this._item.x = screensM.stagePointer.mouseX;
-            this._item.y = screensM.stagePointer.mouseY;
-         }
-      }
-      
-      private function mouseMoved(param1:MouseEvent) : void
-      {
-         screensM.stagePointer.removeEventListener(MouseEvent.MOUSE_MOVE,this.mouseMoved);
-         this.activateDraggingSub();
-      }
-      
-      public function get item() : BMItem
-      {
-         return this._item;
-      }
-   }
-}
-
-
-
-
-===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMGoogleGamesManager.as =====
-package net.battleMechsMulti.managers
-{
-   import com.distriqt.extension.googleidentity.GoogleIdentity;
-   import com.distriqt.extension.googleidentity.GoogleIdentityOptions;
-   import com.distriqt.extension.googleidentity.GoogleIdentityOptionsBuilder;
-   import com.distriqt.extension.googleidentity.events.GoogleIdentityEvent;
-   import flash.events.DataEvent;
    import flash.events.Event;
-   import flash.events.EventDispatcher;
-   import net.battleMechsMulti.session.BMMSession;
-   import net.battleMechsMulti.session.LoginServices;
-   import net.tacticsoft.responders.events.ExternalLoginConflictEvent;
-   import net.tacticsoft.responders.events.ExternalSessionEvents;
+   import net.battleMechsMulti.data.BattleTypeResolver;
+   import net.battleMechsMulti.managers.singlePlayer.BMSinglePlayerManager;
+   import net.battleMechsMulti.mobiles.BMBaseClass;
+   import net.battleMechsMulti.mobiles.BMItemData;
+   import net.battleMechsMulti.mobiles.BMMechBattleData;
+   import net.battleMechsMulti.mobiles.BMMechStructure;
+   import net.battleMechsMulti.mobiles.BMPlayerData;
+   import net.battleMechsMulti.mobiles.BMPlayerItemData;
+   import net.battleMechsMulti.mobiles.BMPlayerProfile;
+   import net.battleMechsMulti.screens.BMScreenBattle;
+   import net.battleMechsMulti.screens.battle.BMBattleManager;
+   import net.tacticsoft.utils.RandomUtils;
    
-   public class BMGoogleGamesManager extends EventDispatcher
+   public class BMComputerManager extends BMBaseClass
    {
       
-      private static var _instance:BMGoogleGamesManager;
+      private var screenBattle:BMScreenBattle;
       
-      public static const SIGN_IN_FAILED:String = "SIGN_IN_FAILED";
+      private var opponentProfile:BMPlayerProfile;
       
-      public static const SIGN_IN_SUCCEEDED:String = "SIGN_IN_SUCCEEDED";
+      private var opponentPlayerData:BMPlayerData;
       
-      public static const SIGNED_OUT:String = "SIGNED_OUT";
+      private var opponentMechSlot:String;
       
-      private var _currentGamesID:String = null;
+      private var opponentMechBattleData:BMMechBattleData;
       
-      private var _currentGamesName:String = null;
+      private var computerProfile:BMPlayerProfile;
       
-      private var _currentPlayerHiResImageUrl:String = null;
+      private var computerPlayerData:BMPlayerData;
       
-      private var _currentPlayerIconImageUrl:String = null;
+      private var computerMechSlot:String;
       
-      private var _currentToken:String = null;
+      private var computerMechBattleData:BMMechBattleData;
       
-      private var _didInitGoogleGames:Boolean = false;
+      private var computerPlayerID:uint;
       
-      private var _isCallingSilentSignIn:Boolean = false;
+      private var opponentPlayerID:uint;
       
-      private var _session:BMSessionManager;
+      private var userAutopilot:Boolean;
       
-      private var _alreadyCallingSignIn:Boolean = false;
+      private var desiredWeaponInfo:Object;
       
-      private var achivmentKeysConversion:Object = {
-         1025:"CgkI7szDuOQPEAIQAg",
-         1026:"CgkI7szDuOQPEAIQBg",
-         1027:"CgkI7szDuOQPEAIQAw",
-         1028:"CgkI7szDuOQPEAIQBA",
-         1029:"CgkI7szDuOQPEAIQBQ",
-         1030:"CgkI7szDuOQPEAIQBw",
-         1031:"CgkI7szDuOQPEAIQCA",
-         1032:"CgkI7szDuOQPEAIQCQ",
-         1040:"CgkI7szDuOQPEAIQCg",
-         1043:"CgkI7szDuOQPEAIQCw",
-         1049:"CgkI7szDuOQPEAIQDA",
-         1055:"CgkI7szDuOQPEAIQDQ",
-         1056:"CgkI7szDuOQPEAIQDg",
-         1060:"CgkI7szDuOQPEAIQDw",
-         1063:"CgkI7szDuOQPEAIQEA",
-         1066:"CgkI7szDuOQPEAIQEQ",
-         1070:"CgkI7szDuOQPEAIQEg",
-         1073:"CgkI7szDuOQPEAIQEw",
-         1100:"CgkI7szDuOQPEAIQFA",
-         1090:"CgkI7szDuOQPEAIQFQ",
-         1091:"CgkI7szDuOQPEAIQFg",
-         1103:"CgkI7szDuOQPEAIQFw",
-         1120:"CgkI7szDuOQPEAIQGA",
-         1033:"CgkI7szDuOQPEAIQGQ",
-         1046:"CgkI7szDuOQPEAIQGg",
-         1041:"CgkI7szDuOQPEAIQGw",
-         1044:"CgkI7szDuOQPEAIQHA",
-         1050:"CgkI7szDuOQPEAIQHQ",
-         1061:"CgkI7szDuOQPEAIQHg",
-         1064:"CgkI7szDuOQPEAIQHw",
-         1067:"CgkI7szDuOQPEAIQIA",
-         1071:"CgkI7szDuOQPEAIQIQ",
-         1074:"CgkI7szDuOQPEAIQIg",
-         1101:"CgkI7szDuOQPEAIQIw",
-         1104:"CgkI7szDuOQPEAIQJA",
-         1034:"CgkI7szDuOQPEAIQJQ",
-         1047:"CgkI7szDuOQPEAIQJg",
-         1042:"CgkI7szDuOQPEAIQJw",
-         1045:"CgkI7szDuOQPEAIQKA",
-         1051:"CgkI7szDuOQPEAIQKQ",
-         1062:"CgkI7szDuOQPEAIQKg",
-         1065:"CgkI7szDuOQPEAIQKw",
-         1068:"CgkI7szDuOQPEAIQLA",
-         1072:"CgkI7szDuOQPEAIQLQ",
-         1075:"CgkI7szDuOQPEAIQLg",
-         1102:"CgkI7szDuOQPEAIQLw",
-         1105:"CgkI7szDuOQPEAIQMA",
-         1035:"CgkI7szDuOQPEAIQMQ",
-         1048:"CgkI7szDuOQPEAIQMg",
-         1001:"CgkI7szDuOQPEAIQNA",
-         1002:"CgkI7szDuOQPEAIQNQ",
-         1003:"CgkI7szDuOQPEAIQNw",
-         1004:"CgkI7szDuOQPEAIQOA",
-         1005:"CgkI7szDuOQPEAIQOQ",
-         1006:"CgkI7szDuOQPEAIQOg",
-         1007:"CgkI7szDuOQPEAIQOw",
-         1008:"CgkI7szDuOQPEAIQPA",
-         1009:"CgkI7szDuOQPEAIQPQ",
-         1010:"CgkI7szDuOQPEAIQPg",
-         1011:"CgkI7szDuOQPEAIQPw",
-         1012:"CgkI7szDuOQPEAIQQA",
-         1013:"CgkI7szDuOQPEAIQQQ",
-         1014:"CgkI7szDuOQPEAIQQg",
-         1015:"CgkI7szDuOQPEAIQQw",
-         1016:"CgkI7szDuOQPEAIQRA",
-         1017:"CgkI7szDuOQPEAIQRQ",
-         1018:"CgkI7szDuOQPEAIQRg",
-         1019:"CgkI7szDuOQPEAIQRw",
-         1020:"CgkI7szDuOQPEAIQSA",
-         1021:"CgkI7szDuOQPEAIQSQ",
-         1022:"CgkI7szDuOQPEAIQMw",
-         1023:"CgkI7szDuOQPEAIQSg"
-      };
+      private var forceTutorialMoveBack:Boolean;
       
-      public function BMGoogleGamesManager()
+      private var playDumb:Boolean;
+      
+      private var activateDrone:Boolean;
+      
+      private var deactivateDrone:Boolean;
+      
+      private var activateShield:Boolean;
+      
+      private var deactivateShield:Boolean;
+      
+      private var fireWeapon:Boolean;
+      
+      private var fireWeaponType:String;
+      
+      private var fireWeaponEquipmentID:Number;
+      
+      private var useKit:Boolean;
+      
+      private var useKitEquipmentID:Number;
+      
+      private var useTeleport:Boolean;
+      
+      private var useTeleportTargetStep:Number;
+      
+      private var useCharge:Boolean;
+      
+      private var useHarpoon:Boolean;
+      
+      private var useStomp:Boolean;
+      
+      private var walkRight:Boolean;
+      
+      private var walkLeft:Boolean;
+      
+      private var jumpRight:Boolean;
+      
+      private var jumpLeft:Boolean;
+      
+      private var canStomp:Boolean;
+      
+      private var canMove:Boolean;
+      
+      private var finalAction:String;
+      
+      private var botWaitingFramesCountdown:uint;
+      
+      private const KIT_RATIO_HP:Number = 0.75;
+      
+      private const KIT_RATIO_HEAT:Number = 0.75;
+      
+      private const KIT_RATIO_ENERGY:Number = 0.25;
+      
+      private const KIT_RATIO_BULLETS:Number = 0.25;
+      
+      private const KIT_RATIO_ROCKETS:Number = 0.25;
+      
+      private const KIT_MIN_BULLETS:Number = 5;
+      
+      private const KIT_MIN_ROCKETS:Number = 5;
+      
+      private const HP_RATIO_CRITICAL:Number = 0.2;
+      
+      private const DRONE_ATTACKS_REQUIRED_TO_ACTIVATE:Number = 2;
+      
+      private const SHIELD_ENERGY_BLOCKS_REQUIRED_TO_ACTIVATE:Number = 4;
+      
+      private const SHIELD_ENERGY_BLOCKS_REQUIRED_TO_DEACTIVATE:Number = 1;
+      
+      private const SHIELD_HEAT_RATIO_TO_ACTIVATE:Number = 0.5;
+      
+      private const MOTION_CALCULATION_AP:Number = 20;
+      
+      private const PLAY_DUMB_LEVEL_MAX:Number = 10;
+      
+      private const PLAY_DUMB_LEVEL_DIFFERENCE:Number = 4;
+      
+      private const PLAY_DUMB_HP_RATIO:Number = 0.3;
+      
+      public function BMComputerManager()
       {
          super();
-         if(BMGoogleGamesManager._instance)
-         {
-            throw new Error("BMGoogleGamesManager is a singleton, see BMGoogleGamesManager.getInstance()");
-         }
-         this.initialize();
-      }
-      
-      public static function getInstance() : BMGoogleGamesManager
-      {
-         if(_instance == null)
-         {
-            _instance = new BMGoogleGamesManager();
-         }
-         return _instance;
-      }
-      
-      public static function gi() : BMGoogleGamesManager
-      {
-         return getInstance();
-      }
-      
-      public function get currentGamesID() : String
-      {
-         return this._currentGamesID;
-      }
-      
-      public function set currentGamesID(param1:String) : void
-      {
-         this._currentGamesID = param1;
-      }
-      
-      public function get currentToken() : String
-      {
-         return this._currentToken;
-      }
-      
-      public function set currentGamesName(param1:String) : void
-      {
-         this._currentGamesName = param1;
-      }
-      
-      public function get currentPlayerHiResImageUrl() : String
-      {
-         return this._currentPlayerHiResImageUrl;
-      }
-      
-      public function set currentPlayerHiResImageUrl(param1:String) : void
-      {
-         this._currentPlayerHiResImageUrl = param1;
-      }
-      
-      public function get currentPlayerIconImageUrl() : String
-      {
-         return this._currentPlayerIconImageUrl;
-      }
-      
-      public function set currentPlayerIconImageUrl(param1:String) : void
-      {
-         this._currentPlayerIconImageUrl = param1;
-      }
-      
-      private function initialize() : void
-      {
-         TsLogger.log("BMGoogleGamesManager :: initialize()");
-         GoogleIdentity.service.addEventListener(GoogleIdentityEvent.SETUP_COMPLETE,this.setupCompleteHandler);
-         GoogleIdentity.service.addEventListener(GoogleIdentityEvent.SIGN_IN,this.signInHandler);
-         GoogleIdentity.service.addEventListener(GoogleIdentityEvent.SIGN_OUT,this.signOutHandler);
-         GoogleIdentity.service.addEventListener(GoogleIdentityEvent.ERROR,this.errorHandler);
-         GoogleIdentity.service.addEventListener(GoogleIdentityEvent.TOKEN_UPDATED,this.tokenUpdatedHandler);
-         GoogleIdentity.service.addEventListener(GoogleIdentityEvent.TOKEN_FAILED,this.tokenFailedHandler);
-         var _loc1_:GoogleIdentityOptionsBuilder = new GoogleIdentityOptionsBuilder(GoogleIdentityOptions.DEFAULT_GAMES_SIGN_IN);
-         _loc1_.requestIdToken(false);
-         _loc1_.requestEmail(false);
-         _loc1_.requestProfile(false);
-         _loc1_.requestServerAuthCode();
-         _loc1_.setAndroidServerClientID("542358169198-20k5lcuoqkn63h67o3438l03j1t9hnvd.apps.googleusercontent.com");
-         _loc1_.setClientID("542358169198-20k5lcuoqkn63h67o3438l03j1t9hnvd.apps.googleusercontent.com");
-         _loc1_.setServerClientID("542358169198-20k5lcuoqkn63h67o3438l03j1t9hnvd.apps.googleusercontent.com");
-         GoogleIdentity.service.setup(_loc1_.build());
-      }
-      
-      public function SetSession(param1:BMSessionManager) : void
-      {
-         if(this._session != null)
-         {
-            this.removeSessionLoginEventListeners();
-            this._session.removeEventListener(ExternalSessionEvents.EXTERNAL_LOGOUT_TRUE,this.onExternalLogoutTrue);
-            this._session.removeEventListener(ExternalSessionEvents.EXTERNAL_LOGOUT_FAULT,this.onExternalLogoutFault);
-            this._session.removeEventListener(BMMSession.GOT_USER_SESSION,this.onGotUserData);
-         }
-         this._session = param1;
-         this._session.addEventListener(BMMSession.GOT_USER_SESSION,this.onGotUserData);
-      }
-      
-      private function onGotUserData(param1:Event) : void
-      {
-         if(this.isExternalLoggedIn() && !this.isLocalLoggedIn())
-         {
-            GoogleIdentity.service.signIn();
-         }
-      }
-      
-      private function addSessionLoginEventListeners() : void
-      {
-         this.removeSessionLoginEventListeners();
-         this._session.addEventListener(ExternalSessionEvents.EXTERNAL_LOGIN_TRUE,this.onExternalLoginTrue);
-         this._session.addEventListener(ExternalSessionEvents.EXTERNAL_LOGIN_FAULT,this.onExternalLoginFault);
-         this._session.addEventListener(ExternalSessionEvents.EXTERNAL_LOGIN_CONFLICT,this.onExternalLoginConflict);
-         this._session.addEventListener(ExternalSessionEvents.EXTERNAL_RELOGIN,this.onExternalReLogin);
-      }
-      
-      private function removeSessionLoginEventListeners() : void
-      {
-         this._session.removeEventListener(ExternalSessionEvents.EXTERNAL_LOGIN_TRUE,this.onExternalLoginTrue);
-         this._session.removeEventListener(ExternalSessionEvents.EXTERNAL_LOGIN_FAULT,this.onExternalLoginFault);
-         this._session.removeEventListener(ExternalSessionEvents.EXTERNAL_LOGIN_CONFLICT,this.onExternalLoginConflict);
-         this._session.removeEventListener(ExternalSessionEvents.EXTERNAL_RELOGIN,this.onExternalReLogin);
-      }
-      
-      public function isSupported() : Boolean
-      {
-         return GoogleIdentity.isSupported;
-      }
-      
-      public function isFullyLoggedIn() : Boolean
-      {
-         return this.isExternalLoggedIn() && Boolean(this.isLocalLoggedIn());
-      }
-      
-      public function isExternalLoggedIn() : Boolean
-      {
-         if(this._session == null)
-         {
-            return false;
-         }
-         return this._session.isExternalLoggedIn(LoginServices.GOOGLE_PLAY);
-      }
-      
-      private function isLocalLoggedIn() : *
-      {
-         if(this.isSupported())
-         {
-            return GoogleIdentity.service.isSignedIn();
-         }
-         return false;
-      }
-      
-      public function logIn() : void
-      {
-         TsLogger.log("BMGoogleGamesManager :: signIn()");
-         if(!this.isSupported())
-         {
-            TsLogger.log("GoogleGames not supported");
-            return;
-         }
-         if(this._alreadyCallingSignIn)
-         {
-            TsLogger.log("GoogleGames alreadyCallingSignIn");
-            return;
-         }
-         this._alreadyCallingSignIn = true;
-         if(!GoogleIdentity.service.isSignedIn())
-         {
-            this._isCallingSilentSignIn = false;
-            GoogleIdentity.service.signIn();
-         }
-         else
-         {
-            this._isCallingSilentSignIn = true;
-            GoogleIdentity.service.signInSilently();
-         }
-      }
-      
-      public function logOutLocal() : *
-      {
-         if(this.isLocalLoggedIn())
-         {
-            GoogleIdentity.service.signOut();
-         }
-      }
-      
-      public function logOut() : void
-      {
-         TsLogger.log("BMGoogleGamesManager :: logOut()");
-         this.logOutLocal();
-         if(this.isExternalLoggedIn())
-         {
-            this._session.addEventListener(ExternalSessionEvents.EXTERNAL_LOGOUT_TRUE,this.onExternalLogoutTrue);
-            this._session.addEventListener(ExternalSessionEvents.EXTERNAL_LOGOUT_FAULT,this.onExternalLogoutFault);
-            this._session.doExternalLogout(LoginServices.GOOGLE_PLAY);
-         }
-         else
-         {
-            this.LogOutFinish();
-         }
-      }
-      
-      private function onExternalLogoutTrue(param1:DataEvent) : void
-      {
-         this._session.removeEventListener(ExternalSessionEvents.EXTERNAL_LOGOUT_TRUE,this.onExternalLogoutTrue);
-         this._session.removeEventListener(ExternalSessionEvents.EXTERNAL_LOGOUT_FAULT,this.onExternalLogoutFault);
-         this.LogOutFinish();
-      }
-      
-      private function onExternalLogoutFault(param1:Event) : void
-      {
-         this._session.removeEventListener(ExternalSessionEvents.EXTERNAL_LOGOUT_TRUE,this.onExternalLogoutTrue);
-         this._session.removeEventListener(ExternalSessionEvents.EXTERNAL_LOGOUT_FAULT,this.onExternalLogoutFault);
-      }
-      
-      public function externalLoginResolveConflict(param1:Number) : void
-      {
-         this._session.mergeAccounts(param1,LoginServices.GOOGLE_PLAY,this.currentGamesID,this._currentToken);
-      }
-      
-      private function LogOutFinish() : *
-      {
-         TsLogger.log("BMGoogleGamesManager :: LogOutFinish()");
-         this._currentToken = null;
-         this._alreadyCallingSignIn = false;
-         dispatchEvent(new Event(SIGNED_OUT));
-      }
-      
-      private function onSignedOut(param1:* = null) : void
-      {
-         this.logOut();
-      }
-      
-      private function onSignedIn(param1:*) : void
-      {
-         TsLogger.log("BMGoogleGamesManager :: onSignedIn() ");
-      }
-      
-      private function onExternalLoginTrue(param1:Event = null) : void
-      {
-         this.removeSessionLoginEventListeners();
-         this._alreadyCallingSignIn = false;
-         dispatchEvent(new Event(SIGN_IN_SUCCEEDED));
-      }
-      
-      private function onExternalLoginFault(param1:Event) : void
-      {
-         this.removeSessionLoginEventListeners();
-         this._alreadyCallingSignIn = false;
-         this.signInFailed("Failed to log in to Game with Google Play");
-      }
-      
-      private function signInFailed(param1:String = null) : void
-      {
-         this.logOut();
-         dispatchEvent(new Event(SIGN_IN_FAILED));
-         if(param1 != null)
-         {
-            BMScreensManager.getInstance().screenConfirmation.displayCustomMessage(param1);
-         }
-      }
-      
-      private function onExternalLoginConflict(param1:ExternalLoginConflictEvent) : void
-      {
-         this.removeSessionLoginEventListeners();
-         dispatchEvent(param1);
-      }
-      
-      private function onExternalReLogin(param1:Event) : void
-      {
-         this.removeSessionLoginEventListeners();
-      }
-      
-      private function onSignedInError(param1:*) : void
-      {
-         this._alreadyCallingSignIn = false;
-         TsLogger.log("BMGoogleGamesManager :: onSignedInError() - ");
-         this.signInFailed();
-         if(BMLoginManager.gi().isGuestOrSaveLoginAsFlow)
-         {
-            BMLoginManager.gi().reOpenLoginAs();
-         }
-      }
-      
-      public function showAchievements() : void
-      {
-         TsLogger.log("BMGoogleGamesManager :: showAchievements()");
-         if(!this.isLocalLoggedIn())
-         {
-            return;
-         }
-      }
-      
-      public function unlockAchievement(param1:Number) : void
-      {
-         if(!this.isLocalLoggedIn())
-         {
-            return;
-         }
-         TsLogger.log("BMGoogleGamesManager :: unlockAchievement " + param1);
-         var _loc2_:* = this.achivmentKeysConversion[param1];
-         if(_loc2_ == undefined)
-         {
-            TsLogger.log("BMGoogleGamesManager :: cannot find gplay achievementId for " + param1);
-            return;
-         }
-      }
-      
-      private function setupCompleteHandler(param1:GoogleIdentityEvent) : void
-      {
-         TsLogger.log("setupCompleteHandler");
-      }
-      
-      private function signInHandler(param1:GoogleIdentityEvent) : void
-      {
-         TsLogger.log("signInHandler");
-         if(this._isCallingSilentSignIn && (param1.user.serverAuthCode == null || param1.user.serverAuthCode.length == 0))
-         {
-            this._isCallingSilentSignIn = false;
-            GoogleIdentity.service.signIn();
-            return;
-         }
-         if(this._alreadyCallingSignIn)
-         {
-            GoogleIdentity.service.getToken("Sen7Oh2KwkMeKEqkljkrcqAh");
-         }
-      }
-      
-      private function signOutHandler(param1:GoogleIdentityEvent) : void
-      {
-         TsLogger.log("signOutHandler");
-         this.logOut();
-      }
-      
-      private function errorHandler(param1:GoogleIdentityEvent) : void
-      {
-         TsLogger.log("errorHandler");
-         if(!this._alreadyCallingSignIn)
-         {
-            return;
-         }
-         this._alreadyCallingSignIn = false;
-         var _loc2_:String = null;
-         switch(param1.errorCode)
-         {
-            case 8:
-               _loc2_ = "Internal error, please contact support";
-               break;
-            case 12501:
-               this._session.clearLastLoginError();
-               break;
-            default:
-               _loc2_ = param1.error;
-         }
-         this.signInFailed(_loc2_);
-      }
-      
-      private function tokenUpdatedHandler(param1:GoogleIdentityEvent) : void
-      {
-         TsLogger.log("tokenUpdatedHandler");
-         this._currentToken = param1.user.authentication.accessToken;
-         if(!this._didInitGoogleGames)
-         {
-            this._didInitGoogleGames = true;
-         }
-         this._alreadyCallingSignIn = false;
-         this.addSessionLoginEventListeners();
-         this._session.doExternalLogin(LoginServices.GOOGLE_PLAY,param1.user.userID,this._currentToken);
-      }
-      
-      private function tokenFailedHandler(param1:GoogleIdentityEvent) : void
-      {
-         TsLogger.log("tokenFailedHandler");
-         if(!this._alreadyCallingSignIn)
-         {
-            return;
-         }
-         this.signInFailed(param1.error);
-      }
-   }
-}
-
-
-
-
-===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMGuestABTestManager.as =====
-package net.battleMechsMulti.managers
-{
-   import flash.net.SharedObject;
-   import net.battleMechsMulti.session.BMDomainResolver;
-   import net.battleMechsMulti.session.BMPlatformUtils;
-   import net.battlegate.events.BGSocketEvent;
-   import net.tacticsoft.global.BMMClientFlashVars;
-   import net.tacticsoft.managers.BMMSocketManager;
-   
-   public class BMGuestABTestManager
-   {
-      
-      private static var guestSocketM:BMMSocketManager;
-      
-      private static const SHARED_OBJECT_NAME:String = "BMGuestABTestManager";
-      
-      public function BMGuestABTestManager()
-      {
-         super();
-      }
-      
-      private static function doABTestGet(param1:*) : void
-      {
-         var lastDevice:String = null;
-         var $event:* = param1;
-         lastDevice = "2";
-         var minLimit:uint = uint.MAX_VALUE / 2;
-         var maxLimit:uint = uint.MAX_VALUE;
-         var range:uint = maxLimit - minLimit;
-         var so:SharedObject = SharedObject.getLocal(SHARED_OBJECT_NAME);
-         var id:uint = uint(so.data.id);
-         if(!id)
-         {
-            id = Math.ceil(Math.random() * range) + minLimit;
-            so.data.id = id;
-            try
-            {
-               so.flush();
-            }
-            catch(err:Error)
-            {
-               TsLogger.log("BMGuestABTestManager Error: shared object couldn\'t flush");
-            }
-         }
-         guestSocketM.sendCommand("BMM_GUEST_GET_AB_TEST_DEFINITION",{
-            "version":BMExternalAssetsManager.getInstance().getVersionNumber(),
-            "platform":BMPlatformUtils.sourcePlatform,
-            "lastDevice":lastDevice,
-            "id":id
-         });
-      }
-      
-      private static function onABTestGotData(param1:*) : void
-      {
-         var so:SharedObject;
-         var $event:* = param1;
-         var data:Object = guestSocketM.bgSocket.dataStack.pop().data;
-         guestSocketM.close();
-         so = SharedObject.getLocal(SHARED_OBJECT_NAME);
-         so.data.exists = true;
-         so.data.abTestFlags = data.abTestFlags;
-         so.data.definitionID = data.definitionID;
-         try
-         {
-            so.flush();
-         }
-         catch(err:Error)
-         {
-            TsLogger.log("BMGuestABTestManager Error: shared object couldn\'t flush");
-         }
-         TsLogger.log("Got bucket: " + so.data.definitionID);
-      }
-      
-      public static function fetchData() : void
-      {
-         var _loc1_:SharedObject = SharedObject.getLocal(SHARED_OBJECT_NAME);
-         if(_loc1_.data.exists)
-         {
-            return;
-         }
-         guestSocketM = new BMMSocketManager(false);
-         guestSocketM.addEventListener(BGSocketEvent.CONNECTED,doABTestGet);
-         guestSocketM.addEventListener(BGSocketEvent.DATA_AVAILABLE,onABTestGotData);
-         var _loc2_:BMMClientFlashVars = new BMMClientFlashVars(GlobalAccess.stage);
-         guestSocketM.connect(BMDomainResolver.getDomain(true),_loc2_.authServicePort);
-      }
-      
-      public static function hasData() : Boolean
-      {
-         var _loc1_:SharedObject = SharedObject.getLocal(SHARED_OBJECT_NAME);
-         return Boolean(_loc1_.data.exists);
-      }
-      
-      public static function hasKey(param1:String) : Boolean
-      {
-         var _loc2_:SharedObject = SharedObject.getLocal(SHARED_OBJECT_NAME);
-         return _loc2_.data.abTestFlags.hasOwnProperty(param1);
-      }
-      
-      public static function getValue(param1:String) : *
-      {
-         var _loc2_:SharedObject = SharedObject.getLocal(SHARED_OBJECT_NAME);
-         return _loc2_.data.abTestFlags[param1];
-      }
-      
-      public static function getDefinitionID() : int
-      {
-         var _loc1_:SharedObject = SharedObject.getLocal(SHARED_OBJECT_NAME);
-         return _loc1_.data.definitionID;
-      }
-      
-      public static function clear() : void
-      {
-         var _loc1_:SharedObject = SharedObject.getLocal(SHARED_OBJECT_NAME);
-         _loc1_.clear();
-      }
-   }
-}
-
-
-
-
-===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMKeyboardManager.as =====
-package net.battleMechsMulti.managers
-{
-   import flash.display.MovieClip;
-   import flash.display.Stage;
-   import flash.events.KeyboardEvent;
-   
-   public class BMKeyboardManager extends MovieClip
-   {
-      
-      private static var _instance:BMKeyboardManager;
-      
-      private static var _allowInstantiation:Boolean;
-      
-      private var _stagePointer:*;
-      
-      private var _outputFunction:Function;
-      
-      private var _keyLeft:Boolean;
-      
-      private var _keyRight:Boolean;
-      
-      private var _keyUp:Boolean;
-      
-      private var _keyDown:Boolean;
-      
-      private var _keyEnter:Boolean;
-      
-      private var _key1:Boolean;
-      
-      private var _key2:Boolean;
-      
-      private var _key3:Boolean;
-      
-      private var _key4:Boolean;
-      
-      private var _key5:Boolean;
-      
-      private var _key6:Boolean;
-      
-      private var _key7:Boolean;
-      
-      private var _key8:Boolean;
-      
-      private var _key9:Boolean;
-      
-      private var _key10:Boolean;
-      
-      private var __up:Number;
-      
-      private var __down:Number;
-      
-      private var __left:Number;
-      
-      private var __right:Number;
-      
-      private var __enter:Number;
-      
-      private var __key1A:Number;
-      
-      private var __key1B:Number;
-      
-      private var __key2A:Number;
-      
-      private var __key2B:Number;
-      
-      private var __key3A:Number;
-      
-      private var __key3B:Number;
-      
-      private var __key4A:Number;
-      
-      private var __key4B:Number;
-      
-      private var __key5A:Number;
-      
-      private var __key5B:Number;
-      
-      private var __key6A:Number;
-      
-      private var __key6B:Number;
-      
-      private var __key7A:Number;
-      
-      private var __key7B:Number;
-      
-      private var __key8A:Number;
-      
-      private var __key8B:Number;
-      
-      private var __key9A:Number;
-      
-      private var __key9B:Number;
-      
-      private var __key10A:Number;
-      
-      private var __key10B:Number;
-      
-      private var _last9Chars:String;
-      
-      private var _keyboardData:Object;
-      
-      private var _activator:String;
-      
-      public function BMKeyboardManager()
-      {
-         super();
-         if(!_allowInstantiation)
-         {
-            throw new Error("Error: Instantiation failed: Use BMKeyboardManager.getInstance() instead of new.");
-         }
-      }
-      
-      public static function getInstance() : BMKeyboardManager
-      {
-         if(_instance == null)
-         {
-            _allowInstantiation = true;
-            _instance = new BMKeyboardManager();
-            _allowInstantiation = false;
-         }
-         return _instance;
       }
       
       public function initialize() : void
       {
-         TsLogger.log("BMKeyboardManager initialized");
-         this._activator = "";
-         this.setControls();
-         this.resetControlParameters();
-      }
-      
-      public function get activator() : String
-      {
-         return this._activator;
-      }
-      
-      public function setStagePointer(param1:Stage) : void
-      {
-         this._stagePointer = param1;
-      }
-      
-      public function setKeyboardOutputFunction(param1:Function, param2:String) : void
-      {
-         this._outputFunction = param1;
-      }
-      
-      public function removeKeyboardOutputFunction(param1:String) : void
-      {
-         this._outputFunction = null;
-      }
-      
-      public function activateMe(param1:String) : void
-      {
-         this.resetControlParameters();
-         if(this._activator != param1)
-         {
-            this._activator = param1;
-            this._stagePointer.addEventListener(KeyboardEvent.KEY_DOWN,this.keyDown);
-            this._stagePointer.addEventListener(KeyboardEvent.KEY_UP,this.keyUp);
-         }
-      }
-      
-      public function deactivateMe() : void
-      {
-         this._stagePointer.removeEventListener(KeyboardEvent.KEY_DOWN,this.keyDown);
-         this._stagePointer.removeEventListener(KeyboardEvent.KEY_UP,this.keyUp);
-         this._activator = "";
-      }
-      
-      private function setControls() : void
-      {
-         this.__up = 38;
-         this.__down = 40;
-         this.__left = 37;
-         this.__right = 39;
-         this.__enter = 13;
-         this.__key1A = 49;
-         this.__key1B = 97;
-         this.__key2A = 50;
-         this.__key2B = 98;
-         this.__key3A = 51;
-         this.__key3B = 99;
-         this.__key4A = 52;
-         this.__key4B = 100;
-         this.__key5A = 53;
-         this.__key5B = 101;
-         this.__key6A = 54;
-         this.__key6B = 102;
-         this.__key7A = 55;
-         this.__key7B = 103;
-         this.__key8A = 56;
-         this.__key8B = 104;
-         this.__key9A = 57;
-         this.__key9B = 105;
-         this.__key10A = 48;
-         this.__key10B = 96;
-      }
-      
-      private function resetControlParameters() : void
-      {
-         this._keyLeft = false;
-         this._keyRight = false;
-         this._keyUp = false;
-         this._keyDown = false;
-         this._keyEnter = false;
-         this._key1 = false;
-         this._key2 = false;
-         this._key3 = false;
-         this._key4 = false;
-         this._key5 = false;
-         this._key6 = false;
-         this._key7 = false;
-         this._key8 = false;
-         this._key9 = false;
-         this._key10 = false;
-         this._keyboardData = new Object();
-         this._keyboardData.xAxis = "none";
-         this._keyboardData.yAxis = "none";
-         this._keyboardData.enter = false;
-         this._keyboardData.debuggerActivated = false;
-      }
-      
-      private function keyDown(param1:KeyboardEvent) : void
-      {
-         switch(param1.keyCode)
-         {
-            case this.__left:
-               this._keyLeft = true;
-               break;
-            case this.__right:
-               this._keyRight = true;
-               break;
-            case this.__up:
-               this._keyUp = true;
-               break;
-            case this.__down:
-               this._keyDown = true;
-               break;
-            case this.__enter:
-               this._keyEnter = true;
-               break;
-            case this.__key1A:
-            case this.__key1B:
-               this._key1 = true;
-               break;
-            case this.__key2A:
-            case this.__key2B:
-               this._key2 = true;
-               break;
-            case this.__key3A:
-            case this.__key3B:
-               this._key3 = true;
-               break;
-            case this.__key4A:
-            case this.__key4B:
-               this._key4 = true;
-               break;
-            case this.__key5A:
-            case this.__key5B:
-               this._key5 = true;
-               break;
-            case this.__key6A:
-            case this.__key6B:
-               this._key6 = true;
-               break;
-            case this.__key7A:
-            case this.__key7B:
-               this._key7 = true;
-               break;
-            case this.__key8A:
-            case this.__key8B:
-               this._key8 = true;
-               break;
-            case this.__key9A:
-            case this.__key9B:
-               this._key9 = true;
-               break;
-            case this.__key10A:
-            case this.__key10B:
-               this._key10 = true;
-         }
-         this._last9Chars += String.fromCharCode(param1.charCode);
-         if(this._last9Chars.length > 9)
-         {
-            this._last9Chars = this._last9Chars.substr(this._last9Chars.length - 9,9);
-         }
-         this._keyboardData.debuggerActivated = false;
-         if(this._last9Chars == "liran1234")
-         {
-            this._keyboardData.debuggerActivated = true;
-         }
-         this.activateKeyboard();
-      }
-      
-      private function keyUp(param1:KeyboardEvent) : void
-      {
-         switch(param1.keyCode)
-         {
-            case this.__left:
-               this._keyLeft = false;
-               break;
-            case this.__right:
-               this._keyRight = false;
-               break;
-            case this.__up:
-               this._keyUp = false;
-               break;
-            case this.__down:
-               this._keyDown = false;
-               break;
-            case this.__enter:
-               this._keyEnter = false;
-               break;
-            case this.__key1A:
-            case this.__key1B:
-               this._key1 = false;
-               break;
-            case this.__key2A:
-            case this.__key2B:
-               this._key2 = false;
-               break;
-            case this.__key3A:
-            case this.__key3B:
-               this._key3 = false;
-               break;
-            case this.__key4A:
-            case this.__key4B:
-               this._key4 = false;
-               break;
-            case this.__key5A:
-            case this.__key5B:
-               this._key5 = false;
-               break;
-            case this.__key6A:
-            case this.__key6B:
-               this._key6 = false;
-               break;
-            case this.__key7A:
-            case this.__key7B:
-               this._key7 = false;
-               break;
-            case this.__key8A:
-            case this.__key8B:
-               this._key8 = false;
-               break;
-            case this.__key9A:
-            case this.__key9B:
-               this._key9 = false;
-               break;
-            case this.__key10A:
-            case this.__key10B:
-               this._key10 = false;
-         }
-         this.activateKeyboard();
-      }
-      
-      private function activateKeyboard() : void
-      {
-         this._keyboardData.xAxis = "none";
-         if(this._keyLeft)
-         {
-            this._keyboardData.xAxis = "left";
-         }
-         else if(this._keyRight)
-         {
-            this._keyboardData.xAxis = "right";
-         }
-         this._keyboardData.yAxis = "none";
-         if(this._keyUp)
-         {
-            this._keyboardData.yAxis = "up";
-         }
-         else if(this._keyDown)
-         {
-            this._keyboardData.yAxis = "down";
-         }
-         this._keyboardData.enter = false;
-         if(this._keyEnter)
-         {
-            this._keyboardData.enter = true;
-         }
-         this._keyboardData.numberKey = -1;
-         var _loc1_:uint = 1;
-         while(_loc1_ <= 10)
-         {
-            if(this["_key" + _loc1_])
-            {
-               this._keyboardData.numberKey = _loc1_;
-               _loc1_ = 10;
-            }
-            _loc1_++;
-         }
-         if(this._outputFunction != null)
-         {
-            this._outputFunction(this._keyboardData);
-         }
-      }
-   }
-}
-
-
-
-
-===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMLevelUpManager.as =====
-package net.battleMechsMulti.managers
-{
-   import net.battleMechsMulti.data.BMLevelUpData;
-   import net.battleMechsMulti.helpers.BMGameShortcutsHelper;
-   import net.battleMechsMulti.mobiles.BMBaseClass;
-   import net.battleMechsMulti.mobiles.BMPlayerProfile;
-   import net.battleMechsMulti.utils.BMPubSub;
-   
-   public class BMLevelUpManager extends BMBaseClass
-   {
-      
-      private static var _instance:BMLevelUpManager;
-      
-      private var _callDisplayLevelUpPopUpWhenAllDirectorTasksAreFinished:Boolean = false;
-      
-      public function BMLevelUpManager()
-      {
-         super();
          generateSingletonClassesPointers("");
-         BMPubSub.sub(BMPubSub.MESSAGE_SCREENS_DIRECTOR_FINISHED_ALL_TASKS,this.handleAllScreensDirectorTasksFinished);
       }
       
-      public static function gi() : BMLevelUpManager
+      public function executeTurn(param1:uint, param2:String = "") : void
       {
-         if(_instance == null)
+         var _loc3_:uint = 0;
+         var _loc4_:Number = NaN;
+         var _loc5_:uint = 0;
+         var _loc6_:String = null;
+         this.screenBattle = screensM.screenBattle;
+         this.computerPlayerID = param1;
+         this.resetParams();
+         if(this.computerPlayerID == dataM.player1PlayerID)
          {
-            _instance = new BMLevelUpManager();
-         }
-         return _instance;
-      }
-      
-      public function applyLevelUpData(param1:BMLevelUpData) : void
-      {
-         var _loc4_:uint = 0;
-         var _loc5_:int = 0;
-         var _loc2_:BMDataManager = BMDataManager.getInstance();
-         var _loc3_:BMPlayerProfile = _loc2_.myProfile;
-         _loc2_.battleCreditsMax = param1.battleCreditsMax;
-         if(_loc2_.getGeneralSetting("giveHalfBattleCreditsOnLevelUp",false))
-         {
-            _loc4_ = _loc2_.myProfile.battleCredits;
-            _loc2_.battleCreditsManager.setBattleCredits(_loc4_ + _loc2_.battleCreditsMax / 2);
+            this.opponentPlayerID = dataM.player2PlayerID;
+            this.userAutopilot = true;
          }
          else
          {
-            _loc2_.battleCreditsManager.setBattleCreditsToMax();
+            this.opponentPlayerID = dataM.player1PlayerID;
          }
-         _loc3_.lastLevel = _loc3_.level = param1.newLevel;
-         _loc3_.inventorySizeState.maxSize = param1.inventorySlots;
-         if(param1.hasItems)
+         this.setPlayerPointers();
+         this.setCanStomp();
+         if(this.userAutopilot == false)
          {
-            _loc5_ = 0;
-            while(_loc5_ < param1.reward.items.length)
+            if(this.opponentProfile.winsVSComputer == 0)
             {
-               _loc2_.myProfile.newItemsPurchased.push(param1.reward.items[_loc5_].playerItemID);
-               _loc2_.addPlayerItemDataToInventory(_loc3_.playerID,param1.reward.items[_loc5_].itemID,param1.reward.items[_loc5_].playerItemID,0,0,0);
-               _loc5_++;
+               if(this.screenBattle.currentTurn == 2 && this.computerPlayerData.AP == 1)
+               {
+                  this.forceTutorialMoveBack = true;
+               }
             }
          }
-         if(param1.hasBoxes)
+         if(this.forceTutorialMoveBack)
          {
-            _loc2_.myProfile.addFreePackages(param1.reward.boxes);
-            screensM.addScreen(BMScreensManager.SCR_GET_ITEMS_NO_SPACE);
+            _loc6_ = BMBattleManager.ACTION_WALK_RIGHT;
          }
-         if(param1.getGoldAmount() > 0)
+         else
          {
-            _loc3_.gold += param1.getGoldAmount();
+            _loc3_ = this.getPlayDumbRatio();
+            _loc4_ = Math.random() * 100;
+            if(_loc4_ <= _loc3_)
+            {
+               this.playDumb = true;
+            }
+            if(this.computerPlayerData.AP == this.computerPlayerData.APMax)
+            {
+               this.desiredWeaponInfo = null;
+            }
+            this.setAvailableDroneActions();
+            this.setAvailableShieldActions();
+            this.setAvailableKitActions();
+            this.setAvailableMotionAndFiringActions();
+            _loc6_ = BMBattleManager.ACTION_SHUTDOWN;
+            if(this.deactivateDrone)
+            {
+               _loc6_ = BMBattleManager.ACTION_DEACTIVATE_DRONE;
+            }
+            else if(this.activateDrone)
+            {
+               _loc6_ = BMBattleManager.ACTION_ACTIVATE_DRONE;
+            }
+            else if(this.deactivateShield)
+            {
+               _loc6_ = BMBattleManager.ACTION_DEACTIVATE_SHIELD;
+            }
+            else if(this.activateShield)
+            {
+               _loc6_ = BMBattleManager.ACTION_ACTIVATE_SHIELD;
+            }
+            else if(this.useStomp)
+            {
+               if(this.computerPlayerID == dataM.player1PlayerID)
+               {
+                  _loc6_ = this.setAction(_loc6_,BMBattleManager.ACTION_STOMP,true);
+               }
+               else
+               {
+                  switch(dataM.battleSubType)
+                  {
+                     case BMSinglePlayerManager.ENEMY_TYPE_JEEP:
+                     case BMSinglePlayerManager.ENEMY_TYPE_TANK:
+                        _loc6_ = this.setAction(_loc6_,BMBattleManager.ACTION_CRASH,true);
+                        break;
+                     default:
+                        _loc6_ = this.setAction(_loc6_,BMBattleManager.ACTION_STOMP,true);
+                  }
+               }
+            }
+            else if(this.fireWeapon)
+            {
+               _loc6_ = BMBattleManager.ACTION_FIRE_WEAPON;
+            }
+            else if(this.useKit)
+            {
+               _loc6_ = BMBattleManager.ACTION_USE_KIT;
+            }
+            else if(this.useHarpoon)
+            {
+               _loc6_ = BMBattleManager.ACTION_HARPOON;
+            }
+            else if(this.useTeleport)
+            {
+               _loc6_ = BMBattleManager.ACTION_TELEPORT;
+            }
+            else if(this.useCharge)
+            {
+               _loc6_ = BMBattleManager.ACTION_CHARGE;
+            }
+            else if(this.jumpLeft)
+            {
+               _loc6_ = BMBattleManager.ACTION_JUMP_LEFT;
+            }
+            else if(this.jumpRight)
+            {
+               _loc6_ = BMBattleManager.ACTION_JUMP_RIGHT;
+            }
+            else if(this.walkLeft)
+            {
+               _loc6_ = BMBattleManager.ACTION_WALK_LEFT;
+            }
+            else if(this.walkRight)
+            {
+               _loc6_ = BMBattleManager.ACTION_WALK_RIGHT;
+            }
          }
-         if(param1.getTokensAmount() > 0)
+         this.finalAction = _loc6_;
+         if(dataM.gameType == BMDataManager.GAME_TYPE_PVP)
          {
-            _loc3_.tokens += param1.getTokensAmount();
-            _loc3_.tokens_bonus += param1.getTokensAmount();
+            this.botWaitingFramesCountdown = Math.ceil(Math.random() * 40) + 20;
+            addEventListener(Event.ENTER_FRAME,this.botWaitingHandler);
          }
-         param1.reset();
-         _loc3_.levelUpData = null;
+         else
+         {
+            this.playFinalAction();
+         }
       }
       
-      public function displayLevelUpPopUp() : void
+      private function playFinalAction() : void
       {
-         if(BMGameShortcutsHelper.levelUpShortcut())
+         switch(this.finalAction)
          {
-            return;
-         }
-         if(screensM.screensDirector.hasTasks())
-         {
-            this._callDisplayLevelUpPopUpWhenAllDirectorTasksAreFinished = true;
-            return;
-         }
-         if(!screensM.isScreenOpened(BMScreensManager.SCR_LEVEL_UP_NEW) && dataM.myProfile.hasPandingLevelUp)
-         {
-            soundM.createSound("levelUp",1);
-            screensM.addScreen(BMScreensManager.SCR_LEVEL_UP_NEW);
-            screensM.screenLevelUpNew.show(dataM.myProfile.levelUpData);
+            case BMBattleManager.ACTION_WALK_LEFT:
+               this.screenBattle.walkJumpClickedSub(BMBattleManager.MOTION_TYPE_WALK,BMBattleManager.MOTION_DIRECTION_LEFT);
+               break;
+            case BMBattleManager.ACTION_WALK_RIGHT:
+               this.screenBattle.walkJumpClickedSub(BMBattleManager.MOTION_TYPE_WALK,BMBattleManager.MOTION_DIRECTION_RIGHT);
+               break;
+            case BMBattleManager.ACTION_JUMP_LEFT:
+               this.screenBattle.walkJumpClickedSub(BMBattleManager.MOTION_TYPE_JUMP,BMBattleManager.MOTION_DIRECTION_LEFT);
+               break;
+            case BMBattleManager.ACTION_JUMP_RIGHT:
+               this.screenBattle.walkJumpClickedSub(BMBattleManager.MOTION_TYPE_JUMP,BMBattleManager.MOTION_DIRECTION_RIGHT);
+               break;
+            case BMBattleManager.ACTION_ACTIVATE_DRONE:
+               if(BattleTypeResolver.isBattleOnServer)
+               {
+                  this.screenBattle.activateDeactivateDrone();
+               }
+               else
+               {
+                  this.screenBattle.activateDroneLocally();
+               }
+               break;
+            case BMBattleManager.ACTION_DEACTIVATE_DRONE:
+               if(BattleTypeResolver.isBattleOnServer)
+               {
+                  this.screenBattle.activateDeactivateDrone();
+               }
+               else
+               {
+                  this.screenBattle.deactivateDroneLocally();
+               }
+               break;
+            case BMBattleManager.ACTION_ACTIVATE_SHIELD:
+               if(BattleTypeResolver.isBattleOnServer)
+               {
+                  this.screenBattle.activateDeactivateShield();
+               }
+               else
+               {
+                  this.screenBattle.activateShieldLocally();
+               }
+               break;
+            case BMBattleManager.ACTION_DEACTIVATE_SHIELD:
+               if(BattleTypeResolver.isBattleOnServer)
+               {
+                  this.screenBattle.activateDeactivateShield();
+               }
+               else
+               {
+                  this.screenBattle.deactivateShieldLocally();
+               }
+               break;
+            case BMBattleManager.ACTION_TELEPORT:
+               if(BattleTypeResolver.isBattleOnServer)
+               {
+                  this.screenBattle.teleportLocationClicked(this.useTeleportTargetStep);
+               }
+               else
+               {
+                  this.screenBattle.teleportLocally(this.useTeleportTargetStep);
+               }
+               break;
+            case BMBattleManager.ACTION_CHARGE:
+               if(BattleTypeResolver.isBattleOnServer)
+               {
+                  this.screenBattle.chargeClicked();
+               }
+               else
+               {
+                  this.screenBattle.chargeLocally();
+               }
+               break;
+            case BMBattleManager.ACTION_CRASH:
+               this.screenBattle.crashLocally();
+               break;
+            case BMBattleManager.ACTION_HARPOON:
+               if(BattleTypeResolver.isBattleOnServer)
+               {
+                  this.screenBattle.harpoonClicked();
+               }
+               else
+               {
+                  this.screenBattle.harpoonLocally();
+               }
+               break;
+            case BMBattleManager.ACTION_FIRE_WEAPON:
+               this.screenBattle.fireWeapon(this.fireWeaponType,this.fireWeaponEquipmentID);
+               break;
+            case BMBattleManager.ACTION_STOMP:
+               this.screenBattle.fireWeapon(BMMechStructure.LEG,0);
+               break;
+            case BMBattleManager.ACTION_USE_KIT:
+               this.screenBattle.useKit(this.useKitEquipmentID);
+               break;
+            case BMBattleManager.ACTION_SHUTDOWN:
+               if(BattleTypeResolver.isBattleOnServer)
+               {
+                  this.screenBattle.shutDownClicked();
+               }
+               else
+               {
+                  this.screenBattle.shutDownLocally(1);
+               }
          }
       }
       
-      private function handleAllScreensDirectorTasksFinished(param1:String, param2:Object) : void
+      private function setAction(param1:String, param2:String, param3:Boolean) : String
       {
-         if(this._callDisplayLevelUpPopUpWhenAllDirectorTasksAreFinished)
+         if(param3)
          {
-            this.displayLevelUpPopUp();
-            this._callDisplayLevelUpPopUpWhenAllDirectorTasksAreFinished = false;
+            param1 = param2;
          }
+         return param1;
+      }
+      
+      private function getPlayDumbRatio() : uint
+      {
+         if(this.userAutopilot)
+         {
+            return 0;
+         }
+         if(dataM.battleType != BMSinglePlayerManager.BATTLE_TYPE_MISSION)
+         {
+            return 0;
+         }
+         if(this.opponentProfile.level > this.PLAY_DUMB_LEVEL_MAX || this.opponentProfile.currentMissionMode > 0)
+         {
+            return 0;
+         }
+         var _loc1_:Number = Math.abs(this.opponentProfile.levelByItems - this.computerProfile.levelByItems);
+         if(this.opponentProfile.levelByItems > this.PLAY_DUMB_LEVEL_MAX || this.computerProfile.levelByItems > this.PLAY_DUMB_LEVEL_MAX || _loc1_ > this.PLAY_DUMB_LEVEL_DIFFERENCE)
+         {
+            return 0;
+         }
+         if(this.computerMechBattleData.HP <= this.opponentMechBattleData.HP)
+         {
+            return 0;
+         }
+         if(dataM.battleSubType == BMSinglePlayerManager.ENEMY_TYPE_JEEP || dataM.battleSubType == BMSinglePlayerManager.ENEMY_TYPE_TANK)
+         {
+            if(this.computerProfile.levelByItems <= 5)
+            {
+               return 50;
+            }
+            if(this.computerProfile.levelByItems == 6)
+            {
+               return 40;
+            }
+            if(this.computerProfile.levelByItems == 7)
+            {
+               return 30;
+            }
+            if(this.computerProfile.levelByItems == 8)
+            {
+               return 20;
+            }
+            if(this.computerProfile.levelByItems == 9)
+            {
+               return 10;
+            }
+         }
+         if(this.computerProfile.levelByItems <= 5)
+         {
+            return 100;
+         }
+         if(this.computerProfile.levelByItems == 6)
+         {
+            return 80;
+         }
+         if(this.computerProfile.levelByItems == 7)
+         {
+            return 60;
+         }
+         if(this.computerProfile.levelByItems == 8)
+         {
+            return 40;
+         }
+         if(this.computerProfile.levelByItems == 9)
+         {
+            return 20;
+         }
+         return 0;
+      }
+      
+      private function setPlayerPointers() : void
+      {
+         this.computerProfile = dataM["player" + this.computerPlayerID + "Profile"];
+         this.computerPlayerData = dataM.playersData[this.computerPlayerID];
+         this.computerMechSlot = this.screenBattle.getMechSlot(this.computerPlayerID);
+         this.computerMechBattleData = this.screenBattle.mechBattleDatas[this.computerMechSlot];
+         this.opponentProfile = dataM["player" + this.opponentPlayerID + "Profile"];
+         this.opponentPlayerData = dataM.playersData[this.opponentPlayerID];
+         this.opponentMechSlot = this.screenBattle.getMechSlot(this.opponentPlayerID);
+         this.opponentMechBattleData = this.screenBattle.mechBattleDatas[this.opponentMechSlot];
+      }
+      
+      private function resetParams() : void
+      {
+         this.userAutopilot = false;
+         this.canStomp = true;
+         this.canMove = true;
+         this.playDumb = false;
+         this.forceTutorialMoveBack = false;
+         this.activateDrone = false;
+         this.deactivateDrone = false;
+         this.activateShield = false;
+         this.deactivateShield = false;
+         this.fireWeapon = false;
+         this.useKit = false;
+         this.useTeleport = false;
+         this.useCharge = false;
+         this.useHarpoon = false;
+         this.useStomp = false;
+         this.walkRight = false;
+         this.walkLeft = false;
+         this.jumpRight = false;
+         this.jumpLeft = false;
+      }
+      
+      private function setCanStomp() : void
+      {
+         var _loc1_:BMPlayerItemData = dataM.getPlayerItemData(this.computerPlayerID,this.computerMechBattleData.mechStructure.leg);
+         var _loc2_:BMItemData = dataM.itemsDB[_loc1_.itemID];
+         if(_loc2_.damageBase + _loc2_.damageAddon == 0)
+         {
+            this.canStomp = false;
+         }
+      }
+      
+      private function setAvailableDroneActions() : void
+      {
+         var _loc2_:BMPlayerItemData = null;
+         var _loc3_:BMItemData = null;
+         var _loc1_:Number = this.computerMechBattleData.mechStructure.drone;
+         if(_loc1_ > 0)
+         {
+            _loc2_ = dataM.getPlayerItemData(this.computerPlayerID,_loc1_);
+            _loc3_ = dataM.itemsDB[_loc2_.itemID];
+            if(this.computerMechBattleData.droneActive == false)
+            {
+               if(_loc3_.costEnergy * this.DRONE_ATTACKS_REQUIRED_TO_ACTIVATE <= this.computerMechBattleData.energy)
+               {
+                  this.activateDrone = true;
+               }
+            }
+            else if(_loc3_.costEnergy > this.computerMechBattleData.energy)
+            {
+            }
+         }
+      }
+      
+      private function setAvailableShieldActions() : void
+      {
+         var _loc2_:BMPlayerItemData = null;
+         var _loc3_:BMItemData = null;
+         var _loc4_:Number = NaN;
+         var _loc5_:Number = NaN;
+         var _loc1_:Number = this.computerMechBattleData.mechStructure.shield;
+         if(_loc1_ > 0)
+         {
+            _loc2_ = dataM.getPlayerItemData(this.computerPlayerID,_loc1_);
+            _loc3_ = dataM.itemsDB[_loc2_.itemID];
+            switch(this.computerMechBattleData.shieldType)
+            {
+               case "energy":
+                  _loc4_ = _loc3_.energyPerBlock * _loc3_.HPPerBlock;
+                  if(this.computerMechBattleData.shieldActive == false)
+                  {
+                     if(_loc4_ * this.SHIELD_ENERGY_BLOCKS_REQUIRED_TO_ACTIVATE <= this.computerMechBattleData.energy)
+                     {
+                        this.activateShield = true;
+                     }
+                  }
+                  else if(_loc4_ * this.SHIELD_ENERGY_BLOCKS_REQUIRED_TO_DEACTIVATE > this.computerMechBattleData.energy)
+                  {
+                  }
+                  break;
+               case "heat":
+                  _loc5_ = _loc3_.heatPerBlock * _loc3_.HPPerBlock;
+                  if(this.computerMechBattleData.shieldActive == false)
+                  {
+                     if(this.computerMechBattleData.heat < this.computerMechBattleData.heatMax * this.SHIELD_HEAT_RATIO_TO_ACTIVATE)
+                     {
+                        this.activateShield = true;
+                     }
+                  }
+            }
+         }
+      }
+      
+      private function setAvailableKitActions() : void
+      {
+         var _loc1_:Array = null;
+         if(this.computerMechBattleData.HP / this.computerMechBattleData.HPMax < this.KIT_RATIO_HP)
+         {
+            _loc1_ = this.getKitEquipmentID(this.computerPlayerID,this.computerMechBattleData,"HP");
+            if(_loc1_.length > 0)
+            {
+               this.useKit = true;
+               this.useKitEquipmentID = _loc1_[0];
+            }
+         }
+         if(this.useKit == false)
+         {
+            if(this.computerMechBattleData.heat / this.computerMechBattleData.heatMax > this.KIT_RATIO_HEAT)
+            {
+               _loc1_ = this.getKitEquipmentID(this.computerPlayerID,this.computerMechBattleData,"heat");
+               if(_loc1_.length > 0)
+               {
+                  this.useKit = true;
+                  this.useKitEquipmentID = _loc1_[0];
+               }
+            }
+         }
+         if(this.useKit == false)
+         {
+            if(this.computerMechBattleData.energy / this.computerMechBattleData.energyMax < this.KIT_RATIO_ENERGY)
+            {
+               _loc1_ = this.getKitEquipmentID(this.computerPlayerID,this.computerMechBattleData,"energy");
+               if(_loc1_.length > 0)
+               {
+                  this.useKit = true;
+                  this.useKitEquipmentID = _loc1_[0];
+               }
+            }
+         }
+         if(this.useKit == false)
+         {
+            if(this.computerMechBattleData.bullets / this.computerMechBattleData.bulletsMax < this.KIT_RATIO_BULLETS || this.computerMechBattleData.bullets < this.KIT_MIN_BULLETS)
+            {
+               _loc1_ = this.getKitEquipmentID(this.computerPlayerID,this.computerMechBattleData,"bullets");
+               if(_loc1_.length > 0)
+               {
+                  this.useKit = true;
+                  this.useKitEquipmentID = _loc1_[0];
+               }
+            }
+         }
+         if(this.useKit == false)
+         {
+            if(this.computerMechBattleData.rockets / this.computerMechBattleData.rocketsMax < this.KIT_RATIO_ROCKETS || this.computerMechBattleData.rockets < this.KIT_MIN_ROCKETS)
+            {
+               _loc1_ = this.getKitEquipmentID(this.computerPlayerID,this.computerMechBattleData,"rockets");
+               if(_loc1_.length > 0)
+               {
+                  this.useKit = true;
+                  this.useKitEquipmentID = _loc1_[0];
+               }
+            }
+         }
+      }
+      
+      private function setAvailableMotionAndFiringActions() : void
+      {
+         var _loc1_:Number = NaN;
+         var _loc2_:Number = NaN;
+         var _loc3_:Number = NaN;
+         var _loc4_:uint = 0;
+         var _loc5_:Array = null;
+         var _loc6_:uint = 0;
+         var _loc7_:String = null;
+         var _loc8_:String = null;
+         var _loc9_:BMPlayerItemData = null;
+         var _loc10_:Number = NaN;
+         var _loc11_:Number = NaN;
+         var _loc12_:Number = NaN;
+         var _loc13_:Array = null;
+         var _loc14_:Object = null;
+         var _loc15_:Array = null;
+         var _loc16_:Array = null;
+         var _loc17_:Boolean = false;
+         var _loc18_:BMItemData = null;
+         var _loc19_:Number = NaN;
+         var _loc20_:Number = NaN;
+         var _loc21_:Array = null;
+         var _loc22_:BMPlayerItemData = null;
+         var _loc23_:BMItemData = null;
+         var _loc24_:Array = null;
+         var _loc25_:Number = NaN;
+         var _loc26_:Number = NaN;
+         var _loc27_:Number = NaN;
+         var _loc28_:Number = NaN;
+         var _loc29_:Boolean = false;
+         var _loc30_:Number = NaN;
+         var _loc31_:Boolean = false;
+         var _loc32_:Boolean = false;
+         var _loc33_:Number = NaN;
+         var _loc34_:BMPlayerItemData = null;
+         var _loc35_:BMItemData = null;
+         var _loc36_:BMPlayerItemData = null;
+         var _loc37_:BMItemData = null;
+         var _loc38_:Number = NaN;
+         var _loc39_:BMPlayerItemData = null;
+         var _loc40_:BMItemData = null;
+         if(this.playDumb)
+         {
+            if(this.canMove)
+            {
+               _loc5_ = [BMBattleManager.ACTION_WALK_LEFT,BMBattleManager.ACTION_WALK_RIGHT,BMBattleManager.ACTION_JUMP_LEFT,BMBattleManager.ACTION_JUMP_RIGHT,BMBattleManager.ACTION_SHUTDOWN];
+               _loc4_ = 0;
+               while(_loc4_ < _loc5_.length)
+               {
+                  _loc6_ = uint(RandomUtils.chooseRandomIndex(_loc5_));
+                  _loc7_ = _loc5_[_loc6_];
+                  _loc5_[_loc6_] = _loc5_[_loc4_];
+                  _loc5_[_loc4_] = _loc7_;
+                  _loc4_++;
+               }
+               _loc1_ = this.computerMechBattleData.currentStepVisual;
+               _loc4_ = 0;
+               while(_loc4_ < _loc5_.length)
+               {
+                  switch(_loc5_[_loc4_])
+                  {
+                     case BMBattleManager.ACTION_WALK_LEFT:
+                        _loc2_ = _loc1_ - this.computerMechBattleData.stepsPerWalk;
+                        _loc3_ = this.screenBattle.getAvailableStep(this.computerPlayerID,_loc1_,_loc2_,"walk");
+                        if(_loc3_ > -1)
+                        {
+                           this.walkLeft = true;
+                           _loc4_ = _loc5_.length;
+                        }
+                        break;
+                     case BMBattleManager.ACTION_WALK_RIGHT:
+                        _loc2_ = _loc1_ + this.computerMechBattleData.stepsPerWalk;
+                        _loc3_ = this.screenBattle.getAvailableStep(this.computerPlayerID,_loc1_,_loc2_,"walk");
+                        if(_loc3_ > -1)
+                        {
+                           this.walkRight = true;
+                           _loc4_ = _loc5_.length;
+                        }
+                        break;
+                     case BMBattleManager.ACTION_JUMP_LEFT:
+                        if(this.computerMechBattleData.stepsPerJump > 0)
+                        {
+                           _loc2_ = _loc1_ - this.computerMechBattleData.stepsPerJump;
+                           _loc3_ = this.screenBattle.getAvailableStep(this.computerPlayerID,_loc1_,_loc2_,"jump");
+                           if(_loc3_ > -1)
+                           {
+                              this.jumpLeft = true;
+                              _loc4_ = _loc5_.length;
+                           }
+                        }
+                        break;
+                     case BMBattleManager.ACTION_JUMP_RIGHT:
+                        if(this.computerMechBattleData.stepsPerJump > 0)
+                        {
+                           _loc2_ = _loc1_ + this.computerMechBattleData.stepsPerJump;
+                           _loc3_ = this.screenBattle.getAvailableStep(this.computerPlayerID,_loc1_,_loc2_,"jump");
+                           if(_loc3_ > -1)
+                           {
+                              this.jumpRight = true;
+                              _loc4_ = _loc5_.length;
+                           }
+                        }
+                        break;
+                     case BMBattleManager.ACTION_SHUTDOWN:
+                        _loc4_ = _loc5_.length;
+                  }
+                  _loc4_++;
+               }
+            }
+         }
+         else
+         {
+            _loc10_ = 0;
+            _loc11_ = 0;
+            if(Math.abs(this.computerMechBattleData.currentStepCode - this.opponentMechBattleData.currentStepCode) == 1)
+            {
+               _loc13_ = screensM.screenBattle.getWeaponsInRangeUnfired(true,true,true,true);
+               if(_loc13_.length > 0)
+               {
+                  _loc4_ = uint(RandomUtils.chooseRandomIndex(_loc13_));
+                  _loc14_ = _loc13_[_loc4_];
+                  this.fireWeapon = true;
+                  this.fireWeaponType = _loc14_.type;
+                  this.fireWeaponEquipmentID = _loc14_.equipmentID;
+               }
+               if(this.fireWeapon == false && this.canStomp)
+               {
+                  this.useStomp = true;
+               }
+            }
+            if(this.fireWeapon == false && this.useStomp == false)
+            {
+               _loc15_ = this.screenBattle.getBestWeaponsToFire(this.computerPlayerID,this.opponentPlayerID,false,true,false,true);
+               if(_loc15_.length > 0)
+               {
+                  _loc16_ = this.screenBattle.getBestWeaponsToFire(this.computerPlayerID,this.opponentPlayerID,true,true,false,true,true);
+                  if(_loc16_.length > 0)
+                  {
+                     _loc12_ = RandomUtils.chooseRandomIndex(_loc16_);
+                     this.desiredWeaponInfo = _loc16_[_loc12_];
+                  }
+                  else
+                  {
+                     this.desiredWeaponInfo = _loc15_[0];
+                  }
+                  _loc8_ = this.desiredWeaponInfo.type + this.desiredWeaponInfo.equipmentID;
+                  _loc9_ = dataM.getPlayerItemData(this.computerPlayerID,this.computerMechBattleData.mechStructure[_loc8_]);
+                  _loc17_ = false;
+                  if(this.screenBattle.isOpponentInWeaponRange(this.computerPlayerID,this.opponentPlayerID,_loc9_.itemID,-1,-1,-1))
+                  {
+                     if(this.computerMechBattleData.weaponAlreadyFired[_loc8_] == false)
+                     {
+                        _loc17_ = true;
+                     }
+                  }
+                  if(_loc17_)
+                  {
+                     this.fireWeapon = true;
+                     this.fireWeaponType = this.desiredWeaponInfo.type;
+                     this.fireWeaponEquipmentID = this.desiredWeaponInfo.equipmentID;
+                  }
+                  else
+                  {
+                     _loc18_ = dataM.itemsDB[_loc9_.itemID];
+                     _loc21_ = new Array();
+                     if(this.computerMechBattleData.mechStructure.teleport > 0)
+                     {
+                        _loc22_ = dataM.getPlayerItemData(this.computerPlayerID,this.computerMechBattleData.mechStructure.teleport);
+                        _loc23_ = dataM.itemsDB[_loc22_.itemID];
+                        _loc20_ = Number(this.computerMechBattleData.usesMax[BMMechStructure.TELEPORT]);
+                        _loc19_ = Number(this.computerMechBattleData.uses[BMMechStructure.TELEPORT]);
+                        if(_loc20_ == 0 || _loc20_ > 0 && _loc19_ < _loc20_)
+                        {
+                           if(this.computerMechBattleData.energy >= _loc23_.costEnergy)
+                           {
+                              _loc24_ = new Array();
+                              _loc26_ = this.opponentMechBattleData.currentStepVisual - (_loc10_ + 1) - _loc11_ - (_loc18_.rangeBase + _loc18_.rangeAddon);
+                              _loc27_ = this.opponentMechBattleData.currentStepVisual - (_loc10_ + 1) - _loc11_ - _loc18_.rangeBase;
+                              _loc25_ = _loc26_;
+                              while(_loc25_ <= _loc27_)
+                              {
+                                 if(this.screenBattle.getAvailableStep(this.computerPlayerID,this.computerMechBattleData.currentStepVisual,_loc25_,"teleport") > -1)
+                                 {
+                                    _loc24_.push(_loc25_);
+                                 }
+                                 _loc25_++;
+                              }
+                              _loc26_ = this.opponentMechBattleData.currentStepVisual + _loc10_ + _loc11_ + _loc18_.rangeBase;
+                              _loc27_ = this.opponentMechBattleData.currentStepVisual + _loc10_ + _loc11_ + (_loc18_.rangeBase + _loc18_.rangeAddon);
+                              _loc25_ = _loc26_;
+                              while(_loc25_ <= _loc27_)
+                              {
+                                 if(this.screenBattle.getAvailableStep(this.computerPlayerID,this.computerMechBattleData.currentStepVisual,_loc25_,"teleport") > -1)
+                                 {
+                                    _loc24_.push(_loc25_);
+                                 }
+                                 _loc25_++;
+                              }
+                              if(_loc24_.length > 0)
+                              {
+                                 _loc12_ = RandomUtils.chooseRandomIndex(_loc24_);
+                                 _loc28_ = Number(_loc24_[_loc12_]);
+                                 _loc29_ = false;
+                                 _loc30_ = 0;
+                                 while(_loc29_ == false)
+                                 {
+                                    if(Math.abs(_loc28_ - this.opponentMechBattleData.currentStepVisual) <= _loc23_.rangeAddon + (_loc10_ + 1 + _loc11_))
+                                    {
+                                       _loc29_ = true;
+                                    }
+                                    else
+                                    {
+                                       _loc12_ = RandomUtils.chooseRandomIndex(_loc24_);
+                                       _loc28_ = Number(_loc24_[_loc12_]);
+                                       if(++_loc30_ > 20)
+                                       {
+                                          _loc29_ = true;
+                                       }
+                                    }
+                                 }
+                                 _loc31_ = false;
+                                 _loc32_ = false;
+                                 if(_loc23_.damageBase > 0 || _loc23_.damageAddon > 0)
+                                 {
+                                    if(Math.abs(_loc28_ - this.opponentMechBattleData.currentStepCode) <= 1 + _loc23_.rangeAddon)
+                                    {
+                                       _loc32_ = true;
+                                    }
+                                 }
+                                 if(_loc32_ == false)
+                                 {
+                                    _loc33_ = Math.abs(_loc28_ - this.computerMechBattleData.currentStepCode);
+                                    if(_loc33_ <= this.computerMechBattleData.stepsPerWalk || _loc33_ <= this.computerMechBattleData.stepsPerJump)
+                                    {
+                                       _loc31_ = true;
+                                    }
+                                 }
+                                 if(_loc31_ == false)
+                                 {
+                                    _loc21_.push(BMBattleManager.ACTION_TELEPORT);
+                                    this.useTeleportTargetStep = _loc28_;
+                                 }
+                              }
+                           }
+                        }
+                     }
+                     if(this.computerMechBattleData.mechStructure.charge > 0)
+                     {
+                        _loc34_ = dataM.getPlayerItemData(this.computerPlayerID,this.computerMechBattleData.mechStructure.charge);
+                        _loc35_ = dataM.itemsDB[_loc34_.itemID];
+                        _loc20_ = Number(this.computerMechBattleData.usesMax[BMMechStructure.CHARGE]);
+                        _loc19_ = Number(this.computerMechBattleData.uses[BMMechStructure.CHARGE]);
+                        if(this.screenBattle.isOpponentInWeaponRange(this.computerPlayerID,this.opponentPlayerID,_loc35_.itemID,-1,-1,-1))
+                        {
+                           if(_loc20_ == 0 || _loc20_ > 0 && _loc19_ < _loc20_)
+                           {
+                              if(this.computerMechBattleData.energy >= _loc35_.costEnergy)
+                              {
+                                 _loc21_.push(BMBattleManager.ACTION_CHARGE);
+                              }
+                           }
+                        }
+                     }
+                     if(this.computerMechBattleData.mechStructure.harpoon > 0)
+                     {
+                        if(!(this.computerPlayerID == dataM.player1PlayerID && this.screenBattle.doesOpponentHasNoneMovableTorso()))
+                        {
+                           _loc36_ = dataM.getPlayerItemData(this.computerPlayerID,this.computerMechBattleData.mechStructure.harpoon);
+                           _loc37_ = dataM.itemsDB[_loc36_.itemID];
+                           _loc20_ = Number(this.computerMechBattleData.usesMax[BMMechStructure.HARPOON]);
+                           _loc19_ = Number(this.computerMechBattleData.uses[BMMechStructure.HARPOON]);
+                           if(this.screenBattle.isOpponentInWeaponRange(this.computerPlayerID,this.opponentPlayerID,_loc37_.itemID,-1,-1,-1))
+                           {
+                              if(_loc20_ == 0 || _loc20_ > 0 && _loc19_ < _loc20_)
+                              {
+                                 if(this.computerMechBattleData.energy >= _loc37_.costEnergy)
+                                 {
+                                    _loc21_.push(BMBattleManager.ACTION_HARPOON);
+                                 }
+                              }
+                           }
+                        }
+                     }
+                     if(_loc21_.length > 0)
+                     {
+                        _loc38_ = RandomUtils.chooseRandomIndex(_loc21_);
+                        switch(_loc21_[_loc38_])
+                        {
+                           case BMBattleManager.ACTION_TELEPORT:
+                              this.useTeleport = true;
+                              break;
+                           case BMBattleManager.ACTION_CHARGE:
+                              this.useCharge = true;
+                              break;
+                           case BMBattleManager.ACTION_HARPOON:
+                              this.useHarpoon = true;
+                        }
+                     }
+                     else if(this.canMove)
+                     {
+                        _loc1_ = this.computerMechBattleData.currentStepVisual;
+                        if(this.computerMechBattleData.stepsPerJump > 0)
+                        {
+                           _loc4_ = 1;
+                           while(_loc4_ <= this.MOTION_CALCULATION_AP)
+                           {
+                              _loc2_ = _loc1_ + this.computerMechBattleData.stepsPerJump * _loc4_;
+                              if(this.screenBattle.isOpponentInWeaponRange(this.computerPlayerID,this.opponentPlayerID,_loc9_.itemID,-1,-1,_loc2_))
+                              {
+                                 _loc3_ = this.screenBattle.getAvailableStep(this.computerPlayerID,_loc1_,_loc2_,"jump");
+                                 if(_loc3_ >= _loc2_)
+                                 {
+                                    this.jumpRight = true;
+                                    _loc4_ = this.MOTION_CALCULATION_AP;
+                                 }
+                              }
+                              _loc4_++;
+                           }
+                        }
+                        if(this.jumpRight == false)
+                        {
+                           if(this.computerMechBattleData.currentStepVisual > this.opponentMechBattleData.currentStepVisual)
+                           {
+                              _loc4_ = 1;
+                              while(_loc4_ <= this.MOTION_CALCULATION_AP)
+                              {
+                                 _loc2_ = _loc1_ + this.computerMechBattleData.stepsPerWalk * _loc4_;
+                                 if(this.screenBattle.isOpponentInWeaponRange(this.computerPlayerID,this.opponentPlayerID,_loc9_.itemID,-1,-1,_loc2_))
+                                 {
+                                    _loc3_ = this.screenBattle.getAvailableStep(this.computerPlayerID,_loc1_,_loc2_,"walk");
+                                    if(_loc3_ >= _loc2_)
+                                    {
+                                       this.walkRight = true;
+                                       _loc4_ = this.MOTION_CALCULATION_AP;
+                                    }
+                                 }
+                                 _loc4_++;
+                              }
+                           }
+                        }
+                        if(this.computerMechBattleData.stepsPerJump > 0)
+                        {
+                           if(this.jumpRight == false && this.walkRight == false)
+                           {
+                              _loc4_ = 1;
+                              while(_loc4_ <= this.MOTION_CALCULATION_AP)
+                              {
+                                 _loc2_ = _loc1_ - this.computerMechBattleData.stepsPerJump * _loc4_;
+                                 if(this.screenBattle.isOpponentInWeaponRange(this.computerPlayerID,this.opponentPlayerID,_loc9_.itemID,-1,-1,_loc2_))
+                                 {
+                                    _loc3_ = this.screenBattle.getAvailableStep(this.computerPlayerID,_loc1_,_loc2_,"jump");
+                                    if(_loc3_ > -1 && _loc3_ <= _loc2_)
+                                    {
+                                       this.jumpLeft = true;
+                                       _loc4_ = this.MOTION_CALCULATION_AP;
+                                    }
+                                 }
+                                 _loc4_++;
+                              }
+                           }
+                        }
+                        if(this.jumpRight == false && this.walkRight == false && this.jumpLeft == false)
+                        {
+                           if(this.computerMechBattleData.currentStepVisual < this.opponentMechBattleData.currentStepVisual)
+                           {
+                              _loc4_ = 1;
+                              while(_loc4_ <= this.MOTION_CALCULATION_AP)
+                              {
+                                 _loc2_ = _loc1_ - this.computerMechBattleData.stepsPerWalk * _loc4_;
+                                 if(this.screenBattle.isOpponentInWeaponRange(this.computerPlayerID,this.opponentPlayerID,_loc9_.itemID,-1,-1,_loc2_))
+                                 {
+                                    _loc3_ = this.screenBattle.getAvailableStep(this.computerPlayerID,_loc1_,_loc2_,"walk");
+                                    if(_loc3_ > -1 && _loc3_ <= _loc2_)
+                                    {
+                                       this.walkLeft = true;
+                                       _loc4_ = this.MOTION_CALCULATION_AP;
+                                    }
+                                 }
+                                 _loc4_++;
+                              }
+                           }
+                        }
+                     }
+                  }
+               }
+            }
+            if(dataM.battleType == BMSinglePlayerManager.BATTLE_TYPE_CHALLENGE)
+            {
+               if(dataM.battleSubType == BMSinglePlayerManager.CHALLENGE_GODMODE)
+               {
+                  this.fireWeapon = false;
+                  this.walkLeft = false;
+                  this.walkRight = false;
+                  this.jumpLeft = false;
+                  this.jumpRight = false;
+                  this.useTeleport = false;
+                  this.useCharge = false;
+                  this.useHarpoon = false;
+                  _loc12_ = Math.ceil(Math.random() * 45);
+                  if(_loc12_ <= this.opponentProfile.levelByItems)
+                  {
+                     this.fireWeapon = true;
+                     this.fireWeaponType = BMMechStructure.SIDE_WEAPON;
+                     this.fireWeaponEquipmentID = 1;
+                     if(this.computerPlayerData.AP == 1)
+                     {
+                        this.fireWeaponEquipmentID = 2;
+                     }
+                  }
+               }
+            }
+            if(this.useStomp == false && this.fireWeapon == false && this.walkLeft == false && this.walkRight == false && this.jumpLeft == false && this.jumpRight == false && this.useTeleport == false && this.useCharge == false && this.useHarpoon == false)
+            {
+               _loc39_ = dataM.getPlayerItemData(this.computerPlayerID,this.computerMechBattleData.mechStructure.leg);
+               _loc40_ = dataM.itemsDB[_loc39_.itemID];
+               if(this.screenBattle.isOpponentInWeaponRange(this.computerPlayerID,this.opponentPlayerID,-1,_loc40_.rangeBase,_loc40_.rangeAddon,-1))
+               {
+                  if(this.canStomp)
+                  {
+                     this.useStomp = true;
+                  }
+               }
+               else if(this.canMove)
+               {
+                  if(this.computerMechBattleData.currentStepVisual < this.opponentMechBattleData.currentStepVisual)
+                  {
+                     if(this.computerMechBattleData.stepsPerJump > 0)
+                     {
+                        this.jumpRight = true;
+                     }
+                     else if(this.computerMechBattleData.stepsPerWalk > 0)
+                     {
+                        this.walkRight = true;
+                     }
+                  }
+                  else if(this.computerMechBattleData.stepsPerJump > 0)
+                  {
+                     this.jumpLeft = true;
+                  }
+                  else if(this.computerMechBattleData.stepsPerWalk > 0)
+                  {
+                     this.walkLeft = true;
+                  }
+               }
+            }
+         }
+      }
+      
+      private function getKitEquipmentID(param1:Number, param2:BMMechBattleData, param3:String) : Array
+      {
+         var _loc6_:Number = NaN;
+         var _loc7_:BMPlayerItemData = null;
+         var _loc8_:BMItemData = null;
+         var _loc4_:Array = new Array();
+         var _loc5_:uint = 1;
+         for(; _loc5_ <= dataM.maxEquipment[BMMechStructure.KIT]; _loc5_++)
+         {
+            _loc6_ = Number(param2.mechStructure[BMMechStructure.KIT + _loc5_]);
+            if(_loc6_ <= 0)
+            {
+               continue;
+            }
+            _loc7_ = dataM.getPlayerItemData(param1,param2.mechStructure["kit" + _loc5_]);
+            _loc8_ = dataM.itemsDB[_loc7_.itemID];
+            switch(param3)
+            {
+               case "HP":
+                  if(_loc8_.HPBase > 0)
+                  {
+                     _loc4_.push(_loc5_);
+                  }
+                  break;
+               case "energy":
+                  if(_loc8_.energyBase > 0)
+                  {
+                     _loc4_.push(_loc5_);
+                  }
+                  break;
+               case "heat":
+                  if(_loc8_.heatBase > 0)
+                  {
+                     _loc4_.push(_loc5_);
+                  }
+            }
+         }
+         return _loc4_;
+      }
+      
+      private function botWaitingHandler(param1:Event) : void
+      {
+         if(this.botWaitingFramesCountdown == 0)
+         {
+            removeEventListener(Event.ENTER_FRAME,this.botWaitingHandler);
+            this.playFinalAction();
+            return;
+         }
+         --this.botWaitingFramesCountdown;
+      }
+      
+      public function stopMe() : void
+      {
+         removeEventListener(Event.ENTER_FRAME,this.botWaitingHandler);
       }
    }
 }
@@ -65799,4 +65660,4 @@ package net.battleMechsMulti.managers.upgrade
 
 
 
-=== END OF LITE PACK (102/1202 filtered gameplay files) ===
+=== END OF LITE PACK (98/1202 filtered gameplay files) ===
