@@ -1,0 +1,207 @@
+name: Pack Repo for AI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - 'AI_CORE_GAME_CODE.txt'
+      - 'AI_FULL_DUMP*.txt'
+
+permissions:
+  contents: write
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-actions[bot]'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Build AI dump files
+        run: |
+          python3 - << 'PYEOF'
+          import os, json, pathlib
+
+          ROOT = pathlib.Path(".")
+          BIN_EXT = {
+              ".png",".jpg",".jpeg",".gif",".webp",".bmp",".ico",".svg",
+              ".mp3",".wav",".ogg",".m4a",".swf",".apk",".zip",".7z",".rar",
+              ".ttf",".otf",".woff",".woff2",".pdf",".exe",".dll",".so",".bin",".dat",".abc"
+          }
+          SKIP_DIRS = {".git", "node_modules", "__pycache__"}
+          LIB_MARKERS = (
+              "/fl/", "/flash/", "/starling/", "/feathers/", "/greensock/",
+              "/away3d/", "/box2d/", "/nape/", "/mx/", "/com/adobe/",
+              "/org/puremvc/", "/org/as3commons/", "/com/hurlant/"
+          )
+          PRIORITY_KW = (
+              "battle", "combat", "fight", "arena", "mech", "robot", "item",
+              "weapon", "gun", "torso", "leg", "drone", "stat", "damage",
+              "heat", "energy", "cool", "hangar", "garage", "equip", "xml", "config", "data"
+          )
+
+          def is_text_file(p: pathlib.Path) -> bool:
+              if p.suffix.lower() in BIN_EXT:
+                  return False
+              if p.name.startswith("AI_"):
+                  return False
+              try:
+                  with p.open("rb") as f:
+                      chunk = f.read(4096)
+                  return b"\x00" not in chunk
+              except Exception:
+                  return False
+
+          def list_dir_files(rel_dir: str):
+              d = ROOT / rel_dir
+              if not d.exists():
+                  return []
+              return sorted(
+                  p.relative_to(ROOT).as_posix()
+                  for p in d.rglob("*") if p.is_file()
+              )
+
+          def priority_key(rel: str):
+              low = rel.lower()
+              if not low.startswith("extracted/"):
+                  return (0, low)
+              score = sum(1 for kw in PRIORITY_KW if kw in low)
+              return (1, -score, low)
+
+          # Remove old dumps
+          for old in ROOT.glob("AI_*.txt"):
+              old.unlink()
+
+          # Gather all text files
+          core_files = []
+          full_files = []
+          skipped_libs = []
+
+          for p in sorted(ROOT.rglob("*")):
+              if not p.is_file():
+                  continue
+              parts = set(p.parts)
+              if parts & SKIP_DIRS:
+                  continue
+              rel = p.relative_to(ROOT).as_posix()
+              if rel.startswith("AI_") or rel == "scripts_list.txt":
+                  continue
+              if rel == "sorted/catalog.json":
+                  continue
+              if not is_text_file(p):
+                  continue
+
+              full_files.append(rel)
+              low = "/" + rel.lower()
+              if rel.startswith("extracted/") and any(m in low for m in LIB_MARKERS):
+                  skipped_libs.append(rel)
+              else:
+                  core_files.append(rel)
+
+          core_files.sort(key=priority_key)
+
+          # Catalog summary
+          cat_summary = []
+          cat_path = ROOT / "sorted/catalog.json"
+          if cat_path.exists():
+              try:
+                  cat = json.loads(cat_path.read_text("utf-8", errors="replace"))
+                  counts = {}
+                  samples = {}
+                  for k, v in cat.items():
+                      c = v.get("category", "unknown") if isinstance(v, dict) else "unknown"
+                      counts[c] = counts.get(c, 0) + 1
+                      samples.setdefault(c, [])
+                      if len(samples[c]) < 8:
+                          samples[c].append(f"{k} -> {v.get('src','')}")
+                  cat_summary.append(f"Total items in sorted/catalog.json: {len(cat)}")
+                  for c, cnt in sorted(counts.items()):
+                      cat_summary.append(f"  - {c}: {cnt} (samples: {', '.join(samples[c])})")
+              except Exception as e:
+                  cat_summary.append(f"Failed to parse catalog.json: {e}")
+
+          # Asset listings (crucial for backgrounds, UI, SFX)
+          raw_assets = list_dir_files("raw_assets")
+          sfx_files = list_dir_files("sorted/audio/sfx")
+          music_files = list_dir_files("sorted/audio/music")
+          other_items = list_dir_files("sorted/items/other")
+
+          header_lines = [
+              "=== SUPER MECHS WEB PROJECT — AI CODE & ASSETS DUMP ===",
+              f"Core code files included: {len(core_files)}",
+              f"Skipped 3rd-party Flash library files: {len(skipped_libs)}",
+              "",
+              "--- CATALOG.JSON SUMMARY ---",
+              *cat_summary,
+              "",
+              f"--- MUSIC ({len(music_files)}) ---",
+              *music_files,
+              "",
+              f"--- SFX ({len(sfx_files)}) ---",
+              *sfx_files,
+              "",
+              f"--- SORTED/ITEMS/OTHER ({len(other_items)}) ---",
+              *other_items,
+              "",
+              f"--- RAW_ASSETS ({len(raw_assets)}) ---",
+              *raw_assets[:400],
+              "" if len(raw_assets) <= 400 else f"... (+{len(raw_assets)-400} more in raw_assets)",
+              "",
+              "--- INCLUDED CORE FILES INDEX ---",
+              *core_files,
+              "",
+              "================================================================",
+              ""
+          ]
+
+          def write_dump(base_name: str, files: list, header: list, max_mb: int = 44):
+              max_bytes = max_mb * 1024 * 1024
+              part = 1
+              buf = ["\n".join(header)]
+              cur_size = len(buf[0].encode("utf-8"))
+              written = []
+
+              def flush():
+                  nonlocal part, buf, cur_size
+                  fname = f"{base_name}.txt" if part == 1 and cur_size <= max_bytes else f"{base_name}_part{part}.txt"
+                  if part == 1:
+                      fname = f"{base_name}.txt"
+                  (ROOT / fname).write_text("\n".join(buf), encoding="utf-8")
+                  written.append(fname)
+                  part += 1
+                  buf = []
+                  cur_size = 0
+
+              for rel in files:
+                  txt = (ROOT / rel).read_text("utf-8", errors="replace")
+                  block = f"\n===== FILE: {rel} =====\n{txt}\n"
+                  b_len = len(block.encode("utf-8"))
+                  if cur_size > 0 and cur_size + b_len > max_bytes:
+                      flush()
+                  buf.append(block)
+                  cur_size += b_len
+
+              if buf:
+                  flush()
+              return written
+
+          w_core = write_dump("AI_CORE_GAME_CODE", core_files, header_lines, max_mb=44)
+          w_full = write_dump("AI_FULL_DUMP", full_files, [f"=== FULL TEXT DUMP ({len(full_files)} files) ===\n"], max_mb=44)
+          print("Generated:", w_core, w_full)
+          PYEOF
+
+      - name: Commit generated dumps
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add AI_*.txt
+          if [ -n "$(git status --porcelain)" ]; then
+            git commit -m "chore: update AI code dumps [skip ci]"
+            git push
+          else
+            echo "No changes to commit."
+          fi
