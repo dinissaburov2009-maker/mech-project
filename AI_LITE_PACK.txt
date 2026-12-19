@@ -1713,434 +1713,835 @@ extracted/bmmClientCC/symbolClass/symbols.csv
 
 
 ===== FILE: css/style.css =====
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#14181f">
-<title>Super Mechs Web</title>
-<link rel="stylesheet" href="css/style.css">
-</head>
-<body>
+/* ============ Super Mechs Web — css/style.css (Stage 1: Battle 800x480) ============ */
 
-<noscript>Для игры нужен включённый JavaScript.</noscript>
-
-<!-- ===== Экран загрузки / статус ===== -->
-<div id="boot" class="boot">
-  <div class="boot-title">SUPER MECHS</div>
-  <div id="boot-status" class="boot-status">Запуск…</div>
-  <button id="boot-start" class="btn btn-primary" type="button" hidden>Нажми, чтобы начать</button>
-</div>
-
-<div id="app" class="app" hidden>
-
-  <!-- ===== МЕНЮ ===== -->
-  <section id="screen-menu" class="screen" data-screen="menu">
-    <div class="menu-logo">SUPER MECHS</div>
-    <nav class="menu-buttons">
-      <button class="btn btn-primary" type="button" data-goto="arena-select">Быстрый бой</button>
-      <button class="btn" type="button" data-goto="campaign">Кампания</button>
-      <button class="btn" type="button" data-goto="hangar">Ангар</button>
-      <button class="btn" type="button" data-goto="shop">Arena Shop</button>
-    </nav>
-    <div class="menu-footer">
-      <button id="btn-music" class="btn btn-small" type="button">Музыка: вкл</button>
-      <span id="menu-coins" class="coins">Arena Coins: 0</span>
-    </div>
-  </section>
-
-  <!-- ===== ВЫБОР АРЕНЫ (быстрый бой) ===== -->
-  <section id="screen-arena-select" class="screen" data-screen="arena-select" hidden>
-    <header class="topbar">
-      <button class="btn btn-small" type="button" data-goto="menu">Назад</button>
-      <h2>Быстрый бой</h2>
-    </header>
-
-    <div class="section-label">Арена</div>
-    <div id="arena-list" class="card-list"></div>
-
-    <div class="section-label">Сложность бота</div>
-    <div id="ai-level-list" class="filters"></div>
-
-    <div class="section-label">Твой мех</div>
-    <div id="arena-mech-tabs" class="tabs">
-      <button class="tab active" type="button" data-mech="0">Мех 1</button>
-      <button class="tab" type="button" data-mech="1">Мех 2</button>
-      <button class="tab" type="button" data-mech="2">Мех 3</button>
-    </div>
-
-    <div class="screen-actions">
-      <button id="btn-start-battle" class="btn btn-primary" type="button">В бой</button>
-    </div>
-  </section>
-
-  <!-- ===== АНГАР ===== -->
-  <section id="screen-hangar" class="screen" data-screen="hangar" hidden>
-    <header class="topbar">
-      <button class="btn btn-small" type="button" data-goto="menu">Назад</button>
-      <h2>Ангар</h2>
-      <label class="toggle">
-        <input id="sandbox-toggle" type="checkbox">
-        <span>Песочница</span>
-      </label>
-    </header>
-
-    <div class="tabs" id="mech-tabs">
-      <button class="tab active" type="button" data-mech="0">Мех 1</button>
-      <button class="tab" type="button" data-mech="1">Мех 2</button>
-      <button class="tab" type="button" data-mech="2">Мех 3</button>
-    </div>
-
-    <div class="hangar-layout">
-      <div class="hangar-mech">
-        <canvas id="hangar-canvas" width="480" height="420"></canvas>
-        <div id="hangar-slots" class="slots"></div>
-      </div>
-      <div class="hangar-side">
-        <div id="hangar-stats" class="stats"></div>
-        <div id="hangar-weight" class="weight"></div>
-        <div id="hangar-filters" class="filters"></div>
-        <div id="hangar-inventory" class="inventory"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== КАМПАНИЯ ===== -->
-  <section id="screen-campaign" class="screen" data-screen="campaign" hidden>
-    <header class="topbar">
-      <button class="btn btn-small" type="button" data-goto="menu">Назад</button>
-      <h2>Кампания</h2>
-      <select id="difficulty" aria-label="Сложность">
-        <option value="normal">Normal</option>
-        <option value="hard">Hard</option>
-        <option value="insane">Insane</option>
-      </select>
-    </header>
-    <div id="campaign-list" class="card-list"></div>
-  </section>
-
-  <!-- ===== ARENA SHOP ===== -->
-  <section id="screen-shop" class="screen" data-screen="shop" hidden>
-    <header class="topbar">
-      <button class="btn btn-small" type="button" data-goto="menu">Назад</button>
-      <h2>Arena Shop</h2>
-      <span id="shop-coins" class="coins">0</span>
-    </header>
-    <div id="shop-list" class="card-list"></div>
-  </section>
-
-  <!-- ===== БОЙ (сцена 800x480: BMScreenBattle + InterfaceTop + InterfaceBottom) ===== -->
-  <section id="screen-battle" class="screen screen-battle" data-screen="battle" hidden>
-    <div id="battle-viewport" class="battle-viewport">
-      <canvas id="battle-canvas" width="800" height="480"></canvas>
-
-      <!-- Верхний HUD поверх сцены (BMScreenBattleInterfaceTop) -->
-      <div id="battle-top" class="battle-top">
-        <!-- Левая сторона: Игрок -->
-        <div class="hud-mech hud-player" id="hud-player">
-          <div class="hud-head">
-            <div id="hud-player-avatar" class="hud-avatar">
-              <img id="hud-player-avatar-img" alt="">
-            </div>
-            <div class="hud-meta">
-              <div class="hud-name-row">
-                <div class="hud-name" id="hud-player-name">Игрок</div>
-                <div id="hud-player-overheat" class="hud-overheat" hidden></div>
-              </div>
-              <div class="hud-sub-row">
-                <div id="hud-player-ap" class="hud-side-ap" aria-label="AP игрока"></div>
-                <div id="hud-player-resists" class="hud-resists"></div>
-              </div>
-            </div>
-          </div>
-          <div class="hud-bars">
-            <div class="hud-bar hud-hp">
-              <div class="hud-bar-fill"></div>
-              <div class="hud-bar-ticks"></div>
-              <span class="hud-bar-text"></span>
-            </div>
-            <div class="hud-bar hud-energy">
-              <div class="hud-bar-fill"></div>
-              <div class="hud-bar-ticks"></div>
-              <span class="hud-bar-text"></span>
-            </div>
-            <div class="hud-bar hud-heat">
-              <div class="hud-bar-fill"></div>
-              <div class="hud-bar-ticks"></div>
-              <span class="hud-bar-text"></span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Центр: ход, AP, таймер и кнопки управления (zoom / options / quit) -->
-        <div class="hud-center">
-          <div class="hud-controls">
-            <button id="btn-zoom-in" class="hud-icon-btn" type="button" title="Приблизить" aria-label="Приблизить"></button>
-            <button id="btn-zoom-out" class="hud-icon-btn" type="button" title="Отдалить" aria-label="Отдалить"></button>
-            <button id="btn-battle-options" class="hud-icon-btn" type="button" title="Настройки" aria-label="Настройки"></button>
-            <button id="btn-leave-battle" class="hud-icon-btn battle-leave" type="button" title="Выйти из боя" aria-label="Выйти из боя">✕</button>
-          </div>
-          <div class="hud-turn-row">
-            <div id="hud-timer" class="hud-timer" hidden>30</div>
-            <div id="hud-turn" class="hud-turn">Ход</div>
-          </div>
-          <div id="hud-ap" class="hud-ap" aria-label="Очки действий"></div>
-        </div>
-
-        <!-- Правая сторона: Противник -->
-        <div class="hud-mech hud-enemy" id="hud-enemy">
-          <div class="hud-head">
-            <div class="hud-meta">
-              <div class="hud-name-row">
-                <div id="hud-enemy-overheat" class="hud-overheat" hidden></div>
-                <div class="hud-name" id="hud-enemy-name">Бот</div>
-              </div>
-              <div class="hud-sub-row">
-                <div id="hud-enemy-resists" class="hud-resists"></div>
-                <div id="hud-enemy-ap" class="hud-side-ap" aria-label="AP противника"></div>
-              </div>
-            </div>
-            <div id="hud-enemy-avatar" class="hud-avatar">
-              <img id="hud-enemy-avatar-img" alt="">
-            </div>
-          </div>
-          <div class="hud-bars">
-            <div class="hud-bar hud-hp">
-              <div class="hud-bar-fill"></div>
-              <div class="hud-bar-ticks"></div>
-              <span class="hud-bar-text"></span>
-            </div>
-            <div class="hud-bar hud-energy">
-              <div class="hud-bar-fill"></div>
-              <div class="hud-bar-ticks"></div>
-              <span class="hud-bar-text"></span>
-            </div>
-            <div class="hud-bar hud-heat">
-              <div class="hud-bar-fill"></div>
-              <div class="hud-bar-ticks"></div>
-              <span class="hud-bar-text"></span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Баннеры центра сцены (mcTurnOwnerMessage, mcBattleAnnouncer, mcActionErrorMessage) -->
-      <div id="battle-banner" class="battle-banner" hidden></div>
-      <div id="battle-announcer" class="battle-announcer" hidden></div>
-      <div id="battle-error" class="battle-error" hidden></div>
-
-      <!-- Всплывающая подсказка по кнопке / меху -->
-      <div id="battle-tooltip" class="battle-tooltip" hidden></div>
-
-      <!-- Нижняя панель боя (BMScreenBattleInterfaceBottom: 10 кнопок 76x76 + mcInfoText) -->
-      <div id="battle-bottom" class="battle-bottom">
-        <div id="battle-info-text" class="battle-info-text" hidden></div>
-        <div id="battle-buttons" class="battle-buttons"></div>
-        <!-- Совместимость со старыми DOM-id -->
-        <div id="battle-actions" class="action-bar" hidden></div>
-        <div id="battle-weapons" class="weapon-bar" hidden></div>
-      </div>
-    </div>
-  </section>
-
-</div>
-
-<!-- ===== Настройки боя (BMScreenBattleOptions) ===== -->
-<div id="battle-options-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="battle-options-title">
-  <div class="modal-backdrop" data-modal-close></div>
-  <div class="modal-card modal-result">
-    <header class="modal-head">
-      <h3 id="battle-options-title">Настройки боя</h3>
-      <button class="btn btn-small" type="button" data-modal-close aria-label="Закрыть">✕</button>
-    </header>
-    <div class="modal-body">
-      <button id="opt-music-toggle" class="btn" type="button">Музыка: вкл</button>
-      <button id="opt-sfx-toggle" class="btn" type="button">Звуки: вкл</button>
-      <button id="opt-speed-toggle" class="btn" type="button">Скорость боя: 1x</button>
-    </div>
-    <footer class="modal-foot">
-      <button id="opt-surrender" class="btn" type="button">Выйти в меню</button>
-      <button class="btn btn-primary" type="button" data-modal-close>Продолжить</button>
-    </footer>
-  </div>
-</div>
-
-<!-- ===== Модальное окно предмета (осмотр, выбор тира и уровня, прокачка) ===== -->
-<div id="item-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="item-modal-title">
-  <div class="modal-backdrop" data-modal-close></div>
-  <div class="modal-card">
-    <header class="modal-head">
-      <h3 id="item-modal-title">Предмет</h3>
-      <button class="btn btn-small" type="button" data-modal-close aria-label="Закрыть">✕</button>
-    </header>
-    <div class="modal-body">
-      <div class="modal-preview">
-        <img id="item-modal-img" alt="">
-        <div id="item-modal-meta" class="modal-meta"></div>
-      </div>
-      <div class="section-label">Тир</div>
-      <div id="item-modal-tiers" class="filters"></div>
-      <div class="section-label">Уровень</div>
-      <div class="level-row">
-        <button id="item-level-minus" class="btn btn-small" type="button" aria-label="Уровень минус">−</button>
-        <input id="item-level-range" type="range" min="0" max="10" value="0">
-        <button id="item-level-plus" class="btn btn-small" type="button" aria-label="Уровень плюс">+</button>
-        <span id="item-level-text" class="level-text">1</span>
-      </div>
-      <div id="item-modal-stats" class="stats"></div>
-    </div>
-    <footer class="modal-foot">
-      <button id="item-modal-action" class="btn btn-primary" type="button">Надеть</button>
-      <button id="item-modal-secondary" class="btn" type="button" hidden>Убрать</button>
-    </footer>
-  </div>
-</div>
-
-<!-- ===== Итог боя ===== -->
-<div id="result-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="result-title">
-  <div class="modal-backdrop"></div>
-  <div class="modal-card modal-result">
-    <h3 id="result-title">Бой окончен</h3>
-    <div id="result-body" class="modal-body"></div>
-    <footer class="modal-foot">
-      <button id="result-again" class="btn btn-primary" type="button">Ещё раз</button>
-      <button id="result-menu" class="btn" type="button">В меню</button>
-    </footer>
-  </div>
-</div>
-
-<!-- Всплывающее сообщение -->
-<div id="toast" class="toast" hidden></div>
-
-<!-- Навигация между экранами, модалки и toast (работают сами, без остальных файлов) -->
-<script>
-(function () {
-  var current = 'menu';
-
-  window.showScreen = function (name) {
-    var target = document.getElementById('screen-' + name);
-    if (!target) { return; }
-    var all = document.querySelectorAll('.screen');
-    for (var i = 0; i < all.length; i++) { all[i].hidden = true; }
-    target.hidden = false;
-    current = name;
-    window.dispatchEvent(new CustomEvent('screenchange', { detail: { screen: name } }));
-  };
-
-  window.getScreen = function () { return current; };
-
-  window.toast = function (text) {
-    var t = document.getElementById('toast');
-    t.textContent = text;
-    t.hidden = false;
-    clearTimeout(window.__toastTimer);
-    window.__toastTimer = setTimeout(function () { t.hidden = true; }, 2500);
-  };
-
-  window.openModal = function (id) {
-    var m = document.getElementById(id);
-    if (m) { m.hidden = false; }
-  };
-
-  window.closeModal = function (id) {
-    var m = document.getElementById(id);
-    if (m) { m.hidden = true; }
-  };
-
-  document.addEventListener('click', function (e) {
-    var go = e.target.closest('[data-goto]');
-    if (go) { window.showScreen(go.getAttribute('data-goto')); return; }
-
-    var close = e.target.closest('[data-modal-close]');
-    if (close) {
-      var modal = close.closest('.modal');
-      if (modal) { modal.hidden = true; }
-    }
-  });
-
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape') { return; }
-    var open = document.querySelector('#item-modal:not([hidden]), #battle-options-modal:not([hidden])');
-    if (open) { open.hidden = true; }
-  });
-})();
-</script>
-
-<!-- Мягкий запуск: подгружает файлы по мере их появления в репозитории -->
-<script type="module">
-const status = document.getElementById('boot-status');
-const startBtn = document.getElementById('boot-start');
-const boot = document.getElementById('boot');
-const app = document.getElementById('app');
-
-let started = false;
-
-function say(text) { status.textContent = text; }
-
-async function tryImport(path) {
-  try { return await import(path); }
-  catch (err) { console.warn('Нет файла или ошибка в', path, err); return null; }
+:root {
+  --bg: #12161d;
+  --panel: #1b222d;
+  --panel-2: #242d3b;
+  --border: #2f3b4d;
+  --text: #e8edf5;
+  --muted: #8b98ab;
+  --accent: #f0a030;
+  --hp: #f5c623;
+  --heat: #ff7426;
+  --energy: #3ca4ff;
+  --danger: #e0483e;
+  --ok: #3fbf6f;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --radius: 10px;
 }
 
-async function prepare() {
-  say('Загружаю данные…');
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-  const items = await tryImport('./js/items.js');
-  if (items && typeof items.loadItems === 'function') {
-    try {
-      const data = await items.loadItems();
-      say('Предметов загружено: ' + (data && data.list ? data.list.length : '?'));
-    } catch (err) {
-      console.error(err);
-      say('Ошибка загрузки items.json — открой консоль браузера');
-    }
-  } else {
-    say('js/items.js пока не добавлен');
-  }
-
-  window.__audio = await tryImport('./js/audio.js');
-  window.__main = await tryImport('./js/main.js');
-
-  startBtn.hidden = false;
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.35;
+  overscroll-behavior: none;
 }
 
-async function startGame() {
-  if (started) { return; }
-  started = true;
+[hidden] { display: none !important; }
+button, select, input { font: inherit; color: inherit; }
 
-  // первое касание включает звук (требование браузеров)
-  if (window.__audio && typeof window.__audio.unlock === 'function') {
-    try { window.__audio.unlock(); } catch (e) { console.warn('audio.unlock:', e); }
-  }
+/* ---------- Boot ---------- */
+.boot {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+}
+.boot-title { font-size: clamp(28px, 7vw, 48px); font-weight: 900; letter-spacing: 3px; color: var(--accent); }
+.boot-status { color: var(--muted); }
 
-  boot.hidden = true;
-  app.hidden = false;
-  window.showScreen('menu');
+/* ---------- App & Screens ---------- */
+.app { min-height: 100dvh; padding: 0; }
 
-  // main.js стартует только после разблокировки звука
-  const main = window.__main;
-  if (main && typeof main.init === 'function') {
-    try { await main.init(); }
-    catch (err) {
-      console.error('main.init:', err);
-      window.toast('Ошибка запуска игры — открой консоль браузера');
-    }
-  }
-
-  // то же самое событием, если main.js слушает его вместо init()
-  window.dispatchEvent(new CustomEvent('game:start'));
+.screen {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding:
+    calc(12px + var(--safe-top))
+    calc(12px + var(--safe-right))
+    calc(16px + var(--safe-bottom))
+    calc(12px + var(--safe-left));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 100dvh;
 }
 
-startBtn.addEventListener('click', startGame);
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.topbar h2 { margin: 0; font-size: 18px; flex: 1; }
+.topbar select { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
 
-prepare();
-</script>
-<!-- Eruda: консоль на странице (временно, потом удалить) -->
-<script src="https://cdn.jsdelivr.net/npm/eruda"></script>
-<script>eruda.init();</script>
-</body>
-</html>
+.section-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 18px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform .08s, filter .12s;
+}
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary { background: linear-gradient(180deg, #f5ae42, #d4821a); color: #16120b; border-color: #f8c46b; }
+.btn-small { padding: 7px 12px; font-size: 13px; border-radius: 8px; }
+
+/* ---------- Menu ---------- */
+#screen-menu { justify-content: center; align-items: center; gap: 22px; }
+.menu-logo {
+  font-size: clamp(32px, 8vw, 54px);
+  font-weight: 900;
+  letter-spacing: 4px;
+  color: var(--accent);
+  text-shadow: 0 3px 18px rgba(240, 160, 48, 0.25);
+}
+.menu-buttons { width: min(320px, 100%); display: flex; flex-direction: column; gap: 10px; }
+.menu-footer { display: flex; align-items: center; gap: 14px; color: var(--muted); }
+.coins { font-weight: 700; color: var(--accent); }
+
+/* ---------- Tabs ---------- */
+.tabs { display: flex; gap: 6px; }
+.tab {
+  flex: 1;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tab.active { background: var(--accent); color: #16120b; border-color: #f8c46b; }
+
+/* ---------- Cards (Arena / Campaign / Shop) ---------- */
+.card-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+}
+.card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.card.locked { opacity: 0.5; cursor: not-allowed; }
+.card img { width: 100%; height: 90px; object-fit: cover; border-radius: 6px; background: #0c0f14; }
+.card-title { font-weight: 700; font-size: 14px; }
+.card-sub { font-size: 12px; color: var(--muted); }
+.screen-actions { margin-top: auto; padding-top: 8px; display: flex; justify-content: flex-end; }
+.screen-actions .btn { width: min(260px, 100%); }
+
+/* ---------- Hangar ---------- */
+.toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+.hangar-layout { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 820px) { .hangar-layout { grid-template-columns: 1.05fr 1fr; } }
+
+.hangar-mech {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#hangar-canvas {
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  object-fit: contain;
+  background: radial-gradient(circle at 50% 60%, #242d3b, #10141b);
+  border-radius: 8px;
+}
+
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
+.slot {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 4px;
+  min-height: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 11px;
+  text-align: center;
+  cursor: pointer;
+}
+.slot img { width: 40px; height: 40px; object-fit: contain; }
+.slot.empty img { opacity: 0.45; }
+.slot.active { border-color: var(--accent); }
+
+.hangar-side { display: flex; flex-direction: column; gap: 10px; }
+.stats {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px 12px;
+  font-size: 13px;
+}
+.stat-row { display: flex; justify-content: space-between; gap: 6px; }
+.stat-name { color: var(--muted); }
+.stat-value { font-weight: 700; }
+.stat-value.up { color: var(--ok); }
+.stat-value.down { color: var(--danger); }
+
+.weight {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+}
+.weight.warn { border-color: var(--accent); color: var(--accent); }
+.weight.over { border-color: var(--danger); color: var(--danger); }
+
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.chip.active { background: var(--accent); color: #16120b; border-color: #f8c46b; font-weight: 700; }
+
+.inventory {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+  max-height: 44dvh;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.inv-item {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  text-align: center;
+  cursor: pointer;
+}
+.inv-item img { width: 52px; height: 52px; object-fit: contain; }
+.inv-item-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; }
+
+/* ---------- Tiers & Badges ---------- */
+.tier-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  background: #2b3444;
+  color: var(--text);
+}
+.t-common, .chip.t-common.active { background: #6f7a88; color: #fff; border-color: #9aa4b2; }
+.t-rare, .chip.t-rare.active { background: #366fb5; color: #fff; border-color: #4a90e2; }
+.t-epic, .chip.t-epic.active { background: #7e44b5; color: #fff; border-color: #a463d9; }
+.t-legendary, .chip.t-legendary.active { background: #c47a18; color: #fff; border-color: #f0a030; }
+.t-mythical, .chip.t-mythical.active { background: #b8332a; color: #fff; border-color: #e0483e; }
+.t-divine, .chip.t-divine.active { background: #1e968a; color: #fff; border-color: #3fd6c6; }
+
+.rarity-common { border-color: #5e6773; }
+.rarity-rare { border-color: #4a90e2; }
+.rarity-epic { border-color: #a463d9; }
+.rarity-legendary { border-color: #f0a030; }
+.rarity-mythical { border-color: #e0483e; }
+.rarity-divine { border-color: #3fd6c6; }
+
+.chip.locked { opacity: 0.45; cursor: not-allowed; }
+.card.disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* ---------- Arena Shop ---------- */
+.shop-pips { display: flex; gap: 3px; flex-wrap: wrap; }
+.shop-pip { width: 10px; height: 10px; border-radius: 2px; background: #141922; border: 1px solid var(--border); }
+.shop-pip.on { background: var(--accent); border-color: #f8c46b; }
+
+/* ============================================================================
+   BATTLE SCREEN — 800x480 stage (BMScreenBattle + InterfaceTop + InterfaceBottom)
+   ============================================================================ */
+.screen-battle {
+  position: fixed;
+  inset: 0;
+  max-width: none;
+  margin: 0;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #06080d;
+  overflow: hidden;
+  gap: 0;
+}
+
+.battle-viewport {
+  position: relative;
+  width: min(
+    calc(100vw - var(--safe-left) - var(--safe-right)),
+    calc((100dvh - var(--safe-top) - var(--safe-bottom)) * 800 / 480)
+  );
+  aspect-ratio: 800 / 480;
+  max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+  background: #0b0f17;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  box-shadow: 0 0 36px rgba(0, 0, 0, 0.9);
+  font-size: clamp(9px, 1.45vw, 14px);
+}
+@media (min-aspect-ratio: 800 / 480) {
+  .battle-viewport { font-size: clamp(9px, 2.35dvh, 14px); }
+}
+
+#battle-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---------- Top HUD (BMScreenBattleInterfaceTop) ---------- */
+.battle-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 1.2% 1.25% 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-mech {
+  width: 38.5%;
+  pointer-events: auto;
+  background: linear-gradient(180deg, rgba(28, 34, 46, 0.92), rgba(13, 17, 24, 0.9));
+  border: 1.5px solid #4e5d75;
+  border-radius: 5px;
+  padding: 0.9% 1.2% 1.1%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 10px rgba(0, 0, 0, 0.72);
+}
+
+.hud-head { display: flex; align-items: center; gap: 0.45em; }
+.hud-avatar {
+  flex: 0 0 auto;
+  width: 17%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 50% 45%, #263142, #0b0f17);
+  border: 1.5px solid #657691;
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hud-avatar img { width: 92%; height: 92%; object-fit: contain; display: block; }
+.hud-enemy .hud-avatar img { transform: scaleX(-1); }
+
+.hud-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.18em; }
+.hud-name-row { display: flex; align-items: center; gap: 0.35em; }
+.hud-enemy .hud-name-row { justify-content: flex-end; }
+.hud-name {
+  font-weight: 800;
+  font-size: 0.88em;
+  color: #f3f6fb;
+  text-shadow: 0 1px 2px #000;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-overheat {
+  flex: 0 0 auto;
+  width: 1.3em;
+  height: 1.3em;
+  border-radius: 3px;
+  background: rgba(255, 72, 24, 0.25) center / contain no-repeat;
+  border: 1px solid #ff6a2a;
+}
+.hud-overheat.slow { animation: ohBlink 1.1s ease-in-out infinite; }
+.hud-overheat.fast { animation: ohBlink 0.35s ease-in-out infinite; border-color: #ff2626; }
+@keyframes ohBlink {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 4px #ff5100); }
+  50% { opacity: 0.3; filter: none; }
+}
+
+.hud-sub-row { display: flex; align-items: center; justify-content: space-between; gap: 0.3em; min-height: 1.05em; }
+.hud-side-ap { display: flex; align-items: center; gap: 0.18em; }
+.hud-enemy .hud-side-ap { justify-content: flex-end; }
+.hud-ap-icon { width: 0.92em; height: 0.92em; display: inline-block; object-fit: contain; }
+
+.hud-resists { display: flex; align-items: center; gap: 0.24em; }
+.hud-res-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.14em;
+  padding: 0.05em 0.28em;
+  background: rgba(8, 12, 18, 0.8);
+  border: 1px solid rgba(110, 128, 155, 0.55);
+  border-radius: 3px;
+  font-size: 0.68em;
+  font-weight: 800;
+  color: #e6ecf5;
+}
+.hud-res-flag img { width: 1em; height: 1em; object-fit: contain; }
+.hud-res-flag.neg { color: #ff6b6b; border-color: rgba(224, 72, 62, 0.7); }
+
+/* ---------- BMBar (HP / Energy / Heat with tick marks) ---------- */
+.hud-bars { display: flex; flex-direction: column; gap: 0.2em; }
+.hud-bar {
+  position: relative;
+  height: 1.05em;
+  background: #0a0d13;
+  border: 1px solid #3c485b;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+.hud-bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  transition: width 0.26s cubic-bezier(0.2, 0.85, 0.3, 1);
+}
+.hud-enemy .hud-bar-fill { left: auto; right: 0; }
+.hud-hp .hud-bar-fill { background: linear-gradient(180deg, #ffe259, #f5b81d 55%, #b97d0b); }
+.hud-hp.low .hud-bar-fill { background: linear-gradient(180deg, #ff7066, #e03a2f 55%, #961c14); }
+.hud-energy .hud-bar-fill { background: linear-gradient(180deg, #6cc6ff, #2b8cf0 55%, #1256a6); }
+.hud-heat .hud-bar-fill { background: linear-gradient(180deg, #ffa447, #f26419 55%, #a83307); }
+.hud-heat.over .hud-bar-fill { background: linear-gradient(180deg, #ff5d5d, #dc2626 60%, #8f1111); }
+
+.hud-bar-ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(90deg, transparent 0 5px, rgba(0, 0, 0, 0.36) 5px 6px);
+  z-index: 1;
+}
+.hud-bar-text {
+  position: relative;
+  z-index: 2;
+  display: block;
+  text-align: center;
+  font-size: 0.72em;
+  font-weight: 800;
+  line-height: 1.42em;
+  color: #fff;
+  text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+  white-space: nowrap;
+}
+.hud-bar.neg .hud-bar-text { color: #ff3b30; }
+
+/* ---------- Center Controls, Timer & AP ---------- */
+.hud-center {
+  width: 21%;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.28em;
+}
+.hud-controls { display: flex; align-items: center; justify-content: center; gap: 0.28em; width: 100%; }
+.hud-icon-btn {
+  width: 1.95em;
+  height: 1.95em;
+  padding: 0.16em;
+  background: linear-gradient(180deg, #2d3748, #151b24);
+  border: 1.5px solid #5a6b85;
+  border-radius: 5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #e8edf5;
+  font-size: 0.85em;
+  font-weight: 800;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+  touch-action: manipulation;
+}
+.hud-icon-btn:active { transform: translateY(1px) scale(0.95); }
+.hud-icon-btn img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+.hud-icon-btn.battle-leave { border-color: #8c4844; }
+
+.hud-turn-row { display: flex; align-items: center; justify-content: center; gap: 0.35em; }
+.hud-turn {
+  padding: 0.14em 0.55em;
+  background: rgba(11, 15, 22, 0.88);
+  border: 1px solid #4d5d75;
+  border-radius: 999px;
+  font-size: 0.72em;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #f3f6fb;
+}
+
+.hud-timer {
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  background: radial-gradient(circle, #18202c 60%, #0a0d12);
+  border: 2px solid #3fbf6f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78em;
+  font-weight: 900;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+.hud-timer.warn { border-color: #f5c623; color: #ffe259; }
+.hud-timer.danger { border-color: #e0483e; color: #ff7a70; }
+.hud-timer.off { border-color: #556070; color: #8b98ab; opacity: 0.7; }
+
+.hud-ap { display: flex; align-items: center; justify-content: center; gap: 0.28em; min-height: 1em; }
+.ap-pip {
+  width: 1.05em;
+  height: 1.05em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffe678, #f0a030 70%, #945908) center / contain no-repeat;
+  border: 1.5px solid #fff2b2;
+  box-shadow: 0 0 6px rgba(240, 160, 48, 0.65);
+}
+.ap-pip.used { background-color: #141923; border-color: #465369; box-shadow: none; opacity: 0.55; }
+.ap-pip.has-img { background-color: transparent; border: none; border-radius: 0; box-shadow: none; }
+
+/* ---------- Center Banners & Tooltip ---------- */
+.battle-banner, .battle-announcer, .battle-error {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  text-align: center;
+  z-index: 15;
+  white-space: nowrap;
+}
+.battle-banner {
+  top: 33%;
+  padding: 0.45em 1.4em;
+  background: linear-gradient(180deg, rgba(24, 30, 42, 0.94), rgba(10, 14, 20, 0.94));
+  border-top: 2px solid #f0a030;
+  border-bottom: 2px solid #f0a030;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.8);
+  font-size: 1.25em;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 2px 4px #000;
+}
+.battle-banner.danger {
+  border-color: #ff4d42;
+  color: #ff9e96;
+  background: linear-gradient(180deg, rgba(64, 16, 16, 0.95), rgba(26, 8, 8, 0.95));
+}
+.battle-announcer {
+  top: 24%;
+  padding: 0.25em 1em;
+  background: rgba(12, 16, 24, 0.86);
+  border: 1px solid #f0a030;
+  border-radius: 4px;
+  font-size: 0.92em;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #ffd37a;
+  text-shadow: 0 1px 3px #000;
+}
+.battle-error {
+  top: 45%;
+  padding: 0.35em 1em;
+  background: rgba(110, 18, 18, 0.92);
+  border: 1.5px solid #ff6a60;
+  border-radius: 6px;
+  font-size: 0.88em;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+}
+
+.battle-tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: 23.5%;
+  transform: translateX(-50%);
+  max-width: 78%;
+  padding: 0.55em 0.8em;
+  background: rgba(14, 18, 26, 0.95);
+  border: 1.5px solid #637591;
+  border-radius: 6px;
+  font-size: 0.8em;
+  color: #e8edf5;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  z-index: 16;
+}
+
+/* ---------- Bottom Interface (BMScreenBattleInterfaceBottom: 90px tray, 10 x 76x76) ---------- */
+.battle-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 23.5%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  pointer-events: none;
+  z-index: 12;
+  transition: transform 0.22s ease;
+}
+.battle-bottom.is-hidden { transform: translateY(105%); }
+
+.battle-info-text {
+  margin-bottom: 0.28em;
+  padding: 0.18em 0.85em;
+  background: rgba(9, 12, 18, 0.86);
+  border: 1px solid #4e5d75;
+  border-radius: 4px;
+  font-size: 0.78em;
+  font-weight: 700;
+  color: #f4f7fb;
+  text-shadow: 0 1px 2px #000;
+  white-space: nowrap;
+  max-width: 94%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.battle-buttons {
+  width: 100%;
+  height: 79.8%;
+  padding: 0 0.75%;
+  background: linear-gradient(180deg, rgba(35, 42, 56, 0.92), rgba(16, 20, 28, 0.96) 55%, rgba(10, 12, 18, 0.98));
+  border-top: 2px solid #596984;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 -4px 16px rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75%;
+  pointer-events: auto;
+}
+
+.b-btn {
+  position: relative;
+  flex: 0 0 auto;
+  width: 9.5%;
+  aspect-ratio: 1;
+  padding: 0;
+  background: linear-gradient(180deg, #3a4559, #222936 52%, #171c26);
+  border: 2px solid #6a7b96;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 3px 6px rgba(0, 0, 0, 0.65);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  touch-action: manipulation;
+  transition: transform 0.08s ease, filter 0.12s ease;
+}
+.b-btn:active:not(.is-disabled):not(.is-blank) { transform: translateY(3%) scale(0.96); filter: brightness(1.1); }
+.b-btn.is-disabled {
+  transform: translateY(9.2%);
+  background: linear-gradient(180deg, #1b202a, #10131a);
+  border-color: #394252;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.b-btn.is-disabled .b-btn-icon { opacity: 0.42; filter: grayscale(0.45); }
+.b-btn.is-selected { border-color: #ffd059; box-shadow: 0 0 0 2px rgba(240, 160, 48, 0.7); }
+.b-btn.is-blank { background: linear-gradient(180deg, #1d232e, #12161e); border-color: #354052; cursor: default; box-shadow: none; opacity: 0.72; }
+.b-btn.is-blank img { width: 96%; height: 96%; object-fit: contain; opacity: 0.85; }
+.b-btn.is-back { border-color: #7c8ca6; background: linear-gradient(180deg, #434f66, #242c3b); }
+.b-btn.is-cancel { border-color: #cf564e; background: linear-gradient(180deg, #5e2522, #331312); }
+
+.b-btn-icon { width: 73.7%; height: 73.7%; object-fit: contain; pointer-events: none; display: block; }
+
+.b-btn-uses {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 5%;
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  pointer-events: none;
+}
+.b-use-pip {
+  width: 14%;
+  max-width: 8px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #4ce874;
+  border: 1px solid #0e3819;
+  box-shadow: 0 0 3px rgba(76, 232, 116, 0.7);
+}
+.b-use-pip.used { background: #1d222b; border-color: #3a4456; box-shadow: none; }
+
+.b-btn-locks {
+  position: absolute;
+  right: 6%;
+  top: 6%;
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 2px;
+  pointer-events: none;
+  z-index: 3;
+}
+.b-lock-ico {
+  width: 1.35em;
+  height: 1.35em;
+  padding: 1px;
+  border-radius: 3px;
+  background: rgba(12, 14, 20, 0.88);
+  border: 1px solid #ff5c52;
+  object-fit: contain;
+}
+
+.b-btn-state {
+  position: absolute;
+  left: 5%;
+  top: 5%;
+  padding: 0.06em 0.3em;
+  border-radius: 3px;
+  font-size: 0.58em;
+  font-weight: 900;
+  pointer-events: none;
+  z-index: 3;
+}
+.b-btn-state.on { background: #1e7d43; color: #eafff1; border: 1px solid #59e38d; }
+.b-btn-state.off { background: #374152; color: #cfd8e6; border: 1px solid #6b7b94; }
+
+.b-btn-cost {
+  position: absolute;
+  right: 5%;
+  bottom: 5%;
+  padding: 0.04em 0.25em;
+  border-radius: 3px;
+  background: rgba(8, 11, 16, 0.85);
+  font-size: 0.58em;
+  font-weight: 800;
+  color: #ffd37a;
+  pointer-events: none;
+}
+
+.action-bar, .weapon-bar { display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto; }
+.action-btn, .weapon-btn {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.action-btn.active, .weapon-btn.selected { border-color: var(--accent); }
+.action-btn.disabled, .weapon-btn.disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ---------- Modals & Toast ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.72); }
+.modal-card {
+  position: relative;
+  width: min(440px, 100%);
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.modal-head h3 { margin: 0; font-size: 17px; }
+.modal-body { display: flex; flex-direction: column; gap: 10px; }
+.modal-preview { display: flex; align-items: center; gap: 12px; }
+.modal-preview img { width: 76px; height: 76px; object-fit: contain; background: #0c0f14; border-radius: 8px; }
+.modal-meta { font-size: 13px; color: var(--muted); }
+.level-row { display: flex; align-items: center; gap: 8px; }
+.level-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+.level-text { min-width: 28px; text-align: right; font-weight: 700; }
+.modal-foot { display: flex; gap: 8px; justify-content: flex-end; }
+.modal-result { text-align: center; }
+.modal-result.win h3 { color: var(--ok); }
+.modal-result.lose h3 { color: var(--danger); }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + var(--safe-bottom));
+  transform: translateX(-50%);
+  background: #0b0e14;
+  border: 1px solid var(--accent);
+  color: var(--text);
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 60;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
 
 
 
@@ -65438,402 +65839,109 @@ package net.battleMechsMulti.managers
 
 
 
-===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMKeyboardManager.as =====
+===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMLevelUpManager.as =====
 package net.battleMechsMulti.managers
 {
-   import flash.display.MovieClip;
-   import flash.display.Stage;
-   import flash.events.KeyboardEvent;
+   import net.battleMechsMulti.data.BMLevelUpData;
+   import net.battleMechsMulti.helpers.BMGameShortcutsHelper;
+   import net.battleMechsMulti.mobiles.BMBaseClass;
+   import net.battleMechsMulti.mobiles.BMPlayerProfile;
+   import net.battleMechsMulti.utils.BMPubSub;
    
-   public class BMKeyboardManager extends MovieClip
+   public class BMLevelUpManager extends BMBaseClass
    {
       
-      private static var _instance:BMKeyboardManager;
+      private static var _instance:BMLevelUpManager;
       
-      private static var _allowInstantiation:Boolean;
+      private var _callDisplayLevelUpPopUpWhenAllDirectorTasksAreFinished:Boolean = false;
       
-      private var _stagePointer:*;
-      
-      private var _outputFunction:Function;
-      
-      private var _keyLeft:Boolean;
-      
-      private var _keyRight:Boolean;
-      
-      private var _keyUp:Boolean;
-      
-      private var _keyDown:Boolean;
-      
-      private var _keyEnter:Boolean;
-      
-      private var _key1:Boolean;
-      
-      private var _key2:Boolean;
-      
-      private var _key3:Boolean;
-      
-      private var _key4:Boolean;
-      
-      private var _key5:Boolean;
-      
-      private var _key6:Boolean;
-      
-      private var _key7:Boolean;
-      
-      private var _key8:Boolean;
-      
-      private var _key9:Boolean;
-      
-      private var _key10:Boolean;
-      
-      private var __up:Number;
-      
-      private var __down:Number;
-      
-      private var __left:Number;
-      
-      private var __right:Number;
-      
-      private var __enter:Number;
-      
-      private var __key1A:Number;
-      
-      private var __key1B:Number;
-      
-      private var __key2A:Number;
-      
-      private var __key2B:Number;
-      
-      private var __key3A:Number;
-      
-      private var __key3B:Number;
-      
-      private var __key4A:Number;
-      
-      private var __key4B:Number;
-      
-      private var __key5A:Number;
-      
-      private var __key5B:Number;
-      
-      private var __key6A:Number;
-      
-      private var __key6B:Number;
-      
-      private var __key7A:Number;
-      
-      private var __key7B:Number;
-      
-      private var __key8A:Number;
-      
-      private var __key8B:Number;
-      
-      private var __key9A:Number;
-      
-      private var __key9B:Number;
-      
-      private var __key10A:Number;
-      
-      private var __key10B:Number;
-      
-      private var _last9Chars:String;
-      
-      private var _keyboardData:Object;
-      
-      private var _activator:String;
-      
-      public function BMKeyboardManager()
+      public function BMLevelUpManager()
       {
          super();
-         if(!_allowInstantiation)
-         {
-            throw new Error("Error: Instantiation failed: Use BMKeyboardManager.getInstance() instead of new.");
-         }
+         generateSingletonClassesPointers("");
+         BMPubSub.sub(BMPubSub.MESSAGE_SCREENS_DIRECTOR_FINISHED_ALL_TASKS,this.handleAllScreensDirectorTasksFinished);
       }
       
-      public static function getInstance() : BMKeyboardManager
+      public static function gi() : BMLevelUpManager
       {
          if(_instance == null)
          {
-            _allowInstantiation = true;
-            _instance = new BMKeyboardManager();
-            _allowInstantiation = false;
+            _instance = new BMLevelUpManager();
          }
          return _instance;
       }
       
-      public function initialize() : void
+      public function applyLevelUpData(param1:BMLevelUpData) : void
       {
-         TsLogger.log("BMKeyboardManager initialized");
-         this._activator = "";
-         this.setControls();
-         this.resetControlParameters();
-      }
-      
-      public function get activator() : String
-      {
-         return this._activator;
-      }
-      
-      public function setStagePointer(param1:Stage) : void
-      {
-         this._stagePointer = param1;
-      }
-      
-      public function setKeyboardOutputFunction(param1:Function, param2:String) : void
-      {
-         this._outputFunction = param1;
-      }
-      
-      public function removeKeyboardOutputFunction(param1:String) : void
-      {
-         this._outputFunction = null;
-      }
-      
-      public function activateMe(param1:String) : void
-      {
-         this.resetControlParameters();
-         if(this._activator != param1)
+         var _loc4_:uint = 0;
+         var _loc5_:int = 0;
+         var _loc2_:BMDataManager = BMDataManager.getInstance();
+         var _loc3_:BMPlayerProfile = _loc2_.myProfile;
+         _loc2_.battleCreditsMax = param1.battleCreditsMax;
+         if(_loc2_.getGeneralSetting("giveHalfBattleCreditsOnLevelUp",false))
          {
-            this._activator = param1;
-            this._stagePointer.addEventListener(KeyboardEvent.KEY_DOWN,this.keyDown);
-            this._stagePointer.addEventListener(KeyboardEvent.KEY_UP,this.keyUp);
+            _loc4_ = _loc2_.myProfile.battleCredits;
+            _loc2_.battleCreditsManager.setBattleCredits(_loc4_ + _loc2_.battleCreditsMax / 2);
          }
-      }
-      
-      public function deactivateMe() : void
-      {
-         this._stagePointer.removeEventListener(KeyboardEvent.KEY_DOWN,this.keyDown);
-         this._stagePointer.removeEventListener(KeyboardEvent.KEY_UP,this.keyUp);
-         this._activator = "";
-      }
-      
-      private function setControls() : void
-      {
-         this.__up = 38;
-         this.__down = 40;
-         this.__left = 37;
-         this.__right = 39;
-         this.__enter = 13;
-         this.__key1A = 49;
-         this.__key1B = 97;
-         this.__key2A = 50;
-         this.__key2B = 98;
-         this.__key3A = 51;
-         this.__key3B = 99;
-         this.__key4A = 52;
-         this.__key4B = 100;
-         this.__key5A = 53;
-         this.__key5B = 101;
-         this.__key6A = 54;
-         this.__key6B = 102;
-         this.__key7A = 55;
-         this.__key7B = 103;
-         this.__key8A = 56;
-         this.__key8B = 104;
-         this.__key9A = 57;
-         this.__key9B = 105;
-         this.__key10A = 48;
-         this.__key10B = 96;
-      }
-      
-      private function resetControlParameters() : void
-      {
-         this._keyLeft = false;
-         this._keyRight = false;
-         this._keyUp = false;
-         this._keyDown = false;
-         this._keyEnter = false;
-         this._key1 = false;
-         this._key2 = false;
-         this._key3 = false;
-         this._key4 = false;
-         this._key5 = false;
-         this._key6 = false;
-         this._key7 = false;
-         this._key8 = false;
-         this._key9 = false;
-         this._key10 = false;
-         this._keyboardData = new Object();
-         this._keyboardData.xAxis = "none";
-         this._keyboardData.yAxis = "none";
-         this._keyboardData.enter = false;
-         this._keyboardData.debuggerActivated = false;
-      }
-      
-      private function keyDown(param1:KeyboardEvent) : void
-      {
-         switch(param1.keyCode)
+         else
          {
-            case this.__left:
-               this._keyLeft = true;
-               break;
-            case this.__right:
-               this._keyRight = true;
-               break;
-            case this.__up:
-               this._keyUp = true;
-               break;
-            case this.__down:
-               this._keyDown = true;
-               break;
-            case this.__enter:
-               this._keyEnter = true;
-               break;
-            case this.__key1A:
-            case this.__key1B:
-               this._key1 = true;
-               break;
-            case this.__key2A:
-            case this.__key2B:
-               this._key2 = true;
-               break;
-            case this.__key3A:
-            case this.__key3B:
-               this._key3 = true;
-               break;
-            case this.__key4A:
-            case this.__key4B:
-               this._key4 = true;
-               break;
-            case this.__key5A:
-            case this.__key5B:
-               this._key5 = true;
-               break;
-            case this.__key6A:
-            case this.__key6B:
-               this._key6 = true;
-               break;
-            case this.__key7A:
-            case this.__key7B:
-               this._key7 = true;
-               break;
-            case this.__key8A:
-            case this.__key8B:
-               this._key8 = true;
-               break;
-            case this.__key9A:
-            case this.__key9B:
-               this._key9 = true;
-               break;
-            case this.__key10A:
-            case this.__key10B:
-               this._key10 = true;
+            _loc2_.battleCreditsManager.setBattleCreditsToMax();
          }
-         this._last9Chars += String.fromCharCode(param1.charCode);
-         if(this._last9Chars.length > 9)
+         _loc3_.lastLevel = _loc3_.level = param1.newLevel;
+         _loc3_.inventorySizeState.maxSize = param1.inventorySlots;
+         if(param1.hasItems)
          {
-            this._last9Chars = this._last9Chars.substr(this._last9Chars.length - 9,9);
-         }
-         this._keyboardData.debuggerActivated = false;
-         if(this._last9Chars == "liran1234")
-         {
-            this._keyboardData.debuggerActivated = true;
-         }
-         this.activateKeyboard();
-      }
-      
-      private function keyUp(param1:KeyboardEvent) : void
-      {
-         switch(param1.keyCode)
-         {
-            case this.__left:
-               this._keyLeft = false;
-               break;
-            case this.__right:
-               this._keyRight = false;
-               break;
-            case this.__up:
-               this._keyUp = false;
-               break;
-            case this.__down:
-               this._keyDown = false;
-               break;
-            case this.__enter:
-               this._keyEnter = false;
-               break;
-            case this.__key1A:
-            case this.__key1B:
-               this._key1 = false;
-               break;
-            case this.__key2A:
-            case this.__key2B:
-               this._key2 = false;
-               break;
-            case this.__key3A:
-            case this.__key3B:
-               this._key3 = false;
-               break;
-            case this.__key4A:
-            case this.__key4B:
-               this._key4 = false;
-               break;
-            case this.__key5A:
-            case this.__key5B:
-               this._key5 = false;
-               break;
-            case this.__key6A:
-            case this.__key6B:
-               this._key6 = false;
-               break;
-            case this.__key7A:
-            case this.__key7B:
-               this._key7 = false;
-               break;
-            case this.__key8A:
-            case this.__key8B:
-               this._key8 = false;
-               break;
-            case this.__key9A:
-            case this.__key9B:
-               this._key9 = false;
-               break;
-            case this.__key10A:
-            case this.__key10B:
-               this._key10 = false;
-         }
-         this.activateKeyboard();
-      }
-      
-      private function activateKeyboard() : void
-      {
-         this._keyboardData.xAxis = "none";
-         if(this._keyLeft)
-         {
-            this._keyboardData.xAxis = "left";
-         }
-         else if(this._keyRight)
-         {
-            this._keyboardData.xAxis = "right";
-         }
-         this._keyboardData.yAxis = "none";
-         if(this._keyUp)
-         {
-            this._keyboardData.yAxis = "up";
-         }
-         else if(this._keyDown)
-         {
-            this._keyboardData.yAxis = "down";
-         }
-         this._keyboardData.enter = false;
-         if(this._keyEnter)
-         {
-            this._keyboardData.enter = true;
-         }
-         this._keyboardData.numberKey = -1;
-         var _loc1_:uint = 1;
-         while(_loc1_ <= 10)
-         {
-            if(this["_key" + _loc1_])
+            _loc5_ = 0;
+            while(_loc5_ < param1.reward.items.length)
             {
-               this._keyboardData.numberKey = _loc1_;
-               _loc1_ = 10;
+               _loc2_.myProfile.newItemsPurchased.push(param1.reward.items[_loc5_].playerItemID);
+               _loc2_.addPlayerItemDataToInventory(_loc3_.playerID,param1.reward.items[_loc5_].itemID,param1.reward.items[_loc5_].playerItemID,0,0,0);
+               _loc5_++;
             }
-            _loc1_++;
          }
-         if(this._outputFunction != null)
+         if(param1.hasBoxes)
          {
-            this._outputFunction(this._keyboardData);
+            _loc2_.myProfile.addFreePackages(param1.reward.boxes);
+            screensM.addScreen(BMScreensManager.SCR_GET_ITEMS_NO_SPACE);
+         }
+         if(param1.getGoldAmount() > 0)
+         {
+            _loc3_.gold += param1.getGoldAmount();
+         }
+         if(param1.getTokensAmount() > 0)
+         {
+            _loc3_.tokens += param1.getTokensAmount();
+            _loc3_.tokens_bonus += param1.getTokensAmount();
+         }
+         param1.reset();
+         _loc3_.levelUpData = null;
+      }
+      
+      public function displayLevelUpPopUp() : void
+      {
+         if(BMGameShortcutsHelper.levelUpShortcut())
+         {
+            return;
+         }
+         if(screensM.screensDirector.hasTasks())
+         {
+            this._callDisplayLevelUpPopUpWhenAllDirectorTasksAreFinished = true;
+            return;
+         }
+         if(!screensM.isScreenOpened(BMScreensManager.SCR_LEVEL_UP_NEW) && dataM.myProfile.hasPandingLevelUp)
+         {
+            soundM.createSound("levelUp",1);
+            screensM.addScreen(BMScreensManager.SCR_LEVEL_UP_NEW);
+            screensM.screenLevelUpNew.show(dataM.myProfile.levelUpData);
+         }
+      }
+      
+      private function handleAllScreensDirectorTasksFinished(param1:String, param2:Object) : void
+      {
+         if(this._callDisplayLevelUpPopUpWhenAllDirectorTasksAreFinished)
+         {
+            this.displayLevelUpPopUp();
+            this._callDisplayLevelUpPopUpWhenAllDirectorTasksAreFinished = false;
          }
       }
    }
@@ -65900,4 +66008,17 @@ package net.battleMechsMulti.managers
 
 
 
-=== END OF LITE PACK (101/1202 filtered gameplay files) ===
+===== FILE: extracted/bmmClientCC/script/scripts/net/tacticsoft/core/IDisposable.as =====
+package net.tacticsoft.core
+{
+   public interface IDisposable
+   {
+      
+      function dispose() : void;
+   }
+}
+
+
+
+
+=== END OF LITE PACK (102/1202 filtered gameplay files) ===
