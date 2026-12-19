@@ -1,776 +1,1010 @@
-// js/render.js — Canvas-рендер арены, мехов (слои по joints/attachment) и эффектов.
-// Файл 8 из 13. Зависит от: config.js, assets.js (через namespace-import, отсутствие
-// отдельных функций не ломает загрузку). battle.js / hangar.js работают через API внизу.
-//
-// ПРЕДПОЛОЖЕНИЯ (проверить в браузере, правятся константами ниже):
-//  - SPRITES_FACE_RIGHT: спрайты предметов смотрят ВПРАВО (charge engine сзади слева, x≈0.1).
-//  - Геометрия как в BMMechView.as: ребёнок.topLeft = торс.joint[key] - ребёнок.attachment{x,y}.
-//  - Фон/пол/картинки эффектов берутся из assets.js; размеры файлов в справочниках не указаны,
-//    поэтому пол масштабируется по высоте FLOOR_H, фон — «cover» с лёгким параллаксом.
+// ============ Super Mechs Web — js/render.js (Stage 1: Battle 800x480) ============
+// Камера/зум (BMScreenBattle), BMActionRange, BMFlyingNumber, слои меха (BMMechView)
+// и превью для ангара (drawMechPreview).
 
-import { ARENA, ANIM, MECH_LAYERS, ARENAS, PATHS } from './config.js';
+import {
+  ARENA,
+  ANIM,
+  MECH_LAYERS,
+  MECH_SHADOW,
+  BATTLE_UI,
+  urlItemImage,
+} from './config.js';
 import * as Assets from './assets.js';
 import * as Items from './items.js';
+import * as Mech from './mech.js';
 
-const CELL = ARENA.CELL_PX;
-const SIZE = ARENA.SIZE;
-const WORLD_W = CELL * SIZE;
-const FPS = ANIM.FPS || 30;
-const TAU = Math.PI * 2;
+const STAGE_W = ARENA.STAGE_WIDTH;   // 800
+const STAGE_H = ARENA.STAGE_HEIGHT;  // 480
+const CELL_PX = ARENA.CELL_PX;       // 200
+const WORLD_W = ARENA.SIZE * CELL_PX;// 2000
+const GROUND_Y = 362;                // линия пола над 90px нижней панелью (y=390..480)
 
-const SPRITES_FACE_RIGHT = true;
-const GROUND_RATIO = 0.8;      // линия земли (доля высоты канваса)
-const FLOOR_H = 150;           // высота полосы пола в мировых px
-const FLOOR_TOP = -34;         // верх пола относительно земли
-const ZOOM_MIN = 0.45;
-const ZOOM_MAX = 1;
-const JUMP_HEIGHT = 130;
-const MECH_SCALE = 0.6;        // спрайты предметов крупные (торс ~200px, оружие ~300px) — в арене мех уменьшается
-const BREATH_PX = (ANIM.BREATHING_AMPLITUDE || 10) / 2; // размах дыхания ±5px
-const OFF_PAD = 40;
-const SHADOW_NAME = 'mcMechShadow';
+export const RENDER_CONSTANTS = Object.freeze({
+  STAGE_W,
+  STAGE_H,
+  CELL_PX,
+  WORLD_W,
+  GROUND_Y,
+  MECH_SCALE: ARENA.MECH_SIZE_RATIO, // 0.7
+  DRONE_OFFSET: { x: -80, y: -90 },
+  FALLBACK_JOINTS: {
+    leg1: { x: -12, y: 24 },
+    leg2: { x: 14, y: 24 },
+    top1: { x: -8, y: -42 },
+    top2: { x: 12, y: -42 },
+    side1: { x: 18, y: -8 },
+    side2: { x: -18, y: -8 },
+    side3: { x: 24, y: 6 },
+    side4: { x: -24, y: 6 },
+    harpoon: { x: 26, y: 12 },
+    chargeEngine: { x: -28, y: 8 },
+  },
+});
 
-const LAYER_KEY = {
-  chargeEngine: 'charge', side2: 'side2', side4: 'side4', top2: 'top2', harpoon: 'hook',
-  leg2: 'leg2', drone: 'drone', torso: 'torso', top1: 'top1', leg1: 'leg1', side1: 'side1', side3: 'side3',
-};
-const LEG_KEYS = new Set(['leg1', 'leg2']);
+const SLOT_ORDER_MAP = Object.freeze({
+  shadow: 'shadow',
+  chargeEngine: 'charge',
+  side2: 'side2',
+  side4: 'side4',
+  top2: 'top2',
+  harpoon: 'hook',
+  leg2: 'legs',
+  drone: 'drone',
+  torso: 'torso',
+  top1: 'top1',
+  leg1: 'legs',
+  side1: 'side1',
+  side3: 'side3',
+});
 
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const lerp = (a, b, t) => a + (b - a) * t;
-const cellX = (cell) => (cell + 0.5) * CELL;
-const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
-// ---------------------------------------------------------------------------
-// 1. Загрузка картинок (синхронный доступ + фоновая подгрузка, без спама повторов)
-// ---------------------------------------------------------------------------
-const own = new Map();
-const pending = new Set();
-const failedAt = new Map();
-
-function ready(img) {
-  if (!img) return false;
-  try { if (typeof Assets.isImageReady === 'function') return !!Assets.isImageReady(img); } catch (e) { /* ignore */ }
-  return !!(img.complete !== false && (img.naturalWidth || img.width));
-}
-
-function cached(key, getSync, loadAsync) {
-  const c = own.get(key);
-  if (c && ready(c)) return c;
-  let s = null;
-  try { s = getSync && getSync(); } catch (e) { s = null; }
-  if (s && ready(s)) { own.set(key, s); return s; }
-  if (pending.has(key)) return null;
-  if (nowMs() - (failedAt.get(key) || -1e9) < 5000) return null;
-  pending.add(key);
-  let p = null;
-  try { p = loadAsync && loadAsync(); } catch (e) { p = null; }
-  Promise.resolve(p)
-    .then((img) => { if (img && ready(img)) own.set(key, img); else failedAt.set(key, nowMs()); })
-    .catch(() => failedAt.set(key, nowMs()))
-    .finally(() => pending.delete(key));
+function getItemImg(itemOrId) {
+  const item = typeof itemOrId === 'object' ? itemOrId : Items.getItemById(itemOrId);
+  if (!item) { return null; }
+  const url = Items.getItemImageUrl(item) || urlItemImage(`${item.name}.png`);
+  if (!url) { return null; }
+  const cached = Assets.getCachedImage(url);
+  if (cached) { return cached; }
+  Assets.loadItemImage(url);
   return null;
 }
 
-// Прямая загрузка картинок предметов (без общего кэша assets.js): <img> + onload.
-// Если файла нет (404), показываем иконку «неизвестный предмет», а в консоль пишем путь.
-const directImgs = new Map();
-function directImg(url) {
-  let e = directImgs.get(url);
-  if (!e) {
-    const img = new Image();
-    e = { img, ok: false, fail: false };
-    img.onload = () => { e.ok = true; };
-    img.onerror = () => { e.fail = true; console.warn('render.js: не загрузилась картинка', url); };
-    img.src = url;
-    directImgs.set(url, e);
-  }
-  if (e.ok && e.img.naturalWidth > 0) return e.img;
-  if (e.fail && url !== PATHS.unknownItemIcon) return directImg(PATHS.unknownItemIcon);
+function tryUiImg(name, frame = 1) {
+  if (!name) { return null; }
+  const entry = Assets.getUiCatalogEntry(name);
+  if (!entry) { return null; }
+  const cached = Assets.getCachedAssetImage('ui', name, frame);
+  if (cached) { return cached; }
+  Assets.loadUi(name, frame);
   return null;
 }
-const itemImg = (url) => (url ? directImg(url) : null);
 
-const bgImg = (name) => (name ? cached('b:' + name,
-  () => Assets.getCachedAssetImage && Assets.getCachedAssetImage('backgrounds', name),
-  () => (Assets.loadAssetImage ? Assets.loadAssetImage('backgrounds', name) : Assets.loadBackground && Assets.loadBackground(name))) : null);
-
-const fxCache = new Map();
-const fxPending = new Map();
-function getEffect(name) {
-  let e = fxCache.get(name);
-  if (e) return e;
-  try { e = Assets.getCachedEffect && Assets.getCachedEffect(name); } catch (err) { e = null; }
-  if (e && e.images && e.images.length) { fxCache.set(name, e); return e; }
-  if (!fxPending.has(name) && nowMs() - (failedAt.get('fx:' + name) || -1e9) > 5000) {
-    let p = null;
-    try { p = Assets.loadEffect && Assets.loadEffect(name); } catch (err) { p = null; }
-    fxPending.set(name, Promise.resolve(p).then((r) => {
-      if (r && r.images && r.images.length) fxCache.set(name, r); else failedAt.set('fx:' + name, nowMs());
-      return fxCache.get(name) || null;
-    }).catch(() => { failedAt.set('fx:' + name, nowMs()); return null; })
-      .finally(() => fxPending.delete(name)));
+function normalizeSlots(mech) {
+  if (!mech) { return null; }
+  if (mech.items && (mech.top || mech.side)) {
+    return {
+      torso: mech.items.torso || null,
+      legs: mech.items.legs || null,
+      drone: mech.items.drone || null,
+      charge: mech.items.charge || null,
+      hook: mech.items.hook || null,
+      top1: (mech.top && mech.top[0]) || null,
+      top2: (mech.top && mech.top[1]) || null,
+      side1: (mech.side && mech.side[0]) || null,
+      side2: (mech.side && mech.side[1]) || null,
+      side3: (mech.side && mech.side[2]) || null,
+      side4: (mech.side && mech.side[3]) || null,
+    };
   }
-  return null;
-}
-function waitEffect(name, timeoutMs = 1500) {
-  const e = getEffect(name);
-  if (e) return Promise.resolve(e);
-  const p = fxPending.get(name);
-  if (!p) return Promise.resolve(null);
-  return Promise.race([p, new Promise((r) => setTimeout(() => r(null), timeoutMs))]);
-}
-
-// ---------------------------------------------------------------------------
-// 2. Раскладка меха (joints) — общая для арены и превью ангара
-// ---------------------------------------------------------------------------
-// ВАЖНО: в боевом мехе item.raw — СЫРАЯ запись items.json (её регистрирует mech.js): в ней нет
-// imageUrl и размеров. Картинку, размеры и attachment (в т.ч. синтетические) даёт items.js.
-function normItem(it) {
-  if (!it) return null;
-  try {
-    return (Items.getItemById && Items.getItemById(it.id))
-      || (Items.getItemByName && it.name && Items.getItemByName(it.name)) || null;
-  } catch (e) { return null; }
+  const src = mech.slots || mech;
+  const out = {};
+  for (const k of ['torso', 'legs', 'drone', 'charge', 'hook', 'top1', 'top2', 'side1', 'side2', 'side3', 'side4']) {
+    const val = src[k];
+    if (!val) { out[k] = null; continue; }
+    out[k] = val.item ? val.item : Items.getItemById(val.id || val);
+  }
+  return out;
 }
 
-function itemUrl(it) {
-  const n = normItem(it);
-  return (n && n.imageUrl) || (it && it.imageUrl) || null;
+function getAttachPoint(torsoItem, slotKey) {
+  const att = torsoItem && torsoItem.attachment;
+  if (att && att[slotKey] && typeof att[slotKey].x === 'number') {
+    return att[slotKey];
+  }
+  return RENDER_CONSTANTS.FALLBACK_JOINTS[slotKey] || { x: 0, y: 0 };
 }
 
-function itemAttachment(it) {
-  const n = normItem(it);
-  return (n && n.attachment) || (it && (it.attachment || (it.raw && it.raw.attachment))) || null;
+function getPartPivot(item) {
+  const att = item && item.attachment;
+  if (att && typeof att.x === 'number' && typeof att.y === 'number') {
+    return { x: att.x, y: att.y };
+  }
+  return { x: 0, y: 0 };
 }
 
-function itemSize(it) {
-  const img = itemImg(itemUrl(it));
-  if (img) return { w: img.naturalWidth || img.width, h: img.naturalHeight || img.height, real: true };
-  const n = normItem(it);
-  const r = n || (it && it.raw) || it || {};
-  return { w: r.width || 160, h: r.height || 160, real: false };
+function drawSpriteCentered(ctx, img, x, y, rot = 0, scale = 1, alpha = 1) {
+  if (!Assets.isImageReady(img)) { return; }
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.translate(x, y);
+  if (rot) { ctx.rotate(rot); }
+  if (scale !== 1) { ctx.scale(scale, scale); }
+  ctx.drawImage(img, -img.width * 0.5, -img.height * 0.5);
+  ctx.restore();
 }
 
-function ownAnchor(it, size) {
-  const a = itemAttachment(it);
-  if (a && typeof a.x === 'number' && typeof a.y === 'number') return { x: a.x, y: a.y };
-  if (a && a.torso && typeof a.torso.x === 'number') return { x: a.torso.x, y: a.torso.y };
-  const t = it && it.type;
-  if (t === 'LEGS') return { x: size.w * 0.5, y: size.h * 0.1 };
-  if (t === 'SIDE_WEAPON') return { x: size.w * 0.3, y: size.h * 0.5 };
-  if (t === 'TOP_WEAPON') return { x: size.w * 0.3, y: size.h * 0.8 };
-  return { x: size.w * 0.5, y: size.h * 0.5 };
+function drawPart(ctx, item, anchorX, anchorY, rot = 0, flipX = false, scale = 1) {
+  if (!item) { return; }
+  const img = getItemImg(item);
+  if (!Assets.isImageReady(img)) { return; }
+  const piv = getPartPivot(item);
+  ctx.save();
+  ctx.translate(anchorX, anchorY);
+  if (flipX) { ctx.scale(-1, 1); }
+  if (rot) { ctx.rotate(rot); }
+  if (scale !== 1) { ctx.scale(scale, scale); }
+  ctx.drawImage(img, -img.width * 0.5 - piv.x, -img.height * 0.5 - piv.y);
+  ctx.restore();
 }
 
-function buildLayout(mech) {
-  const items = (mech && mech.items) || {};
-  const torso = items.torso;
-  const parts = {};
-  let sig = 0;
-  if (!torso) return { empty: true, parts, sig, rect: { l: -80, t: -160, r: 80, b: 0 }, ax: 0, bottom: 0 };
+// ---------- Mech Drawing (BMMechView layer order & animations) ----------
+function drawMech(ctx, mechData, opts = {}) {
+  const slots = normalizeSlots(mechData);
+  if (!slots) { return; }
 
-  const ts = itemSize(torso);
-  sig += ts.real ? 1 : 0;
-  parts.torso = { item: torso, x: 0, y: 0, w: ts.w, h: ts.h };
-  const ta = itemAttachment(torso) || {};
+  const x = opts.x || 0;
+  const groundY = opts.y || 0;
+  const facing = opts.facing === -1 ? -1 : 1;
+  const scale = opts.scale !== undefined ? opts.scale : 1;
+  const t = opts.t || 0;
+  const motion = opts.motion || {};
+  const hpRatio = opts.hpRatio !== undefined ? opts.hpRatio : 1;
+  const heatRatio = opts.heatRatio !== undefined ? opts.heatRatio : 0;
 
-  const place = (key, item, joint, fallback) => {
-    if (!item) return;
-    const j = joint || fallback;
-    if (!j) return;
-    const s = itemSize(item);
-    sig += s.real ? 1 : 0;
-    const a = ownAnchor(item, s);
-    parts[key] = { item, x: j.x - a.x, y: j.y - a.y, w: s.w, h: s.h };
-  };
+  const isLimp = hpRatio > 0 && hpRatio <= ANIM.LIMP_HP_RATIO;
+  const isWalking = motion.kind === 'walk';
+  const isJumping = motion.kind === 'jump' || motion.kind === 'fireJump';
+  const isCharging = motion.kind === 'charge';
+  const isHit = motion.kind === 'hit';
+  const isAttack = motion.kind === 'attack';
+  const isShutdown = !!motion.shutdown;
+  const isDead = hpRatio <= 0;
 
-  place('leg1', items.legs, ta.leg1, { x: ts.w * 0.4, y: ts.h * 0.9 });
-  place('leg2', items.legs, ta.leg2, { x: ts.w * 0.8, y: ts.h * 0.9 });
-  (mech.side || []).forEach((it, i) => place('side' + (i + 1), it, ta['side' + (i + 1)]));
-  (mech.top || []).forEach((it, i) => place('top' + (i + 1), it, ta['top' + (i + 1)]));
-  place('charge', items.charge, ta.charge, { x: ts.w * 0.1, y: ts.h * 0.5 });
-  place('hook', items.hook, ta.side2 || ta.charge, { x: ts.w * 0.5, y: ts.h * 0.5 });
+  // Дыхание: 80 кадров @ 30fps = 2.667с (BMMechView.BREATHING_FRAMES = 80)
+  const breathPeriod = ANIM.BREATHING_FRAMES / ANIM.FPS;
+  const breathAmp = isShutdown || isDead ? 0 : ANIM.BREATHING_AMPLITUDE * 0.45;
+  const breathY = Math.sin((t / breathPeriod) * Math.PI * 2) * breathAmp;
 
-  let droneBox = null;
-  if (items.drone) {
-    const s = itemSize(items.drone);
-    sig += s.real ? 1 : 0;
-    const off = ANIM.DRONE_OFFSET || { x: -80, y: -90 };
-    const cx = ts.w / 2 + off.x;
-    const cy = ts.h / 2 + off.y;
-    parts.drone = { item: items.drone, x: cx - s.w / 2, y: cy - s.h / 2, w: s.w, h: s.h, drone: true };
-    droneBox = parts.drone;
+  let walkPhase = 0;
+  let bodyBob = 0;
+  if (isWalking) {
+    const prog = clamp(motion.progress || 0, 0, 1);
+    const cycles = isLimp ? 1 : 2;
+    walkPhase = Math.sin(prog * Math.PI * 2 * cycles);
+    bodyBob = -Math.abs(walkPhase) * 6;
   }
 
-  // якорь: центр по X между торсом и ногами, «земля» — низ ног (или торса)
-  let minX = parts.torso.x;
-  let maxX = parts.torso.x + parts.torso.w;
-  let bottom = parts.torso.y + parts.torso.h;
-  for (const k of ['leg1', 'leg2']) {
-    const p = parts[k];
-    if (!p) continue;
-    minX = Math.min(minX, p.x);
-    maxX = Math.max(maxX, p.x + p.w);
-    bottom = Math.max(bottom, p.y + p.h);
+  let jumpY = 0;
+  let jumpPitch = 0;
+  if (isJumping) {
+    const prog = clamp(motion.progress || 0, 0, 1);
+    const maxH = motion.kind === 'fireJump' ? ANIM.FIRE_JUMP_HEIGHT * 0.65 : 105;
+    jumpY = -Math.sin(prog * Math.PI) * maxH;
+    jumpPitch = Math.cos(prog * Math.PI) * 0.08;
   }
-  const ax = (minX + maxX) / 2;
 
-  let l = Infinity; let t = Infinity; let r = -Infinity; let b = -Infinity;
-  for (const p of Object.values(parts)) {
-    l = Math.min(l, p.x); t = Math.min(t, p.y); r = Math.max(r, p.x + p.w); b = Math.max(b, p.y + p.h);
+  let tilt = isLimp ? 0.07 : 0;
+  let pushX = 0;
+  if (isHit) {
+    const k = Math.sin(clamp(motion.progress || 0, 0, 1) * Math.PI);
+    tilt -= k * 0.14;
+    pushX = -k * 16;
+  } else if (isAttack) {
+    const k = Math.sin(clamp(motion.progress || 0, 0, 1) * Math.PI);
+    tilt -= k * 0.06;
+    pushX = -k * 8;
+  } else if (isCharging) {
+    tilt += 0.14;
+  } else if (isShutdown) {
+    tilt += 0.11;
   }
-  void droneBox;
-  return { empty: false, parts, sig, ax, bottom, rect: { l: l - ax, t: t - bottom, r: r - ax, b: b - bottom } };
-}
 
-// ---------------------------------------------------------------------------
-// 3. Вид меха: оффскрин-холст + анимационное состояние
-// ---------------------------------------------------------------------------
-function makeCanvas(w, h) {
-  if (typeof document !== 'undefined') {
-    const c = document.createElement('canvas');
-    c.width = w; c.height = h;
-    return c;
-  }
-  return new OffscreenCanvas(w, h);
-}
+  const torsoImg = slots.torso ? getItemImg(slots.torso) : null;
+  const legImg = slots.legs ? getItemImg(slots.legs) : null;
+  const legH = Assets.isImageReady(legImg) ? legImg.height : 74;
+  const torsoH = Assets.isImageReady(torsoImg) ? torsoImg.height : 84;
+  const hipOffset = slots.legs ? Math.max(44, legH * 0.72 + torsoH * 0.28) : torsoH * 0.55;
 
-function createView(mech, cell = 0) {
-  const v = {
-    mech, cell, x: cellX(cell), facing: 1, lift: 0, alpha: 1, sink: 0,
-    flash: 0, shakeT: 0, walkF: 0, walking: false, jumpU: -1, hpRatio: 1,
-    charging: false, shutdown: false, dead: false, recoil: {}, breathF: Math.random() * ANIM.BREATHING_FRAMES,
-    layout: null, off: null, offCtx: null, ox: 0, oy: 0, sig: -1,
-  };
-  syncLayout(v, true);
-  return v;
-}
-
-function syncLayout(v, force = false) {
-  const lay = buildLayout(v.mech);
-  if (!force && lay.sig === v.sig && v.layout) return;
-  v.sig = lay.sig;
-  v.layout = lay;
-  const half = Math.ceil(Math.max(-lay.rect.l, lay.rect.r)) + OFF_PAD;
-  const oy = Math.ceil(-lay.rect.t) + OFF_PAD;
-  const w = half * 2;
-  const h = oy + Math.ceil(Math.max(lay.rect.b, 0)) + OFF_PAD;
-  if (!v.off || v.off.width !== w || v.off.height !== h) {
-    v.off = makeCanvas(w, h);
-    v.offCtx = v.off.getContext('2d');
-  }
-  v.ox = half; v.oy = oy;
-}
-
-function facingSign(v) { return SPRITES_FACE_RIGHT ? v.facing : -v.facing; }
-
-function partOffset(v, key) {
-  let dx = 0; let dy = 0;
-  const isLeg = LEG_KEYS.has(key);
-  const phase = (v.walkF / ANIM.WALKING_FRAMES) * TAU;
-  const limp = v.hpRatio <= ANIM.LIMP_HP_RATIO;
-
-  if (!isLeg && !(key === 'drone')) {
-    if (!v.shutdown && !v.dead) dy += Math.sin(TAU * v.breathF / ANIM.BREATHING_FRAMES) * BREATH_PX;
-    if (v.walking) dy -= Math.abs(Math.sin(phase)) * 5;
-    if (limp) dy += 6;
-    if (v.shutdown) dy += 10;
-  }
-  if (key === 'drone') dy += Math.sin(TAU * v.breathF / (ANIM.BREATHING_FRAMES * 0.6)) * 6;
-
-  if (isLeg) {
-    const sgn = key === 'leg1' ? 1 : -1;
-    if (v.walking) {
-      dx += Math.sin(phase) * 16 * sgn;
-      dy -= Math.max(0, Math.cos(phase) * sgn) * 10;
-    }
-    if (v.jumpU >= 0) {
-      const s = Math.sin(Math.PI * v.jumpU);
-      dy -= s * 18; dx += s * 8 * sgn;
-    }
-    if (v.shutdown) dx += sgn > 0 ? -10 : 10;
-    if (limp && key === 'leg2') dx -= 6;
-  }
-  if (key.startsWith('side') || key.startsWith('top')) dx -= (v.recoil[key] || 0) * 10;
-  return { dx, dy };
-}
-
-function drawPart(c, v, key) {
-  const p = v.layout.parts[key];
-  if (!p) return;
-  const { dx, dy } = partOffset(v, key);
-  const x = p.x - v.layout.ax + dx;
-  const y = p.y - v.layout.bottom + dy;
-  const img = itemImg(itemUrl(p.item));
-  if (img) {
-    c.drawImage(img, x, y, p.w, p.h);
+  // Тень на земле (mcMechShadow из sorted/backgrounds)
+  const shadowImg = Assets.getCachedAssetImage('backgrounds', MECH_SHADOW) || null;
+  if (!shadowImg) { Assets.loadBackground(MECH_SHADOW); }
+  const shadowScale = clamp(1 - Math.abs(jumpY) / 360, 0.45, 1) * scale;
+  ctx.save();
+  ctx.translate(x, groundY + 4);
+  ctx.scale(shadowScale, shadowScale * 0.45);
+  if (Assets.isImageReady(shadowImg)) {
+    ctx.globalAlpha = 0.65;
+    ctx.drawImage(shadowImg, -shadowImg.width * 0.5, -shadowImg.height * 0.5);
   } else {
-    c.save();
-    c.globalAlpha = 0.35;
-    c.fillStyle = '#6aa0ff';
-    c.fillRect(x, y, p.w, p.h);
-    c.restore();
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 56, 20, 0, 0, Math.PI * 2);
+    ctx.fill();
   }
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(x + pushX * facing, groundY + jumpY);
+  ctx.scale(facing * scale, scale);
+
+  const torsoCenterY = -hipOffset + breathY + bodyBob;
+  const legBaseY = -hipOffset + 22 + bodyBob * 0.35;
+
+  for (const layer of MECH_LAYERS) {
+    if (layer === 'shadow') { continue; }
+    if (layer === 'chargeEngine') {
+      if (!isCharging || !slots.charge) { continue; }
+      const pt = getAttachPoint(slots.torso, 'chargeEngine');
+      drawPart(ctx, slots.charge, pt.x, torsoCenterY + pt.y, tilt);
+      continue;
+    }
+
+    if (layer === 'drone') {
+      if (!slots.drone || opts.hideDrone) { continue; }
+      const hoverY = Math.sin(t * 3.4) * 6;
+      const dx = RENDER_CONSTANTS.DRONE_OFFSET.x;
+      const dy = torsoCenterY + RENDER_CONSTANTS.DRONE_OFFSET.y + hoverY;
+      const droneAlpha = motion.droneActive ? 1 : 0.72;
+      ctx.save();
+      ctx.globalAlpha = droneAlpha;
+      drawPart(ctx, slots.drone, dx, dy, Math.sin(t * 2) * 0.04);
+      ctx.restore();
+      continue;
+    }
+
+    if (layer === 'leg1' || layer === 'leg2') {
+      if (!slots.legs) { continue; }
+      const pt = getAttachPoint(slots.torso, layer);
+      const isBack = layer === 'leg2';
+      const swing = isWalking ? (isBack ? -walkPhase : walkPhase) * 0.32 : (isJumping ? (isBack ? -0.22 : 0.25) : 0);
+      const lift = isWalking ? Math.max(0, isBack ? -walkPhase : walkPhase) * -10 : 0;
+      ctx.save();
+      if (isBack) { ctx.filter = 'brightness(0.76)'; }
+      drawPart(ctx, slots.legs, pt.x, legBaseY + lift, swing + jumpPitch * 0.5);
+      ctx.restore();
+      continue;
+    }
+
+    if (layer === 'torso') {
+      if (slots.torso) {
+        drawPart(ctx, slots.torso, 0, torsoCenterY, tilt);
+      }
+      continue;
+    }
+
+    const slotKey = SLOT_ORDER_MAP[layer];
+    const item = slots[slotKey];
+    if (!item) { continue; }
+    const pt = getAttachPoint(slots.torso, layer);
+    const isBackSide = layer === 'side2' || layer === 'side4' || layer === 'top2';
+    ctx.save();
+    if (isBackSide) { ctx.filter = 'brightness(0.8)'; }
+    drawPart(ctx, item, pt.x, torsoCenterY + pt.y, tilt);
+    ctx.restore();
+  }
+
+  // Наложение перегрева mcOverheat_800 (sorted/effects) при высоком нагреве
+  if (!isDead && heatRatio >= ANIM.OVERHEAT_EFFECT_RATIO) {
+    const ohEff = Assets.getCachedEffect(BATTLE_UI.overheat) || null;
+    if (!ohEff) { Assets.loadEffect(BATTLE_UI.overheat); }
+    else if (ohEff.images && ohEff.images.length) {
+      const idx = Math.floor(t * 10) % ohEff.images.length;
+      drawSpriteCentered(ctx, ohEff.images[idx], 0, torsoCenterY - 8, 0, 1, 0.72);
+    }
+  }
+
+  ctx.restore();
 }
 
-function renderViewOff(v) {
-  const c = v.offCtx;
-  c.setTransform(1, 0, 0, 1, 0, 0);
-  c.globalAlpha = 1;
-  c.globalCompositeOperation = 'source-over';
-  c.clearRect(0, 0, v.off.width, v.off.height);
-  if (v.layout.empty) return;
-  c.translate(v.ox, v.oy);
-  if (facingSign(v) < 0) c.scale(-1, 1);
-  for (const name of MECH_LAYERS) {
-    const key = LAYER_KEY[name];
-    if (!key) continue;                       // 'shadow' рисуется на мировом уровне
-    if (key === 'charge' && !v.charging) continue;
-    drawPart(c, v, key);
-  }
-  // тонировка: вспышка попадания / отключение (shutdown)
-  let tint = null;
-  if (v.flash > 0) tint = { color: '#ff3b3b', a: clamp(v.flash, 0, 1) * 0.65 };
-  else if (v.shutdown) tint = { color: '#000814', a: 0.4 };
-  if (tint) {
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.globalCompositeOperation = 'source-atop';
-    c.globalAlpha = tint.a;
-    c.fillStyle = tint.color;
-    c.fillRect(0, 0, v.off.width, v.off.height);
-    c.globalAlpha = 1;
-    c.globalCompositeOperation = 'source-over';
-  }
+export function drawMechPreview(canvas, mech, opts = {}) {
+  if (!canvas) { return; }
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  if (!mech) { return; }
+
+  const facing = opts.facing === -1 ? -1 : 1;
+  const t = opts.t || 0;
+  const scale = Math.min(w / 320, h / 290);
+  drawMech(ctx, mech, {
+    x: w * 0.5,
+    y: h * 0.84,
+    facing,
+    scale,
+    t,
+  });
 }
 
-function partWorldPos(v, key) {
-  const p = v.layout.parts[key] || v.layout.parts.torso;
-  if (!p) return { x: v.x, y: -v.lift - 80 };
-  const lx = (p.x + p.w / 2 - v.layout.ax) * MECH_SCALE;
-  const ly = (p.y + p.h / 2 - v.layout.bottom) * MECH_SCALE;
-  return { x: v.x + facingSign(v) * lx, y: -v.lift + ly };
-}
-
-// ---------------------------------------------------------------------------
-// 4. Рендерер арены
-// ---------------------------------------------------------------------------
-const ELEMENT_FX = {
-  PHYSICAL: 'effect_getHit_phys1', EXPLOSIVE: 'effect_explosionMedium1',
-  ELECTRIC: 'effect_electricity2', HEAT: 'effect_getHit_heat1', ENERGY: 'effect_getHit_energy1',
-};
-const ELEMENT_COLOR = {
-  PHYSICAL: '#ffd27a', EXPLOSIVE: '#ff8a3d', ELECTRIC: '#7fd4ff', HEAT: '#ff5a3a', ENERGY: '#b98cff',
-};
-
+// ---------- Renderer ----------
 export function createRenderer(canvas, options = {}) {
   const ctx = canvas.getContext('2d');
-  const W = canvas.width;
-  const H = canvas.height;
-  const groundY = Math.round(H * GROUND_RATIO);
-  const views = [];
-  const cam = { x: WORLD_W / 2, z: 0.7, shake: 0 };
-  const tweens = [];
-  const fx = [];
-  const texts = [];
-  const shots = [];
-  let arena = { background: null, floor: null };
-  let highlights = [];
-  let hlColor = '#37e6ff';
-  let time = 0;
-  let raf = 0;
-  let last = 0;
-  let running = false;
+  let arenaId = options.arenaId || 1;
+  let state = null;
+  let hoverCell = null;
 
-  // --- арена ---
-  function setArena(arg) {
-    if (arg && typeof arg === 'object') {
-      arena = { background: arg.background || null, floor: arg.floor || null };
+  // BMActionRange state
+  let actionRange = {
+    cells: [],
+    color: 'red', // 'red' | 'green'
+    mode: null,   // 'move' | 'teleport' | 'attack' | null
+    alpha: 0,
+    targetAlpha: 0,
+  };
+
+  // Камера (BMScreenBattle.battleViewHandler)
+  const cam = {
+    x: WORLD_W * 0.5,
+    y: GROUND_Y,
+    scale: 1,
+    targetScale: 1,
+    zoomMode: 'auto', // 'auto' | 'in' | 'out'
+    manualFocusSide: null,
+  };
+
+  const motions = {
+    player: { kind: 'idle', progress: 0, shutdown: false, droneActive: false },
+    enemy: { kind: 'idle', progress: 0, shutdown: false, droneActive: false },
+  };
+  const facings = { player: 1, enemy: -1 };
+
+  const effects = [];
+  const projectiles = [];
+  const floatTexts = [];
+  const smokeParticles = [];
+
+  let rafId = 0;
+  let lastTs = 0;
+  let timeSec = 0;
+  let ambientAcc = 0;
+  let bgName = `Grp_background_${arenaId}`;
+  let floorName = `Grp_floor_${arenaId}`;
+
+  function syncArenaAssets(id) {
+    arenaId = clamp(Number(id) || 1, 1, 9);
+    bgName = `Grp_background_${arenaId}`;
+    floorName = `Grp_floor_${arenaId}`;
+    Assets.loadBackground(bgName);
+    Assets.loadBackground(floorName);
+    Assets.loadBackground(MECH_SHADOW);
+    Assets.loadUi(BATTLE_UI.rangeLine, 1);
+    Assets.loadUi(BATTLE_UI.rangeLine, 2);
+    Assets.loadUi(BATTLE_UI.rangeBorder, 1);
+    Assets.loadUi(BATTLE_UI.rangeBorder, 2);
+    Assets.loadUi(BATTLE_UI.moveArrow, 1);
+    Assets.loadUi(BATTLE_UI.moveArrow, 2);
+    Assets.loadUi(BATTLE_UI.teleportArrow, 1);
+  }
+  syncArenaAssets(arenaId);
+
+  const getCellX = (cell) => clamp(cell, 0, ARENA.SIZE - 1) * CELL_PX + CELL_PX * 0.5;
+
+  function ensureCanvasSize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.round(STAGE_W * dpr);
+    const targetH = Math.round(STAGE_H * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    return dpr;
+  }
+
+  function updateCamera(dt) {
+    const fpsSteps = dt * ANIM.FPS;
+    const pCell = state && state.player ? state.player.cell : 3;
+    const eCell = state && state.enemy ? state.enemy.cell : 6;
+    const pX = getCellX(pCell);
+    const eX = getCellX(eCell);
+    const minX = Math.min(pX, eX);
+    const maxX = Math.max(pX, eX);
+
+    let desiredScale = 1;
+    let desiredX = (pX + eX) * 0.5;
+
+    if (cam.zoomMode === 'out') {
+      desiredScale = ARENA.VIEW_SCALE_MINIMUM;
+    } else if (cam.zoomMode === 'in') {
+      desiredScale = 1;
+      const activeSide = (state && state.turn) || 'player';
+      desiredX = activeSide === 'enemy' ? eX : pX;
     } else {
-      const a = ARENAS.find((x) => x.id === arg) || ARENAS[0];
-      arena = { background: a.background, floor: a.floor };
+      // Автозум по BMScreenBattle.battleViewHandler
+      const pad = 160 * ARENA.DISTANCE_FROM_MECHS_TO_SCREEN_BORDERS_RATIO;
+      const span = Math.max(STAGE_W, (maxX - minX) + pad);
+      desiredScale = clamp(STAGE_W / span, ARENA.VIEW_SCALE_MINIMUM, 1);
     }
-    bgImg(arena.background); bgImg(arena.floor); bgImg(SHADOW_NAME);
-  }
 
-  // --- мехи ---
-  function setMechs(mechs, cells) {
-    views.length = 0;
-    const start = cells || (ARENA.START_POSITIONS && ARENA.START_POSITIONS[0]) || [4, 5];
-    mechs.forEach((m, i) => {
-      const v = createView(m, start[i] != null ? start[i] : i * 3 + 2);
-      views.push(v);
-    });
-    views.forEach((v, i) => {
-      const o = views[1 - i];
-      if (o) v.facing = o.x >= v.x ? 1 : -1;
-    });
-    snapCamera();
-  }
-  const getView = (i) => views[i];
+    cam.targetScale = desiredScale;
+    const scaleStep = clamp(fpsSteps / ARENA.ZOOM_VIEW_CHANGE_FRAMES, 0.04, 1);
+    cam.scale += (cam.targetScale - cam.scale) * scaleStep;
 
-  function tween(dur, fn) {
-    return new Promise((resolve) => {
-      if (dur <= 0) { fn(1); resolve(); return; }
-      tweens.push({ t: 0, dur, fn, resolve });
-    });
-  }
+    const halfViewW = (STAGE_W * 0.5) / cam.scale;
+    const minCamX = Math.max(0, halfViewW - ARENA.ZOOM_OUT_MAIN_HOLDER_DISTANCE_FROM_BORDER);
+    const maxCamX = Math.min(WORLD_W, WORLD_W - halfViewW + ARENA.ZOOM_OUT_MAIN_HOLDER_DISTANCE_FROM_BORDER);
+    const clampedTargetX = minCamX < maxCamX ? clamp(desiredX, minCamX, maxCamX) : WORLD_W * 0.5;
 
-  // --- API действий (все возвращают Promise, завершающийся по окончании анимации) ---
-  function setHpRatio(i, r) { if (views[i]) views[i].hpRatio = clamp(r, 0, 1); }
-  function setShutdown(i, on) { if (views[i]) views[i].shutdown = !!on; }
-  function setCell(i, cell) { const v = views[i]; if (v) { v.cell = cell; v.x = cellX(cell); } }
-
-  /** mode: 'walk' | 'jump' | 'slide' (push/pull/recoil/retreat/advance) | 'charge' | 'teleport' */
-  function moveMech(i, toCell, opts = {}) {
-    const v = views[i];
-    if (!v) return Promise.resolve();
-    const mode = opts.mode || 'walk';
-    const from = v.x;
-    const to = cellX(toCell);
-    const cells = Math.abs(toCell - v.cell);
-    v.cell = toCell;
-    if (cells === 0 && mode !== 'teleport') return Promise.resolve();
-
-    if (mode === 'teleport') {
-      playEffect('effect_teleport', { x: from, y: -v.lift - 90 });
-      return tween(0.3, (p) => { v.alpha = 1 - p; }).then(() => {
-        v.x = to;
-        playEffect('effect_teleport', { x: to, y: -90 });
-        return tween(0.3, (p) => { v.alpha = p; });
-      });
-    }
-    if (mode === 'jump') {
-      const dur = ANIM.JUMPING_FRAMES / FPS;
-      const h = JUMP_HEIGHT + cells * 10;
-      return tween(dur, (p) => {
-        v.x = lerp(from, to, p); v.jumpU = p; v.lift = 4 * p * (1 - p) * h;
-        if (p >= 1) { v.jumpU = -1; v.lift = 0; }
-      });
-    }
-    if (mode === 'charge') {
-      v.charging = true;
-      return tween(0.35 + cells * 0.03, (p) => { v.x = lerp(from, to, p * p); })
-        .then(() => { v.charging = false; });
-    }
-    if (mode === 'slide') {
-      return tween(0.18 + cells * 0.08, (p) => { v.x = lerp(from, to, 1 - (1 - p) * (1 - p)); });
-    }
-    const speed = v.hpRatio <= ANIM.LIMP_HP_RATIO ? ANIM.LIMP_SPEED_MULT : 1;
-    const dur = (cells * ANIM.WALKING_FRAMES) / (FPS * speed);
-    v.walking = true;
-    return tween(dur, (p) => {
-      v.x = lerp(from, to, p);
-      if (p >= 1) v.walking = false;
-    });
-  }
-
-  function hitMech(i, o = {}) {
-    const v = views[i];
-    if (!v) return Promise.resolve();
-    v.flash = 1; v.shakeT = 0.3; cam.shake = Math.max(cam.shake, o.big ? 10 : 5);
-    const el = o.element || 'PHYSICAL';
-    const pos = partWorldPos(v, 'torso');
-    const done = playEffect(o.effect || ELEMENT_FX[el] || ELEMENT_FX.PHYSICAL, { x: pos.x, y: pos.y });
-    if (o.text != null || o.damage != null) {
-      addText(pos.x, pos.y - 60, o.text != null ? o.text : '-' + o.damage, { color: o.color || ELEMENT_COLOR[el] || '#fff', size: o.big ? 40 : 30 });
-    }
-    return done;
-  }
-
-  /** Отдача оружия без снаряда (ближний бой, дрон и т.п.). */
-  function fireWeapon(i, key) { const v = views[i]; if (v) v.recoil[key] = 1; }
-
-  /** kind: 'bullet' | 'beam' | 'lob' | 'chain'. weaponKey: 'side1'..'side4' | 'top1' | 'top2' | 'drone' | 'hook' */
-  function shoot(from, to, o = {}) {
-    const a = views[from]; const b = views[to];
-    if (!a || !b) return Promise.resolve();
-    const key = o.weaponKey || 'side1';
-    a.recoil[key] = 1;
-    const p0 = partWorldPos(a, key);
-    const p1 = partWorldPos(b, 'torso');
-    return new Promise((resolve) => {
-      shots.push({
-        kind: o.kind || 'bullet', p0, p1, color: o.color || ELEMENT_COLOR[o.element] || '#ffe08a',
-        t: 0, dur: o.duration || (o.kind === 'lob' ? 0.6 : o.kind === 'beam' ? 0.3 : 0.25), resolve,
-      });
-    });
-  }
-
-  function playEffect(name, o = {}) {
-    return waitEffect(name).then((e) => new Promise((resolve) => {
-      if (!e) { resolve(); return; }
-      const v = o.mech != null ? views[o.mech] : null;
-      const pos = v ? partWorldPos(v, o.part || 'torso') : { x: o.x != null ? o.x : (o.cell != null ? cellX(o.cell) : WORLD_W / 2), y: o.y != null ? o.y : -90 };
-      fx.push({ e, x: pos.x, y: pos.y, f: 0, scale: o.scale || 1, flip: o.flip ? -1 : 1, speed: o.speed || 1, resolve });
-    }));
-  }
-
-  function addText(x, y, text, o = {}) {
-    texts.push({ x, y, text: String(text), life: 0, dur: o.dur || 1.1, color: o.color || '#fff', size: o.size || 28 });
-  }
-
-  function killMech(i) {
-    const v = views[i];
-    if (!v) return Promise.resolve();
-    v.dead = true; cam.shake = 14;
-    playEffect('effect_explosionBig1', { mech: i });
-    return tween(1.2, (p) => { v.alpha = 1 - p; v.sink = p * 30; });
-  }
-
-  function setHighlights(cells, color) { highlights = cells || []; if (color) hlColor = color; }
-  function cellAtScreen(clientX, clientY) {
-    const r = canvas.getBoundingClientRect();
-    const sx = (clientX - r.left) * (W / r.width);
-    void clientY;
-    const wx = (sx - W / 2) / cam.z + cam.x;
-    const c = Math.floor(wx / CELL);
-    return c >= 0 && c < SIZE ? c : -1;
-  }
-
-  // --- камера ---
-  function targetCam() {
-    const act = views.filter((v) => !v.dead || v.alpha > 0.2);
-    if (!act.length) return { x: WORLD_W / 2, z: ZOOM_MIN };
-    const xs = act.map((v) => v.x);
-    const mn = Math.min(...xs); const mx = Math.max(...xs);
-    const z = clamp((W * 0.78) / (mx - mn + 460), ZOOM_MIN, ZOOM_MAX);
-    return { x: (mn + mx) / 2, z };
-  }
-  function clampCamX(x, z) {
-    const half = W / (2 * z);
-    const lo = half - 80; const hi = WORLD_W - half + 80;
-    return lo > hi ? WORLD_W / 2 : clamp(x, lo, hi);
-  }
-  function snapCamera() { const t = targetCam(); cam.z = t.z; cam.x = clampCamX(t.x, t.z); }
-
-  // --- update ---
-  function update(dt) {
-    dt = Math.min(dt, 0.1);
-    time += dt;
-    for (let i = tweens.length - 1; i >= 0; i--) {
-      const t = tweens[i];
-      t.t += dt;
-      const p = clamp(t.t / t.dur, 0, 1);
-      t.fn(p);
-      if (p >= 1) { tweens.splice(i, 1); t.resolve(); }
-    }
-    for (const v of views) {
-      v.breathF += dt * FPS;
-      if (v.walking) v.walkF += dt * FPS * (v.hpRatio <= ANIM.LIMP_HP_RATIO ? ANIM.LIMP_SPEED_MULT : 1);
-      else v.walkF = 0;
-      v.flash = Math.max(0, v.flash - dt * 4);
-      v.shakeT = Math.max(0, v.shakeT - dt);
-      for (const k of Object.keys(v.recoil)) v.recoil[k] = Math.max(0, v.recoil[k] - dt * 4);
-      syncLayout(v);
-    }
-    if (views.length === 2) {
-      const [a, b] = views;
-      if (Math.abs(a.x - b.x) > 1) { a.facing = b.x > a.x ? 1 : -1; b.facing = -a.facing; }
-    }
-    for (let i = fx.length - 1; i >= 0; i--) {
-      const f = fx[i];
-      f.f += dt * FPS * f.speed;
-      if (f.f >= f.e.images.length) { fx.splice(i, 1); f.resolve(); }
-    }
-    for (let i = shots.length - 1; i >= 0; i--) {
-      const s = shots[i];
-      s.t += dt;
-      if (s.t >= s.dur) { shots.splice(i, 1); s.resolve(); }
-    }
-    for (let i = texts.length - 1; i >= 0; i--) {
-      texts[i].life += dt;
-      if (texts[i].life >= texts[i].dur) texts.splice(i, 1);
-    }
-    const tc = targetCam();
-    const k = 1 - Math.exp(-dt * 6);
-    cam.z = lerp(cam.z, tc.z, k);
-    cam.x = clampCamX(lerp(cam.x, tc.x, k), cam.z);
-    cam.shake = Math.max(0, cam.shake - dt * 30);
-  }
-
-  // --- draw ---
-  function drawBackground() {
-    ctx.fillStyle = '#05070c';
-    ctx.fillRect(0, 0, W, H);
-    const bg = bgImg(arena.background);
-    if (bg) {
-      const iw = bg.naturalWidth || bg.width; const ih = bg.naturalHeight || bg.height;
-      const s = Math.max(W / iw, H / ih) * 1.06;
-      const px = -(cam.x - WORLD_W / 2) * 0.03;
-      ctx.drawImage(bg, (W - iw * s) / 2 + px, (H - ih * s) / 2, iw * s, ih * s);
+    const dx = clampedTargetX - cam.x;
+    if (Math.abs(dx) >= ARENA.MOVING_MAIN_HOLDER_MIN_CHANGE_IN_PIXELS) {
+      const moveFactor = 1 - Math.pow(1 - ARENA.MOVING_MAIN_HOLDER_PER_FRAME_RATIO, fpsSteps);
+      cam.x += dx * clamp(moveFactor, 0.05, 1);
     }
   }
 
-  function drawFloor() {
-    const half = W / (2 * cam.z);
-    const left = cam.x - half; const right = cam.x + half;
-    const fl = bgImg(arena.floor);
-    if (fl) {
-      const iw = fl.naturalWidth || fl.width; const ih = fl.naturalHeight || fl.height;
-      const tw = Math.max(64, Math.round(iw * (FLOOR_H / ih)));
-      for (let x = Math.floor((left - tw) / tw) * tw; x < right + tw; x += tw) ctx.drawImage(fl, x, FLOOR_TOP, tw + 1, FLOOR_H);
-    } else {
-      const g = ctx.createLinearGradient(0, FLOOR_TOP, 0, FLOOR_TOP + FLOOR_H);
-      g.addColorStop(0, '#2a3140'); g.addColorStop(1, '#0d1118');
-      ctx.fillStyle = g;
-      ctx.fillRect(left - 10, FLOOR_TOP, right - left + 20, FLOOR_H);
-    }
-    ctx.fillStyle = '#0b0f14';
-    ctx.fillRect(left - 10, FLOOR_TOP + FLOOR_H - 1, right - left + 20, 600);
-    // сетка клеток
-    ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 2;
-    ctx.beginPath();
-    for (let c = 0; c <= SIZE; c++) { ctx.moveTo(c * CELL, -4); ctx.lineTo(c * CELL, 10); }
-    ctx.stroke();
-    if (highlights.length) {
-      ctx.save();
-      ctx.globalAlpha = 0.35 + Math.sin(time * 6) * 0.15;
-      ctx.fillStyle = hlColor;
-      for (const c of highlights) if (c >= 0 && c < SIZE) ctx.fillRect(c * CELL + 8, -8, CELL - 16, 14);
-      ctx.restore();
+  function screenToCell(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) { return -1; }
+    const stageX = ((clientX - rect.left) / rect.width) * STAGE_W;
+    const worldX = (stageX - STAGE_W * 0.5) / cam.scale + cam.x;
+    const cell = Math.floor(worldX / CELL_PX);
+    return cell >= 0 && cell < ARENA.SIZE ? cell : -1;
+  }
+
+  function updateAmbientSmoke(dt) {
+    if (!state) { return; }
+    ambientAcc += dt;
+    if (ambientAcc < 0.16) { return; }
+    ambientAcc = 0;
+
+    for (const side of ['player', 'enemy']) {
+      const m = state[side];
+      if (!m || m.hp <= 0) { continue; }
+      const hpRatio = m.hpMax > 0 ? m.hp / m.hpMax : 1;
+      const heatRatio = m.heatMax > 0 ? m.heat / m.heatMax : 0;
+      const mx = getCellX(m.cell);
+
+      if (hpRatio <= ANIM.DAMAGED_EFFECT_HP_RATIO && Math.random() < 0.55) {
+        smokeParticles.push({
+          x: mx + (Math.random() - 0.5) * 34,
+          y: GROUND_Y - 75 - Math.random() * 40,
+          vx: (Math.random() - 0.5) * 18,
+          vy: -28 - Math.random() * 24,
+          r: 6 + Math.random() * 7,
+          life: 0,
+          maxLife: 0.7,
+          color: Math.random() < 0.3 ? '#ffb347' : '#3a404a',
+        });
+      }
+      if (heatRatio >= ANIM.OVERHEAT_EFFECT_RATIO && Math.random() < 0.7) {
+        smokeParticles.push({
+          x: mx + (Math.random() - 0.5) * 30,
+          y: GROUND_Y - 88,
+          vx: (Math.random() - 0.5) * 12,
+          vy: -42 - Math.random() * 20,
+          r: 7 + Math.random() * 8,
+          life: 0,
+          maxLife: 0.65,
+          color: '#ff6e2e',
+        });
+      }
     }
   }
 
-  function drawShadow(v) {
-    if (v.layout.empty) return;
-    const w = Math.max(120, (v.layout.rect.r - v.layout.rect.l) * 0.9 * MECH_SCALE) * (1 - clamp(v.lift / 400, 0, 0.5));
-    const sh = bgImg(SHADOW_NAME);
-    ctx.save();
-    ctx.globalAlpha = 0.55 * v.alpha;
-    if (sh) {
-      const iw = sh.naturalWidth || sh.width; const ih = sh.naturalHeight || sh.height;
-      const h = ih * (w / iw);
-      ctx.drawImage(sh, v.x - w / 2, -h / 2 + 4, w, h);
-    } else {
-      ctx.fillStyle = '#000';
-      ctx.beginPath(); ctx.ellipse(v.x, 4, w / 2, 12, 0, 0, TAU); ctx.fill();
+  function stepParticles(dt) {
+    const fpsSteps = dt * ANIM.FPS;
+
+    // BMActionRange alpha
+    if (actionRange.alpha < actionRange.targetAlpha) {
+      actionRange.alpha = Math.min(actionRange.targetAlpha, actionRange.alpha + ARENA.ACTION_RANGE_ALPHA_PER_FRAME * fpsSteps);
+    } else if (actionRange.alpha > actionRange.targetAlpha) {
+      actionRange.alpha = Math.max(actionRange.targetAlpha, actionRange.alpha - ARENA.ACTION_RANGE_ALPHA_PER_FRAME * fpsSteps);
     }
-    ctx.restore();
-  }
 
-  function drawMechWorld(v) {
-    drawShadow(v);
-    if (v.layout.empty) return;
-    renderViewOff(v);
-    const sx = v.shakeT > 0 ? Math.sin(time * 90) * 6 * (v.shakeT / 0.3) : 0;
-    ctx.save();
-    ctx.globalAlpha = v.alpha;
-    ctx.drawImage(v.off, v.x - v.ox * MECH_SCALE + sx, -v.lift + v.sink - v.oy * MECH_SCALE, v.off.width * MECH_SCALE, v.off.height * MECH_SCALE);
-    ctx.restore();
-  }
+    for (let i = smokeParticles.length - 1; i >= 0; i--) {
+      const p = smokeParticles[i];
+      p.life += dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.r += 10 * dt;
+      if (p.life >= p.maxLife) { smokeParticles.splice(i, 1); }
+    }
 
-  function drawShots() {
-    for (const s of shots) {
-      const p = clamp(s.t / s.dur, 0, 1);
-      ctx.save();
-      ctx.strokeStyle = s.color; ctx.fillStyle = s.color; ctx.lineCap = 'round';
-      if (s.kind === 'beam') {
-        ctx.globalAlpha = 1 - p; ctx.lineWidth = 10 * (1 - p) + 2;
-        ctx.shadowColor = s.color; ctx.shadowBlur = 20;
-        ctx.beginPath(); ctx.moveTo(s.p0.x, s.p0.y); ctx.lineTo(s.p1.x, s.p1.y); ctx.stroke();
-      } else if (s.kind === 'chain') {
-        const e = p < 0.5 ? p * 2 : 1;
-        ctx.lineWidth = 4; ctx.setLineDash([10, 6]);
-        ctx.beginPath(); ctx.moveTo(s.p0.x, s.p0.y);
-        ctx.lineTo(lerp(s.p0.x, s.p1.x, e), lerp(s.p0.y, s.p1.y, e)); ctx.stroke();
-      } else if (s.kind === 'lob') {
-        const x = lerp(s.p0.x, s.p1.x, p);
-        const y = lerp(s.p0.y, s.p1.y, p) - Math.sin(Math.PI * p) * 160;
-        ctx.beginPath(); ctx.arc(x, y, 10, 0, TAU); ctx.fill();
+    for (let i = effects.length - 1; i >= 0; i--) {
+      const e = effects[i];
+      e.age += dt;
+      if (e.age >= e.duration) { effects.splice(i, 1); }
+    }
+
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+      const pr = projectiles[i];
+      pr.t += dt / pr.duration;
+      if (pr.t >= 1) {
+        if (typeof pr.onHit === 'function' && !pr.hitCalled) {
+          pr.hitCalled = true;
+          pr.onHit();
+        }
+        projectiles.splice(i, 1);
+      }
+    }
+
+    // BMFlyingNumber.as physics
+    for (let i = floatTexts.length - 1; i >= 0; i--) {
+      const f = floatTexts[i];
+      if (f.delayFrames > 0) {
+        f.delayFrames -= fpsSteps;
+        continue;
+      }
+      if (!f.started) {
+        f.started = true;
+        f.y = f.startY;
+      }
+      if (!f.stopped) {
+        f.y += f.vy * fpsSteps;
+        f.vy *= Math.pow(ANIM.FLYING_NUMBER_Y_REDUCE_RATIO, fpsSteps);
+        if (Math.abs(f.vy) < ANIM.FLYING_NUMBER_Y_MIN) { f.stopped = true; }
+      } else if (f.holdFrames > 0) {
+        f.holdFrames -= fpsSteps;
       } else {
-        for (let k = 0; k < 4; k++) {
-          const q = clamp(p - k * 0.06, 0, 1);
-          ctx.globalAlpha = 1 - k * 0.22;
+        const shrink = Math.pow(0.7, fpsSteps);
+        f.scale *= shrink;
+        f.alpha *= shrink;
+        if (f.alpha < 0.05) { floatTexts.splice(i, 1); }
+      }
+    }
+  }
+
+  function drawBackground() {
+    const bg = Assets.getCachedAssetImage('backgrounds', bgName);
+    if (Assets.isImageReady(bg)) {
+      const scale = Math.max(STAGE_W / bg.width, STAGE_H / bg.height);
+      const dw = bg.width * scale;
+      const dh = bg.height * scale;
+      const parallax = ((cam.x - WORLD_W * 0.5) / WORLD_W) * 40;
+      ctx.drawImage(bg, (STAGE_W - dw) * 0.5 - parallax, (STAGE_H - dh) * 0.5, dw, dh);
+    } else {
+      const g = ctx.createLinearGradient(0, 0, 0, STAGE_H);
+      g.addColorStop(0, '#121a26');
+      g.addColorStop(0.7, '#1c2533');
+      g.addColorStop(1, '#090c12');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+    }
+  }
+
+  function drawFloorWorld() {
+    const fl = Assets.getCachedAssetImage('backgrounds', floorName);
+    if (Assets.isImageReady(fl)) {
+      const tileW = fl.width;
+      const drawY = GROUND_Y - 36;
+      const drawH = Math.max(fl.height, 190);
+      for (let x = -200; x < WORLD_W + 200; x += tileW) {
+        ctx.drawImage(fl, x, drawY, tileW + 1, drawH);
+      }
+    } else {
+      const fg = ctx.createLinearGradient(0, GROUND_Y, 0, GROUND_Y + 180);
+      fg.addColorStop(0, '#2c3647');
+      fg.addColorStop(1, '#121720');
+      ctx.fillStyle = fg;
+      ctx.fillRect(-200, GROUND_Y, WORLD_W + 400, 180);
+    }
+
+    // Деления клеток 0..9 (шаг 200px)
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.lineWidth = 2;
+    for (let i = 0; i <= ARENA.SIZE; i++) {
+      const gx = i * CELL_PX;
+      ctx.beginPath();
+      ctx.moveTo(gx, GROUND_Y - 6);
+      ctx.lineTo(gx, GROUND_Y + 18);
+      ctx.stroke();
+    }
+
+    // Подсветка клетки при наведении
+    if (hoverCell !== null && hoverCell >= 0 && hoverCell < ARENA.SIZE) {
+      const hx = hoverCell * CELL_PX;
+      ctx.fillStyle = 'rgba(255, 210, 90, 0.14)';
+      ctx.fillRect(hx + 6, GROUND_Y - 10, CELL_PX - 12, 24);
+      ctx.strokeStyle = 'rgba(255, 210, 90, 0.7)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(hx + 6, GROUND_Y - 10, CELL_PX - 12, 24);
+    }
+    ctx.restore();
+  }
+
+  function drawActionRangeWorld() {
+    if (actionRange.alpha <= 0.01 || !actionRange.cells.length) { return; }
+
+    const isGreen = actionRange.color === 'green';
+    const frameIdx = isGreen ? 2 : 1;
+    const lineImg = tryUiImg(BATTLE_UI.rangeLine, frameIdx);
+    const borderImg = tryUiImg(BATTLE_UI.rangeBorder, frameIdx);
+    const lineColor = isGreen ? 'rgba(72, 235, 118, 0.55)' : 'rgba(255, 78, 66, 0.55)';
+    const fillColor = isGreen ? 'rgba(60, 220, 110, 0.16)' : 'rgba(255, 70, 58, 0.16)';
+
+    const baseY = GROUND_Y + ARENA.ACTION_RANGE_Y_OFFSET;
+    const lineStep = CELL_PX / ARENA.ACTION_RANGE_LINES_IN_STEP; // 40px
+    const cellSet = new Set(actionRange.cells);
+
+    ctx.save();
+    ctx.globalAlpha = actionRange.alpha;
+
+    for (const c of actionRange.cells) {
+      if (c < 0 || c >= ARENA.SIZE) { continue; }
+      const x0 = c * CELL_PX;
+
+      // Полоса по полу
+      ctx.fillStyle = fillColor;
+      ctx.fillRect(x0 + 2, baseY - 6, CELL_PX - 4, 22);
+
+      // 5 вертикальных линий на клетку (BMActionRange.LINES_IN_STEP)
+      for (let i = 0; i < ARENA.ACTION_RANGE_LINES_IN_STEP; i++) {
+        const lx = x0 + i * lineStep + lineStep * 0.5;
+        if (Assets.isImageReady(lineImg)) {
+          ctx.drawImage(lineImg, lx - lineImg.width * 0.5, baseY - lineImg.height);
+        } else {
+          const g = ctx.createLinearGradient(0, baseY - 95, 0, baseY);
+          g.addColorStop(0, 'rgba(0,0,0,0)');
+          g.addColorStop(1, lineColor);
+          ctx.fillStyle = g;
+          ctx.fillRect(lx - 2, baseY - 95, 4, 95);
+        }
+      }
+
+      // Границы диапазона на краях
+      if (!cellSet.has(c - 1)) {
+        if (Assets.isImageReady(borderImg)) {
+          ctx.drawImage(borderImg, x0 - borderImg.width * 0.5, baseY - borderImg.height);
+        } else {
+          ctx.fillStyle = lineColor;
+          ctx.fillRect(x0, baseY - 115, 4, 115);
+        }
+      }
+      if (!cellSet.has(c + 1)) {
+        if (Assets.isImageReady(borderImg)) {
+          ctx.drawImage(borderImg, x0 + CELL_PX - borderImg.width * 0.5, baseY - borderImg.height);
+        } else {
+          ctx.fillStyle = lineColor;
+          ctx.fillRect(x0 + CELL_PX - 4, baseY - 115, 4, 115);
+        }
+      }
+
+      // Стрелка выбора клетки для прыжка / телепорта
+      if (isGreen && (actionRange.mode === 'move' || actionRange.mode === 'teleport')) {
+        const arrowName = actionRange.mode === 'teleport' ? BATTLE_UI.teleportArrow : BATTLE_UI.moveArrow;
+        const arrowImg = tryUiImg(arrowName, 1);
+        const bob = Math.sin(timeSec * 6) * 5;
+        const ax = x0 + CELL_PX * 0.5;
+        const ay = baseY - 62 + bob;
+        if (Assets.isImageReady(arrowImg)) {
+          drawSpriteCentered(ctx, arrowImg, ax, ay, 0, 0.9, hoverCell === c ? 1 : 0.72);
+        } else {
+          ctx.fillStyle = hoverCell === c ? '#8bffa8' : 'rgba(110, 245, 145, 0.7)';
           ctx.beginPath();
-          ctx.arc(lerp(s.p0.x, s.p1.x, q), lerp(s.p0.y, s.p1.y, q), 7 - k, 0, TAU);
+          ctx.moveTo(ax, ay + 16);
+          ctx.lineTo(ax - 12, ay - 6);
+          ctx.lineTo(ax + 12, ay - 6);
+          ctx.closePath();
           ctx.fill();
         }
       }
-      ctx.restore();
     }
-  }
 
-  function drawFx() {
-    for (const f of fx) {
-      const img = f.e.images[Math.min(Math.floor(f.f), f.e.images.length - 1)];
-      if (!img || !ready(img)) continue;
-      const iw = img.naturalWidth || img.width; const ih = img.naturalHeight || img.height;
-      ctx.save();
-      ctx.translate(f.x, f.y);
-      ctx.scale(f.flip * f.scale, f.scale);
-      ctx.drawImage(img, -iw / 2, -ih / 2, iw, ih);
-      ctx.restore();
-    }
-    ctx.textAlign = 'center'; ctx.lineJoin = 'round';
-    for (const t of texts) {
-      const p = t.life / t.dur;
-      ctx.save();
-      ctx.globalAlpha = 1 - clamp((p - 0.6) / 0.4, 0, 1);
-      ctx.font = `bold ${t.size}px sans-serif`;
-      ctx.lineWidth = 5; ctx.strokeStyle = '#000';
-      const y = t.y - p * 70;
-      ctx.strokeText(t.text, t.x, y);
-      ctx.fillStyle = t.color; ctx.fillText(t.text, t.x, y);
-      ctx.restore();
-    }
-  }
-
-  function draw() {
-    drawBackground();
-    ctx.save();
-    const sx = cam.shake ? (Math.random() - 0.5) * cam.shake : 0;
-    const sy = cam.shake ? (Math.random() - 0.5) * cam.shake : 0;
-    ctx.translate(W / 2 + sx, groundY + sy);
-    ctx.scale(cam.z, cam.z);
-    ctx.translate(-cam.x, 0);
-    drawFloor();
-    for (const v of views) drawMechWorld(v);
-    drawShots();
-    drawFx();
     ctx.restore();
   }
 
-  function frame(ts) {
-    if (!running) return;
-    const dt = last ? (ts - last) / 1000 : 0;
-    last = ts;
-    update(dt);
-    draw();
-    raf = requestAnimationFrame(frame);
-  }
-  function start() { if (running) return; running = true; last = 0; raf = requestAnimationFrame(frame); }
-  function stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
-  function destroy() { stop(); views.length = 0; tweens.length = 0; fx.length = 0; texts.length = 0; shots.length = 0; }
+  function drawTurnMarkerWorld(mechState, isPlayer) {
+    if (!mechState || mechState.hp <= 0) { return; }
+    const mx = getCellX(mechState.cell);
+    const pulse = 0.85 + Math.sin(timeSec * 5) * 0.15;
+    const markerName = isPlayer ? BATTLE_UI.turnMarker1 : BATTLE_UI.turnMarker2;
+    const markerImg = tryUiImg(markerName, 1);
 
-  setArena(options.arena || 1);
+    ctx.save();
+    ctx.translate(mx, GROUND_Y + 6);
+    if (Assets.isImageReady(markerImg)) {
+      ctx.globalAlpha = 0.85 * pulse;
+      ctx.drawImage(markerImg, -markerImg.width * 0.5, -markerImg.height * 0.5);
+    } else {
+      ctx.strokeStyle = isPlayer ? 'rgba(92, 235, 132, 0.75)' : 'rgba(255, 102, 86, 0.75)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 64 * pulse, 18 * pulse, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawParticlesWorld() {
+    // Дым/искры повреждений и перегрева
+    for (const p of smokeParticles) {
+      const a = 1 - p.life / p.maxLife;
+      ctx.save();
+      ctx.globalAlpha = a * 0.65;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Снаряды и лучи
+    for (const pr of projectiles) {
+      const p = clamp(pr.t, 0, 1);
+      if (pr.beam) {
+        ctx.save();
+        ctx.globalAlpha = 1 - p * 0.65;
+        ctx.strokeStyle = pr.color || '#5cf0ff';
+        ctx.lineWidth = Math.max(2, (1 - p) * 12);
+        ctx.beginPath();
+        ctx.moveTo(pr.fromX, pr.fromY);
+        ctx.lineTo(pr.toX, pr.toY);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(1, (1 - p) * 4);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        const px = pr.fromX + (pr.toX - pr.fromX) * p;
+        const arcY = pr.arc ? -Math.sin(p * Math.PI) * pr.arc : 0;
+        const py = pr.fromY + (pr.toY - pr.fromY) * p + arcY;
+        ctx.save();
+        ctx.fillStyle = pr.color || '#ffbe42';
+        ctx.shadowColor = pr.color || '#ffbe42';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(px, py, pr.radius || 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Покадровые эффекты из sorted/effects/
+    for (const e of effects) {
+      const eff = Assets.getCachedEffect(e.name);
+      if (!eff || !eff.images || !eff.images.length) { continue; }
+      const idx = Math.min(eff.images.length - 1, Math.floor((e.age / e.duration) * eff.images.length));
+      const img = eff.images[idx];
+      if (!Assets.isImageReady(img)) { continue; }
+      ctx.save();
+      ctx.translate(e.x, e.y);
+      ctx.scale((e.flipX ? -1 : 1) * (e.scale || 1), e.scale || 1);
+      ctx.drawImage(img, -img.width * 0.5, -img.height * 0.5);
+      ctx.restore();
+    }
+
+    // Летающие цифры урона (BMFlyingNumber)
+    for (const f of floatTexts) {
+      if (f.delayFrames > 0) { continue; }
+      ctx.save();
+      ctx.globalAlpha = clamp(f.alpha, 0, 1);
+      ctx.translate(f.x, f.y);
+      ctx.scale(f.scale, f.scale);
+      ctx.font = '900 28px "Segoe UI", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#090b10';
+      ctx.strokeText(f.text, 0, 0);
+      ctx.fillStyle = f.color || '#ffe259';
+      ctx.fillText(f.text, 0, 0);
+      ctx.restore();
+    }
+  }
+
+  function renderOnce() {
+    const dpr = ensureCanvasSize();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, STAGE_W, STAGE_H);
+
+    drawBackground();
+
+    ctx.save();
+    ctx.translate(STAGE_W * 0.5, GROUND_Y);
+    ctx.scale(cam.scale, cam.scale);
+    ctx.translate(-cam.x, -GROUND_Y);
+
+    drawFloorWorld();
+    drawActionRangeWorld();
+
+    if (state) {
+      const activeSide = state.turn || 'player';
+      if (state[activeSide]) {
+        drawTurnMarkerWorld(state[activeSide], activeSide === 'player');
+      }
+
+      if (state.player) {
+        drawMech(ctx, state.player.mech, {
+          x: getCellX(state.player.cell),
+          y: GROUND_Y,
+          facing: facings.player,
+          scale: ARENA.MECH_SIZE_RATIO,
+          t: timeSec,
+          motion: motions.player,
+          hpRatio: state.player.hpMax > 0 ? state.player.hp / state.player.hpMax : 1,
+          heatRatio: state.player.heatMax > 0 ? state.player.heat / state.player.heatMax : 0,
+        });
+      }
+
+      if (state.enemy) {
+        drawMech(ctx, state.enemy.mech, {
+          x: getCellX(state.enemy.cell),
+          y: GROUND_Y,
+          facing: facings.enemy,
+          scale: ARENA.MECH_SIZE_RATIO,
+          t: timeSec,
+          motion: motions.enemy,
+          hpRatio: state.enemy.hpMax > 0 ? state.enemy.hp / state.enemy.hpMax : 1,
+          heatRatio: state.enemy.heatMax > 0 ? state.enemy.heat / state.enemy.heatMax : 0,
+        });
+      }
+    }
+
+    drawParticlesWorld();
+    ctx.restore();
+  }
+
+  function loop(ts) {
+    if (!rafId) { return; }
+    const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 1 / 30;
+    lastTs = ts;
+    timeSec += dt;
+
+    updateCamera(dt);
+    updateAmbientSmoke(dt);
+    stepParticles(dt);
+    renderOnce();
+    rafId = requestAnimationFrame(loop);
+  }
+
   return {
-    setArena, setMechs, getView, setCell, setHpRatio, setShutdown,
-    moveMech, hitMech, fireWeapon, shoot, playEffect, addText, killMech,
-    setHighlights, cellAtScreen, partWorldPos: (i, key) => (views[i] ? partWorldPos(views[i], key) : null),
-    update, draw, start, stop, destroy, tween,
+    setArena(id) { syncArenaAssets(id); },
+
+    setState(next) {
+      state = next;
+      if (next && next.player && next.enemy) {
+        const autoDir = next.player.cell <= next.enemy.cell ? 1 : -1;
+        facings.player = autoDir;
+        facings.enemy = -autoDir;
+        motions.player.shutdown = !!next.player.shutdown;
+        motions.enemy.shutdown = !!next.enemy.shutdown;
+        motions.player.droneActive = !!next.player.droneActive;
+        motions.enemy.droneActive = !!next.enemy.droneActive;
+      }
+    },
+
+    setHoverCell(cell) {
+      hoverCell = typeof cell === 'number' && cell >= 0 && cell < ARENA.SIZE ? cell : null;
+    },
+
+    setHighlight(cells, color = 'red', mode = null) {
+      const arr = Array.isArray(cells) ? cells : [];
+      actionRange.cells = arr;
+      actionRange.color = color === 'green' || color === '#3fbf6f' ? 'green' : 'red';
+      actionRange.mode = mode;
+      actionRange.targetAlpha = arr.length ? 1 : 0;
+    },
+
+    clearHighlight() {
+      actionRange.cells = [];
+      actionRange.mode = null;
+      actionRange.targetAlpha = 0;
+    },
+
+    setZoom(mode) {
+      if (mode === 'in' || mode === 'out' || mode === 'auto') {
+        cam.zoomMode = mode;
+      }
+    },
+
+    zoomIn() {
+      cam.zoomMode = cam.zoomMode === 'out' ? 'auto' : 'in';
+      return cam.zoomMode;
+    },
+
+    zoomOut() {
+      cam.zoomMode = cam.zoomMode === 'in' ? 'auto' : 'out';
+      return cam.zoomMode;
+    },
+
+    getZoomMode() { return cam.zoomMode; },
+
+    screenToCell,
+    getCellX,
+    getGroundY: () => GROUND_Y,
+
+    setMechMotion(side, motion) {
+      const m = motions[side];
+      if (!m) { return; }
+      Object.assign(m, motion || { kind: 'idle', progress: 0 });
+    },
+
+    setMechFacing(side, facing) {
+      if (side === 'player' || side === 'enemy') {
+        facings[side] = facing === -1 ? -1 : 1;
+      }
+    },
+
+    spawnEffect(name, worldX, worldY, opts = {}) {
+      if (!name) { return; }
+      const entry = Assets.getUiCatalogEntry(name);
+      const frames = (entry && entry.frames) || opts.frames || 10;
+      const fps = opts.fps || ANIM.FPS;
+      Assets.loadEffect(name);
+      effects.push({
+        name,
+        x: worldX,
+        y: worldY,
+        scale: opts.scale || 1,
+        flipX: !!opts.flipX,
+        age: 0,
+        duration: Math.max(0.25, frames / fps),
+      });
+    },
+
+    spawnProjectile(opts = {}) {
+      const fromX = opts.fromX !== undefined ? opts.fromX : getCellX(opts.fromCell || 0);
+      const toX = opts.toX !== undefined ? opts.toX : getCellX(opts.toCell || 0);
+      const fromY = opts.fromY !== undefined ? opts.fromY : GROUND_Y - 90;
+      const toY = opts.toY !== undefined ? opts.toY : GROUND_Y - 82;
+      projectiles.push({
+        fromX,
+        fromY,
+        toX,
+        toY,
+        color: opts.color || '#ffb84d',
+        radius: opts.radius || 7,
+        arc: opts.arc || 0,
+        beam: !!opts.beam,
+        duration: Math.max(0.12, opts.duration || 0.28),
+        t: 0,
+        onHit: opts.onHit || null,
+        hitCalled: false,
+      });
+    },
+
+    spawnFloatText(cellOrX, text, color = '#ffe259', delayIndex = 0) {
+      const x = typeof cellOrX === 'number' && cellOrX < ARENA.SIZE ? getCellX(cellOrX) : Number(cellOrX) || 0;
+      const startY = GROUND_Y - 115 + ANIM.FLYING_NUMBER_Y_ADDON;
+      floatTexts.push({
+        x,
+        y: startY,
+        startY,
+        text: String(text),
+        color,
+        vy: ANIM.FLYING_NUMBER_INIT_Y_SPEED,
+        delayFrames: Math.max(0, delayIndex) * ANIM.FLYING_NUMBER_DELAY_FRAMES,
+        holdFrames: ANIM.FLYING_NUMBER_HOLD_FRAMES,
+        started: delayIndex === 0,
+        stopped: false,
+        scale: 1,
+        alpha: 1,
+      });
+    },
+
+    renderOnce,
+
+    start() {
+      if (rafId) { return; }
+      lastTs = 0;
+      rafId = requestAnimationFrame(loop);
+    },
+
+    stop() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    },
+
+    destroy() {
+      this.stop();
+      effects.length = 0;
+      projectiles.length = 0;
+      floatTexts.length = 0;
+      smokeParticles.length = 0;
+    },
   };
 }
-
-// ---------------------------------------------------------------------------
-// 5. Превью меха для Ангара (#hangar-canvas 480x420). Вызывать каждый кадр с t в секундах.
-// ---------------------------------------------------------------------------
-const previewViews = new WeakMap();
-export function drawMechPreview(canvas, mech, opts = {}) {
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width; const H = canvas.height;
-  ctx.clearRect(0, 0, W, H);
-  if (!mech) return;
-  let v = previewViews.get(mech);
-  if (!v) { v = createView(mech, 0); previewViews.set(mech, v); }
-  v.facing = opts.facing || 1;
-  v.breathF = (opts.t || 0) * FPS;
-  syncLayout(v);
-  if (v.layout.empty) return;
-  renderViewOff(v);
-  const s = Math.min((W * 0.94) / v.off.width, (H * 0.94) / v.off.height, 1.4);
-  const dw = v.off.width * s; const dh = v.off.height * s;
-  ctx.drawImage(v.off, (W - dw) / 2, H - dh - H * 0.03, dw, dh);
-}
-
-export const RENDER_CONSTANTS = Object.freeze({ CELL, SIZE, WORLD_W, SPRITES_FACE_RIGHT });
