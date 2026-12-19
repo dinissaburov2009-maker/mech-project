@@ -1,12 +1,7 @@
-name: Pack Repo for AI
+name: Pack AI Context
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ main ]
-    paths-ignore:
-      - 'AI_*.txt'
-      - 'data/items.json'
 
 permissions:
   contents: write
@@ -14,246 +9,229 @@ permissions:
 jobs:
   pack:
     runs-on: ubuntu-latest
-    if: github.actor != 'github-actions[bot]'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
 
-      - name: Download items, pack formulas and build AI dumps
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Build ai_packs/
         run: |
           python3 - << 'PYEOF'
-          import io
+          import os
           import json
-          import pathlib
-          import urllib.request
-          import zipfile
+          import glob
 
-          ROOT = pathlib.Path(".")
-          ITEMS_URL = "https://raw.githubusercontent.com/Enegg/Item-packs/master/items.json"
-          PY_REF_ZIP_URL = "https://github.com/Enegg/supermechs/archive/refs/heads/master.zip"
+          OUT_DIR = "ai_packs"
+          AS_ROOT = "extracted/bmmClientCC/script/scripts"
+          os.makedirs(OUT_DIR, exist_ok=True)
 
-          BIN_EXT = {
-              ".png",".jpg",".jpeg",".gif",".webp",".bmp",".ico",".svg",
-              ".mp3",".wav",".ogg",".m4a",".swf",".apk",".zip",".7z",".rar",
-              ".ttf",".otf",".woff",".woff2",".pdf",".exe",".dll",".so",".bin",".dat",".abc"
-          }
-          SKIP_DIRS = {".git", "node_modules", "__pycache__", "data"}
-          LIB_MARKERS = (
-              "/fl/", "/flash/", "/starling/", "/feathers/", "/greensock/",
-              "/away3d/", "/box2d/", "/nape/", "/mx/", "/com/adobe/",
-              "/org/puremvc/", "/org/as3commons/", "/com/hurlant/"
-          )
-          NOISE_MARKERS = (
-              "/basebuilding/", "/clan/", "/clanwars/", "/chat/", "/shop/",
-              "/buystarterpack/", "/specialoffers/", "/ads/", "/facebook/",
-              "/gameofwhales/", "/kin/", "/kinshop/", "/mining/", "/raid/",
-              "/ladder", "/ranking", "/replays", "/friends", "/quests/",
-              "/news/", "/legal", "/uanalytics/", "/skein/", "/fzip/",
-              "/remoting/", "/admintools/", "/welcome", "/tutorial",
-              "/convertlegacyitems/", "/contentpacklibrary/", "/battlecredits/",
-              "/worldmap/", "/missionbasemap/", "/animationsequences/",
-              "/googlegames", "/android", "/beta/", "/extraoptions/",
-              "/languages/", "/levelup/", "/loadexternallibrary/",
-              "/neweconomygold", "/dailylevel", "/inventorygrace",
-              "extracted/itemslibrary", "extracted/soundslibrary",
-              "extracted/generallibrary/", "extracted/generallibraryext/"
-          )
-          MUST_HAVE_CORE = (
-              "bmbattlemanager.as", "bmscreenbattle", "bmmechview", "bmmechstructure",
-              "bmmechbattledata", "bmbattleturndata", "bmmechdrone", "bmitemdata",
-              "bmplayerdata", "bmplayeritemdata", "bmdatamanager",
-              "bmscreenworkshop", "bmeffecstmanager", "bmsoundmanager",
-              "bmmechstatsresolver", "bmitempropertiespanel", "bmactionrange",
-              "bmflyingnumber", "bmbar", "mobiles/effects/", "itemrarityresolver"
-          )
 
-          def fetch_bytes(url: str) -> bytes:
-              req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-              with urllib.request.urlopen(req, timeout=30) as resp:
-                  return resp.read()
+          def write_files_pack(out_name, paths):
+              seen = set()
+              ordered = []
+              for p in paths:
+                  norm = p.replace("\\", "/")
+                  if os.path.isfile(norm) and norm not in seen:
+                      seen.add(norm)
+                      ordered.append(norm)
 
-          # 1. Download data/items.json
-          data_dir = ROOT / "data"
-          data_dir.mkdir(exist_ok=True)
-          items_path = data_dir / "items.json"
-          items_info = []
-          try:
-              raw_items = fetch_bytes(ITEMS_URL)
-              parsed_items = json.loads(raw_items.decode("utf-8"))
-              items_path.write_bytes(raw_items)
-              items_list = parsed_items.get("items", []) if isinstance(parsed_items, dict) else parsed_items
-              items_info.append(f"Total items: {len(items_list)}")
-              if items_list:
-                  items_info.append("Sample item[0]:\n" + json.dumps(items_list[0], ensure_ascii=False, indent=2)[:1500])
-              if isinstance(parsed_items, dict) and "spritesMap" in parsed_items:
-                  smap = parsed_items["spritesMap"]
-                  items_info.append(f"spritesSheet: {parsed_items.get('spritesSheet')} | spritesMap entries: {len(smap)}")
-                  items_info.append("Sample spritesMap: " + json.dumps(dict(list(smap.items())[:3]), ensure_ascii=False))
-          except Exception as e:
-              items_info.append(f"Failed to fetch items.json: {e}")
+              out_path = os.path.join(OUT_DIR, out_name)
+              with open(out_path, "w", encoding="utf-8") as out:
+                  out.write(f"# PACK: {out_name} | FILES: {len(ordered)}\n\n")
+                  for p in ordered:
+                      out.write(f"{'=' * 70}\nFILE: {p}\n{'=' * 70}\n")
+                      try:
+                          with open(p, "r", encoding="utf-8", errors="ignore") as f:
+                              out.write(f.read())
+                      except Exception as e:
+                          out.write(f"[READ ERROR: {e}]\n")
+                      out.write("\n\n")
+              size_kb = os.path.getsize(out_path) / 1024.0
+              print(f"Created {out_path} ({len(ordered)} files, {size_kb:.1f} KB)")
 
-          # 2. Download Enegg/supermechs src/*.py into AI_FORMULAS_REF.txt
-          ref_sections = [
-              "=== SUPER MECHS EXACT FORMULAS & MECHANICS REFERENCE (Enegg/supermechs) ===",
-              "", "--- DATA/ITEMS.JSON STRUCTURE ---", *items_info, ""
+
+          def collect_globs(patterns):
+              res = []
+              for pat in patterns:
+                  res.extend(sorted(glob.glob(os.path.join(AS_ROOT, pat))))
+              return res
+
+
+          # 1. Project code
+          project_files = [
+              "index.html",
+              "css/style.css",
+              "js/config.js",
+              "js/audio.js",
+              "js/assets.js",
+              "js/items.js",
+              "js/mech.js",
+              "js/render.js",
+              "js/battle.js",
+              "js/ai.js",
+              "js/hangar.js",
+              "js/campaign.js",
+              "js/main.js",
+              "sort_assets.py",
+              ".github/workflows/extract-assets.yml",
+              ".github/workflows/sort.yml",
           ]
-          try:
-              zip_bytes = fetch_bytes(PY_REF_ZIP_URL)
-              with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
-                  py_names = sorted(
-                      n for n in zf.namelist()
-                      if "/src/" in n and n.endswith(".py")
-                      and not n.endswith(("/__init__.py", "/_compat.py", "/exceptions.py", "/typeshed.py"))
-                  )
-                  ref_sections.append(f"Included Python reference files: {len(py_names)}\n")
-                  for name in py_names:
-                      short_name = name.split("/src/", 1)[1]
-                      code = zf.read(name).decode("utf-8", errors="replace")
-                      ref_sections.append(f"\n===== PY_REF: {short_name} =====\n{code}\n")
-          except Exception as e:
-              ref_sections.append(f"Failed to fetch supermechs-master: {e}\n")
+          write_files_pack("01_PROJECT_CODE.txt", project_files)
 
-          (ROOT / "AI_FORMULAS_REF.txt").write_text("\n".join(ref_sections), encoding="utf-8")
+          # 2. Compact sorted catalogs + audio list
+          cat_out = os.path.join(OUT_DIR, "02_UI_CATALOGS.txt")
+          with open(cat_out, "w", encoding="utf-8") as out:
+              if os.path.isfile("sorted/ui_catalog.json"):
+                  with open("sorted/ui_catalog.json", "r", encoding="utf-8") as f:
+                      ui_cat = json.load(f)
+                  out.write(f"=== sorted/ui_catalog.json ({len(ui_cat)} entries) ===\n")
+                  for k in sorted(ui_cat.keys()):
+                      v = ui_cat[k]
+                      files = v.get("files") or []
+                      sample = files[0] if files else ""
+                      out.write(
+                          f"{k} | cat={v.get('category','')} | src={v.get('source','')} "
+                          f"| frames={v.get('frames',1)} | sample={sample}\n"
+                      )
+                  out.write("\n")
 
-          # 3. Scan repo files
-          def is_text_file(p: pathlib.Path) -> bool:
-              if p.suffix.lower() in BIN_EXT or p.name.startswith("AI_"):
-                  return False
-              try:
-                  with p.open("rb") as f:
-                      return b"\x00" not in f.read(4096)
-              except Exception:
-                  return False
+              if os.path.isfile("sorted/menu_parts_catalog.json"):
+                  with open("sorted/menu_parts_catalog.json", "r", encoding="utf-8") as f:
+                      mp = json.load(f)
+                  imgs = mp.get("images") or {}
+                  sprs = mp.get("sprites") or {}
+                  out.write(f"=== sorted/menu_parts_catalog.json (images={len(imgs)}, sprites={len(sprs)}) ===\n")
+                  for k in sorted(imgs.keys()):
+                      v = imgs[k]
+                      out.write(f"IMG {k} | src={v.get('source','')} | file={v.get('file','')}\n")
+                  for k in sorted(sprs.keys()):
+                      v = sprs[k]
+                      files = v.get("files") or []
+                      sample = files[0] if files else ""
+                      out.write(f"SPR {k} | src={v.get('source','')} | frames={v.get('frames',1)} | sample={sample}\n")
+                  out.write("\n")
 
-          def list_dir_files(rel_dir: str):
-              d = ROOT / rel_dir
-              return sorted(p.relative_to(ROOT).as_posix() for p in d.rglob("*") if p.is_file()) if d.exists() else []
+              if os.path.isfile("sorted/catalog.json"):
+                  with open("sorted/catalog.json", "r", encoding="utf-8") as f:
+                      sc = json.load(f)
+                  out.write(f"=== sorted/catalog.json ({len(sc)} entries) ===\n")
+                  for k in sorted(sc.keys()):
+                      v = sc[k]
+                      out.write(f"{k} | cat={v.get('category','')} | img={v.get('img','')} | frames={v.get('frames',1)}\n")
+                  out.write("\n")
 
-          for old in ROOT.glob("AI_*.txt"):
-              if old.name != "AI_FORMULAS_REF.txt":
-                  old.unlink()
+              for folder in ("sorted/audio/music", "sorted/audio/sfx"):
+                  if os.path.isdir(folder):
+                      files = sorted(os.listdir(folder))
+                      out.write(f"=== {folder} ({len(files)} files) ===\n")
+                      for fn in files:
+                          out.write(f"{fn}\n")
+                      out.write("\n")
 
-          core_files, full_files, lite_candidates = [], [], []
-          for p in sorted(ROOT.rglob("*")):
-              if not p.is_file() or (set(p.parts) & SKIP_DIRS):
-                  continue
-              rel = p.relative_to(ROOT).as_posix()
-              if rel.startswith("AI_") or rel in ("scripts_list.txt", "sorted/catalog.json"):
-                  continue
-              if not is_text_file(p):
-                  continue
-              full_files.append(rel)
-              low = "/" + rel.lower()
-              if rel.startswith("extracted/") and any(m in low for m in LIB_MARKERS):
-                  continue
-              core_files.append(rel)
-              if rel.startswith(".github/") or rel in ("assets_map.json", "sorted/report.txt"):
-                  continue
-              if rel.startswith("extracted/") and any(n in low for n in NOISE_MARKERS):
-                  continue
-              lite_candidates.append(rel)
+          print(f"Created {cat_out} ({os.path.getsize(cat_out)/1024.0:.1f} KB)")
 
-          def lite_sort_key(rel: str):
-              low = rel.lower()
-              if not low.startswith("extracted/"):
-                  return (0, low)
-              if any(m in low for m in MUST_HAVE_CORE):
-                  return (1, low)
-              if "/net/battlemechsmulti/" in low:
-                  return (2, low)
-              return (3, low)
+          # 3. AS3 Stage 1: Battle screen & UI
+          stage1_as = collect_globs([
+              "net/battleMechsMulti/screens/BMScreenBattle*.as",
+              "net/battleMechsMulti/screens/battle/*.as",
+              "net/battleMechsMulti/mobiles/BMActionRange.as",
+              "net/battleMechsMulti/mobiles/BMBar*.as",
+              "net/battleMechsMulti/mobiles/BMFlyingNumber.as",
+              "net/battleMechsMulti/mobiles/BMBattleTurnData.as",
+              "net/battleMechsMulti/mobiles/BMMechBattleData.as",
+              "net/battleMechsMulti/mobiles/BMMechBattleTooltip.as",
+              "net/battleMechsMulti/mobiles/BMAutoplayAndGameSpeed*.as",
+              "net/battleMechsMulti/mobiles/buttons/*.as",
+              "BMBar*.as",
+              "BMRoundBar.as",
+              "BMAutoplay*.as",
+              "mcClock*.as",
+              "mcAction*.as",
+              "mcBlankBattle*.as",
+              "mcMechEquipment*.as",
+              "mcMechShadow.as",
+              "mcBaseMap*.as",
+              "mcMapBorder*.as",
+              "mcStepNumberLine*.as",
+              "mcGuideArrowHollow*.as",
+              "mcToolTip*.as",
+              "icon_actionPoint.as",
+              "screenBattleInterfaceTop*.as",
+          ])
+          write_files_pack("03_AS3_STAGE1_BATTLE_UI.txt", stage1_as)
 
-          lite_candidates.sort(key=lite_sort_key)
+          # 4. AS3 Stage 2: Mech, decals, effects & sound
+          stage2_as = collect_globs([
+              "net/battleMechsMulti/mobiles/BMMechView.as",
+              "net/battleMechsMulti/mobiles/BMMechStructure.as",
+              "net/battleMechsMulti/mobiles/BMMechDrone.as",
+              "net/battleMechsMulti/mobiles/mechView/*.as",
+              "net/battleMechsMulti/managers/BMEffecstManager.as",
+              "net/battleMechsMulti/managers/BMSoundManager.as",
+              "net/battleMechsMulti/mobiles/effects/*.as",
+              "mcMechHologramEffect.as",
+          ])
+          write_files_pack("04_AS3_STAGE2_MECH_FX_SFX.txt", stage2_as)
 
-          sfx_files = list_dir_files("sorted/audio/sfx")
-          music_files = list_dir_files("sorted/audio/music")
-          other_items = list_dir_files("sorted/items/other")
-          gen_imgs = list_dir_files("extracted/generalLibrary/image")
-          gen_ext_imgs = list_dir_files("extracted/generalLibraryExt/image")
-          client_imgs = list_dir_files("extracted/bmmClientCC/image")
+          # 5. AS3 Stage 3: Workshop / Hangar / Upgrades
+          stage3_as = collect_globs([
+              "net/battleMechsMulti/screens/workshop/*.as",
+              "net/battleMechsMulti/screens/hanger/upgrade/*.as",
+              "net/battleMechsMulti/screens/mechBuilds/*.as",
+              "net/battleMechsMulti/screens/inventory/*.as",
+              "net/battleMechsMulti/screens/itemCards/*.as",
+              "net/battleMechsMulti/mobiles/itemProperties/*.as",
+              "net/battleMechsMulti/mobiles/itemComparison/*.as",
+              "net/battleMechsMulti/mobiles/itemList/*.as",
+              "net/battleMechsMulti/mobiles/dropdownList/*.as",
+              "net/battleMechsMulti/mobiles/BMItemData.as",
+              "net/battleMechsMulti/mobiles/BMPlayerItemData*.as",
+              "net/battleMechsMulti/managers/BMDraggingManager.as",
+              "net/battleMechsMulti/managers/upgrade/*.as",
+              "BMWorkshop*.as",
+              "BMMechBuildBtn.as",
+              "btnOpenMechBuilds.as",
+              "pickMechButton.as",
+          ])
+          write_files_pack("05_AS3_STAGE3_WORKSHOP.txt", stage3_as)
 
-          lite_header = [
-              "=== SUPER MECHS WEB PROJECT — LITE ENGINE & ASSETS PACK ===",
-              f"Filtered gameplay code files: {len(lite_candidates)} (out of {len(core_files)} core files)",
-              "",
-              f"--- MUSIC ({len(music_files)}) ---", *music_files, "",
-              f"--- SFX ({len(sfx_files)}) ---", *sfx_files, "",
-              f"--- SORTED/ITEMS/OTHER ({len(other_items)}) ---", *other_items, "",
-              f"--- GENERAL_LIBRARY IMAGES ({len(gen_imgs)}) ---", *gen_imgs[:120],
-              "" if len(gen_imgs) <= 120 else f"... (+{len(gen_imgs)-120} more)", "",
-              f"--- GENERAL_LIBRARY_EXT IMAGES ({len(gen_ext_imgs)}) ---", *gen_ext_imgs[:120],
-              "" if len(gen_ext_imgs) <= 120 else f"... (+{len(gen_ext_imgs)-120} more)", "",
-              f"--- BMM_CLIENT IMAGES ({len(client_imgs)}) ---", *client_imgs[:120],
-              "" if len(client_imgs) <= 120 else f"... (+{len(client_imgs)-120} more)", "",
-              "--- LITE PRIORITY INDEX ---", *lite_candidates, "",
-              "================================================================", ""
-          ]
-
-          # 4. Build AI_LITE_PACK.txt (2.2 MB max, guaranteed Battle + Mech + Workshop core first)
-          lite_max = int(2.2 * 1024 * 1024)
-          lite_buf = ["\n".join(lite_header)]
-          lite_size = len(lite_buf[0].encode("utf-8"))
-          lite_included = 0
-          for rel in lite_candidates:
-              txt = (ROOT / rel).read_text("utf-8", errors="replace")
-              block = f"\n===== FILE: {rel} =====\n{txt}\n"
-              b_len = len(block.encode("utf-8"))
-              if lite_size + b_len > lite_max:
-                  continue
-              lite_buf.append(block)
-              lite_size += b_len
-              lite_included += 1
-          lite_buf.append(f"\n=== END OF LITE PACK ({lite_included}/{len(lite_candidates)} filtered gameplay files) ===\n")
-          (ROOT / "AI_LITE_PACK.txt").write_text("\n".join(lite_buf), encoding="utf-8")
-
-          # 5. Full CORE & FULL dumps (kept intact for large-context tools)
-          full_header = [
-              "=== SUPER MECHS WEB PROJECT — FULL CORE INDEX ===",
-              f"Core code files: {len(core_files)}",
-              "--- CORE FILES INDEX ---", *core_files, "",
-              "================================================================", ""
-          ]
-          def write_dump(base_name: str, files: list, header: list, max_mb: int = 44):
-              max_bytes = max_mb * 1024 * 1024
-              part = 1
-              buf = ["\n".join(header)]
-              cur_size = len(buf[0].encode("utf-8"))
-              written = []
-              def flush():
-                  nonlocal part, buf, cur_size
-                  fname = f"{base_name}.txt" if part == 1 else f"{base_name}_part{part}.txt"
-                  (ROOT / fname).write_text("\n".join(buf), encoding="utf-8")
-                  written.append(fname)
-                  part += 1
-                  buf = []
-                  cur_size = 0
-              for rel in files:
-                  txt = (ROOT / rel).read_text("utf-8", errors="replace")
-                  block = f"\n===== FILE: {rel} =====\n{txt}\n"
-                  b_len = len(block.encode("utf-8"))
-                  if cur_size > 0 and cur_size + b_len > max_bytes:
-                      flush()
-                  buf.append(block)
-                  cur_size += b_len
-              if buf:
-                  flush()
-              return written
-
-          w_core = write_dump("AI_CORE_GAME_CODE", core_files, full_header, max_mb=44)
-          w_full = write_dump("AI_FULL_DUMP", full_files, [f"=== FULL TEXT DUMP ({len(full_files)} files) ===\n"], max_mb=44)
-          print("Generated:", "AI_FORMULAS_REF.txt", "AI_LITE_PACK.txt", w_core, w_full)
+          # 6. AS3 Stages 4-6: Main Menu, TopBar, VS, Campaign, Result, Arena Shop, Data
+          stage456_as = collect_globs([
+              "net/battleMechsMulti/screens/mainMenu/*.as",
+              "net/battleMechsMulti/screens/topBar/*.as",
+              "net/battleMechsMulti/screens/vs/*.as",
+              "net/battleMechsMulti/screens/campaignsMenu/*.as",
+              "net/battleMechsMulti/screens/missionDifficulty/*.as",
+              "net/battleMechsMulti/screens/battleResult/*.as",
+              "net/battleMechsMulti/screens/arenaShop/*.as",
+              "net/battleMechsMulti/screens/screensDirector/*.as",
+              "net/battleMechsMulti/screens/BMScreenSelectBattleMechsPerPlayer.as",
+              "net/battleMechsMulti/helpers/BMCampaignMechsHelper.as",
+              "net/battleMechsMulti/managers/skills/*.as",
+              "net/battleMechsMulti/managers/BMDataManager.as",
+              "net/battleMechsMulti/managers/BMClient.as",
+              "net/battleMechsMulti/mobiles/BMPlayerData.as",
+              "BMScreenBattleResult*.as",
+              "battleResult*.as",
+              "BattleResult*.as",
+              "missionDifficulty*.as",
+              "BMScreenTopBar*.as",
+          ])
+          write_files_pack("06_AS3_STAGE4_5_6_MENUS_SHOP_DATA.txt", stage456_as)
           PYEOF
 
-      - name: Commit generated dumps and items.json
+      - name: Commit and push ai_packs/
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add AI_*.txt data/items.json
-          if [ -n "$(git status --porcelain)" ]; then
-            git commit -m "chore: update AI packs and data/items.json [skip ci]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A ai_packs
+          if ! git diff --cached --quiet; then
+            git commit -m "Build AI context packs in ai_packs/"
             git push
           else
-            echo "No changes to commit."
+            echo "No changes in ai_packs/"
           fi
