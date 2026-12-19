@@ -5,8 +5,8 @@ on:
   push:
     branches: [ main ]
     paths-ignore:
-      - 'AI_CORE_GAME_CODE.txt'
-      - 'AI_FULL_DUMP*.txt'
+      - 'AI_*.txt'
+      - 'data/items.json'
 
 permissions:
   contents: write
@@ -21,18 +21,25 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Build AI dump files
+      - name: Download items, pack formulas and build AI dumps
         run: |
           python3 - << 'PYEOF'
-          import os, json, pathlib
+          import io
+          import json
+          import pathlib
+          import urllib.request
+          import zipfile
 
           ROOT = pathlib.Path(".")
+          ITEMS_URL = "https://raw.githubusercontent.com/Enegg/Item-packs/master/items.json"
+          PY_REF_ZIP_URL = "https://github.com/Enegg/supermechs/archive/refs/heads/master.zip"
+
           BIN_EXT = {
               ".png",".jpg",".jpeg",".gif",".webp",".bmp",".ico",".svg",
               ".mp3",".wav",".ogg",".m4a",".swf",".apk",".zip",".7z",".rar",
               ".ttf",".otf",".woff",".woff2",".pdf",".exe",".dll",".so",".bin",".dat",".abc"
           }
-          SKIP_DIRS = {".git", "node_modules", "__pycache__"}
+          SKIP_DIRS = {".git", "node_modules", "__pycache__", "data"}
           LIB_MARKERS = (
               "/fl/", "/flash/", "/starling/", "/feathers/", "/greensock/",
               "/away3d/", "/box2d/", "/nape/", "/mx/", "/com/adobe/",
@@ -41,9 +48,65 @@ jobs:
           PRIORITY_KW = (
               "battle", "combat", "fight", "arena", "mech", "robot", "item",
               "weapon", "gun", "torso", "leg", "drone", "stat", "damage",
-              "heat", "energy", "cool", "hangar", "garage", "equip", "xml", "config", "data"
+              "heat", "energy", "cool", "hangar", "garage", "equip",
+              "joint", "attach", "layer", "render", "hud", "ui", "config"
           )
 
+          def fetch_bytes(url: str) -> bytes:
+              req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  return resp.read()
+
+          # 1. Download data/items.json directly into repo
+          data_dir = ROOT / "data"
+          data_dir.mkdir(exist_ok=True)
+          items_path = data_dir / "items.json"
+          items_info = []
+          try:
+              raw_items = fetch_bytes(ITEMS_URL)
+              parsed_items = json.loads(raw_items.decode("utf-8"))
+              items_path.write_bytes(raw_items)
+              if isinstance(parsed_items, list):
+                  items_info.append(f"data/items.json: list of {len(parsed_items)} items")
+                  if parsed_items:
+                      items_info.append("Sample item[0]:\n" + json.dumps(parsed_items[0], ensure_ascii=False, indent=2)[:1500])
+              elif isinstance(parsed_items, dict):
+                  items_info.append(f"data/items.json: dict keys = {list(parsed_items.keys())[:20]}")
+                  sample = {k: parsed_items[k] for k in list(parsed_items.keys())[:2]}
+                  items_info.append("Sample entries:\n" + json.dumps(sample, ensure_ascii=False, indent=2)[:1500])
+          except Exception as e:
+              items_info.append(f"Failed to fetch items.json: {e}")
+
+          # 2. Download Enegg/supermechs src/*.py into AI_FORMULAS_REF.txt
+          ref_sections = [
+              "=== SUPER MECHS EXACT FORMULAS & MECHANICS REFERENCE (Enegg/supermechs) ===",
+              "",
+              "--- DATA/ITEMS.JSON STRUCTURE ---",
+              *items_info,
+              ""
+          ]
+          try:
+              zip_bytes = fetch_bytes(PY_REF_ZIP_URL)
+              with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
+                  py_names = sorted(
+                      n for n in zf.namelist()
+                      if "/src/" in n and n.endswith(".py")
+                      and not n.endswith("/__init__.py")
+                      and not n.endswith("/_compat.py")
+                      and not n.endswith("/exceptions.py")
+                      and not n.endswith("/typeshed.py")
+                  )
+                  ref_sections.append(f"Included Python reference files: {len(py_names)}\n")
+                  for name in py_names:
+                      short_name = name.split("/src/", 1)[1]
+                      code = zf.read(name).decode("utf-8", errors="replace")
+                      ref_sections.append(f"\n===== PY_REF: {short_name} =====\n{code}\n")
+          except Exception as e:
+              ref_sections.append(f"Failed to fetch supermechs-master: {e}\n")
+
+          (ROOT / "AI_FORMULAS_REF.txt").write_text("\n".join(ref_sections), encoding="utf-8")
+
+          # 3. Scan repo files for AI_LITE_PACK, AI_CORE_GAME_CODE, AI_FULL_DUMP
           def is_text_file(p: pathlib.Path) -> bool:
               if p.suffix.lower() in BIN_EXT:
                   return False
@@ -60,10 +123,7 @@ jobs:
               d = ROOT / rel_dir
               if not d.exists():
                   return []
-              return sorted(
-                  p.relative_to(ROOT).as_posix()
-                  for p in d.rglob("*") if p.is_file()
-              )
+              return sorted(p.relative_to(ROOT).as_posix() for p in d.rglob("*") if p.is_file())
 
           def priority_key(rel: str):
               low = rel.lower()
@@ -72,11 +132,10 @@ jobs:
               score = sum(1 for kw in PRIORITY_KW if kw in low)
               return (1, -score, low)
 
-          # Remove old dumps
           for old in ROOT.glob("AI_*.txt"):
-              old.unlink()
+              if old.name != "AI_FORMULAS_REF.txt":
+                  old.unlink()
 
-          # Gather all text files
           core_files = []
           full_files = []
           skipped_libs = []
@@ -84,13 +143,10 @@ jobs:
           for p in sorted(ROOT.rglob("*")):
               if not p.is_file():
                   continue
-              parts = set(p.parts)
-              if parts & SKIP_DIRS:
+              if set(p.parts) & SKIP_DIRS:
                   continue
               rel = p.relative_to(ROOT).as_posix()
-              if rel.startswith("AI_") or rel == "scripts_list.txt":
-                  continue
-              if rel == "sorted/catalog.json":
+              if rel.startswith("AI_") or rel in ("scripts_list.txt", "sorted/catalog.json"):
                   continue
               if not is_text_file(p):
                   continue
@@ -104,14 +160,12 @@ jobs:
 
           core_files.sort(key=priority_key)
 
-          # Catalog summary
           cat_summary = []
           cat_path = ROOT / "sorted/catalog.json"
           if cat_path.exists():
               try:
                   cat = json.loads(cat_path.read_text("utf-8", errors="replace"))
-                  counts = {}
-                  samples = {}
+                  counts, samples = {}, {}
                   for k, v in cat.items():
                       c = v.get("category", "unknown") if isinstance(v, dict) else "unknown"
                       counts[c] = counts.get(c, 0) + 1
@@ -124,7 +178,6 @@ jobs:
               except Exception as e:
                   cat_summary.append(f"Failed to parse catalog.json: {e}")
 
-          # Asset listings (crucial for backgrounds, UI, SFX)
           raw_assets = list_dir_files("raw_assets")
           sfx_files = list_dir_files("sorted/audio/sfx")
           music_files = list_dir_files("sorted/audio/music")
@@ -132,8 +185,7 @@ jobs:
 
           header_lines = [
               "=== SUPER MECHS WEB PROJECT — AI CODE & ASSETS DUMP ===",
-              f"Core code files included: {len(core_files)}",
-              f"Skipped 3rd-party Flash library files: {len(skipped_libs)}",
+              f"Core code files: {len(core_files)} | Skipped 3rd-party libs: {len(skipped_libs)}",
               "",
               "--- CATALOG.JSON SUMMARY ---",
               *cat_summary,
@@ -151,31 +203,45 @@ jobs:
               *raw_assets[:400],
               "" if len(raw_assets) <= 400 else f"... (+{len(raw_assets)-400} more in raw_assets)",
               "",
-              "--- INCLUDED CORE FILES INDEX ---",
+              "--- INCLUDED CORE FILES INDEX (PRIORITY SORTED) ---",
               *core_files,
               "",
               "================================================================",
               ""
           ]
 
+          # 4. Build AI_LITE_PACK.txt (~1.9 MB max so it always fits AI Studio 1M token limit)
+          lite_max = int(1.9 * 1024 * 1024)
+          lite_buf = ["\n".join(header_lines)]
+          lite_size = len(lite_buf[0].encode("utf-8"))
+          lite_included = 0
+          for rel in core_files:
+              txt = (ROOT / rel).read_text("utf-8", errors="replace")
+              block = f"\n===== FILE: {rel} =====\n{txt}\n"
+              b_len = len(block.encode("utf-8"))
+              if lite_size + b_len > lite_max:
+                  continue
+              lite_buf.append(block)
+              lite_size += b_len
+              lite_included += 1
+          lite_buf.append(f"\n=== END OF LITE PACK ({lite_included}/{len(core_files)} highest-priority files) ===\n")
+          (ROOT / "AI_LITE_PACK.txt").write_text("\n".join(lite_buf), encoding="utf-8")
+
+          # 5. Write full CORE and FULL dumps (split only if > 44 MB)
           def write_dump(base_name: str, files: list, header: list, max_mb: int = 44):
               max_bytes = max_mb * 1024 * 1024
               part = 1
               buf = ["\n".join(header)]
               cur_size = len(buf[0].encode("utf-8"))
               written = []
-
               def flush():
                   nonlocal part, buf, cur_size
-                  fname = f"{base_name}.txt" if part == 1 and cur_size <= max_bytes else f"{base_name}_part{part}.txt"
-                  if part == 1:
-                      fname = f"{base_name}.txt"
+                  fname = f"{base_name}.txt" if part == 1 else f"{base_name}_part{part}.txt"
                   (ROOT / fname).write_text("\n".join(buf), encoding="utf-8")
                   written.append(fname)
                   part += 1
                   buf = []
                   cur_size = 0
-
               for rel in files:
                   txt = (ROOT / rel).read_text("utf-8", errors="replace")
                   block = f"\n===== FILE: {rel} =====\n{txt}\n"
@@ -184,23 +250,22 @@ jobs:
                       flush()
                   buf.append(block)
                   cur_size += b_len
-
               if buf:
                   flush()
               return written
 
           w_core = write_dump("AI_CORE_GAME_CODE", core_files, header_lines, max_mb=44)
           w_full = write_dump("AI_FULL_DUMP", full_files, [f"=== FULL TEXT DUMP ({len(full_files)} files) ===\n"], max_mb=44)
-          print("Generated:", w_core, w_full)
+          print("Generated:", "AI_FORMULAS_REF.txt", "AI_LITE_PACK.txt", w_core, w_full)
           PYEOF
 
-      - name: Commit generated dumps
+      - name: Commit generated dumps and items.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add AI_*.txt
+          git add AI_*.txt data/items.json
           if [ -n "$(git status --porcelain)" ]; then
-            git commit -m "chore: update AI code dumps [skip ci]"
+            git commit -m "chore: update AI packs and data/items.json [skip ci]"
             git push
           else
             echo "No changes to commit."
