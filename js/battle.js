@@ -7,10 +7,7 @@ import * as AI from './ai.js';
 import { createRenderer } from './render.js';
 
 export const BATTLE_VERIFY = Object.freeze({
-  stage: '800x480',
-  apFirstTurn: ARENA.AP_FIRST_TURN_FIRST_PLAYER,
-  apMax: ARENA.AP_MAX,
-  timingsFps: ANIM.FPS,
+  stage: '800x480', apFirstTurn: ARENA.AP_FIRST_TURN_FIRST_PLAYER, apMax: ARENA.AP_MAX, timingsFps: ANIM.FPS,
   source: 'BMScreenBattle.as + BMScreenBattleInterfaceTop/Bottom.as + BMButtonBattle.as',
 });
 
@@ -25,8 +22,7 @@ function playSfxSafe(spec) {
 }
 
 function uiUrl(name, frame = 1) {
-  if (!name || !Assets.getUiCatalogEntry(name)) { return null; }
-  return Assets.resolveAssetUrl('ui', name, frame);
+  return name && Assets.getUiCatalogEntry(name) ? Assets.resolveAssetUrl('ui', name, frame) : null;
 }
 
 function itemUrl(item) { return item ? Items.getItemImageUrl(item) : null; }
@@ -41,90 +37,68 @@ function getRangeBounds(st) {
 function rollVal(val) {
   if (!val) { return 0; }
   if (Array.isArray(val)) {
-    const a = Math.round(Number(val[0]) || 0);
-    const b = Math.round(Number(val[1] ?? a) || 0);
+    const a = Math.round(Number(val[0]) || 0), b = Math.round(Number(val[1] ?? a) || 0);
     return randInt(Math.min(a, b), Math.max(a, b));
   }
   return Math.round(Number(val) || 0);
 }
 
+function makeUsesObj(item, st, extra = {}) {
+  const maxU = st && st.uses > 0 ? st.uses : (extra.defaultUses ?? -1);
+  return { ...extra, item, stats: st || {}, usesLeft: maxU, uses: maxU, usesMax: maxU > 0 ? maxU : 0, usedThisTurn: false, used: false, active: false };
+}
+
+function consumeUse(o) {
+  if (!o) { return; }
+  o.usedThisTurn = true; o.used = true;
+  if (o.usesLeft > 0) { o.usesLeft -= 1; o.uses = o.usesLeft; }
+}
+
+function resetTurnUsed(o) { if (o) { o.usedThisTurn = false; o.used = false; } }
+
 function normalizeBattleMech(raw, fallbackName = 'Мех') {
-  const stats = (raw && raw.stats) || {};
-  const items = (raw && raw.items) || {};
-  const weapons = [];
-  const pushW = (w, slotLabel) => {
+  const stats = (raw && raw.stats) || {}, items = (raw && raw.items) || {}, weapons = [];
+  const pushW = (w, slot) => {
     if (!w) { return; }
-    const item = w.item || w;
-    const st = w.stats || item.stats || {};
-    weapons.push({
-      uid: `${slotLabel}_${item.id || item.name}`,
-      slot: slotLabel,
-      item,
-      stats: st,
-      usesLeft: st.uses > 0 ? st.uses : -1,
-      usesMax: st.uses > 0 ? st.uses : 0,
-      usedThisTurn: false,
-    });
+    const item = w.item || w, st = w.stats || item.stats || {};
+    weapons.push(makeUsesObj(item, st, { uid: `${slot}_${item.id || item.name}`, slot, defaultUses: -1 }));
   };
   if (Array.isArray(raw && raw.top)) { raw.top.forEach((w, i) => pushW(w, `top${i + 1}`)); }
   if (Array.isArray(raw && raw.side)) { raw.side.forEach((w, i) => pushW(w, `side${i + 1}`)); }
 
-  const wrap = (entry, defUses = 1) => {
-    if (!entry) { return null; }
-    const item = entry.item || entry;
-    const st = entry.stats || item.stats || {};
-    const maxU = st.uses > 0 ? st.uses : defUses;
-    return { item, stats: st, usesLeft: maxU, usesMax: maxU, usedThisTurn: false, active: false };
-  };
-
+  const wrap = (e, defU = 1) => e ? makeUsesObj(e.item || e, e.stats || (e.item && e.item.stats) || {}, { defaultUses: defU }) : null;
   const hpMax = Math.max(1, Math.round(stats.hp || 400));
+  const walk = Math.max(1, Math.round(stats.walk || 1)), jump = Math.max(1, Math.round(stats.jump || 2));
+
   return {
-    name: (raw && raw.name) || fallbackName,
-    mech: raw,
-    cell: 3,
-    hp: hpMax,
-    hpMax,
-    energy: Math.max(0, Math.round(stats.energyMax || 0)),
-    energyMax: Math.max(0, Math.round(stats.energyMax || 0)),
+    name: (raw && raw.name) || fallbackName, mech: raw, cell: 3, hp: hpMax, hpMax,
+    energy: Math.max(0, Math.round(stats.energyMax || 0)), energyMax: Math.max(0, Math.round(stats.energyMax || 0)),
     energyRegen: Math.max(1, Math.round(stats.energyRegen || 20)),
-    heat: 0,
-    heatMax: Math.max(1, Math.round(stats.heatMax || 150)),
-    heatCooling: Math.max(1, Math.round(stats.heatCooling || 20)),
-    phyRes: Math.round((stats.resist && stats.resist.phy) || 0),
-    expRes: Math.round((stats.resist && stats.resist.exp) || 0),
-    eleRes: Math.round((stats.resist && stats.resist.ele) || 0),
-    walk: Math.max(1, Math.round(stats.walk || 1)),
-    jump: Math.max(1, Math.round(stats.jump || 2)),
-    ap: 0,
-    shutdown: false,
-    weapons,
-    drone: wrap(items.drone, -1),
-    charge: wrap(items.charge, 1),
-    hook: wrap(items.hook, 1),
-    teleporter: wrap(items.teleporter, 1),
+    heat: 0, heatMax: Math.max(1, Math.round(stats.heatMax || 150)), heatCooling: Math.max(1, Math.round(stats.heatCooling || 20)),
+    phyRes: Math.round((stats.resist && stats.resist.phy) || 0), expRes: Math.round((stats.resist && stats.resist.exp) || 0), eleRes: Math.round((stats.resist && stats.resist.ele) || 0),
+    walk, jump, walkSteps: walk, jumpSteps: jump, ap: 0, shutdown: false, weapons,
+    drone: wrap(items.drone, -1), charge: wrap(items.charge, 1), hook: wrap(items.hook, 1), teleporter: wrap(items.teleporter, 1),
   };
 }
 
 export class Battle {
   constructor(cfg = {}) {
-    this.cfg = cfg;
-    this.arenaId = cfg.arenaId || 1;
-    this.aiLevel = cfg.aiLevel || 3;
-    this.onEnd = cfg.onEnd || null;
-    const starts = cfg.startPositions || ARENA.START_POSITIONS[1] || [3, 6];
-    const p = normalizeBattleMech(cfg.playerMech, cfg.playerName || 'Игрок');
-    const e = normalizeBattleMech(cfg.enemyMech, cfg.enemyName || 'Бот');
-    p.cell = clamp(starts[0] ?? 3, 0, ARENA.SIZE - 1);
-    e.cell = clamp(starts[1] ?? 6, 0, ARENA.SIZE - 1);
+    this.cfg = cfg; this.arenaId = cfg.arenaId || 1; this.aiLevel = cfg.aiLevel || 3; this.onEnd = cfg.onEnd || null;
+    const pSide = cfg.playerSide === 1 ? 1 : 0;
+    const rawP = cfg.playerMech || (pSide === 1 ? cfg.mechB : cfg.mechA);
+    const rawE = cfg.enemyMech || (pSide === 1 ? cfg.mechA : cfg.mechB);
+    const pName = cfg.playerName || (Array.isArray(cfg.names) && cfg.names[pSide]) || (rawP && rawP.name) || 'Игрок';
+    const eName = cfg.enemyName || (Array.isArray(cfg.names) && cfg.names[1 - pSide]) || (rawE && rawE.name) || 'Бот';
+    const startList = ARENA.START_POSITIONS || [[4, 5], [3, 6], [2, 8]];
+    const starts = cfg.startPositions || startList[cfg.startIndex ?? 1] || startList[0];
+
+    const p = normalizeBattleMech(rawP, pName), e = normalizeBattleMech(rawE, eName);
+    p.cell = clamp(starts[pSide] ?? 3, 0, ARENA.SIZE - 1);
+    e.cell = clamp(starts[1 - pSide] ?? 6, 0, ARENA.SIZE - 1);
 
     this.state = { player: p, enemy: e, turn: 'player', turnNumber: 1, over: false, winner: null, busy: false };
-    this.speedRatio = 1;
-    this.submenu = 'menu';
-    this.pendingMode = null;
-    this.turnTimerSec = BATTLE.TURN_TIMER_SECONDS;
-    this.timerInterval = null;
-    this.timers = new Set();
-    this.boundHandlers = [];
+    this.speedRatio = 1; this.submenu = 'menu'; this.pendingMode = null;
+    this.turnTimerSec = BATTLE.TURN_TIMER_SECONDS; this.timerInterval = null; this.timers = new Set(); this.boundHandlers = [];
     this.canvas = document.getElementById('battle-canvas');
     this.renderer = this.canvas ? createRenderer(this.canvas, { arenaId: this.arenaId }) : null;
 
@@ -133,12 +107,9 @@ export class Battle {
       bottom: $('battle-bottom'), buttons: $('battle-buttons'), infoText: $('battle-info-text'),
       banner: $('battle-banner'), announcer: $('battle-announcer'), error: $('battle-error'),
       turn: $('hud-turn'), timer: $('hud-timer'), ap: $('hud-ap'),
-      btnZoomIn: $('btn-zoom-in'), btnZoomOut: $('btn-zoom-out'),
-      btnOptions: $('btn-battle-options'), btnLeave: $('btn-leave-battle'),
-      optMusic: $('opt-music-toggle'), optSfx: $('opt-sfx-toggle'),
-      optSpeed: $('opt-speed-toggle'), optSurrender: $('opt-surrender'),
-      resultModal: $('result-modal'), resultTitle: $('result-title'),
-      resultBody: $('result-body'), resultAgain: $('result-again'), resultMenu: $('result-menu'),
+      btnZoomIn: $('btn-zoom-in'), btnZoomOut: $('btn-zoom-out'), btnOptions: $('btn-battle-options'), btnLeave: $('btn-leave-battle'),
+      optMusic: $('opt-music-toggle'), optSfx: $('opt-sfx-toggle'), optSpeed: $('opt-speed-toggle'), optSurrender: $('opt-surrender'),
+      resultModal: $('result-modal'), resultTitle: $('result-title'), resultBody: $('result-body'), resultAgain: $('result-again'), resultMenu: $('result-menu'),
       sides: { player: this.collectSideDom('player'), enemy: this.collectSideDom('enemy') },
     };
   }
@@ -147,12 +118,8 @@ export class Battle {
     const root = document.getElementById(`hud-${side}`);
     if (!root) { return null; }
     return {
-      root,
-      name: document.getElementById(`hud-${side}-name`),
-      avatarImg: document.getElementById(`hud-${side}-avatar-img`),
-      overheat: document.getElementById(`hud-${side}-overheat`),
-      ap: document.getElementById(`hud-${side}-ap`),
-      resists: document.getElementById(`hud-${side}-resists`),
+      root, name: document.getElementById(`hud-${side}-name`), avatarImg: document.getElementById(`hud-${side}-avatar-img`),
+      overheat: document.getElementById(`hud-${side}-overheat`), ap: document.getElementById(`hud-${side}-ap`), resists: document.getElementById(`hud-${side}-resists`),
       hpBox: root.querySelector('.hud-hp'), hpFill: root.querySelector('.hud-hp .hud-bar-fill'), hpText: root.querySelector('.hud-hp .hud-bar-text'),
       eneBox: root.querySelector('.hud-energy'), eneFill: root.querySelector('.hud-energy .hud-bar-fill'), eneText: root.querySelector('.hud-energy .hud-bar-text'),
       heatBox: root.querySelector('.hud-heat'), heatFill: root.querySelector('.hud-heat .hud-bar-fill'), heatText: root.querySelector('.hud-heat .hud-bar-text'),
@@ -160,31 +127,22 @@ export class Battle {
   }
 
   framesMs(f) { return Math.max(16, Math.round((f / ANIM.FPS) * 1000 / this.speedRatio)); }
-  wait(ms) { return new Promise((res) => { const id = setTimeout(() => { this.timers.delete(id); res(); }, ms); this.timers.add(id); }); }
+  wait(ms) { return new Promise((r) => { const id = setTimeout(() => { this.timers.delete(id); r(); }, ms); this.timers.add(id); }); }
   waitFrames(f) { return this.wait(this.framesMs(f)); }
-  clearTimers() {
-    for (const id of this.timers) { clearTimeout(id); }
-    this.timers.clear();
-    clearTimeout(this._bannerTimer); clearTimeout(this._annTimer); clearTimeout(this._errTimer);
-  }
+  clearTimers() { for (const id of this.timers) { clearTimeout(id); } this.timers.clear(); clearTimeout(this._bannerTimer); clearTimeout(this._annTimer); clearTimeout(this._errTimer); }
   listen(el, ev, fn) { if (el) { el.addEventListener(ev, fn); this.boundHandlers.push(() => el.removeEventListener(ev, fn)); } }
 
-  getMech(side) { return this.state[side]; }
-  getEnemy(side) { return this.state[side === 'player' ? 'enemy' : 'player']; }
+  getMech(s) { return this.state[s]; }
+  getEnemy(s) { return this.state[s === 'player' ? 'enemy' : 'player']; }
   getDistance() { return Math.abs(this.state.player.cell - this.state.enemy.cell); }
   getDist() { return this.getDistance(); }
 
   shiftCell(side, delta) {
     const m = this.getMech(side), e = this.getEnemy(side), dir = delta < 0 ? -1 : 1;
     let c = m.cell;
-    for (let i = 0; i < Math.abs(delta); i++) {
-      const next = c + dir;
-      if (next < 0 || next >= ARENA.SIZE || next === e.cell) { break; }
-      c = next;
-    }
+    for (let i = 0; i < Math.abs(delta); i++) { const n = c + dir; if (n < 0 || n >= ARENA.SIZE || n === e.cell) { break; } c = n; }
     return c;
   }
-
   getWalkTarget(side, dir) { const m = this.getMech(side), c = this.shiftCell(side, (dir < 0 ? -1 : 1) * m.walk); return c !== m.cell ? c : -1; }
   canWalk(side, dir) { const m = this.getMech(side); return !m.shutdown && m.ap > 0 && this.getWalkTarget(side, dir) !== -1; }
 
@@ -212,23 +170,18 @@ export class Battle {
     if (bf > 0 && m.hp <= bf) { r.push('hp'); }
     return r;
   }
-
   canUseWeapon(side, w) { return this.getMech(side).ap > 0 && this.getWeaponBlockReasons(side, w).length === 0; }
-  canUseCharge(side) {
-    const m = this.getMech(side);
-    return !!(m.charge && !m.shutdown && m.ap > 0 && m.charge.usesLeft !== 0 && !m.charge.usedThisTurn && this.getDistance() > 1 && m.energy >= Math.round(m.charge.stats.eneCost || 0));
-  }
+  canUseCharge(side) { const m = this.getMech(side); return !!(m.charge && !m.shutdown && m.ap > 0 && m.charge.usesLeft !== 0 && !m.charge.usedThisTurn && this.getDistance() > 1 && m.energy >= Math.round(m.charge.stats.eneCost || 0)); }
   canUseHook(side) {
     const m = this.getMech(side);
     if (!m.hook || m.shutdown || m.ap <= 0 || m.hook.usesLeft === 0 || m.hook.usedThisTurn) { return false; }
     const dist = this.getDistance(), [minR, maxR] = getRangeBounds(m.hook.stats);
     return dist >= minR && dist <= maxR && dist > 1 && m.energy >= Math.round(m.hook.stats.eneCost || 0);
   }
-  canUseTeleporter(side, targetCell = null) {
+  canUseTeleporter(side, c = null) {
     const m = this.getMech(side);
-    if (!m.teleporter || m.shutdown || m.ap <= 0 || m.teleporter.usesLeft === 0 || m.teleporter.usedThisTurn) { return false; }
-    if (m.energy < Math.round(m.teleporter.stats.eneCost || 0)) { return false; }
-    return targetCell === null || (targetCell >= 0 && targetCell < ARENA.SIZE && targetCell !== m.cell && targetCell !== this.getEnemy(side).cell);
+    if (!m.teleporter || m.shutdown || m.ap <= 0 || m.teleporter.usesLeft === 0 || m.teleporter.usedThisTurn || m.energy < Math.round(m.teleporter.stats.eneCost || 0)) { return false; }
+    return c === null || (c >= 0 && c < ARENA.SIZE && c !== m.cell && c !== this.getEnemy(side).cell);
   }
   canToggleDrone(side) { const m = this.getMech(side); return !!(m.drone && !m.shutdown && m.drone.usesLeft !== 0); }
   canCoolDown(side) { const m = this.getMech(side); return !m.shutdown && m.ap > 0; }
@@ -242,7 +195,7 @@ export class Battle {
     if (this.canJump(side, 1)) { acts.push({ type: 'jump', dir: 1, targetCell: this.getJumpTarget(side, 1) }); }
     if (this.canUseCharge(side)) { acts.push({ type: 'charge' }); }
     if (this.canUseHook(side)) { acts.push({ type: 'hook' }); }
-    if (this.canUseTeleporter(side)) { for (const c of this.getTeleportTargets(side)) { acts.push({ type: 'teleport', targetCell: c }); } }
+    if (this.canUseTeleporter(side)) { for (const c of this.getTeleportTargets(side)) { acts.push({ type: 'teleport', targetCell: c, cell: c }); } }
     if (this.canToggleDrone(side) && !m.drone.active) { acts.push({ type: 'drone' }); }
     if (this.canCoolDown(side)) { acts.push({ type: 'cooldown' }); }
     acts.push({ type: 'skip' });
@@ -265,19 +218,15 @@ export class Battle {
       const url = uiUrl(uiName);
       if (url) { btn.innerHTML = `<img src="${url}" alt="">`; } else { btn.textContent = txt; }
     };
-    setBtn(this.dom.btnZoomIn, BATTLE_UI.zoomIn, '+');
-    setBtn(this.dom.btnZoomOut, BATTLE_UI.zoomOut, '−');
-    setBtn(this.dom.btnOptions, BATTLE_UI.options, '⚙');
-    setBtn(this.dom.btnLeave, BATTLE_UI.quit, '✕');
-
+    setBtn(this.dom.btnZoomIn, BATTLE_UI.zoomIn, '+'); setBtn(this.dom.btnZoomOut, BATTLE_UI.zoomOut, '−');
+    setBtn(this.dom.btnOptions, BATTLE_UI.options, '⚙'); setBtn(this.dom.btnLeave, BATTLE_UI.quit, '✕');
     for (const side of ['player', 'enemy']) {
       const m = this.state[side], sd = this.dom.sides[side];
       if (!sd) { continue; }
       if (sd.name) { sd.name.textContent = m.name; }
       if (sd.avatarImg) {
-        const torso = m.mech && m.mech.items && m.mech.items.torso;
-        const url = torso ? itemUrl(torso.item || torso) : null;
-        if (url) { sd.avatarImg.src = url; }
+        const torso = m.mech && m.mech.items && m.mech.items.torso, url = torso ? itemUrl(torso.item || torso) : null;
+        if (url) { sd.avatarImg.src = url; } else { sd.avatarImg.removeAttribute('src'); }
       }
       if (sd.overheat) {
         const ohUrl = Assets.getUiCatalogEntry(BATTLE_UI.overheat) ? Assets.resolveAssetUrl('effects', BATTLE_UI.overheat, 1) : uiUrl(STAT_ICONS.heat);
@@ -296,23 +245,17 @@ export class Battle {
     this.listen(this.dom.optSfx, 'click', () => { Audio.toggleSfx(); if (Audio.isSfxEnabled()) { playSfxSafe(SFX.click); } this.syncOptionsModal(); });
     this.listen(this.dom.optSpeed, 'click', () => { playSfxSafe(SFX.click); this.speedRatio = this.speedRatio === 1 ? 2 : 1; this.syncOptionsModal(); });
     this.listen(this.dom.optSurrender, 'click', () => { playSfxSafe(SFX.click); window.closeModal && window.closeModal('battle-options-modal'); this.abortToMenu(); });
-
     if (this.canvas) {
-      this.listen(this.canvas, 'pointermove', (e) => {
-        if (!this.renderer || this.state.over || this.state.busy || this.state.turn !== 'player') { return; }
-        this.renderer.setHoverCell(this.renderer.screenToCell(e.clientX, e.clientY));
-      });
+      this.listen(this.canvas, 'pointermove', (e) => { if (this.renderer && !this.state.over && !this.state.busy && this.state.turn === 'player') { this.renderer.setHoverCell(this.renderer.screenToCell(e.clientX, e.clientY)); } });
       this.listen(this.canvas, 'pointerleave', () => { this.renderer && this.renderer.setHoverCell(null); });
       this.listen(this.canvas, 'click', (e) => {
-        if (!this.renderer || this.state.over || this.state.busy || this.state.turn !== 'player') { return; }
+        if (!this.renderer || this.state.over || this.state.busy || this.state.turn !== 'player' || this.pendingMode !== 'teleport') { return; }
         const cell = this.renderer.screenToCell(e.clientX, e.clientY);
-        if (cell === -1 || this.pendingMode !== 'teleport') { return; }
+        if (cell === -1) { return; }
         if (this.canUseTeleporter('player', cell)) {
           this.pendingMode = null; this.submenu = 'menu'; this.renderer.clearHighlight();
           this.executeAction('player', { type: 'teleport', targetCell: cell });
-        } else {
-          this.showBattleError('Нельзя телепортироваться на эту клетку');
-        }
+        } else { this.showBattleError('Нельзя телепортироваться на эту клетку'); }
       });
     }
   }
@@ -322,13 +265,9 @@ export class Battle {
     if (this.dom.optSfx) { this.dom.optSfx.textContent = `Звуки: ${Audio.isSfxEnabled() ? 'вкл' : 'выкл'}`; }
     if (this.dom.optSpeed) { this.dom.optSpeed.textContent = `Скорость боя: ${this.speedRatio}x`; }
   }
-
   abortToMenu() { this.destroy(); window.showScreen && window.showScreen('menu'); }
-
   destroy() {
-    this.state.over = true;
-    this.stopTurnTimer();
-    this.clearTimers();
+    this.state.over = true; this.stopTurnTimer(); this.clearTimers();
     for (const unbind of this.boundHandlers) { unbind(); }
     this.boundHandlers.length = 0;
     if (this.renderer) { this.renderer.destroy(); this.renderer = null; }
@@ -353,19 +292,13 @@ export class Battle {
       if (sd.heatText) { sd.heatText.textContent = `${m.heat} / ${m.heatMax}`; }
       if (sd.heatBox) { sd.heatBox.classList.toggle('over', heatRatio >= 1); }
       if (sd.overheat) {
-        const slow = heatRatio >= ANIM.OVERHEAT_WARNING_RATIO_SLOW && heatRatio < ANIM.OVERHEAT_WARNING_RATIO_FAST;
-        const fast = heatRatio >= ANIM.OVERHEAT_WARNING_RATIO_FAST;
-        sd.overheat.hidden = !(slow || fast);
-        sd.overheat.classList.toggle('slow', slow);
-        sd.overheat.classList.toggle('fast', fast);
+        const slow = heatRatio >= ANIM.OVERHEAT_WARNING_RATIO_SLOW && heatRatio < ANIM.OVERHEAT_WARNING_RATIO_FAST, fast = heatRatio >= ANIM.OVERHEAT_WARNING_RATIO_FAST;
+        sd.overheat.hidden = !(slow || fast); sd.overheat.classList.toggle('slow', slow); sd.overheat.classList.toggle('fast', fast);
       }
       if (sd.ap) { this.renderApRow(sd.ap, m.ap, ARENA.AP_MAX, true); }
       if (sd.resists) {
-        const flags = [{ icon: STAT_ICONS.phyRes, val: m.phyRes }, { icon: STAT_ICONS.expRes, val: m.expRes }, { icon: STAT_ICONS.eleRes, val: m.eleRes }];
-        sd.resists.innerHTML = flags.map((f) => {
-          const ico = uiUrl(f.icon);
-          return `<span class="hud-res-flag${f.val < 0 ? ' neg' : ''}">${ico ? `<img src="${ico}" alt="">` : ''}${f.val}</span>`;
-        }).join('');
+        sd.resists.innerHTML = [{ i: STAT_ICONS.phyRes, v: m.phyRes }, { i: STAT_ICONS.expRes, v: m.expRes }, { i: STAT_ICONS.eleRes, v: m.eleRes }]
+          .map((f) => { const ico = uiUrl(f.i); return `<span class="hud-res-flag${f.v < 0 ? ' neg' : ''}">${ico ? `<img src="${ico}" alt="">` : ''}${f.v}</span>`; }).join('');
       }
     }
     if (this.dom.turn) { this.dom.turn.textContent = this.state.turn === 'player' ? `Ход ${this.state.turnNumber} · Вы` : `Ход ${this.state.turnNumber} · Бот`; }
@@ -374,20 +307,16 @@ export class Battle {
     this.renderBottomBar();
   }
 
-  renderApRow(container, currentAp, maxAp, compact) {
-    const activeUrl = uiUrl(BATTLE_UI.apPoint, 1), usedUrl = uiUrl(BATTLE_UI.apPoint, 2);
-    container.innerHTML = '';
-    for (let i = 0; i < maxAp; i++) {
-      const used = i >= currentAp;
-      if (activeUrl) {
-        const img = document.createElement('img');
-        img.className = compact ? 'hud-ap-icon' : `ap-pip has-img${used ? ' used' : ''}`;
-        img.src = used && usedUrl ? usedUrl : activeUrl; img.alt = '';
-        container.appendChild(img);
+  renderApRow(c, cur, max, compact) {
+    const aUrl = uiUrl(BATTLE_UI.apPoint, 1), uUrl = uiUrl(BATTLE_UI.apPoint, 2);
+    c.innerHTML = '';
+    for (let i = 0; i < max; i++) {
+      const used = i >= cur;
+      if (aUrl) {
+        const img = document.createElement('img'); img.className = compact ? 'hud-ap-icon' : `ap-pip has-img${used ? ' used' : ''}`;
+        img.src = used && uUrl ? uUrl : aUrl; img.alt = ''; c.appendChild(img);
       } else {
-        const pip = document.createElement('span');
-        pip.className = `ap-pip${used ? ' used' : ''}`;
-        container.appendChild(pip);
+        const pip = document.createElement('span'); pip.className = `ap-pip${used ? ' used' : ''}`; c.appendChild(pip);
       }
     }
   }
@@ -412,100 +341,61 @@ export class Battle {
 
   renderBottomBar() {
     if (!this.dom.buttons || !this.dom.bottom) { return; }
-    const isPlayerTurn = !this.state.over && this.state.turn === 'player' && !this.state.busy && !this.state.player.shutdown;
+    const okTurn = !this.state.over && this.state.turn === 'player' && !this.state.busy && !this.state.player.shutdown;
     this.dom.bottom.classList.toggle('is-hidden', this.state.over || this.state.turn !== 'player');
     this.dom.buttons.innerHTML = '';
-
     const p = this.state.player, slots = [];
+
     if (this.submenu === 'cancel') {
-      slots.push({
-        icon: uiUrl(ACTION_ICONS.cancel), label: 'Отмена выбора клетки', cls: 'is-cancel', disabled: !isPlayerTurn,
-        onClick: () => { this.pendingMode = null; this.submenu = 'specials'; this.renderer && this.renderer.clearHighlight(); this.setInfoText(''); this.renderBottomBar(); },
-      });
+      slots.push({ icon: uiUrl(ACTION_ICONS.cancel), label: 'Отмена выбора клетки', cls: 'is-cancel', disabled: !okTurn,
+        onClick: () => { this.pendingMode = null; this.submenu = 'specials'; this.renderer && this.renderer.clearHighlight(); this.setInfoText(''); this.renderBottomBar(); } });
     } else if (this.submenu === 'weapons') {
       slots.push(this.makeBackSlot());
       for (const w of p.weapons) {
-        const reasons = this.getWeaponBlockReasons('player', w), [minR, maxR] = getRangeBounds(w.stats), eneCost = Math.round(w.stats.eneCost || 0);
+        const reasons = this.getWeaponBlockReasons('player', w), [minR, maxR] = getRangeBounds(w.stats), ene = Math.round(w.stats.eneCost || 0);
         slots.push({
-          icon: itemUrl(w.item), label: `${w.item.name} · Дал ${minR}-${maxR}${eneCost ? ` · EN ${eneCost}` : ''}`,
-          disabled: !isPlayerTurn || reasons.length > 0, reasons, usesLeft: w.usesLeft, usesMax: w.usesMax, costText: eneCost > 0 ? `${eneCost}` : '',
+          icon: itemUrl(w.item), label: `${w.item.name} · Дал ${minR}-${maxR}${ene ? ` · EN ${ene}` : ''}`,
+          disabled: !okTurn || reasons.length > 0, reasons, usesLeft: w.usesLeft, usesMax: w.usesMax, costText: ene > 0 ? `${ene}` : '',
           onHover: () => this.previewWeaponRange(w), onLeave: () => this.clearRangePreview(),
-          onClick: () => {
-            if (!isPlayerTurn) { return; }
-            if (reasons.length) { this.previewWeaponRange(w); this.showBattleError(this.describeLockReason(reasons[0])); return; }
-            this.clearRangePreview(); this.executeAction('player', { type: 'weapon', weapon: w });
-          },
+          onClick: () => { if (!okTurn) { return; } if (reasons.length) { this.previewWeaponRange(w); this.showBattleError(this.describeLockReason(reasons[0])); return; } this.clearRangePreview(); this.executeAction('player', { type: 'weapon', weapon: w }); },
         });
       }
     } else if (this.submenu === 'movement') {
       slots.push(this.makeBackSlot());
-      const addM = (ico, lbl, ok, tgt, act) => slots.push({
-        icon: uiUrl(ico), label: lbl, disabled: !isPlayerTurn || !ok, reasons: !ok ? ['move'] : [],
-        onHover: () => this.previewCell(tgt, 'green'), onLeave: () => this.clearRangePreview(),
-        onClick: () => { this.clearRangePreview(); this.executeAction('player', act); },
-      });
-      addM(ACTION_ICONS.walkLeft, `Шаг влево (${p.walk})`, this.canWalk('player', -1), this.getWalkTarget('player', -1), { type: 'walk', dir: -1 });
-      addM(ACTION_ICONS.walkRight, `Шаг вправо (${p.walk})`, this.canWalk('player', 1), this.getWalkTarget('player', 1), { type: 'walk', dir: 1 });
-      addM(ACTION_ICONS.jumpLeft, `Прыжок влево (${p.jump})`, this.canJump('player', -1), this.getJumpTarget('player', -1), { type: 'jump', dir: -1, targetCell: this.getJumpTarget('player', -1) });
-      addM(ACTION_ICONS.jumpRight, `Прыжок вправо (${p.jump})`, this.canJump('player', 1), this.getJumpTarget('player', 1), { type: 'jump', dir: 1, targetCell: this.getJumpTarget('player', 1) });
+      const addM = (ico, flip, lbl, ok, tgt, act) => {
+        const u = uiUrl(ico);
+        slots.push({ icon: u || (flip ? uiUrl(flip) : null), flipIcon: !u && !!flip, label: lbl, disabled: !okTurn || !ok, reasons: !ok ? ['move'] : [],
+          onHover: () => this.previewCell(tgt, 'green'), onLeave: () => this.clearRangePreview(), onClick: () => { this.clearRangePreview(); this.executeAction('player', act); } });
+      };
+      addM(ACTION_ICONS.walkLeft, ACTION_ICONS.walkRight, `Шаг влево (${p.walk})`, this.canWalk('player', -1), this.getWalkTarget('player', -1), { type: 'walk', dir: -1 });
+      addM(ACTION_ICONS.walkRight, null, `Шаг вправо (${p.walk})`, this.canWalk('player', 1), this.getWalkTarget('player', 1), { type: 'walk', dir: 1 });
+      addM(ACTION_ICONS.jumpLeft, ACTION_ICONS.jumpRight, `Прыжок влево (${p.jump})`, this.canJump('player', -1), this.getJumpTarget('player', -1), { type: 'jump', dir: -1, targetCell: this.getJumpTarget('player', -1) });
+      addM(ACTION_ICONS.jumpRight, null, `Прыжок вправо (${p.jump})`, this.canJump('player', 1), this.getJumpTarget('player', 1), { type: 'jump', dir: 1, targetCell: this.getJumpTarget('player', 1) });
     } else if (this.submenu === 'specials') {
       slots.push(this.makeBackSlot());
-      if (p.drone) {
-        slots.push({
-          icon: itemUrl(p.drone.item), label: `Дрон: ${p.drone.item.name} (${p.drone.active ? 'ВКЛ' : 'ВЫКЛ'})`,
-          disabled: !isPlayerTurn || !this.canToggleDrone('player'), stateBadge: p.drone.active ? 'ON' : 'OFF',
-          usesLeft: p.drone.usesLeft, usesMax: p.drone.usesMax, onClick: () => this.executeAction('player', { type: 'drone' }),
-        });
-      }
-      if (p.charge) {
-        slots.push({
-          icon: itemUrl(p.charge.item), label: `Рывок: ${p.charge.item.name}`,
-          disabled: !isPlayerTurn || !this.canUseCharge('player'), usesLeft: p.charge.usesLeft, usesMax: p.charge.usesMax,
-          onClick: () => this.executeAction('player', { type: 'charge' }),
-        });
-      }
-      if (p.hook) {
-        slots.push({
-          icon: itemUrl(p.hook.item), label: `Крюк: ${p.hook.item.name}`,
-          disabled: !isPlayerTurn || !this.canUseHook('player'), usesLeft: p.hook.usesLeft, usesMax: p.hook.usesMax,
-          onClick: () => this.executeAction('player', { type: 'hook' }),
-        });
-      }
+      if (p.drone) { slots.push({ icon: itemUrl(p.drone.item), label: `Дрон: ${p.drone.item.name}`, disabled: !okTurn || !this.canToggleDrone('player'), stateBadge: p.drone.active ? 'ON' : 'OFF', usesLeft: p.drone.usesLeft, usesMax: p.drone.usesMax, onClick: () => this.executeAction('player', { type: 'drone' }) }); }
+      if (p.charge) { slots.push({ icon: itemUrl(p.charge.item), label: `Рывок: ${p.charge.item.name}`, disabled: !okTurn || !this.canUseCharge('player'), usesLeft: p.charge.usesLeft, usesMax: p.charge.usesMax, onClick: () => this.executeAction('player', { type: 'charge' }) }); }
+      if (p.hook) { slots.push({ icon: itemUrl(p.hook.item), label: `Крюк: ${p.hook.item.name}`, disabled: !okTurn || !this.canUseHook('player'), usesLeft: p.hook.usesLeft, usesMax: p.hook.usesMax, onClick: () => this.executeAction('player', { type: 'hook' }) }); }
       if (p.teleporter) {
-        slots.push({
-          icon: itemUrl(p.teleporter.item), label: `Телепорт: ${p.teleporter.item.name}`,
-          disabled: !isPlayerTurn || !this.canUseTeleporter('player'), usesLeft: p.teleporter.usesLeft, usesMax: p.teleporter.usesMax,
-          onClick: () => {
-            if (!isPlayerTurn || !this.canUseTeleporter('player')) { return; }
-            playSfxSafe(SFX.click); this.pendingMode = 'teleport'; this.submenu = 'cancel';
-            this.setInfoText('Нажмите на подсвеченную клетку арены для телепорта');
-            this.renderer && this.renderer.setHighlight(this.getTeleportTargets('player'), 'green', 'teleport');
-            this.renderBottomBar();
-          },
-        });
+        slots.push({ icon: itemUrl(p.teleporter.item), label: `Телепорт: ${p.teleporter.item.name}`, disabled: !okTurn || !this.canUseTeleporter('player'), usesLeft: p.teleporter.usesLeft, usesMax: p.teleporter.usesMax,
+          onClick: () => { if (!okTurn || !this.canUseTeleporter('player')) { return; } playSfxSafe(SFX.click); this.pendingMode = 'teleport'; this.submenu = 'cancel'; this.setInfoText('Нажмите на подсвеченную клетку арены'); this.renderer && this.renderer.setHighlight(this.getTeleportTargets('player'), 'green', 'teleport'); this.renderBottomBar(); } });
       }
     } else {
-      const hasSpecial = !!(p.drone || p.charge || p.hook || p.teleporter);
-      slots.push({ icon: uiUrl(ACTION_ICONS.weapons), label: 'Оружие', disabled: !isPlayerTurn || p.weapons.length === 0, onClick: () => { playSfxSafe(SFX.click); this.submenu = 'weapons'; this.setInfoText(''); this.renderBottomBar(); } });
-      slots.push({ icon: uiUrl(ACTION_ICONS.movement), label: 'Перемещение', disabled: !isPlayerTurn, onClick: () => { playSfxSafe(SFX.click); this.submenu = 'movement'; this.setInfoText(''); this.renderBottomBar(); } });
-      slots.push({ icon: uiUrl(ACTION_ICONS.specials), label: 'Спецспособности', disabled: !isPlayerTurn || !hasSpecial, onClick: () => { playSfxSafe(SFX.click); this.submenu = 'specials'; this.setInfoText(''); this.renderBottomBar(); } });
-      slots.push({ icon: uiUrl(ACTION_ICONS.shutDown), label: `Охладиться (−${p.heatCooling} тепла, 1 AP)`, disabled: !isPlayerTurn || !this.canCoolDown('player'), onClick: () => this.executeAction('player', { type: 'cooldown' }) });
+      const hasSp = !!(p.drone || p.charge || p.hook || p.teleporter);
+      slots.push({ icon: uiUrl(ACTION_ICONS.weapons), label: 'Оружие', disabled: !okTurn || !p.weapons.length, onClick: () => { playSfxSafe(SFX.click); this.submenu = 'weapons'; this.setInfoText(''); this.renderBottomBar(); } });
+      slots.push({ icon: uiUrl(ACTION_ICONS.movement), label: 'Перемещение', disabled: !okTurn, onClick: () => { playSfxSafe(SFX.click); this.submenu = 'movement'; this.setInfoText(''); this.renderBottomBar(); } });
+      slots.push({ icon: uiUrl(ACTION_ICONS.specials), label: 'Спецспособности', disabled: !okTurn || !hasSp, onClick: () => { playSfxSafe(SFX.click); this.submenu = 'specials'; this.setInfoText(''); this.renderBottomBar(); } });
+      slots.push({ icon: uiUrl(ACTION_ICONS.shutDown), label: `Охладиться (−${p.heatCooling}, 1 AP)`, disabled: !okTurn || !this.canCoolDown('player'), onClick: () => this.executeAction('player', { type: 'cooldown' }) });
     }
 
     while (slots.length < 7) { slots.push({ blank: true }); }
     const blankUrl = uiUrl(BATTLE_UI.blankButton);
-
     for (const sl of slots.slice(0, BATTLE.MAX_BUTTONS_IN_ROW)) {
-      const btn = document.createElement('button');
-      btn.type = 'button'; btn.className = 'b-btn';
-      if (sl.blank) {
-        btn.classList.add('is-blank');
-        if (blankUrl) { btn.innerHTML = `<img src="${blankUrl}" alt="">`; }
-        this.dom.buttons.appendChild(btn); continue;
-      }
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'b-btn';
+      if (sl.blank) { btn.classList.add('is-blank'); if (blankUrl) { btn.innerHTML = `<img src="${blankUrl}" alt="">`; } this.dom.buttons.appendChild(btn); continue; }
       if (sl.cls) { btn.classList.add(sl.cls); }
       if (sl.disabled) { btn.classList.add('is-disabled'); }
-      if (sl.icon) { const img = document.createElement('img'); img.className = 'b-btn-icon'; img.src = sl.icon; img.alt = sl.label || ''; btn.appendChild(img); }
+      if (sl.icon) { const img = document.createElement('img'); img.className = 'b-btn-icon'; img.src = sl.icon; img.alt = sl.label || ''; if (sl.flipIcon) { img.style.transform = 'scaleX(-1)'; } btn.appendChild(img); }
       if (sl.stateBadge) { const s = document.createElement('span'); s.className = `b-btn-state ${sl.stateBadge === 'ON' ? 'on' : 'off'}`; s.textContent = sl.stateBadge; btn.appendChild(s); }
       if (sl.costText) { const c = document.createElement('span'); c.className = 'b-btn-cost'; c.textContent = sl.costText; btn.appendChild(c); }
       if (sl.usesMax > 0) {
@@ -515,10 +405,7 @@ export class Battle {
       }
       if (sl.disabled && sl.reasons && sl.reasons.length) {
         const l = document.createElement('div'); l.className = 'b-btn-locks';
-        for (const r of sl.reasons.slice(0, 3)) {
-          const ico = uiUrl(this.reasonToIconName(r));
-          if (ico) { const li = document.createElement('img'); li.className = 'b-lock-ico'; li.src = ico; li.alt = ''; l.appendChild(li); }
-        }
+        for (const r of sl.reasons.slice(0, 3)) { const ico = uiUrl(this.reasonToIconName(r)); if (ico) { const li = document.createElement('img'); li.className = 'b-lock-ico'; li.src = ico; li.alt = ''; l.appendChild(li); } }
         btn.appendChild(l);
       }
       btn.addEventListener('pointerenter', () => { if (sl.label) { this.setInfoText(sl.label); } sl.onHover && sl.onHover(); });
@@ -528,49 +415,25 @@ export class Battle {
     }
   }
 
-  makeBackSlot() {
-    return {
-      icon: uiUrl(ACTION_ICONS.back), label: 'Назад', cls: 'is-back', disabled: false,
-      onClick: () => { playSfxSafe(SFX.click); this.pendingMode = null; this.submenu = 'menu'; this.clearRangePreview(); this.setInfoText(''); this.renderBottomBar(); },
-    };
-  }
-
-  reasonToIconName(r) {
-    if (r === 'range') { return STAT_ICONS.range; }
-    if (r === 'energy') { return STAT_ICONS.energy; }
-    if (r === 'hp') { return STAT_ICONS.backfire; }
-    if (r === 'move') { return STAT_ICONS.walk; }
-    return STAT_ICONS.uses;
-  }
-
-  describeLockReason(r) {
-    if (r === 'range') { return 'Цель вне дальности оружия'; }
-    if (r === 'energy') { return 'Недостаточно энергии'; }
-    if (r === 'hp') { return 'Слишком мало HP для отдачи'; }
-    if (r === 'uses') { return 'Оружие уже использовано или нет зарядов'; }
-    if (r === 'shutdown') { return 'Мех в отключке (Shutdown)'; }
-    return 'Действие недоступно';
-  }
-
+  makeBackSlot() { return { icon: uiUrl(ACTION_ICONS.back), label: 'Назад', cls: 'is-back', disabled: false, onClick: () => { playSfxSafe(SFX.click); this.pendingMode = null; this.submenu = 'menu'; this.clearRangePreview(); this.setInfoText(''); this.renderBottomBar(); } }; }
+  reasonToIconName(r) { return r === 'range' ? STAT_ICONS.range : r === 'energy' ? STAT_ICONS.energy : r === 'hp' ? STAT_ICONS.backfire : r === 'move' ? STAT_ICONS.walk : STAT_ICONS.uses; }
+  describeLockReason(r) { return r === 'range' ? 'Цель вне дальности оружия' : r === 'energy' ? 'Недостаточно энергии' : r === 'hp' ? 'Мало HP для отдачи' : r === 'uses' ? 'Нет зарядов или уже использовано' : r === 'shutdown' ? 'Мех в отключке (Shutdown)' : 'Недоступно'; }
   previewWeaponRange(w) {
     if (!this.renderer || this.pendingMode === 'teleport') { return; }
     const [minR, maxR] = getRangeBounds(w.stats), pCell = this.state.player.cell, cells = [];
     for (let c = 0; c < ARENA.SIZE; c++) { const d = Math.abs(c - pCell); if (d >= minR && d <= maxR) { cells.push(c); } }
     this.renderer.setHighlight(cells, 'red', 'attack');
   }
-  previewCell(cell, color = 'green') { if (this.renderer && this.pendingMode !== 'teleport' && cell >= 0 && cell < ARENA.SIZE) { this.renderer.setHighlight([cell], color, 'move'); } }
+  previewCell(c, color = 'green') { if (this.renderer && this.pendingMode !== 'teleport' && c >= 0 && c < ARENA.SIZE) { this.renderer.setHighlight([c], color, 'move'); } }
   clearRangePreview() { if (this.renderer && this.pendingMode !== 'teleport') { this.renderer.clearHighlight(); } }
 
   startTurnTimer() {
-    this.stopTurnTimer();
-    this.turnTimerSec = BATTLE.TURN_TIMER_SECONDS;
-    this.updateTimerDom();
+    this.stopTurnTimer(); this.turnTimerSec = BATTLE.TURN_TIMER_SECONDS; this.updateTimerDom();
     this.timerInterval = setInterval(() => {
       if (this.state.over || this.state.turn !== 'player' || this.state.busy) { return; }
       const opt = document.getElementById('battle-options-modal');
       if (opt && !opt.hidden) { return; }
-      this.turnTimerSec = Math.max(0, this.turnTimerSec - 1);
-      this.updateTimerDom();
+      this.turnTimerSec = Math.max(0, this.turnTimerSec - 1); this.updateTimerDom();
       if (this.turnTimerSec <= 0) { this.stopTurnTimer(); this.endTurn(); }
     }, 1000);
   }
@@ -579,23 +442,17 @@ export class Battle {
     if (!this.dom.timer) { return; }
     if (this.state.turn !== 'player' || this.state.over) { this.dom.timer.hidden = true; return; }
     this.dom.timer.hidden = false; this.dom.timer.textContent = String(this.turnTimerSec);
-    this.dom.timer.classList.toggle('warn', this.turnTimerSec <= 15 && this.turnTimerSec > 7);
-    this.dom.timer.classList.toggle('danger', this.turnTimerSec <= 7);
+    this.dom.timer.classList.toggle('warn', this.turnTimerSec <= 15 && this.turnTimerSec > 7); this.dom.timer.classList.toggle('danger', this.turnTimerSec <= 7);
   }
 
-  async beginTurn(side, isFirstTurn = false) {
+  async beginTurn(side, isFirst = false) {
     if (this.state.over) { return; }
     this.state.turn = side; this.state.busy = true; this.submenu = 'menu'; this.pendingMode = null;
-    const m = this.getMech(side);
-    m.shutdown = false;
-    for (const w of m.weapons) { w.usedThisTurn = false; }
-    if (m.charge) { m.charge.usedThisTurn = false; }
-    if (m.hook) { m.hook.usedThisTurn = false; }
-    if (m.teleporter) { m.teleporter.usedThisTurn = false; }
-    m.ap = isFirstTurn ? ARENA.AP_FIRST_TURN_FIRST_PLAYER : ARENA.AP_MAX;
+    const m = this.getMech(side); m.shutdown = false;
+    m.weapons.forEach(resetTurnUsed); resetTurnUsed(m.charge); resetTurnUsed(m.hook); resetTurnUsed(m.teleporter);
+    m.ap = isFirst ? ARENA.AP_FIRST_TURN_FIRST_PLAYER : ARENA.AP_MAX;
 
-    this.showBanner(side === 'player' ? 'Ваш ход' : 'Ход противника', false, 950);
-    this.updateHud();
+    this.showBanner(side === 'player' ? 'Ваш ход' : 'Ход противника', false, 950); this.updateHud();
     await this.waitFrames(ANIM.DELAY_DEFAULT_FRAMES);
     if (this.state.over) { return; }
 
@@ -603,11 +460,7 @@ export class Battle {
       if (m.heat - m.heatCooling > m.heatMax) {
         m.shutdown = true; m.ap = 0; m.heat = Math.max(0, m.heat - m.heatCooling * BATTLE.SHUTDOWN_COOLING_MULT);
         playSfxSafe(SFX.shutDown); this.showBanner('SHUTDOWN!', true, 1200);
-        if (this.renderer) {
-          this.renderer.setMechMotion(side, { kind: 'idle', shutdown: true });
-          this.renderer.spawnEffect('shutDownAnim_fast', this.renderer.getCellX(m.cell), this.renderer.getGroundY() - 80);
-          this.renderer.spawnFloatText(m.cell, 'SHUTDOWN', '#ff5b4f', 0);
-        }
+        if (this.renderer) { this.renderer.setMechMotion(side, { kind: 'idle', shutdown: true }); this.renderer.spawnEffect('shutDownAnim_fast', this.renderer.getCellX(m.cell), this.renderer.getGroundY() - 80); this.renderer.spawnFloatText(m.cell, 'SHUTDOWN', '#ff5b4f', 0); }
         this.updateHud(); await this.waitFrames(ANIM.DELAY_END_TURN_FRAMES); await this.endTurn(); return;
       }
       m.ap = Math.max(0, m.ap - BATTLE.FORCED_COOL_AP); m.heat = Math.max(0, m.heat - m.heatCooling);
@@ -636,25 +489,21 @@ export class Battle {
     if (this.state.over) { return; }
     this.stopTurnTimer(); this.state.busy = true;
     const side = this.state.turn, m = this.getMech(side);
-
     if (m.drone && m.drone.active && m.drone.usesLeft !== 0 && !m.shutdown) {
       const targetSide = side === 'player' ? 'enemy' : 'player', dist = this.getDistance(), [minR, maxR] = getRangeBounds(m.drone.stats);
-      const eneCost = Math.round(m.drone.stats.eneCost || 0), backfire = Math.round(m.drone.stats.backfire || 0);
-      if (dist >= minR && dist <= maxR && m.energy >= eneCost && m.hp > backfire) {
-        if (eneCost > 0) { m.energy -= eneCost; }
-        if (m.drone.usesLeft > 0) { m.drone.usesLeft--; }
-        playSfxSafe(SFX.droneOn);
-        await this.fireAttack(side, targetSide, m.drone.stats, 'DRONE');
+      const ene = Math.round(m.drone.stats.eneCost || 0), bf = Math.round(m.drone.stats.backfire || 0);
+      if (dist >= minR && dist <= maxR && m.energy >= ene && m.hp > bf) {
+        if (ene > 0) { m.energy -= ene; }
+        if (m.drone.usesLeft > 0) { m.drone.usesLeft -= 1; m.drone.uses = m.drone.usesLeft; }
+        playSfxSafe(SFX.droneOn); await this.fireAttack(side, targetSide, m.drone.stats, 'DRONE');
         this.updateHud(); await this.waitFrames(ANIM.DELAY_DRONE_FRAMES);
         if (this.checkGameOver()) { return; }
       }
     }
-
     await this.waitFrames(ANIM.ENERGY_REGEN_DELAY_FRAMES);
     if (this.state.over) { return; }
     if (m.energyMax > 0 && m.energy < m.energyMax && m.energyRegen > 0) {
-      const gained = Math.min(m.energyMax - m.energy, m.energyRegen);
-      m.energy += gained;
+      const gained = Math.min(m.energyMax - m.energy, m.energyRegen); m.energy += gained;
       if (this.renderer && gained > 0) { this.renderer.spawnFloatText(m.cell, `+${gained} EN`, '#52b8ff', 0); }
     }
     this.updateHud(); await this.waitFrames(ANIM.DELAY_END_TURN_FRAMES);
@@ -669,22 +518,21 @@ export class Battle {
     const action = { ...rawAction };
     if (action.type === 'move') { action.type = 'walk'; }
     if (action.type === 'cool' || action.type === 'coolDown') { action.type = 'cooldown'; }
+    const tCell = action.targetCell !== undefined ? action.targetCell : action.cell;
 
-    this.stopTurnTimer(); this.state.busy = true; this.pendingMode = null;
-    this.renderer && this.renderer.clearHighlight();
+    this.stopTurnTimer(); this.state.busy = true; this.pendingMode = null; this.renderer && this.renderer.clearHighlight();
     const m = this.getMech(side), enemySide = side === 'player' ? 'enemy' : 'player';
 
     if (action.type === 'walk') {
       const t = this.getWalkTarget(side, action.dir < 0 ? -1 : 1);
       if (t !== -1) { m.ap = Math.max(0, m.ap - 1); await this.animateMove(side, t, 'walk', ANIM.WALKING_FRAMES); }
     } else if (action.type === 'jump') {
-      const t = action.targetCell !== undefined ? action.targetCell : this.getJumpTarget(side, action.dir || 1);
+      const t = tCell !== undefined ? tCell : this.getJumpTarget(side, action.dir || 1);
       if (t !== -1 && t !== this.getMech(enemySide).cell) { m.ap = Math.max(0, m.ap - 1); await this.animateMove(side, t, 'jump', ANIM.JUMPING_FRAMES); }
     } else if (action.type === 'weapon') {
       const w = typeof action.weapon === 'object' ? action.weapon : m.weapons.find((x) => x.slot === action.slot || x.uid === action.weapon);
       if (w && this.canUseWeapon(side, w)) {
-        m.ap = Math.max(0, m.ap - 1); w.usedThisTurn = true;
-        if (w.usesLeft > 0) { w.usesLeft--; }
+        m.ap = Math.max(0, m.ap - 1); consumeUse(w);
         const ene = Math.round(w.stats.eneCost || 0), hea = Math.round(w.stats.heaCost || 0);
         if (ene > 0) { m.energy = Math.max(0, m.energy - ene); }
         if (hea > 0) { m.heat += hea; }
@@ -692,45 +540,31 @@ export class Battle {
         await this.waitFrames(ANIM.DELAY_FIRE_FRAMES);
       }
     } else if (action.type === 'charge' && this.canUseCharge(side)) {
-      m.ap = Math.max(0, m.ap - 1); m.charge.usedThisTurn = true;
-      if (m.charge.usesLeft > 0) { m.charge.usesLeft--; }
-      const ene = Math.round(m.charge.stats.eneCost || 0);
-      if (ene > 0) { m.energy = Math.max(0, m.energy - ene); }
+      m.ap = Math.max(0, m.ap - 1); consumeUse(m.charge);
+      const ene = Math.round(m.charge.stats.eneCost || 0); if (ene > 0) { m.energy = Math.max(0, m.energy - ene); }
       const eCell = this.getMech(enemySide).cell, toCell = m.cell < eCell ? eCell - 1 : eCell + 1;
-      playSfxSafe(SFX.charge);
-      await this.animateMove(side, toCell, 'charge', 16);
-      await this.fireAttack(side, enemySide, m.charge.stats, 'PHYSICAL');
-      await this.waitFrames(ANIM.DELAY_FIRE_FRAMES);
+      playSfxSafe(SFX.charge); await this.animateMove(side, toCell, 'charge', 16);
+      await this.fireAttack(side, enemySide, m.charge.stats, 'PHYSICAL'); await this.waitFrames(ANIM.DELAY_FIRE_FRAMES);
     } else if (action.type === 'hook' && this.canUseHook(side)) {
-      m.ap = Math.max(0, m.ap - 1); m.hook.usedThisTurn = true;
-      if (m.hook.usesLeft > 0) { m.hook.usesLeft--; }
-      const ene = Math.round(m.hook.stats.eneCost || 0);
-      if (ene > 0) { m.energy = Math.max(0, m.energy - ene); }
+      m.ap = Math.max(0, m.ap - 1); consumeUse(m.hook);
+      const ene = Math.round(m.hook.stats.eneCost || 0); if (ene > 0) { m.energy = Math.max(0, m.energy - ene); }
       const e = this.getMech(enemySide), pullTo = e.cell < m.cell ? m.cell - 1 : m.cell + 1;
       await this.fireAttack(side, enemySide, m.hook.stats, 'PHYSICAL');
       if (pullTo >= 0 && pullTo < ARENA.SIZE && pullTo !== m.cell) { await this.animateMove(enemySide, pullTo, 'hit', 14); }
       await this.waitFrames(ANIM.DELAY_FIRE_FRAMES);
-    } else if (action.type === 'teleport' && this.canUseTeleporter(side, action.targetCell)) {
-      m.ap = Math.max(0, m.ap - 1); m.teleporter.usedThisTurn = true;
-      if (m.teleporter.usesLeft > 0) { m.teleporter.usesLeft--; }
-      const ene = Math.round(m.teleporter.stats.eneCost || 0);
-      if (ene > 0) { m.energy = Math.max(0, m.energy - ene); }
-      playSfxSafe(SFX.teleportDisappear);
-      this.renderer && this.renderer.spawnEffect('effect_teleport', this.renderer.getCellX(m.cell), this.renderer.getGroundY() - 80);
-      await this.waitFrames(8);
-      m.cell = action.targetCell;
-      playSfxSafe(SFX.teleportAppear);
+    } else if (action.type === 'teleport' && this.canUseTeleporter(side, tCell)) {
+      m.ap = Math.max(0, m.ap - 1); consumeUse(m.teleporter);
+      const ene = Math.round(m.teleporter.stats.eneCost || 0); if (ene > 0) { m.energy = Math.max(0, m.energy - ene); }
+      playSfxSafe(SFX.teleportDisappear); this.renderer && this.renderer.spawnEffect('effect_teleport', this.renderer.getCellX(m.cell), this.renderer.getGroundY() - 80);
+      await this.waitFrames(8); m.cell = tCell; playSfxSafe(SFX.teleportAppear);
       if (this.renderer) { this.renderer.setState(this.state); this.renderer.spawnEffect('effect_teleport', this.renderer.getCellX(m.cell), this.renderer.getGroundY() - 80); }
       await this.waitFrames(ANIM.DELAY_DEFAULT_FRAMES);
     } else if (action.type === 'drone' && this.canToggleDrone(side)) {
-      m.drone.active = !m.drone.active;
-      playSfxSafe(m.drone.active ? SFX.droneOn : SFX.droneOff);
-      this.showAnnouncer(m.drone.active ? 'Дрон активирован' : 'Дрон отключён', 900);
-      await this.waitFrames(ANIM.DELAY_DEFAULT_FRAMES);
+      m.drone.active = !m.drone.active; playSfxSafe(m.drone.active ? SFX.droneOn : SFX.droneOff);
+      this.showAnnouncer(m.drone.active ? 'Дрон активирован' : 'Дрон отключён', 900); await this.waitFrames(ANIM.DELAY_DEFAULT_FRAMES);
     } else if (action.type === 'cooldown' && this.canCoolDown(side)) {
       m.ap = Math.max(0, m.ap - BATTLE.MANUAL_COOL_AP); m.heat = Math.max(0, m.heat - m.heatCooling);
-      playSfxSafe(SFX.shieldOn);
-      this.renderer && this.renderer.spawnFloatText(m.cell, `-${m.heatCooling} HEAT`, '#66d9ff', 0);
+      playSfxSafe(SFX.shieldOn); this.renderer && this.renderer.spawnFloatText(m.cell, `-${m.heatCooling} HEAT`, '#66d9ff', 0);
       await this.waitFrames(ANIM.DELAY_DEFAULT_FRAMES);
     }
 
@@ -744,11 +578,7 @@ export class Battle {
     const totalMs = this.framesMs(Math.round(frames * limpMult)), steps = Math.max(4, Math.round((totalMs / 1000) * 30));
     if (kind === 'walk') { playSfxSafe(SFX.step); }
     if (kind === 'jump' && this.renderer) { this.renderer.spawnEffect('jumpJetAnim_fast', this.renderer.getCellX(m.cell), this.renderer.getGroundY() - 28); }
-    for (let i = 1; i <= steps; i++) {
-      if (this.state.over) { return; }
-      this.renderer && this.renderer.setMechMotion(side, { kind, progress: i / steps });
-      await this.wait(totalMs / steps);
-    }
+    for (let i = 1; i <= steps; i++) { if (this.state.over) { return; } this.renderer && this.renderer.setMechMotion(side, { kind, progress: i / steps }); await this.wait(totalMs / steps); }
     m.cell = clamp(targetCell, 0, ARENA.SIZE - 1);
     if (this.renderer) { this.renderer.setMechMotion(side, { kind: 'idle', progress: 0 }); this.renderer.setState(this.state); }
   }
@@ -759,49 +589,35 @@ export class Battle {
     this.renderer && this.renderer.setMechMotion(attackerSide, { kind: 'attack', progress: 0.4 });
     playSfxSafe(element === 'ELECTRIC' ? SFX.fire.laser : element === 'EXPLOSIVE' ? SFX.fire.rocket : SFX.fire.bullet);
     const projColor = element === 'ELECTRIC' ? '#4cc3ff' : element === 'EXPLOSIVE' ? '#ff7426' : '#ffd24d', isBeam = element === 'ELECTRIC';
-
-    await new Promise((resolve) => {
-      if (!this.renderer) { resolve(); return; }
-      this.renderer.spawnProjectile({ fromCell: atk.cell, toCell: tgt.cell, color: projColor, beam: isBeam, arc: element === 'EXPLOSIVE' ? 55 : 0, duration: isBeam ? 0.22 : 0.26, onHit: resolve });
+    await new Promise((res) => {
+      if (!this.renderer) { res(); return; }
+      this.renderer.spawnProjectile({ fromCell: atk.cell, toCell: tgt.cell, color: projColor, beam: isBeam, arc: element === 'EXPLOSIVE' ? 55 : 0, duration: isBeam ? 0.22 : 0.26, onHit: res });
     });
     if (this.state.over) { return; }
-
     this.renderer && this.renderer.setMechMotion(attackerSide, { kind: 'idle', progress: 0 });
     this.renderer && this.renderer.setMechMotion(targetSide, { kind: 'hit', progress: 0.5 });
 
     let floatIdx = 0, totalHpDmg = 0;
-    for (const dt of [
-      { key: 'phyDmg', resKey: 'phyRes', color: '#ffe259', fx: 'effect_getHit_phys1' },
-      { key: 'expDmg', resKey: 'expRes', color: '#ff8533', fx: 'effect_getHit_heat1' },
-      { key: 'eleDmg', resKey: 'eleRes', color: '#5ce1ff', fx: 'effect_getHit_energy1' },
-    ]) {
-      const rolled = rollVal(st[dt.key]);
+    for (const dt of [{ k: 'phyDmg', r: 'phyRes', c: '#ffe259', fx: 'effect_getHit_phys1' }, { k: 'expDmg', r: 'expRes', c: '#ff8533', fx: 'effect_getHit_heat1' }, { k: 'eleDmg', r: 'eleRes', c: '#5ce1ff', fx: 'effect_getHit_energy1' }]) {
+      const rolled = rollVal(st[dt.k]);
       if (rolled > 0) {
-        const net = Math.max(BATTLE.MIN_DAMAGE_AFTER_RESIST, rolled - (tgt[dt.resKey] || 0));
+        const net = Math.max(BATTLE.MIN_DAMAGE_AFTER_RESIST, rolled - (tgt[dt.r] || 0));
         totalHpDmg += net; tgt.hp -= net;
-        this.renderer && this.renderer.spawnFloatText(tgt.cell, `-${net}`, dt.color, floatIdx++);
+        this.renderer && this.renderer.spawnFloatText(tgt.cell, `-${net}`, dt.c, floatIdx++);
         this.renderer && this.renderer.spawnEffect(dt.fx, this.renderer.getCellX(tgt.cell), this.renderer.getGroundY() - 90);
       }
     }
     if (totalHpDmg > 0) { playSfxSafe(SFX.hit); }
-
     const heaDmg = rollVal(st.heaDmg);
     if (heaDmg > 0) { tgt.heat += heaDmg; this.renderer && this.renderer.spawnFloatText(tgt.cell, `+${heaDmg} HEAT`, '#ff7a26', floatIdx++); }
-
     const eneDmg = rollVal(st.eneDmg);
     if (eneDmg > 0) {
-      if (tgt.energy >= eneDmg) {
-        tgt.energy -= eneDmg; this.renderer && this.renderer.spawnFloatText(tgt.cell, `-${eneDmg} EN`, '#4cc3ff', floatIdx++);
-      } else {
-        const overflow = eneDmg - tgt.energy; tgt.energy = 0;
-        if (overflow > 0) {
-          tgt.hp -= overflow; this.showAnnouncer('ENERGY BREAK!');
-          this.renderer && this.renderer.spawnEffect('effect_electricity2', this.renderer.getCellX(tgt.cell), this.renderer.getGroundY() - 80);
-          this.renderer && this.renderer.spawnFloatText(tgt.cell, `-${overflow} BREAK`, '#4cc3ff', floatIdx++);
-        }
+      if (tgt.energy >= eneDmg) { tgt.energy -= eneDmg; this.renderer && this.renderer.spawnFloatText(tgt.cell, `-${eneDmg} EN`, '#4cc3ff', floatIdx++); }
+      else {
+        const over = eneDmg - tgt.energy; tgt.energy = 0;
+        if (over > 0) { tgt.hp -= over; this.showAnnouncer('ENERGY BREAK!'); this.renderer && this.renderer.spawnEffect('effect_electricity2', this.renderer.getCellX(tgt.cell), this.renderer.getGroundY() - 80); this.renderer && this.renderer.spawnFloatText(tgt.cell, `-${over} BREAK`, '#4cc3ff', floatIdx++); }
       }
     }
-
     if (st.phyResDmg) { tgt.phyRes -= rollVal(st.phyResDmg); }
     if (st.expResDmg) { tgt.expRes -= rollVal(st.expResDmg); }
     if (st.eleResDmg) { tgt.eleRes -= rollVal(st.eleResDmg); }
@@ -810,9 +626,8 @@ export class Battle {
     if (st.eneCapDmg) { tgt.energyMax = Math.max(BATTLE.MIN_DRAIN_STAT, tgt.energyMax - rollVal(st.eneCapDmg)); tgt.energy = Math.min(tgt.energy, tgt.energyMax); }
     if (st.eneRegDmg) { tgt.energyRegen = Math.max(BATTLE.MIN_DRAIN_STAT, tgt.energyRegen - rollVal(st.eneRegDmg)); }
 
-    const backfire = Math.round(st.backfire || 0);
-    if (backfire > 0) { atk.hp = Math.max(1, atk.hp - backfire); this.renderer && this.renderer.spawnFloatText(atk.cell, `-${backfire}`, '#ff5c52', 0); }
-
+    const bf = Math.round(st.backfire || 0);
+    if (bf > 0) { atk.hp = Math.max(1, atk.hp - bf); this.renderer && this.renderer.spawnFloatText(atk.cell, `-${bf}`, '#ff5c52', 0); }
     const dirToTarget = tgt.cell >= atk.cell ? 1 : -1;
     if (st.push) { tgt.cell = this.shiftCell(targetSide, dirToTarget * Math.round(st.push)); }
     if (st.pull) { tgt.cell = this.shiftCell(targetSide, -dirToTarget * Math.round(st.pull)); }
@@ -820,9 +635,7 @@ export class Battle {
     if (st.retreat) { atk.cell = this.shiftCell(attackerSide, -dirToTarget * Math.round(st.retreat)); }
     if (st.advance) { atk.cell = this.shiftCell(attackerSide, dirToTarget * Math.round(st.advance)); }
 
-    this.updateHud();
-    await this.waitFrames(8);
-    this.renderer && this.renderer.setMechMotion(targetSide, { kind: 'idle', progress: 0 });
+    this.updateHud(); await this.waitFrames(8); this.renderer && this.renderer.setMechMotion(targetSide, { kind: 'idle', progress: 0 });
   }
 
   checkGameOver() {
@@ -830,23 +643,16 @@ export class Battle {
     const pDead = this.state.player.hp <= 0, eDead = this.state.enemy.hp <= 0;
     if (!pDead && !eDead) { return false; }
     this.state.over = true; this.stopTurnTimer();
-    const winner = eDead && !pDead ? 'player' : 'enemy';
-    this.state.winner = winner;
+    const winner = eDead && !pDead ? 'player' : 'enemy'; this.state.winner = winner;
     const loser = winner === 'player' ? this.state.enemy : this.state.player;
     playSfxSafe(winner === 'player' ? SFX.missionComplete : SFX.explosion.big);
     this.renderer && this.renderer.spawnEffect('effect_explosionBig1', this.renderer.getCellX(loser.cell), this.renderer.getGroundY() - 85);
-    this.updateHud();
-    setTimeout(() => this.showResult(winner), 750);
-    return true;
+    this.updateHud(); setTimeout(() => this.showResult(winner), 750); return true;
   }
 
   showResult(winner) {
     const win = winner === 'player';
-    const summary = {
-      winner, turns: this.state.turnNumber,
-      playerHp: Math.max(0, this.state.player.hp), playerHpMax: this.state.player.hpMax,
-      enemyHp: Math.max(0, this.state.enemy.hp), enemyHpMax: this.state.enemy.hpMax,
-    };
+    const summary = { winner, turns: this.state.turnNumber, playerHp: Math.max(0, this.state.player.hp), playerHpMax: this.state.player.hpMax, enemyHp: Math.max(0, this.state.enemy.hp), enemyHpMax: this.state.enemy.hpMax };
     if (typeof this.onEnd === 'function') { this.onEnd(summary); }
     if (this.dom.resultModal) {
       const card = this.dom.resultModal.querySelector('.modal-result');
@@ -860,6 +666,12 @@ export class Battle {
   }
 }
 
-export function startBattle(cfg = {}) { stopBattle(); activeBattle = new Battle(cfg); activeBattle.start(); return activeBattle; }
+export function startBattle(cfg = {}) {
+  stopBattle();
+  window.showScreen && window.showScreen('battle');
+  activeBattle = new Battle(cfg);
+  activeBattle.start();
+  return activeBattle;
+}
 export function stopBattle() { if (activeBattle) { activeBattle.destroy(); activeBattle = null; } }
 export function isActive() { return !!(activeBattle && !activeBattle.state.over); }
