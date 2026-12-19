@@ -1,5 +1,5 @@
 === SUPER MECHS WEB PROJECT — LITE ENGINE & ASSETS PACK ===
-Filtered gameplay code files: 1194 (out of 5343 core files)
+Filtered gameplay code files: 1195 (out of 5344 core files)
 
 --- MUSIC (10) ---
 sorted/audio/music/music2.mp3
@@ -508,6 +508,7 @@ index.html
 js/assets.js
 js/audio.js
 js/config.js
+js/items.js
 README.md
 sorted/ui_catalog.json
 extracted/bmmClientCC/script/scripts/BMBar2.as
@@ -3871,6 +3872,470 @@ export const urlItemImage = (file) => `${PATHS.itemImages}${file}`;
 // Нормализация имени предмета для сопоставления с ключами spritesMap:
 // без пробелов и спецсимволов, без учёта регистра.
 export const normalizeName = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+
+
+
+===== FILE: js/items.js =====
+// ============ Super Mechs Web — js/items.js ============
+// Loads and normalizes data/items.json (version 3), resolves item sprites
+// without touching the dead spritesSheet URL, interpolates tier/level stats,
+// and provides real or synthetic attachment points for mech assembly.
+
+import {
+  IMAGE_ALIASES,
+  MAX_LEVEL,
+  PATHS,
+  TIERS,
+  interpolateStat,
+  normalizeName,
+  urlItemImage,
+} from './config.js';
+
+const INITIAL_TO_TIER = {
+  C: 'common',
+  R: 'rare',
+  E: 'epic',
+  L: 'legendary',
+  M: 'mythical',
+  D: 'divine',
+};
+
+let cachedData = null;
+let loadPromise = null;
+
+// ---------- Helpers ----------
+function cloneStatValue(val) {
+  return Array.isArray(val) ? [val[0], val[1]] : val;
+}
+
+function mergeStats(target, source) {
+  if (!source || typeof source !== 'object') { return target; }
+  for (const [key, val] of Object.entries(source)) {
+    if (val === undefined || val === null) { continue; }
+    target[key] = cloneStatValue(val);
+  }
+  return target;
+}
+
+// Recover static weight if it appears only inside a max_<tier> block (e.g. id 211)
+function findFallbackWeight(raw) {
+  for (const tier of TIERS) {
+    if (raw[tier] && typeof raw[tier].weight === 'number') {
+      return raw[tier].weight;
+    }
+    const maxBlock = raw[`max_${tier}`];
+    if (maxBlock && typeof maxBlock.weight === 'number') {
+      return maxBlock.weight;
+    }
+  }
+  return 0;
+}
+
+function parseTransformRange(raw) {
+  const rangeStr = String(raw.transform_range || '').trim().toUpperCase();
+  const parts = rangeStr.split('-');
+  const startTier = INITIAL_TO_TIER[parts[0]];
+  const endTier = INITIAL_TO_TIER[parts[1] || parts[0]];
+
+  if (startTier && endTier) {
+    const startIdx = TIERS.indexOf(startTier);
+    const endIdx = TIERS.indexOf(endTier);
+    if (startIdx !== -1 && endIdx >= startIdx) {
+      const tiers = [];
+      for (let i = startIdx; i <= endIdx; i++) {
+        const tier = TIERS[i];
+        if (raw[tier]) {
+          tiers.push(tier);
+        }
+      }
+      if (tiers.length > 0) {
+        return tiers;
+      }
+    }
+  }
+
+  return TIERS.filter((tier) => Boolean(raw[tier]));
+}
+
+function buildStages(raw, tiers) {
+  const stages = {};
+  const rolling = {};
+  const fallbackWeight = findFallbackWeight(raw);
+
+  for (let i = 0; i < tiers.length; i++) {
+    const tier = tiers[i];
+    mergeStats(rolling, raw[tier]);
+
+    if (rolling.weight === undefined) {
+      rolling.weight = fallbackWeight;
+    }
+
+    const baseStats = mergeStats({}, rolling);
+    const rawMax = raw[`max_${tier}`];
+    const hasMaxBlock = Boolean(rawMax && typeof rawMax === 'object' && Object.keys(rawMax).length > 0);
+    const maxStats = hasMaxBlock ? mergeStats({}, rawMax) : null;
+
+    // 0-based max level index: 0 for static tiers (divine / no max_<tier>), else MAX_LEVEL[tier] - 1
+    const maxLevelIndex = hasMaxBlock && tier !== 'divine'
+      ? Math.max(0, (MAX_LEVEL[tier] || 1) - 1)
+      : 0;
+
+    stages[tier] = {
+      tier,
+      baseStats,
+      maxStats,
+      maxLevelIndex,
+      levelCount: maxLevelIndex + 1,
+    };
+  }
+
+  return stages;
+}
+
+function buildOptionalImageIndexMap(indexData) {
+  const map = new Map();
+  if (!indexData) { return map; }
+
+  if (Array.isArray(indexData)) {
+    for (const file of indexData) {
+      const str = String(file);
+      const base = str.replace(/\.png$/i, '');
+      map.set(normalizeName(base), str.endsWith('.png') ? str : `${str}.png`);
+    }
+    return map;
+  }
+
+  if (typeof indexData === 'object') {
+    const entries = Array.isArray(indexData.files)
+      ? indexData.files.map((f) => [f.replace(/\.png$/i, ''), f])
+      : Object.entries(indexData);
+
+    for (const [k, v] of entries) {
+      if (typeof v === 'string') {
+        map.set(normalizeName(k), v);
+      }
+    }
+  }
+
+  return map;
+}
+
+async function tryLoadOptionalImageIndex() {
+  if (!PATHS.itemImagesIndexOptional) { return null; }
+  try {
+    const res = await fetch(PATHS.itemImagesIndexOptional);
+    if (!res.ok) { return null; }
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+function resolveItemImageUrl(rawName, spriteKeyMap, optionalIndexMap) {
+  if (Object.prototype.hasOwnProperty.call(IMAGE_ALIASES, rawName)) {
+    const alias = IMAGE_ALIASES[rawName];
+    return alias ? urlItemImage(alias) : PATHS.unknownItemIcon;
+  }
+
+  const norm = normalizeName(rawName);
+  const spriteKey = spriteKeyMap.get(norm);
+  if (spriteKey) {
+    return urlItemImage(`${spriteKey}.png`);
+  }
+
+  const optFile = optionalIndexMap.get(norm);
+  if (optFile) {
+    return urlItemImage(optFile);
+  }
+
+  return PATHS.unknownItemIcon;
+}
+
+function resolveItemSpriteSize(raw, spritesMap, spriteKeyMap) {
+  const norm = normalizeName(raw.name);
+  const spriteKey = spriteKeyMap.get(norm);
+  const spriteBox = spriteKey && spritesMap ? spritesMap[spriteKey] : null;
+
+  const width = typeof raw.width === 'number' && raw.width > 0
+    ? raw.width
+    : (spriteBox && spriteBox.width) || 160;
+  const height = typeof raw.height === 'number' && raw.height > 0
+    ? raw.height
+    : (spriteBox && spriteBox.height) || 160;
+
+  return { width, height };
+}
+
+function createSyntheticAttachments(width, height, type) {
+  if (type === 'TORSO') {
+    return {
+      leg1:   { x: width * 0.40, y: height * 0.90 },
+      leg2:   { x: width * 0.80, y: height * 0.90 },
+      side1:  { x: width * 0.25, y: height * 0.60 },
+      side3:  { x: width * 0.20, y: height * 0.30 },
+      side2:  { x: width * 0.75, y: height * 0.60 },
+      side4:  { x: width * 0.80, y: height * 0.30 },
+      top1:   { x: width * 0.25, y: height * 0.10 },
+      top2:   { x: width * 0.75, y: height * 0.10 },
+      hat:    { x: width * 0.50, y: height * 0.10 },
+      charge: { x: width * 0.10, y: height * 0.50 },
+    };
+  }
+  if (type === 'LEGS') {
+    return { x: width * 0.50, y: height * 0.10 };
+  }
+  if (type === 'SIDE_WEAPON') {
+    return { x: width * 0.30, y: height * 0.50 };
+  }
+  if (type === 'TOP_WEAPON') {
+    return { x: width * 0.30, y: height * 0.80 };
+  }
+  return null;
+}
+
+function cloneAttachments(att) {
+  if (!att || typeof att !== 'object') { return null; }
+  if (typeof att.x === 'number' && typeof att.y === 'number') {
+    return { x: att.x, y: att.y };
+  }
+  const copy = {};
+  for (const [k, pt] of Object.entries(att)) {
+    if (pt && typeof pt.x === 'number' && typeof pt.y === 'number') {
+      copy[k] = { x: pt.x, y: pt.y };
+    }
+  }
+  return copy;
+}
+
+function normalizeItem(raw, spritesMap, spriteKeyMap, optionalIndexMap) {
+  const tiers = parseTransformRange(raw);
+  const stages = buildStages(raw, tiers);
+  const startTier = tiers[0];
+  const finalTier = tiers[tiers.length - 1];
+  const rawTags = Array.isArray(raw.tags) ? raw.tags : [];
+  const startStats = stages[startTier] ? stages[startTier].baseStats : {};
+  const size = resolveItemSpriteSize(raw, spritesMap, spriteKeyMap);
+
+  const tags = {
+    melee: rawTags.includes('melee'),
+    sword: rawTags.includes('sword'),
+    roller: rawTags.includes('roller'),
+    premium: TIERS.indexOf(startTier) >= TIERS.indexOf('legendary'),
+    requireJump: Boolean(startStats.advance || startStats.retreat),
+  };
+
+  const attachment = cloneAttachments(raw.attachment)
+    || createSyntheticAttachments(size.width, size.height, raw.type);
+
+  return {
+    id: Number(raw.id),
+    name: String(raw.name),
+    type: String(raw.type),
+    element: String(raw.element || 'PHYSICAL'),
+    transformRange: String(raw.transform_range || ''),
+    tiers,
+    startTier,
+    finalTier,
+    stages,
+    tags,
+    width: size.width,
+    height: size.height,
+    attachment,
+    hasRealAttachment: Boolean(raw.attachment),
+    imageUrl: resolveItemImageUrl(raw.name, spriteKeyMap, optionalIndexMap),
+  };
+}
+
+// ---------- Public loader ----------
+export async function loadItems() {
+  if (cachedData) { return cachedData; }
+  if (loadPromise) { return loadPromise; }
+
+  loadPromise = (async () => {
+    const [itemsRes, optionalIndexRaw] = await Promise.all([
+      fetch(PATHS.itemsJson),
+      tryLoadOptionalImageIndex(),
+    ]);
+
+    if (!itemsRes.ok) {
+      throw new Error(`Failed to load ${PATHS.itemsJson}: ${itemsRes.status}`);
+    }
+
+    const rawPack = await itemsRes.json();
+    const spritesMap = rawPack && rawPack.spritesMap ? rawPack.spritesMap : {};
+    const spriteKeyMap = new Map();
+    for (const key of Object.keys(spritesMap)) {
+      spriteKeyMap.set(normalizeName(key), key);
+    }
+
+    const optionalIndexMap = buildOptionalImageIndexMap(optionalIndexRaw);
+    const rawItems = Array.isArray(rawPack.items) ? rawPack.items : [];
+
+    const list = [];
+    const byId = new Map();
+    const byName = new Map();
+    const byType = new Map();
+
+    for (const raw of rawItems) {
+      const item = normalizeItem(raw, spritesMap, spriteKeyMap, optionalIndexMap);
+      list.push(item);
+      byId.set(item.id, item);
+      byName.set(normalizeName(item.name), item);
+
+      if (!byType.has(item.type)) {
+        byType.set(item.type, []);
+      }
+      byType.get(item.type).push(item);
+    }
+
+    cachedData = {
+      version: rawPack.version || '3',
+      list,
+      byId,
+      byName,
+      byType,
+      spritesMap,
+      getById: (id) => byId.get(Number(id)) || null,
+      getByName: (name) => byName.get(normalizeName(name)) || null,
+    };
+
+    return cachedData;
+  })();
+
+  try {
+    return await loadPromise;
+  } catch (err) {
+    loadPromise = null;
+    throw err;
+  }
+}
+
+// ---------- Query & stat interpolation API ----------
+export function getItemsData() {
+  return cachedData;
+}
+
+export function getItemById(id) {
+  if (!cachedData) { return null; }
+  return cachedData.byId.get(Number(id)) || null;
+}
+
+export function getItemByName(name) {
+  if (!cachedData || !name) { return null; }
+  return cachedData.byName.get(normalizeName(name)) || null;
+}
+
+export function getItemsByType(type) {
+  if (!cachedData || !type) { return []; }
+  return cachedData.byType.get(String(type)) || [];
+}
+
+export function getItemImageUrl(itemOrId) {
+  const item = typeof itemOrId === 'object' ? itemOrId : getItemById(itemOrId);
+  return item ? item.imageUrl : PATHS.unknownItemIcon;
+}
+
+export function getItemAttachments(itemOrId) {
+  const item = typeof itemOrId === 'object' ? itemOrId : getItemById(itemOrId);
+  if (!item) { return null; }
+  return item.attachment || createSyntheticAttachments(item.width, item.height, item.type);
+}
+
+export function resolveTierForItem(item, tier) {
+  if (!item || !item.tiers || item.tiers.length === 0) { return 'common'; }
+  if (tier && item.stages[tier]) { return tier; }
+  return item.finalTier;
+}
+
+export function getTierMaxLevelIndex(item, tier) {
+  const resolved = resolveTierForItem(item, tier);
+  const stage = item.stages[resolved];
+  return stage ? stage.maxLevelIndex : 0;
+}
+
+export function clampLevel(item, tier, level = 0) {
+  const maxIdx = getTierMaxLevelIndex(item, tier);
+  const lv = Number(level);
+  if (Number.isNaN(lv)) { return 0; }
+  return Math.max(0, Math.min(Math.trunc(lv), maxIdx));
+}
+
+export function getDisplayLevel(item, tier, level = 0) {
+  const resolved = resolveTierForItem(item, tier);
+  const lv = clampLevel(item, resolved, level);
+  const maxIdx = getTierMaxLevelIndex(item, resolved);
+  const isFinal = resolved === item.finalTier;
+  if (isFinal && lv === maxIdx) { return 'max'; }
+  return String(lv + 1);
+}
+
+export function getNextTier(item, currentTier) {
+  if (!item) { return null; }
+  const idx = item.tiers.indexOf(currentTier);
+  if (idx === -1 || idx + 1 >= item.tiers.length) { return null; }
+  return item.tiers[idx + 1];
+}
+
+export function getItemStats(itemOrId, tier, level = 0) {
+  const item = typeof itemOrId === 'object' ? itemOrId : getItemById(itemOrId);
+  if (!item) { return {}; }
+
+  const resolvedTier = resolveTierForItem(item, tier);
+  const stage = item.stages[resolvedTier];
+  if (!stage) { return {}; }
+
+  const maxIdx = stage.maxLevelIndex;
+  const lv = clampLevel(item, resolvedTier, level);
+  const base = stage.baseStats;
+  const max = stage.maxStats;
+  const out = {};
+
+  for (const [key, baseVal] of Object.entries(base)) {
+    const maxVal = max ? max[key] : undefined;
+
+    if (Array.isArray(baseVal)) {
+      const m0 = Array.isArray(maxVal) ? maxVal[0] : undefined;
+      const m1 = Array.isArray(maxVal) ? maxVal[1] : undefined;
+      out[key] = [
+        interpolateStat(baseVal[0], m0, lv, maxIdx),
+        interpolateStat(baseVal[1], m1, lv, maxIdx),
+      ];
+    } else if (typeof baseVal === 'number') {
+      out[key] = interpolateStat(baseVal, maxVal, lv, maxIdx);
+    }
+  }
+
+  return out;
+}
+
+export function getItemMaxStats(itemOrId) {
+  const item = typeof itemOrId === 'object' ? itemOrId : getItemById(itemOrId);
+  if (!item) { return {}; }
+  const maxIdx = getTierMaxLevelIndex(item, item.finalTier);
+  return getItemStats(item, item.finalTier, maxIdx);
+}
+
+export function getItemWeight(itemOrId) {
+  const item = typeof itemOrId === 'object' ? itemOrId : getItemById(itemOrId);
+  if (!item) { return 0; }
+  const stage = item.stages[item.startTier];
+  return stage && typeof stage.baseStats.weight === 'number' ? stage.baseStats.weight : 0;
+}
+
+export function isResistModule(itemOrId) {
+  const item = typeof itemOrId === 'object' ? itemOrId : getItemById(itemOrId);
+  if (!item || item.type !== 'MODULE') { return false; }
+  const stats = item.stages[item.startTier]?.baseStats || {};
+  return Boolean(stats.phyRes || stats.expRes || stats.eleRes);
+}
+
+export function createItemInstance(itemOrId, maxed = true) {
+  const item = typeof itemOrId === 'object' ? itemOrId : getItemById(itemOrId);
+  if (!item) { return null; }
+  const tier = maxed ? item.finalTier : item.startTier;
+  const level = maxed ? getTierMaxLevelIndex(item, tier) : 0;
+  return { id: item.id, tier, level };
+}
 
 
 
@@ -65207,307 +65672,57 @@ package net.battleMechsMulti.helpers
 
 
 
-===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/helpers/BMCampaignMechsHelper.as =====
-package net.battleMechsMulti.helpers
+===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMMarketingManager.as =====
+package net.battleMechsMulti.managers
 {
-   import net.battleMechsMulti.mobiles.BMItemData;
-   import net.battleMechsMulti.mobiles.BMPlayerItemDataTemplate;
-   import net.tacticsoft.utils.RandomUtils;
-   
-   public class BMCampaignMechsHelper
+   public class BMMarketingManager
    {
       
-      private static const MISSION_JEEP_CRASH_DAMAGE_BASE:Number = 35;
+      private static var _giftKeys:Array = [];
       
-      private static const MISSION_JEEP_CRASH_DAMAGE_PER_POWER_RATING:Number = 1.5;
+      private static var _targetScreen:int = 0;
       
-      private static const MISSION_TANK_CRASH_DAMAGE_BASE:Number = 50;
+      private static var _unseenNotifications:Array = [];
       
-      private static const MISSION_TANK_CRASH_DAMAGE_PER_POWER_RATING:Number = 2.5;
-      
-      public function BMCampaignMechsHelper()
+      public function BMMarketingManager()
       {
          super();
-         throw new Error("Don\'t construct this class");
       }
       
-      public static function get tankTorsoItemID() : int
+      public static function setTargetScreen(param1:int) : void
       {
-         return 915;
+         _targetScreen = param1;
       }
       
-      public static function get tankLegItemID() : int
+      public static function getTargetScreenAndClear() : int
       {
-         return 917;
-      }
-      
-      public static function get jeepTorsoItemID() : int
-      {
-         return 914;
-      }
-      
-      public static function get jeepLegItemID() : int
-      {
-         return 916;
-      }
-      
-      public static function get jeepSideWeapon1ItemID() : int
-      {
-         return getTutorial_hanger3_sideWeapon();
-      }
-      
-      public static function getItemAIDifficultyLevel(param1:BMItemData) : int
-      {
-         if(param1.isDeprecated)
-         {
-            return -1000;
-         }
-         return param1.powerRating;
-      }
-      
-      public static function getMissionJeepAttributes(param1:uint, param2:Boolean = false) : *
-      {
-         var _loc3_:Object = new Object();
-         if(param2)
-         {
-            _loc3_.hp = 75;
-         }
-         else
-         {
-            _loc3_.hp = getRoundedNumber(75 + Math.ceil((param1 - 1) * 5),5);
-         }
-         _loc3_.energyBase = getRoundedNumber(20 + Math.ceil((param1 - 1) * 2),5);
-         _loc3_.energyAddon = getRoundedNumber(10 + Math.ceil((param1 - 1) * 1),5);
-         _loc3_.heatBase = getRoundedNumber(20 + Math.ceil((param1 - 1) * 2),5);
-         _loc3_.heatAddon = getRoundedNumber(10 + Math.ceil((param1 - 1) * 1),5);
-         return _loc3_;
-      }
-      
-      public static function getMissionJeepCrashDamage(param1:uint) : *
-      {
-         return Math.ceil(MISSION_JEEP_CRASH_DAMAGE_BASE + param1 * MISSION_JEEP_CRASH_DAMAGE_PER_POWER_RATING);
-      }
-      
-      public static function getMissionJeepCrashAddonDamage(param1:uint) : *
-      {
-         return 0;
-      }
-      
-      public static function getMissionTankAttributes(param1:uint) : *
-      {
-         var _loc2_:Object = new Object();
-         _loc2_.hp = getRoundedNumber(100 + Math.ceil((param1 - 1) * 7.5),5);
-         _loc2_.energyBase = getRoundedNumber(30 + Math.ceil((param1 - 1) * 3),5);
-         _loc2_.energyAddon = getRoundedNumber(15 + Math.ceil((param1 - 1) * 1.5),5);
-         _loc2_.heatBase = getRoundedNumber(30 + Math.ceil((param1 - 1) * 3),5);
-         _loc2_.heatAddon = getRoundedNumber(15 + Math.ceil((param1 - 1) * 1.5),5);
-         return _loc2_;
-      }
-      
-      public static function getMissionTankCrashDamage(param1:uint) : *
-      {
-         return Math.ceil(MISSION_TANK_CRASH_DAMAGE_BASE + param1 * MISSION_TANK_CRASH_DAMAGE_PER_POWER_RATING);
-      }
-      
-      public static function getMissionTankCrashAddonDamage(param1:uint) : *
-      {
-         return 0;
-      }
-      
-      private static function getRoundedNumber(param1:uint, param2:uint) : uint
-      {
-         return Math.ceil(param1 / param2) * param2;
-      }
-      
-      public static function getTutorial_hanger1_torso() : uint
-      {
-         return 22535;
-      }
-      
-      public static function getTutorial_hanger1_leg() : uint
-      {
-         return 9355;
-      }
-      
-      public static function getTutorial_hanger1_sideWeapon() : uint
-      {
-         return 15245;
-      }
-      
-      public static function getTutorial_hanger2_torso() : uint
-      {
-         return 22755;
-      }
-      
-      public static function getTutorial_hanger3_sideWeapon() : uint
-      {
-         return 29655;
-      }
-      
-      public static function getTutorial_hanger4_topWeapon() : uint
-      {
-         return 19295;
-      }
-      
-      public static function getTutorial_hanger4_module() : uint
-      {
-         return 9805;
-      }
-      
-      public static function getTutorial_hanger5_torso() : uint
-      {
-         return 25606;
-      }
-      
-      public static function getTutorial_hanger5_drone() : uint
-      {
-         return 11555;
-      }
-      
-      public static function getTutorial_opponent1_torso() : uint
-      {
-         return 23145;
-      }
-      
-      public static function getTutorial_opponent1_leg() : uint
-      {
-         return 24925;
-      }
-      
-      public static function getTutorial_opponent1_sideweapon() : uint
-      {
-         return getTutorial_hanger1_sideWeapon();
-      }
-      
-      public static function getTutorial_opponent2_torso() : uint
-      {
-         return 23145;
-      }
-      
-      public static function getTutorial_opponent3_torso() : uint
-      {
-         return 22655;
-      }
-      
-      public static function getTutorial_opponent3_leg() : uint
-      {
-         return 24735;
-      }
-      
-      public static function getTutorial_opponent3_sideWeapon() : uint
-      {
-         return getTutorial_hanger3_sideWeapon();
-      }
-      
-      public static function getTutorial_opponent4_torso() : uint
-      {
-         return 22655;
-      }
-      
-      public static function getTutorial_opponent4_leg() : uint
-      {
-         return 24735;
-      }
-      
-      public static function getTutorial_opponent4_sideWeapon1() : uint
-      {
-         return getTutorial_hanger3_sideWeapon();
-      }
-      
-      public static function getTutorial_opponent4_sideWeapon2() : uint
-      {
-         return getTutorial_hanger1_sideWeapon();
-      }
-      
-      public static function getTutorialItems_hanger1() : Array
-      {
-         var _loc1_:Array = new Array();
-         _loc1_.push(getPlayerItemDataTemplate(getTutorial_hanger1_torso(),"torso",0,0,10));
-         _loc1_.push(getPlayerItemDataTemplate(getTutorial_hanger1_leg(),"leg"));
-         _loc1_.push(getPlayerItemDataTemplate(getTutorial_hanger1_sideWeapon(),"sideWeapon"));
+         var _loc1_:int = _targetScreen;
+         _targetScreen = 0;
          return _loc1_;
       }
       
-      public static function getTutorialEnemyMech_mission1() : Array
+      public static function addGiftKey(param1:String) : void
       {
-         var _loc1_:Array = new Array();
-         _loc1_.push(getPlayerItemDataTemplate(getTutorial_opponent3_torso(),"torso",1));
-         _loc1_.push(getPlayerItemDataTemplate(getTutorial_opponent3_leg(),"leg",1));
-         _loc1_.push(getPlayerItemDataTemplate(getTutorial_opponent3_sideWeapon(),"sideWeapon",1,1));
+         _giftKeys.push(param1);
+      }
+      
+      public static function getGiftKeysAndClear() : Array
+      {
+         var _loc1_:Array = _giftKeys.concat();
+         _giftKeys.length = 0;
          return _loc1_;
       }
       
-      public static function getTutorialEnemyMech_mission2() : Array
+      public static function addUnseenNotification(param1:String) : void
       {
-         var _loc1_:Array = new Array();
-         _loc1_.push(getPlayerItemDataTemplate(getTutorial_opponent4_torso(),"torso",1));
-         _loc1_.push(getPlayerItemDataTemplate(getTutorial_opponent4_leg(),"leg",1));
-         _loc1_.push(getPlayerItemDataTemplate(getTutorial_opponent4_sideWeapon1(),"sideWeapon",1,1));
-         _loc1_.push(getPlayerItemDataTemplate(getTutorial_opponent4_sideWeapon2(),"sideWeapon",1,2));
+         _unseenNotifications.push(param1);
+      }
+      
+      public static function getUnseenNotificationsAndClear() : Array
+      {
+         var _loc1_:Array = _unseenNotifications.concat();
+         _unseenNotifications.length = 0;
          return _loc1_;
-      }
-      
-      public static function getTutorialEnemyJeep_mission2() : Array
-      {
-         var _loc1_:Array = new Array();
-         _loc1_.push(getPlayerItemDataTemplate(jeepTorsoItemID,"torso",1));
-         _loc1_.push(getPlayerItemDataTemplate(jeepLegItemID,"leg",1));
-         _loc1_.push(getPlayerItemDataTemplate(jeepSideWeapon1ItemID,"sideWeapon",1,1));
-         return _loc1_;
-      }
-      
-      public static function getCampaignEnemyJeep(param1:Array, param2:Array) : Array
-      {
-         var _loc4_:uint = 0;
-         var _loc3_:Array = new Array();
-         _loc3_.push(getPlayerItemDataTemplate(jeepTorsoItemID,"torso",1));
-         _loc3_.push(getPlayerItemDataTemplate(jeepLegItemID,"leg",1));
-         _loc3_.push(getPlayerItemDataTemplate(RandomUtils.chooseRandomElement(param1),"sideWeapon",1,1));
-         var _loc5_:String = "sideWeapon";
-         if(Math.ceil(Math.random() * 2) == 1)
-         {
-            _loc4_ = RandomUtils.chooseRandomElement(param1);
-         }
-         else
-         {
-            _loc4_ = RandomUtils.chooseRandomElement(param2);
-            _loc5_ = "topWeapon";
-         }
-         _loc3_.push(getPlayerItemDataTemplate(_loc4_,_loc5_,1,2));
-         return _loc3_;
-      }
-      
-      public static function getCampaignEnemyTank(param1:Array, param2:Array) : Array
-      {
-         var _loc4_:uint = 0;
-         var _loc3_:Array = new Array();
-         _loc3_.push(getPlayerItemDataTemplate(tankTorsoItemID,"torso",1));
-         _loc3_.push(getPlayerItemDataTemplate(tankLegItemID,"leg",1));
-         _loc3_.push(getPlayerItemDataTemplate(RandomUtils.chooseRandomElement(param1),"sideWeapon",1,1));
-         var _loc5_:String = "sideWeapon";
-         if(Math.ceil(Math.random() * 2) == 1)
-         {
-            _loc4_ = RandomUtils.chooseRandomElement(param1);
-         }
-         else
-         {
-            _loc4_ = RandomUtils.chooseRandomElement(param2);
-            _loc5_ = "topWeapon";
-         }
-         _loc3_.push(getPlayerItemDataTemplate(_loc4_,_loc5_,1,2));
-         return _loc3_;
-      }
-      
-      private static function getPlayerItemDataTemplate(param1:uint, param2:String = "", param3:uint = 0, param4:uint = 0, param5:uint = 0, param6:uint = 0) : BMPlayerItemDataTemplate
-      {
-         var _loc7_:BMPlayerItemDataTemplate = new BMPlayerItemDataTemplate();
-         _loc7_.itemID = param1;
-         _loc7_.equipped = param3;
-         _loc7_.equipmentType = param2;
-         _loc7_.equipmentID = param4;
-         _loc7_.power = param5;
-         _loc7_.colorID = param6;
-         return _loc7_;
       }
    }
 }
@@ -65515,185 +65730,4 @@ package net.battleMechsMulti.helpers
 
 
 
-===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/helpers/BMGameShortcutsHelper.as =====
-package net.battleMechsMulti.helpers
-{
-   public class BMGameShortcutsHelper
-   {
-      
-      private static const SHORTCUT_DISABLE_ALL_SHORTCUTS:Boolean = false;
-      
-      private static const SHORTCUT_SCREEN_ITEM_CARDS:Boolean = true;
-      
-      private static const SHORTCUT_GAME_SPEED:Boolean = false;
-      
-      private static const SHORTCUT_LEVEL_UP:Boolean = false;
-      
-      private static const SHORTCUT_MISSION_COMPLETED:Boolean = false;
-      
-      private static const SHORTCUT_SHOP:Boolean = true;
-      
-      private static const SHORTCUT_VS:Boolean = true;
-      
-      private static const SHORTCUT_MECH_DESTRUCTION:Boolean = true;
-      
-      private static const SHORTCUT_BATTLE_RESULT_SCREEN:Boolean = false;
-      
-      private static const SHORTCUT_BATTLE_STOMP_GUIDE:Boolean = true;
-      
-      private static const SHORTCUT_BATTLE_EXTRA_DAMAGE:Boolean = false;
-      
-      private static const SHORTCUT_OPENING_SEQUENCE:Boolean = true;
-      
-      public function BMGameShortcutsHelper()
-      {
-         super();
-         throw new Error("Don\'t construct this class");
-      }
-      
-      public static function extraDamamgeShortcut() : Boolean
-      {
-         return false;
-      }
-      
-      public static function missionCompletedShortcut() : Boolean
-      {
-         return false;
-      }
-      
-      public static function battleStompGuideShortcut() : Boolean
-      {
-         return false;
-      }
-      
-      public static function battleResultScreenShortcut() : Boolean
-      {
-         return false;
-      }
-      
-      public static function mechDestructionShortcut() : Boolean
-      {
-         return false;
-      }
-      
-      public static function vsShortcut() : Boolean
-      {
-         return false;
-      }
-      
-      public static function shopShortcut() : Boolean
-      {
-         return false;
-      }
-      
-      public static function openingSequenceShortcut() : Boolean
-      {
-         return false;
-      }
-      
-      public static function screenItemCardsShortcut() : Boolean
-      {
-         return false;
-      }
-      
-      public static function gameSpeedShortcut() : Boolean
-      {
-         return false;
-      }
-      
-      public static function levelUpShortcut() : Boolean
-      {
-         return false;
-      }
-   }
-}
-
-
-
-
-===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/helpers/BMMultiplayerCallToActionHelper.as =====
-package net.battleMechsMulti.helpers
-{
-   import net.battleMechsMulti.managers.BMDataManager;
-   import net.battleMechsMulti.managers.BMTutorialManager;
-   import net.battleMechsMulti.managers.singlePlayer.BMSinglePlayerManager;
-   
-   public class BMMultiplayerCallToActionHelper
-   {
-      
-      public function BMMultiplayerCallToActionHelper()
-      {
-         super();
-         throw new Error("Do not instantiate this class");
-      }
-      
-      public static function shouldDirectPlayerToMultiplayer() : Boolean
-      {
-         var _loc7_:uint = 0;
-         var _loc8_:Boolean = false;
-         var _loc9_:Boolean = false;
-         var _loc10_:Boolean = false;
-         if(BMTutorialManager.gi().isTutorialActive())
-         {
-            return false;
-         }
-         var _loc1_:int = BMSinglePlayerManager.STORY_ID_CAMPAIGN_1V1;
-         var _loc2_:int = 0;
-         var _loc3_:BMDataManager = BMDataManager.getInstance();
-         var _loc4_:BMSinglePlayerManager = _loc3_.singlePlayerM;
-         if(_loc3_.getGeneralSetting("allowMultiplayerCallToAction",0) == 0)
-         {
-            return false;
-         }
-         if(_loc4_.didCompleteChapter(BMSinglePlayerManager.STORY_ID_CAMPAIGN_1V1,3,0))
-         {
-            return false;
-         }
-         var _loc5_:int = _loc4_.getRecommendedMissionSlot(_loc1_,_loc2_);
-         var _loc6_:* = _loc4_.didCompleteCampaign(_loc1_,_loc2_);
-         for each(_loc7_ in _loc4_.missionsItemBoxSlots[_loc1_])
-         {
-            _loc8_ = Boolean(_loc6_) || _loc5_ > _loc7_;
-            _loc9_ = _loc4_.didCompleteSlot(_loc1_,_loc7_,_loc2_);
-            _loc10_ = _loc4_.getSpecificMissionDB(_loc1_,_loc7_).onlineWinsRequired <= _loc3_.myProfile.ladderWins;
-            if(_loc8_ && !_loc9_ && !_loc10_)
-            {
-               return true;
-            }
-         }
-         return false;
-      }
-   }
-}
-
-
-
-
-===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/upgrade/BMItemUpgradeData.as =====
-package net.battleMechsMulti.managers.upgrade
-{
-   import net.battleMechsMulti.mobiles.BMItemData;
-   
-   public class BMItemUpgradeData
-   {
-      
-      public var newItemData:BMItemData;
-      
-      public var newPower:int;
-      
-      public var cost:int;
-      
-      public function BMItemUpgradeData(param1:BMItemData, param2:int, param3:int)
-      {
-         super();
-         this.newItemData = param1;
-         this.newPower = param2;
-         this.cost = param3;
-      }
-   }
-}
-
-
-
-
-=== END OF LITE PACK (84/1194 filtered gameplay files) ===
+=== END OF LITE PACK (82/1195 filtered gameplay files) ===
