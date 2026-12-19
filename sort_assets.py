@@ -184,7 +184,7 @@ def collect_swf_sprites(swf_name, catalog, prev_catalog, forced_category=None):
     dir_by_id = index_sprite_dirs(sprites_dir)
 
     for sid, sym_name in symbols.items():
-        if sym_name.startswith(SKIP_UI_PREFIXES):
+        if sym_name.startswith(SKIP_UI_PREFIXES) and not sym_name.startswith("com.supermechs."):
             continue
         sdir = dir_by_id.get(sid)
         if not sdir:
