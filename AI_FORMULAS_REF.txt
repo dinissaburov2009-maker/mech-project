@@ -1,12 +1,105 @@
 === SUPER MECHS EXACT FORMULAS & MECHANICS REFERENCE (Enegg/supermechs) ===
 
 --- DATA/ITEMS.JSON STRUCTURE ---
-data/items.json: dict keys = ['version', 'key', 'name', 'description', 'spritesSheet', 'spritesMap', 'items']
-Sample entries:
+Total items: 214
+Sample item[0]:
 {
-  "version": "3",
-  "key": "@Eneg"
-}
+  "id": 1,
+  "name": "Interceptor",
+  "type": "TORSO",
+  "element": "PHYSICAL",
+  "transform_range": "C-D",
+  "common": {
+    "weight": 309,
+    "health": 90,
+    "eneCap": 24,
+    "eneReg": 7,
+    "heaCap": 33,
+    "heaCol": 10
+  },
+  "max_common": {
+    "health": 159,
+    "eneCap": 48,
+    "heaCap": 66
+  },
+  "rare": {
+    "health": 171,
+    "eneCap": 40,
+    "eneReg": 14,
+    "heaCap": 55,
+    "heaCol": 20,
+    "phyRes": 2,
+    "expRes": 3,
+    "eleRes": 3
+  },
+  "max_rare": {
+    "health": 274,
+    "eneCap": 70,
+    "heaCap": 97
+  },
+  "epic": {
+    "health": 293,
+    "eneCap": 64,
+    "eneReg": 25,
+    "heaCap": 88,
+    "heaCol": 35,
+    "phyRes": 5,
+    "expRes": 7,
+    "eleRes": 7
+  },
+  "max_epic": {
+    "health": 403,
+    "eneCap": 92,
+    "heaCap": 126
+  },
+  "legendary": {
+    "health": 455,
+    "eneCap": 96,
+    "eneReg": 39,
+    "heaCap": 132,
+    "heaCol": 55,
+    "phyRes": 10,
+    "expRes": 14,
+    "eleRes": 14
+  },
+  "max_legendary": {
+    "health": 609,
+    "eneCap": 140,
+    "heaCap": 192
+  },
+  "mythical": {
+    "health": 657,
+    "eneCap": 136,
+    "eneReg": 56,
+    "heaCap": 187,
+    "heaCol": 80,
+    "phyRes": 16,
+    "expRes": 22,
+    "eleRes": 22
+  },
+  "max_mythical": {
+    "health": 860,
+    "eneCap": 193,
+    "heaCap": 265
+  },
+  "divine": {
+    "health": 884,
+    "eneCap": 200,
+    "heaCap": 275
+  },
+  "attachment": {
+    "leg1": {
+      "x": 58,
+      "y": 189
+    },
+    "leg2": {
+      "x": 134,
+      "y": 189
+    },
+    "side1": {
+      "x": 6
+spritesSheet: https://cdn.discordapp.com/attachments/996245427189985330/996251950985265172/unknown.png | spritesMap entries: 216
+Sample spritesMap: {"Sabretooth": {"width": 256, "height": 246, "x": 0, "y": 0}, "Archimonde": {"width": 169, "height": 236, "x": 256, "y": 0}, "Brutality": {"width": 245, "height": 232, "x": 425, "y": 0}}
 
 Included Python reference files: 35
 

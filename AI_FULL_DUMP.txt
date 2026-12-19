@@ -128,11 +128,28 @@ jobs:
               "/away3d/", "/box2d/", "/nape/", "/mx/", "/com/adobe/",
               "/org/puremvc/", "/org/as3commons/", "/com/hurlant/"
           )
-          PRIORITY_KW = (
-              "battle", "combat", "fight", "arena", "mech", "robot", "item",
-              "weapon", "gun", "torso", "leg", "drone", "stat", "damage",
-              "heat", "energy", "cool", "hangar", "garage", "equip",
-              "joint", "attach", "layer", "render", "hud", "ui", "config"
+          NOISE_MARKERS = (
+              "/basebuilding/", "/clan/", "/clanwars/", "/chat/", "/shop/",
+              "/buystarterpack/", "/specialoffers/", "/ads/", "/facebook/",
+              "/gameofwhales/", "/kin/", "/kinshop/", "/mining/", "/raid/",
+              "/ladder", "/ranking", "/replays", "/friends", "/quests/",
+              "/news/", "/legal", "/uanalytics/", "/skein/", "/fzip/",
+              "/remoting/", "/admintools/", "/welcome", "/tutorial",
+              "/convertlegacyitems/", "/contentpacklibrary/", "/battlecredits/",
+              "/worldmap/", "/missionbasemap/", "/animationsequences/",
+              "/googlegames", "/android", "/beta/", "/extraoptions/",
+              "/languages/", "/levelup/", "/loadexternallibrary/",
+              "/neweconomygold", "/dailylevel", "/inventorygrace",
+              "extracted/itemslibrary", "extracted/soundslibrary",
+              "extracted/generallibrary/", "extracted/generallibraryext/"
+          )
+          MUST_HAVE_CORE = (
+              "bmbattlemanager.as", "bmscreenbattle", "bmmechview", "bmmechstructure",
+              "bmmechbattledata", "bmbattleturndata", "bmmechdrone", "bmitemdata",
+              "bmplayerdata", "bmplayeritemdata", "bmdatamanager",
+              "bmscreenworkshop", "bmeffecstmanager", "bmsoundmanager",
+              "bmmechstatsresolver", "bmitempropertiespanel", "bmactionrange",
+              "bmflyingnumber", "bmbar", "mobiles/effects/", "itemrarityresolver"
           )
 
           def fetch_bytes(url: str) -> bytes:
@@ -140,7 +157,7 @@ jobs:
               with urllib.request.urlopen(req, timeout=30) as resp:
                   return resp.read()
 
-          # 1. Download data/items.json directly into repo
+          # 1. Download data/items.json
           data_dir = ROOT / "data"
           data_dir.mkdir(exist_ok=True)
           items_path = data_dir / "items.json"
@@ -149,24 +166,21 @@ jobs:
               raw_items = fetch_bytes(ITEMS_URL)
               parsed_items = json.loads(raw_items.decode("utf-8"))
               items_path.write_bytes(raw_items)
-              if isinstance(parsed_items, list):
-                  items_info.append(f"data/items.json: list of {len(parsed_items)} items")
-                  if parsed_items:
-                      items_info.append("Sample item[0]:\n" + json.dumps(parsed_items[0], ensure_ascii=False, indent=2)[:1500])
-              elif isinstance(parsed_items, dict):
-                  items_info.append(f"data/items.json: dict keys = {list(parsed_items.keys())[:20]}")
-                  sample = {k: parsed_items[k] for k in list(parsed_items.keys())[:2]}
-                  items_info.append("Sample entries:\n" + json.dumps(sample, ensure_ascii=False, indent=2)[:1500])
+              items_list = parsed_items.get("items", []) if isinstance(parsed_items, dict) else parsed_items
+              items_info.append(f"Total items: {len(items_list)}")
+              if items_list:
+                  items_info.append("Sample item[0]:\n" + json.dumps(items_list[0], ensure_ascii=False, indent=2)[:1500])
+              if isinstance(parsed_items, dict) and "spritesMap" in parsed_items:
+                  smap = parsed_items["spritesMap"]
+                  items_info.append(f"spritesSheet: {parsed_items.get('spritesSheet')} | spritesMap entries: {len(smap)}")
+                  items_info.append("Sample spritesMap: " + json.dumps(dict(list(smap.items())[:3]), ensure_ascii=False))
           except Exception as e:
               items_info.append(f"Failed to fetch items.json: {e}")
 
           # 2. Download Enegg/supermechs src/*.py into AI_FORMULAS_REF.txt
           ref_sections = [
               "=== SUPER MECHS EXACT FORMULAS & MECHANICS REFERENCE (Enegg/supermechs) ===",
-              "",
-              "--- DATA/ITEMS.JSON STRUCTURE ---",
-              *items_info,
-              ""
+              "", "--- DATA/ITEMS.JSON STRUCTURE ---", *items_info, ""
           ]
           try:
               zip_bytes = fetch_bytes(PY_REF_ZIP_URL)
@@ -174,10 +188,7 @@ jobs:
                   py_names = sorted(
                       n for n in zf.namelist()
                       if "/src/" in n and n.endswith(".py")
-                      and not n.endswith("/__init__.py")
-                      and not n.endswith("/_compat.py")
-                      and not n.endswith("/exceptions.py")
-                      and not n.endswith("/typeshed.py")
+                      and not n.endswith(("/__init__.py", "/_compat.py", "/exceptions.py", "/typeshed.py"))
                   )
                   ref_sections.append(f"Included Python reference files: {len(py_names)}\n")
                   for name in py_names:
@@ -189,116 +200,86 @@ jobs:
 
           (ROOT / "AI_FORMULAS_REF.txt").write_text("\n".join(ref_sections), encoding="utf-8")
 
-          # 3. Scan repo files for AI_LITE_PACK, AI_CORE_GAME_CODE, AI_FULL_DUMP
+          # 3. Scan repo files
           def is_text_file(p: pathlib.Path) -> bool:
-              if p.suffix.lower() in BIN_EXT:
-                  return False
-              if p.name.startswith("AI_"):
+              if p.suffix.lower() in BIN_EXT or p.name.startswith("AI_"):
                   return False
               try:
                   with p.open("rb") as f:
-                      chunk = f.read(4096)
-                  return b"\x00" not in chunk
+                      return b"\x00" not in f.read(4096)
               except Exception:
                   return False
 
           def list_dir_files(rel_dir: str):
               d = ROOT / rel_dir
-              if not d.exists():
-                  return []
-              return sorted(p.relative_to(ROOT).as_posix() for p in d.rglob("*") if p.is_file())
-
-          def priority_key(rel: str):
-              low = rel.lower()
-              if not low.startswith("extracted/"):
-                  return (0, low)
-              score = sum(1 for kw in PRIORITY_KW if kw in low)
-              return (1, -score, low)
+              return sorted(p.relative_to(ROOT).as_posix() for p in d.rglob("*") if p.is_file()) if d.exists() else []
 
           for old in ROOT.glob("AI_*.txt"):
               if old.name != "AI_FORMULAS_REF.txt":
                   old.unlink()
 
-          core_files = []
-          full_files = []
-          skipped_libs = []
-
+          core_files, full_files, lite_candidates = [], [], []
           for p in sorted(ROOT.rglob("*")):
-              if not p.is_file():
-                  continue
-              if set(p.parts) & SKIP_DIRS:
+              if not p.is_file() or (set(p.parts) & SKIP_DIRS):
                   continue
               rel = p.relative_to(ROOT).as_posix()
               if rel.startswith("AI_") or rel in ("scripts_list.txt", "sorted/catalog.json"):
                   continue
               if not is_text_file(p):
                   continue
-
               full_files.append(rel)
               low = "/" + rel.lower()
               if rel.startswith("extracted/") and any(m in low for m in LIB_MARKERS):
-                  skipped_libs.append(rel)
-              else:
-                  core_files.append(rel)
+                  continue
+              core_files.append(rel)
+              if rel.startswith(".github/") or rel in ("assets_map.json", "sorted/report.txt"):
+                  continue
+              if rel.startswith("extracted/") and any(n in low for n in NOISE_MARKERS):
+                  continue
+              lite_candidates.append(rel)
 
-          core_files.sort(key=priority_key)
+          def lite_sort_key(rel: str):
+              low = rel.lower()
+              if not low.startswith("extracted/"):
+                  return (0, low)
+              if any(m in low for m in MUST_HAVE_CORE):
+                  return (1, low)
+              if "/net/battlemechsmulti/" in low:
+                  return (2, low)
+              return (3, low)
 
-          cat_summary = []
-          cat_path = ROOT / "sorted/catalog.json"
-          if cat_path.exists():
-              try:
-                  cat = json.loads(cat_path.read_text("utf-8", errors="replace"))
-                  counts, samples = {}, {}
-                  for k, v in cat.items():
-                      c = v.get("category", "unknown") if isinstance(v, dict) else "unknown"
-                      counts[c] = counts.get(c, 0) + 1
-                      samples.setdefault(c, [])
-                      if len(samples[c]) < 8:
-                          samples[c].append(f"{k} -> {v.get('src','')}")
-                  cat_summary.append(f"Total items in sorted/catalog.json: {len(cat)}")
-                  for c, cnt in sorted(counts.items()):
-                      cat_summary.append(f"  - {c}: {cnt} (samples: {', '.join(samples[c])})")
-              except Exception as e:
-                  cat_summary.append(f"Failed to parse catalog.json: {e}")
+          lite_candidates.sort(key=lite_sort_key)
 
-          raw_assets = list_dir_files("raw_assets")
           sfx_files = list_dir_files("sorted/audio/sfx")
           music_files = list_dir_files("sorted/audio/music")
           other_items = list_dir_files("sorted/items/other")
+          gen_imgs = list_dir_files("extracted/generalLibrary/image")
+          gen_ext_imgs = list_dir_files("extracted/generalLibraryExt/image")
+          client_imgs = list_dir_files("extracted/bmmClientCC/image")
 
-          header_lines = [
-              "=== SUPER MECHS WEB PROJECT — AI CODE & ASSETS DUMP ===",
-              f"Core code files: {len(core_files)} | Skipped 3rd-party libs: {len(skipped_libs)}",
+          lite_header = [
+              "=== SUPER MECHS WEB PROJECT — LITE ENGINE & ASSETS PACK ===",
+              f"Filtered gameplay code files: {len(lite_candidates)} (out of {len(core_files)} core files)",
               "",
-              "--- CATALOG.JSON SUMMARY ---",
-              *cat_summary,
-              "",
-              f"--- MUSIC ({len(music_files)}) ---",
-              *music_files,
-              "",
-              f"--- SFX ({len(sfx_files)}) ---",
-              *sfx_files,
-              "",
-              f"--- SORTED/ITEMS/OTHER ({len(other_items)}) ---",
-              *other_items,
-              "",
-              f"--- RAW_ASSETS ({len(raw_assets)}) ---",
-              *raw_assets[:400],
-              "" if len(raw_assets) <= 400 else f"... (+{len(raw_assets)-400} more in raw_assets)",
-              "",
-              "--- INCLUDED CORE FILES INDEX (PRIORITY SORTED) ---",
-              *core_files,
-              "",
-              "================================================================",
-              ""
+              f"--- MUSIC ({len(music_files)}) ---", *music_files, "",
+              f"--- SFX ({len(sfx_files)}) ---", *sfx_files, "",
+              f"--- SORTED/ITEMS/OTHER ({len(other_items)}) ---", *other_items, "",
+              f"--- GENERAL_LIBRARY IMAGES ({len(gen_imgs)}) ---", *gen_imgs[:120],
+              "" if len(gen_imgs) <= 120 else f"... (+{len(gen_imgs)-120} more)", "",
+              f"--- GENERAL_LIBRARY_EXT IMAGES ({len(gen_ext_imgs)}) ---", *gen_ext_imgs[:120],
+              "" if len(gen_ext_imgs) <= 120 else f"... (+{len(gen_ext_imgs)-120} more)", "",
+              f"--- BMM_CLIENT IMAGES ({len(client_imgs)}) ---", *client_imgs[:120],
+              "" if len(client_imgs) <= 120 else f"... (+{len(client_imgs)-120} more)", "",
+              "--- LITE PRIORITY INDEX ---", *lite_candidates, "",
+              "================================================================", ""
           ]
 
-          # 4. Build AI_LITE_PACK.txt (~1.9 MB max so it always fits AI Studio 1M token limit)
-          lite_max = int(1.9 * 1024 * 1024)
-          lite_buf = ["\n".join(header_lines)]
+          # 4. Build AI_LITE_PACK.txt (2.2 MB max, guaranteed Battle + Mech + Workshop core first)
+          lite_max = int(2.2 * 1024 * 1024)
+          lite_buf = ["\n".join(lite_header)]
           lite_size = len(lite_buf[0].encode("utf-8"))
           lite_included = 0
-          for rel in core_files:
+          for rel in lite_candidates:
               txt = (ROOT / rel).read_text("utf-8", errors="replace")
               block = f"\n===== FILE: {rel} =====\n{txt}\n"
               b_len = len(block.encode("utf-8"))
@@ -307,10 +288,16 @@ jobs:
               lite_buf.append(block)
               lite_size += b_len
               lite_included += 1
-          lite_buf.append(f"\n=== END OF LITE PACK ({lite_included}/{len(core_files)} highest-priority files) ===\n")
+          lite_buf.append(f"\n=== END OF LITE PACK ({lite_included}/{len(lite_candidates)} filtered gameplay files) ===\n")
           (ROOT / "AI_LITE_PACK.txt").write_text("\n".join(lite_buf), encoding="utf-8")
 
-          # 5. Write full CORE and FULL dumps (split only if > 44 MB)
+          # 5. Full CORE & FULL dumps (kept intact for large-context tools)
+          full_header = [
+              "=== SUPER MECHS WEB PROJECT — FULL CORE INDEX ===",
+              f"Core code files: {len(core_files)}",
+              "--- CORE FILES INDEX ---", *core_files, "",
+              "================================================================", ""
+          ]
           def write_dump(base_name: str, files: list, header: list, max_mb: int = 44):
               max_bytes = max_mb * 1024 * 1024
               part = 1
@@ -337,7 +324,7 @@ jobs:
                   flush()
               return written
 
-          w_core = write_dump("AI_CORE_GAME_CODE", core_files, header_lines, max_mb=44)
+          w_core = write_dump("AI_CORE_GAME_CODE", core_files, full_header, max_mb=44)
           w_full = write_dump("AI_FULL_DUMP", full_files, [f"=== FULL TEXT DUMP ({len(full_files)} files) ===\n"], max_mb=44)
           print("Generated:", "AI_FORMULAS_REF.txt", "AI_LITE_PACK.txt", w_core, w_full)
           PYEOF
