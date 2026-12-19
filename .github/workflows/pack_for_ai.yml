@@ -26,8 +26,25 @@ jobs:
           import glob
 
           OUT_DIR = "ai_packs"
-          AS_ROOT = "extracted/bmmClientCC/script/scripts"
           os.makedirs(OUT_DIR, exist_ok=True)
+
+
+          def find_as_root():
+              for root, dirs, files in os.walk("extracted/bmmClientCC"):
+                  if "BMScreenBattle.as" in files:
+                      return os.path.dirname(os.path.dirname(os.path.dirname(root)))
+              for cand in (
+                  "extracted/bmmClientCC/scripts",
+                  "extracted/bmmClientCC/script/scripts",
+                  "extracted/bmmClientCC",
+              ):
+                  if os.path.isdir(os.path.join(cand, "net")):
+                      return cand
+              return "extracted/bmmClientCC/scripts"
+
+
+          AS_ROOT = find_as_root()
+          print("Detected AS_ROOT:", AS_ROOT)
 
 
           def write_files_pack(out_name, paths):
@@ -41,7 +58,7 @@ jobs:
 
               out_path = os.path.join(OUT_DIR, out_name)
               with open(out_path, "w", encoding="utf-8") as out:
-                  out.write(f"# PACK: {out_name} | FILES: {len(ordered)}\n\n")
+                  out.write(f"# PACK: {out_name} | FILES: {len(ordered)} | AS_ROOT: {AS_ROOT}\n\n")
                   for p in ordered:
                       out.write(f"{'=' * 70}\nFILE: {p}\n{'=' * 70}\n")
                       try:
@@ -57,7 +74,7 @@ jobs:
           def collect_globs(patterns):
               res = []
               for pat in patterns:
-                  res.extend(sorted(glob.glob(os.path.join(AS_ROOT, pat))))
+                  res.extend(sorted(glob.glob(os.path.join(AS_ROOT, pat), recursive=True)))
               return res
 
 
@@ -144,11 +161,11 @@ jobs:
               "net/battleMechsMulti/mobiles/BMBattleTurnData.as",
               "net/battleMechsMulti/mobiles/BMMechBattleData.as",
               "net/battleMechsMulti/mobiles/BMMechBattleTooltip.as",
-              "net/battleMechsMulti/mobiles/BMAutoplayAndGameSpeed*.as",
               "net/battleMechsMulti/mobiles/buttons/*.as",
+              "**/*Autoplay*.as",
+              "**/*GameSpeed*.as",
               "BMBar*.as",
               "BMRoundBar.as",
-              "BMAutoplay*.as",
               "mcClock*.as",
               "mcAction*.as",
               "mcBlankBattle*.as",
@@ -161,6 +178,11 @@ jobs:
               "mcToolTip*.as",
               "icon_actionPoint.as",
               "screenBattleInterfaceTop*.as",
+              "bmmClientCC_fla/mcBarFill*.as",
+              "bmmClientCC_fla/mcMechBattleTooltip*.as",
+              "bmmClientCC_fla/mcButtonRegularBackgrounds*.as",
+              "bmmClientCC_fla/mcActionPoint*.as",
+              "bmmClientCC_fla/mcClock*.as",
           ])
           write_files_pack("03_AS3_STAGE1_BATTLE_UI.txt", stage1_as)
 
