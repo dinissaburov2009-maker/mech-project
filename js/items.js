@@ -189,28 +189,31 @@ function resolveItemSpriteSize(raw, spritesMap, spriteKeyMap) {
 }
 
 function createSyntheticAttachments(width, height, type) {
+  const w = Number.isFinite(width) && width > 0 ? width : 160;
+  const h = Number.isFinite(height) && height > 0 ? height : 160;
+
   if (type === 'TORSO') {
     return {
-      leg1:   { x: width * 0.40, y: height * 0.90 },
-      leg2:   { x: width * 0.80, y: height * 0.90 },
-      side1:  { x: width * 0.25, y: height * 0.60 },
-      side3:  { x: width * 0.20, y: height * 0.30 },
-      side2:  { x: width * 0.75, y: height * 0.60 },
-      side4:  { x: width * 0.80, y: height * 0.30 },
-      top1:   { x: width * 0.25, y: height * 0.10 },
-      top2:   { x: width * 0.75, y: height * 0.10 },
-      hat:    { x: width * 0.50, y: height * 0.10 },
-      charge: { x: width * 0.10, y: height * 0.50 },
+      leg1:   { x: w * 0.40, y: h * 0.90 },
+      leg2:   { x: w * 0.80, y: h * 0.90 },
+      side1:  { x: w * 0.25, y: h * 0.60 },
+      side3:  { x: w * 0.20, y: h * 0.30 },
+      side2:  { x: w * 0.75, y: h * 0.60 },
+      side4:  { x: w * 0.80, y: h * 0.30 },
+      top1:   { x: w * 0.25, y: h * 0.10 },
+      top2:   { x: w * 0.75, y: h * 0.10 },
+      hat:    { x: w * 0.50, y: h * 0.10 },
+      charge: { x: w * 0.10, y: h * 0.50 },
     };
   }
   if (type === 'LEGS') {
-    return { x: width * 0.50, y: height * 0.10 };
+    return { x: w * 0.50, y: h * 0.10 };
   }
   if (type === 'SIDE_WEAPON') {
-    return { x: width * 0.30, y: height * 0.50 };
+    return { x: w * 0.30, y: h * 0.50 };
   }
   if (type === 'TOP_WEAPON') {
-    return { x: width * 0.30, y: height * 0.80 };
+    return { x: w * 0.30, y: h * 0.80 };
   }
   return null;
 }
@@ -266,6 +269,43 @@ function normalizeItem(raw, spritesMap, spriteKeyMap, optionalIndexMap) {
     hasRealAttachment: Boolean(raw.attachment),
     imageUrl: resolveItemImageUrl(raw.name, spriteKeyMap, optionalIndexMap),
   };
+}
+
+// Resolves id, name, raw items.json object, slot snapshot (from mech.js),
+// item ref ({ id, tier, level }), or wrapper ({ item }) into a normalized item.
+function resolveNormalizedItem(itemOrId, depth = 0) {
+  if (!itemOrId || depth > 3) { return null; }
+
+  if (typeof itemOrId === 'object') {
+    if (itemOrId.stages && typeof itemOrId.imageUrl === 'string') {
+      return itemOrId;
+    }
+    if (itemOrId.item && typeof itemOrId.item === 'object') {
+      const nested = resolveNormalizedItem(itemOrId.item, depth + 1);
+      if (nested) { return nested; }
+    }
+    if (itemOrId.id !== undefined && itemOrId.id !== null) {
+      const byId = getItemById(itemOrId.id);
+      if (byId) { return byId; }
+    }
+    if (itemOrId.raw && itemOrId.raw.id !== undefined && itemOrId.raw.id !== null) {
+      const byRawId = getItemById(itemOrId.raw.id);
+      if (byRawId) { return byRawId; }
+    }
+    if (itemOrId.name) {
+      const byName = getItemByName(itemOrId.name);
+      if (byName) { return byName; }
+    }
+    return null;
+  }
+
+  const byId = getItemById(itemOrId);
+  if (byId) { return byId; }
+
+  if (typeof itemOrId === 'string') {
+    return getItemByName(itemOrId);
+  }
+  return null;
 }
 
 // ---------- Public loader ----------
@@ -338,8 +378,10 @@ export function getItemsData() {
 }
 
 export function getItemById(id) {
-  if (!cachedData) { return null; }
-  return cachedData.byId.get(Number(id)) || null;
+  if (!cachedData || id === null || id === undefined || id === '') { return null; }
+  const numId = Number(id);
+  if (!Number.isFinite(numId)) { return null; }
+  return cachedData.byId.get(numId) || null;
 }
 
 export function getItemByName(name) {
@@ -352,15 +394,31 @@ export function getItemsByType(type) {
   return cachedData.byType.get(String(type)) || [];
 }
 
+export const getItemByType = getItemsByType;
+
 export function getItemImageUrl(itemOrId) {
-  const item = typeof itemOrId === 'object' ? itemOrId : getItemById(itemOrId);
-  return item ? item.imageUrl : PATHS.unknownItemIcon;
+  if (itemOrId && typeof itemOrId === 'object' && typeof itemOrId.imageUrl === 'string' && itemOrId.imageUrl) {
+    return itemOrId.imageUrl;
+  }
+  const item = resolveNormalizedItem(itemOrId);
+  if (item && typeof item.imageUrl === 'string' && item.imageUrl) {
+    return item.imageUrl;
+  }
+  return PATHS.unknownItemIcon;
 }
 
 export function getItemAttachments(itemOrId) {
-  const item = typeof itemOrId === 'object' ? itemOrId : getItemById(itemOrId);
-  if (!item) { return null; }
-  return item.attachment || createSyntheticAttachments(item.width, item.height, item.type);
+  const item = resolveNormalizedItem(itemOrId);
+  if (item) {
+    return item.attachment || createSyntheticAttachments(item.width, item.height, item.type);
+  }
+  if (itemOrId && typeof itemOrId === 'object') {
+    if (itemOrId.attachment) { return cloneAttachments(itemOrId.attachment); }
+    if (itemOrId.type) {
+      return createSyntheticAttachments(itemOrId.width, itemOrId.height, itemOrId.type);
+    }
+  }
+  return null;
 }
 
 export function resolveTierForItem(item, tier) {
@@ -370,8 +428,10 @@ export function resolveTierForItem(item, tier) {
 }
 
 export function getTierMaxLevelIndex(item, tier) {
-  const resolved = resolveTierForItem(item, tier);
-  const stage = item.stages[resolved];
+  const norm = resolveNormalizedItem(item) || item;
+  if (!norm || !norm.stages) { return 0; }
+  const resolved = resolveTierForItem(norm, tier);
+  const stage = norm.stages[resolved];
   return stage ? stage.maxLevelIndex : 0;
 }
 
@@ -383,24 +443,27 @@ export function clampLevel(item, tier, level = 0) {
 }
 
 export function getDisplayLevel(item, tier, level = 0) {
-  const resolved = resolveTierForItem(item, tier);
-  const lv = clampLevel(item, resolved, level);
-  const maxIdx = getTierMaxLevelIndex(item, resolved);
-  const isFinal = resolved === item.finalTier;
+  const norm = resolveNormalizedItem(item) || item;
+  if (!norm || !norm.stages) { return '1'; }
+  const resolved = resolveTierForItem(norm, tier);
+  const lv = clampLevel(norm, resolved, level);
+  const maxIdx = getTierMaxLevelIndex(norm, resolved);
+  const isFinal = resolved === norm.finalTier;
   if (isFinal && lv === maxIdx) { return 'max'; }
   return String(lv + 1);
 }
 
 export function getNextTier(item, currentTier) {
-  if (!item) { return null; }
-  const idx = item.tiers.indexOf(currentTier);
-  if (idx === -1 || idx + 1 >= item.tiers.length) { return null; }
-  return item.tiers[idx + 1];
+  const norm = resolveNormalizedItem(item) || item;
+  if (!norm || !norm.tiers) { return null; }
+  const idx = norm.tiers.indexOf(currentTier);
+  if (idx === -1 || idx + 1 >= norm.tiers.length) { return null; }
+  return norm.tiers[idx + 1];
 }
 
 export function getItemStats(itemOrId, tier, level = 0) {
-  const item = typeof itemOrId === 'object' ? itemOrId : getItemById(itemOrId);
-  if (!item) { return {}; }
+  const item = resolveNormalizedItem(itemOrId);
+  if (!item || !item.stages) { return {}; }
 
   const resolvedTier = resolveTierForItem(item, tier);
   const stage = item.stages[resolvedTier];
@@ -431,28 +494,28 @@ export function getItemStats(itemOrId, tier, level = 0) {
 }
 
 export function getItemMaxStats(itemOrId) {
-  const item = typeof itemOrId === 'object' ? itemOrId : getItemById(itemOrId);
+  const item = resolveNormalizedItem(itemOrId);
   if (!item) { return {}; }
   const maxIdx = getTierMaxLevelIndex(item, item.finalTier);
   return getItemStats(item, item.finalTier, maxIdx);
 }
 
 export function getItemWeight(itemOrId) {
-  const item = typeof itemOrId === 'object' ? itemOrId : getItemById(itemOrId);
-  if (!item) { return 0; }
+  const item = resolveNormalizedItem(itemOrId);
+  if (!item || !item.stages) { return 0; }
   const stage = item.stages[item.startTier];
   return stage && typeof stage.baseStats.weight === 'number' ? stage.baseStats.weight : 0;
 }
 
 export function isResistModule(itemOrId) {
-  const item = typeof itemOrId === 'object' ? itemOrId : getItemById(itemOrId);
-  if (!item || item.type !== 'MODULE') { return false; }
+  const item = resolveNormalizedItem(itemOrId);
+  if (!item || item.type !== 'MODULE' || !item.stages) { return false; }
   const stats = item.stages[item.startTier]?.baseStats || {};
   return Boolean(stats.phyRes || stats.expRes || stats.eleRes);
 }
 
 export function createItemInstance(itemOrId, maxed = true) {
-  const item = typeof itemOrId === 'object' ? itemOrId : getItemById(itemOrId);
+  const item = resolveNormalizedItem(itemOrId);
   if (!item) { return null; }
   const tier = maxed ? item.finalTier : item.startTier;
   const level = maxed ? getTierMaxLevelIndex(item, tier) : 0;
