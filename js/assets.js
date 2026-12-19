@@ -3,10 +3,13 @@
 // Resolves single-frame vs multi-frame paths via sorted/ui_catalog.json.
 
 import {
+  ACTION_ICONS,
   ARENAS,
+  BATTLE_UI,
   MECH_SHADOW,
   MULTI_FRAME_UI,
   PATHS,
+  STAT_ICONS,
   urlAsset,
 } from './config.js';
 
@@ -208,10 +211,18 @@ export async function loadUi(name, frame = 1) {
 }
 
 export async function loadOtherSprite(name) {
+  await loadUiCatalog();
+  const uiEntry = getUiCatalogEntry(name);
+  if (uiEntry) {
+    const url = resolveAssetUrl(uiEntry.category || 'ui', name, 1);
+    const img = await loadImage(url);
+    if (img) { return img; }
+  }
   const catalog = await loadSwfCatalog();
   const entry = catalog[name];
-  const url = entry && entry.src ? entry.src : `sorted/items/other/${name}.png`;
-  return loadImage(url);
+  const primary = entry && entry.img ? entry.img : `sorted/items/other/${name}.png`;
+  const fallback = entry && entry.src ? entry.src : null;
+  return loadImage(primary, fallback);
 }
 
 export async function loadEffect(name) {
@@ -260,6 +271,7 @@ export async function preloadUiList(names = []) {
   await loadUiCatalog();
   const tasks = [];
   for (const name of names) {
+    if (!name || !getUiCatalogEntry(name)) { continue; }
     const frames = getAssetFrameCount(name, 'ui');
     for (let f = 1; f <= frames; f++) {
       tasks.push(loadAssetImage('ui', name, f));
@@ -272,16 +284,71 @@ export async function preloadBattleCore(arenaId = 1) {
   await loadUiCatalog();
   const arena = ARENAS.find((a) => a.id === Number(arenaId)) || ARENAS[0];
 
+  const uiNames = [
+    BATTLE_UI.apPoint,
+    BATTLE_UI.turnMarker1,
+    BATTLE_UI.turnMarker2,
+    BATTLE_UI.turnMarker1Alt,
+    BATTLE_UI.turnMarker2Alt,
+    BATTLE_UI.rangeLine,
+    BATTLE_UI.rangeBorder,
+    BATTLE_UI.moveArrow,
+    BATTLE_UI.teleportArrow,
+    BATTLE_UI.guideArrow,
+    BATTLE_UI.mapBorder,
+    BATTLE_UI.stepNumberLine,
+    BATTLE_UI.blankButton,
+    BATTLE_UI.topBtnBg,
+    BATTLE_UI.topBtnQuitBg,
+    BATTLE_UI.zoomIn,
+    BATTLE_UI.zoomOut,
+    BATTLE_UI.options,
+    BATTLE_UI.quit,
+    BATTLE_UI.autopilotOn,
+    BATTLE_UI.autopilotOff,
+    BATTLE_UI.speed1x,
+    BATTLE_UI.speed2x,
+    BATTLE_UI.turnOwnerBg,
+    BATTLE_UI.overheat,
+    ACTION_ICONS.back,
+    ACTION_ICONS.cancel,
+    ACTION_ICONS.weapons,
+    ACTION_ICONS.movement,
+    ACTION_ICONS.specials,
+    ACTION_ICONS.stomp,
+    ACTION_ICONS.shutDown,
+    ACTION_ICONS.walkLeft,
+    ACTION_ICONS.walkRight,
+    ACTION_ICONS.jumpLeft,
+    ACTION_ICONS.jumpRight,
+    ACTION_ICONS.charge,
+    ACTION_ICONS.hook,
+    ACTION_ICONS.teleport,
+    ACTION_ICONS.drone,
+    STAT_ICONS.health,
+    STAT_ICONS.energy,
+    STAT_ICONS.heat,
+    STAT_ICONS.range,
+    STAT_ICONS.backfire,
+    STAT_ICONS.push,
+    STAT_ICONS.pull,
+    STAT_ICONS.pushSelf,
+    STAT_ICONS.pullSelf,
+    STAT_ICONS.phyRes,
+    STAT_ICONS.expRes,
+    STAT_ICONS.eleRes,
+    STAT_ICONS.phyDmg,
+    STAT_ICONS.expDmg,
+    STAT_ICONS.eleDmg,
+    STAT_ICONS.eneDmg,
+    STAT_ICONS.heaDmg,
+  ];
+
   const tasks = [
     loadBackground(arena.background),
     loadBackground(arena.floor),
     loadBackground(MECH_SHADOW),
-    loadUi('mcActionPoint_111', 1),
-    loadUi('mcActionPoint_111', 2),
-    loadUi('generalLibraryExt_mcMechTurnMarker1', 1),
-    loadUi('generalLibraryExt_mcMechTurnMarker2', 1),
-    loadUi('mcActionRangeLine', 1),
-    loadUi('mcActionRangeBorder', 1),
+    preloadUiList(uiNames),
     loadOtherSprite('harpoon'),
     loadEffect('effect_getHitSpark1'),
     loadEffect('effect_getHit_phys1'),
@@ -293,6 +360,8 @@ export async function preloadBattleCore(arenaId = 1) {
     loadEffect('shutDownAnim_fast'),
     loadEffect('jumpJetAnim_fast'),
     loadEffect('effect_teleport'),
+    loadEffect('stompLegHit1'),
+    loadEffect(BATTLE_UI.glowOrange),
   ];
 
   await Promise.all(tasks);
