@@ -1,5 +1,5 @@
 === SUPER MECHS WEB PROJECT — LITE ENGINE & ASSETS PACK ===
-Filtered gameplay code files: 1190 (out of 5339 core files)
+Filtered gameplay code files: 1191 (out of 5340 core files)
 
 --- MUSIC (10) ---
 sorted/audio/music/music2.mp3
@@ -503,6 +503,7 @@ extracted/bmmClientCC/image/2326.png
 
 --- LITE PRIORITY INDEX ---
 .nojekyll
+css/style.css
 index.html
 README.md
 sorted/ui_catalog.json
@@ -1697,6 +1698,351 @@ extracted/bmmClientCC/symbolClass/symbols.csv
 
 
 ===== FILE: .nojekyll =====
+
+
+
+===== FILE: css/style.css =====
+/* ============ Super Mechs Web — style.css ============ */
+
+:root {
+  --bg: #12161c;
+  --panel: #1b212b;
+  --panel-2: #232b37;
+  --edge: #2f3948;
+  --text: #e3e8ee;
+  --muted: #8b97a6;
+  --accent: #f0a030;
+  --accent-dark: #b87414;
+  --danger: #d9453b;
+  --ok: #55b36b;
+
+  /* цвета редкостей (пригодятся в ангаре) */
+  --r-common: #9aa4b2;
+  --r-rare: #4a90e2;
+  --r-epic: #a463d9;
+  --r-legendary: #f0a030;
+  --r-mythical: #e0483e;
+  --r-divine: #3fd6c6;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  --font: "Trebuchet MS", "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.35;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+h2 { margin: 0; font-size: 1.2rem; font-weight: 700; }
+
+canvas { display: block; image-rendering: auto; }
+
+/* ============ Кнопки ============ */
+.btn {
+  appearance: none;
+  border: 1px solid var(--edge);
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  padding: 14px 18px;
+  min-height: 48px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.btn:active { transform: translateY(1px); background: var(--edge); }
+.btn:focus-visible, .tab:focus-visible, select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent-dark);
+  color: #1a1203;
+}
+.btn-primary:active { background: var(--accent-dark); }
+.btn-small { padding: 8px 12px; min-height: 40px; font-size: 0.9rem; }
+.btn[disabled] { opacity: 0.45; pointer-events: none; }
+
+/* ============ Экран загрузки ============ */
+.boot {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 18px;
+  padding: calc(24px + var(--safe-top)) 24px calc(24px + var(--safe-bottom));
+  background: radial-gradient(ellipse at 50% 30%, #1f2733 0%, var(--bg) 70%);
+  z-index: 50;
+  text-align: center;
+}
+.boot-title {
+  font-size: clamp(2rem, 9vw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+.boot-status { color: var(--muted); min-height: 1.4em; max-width: 90vw; }
+
+/* ============ Каркас приложения ============ */
+.app {
+  position: fixed; inset: 0;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  overflow: hidden;
+}
+.screen {
+  position: absolute; inset: 0;
+  padding: calc(12px + var(--safe-top)) calc(12px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left));
+  display: flex; flex-direction: column; gap: 12px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.topbar {
+  display: flex; align-items: center; gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--edge);
+}
+.topbar h2 { flex: 1; }
+
+.coins { color: var(--accent); font-weight: 700; white-space: nowrap; }
+
+.toggle { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--muted); }
+.toggle input { width: 20px; height: 20px; accent-color: var(--accent); }
+
+select {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  padding: 8px 10px;
+  min-height: 40px;
+  font: inherit;
+}
+
+.screen-actions { margin-top: auto; display: flex; }
+.screen-actions .btn { flex: 1; }
+
+/* ============ Меню ============ */
+#screen-menu {
+  align-items: center; justify-content: center; gap: 28px;
+  background: radial-gradient(ellipse at 50% 20%, #1f2733 0%, var(--bg) 70%);
+}
+.menu-logo {
+  font-size: clamp(2.2rem, 10vw, 4rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  text-align: center;
+}
+.menu-buttons {
+  display: flex; flex-direction: column; gap: 10px;
+  width: min(360px, 100%);
+}
+.menu-footer {
+  display: flex; align-items: center; gap: 16px;
+  color: var(--muted);
+}
+
+/* ============ Списки карточек ============ */
+.card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 10px;
+  display: flex; flex-direction: column; gap: 6px;
+  cursor: pointer;
+}
+.card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.card.locked { opacity: 0.5; }
+.card img { width: 100%; height: 90px; object-fit: contain; }
+.card-title { font-weight: 700; font-size: 0.95rem; }
+.card-sub { color: var(--muted); font-size: 0.8rem; }
+
+/* редкости */
+.rarity-common { border-left: 4px solid var(--r-common); }
+.rarity-rare { border-left: 4px solid var(--r-rare); }
+.rarity-epic { border-left: 4px solid var(--r-epic); }
+.rarity-legendary { border-left: 4px solid var(--r-legendary); }
+.rarity-mythical { border-left: 4px solid var(--r-mythical); }
+.rarity-divine { border-left: 4px solid var(--r-divine); }
+
+/* ============ Ангар ============ */
+.tabs { display: flex; gap: 8px; }
+.tab {
+  flex: 1;
+  appearance: none;
+  border: 1px solid var(--edge);
+  background: var(--panel);
+  color: var(--muted);
+  font: inherit; font-weight: 600;
+  padding: 10px;
+  min-height: 44px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.tab.active { color: #1a1203; background: var(--accent); border-color: var(--accent-dark); }
+
+.hangar-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.hangar-mech {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 8px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.hangar-mech canvas { width: 100%; height: auto; max-height: 38vh; object-fit: contain; }
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 6px;
+}
+.slot {
+  aspect-ratio: 1;
+  background: var(--panel-2);
+  border: 1px dashed var(--edge);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+.slot.filled { border-style: solid; }
+.slot.active { border-color: var(--accent); }
+.slot img { width: 100%; height: 100%; object-fit: contain; }
+
+.hangar-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+.stats {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px 12px;
+  font-size: 0.88rem;
+}
+.stats .stat-row { display: flex; justify-content: space-between; gap: 8px; }
+.stats .stat-name { color: var(--muted); }
+
+.weight { font-weight: 700; }
+.weight.over { color: var(--danger); }
+.weight.warn { color: var(--accent); }
+
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filters .chip {
+  appearance: none;
+  border: 1px solid var(--edge);
+  background: var(--panel);
+  color: var(--muted);
+  font: inherit; font-size: 0.85rem;
+  padding: 6px 12px;
+  min-height: 36px;
+  border-radius: 18px;
+  cursor: pointer;
+}
+.filters .chip.active { color: var(--text); border-color: var(--accent); }
+
+.inventory {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+/* ============ Бой ============ */
+.screen-battle {
+  padding: 0;
+  gap: 0;
+  background: #0b0e12;
+  overflow: hidden;
+}
+.battle-top {
+  min-height: 56px;
+  padding: calc(6px + var(--safe-top)) calc(8px + var(--safe-right)) 6px calc(8px + var(--safe-left));
+  background: var(--panel);
+  border-bottom: 1px solid var(--edge);
+}
+.battle-stage {
+  flex: 1; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.battle-stage canvas {
+  width: 100%; height: 100%;
+  object-fit: contain;
+}
+.battle-bottom {
+  min-height: 64px;
+  padding: 6px calc(8px + var(--safe-right)) calc(6px + var(--safe-bottom)) calc(8px + var(--safe-left));
+  background: var(--panel);
+  border-top: 1px solid var(--edge);
+  display: flex; gap: 6px; overflow-x: auto;
+}
+.battle-leave {
+  position: absolute;
+  top: calc(64px + var(--safe-top));
+  right: calc(8px + var(--safe-right));
+  opacity: 0.85;
+}
+
+/* ============ Сообщение ============ */
+.toast {
+  position: fixed;
+  left: 50%; transform: translateX(-50%);
+  bottom: calc(24px + var(--safe-bottom));
+  background: var(--panel-2);
+  border: 1px solid var(--accent);
+  color: var(--text);
+  padding: 10px 16px;
+  border-radius: 6px;
+  max-width: 90vw;
+  z-index: 60;
+}
+
+/* ============ Планшет и ландшафт ============ */
+@media (min-width: 720px) {
+  .hangar-layout { grid-template-columns: minmax(300px, 1fr) minmax(320px, 1fr); }
+  .hangar-mech canvas { max-height: 46vh; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .screen { padding-top: calc(6px + var(--safe-top)); padding-bottom: calc(6px + var(--safe-bottom)); gap: 8px; }
+  #screen-menu { flex-direction: row; flex-wrap: wrap; gap: 16px 32px; }
+  .menu-buttons { flex-direction: row; flex-wrap: wrap; width: auto; justify-content: center; }
+  .menu-buttons .btn { min-width: 150px; }
+  .battle-top { min-height: 44px; }
+  .battle-bottom { min-height: 52px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
 
 
 
@@ -64766,595 +65112,6 @@ package net.battleMechsMulti.screens
 
 
 
-===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/screens/BMScreenBattleOptions.as =====
-package net.battleMechsMulti.screens
-{
-   import flash.display.MovieClip;
-   import flash.display.Sprite;
-   import flash.display.StageQuality;
-   import flash.text.TextField;
-   import net.battleMechsMulti.managers.BMDataManager;
-   import net.battleMechsMulti.managers.BMScreensManager;
-   import net.battleMechsMulti.mobiles.BMPlayerProfile;
-   import net.battleMechsMulti.mobiles.buttons.BMButton;
-   import net.battleMechsMulti.mobiles.buttons.BMButton_pictureE;
-   
-   [Embed(source="/_assets/assets.swf", symbol="symbol3717")]
-   public class BMScreenBattleOptions extends BMBaseScreen
-   {
-      
-      public var mcIconsHolder:Sprite;
-      
-      public var mcButtonsHolder:Sprite;
-      
-      public var mcBackground:MovieClip;
-      
-      public var mcLines:MovieClip;
-      
-      public var mcSizer_btnBreathingOn:Sprite;
-      
-      public var mcSizer_btnBreathingOff:Sprite;
-      
-      public var mcSizer_btnParticlesMinus:Sprite;
-      
-      public var mcSizer_btnParticlesPlus:Sprite;
-      
-      public var mcSizer_btnQualityMinus:Sprite;
-      
-      public var mcSizer_btnQualityPlus:Sprite;
-      
-      public var mcSizer_btnMusicOn:Sprite;
-      
-      public var mcSizer_btnMusicOff:Sprite;
-      
-      public var mcSizer_btnSoundOn:Sprite;
-      
-      public var mcSizer_btnSoundOff:Sprite;
-      
-      public var mcSizer_btnPerformanceFrame:Sprite;
-      
-      public var mcSizer_btnPerformanceTimer1:Sprite;
-      
-      public var mcSizer_btnPerformanceTimer2:Sprite;
-      
-      public var mcSizer_btnPerformanceTimer3:Sprite;
-      
-      public var mcSizer_btnPerformanceTimer10:Sprite;
-      
-      public var mcSizer_btnSlowCPUOff:Sprite;
-      
-      public var mcSizer_btnSlowCPUOn:Sprite;
-      
-      public var mcSizer_btnBack:Sprite;
-      
-      public var mcButtonMarker_music:Sprite;
-      
-      public var mcButtonMarker_sound:Sprite;
-      
-      public var mcButtonMarker_breathing:Sprite;
-      
-      public var btnBreathingOn:BMButton;
-      
-      public var btnBreathingOff:BMButton;
-      
-      public var btnParticlesMinus:BMButton_pictureE;
-      
-      public var btnParticlesPlus:BMButton_pictureE;
-      
-      public var btnQualityMinus:BMButton_pictureE;
-      
-      public var btnQualityPlus:BMButton_pictureE;
-      
-      public var btnMusicOn:BMButton;
-      
-      public var btnMusicOff:BMButton;
-      
-      public var btnSoundOn:BMButton;
-      
-      public var btnSoundOff:BMButton;
-      
-      public var btnPerformanceFrame:BMButton;
-      
-      public var btnPerformanceTimer1:BMButton;
-      
-      public var btnPerformanceTimer2:BMButton;
-      
-      public var btnPerformanceTimer3:BMButton;
-      
-      public var btnPerformanceTimer10:BMButton;
-      
-      public var btnSlowCPUOff:BMButton;
-      
-      public var btnSlowCPUOn:BMButton;
-      
-      public var btnBack:BMButton_pictureE;
-      
-      public var txtTitle:TextField;
-      
-      public var txtMusic:TextField;
-      
-      public var txtSound:TextField;
-      
-      public var txtMechsBreathingTitle:TextField;
-      
-      public var txtParticleEffectsTitle:TextField;
-      
-      public var txtParticleEffectsLevel:TextField;
-      
-      public var txtQualityTitle:TextField;
-      
-      public var txtQualityLevel:TextField;
-      
-      private var _initialGameSettings:String;
-      
-      private var _firstRefresh:Boolean = true;
-      
-      public function BMScreenBattleOptions()
-      {
-         super();
-      }
-      
-      public function initialize() : void
-      {
-         generateSingletonClassesPointers("");
-         setLanguageManagerScreenName("options");
-      }
-      
-      public function refreshScreen() : void
-      {
-         var _loc2_:Function = null;
-         var _loc3_:Function = null;
-         var _loc4_:Function = null;
-         var _loc5_:Function = null;
-         var _loc6_:Function = null;
-         var _loc7_:Function = null;
-         var _loc8_:Function = null;
-         var _loc9_:Function = null;
-         var _loc10_:Function = null;
-         var _loc11_:Function = null;
-         var _loc12_:Function = null;
-         var _loc13_:Function = null;
-         if(this._firstRefresh)
-         {
-            if(dataM.runAsMobile == false)
-            {
-               screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnQualityMinus","pictureE");
-               screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnQualityPlus","pictureE");
-            }
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnBreathingOn","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnBreathingOff","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnParticlesMinus","pictureE");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnParticlesPlus","pictureE");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnMusicOn","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnMusicOff","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnSoundOn","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnSoundOff","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnPerformanceFrame","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnPerformanceTimer1","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnPerformanceTimer2","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnPerformanceTimer3","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnPerformanceTimer10","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnSlowCPUOff","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnSlowCPUOn","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnBack","pictureE");
-            _loc2_ = this.breathingOnClicked;
-            _loc3_ = this.breathingOffClicked;
-            _loc4_ = this.particlesMinusClicked;
-            _loc5_ = this.particlesPlusClicked;
-            _loc6_ = this.qualityMinusClicked;
-            _loc7_ = this.qualityPlusClicked;
-            _loc8_ = this.musicOnClicked;
-            _loc9_ = this.musicOffClicked;
-            _loc10_ = this.soundOnClicked;
-            _loc11_ = this.soundOffClicked;
-            _loc12_ = this.performanceClicked;
-            _loc13_ = this.backClicked;
-            if(dataM.runAsMobile)
-            {
-               _loc2_ = null;
-               _loc3_ = null;
-               _loc4_ = null;
-               _loc5_ = null;
-               _loc6_ = null;
-               _loc7_ = null;
-               _loc8_ = null;
-               _loc9_ = null;
-               _loc10_ = null;
-               _loc11_ = null;
-               _loc12_ = null;
-               _loc13_ = null;
-            }
-            if(!dataM.runAsMobile)
-            {
-               this.btnQualityMinus.initialize("","",externalAssetsM.getAsset("general","interface_minus"),[],_loc6_,dataM.runAsMobile);
-               this.btnQualityPlus.initialize("","",externalAssetsM.getAsset("general","interface_plus"),[],_loc7_,dataM.runAsMobile);
-               this.btnQualityMinus.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-               this.btnQualityPlus.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            }
-            this.btnBreathingOn.initialize(getScreenText("on"),"blue",null,[],_loc2_,dataM.runAsMobile);
-            this.btnBreathingOff.initialize(getScreenText("off"),"blue",null,[],_loc3_,dataM.runAsMobile);
-            this.btnParticlesMinus.initialize("","",externalAssetsM.getAsset("general","interface_minus"),[],_loc4_,dataM.runAsMobile);
-            this.btnParticlesPlus.initialize("","",externalAssetsM.getAsset("general","interface_plus"),[],_loc5_,dataM.runAsMobile);
-            this.btnMusicOn.initialize(getScreenText("on"),"blue",null,[],_loc8_,dataM.runAsMobile);
-            this.btnMusicOff.initialize(getScreenText("off"),"blue",null,[],_loc9_,dataM.runAsMobile);
-            this.btnSoundOn.initialize(getScreenText("on"),"blue",null,[],_loc10_,dataM.runAsMobile);
-            this.btnSoundOff.initialize(getScreenText("off"),"blue",null,[],_loc11_,dataM.runAsMobile);
-            this.btnPerformanceFrame.initialize("FRAME","",null,["frame"],_loc12_,dataM.runAsMobile);
-            this.btnPerformanceTimer1.initialize("T1 : 15","",null,["timer1"],_loc12_,dataM.runAsMobile);
-            this.btnPerformanceTimer2.initialize("T2 : 35","",null,["timer2"],_loc12_,dataM.runAsMobile);
-            this.btnPerformanceTimer3.initialize("T3 : 45","",null,["timer3"],_loc12_,dataM.runAsMobile);
-            this.btnPerformanceTimer10.initialize("T10 : 100","",null,["timer10"],_loc12_,dataM.runAsMobile);
-            this.btnSlowCPUOff.initialize("SLOW OFF","",null,["slowOff"],_loc12_,dataM.runAsMobile);
-            this.btnSlowCPUOn.initialize("SLOW ON","",null,["slowOn"],_loc12_,dataM.runAsMobile);
-            this.btnBack.initialize("","",externalAssetsM.getAsset("general","interface_cancel"),null,_loc13_,dataM.runAsMobile);
-            this.btnBreathingOn.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnBreathingOff.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnParticlesMinus.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnParticlesPlus.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnMusicOn.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnMusicOff.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnSoundOn.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnSoundOff.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnBack.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.languageUpdate();
-            this._firstRefresh = false;
-         }
-         else if(lastLanguageID != dataM.languageID)
-         {
-            this.languageUpdate();
-         }
-         var _loc1_:BMPlayerProfile = dataM["player" + dataM.player1PlayerID + "Profile"];
-         this._initialGameSettings = _loc1_.gameSettings;
-         this.refreshButtons();
-         this.btnPerformanceFrame.visible = false;
-         this.btnPerformanceTimer1.visible = false;
-         this.btnPerformanceTimer2.visible = false;
-         this.btnPerformanceTimer3.visible = false;
-         this.btnPerformanceTimer10.visible = false;
-         this.btnSlowCPUOff.visible = false;
-         this.btnSlowCPUOn.visible = false;
-         if(dataM.specialUser || dataM.clientRunningLocally)
-         {
-            this.btnPerformanceFrame.visible = true;
-            this.btnPerformanceTimer1.visible = true;
-            this.btnPerformanceTimer2.visible = true;
-            this.btnPerformanceTimer3.visible = true;
-            this.btnPerformanceTimer10.visible = true;
-            this.btnSlowCPUOff.visible = true;
-            this.btnSlowCPUOn.visible = true;
-         }
-      }
-      
-      private function languageUpdate() : void
-      {
-         updateTextAndFormat(this.txtTitle,getScreenText("title"));
-         updateTextAndFormat(this.txtMusic,getScreenText("music"));
-         updateTextAndFormat(this.txtSound,getScreenText("sound"));
-         updateTextAndFormat(this.txtParticleEffectsTitle,getScreenText("particleEffects"));
-         updateTextAndFormat(this.txtMechsBreathingTitle,getScreenText("mechsBreathing"));
-         updateTextAndFormat(this.txtQualityTitle,getScreenText("quality"));
-         if(dataM.runAsMobile)
-         {
-            screensM.createMultipleTextsBitmap("battleOption_titles",[this.txtTitle,this.txtMusic,this.txtSound,this.txtParticleEffectsTitle,this.txtMechsBreathingTitle,this.txtQualityTitle],"",this);
-         }
-         this.btnBreathingOn.setButtonName(getScreenText("on"));
-         this.btnBreathingOff.setButtonName(getScreenText("off"));
-         this.btnMusicOn.setButtonName(getScreenText("on"));
-         this.btnMusicOff.setButtonName(getScreenText("off"));
-         this.btnSoundOn.setButtonName(getScreenText("on"));
-         this.btnSoundOff.setButtonName(getScreenText("off"));
-      }
-      
-      public function performanceClicked(param1:String) : void
-      {
-         switch(param1)
-         {
-            case "slowOff":
-               dataM.generalSpeedRatio = 1;
-               break;
-            case "slowOn":
-               dataM.generalSpeedRatio = 2;
-               break;
-            default:
-               screensM.setOnEnterFrameType(param1);
-         }
-      }
-      
-      private function refreshButtons() : void
-      {
-         if(dataM.runAsMobile == false)
-         {
-            this.refreshQualityButtons();
-         }
-         this.refreshParticleEffectsButtons();
-         this.refreshParticleEffectsText();
-         this.refreshQualityText();
-         if(dataM.myProfile.getSetting("music") == 1)
-         {
-            this.mcButtonMarker_music.x = this.btnMusicOn.x;
-            this.mcButtonMarker_music.y = this.btnMusicOn.y;
-         }
-         else
-         {
-            this.mcButtonMarker_music.x = this.btnMusicOff.x;
-            this.mcButtonMarker_music.y = this.btnMusicOff.y;
-         }
-         if(dataM.myProfile.getSetting("sound") == 1)
-         {
-            this.mcButtonMarker_sound.x = this.btnSoundOn.x;
-            this.mcButtonMarker_sound.y = this.btnSoundOn.y;
-         }
-         else
-         {
-            this.mcButtonMarker_sound.x = this.btnSoundOff.x;
-            this.mcButtonMarker_sound.y = this.btnSoundOff.y;
-         }
-      }
-      
-      public function refreshGameSettings(param1:String, param2:Number) : void
-      {
-         var _loc3_:BMPlayerProfile = null;
-         if(dataM.gameType != BMDataManager.GAME_TYPE_TUTORIAL)
-         {
-            _loc3_ = dataM["player" + dataM.ONLINE_PLAYER_ID + "Profile"];
-            _loc3_.setSetting(param1,param2);
-         }
-      }
-      
-      public function breathingOnClicked() : void
-      {
-         dataM.breathingEffect = true;
-         this.refreshGameSettings("breathing",1);
-         this.refreshButtons();
-         this.mcButtonMarker_breathing.x = this.btnBreathingOn.x;
-      }
-      
-      public function breathingOffClicked() : void
-      {
-         dataM.breathingEffect = false;
-         this.refreshGameSettings("breathing",0);
-         this.refreshButtons();
-         this.mcButtonMarker_breathing.x = this.btnBreathingOff.x;
-      }
-      
-      public function particlesMinusClicked() : void
-      {
-         if(dataM.movieClipParticleEffectsLevel > 0)
-         {
-            --dataM.movieClipParticleEffectsLevel;
-            if(dataM.movieClipParticleEffectsLevel == 0)
-            {
-               dataM.movieClipParticleEffects = false;
-               effectsM.setAllSparksAndDebriesForDeletion();
-            }
-            else
-            {
-               dataM.movieClipParticleEffects = true;
-            }
-         }
-         dataM.refreshMovieClipParticlesRatio();
-         this.refreshParticleEffectsButtons();
-         this.refreshParticleEffectsText();
-         this.refreshGameSettings("particles",dataM.movieClipParticleEffectsLevel);
-      }
-      
-      public function particlesPlusClicked() : void
-      {
-         if(dataM.movieClipParticleEffectsLevel < 3)
-         {
-            ++dataM.movieClipParticleEffectsLevel;
-         }
-         dataM.movieClipParticleEffects = true;
-         dataM.refreshMovieClipParticlesRatio();
-         this.refreshParticleEffectsButtons();
-         this.refreshParticleEffectsText();
-         this.refreshGameSettings("particles",dataM.movieClipParticleEffectsLevel);
-      }
-      
-      private function refreshParticleEffectsButtons() : void
-      {
-         this.btnParticlesMinus.enableMe();
-         this.btnParticlesPlus.enableMe();
-         if(dataM.movieClipParticleEffectsLevel == 0)
-         {
-            this.btnParticlesMinus.disableMe();
-         }
-         else if(dataM.movieClipParticleEffectsLevel == 3)
-         {
-            this.btnParticlesPlus.disableMe();
-         }
-      }
-      
-      private function refreshParticleEffectsText() : void
-      {
-         var _loc1_:String = "";
-         switch(dataM.movieClipParticleEffectsLevel)
-         {
-            case 0:
-               _loc1_ = getScreenText("off");
-               break;
-            case 1:
-               _loc1_ = getScreenText("low");
-               break;
-            case 2:
-               _loc1_ = getScreenText("medium");
-               break;
-            case 3:
-               _loc1_ = getScreenText("high");
-         }
-         updateTextAndFormat(this.txtParticleEffectsLevel,_loc1_);
-         if(dataM.runAsMobile)
-         {
-            screensM.createMultipleTextsBitmap("battleOptions_txtParticleEffectsLevel",[this.txtParticleEffectsLevel],"",this);
-         }
-      }
-      
-      public function qualityMinusClicked() : void
-      {
-         switch(screensM.stagePointer.quality)
-         {
-            case "BEST":
-            case "best":
-            case "HIGH":
-            case "high":
-               screensM.stagePointer.quality = StageQuality.MEDIUM;
-               break;
-            case "MEDIUM":
-            case "medium":
-               screensM.stagePointer.quality = StageQuality.LOW;
-         }
-         this.refreshQualityButtons();
-         this.refreshQualityText();
-         this.refreshGameSettings("quality",this.getQualityNumber());
-      }
-      
-      public function qualityPlusClicked() : void
-      {
-         switch(screensM.stagePointer.quality)
-         {
-            case "MEDIUM":
-            case "medium":
-               screensM.stagePointer.quality = StageQuality.HIGH;
-               break;
-            case "LOW":
-            case "low":
-               screensM.stagePointer.quality = StageQuality.MEDIUM;
-         }
-         this.refreshQualityButtons();
-         this.refreshQualityText();
-         this.refreshGameSettings("quality",this.getQualityNumber());
-      }
-      
-      private function refreshQualityButtons() : void
-      {
-         this.btnQualityMinus.enableMe();
-         this.btnQualityPlus.enableMe();
-         switch(screensM.stagePointer.quality)
-         {
-            case "BEST":
-            case "best":
-            case "HIGH":
-            case "high":
-               this.btnQualityPlus.disableMe();
-               break;
-            case "LOW":
-            case "low":
-               this.btnQualityMinus.disableMe();
-         }
-      }
-      
-      private function refreshQualityText() : void
-      {
-         var _loc1_:String = "";
-         if(dataM.runAsMobile)
-         {
-            _loc1_ = getScreenText("high");
-         }
-         else
-         {
-            switch(screensM.stagePointer.quality)
-            {
-               case "BEST":
-               case "best":
-               case "HIGH":
-               case "high":
-                  _loc1_ = getScreenText("high");
-                  break;
-               case "MEDIUM":
-               case "medium":
-                  _loc1_ = getScreenText("medium");
-                  break;
-               case "LOW":
-               case "low":
-                  _loc1_ = getScreenText("low");
-            }
-         }
-         updateTextAndFormat(this.txtQualityLevel,_loc1_);
-         if(dataM.runAsMobile)
-         {
-            screensM.createMultipleTextsBitmap("battleOptions_txtQualityLevel",[this.txtQualityLevel],"",this);
-         }
-      }
-      
-      private function getQualityNumber() : Number
-      {
-         var _loc1_:Number = 2;
-         switch(screensM.stagePointer.quality)
-         {
-            case "MEDIUM":
-            case "medium":
-               _loc1_ = 1;
-               break;
-            case "LOW":
-            case "low":
-               _loc1_ = 0;
-         }
-         return _loc1_;
-      }
-      
-      public function musicOnClicked() : void
-      {
-         if(dataM.myProfile.getSetting("music") == 0)
-         {
-            soundM.setMusic(true,screensM.isScreenOpened(BMScreensManager.SCR_BATTLE));
-            this.refreshGameSettings("music",1);
-            this.refreshButtons();
-         }
-      }
-      
-      public function musicOffClicked() : void
-      {
-         if(dataM.myProfile.getSetting("music") == 1)
-         {
-            soundM.setMusic(false,screensM.isScreenOpened(BMScreensManager.SCR_BATTLE));
-            this.refreshGameSettings("music",0);
-            this.refreshButtons();
-         }
-      }
-      
-      public function soundOnClicked() : void
-      {
-         if(dataM.myProfile.getSetting("sound") == 0)
-         {
-            soundM.setSound(true);
-            this.refreshGameSettings("sound",1);
-            this.refreshButtons();
-         }
-      }
-      
-      public function soundOffClicked() : void
-      {
-         if(dataM.myProfile.getSetting("sound") == 1)
-         {
-            soundM.setSound(false);
-            this.refreshGameSettings("sound",0);
-            this.refreshButtons();
-         }
-      }
-      
-      public function backClicked() : void
-      {
-         var _loc1_:BMPlayerProfile = null;
-         if(screensM.isScreenOpened(BMScreensManager.SCR_BATTLE))
-         {
-            screensM.stagePointer.focus = screensM.screenBattle;
-         }
-         if(dataM.gameType != BMDataManager.GAME_TYPE_TUTORIAL)
-         {
-            _loc1_ = dataM["player" + dataM.ONLINE_PLAYER_ID + "Profile"];
-            if(this._initialGameSettings != _loc1_.gameSettings)
-            {
-               remoteM.lobby_setSettings(_loc1_.gameSettings);
-            }
-         }
-         screensM.removeScreen(BMScreensManager.SCR_BATTLE_OPTIONS);
-      }
-   }
-}
-
-
-
-
 ===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/events/BMDynamicEvent.as =====
 package net.battleMechsMulti.events
 {
@@ -65375,4 +65132,417 @@ package net.battleMechsMulti.events
 
 
 
-=== END OF LITE PACK (76/1190 filtered gameplay files) ===
+===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/helpers/BMAffiliatesHelper.as =====
+package net.battleMechsMulti.helpers
+{
+   import net.battleMechsMulti.utils.ExternalInterfaceWrapper;
+   
+   public class BMAffiliatesHelper
+   {
+      
+      public static var YEPI_CAMPAIGN_ID:uint = 851;
+      
+      public static var Y8_CAMPAIGN_ID:uint = 724;
+      
+      public static var MINIJUEGOS_CAMPAIGN_ID:uint = 395;
+      
+      public static var ARMOR_GAMES_CAMPAIGN_ID:uint = 655;
+      
+      public function BMAffiliatesHelper()
+      {
+         super();
+      }
+      
+      public static function getAffiliateCampaignID() : uint
+      {
+         var _loc2_:String = null;
+         var _loc1_:uint = 0;
+         if(ExternalInterfaceWrapper.isAvailable())
+         {
+            _loc2_ = ExternalInterfaceWrapper.call("window.location.href.toString");
+            if(_loc2_ != null)
+            {
+               if(_loc2_.indexOf("mcamp_id=" + YEPI_CAMPAIGN_ID) > 0)
+               {
+                  _loc1_ = YEPI_CAMPAIGN_ID;
+               }
+            }
+         }
+         return _loc1_;
+      }
+      
+      public static function canAffiliateUseExternalLogins() : Boolean
+      {
+         var _loc1_:Boolean = true;
+         if(ExternalInterfaceWrapper.isAvailable())
+         {
+            switch(getAffiliateCampaignID())
+            {
+               case YEPI_CAMPAIGN_ID:
+               case ARMOR_GAMES_CAMPAIGN_ID:
+               case MINIJUEGOS_CAMPAIGN_ID:
+               case Y8_CAMPAIGN_ID:
+                  _loc1_ = false;
+            }
+         }
+         return _loc1_;
+      }
+      
+      public static function doesAffiliateAllowMobileVersionAds() : Boolean
+      {
+         var _loc1_:Boolean = true;
+         if(ExternalInterfaceWrapper.isAvailable())
+         {
+            switch(getAffiliateCampaignID())
+            {
+               case YEPI_CAMPAIGN_ID:
+               case ARMOR_GAMES_CAMPAIGN_ID:
+               case MINIJUEGOS_CAMPAIGN_ID:
+               case Y8_CAMPAIGN_ID:
+                  _loc1_ = false;
+            }
+         }
+         return _loc1_;
+      }
+   }
+}
+
+
+
+
+===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/helpers/BMCampaignMechsHelper.as =====
+package net.battleMechsMulti.helpers
+{
+   import net.battleMechsMulti.mobiles.BMItemData;
+   import net.battleMechsMulti.mobiles.BMPlayerItemDataTemplate;
+   import net.tacticsoft.utils.RandomUtils;
+   
+   public class BMCampaignMechsHelper
+   {
+      
+      private static const MISSION_JEEP_CRASH_DAMAGE_BASE:Number = 35;
+      
+      private static const MISSION_JEEP_CRASH_DAMAGE_PER_POWER_RATING:Number = 1.5;
+      
+      private static const MISSION_TANK_CRASH_DAMAGE_BASE:Number = 50;
+      
+      private static const MISSION_TANK_CRASH_DAMAGE_PER_POWER_RATING:Number = 2.5;
+      
+      public function BMCampaignMechsHelper()
+      {
+         super();
+         throw new Error("Don\'t construct this class");
+      }
+      
+      public static function get tankTorsoItemID() : int
+      {
+         return 915;
+      }
+      
+      public static function get tankLegItemID() : int
+      {
+         return 917;
+      }
+      
+      public static function get jeepTorsoItemID() : int
+      {
+         return 914;
+      }
+      
+      public static function get jeepLegItemID() : int
+      {
+         return 916;
+      }
+      
+      public static function get jeepSideWeapon1ItemID() : int
+      {
+         return getTutorial_hanger3_sideWeapon();
+      }
+      
+      public static function getItemAIDifficultyLevel(param1:BMItemData) : int
+      {
+         if(param1.isDeprecated)
+         {
+            return -1000;
+         }
+         return param1.powerRating;
+      }
+      
+      public static function getMissionJeepAttributes(param1:uint, param2:Boolean = false) : *
+      {
+         var _loc3_:Object = new Object();
+         if(param2)
+         {
+            _loc3_.hp = 75;
+         }
+         else
+         {
+            _loc3_.hp = getRoundedNumber(75 + Math.ceil((param1 - 1) * 5),5);
+         }
+         _loc3_.energyBase = getRoundedNumber(20 + Math.ceil((param1 - 1) * 2),5);
+         _loc3_.energyAddon = getRoundedNumber(10 + Math.ceil((param1 - 1) * 1),5);
+         _loc3_.heatBase = getRoundedNumber(20 + Math.ceil((param1 - 1) * 2),5);
+         _loc3_.heatAddon = getRoundedNumber(10 + Math.ceil((param1 - 1) * 1),5);
+         return _loc3_;
+      }
+      
+      public static function getMissionJeepCrashDamage(param1:uint) : *
+      {
+         return Math.ceil(MISSION_JEEP_CRASH_DAMAGE_BASE + param1 * MISSION_JEEP_CRASH_DAMAGE_PER_POWER_RATING);
+      }
+      
+      public static function getMissionJeepCrashAddonDamage(param1:uint) : *
+      {
+         return 0;
+      }
+      
+      public static function getMissionTankAttributes(param1:uint) : *
+      {
+         var _loc2_:Object = new Object();
+         _loc2_.hp = getRoundedNumber(100 + Math.ceil((param1 - 1) * 7.5),5);
+         _loc2_.energyBase = getRoundedNumber(30 + Math.ceil((param1 - 1) * 3),5);
+         _loc2_.energyAddon = getRoundedNumber(15 + Math.ceil((param1 - 1) * 1.5),5);
+         _loc2_.heatBase = getRoundedNumber(30 + Math.ceil((param1 - 1) * 3),5);
+         _loc2_.heatAddon = getRoundedNumber(15 + Math.ceil((param1 - 1) * 1.5),5);
+         return _loc2_;
+      }
+      
+      public static function getMissionTankCrashDamage(param1:uint) : *
+      {
+         return Math.ceil(MISSION_TANK_CRASH_DAMAGE_BASE + param1 * MISSION_TANK_CRASH_DAMAGE_PER_POWER_RATING);
+      }
+      
+      public static function getMissionTankCrashAddonDamage(param1:uint) : *
+      {
+         return 0;
+      }
+      
+      private static function getRoundedNumber(param1:uint, param2:uint) : uint
+      {
+         return Math.ceil(param1 / param2) * param2;
+      }
+      
+      public static function getTutorial_hanger1_torso() : uint
+      {
+         return 22535;
+      }
+      
+      public static function getTutorial_hanger1_leg() : uint
+      {
+         return 9355;
+      }
+      
+      public static function getTutorial_hanger1_sideWeapon() : uint
+      {
+         return 15245;
+      }
+      
+      public static function getTutorial_hanger2_torso() : uint
+      {
+         return 22755;
+      }
+      
+      public static function getTutorial_hanger3_sideWeapon() : uint
+      {
+         return 29655;
+      }
+      
+      public static function getTutorial_hanger4_topWeapon() : uint
+      {
+         return 19295;
+      }
+      
+      public static function getTutorial_hanger4_module() : uint
+      {
+         return 9805;
+      }
+      
+      public static function getTutorial_hanger5_torso() : uint
+      {
+         return 25606;
+      }
+      
+      public static function getTutorial_hanger5_drone() : uint
+      {
+         return 11555;
+      }
+      
+      public static function getTutorial_opponent1_torso() : uint
+      {
+         return 23145;
+      }
+      
+      public static function getTutorial_opponent1_leg() : uint
+      {
+         return 24925;
+      }
+      
+      public static function getTutorial_opponent1_sideweapon() : uint
+      {
+         return getTutorial_hanger1_sideWeapon();
+      }
+      
+      public static function getTutorial_opponent2_torso() : uint
+      {
+         return 23145;
+      }
+      
+      public static function getTutorial_opponent3_torso() : uint
+      {
+         return 22655;
+      }
+      
+      public static function getTutorial_opponent3_leg() : uint
+      {
+         return 24735;
+      }
+      
+      public static function getTutorial_opponent3_sideWeapon() : uint
+      {
+         return getTutorial_hanger3_sideWeapon();
+      }
+      
+      public static function getTutorial_opponent4_torso() : uint
+      {
+         return 22655;
+      }
+      
+      public static function getTutorial_opponent4_leg() : uint
+      {
+         return 24735;
+      }
+      
+      public static function getTutorial_opponent4_sideWeapon1() : uint
+      {
+         return getTutorial_hanger3_sideWeapon();
+      }
+      
+      public static function getTutorial_opponent4_sideWeapon2() : uint
+      {
+         return getTutorial_hanger1_sideWeapon();
+      }
+      
+      public static function getTutorialItems_hanger1() : Array
+      {
+         var _loc1_:Array = new Array();
+         _loc1_.push(getPlayerItemDataTemplate(getTutorial_hanger1_torso(),"torso",0,0,10));
+         _loc1_.push(getPlayerItemDataTemplate(getTutorial_hanger1_leg(),"leg"));
+         _loc1_.push(getPlayerItemDataTemplate(getTutorial_hanger1_sideWeapon(),"sideWeapon"));
+         return _loc1_;
+      }
+      
+      public static function getTutorialEnemyMech_mission1() : Array
+      {
+         var _loc1_:Array = new Array();
+         _loc1_.push(getPlayerItemDataTemplate(getTutorial_opponent3_torso(),"torso",1));
+         _loc1_.push(getPlayerItemDataTemplate(getTutorial_opponent3_leg(),"leg",1));
+         _loc1_.push(getPlayerItemDataTemplate(getTutorial_opponent3_sideWeapon(),"sideWeapon",1,1));
+         return _loc1_;
+      }
+      
+      public static function getTutorialEnemyMech_mission2() : Array
+      {
+         var _loc1_:Array = new Array();
+         _loc1_.push(getPlayerItemDataTemplate(getTutorial_opponent4_torso(),"torso",1));
+         _loc1_.push(getPlayerItemDataTemplate(getTutorial_opponent4_leg(),"leg",1));
+         _loc1_.push(getPlayerItemDataTemplate(getTutorial_opponent4_sideWeapon1(),"sideWeapon",1,1));
+         _loc1_.push(getPlayerItemDataTemplate(getTutorial_opponent4_sideWeapon2(),"sideWeapon",1,2));
+         return _loc1_;
+      }
+      
+      public static function getTutorialEnemyJeep_mission2() : Array
+      {
+         var _loc1_:Array = new Array();
+         _loc1_.push(getPlayerItemDataTemplate(jeepTorsoItemID,"torso",1));
+         _loc1_.push(getPlayerItemDataTemplate(jeepLegItemID,"leg",1));
+         _loc1_.push(getPlayerItemDataTemplate(jeepSideWeapon1ItemID,"sideWeapon",1,1));
+         return _loc1_;
+      }
+      
+      public static function getCampaignEnemyJeep(param1:Array, param2:Array) : Array
+      {
+         var _loc4_:uint = 0;
+         var _loc3_:Array = new Array();
+         _loc3_.push(getPlayerItemDataTemplate(jeepTorsoItemID,"torso",1));
+         _loc3_.push(getPlayerItemDataTemplate(jeepLegItemID,"leg",1));
+         _loc3_.push(getPlayerItemDataTemplate(RandomUtils.chooseRandomElement(param1),"sideWeapon",1,1));
+         var _loc5_:String = "sideWeapon";
+         if(Math.ceil(Math.random() * 2) == 1)
+         {
+            _loc4_ = RandomUtils.chooseRandomElement(param1);
+         }
+         else
+         {
+            _loc4_ = RandomUtils.chooseRandomElement(param2);
+            _loc5_ = "topWeapon";
+         }
+         _loc3_.push(getPlayerItemDataTemplate(_loc4_,_loc5_,1,2));
+         return _loc3_;
+      }
+      
+      public static function getCampaignEnemyTank(param1:Array, param2:Array) : Array
+      {
+         var _loc4_:uint = 0;
+         var _loc3_:Array = new Array();
+         _loc3_.push(getPlayerItemDataTemplate(tankTorsoItemID,"torso",1));
+         _loc3_.push(getPlayerItemDataTemplate(tankLegItemID,"leg",1));
+         _loc3_.push(getPlayerItemDataTemplate(RandomUtils.chooseRandomElement(param1),"sideWeapon",1,1));
+         var _loc5_:String = "sideWeapon";
+         if(Math.ceil(Math.random() * 2) == 1)
+         {
+            _loc4_ = RandomUtils.chooseRandomElement(param1);
+         }
+         else
+         {
+            _loc4_ = RandomUtils.chooseRandomElement(param2);
+            _loc5_ = "topWeapon";
+         }
+         _loc3_.push(getPlayerItemDataTemplate(_loc4_,_loc5_,1,2));
+         return _loc3_;
+      }
+      
+      private static function getPlayerItemDataTemplate(param1:uint, param2:String = "", param3:uint = 0, param4:uint = 0, param5:uint = 0, param6:uint = 0) : BMPlayerItemDataTemplate
+      {
+         var _loc7_:BMPlayerItemDataTemplate = new BMPlayerItemDataTemplate();
+         _loc7_.itemID = param1;
+         _loc7_.equipped = param3;
+         _loc7_.equipmentType = param2;
+         _loc7_.equipmentID = param4;
+         _loc7_.power = param5;
+         _loc7_.colorID = param6;
+         return _loc7_;
+      }
+   }
+}
+
+
+
+
+===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/upgrade/BMItemUpgradeData.as =====
+package net.battleMechsMulti.managers.upgrade
+{
+   import net.battleMechsMulti.mobiles.BMItemData;
+   
+   public class BMItemUpgradeData
+   {
+      
+      public var newItemData:BMItemData;
+      
+      public var newPower:int;
+      
+      public var cost:int;
+      
+      public function BMItemUpgradeData(param1:BMItemData, param2:int, param3:int)
+      {
+         super();
+         this.newItemData = param1;
+         this.newPower = param2;
+         this.cost = param3;
+      }
+   }
+}
+
+
+
+
+=== END OF LITE PACK (79/1191 filtered gameplay files) ===
