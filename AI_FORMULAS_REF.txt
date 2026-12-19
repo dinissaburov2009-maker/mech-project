@@ -1,0 +1,2677 @@
+=== SUPER MECHS EXACT FORMULAS & MECHANICS REFERENCE (Enegg/supermechs) ===
+
+--- DATA/ITEMS.JSON STRUCTURE ---
+data/items.json: dict keys = ['version', 'key', 'name', 'description', 'spritesSheet', 'spritesMap', 'items']
+Sample entries:
+{
+  "version": "3",
+  "key": "@Eneg"
+}
+
+Included Python reference files: 35
+
+
+===== PY_REF: serial/graphics/joints.py =====
+from collections import abc
+
+from serial.exceptions import DataError, DataPath
+from serial.typedefs.graphics import AnyRawAttachment, RawPoint2D, RawTorsoAttachments
+from serial.utils import assert_keys
+
+from supermechs.enums.item import Type
+from supermechs.graphics.joints import JointLayer, JointLayerType, Joints, Point2D
+
+__all__ = ("create_synthetic_joints", "to_point2d", "to_torso_joints")
+
+
+def to_point2d(data: RawPoint2D, /, *, at: DataPath = ()) -> Point2D:
+    return Point2D(*assert_keys(tuple[int, int], data, "x", "y", at=at))
+
+
+_KEY_TO_JOINT: abc.Mapping[str, JointLayerType] = {
+    "leg1": JointLayer.RIGHT_LEG,
+    "leg2": JointLayer.LEFT_LEG,
+    "side1": (JointLayer.RIGHT_SIDE_WEAPON, 0),
+    "side3": (JointLayer.RIGHT_SIDE_WEAPON, 1),
+    "side2": (JointLayer.LEFT_SIDE_WEAPON, 0),
+    "side4": (JointLayer.LEFT_SIDE_WEAPON, 1),
+    "top1": (JointLayer.RIGHT_TOP_WEAPON, 0),
+    "top2": (JointLayer.LEFT_TOP_WEAPON, 0),
+}
+
+
+def to_torso_joints(data: RawTorsoAttachments, /, *, at: DataPath = ()) -> Joints:
+    return {_KEY_TO_JOINT[key]: to_point2d(mapping, at=(*at, key)) for key, mapping in data.items()}
+
+
+def to_joints(data: AnyRawAttachment, /, at: DataPath = ()) -> Joints:
+    if data is None:
+        return {}
+
+    match data:
+        case {"x": int(), "y": int()}:
+            return {JointLayer.TORSO: to_point2d(data, at=at)}
+
+        case {
+            "leg1": {},
+            "leg2": {},
+            "side1": {},
+            "side2": {},
+            "side3": {},
+            "side4": {},
+            "top1": {},
+            "top2": {},
+        }:
+            return to_torso_joints(data, at=at)
+
+        case _:
+            raise DataError(at=at) from None
+
+
+def create_synthetic_joints(width: int, height: int, type: Type) -> Joints:
+    """Create a joint off given image size.
+
+    Note: likely won't work well for scope-like items.
+
+    https://github.com/ctrlraul/supermechs-workshop/blob/6fe2e0a29bd4776f50f893d2ab0722020279e2d3/src/items/ItemsManager.ts#L286-L325
+    """
+    if type is Type.TORSO:
+        return {
+            JointLayer.RIGHT_LEG:              Point2D(width * 0.40, height * 0.9),
+            JointLayer.LEFT_LEG:               Point2D(width * 0.80, height * 0.9),
+            (JointLayer.RIGHT_SIDE_WEAPON, 0): Point2D(width * 0.25, height * 0.6),
+            (JointLayer.RIGHT_SIDE_WEAPON, 1): Point2D(width * 0.20, height * 0.3),
+            (JointLayer.LEFT_SIDE_WEAPON, 0):  Point2D(width * 0.75, height * 0.6),
+            (JointLayer.LEFT_SIDE_WEAPON, 1):  Point2D(width * 0.80, height * 0.3),
+            (JointLayer.RIGHT_TOP_WEAPON, 0):  Point2D(width * 0.25, height * 0.1),
+            (JointLayer.LEFT_TOP_WEAPON, 0):   Point2D(width * 0.75, height * 0.1),
+            JointLayer.HAT:                    Point2D(width * 0.50, height * 0.1),
+            JointLayer.CHARGE:                 Point2D(width * 0.10, height * 0.5),
+        }  # fmt: skip
+
+    if type is Type.LEGS:
+        return {
+            JointLayer.TORSO:     Point2D(width * 0.5, height * 0.1),
+            # not all legs can jump but whatever
+            JointLayer.JUMP_JETS: Point2D(width * 0.5, height),
+        }  # fmt: skip
+
+    if type is Type.SIDE_WEAPON:
+        return {JointLayer.TORSO: Point2D(width * 0.3, height * 0.5)}
+
+    if type is Type.TOP_WEAPON:
+        return {JointLayer.TORSO: Point2D(width * 0.3, height * 0.8)}
+
+    return {}
+
+
+
+===== PY_REF: serial/item_pack.py =====
+from collections import abc
+from typing import TYPE_CHECKING, Any
+
+from .exceptions import Catch, DataVersionError
+from .items import to_item_data
+from .typedefs import AnyItemPack
+from .utils import assert_key, assert_type
+
+from supermechs.abc.item_pack import PackKey
+from supermechs.item_pack import ItemPack, PackData
+
+if TYPE_CHECKING:
+    from supermechs.abc.item import ItemID
+    from supermechs.item import ItemData
+
+
+def to_item_pack(data: AnyItemPack, /) -> ItemPack:
+    metadata = extract_metadata(data)
+    catch = Catch()
+    items: dict[ItemID, ItemData] = {}
+    key = "items"
+
+    for i, item_data in enumerate(assert_key(abc.Sequence[Any], data, key)):
+        with catch:
+            item = to_item_data(item_data, metadata.key, at=(key, i))
+            items[item.id] = item
+
+    catch.checkpoint("Problems while creating item pack:")
+    return ItemPack(data=metadata, items=items, sprites={})
+
+
+def extract_metadata(pack: AnyItemPack, /) -> PackData:
+    """Extract key, name and description from item pack data."""
+    key = "version"
+    version = assert_type(str, pack.get(key, "1"), at=(key,))
+
+    if version == "1":
+        at = ("config",)
+        cfg = assert_key(dict[str, Any], pack, at[0])
+
+    elif version not in ("2", "3"):
+        raise DataVersionError(version, "3", at=(key,))
+
+    else:
+        at = ()
+        cfg = pack
+
+    catch = Catch()
+    params: dict[str, str] = {}
+    with catch:
+        pack_key = PackKey(assert_key(str, cfg, "key", at=at))
+
+    for extra in ("name", "description"):
+        if extra in cfg:
+            with catch:
+                params[extra] = assert_key(str, cfg, extra, at=at)
+
+    catch.checkpoint()
+    return PackData(key=pack_key, **params)
+
+
+def extract_key(pack: AnyItemPack, /) -> PackKey:
+    """Extract the key of an item pack."""
+    return extract_metadata(pack).key
+
+
+
+===== PY_REF: serial/items.py =====
+from collections import abc
+
+from .exceptions import Catch, DataPath, DataTypeError, DataValueError
+from .stats import to_transform_stages
+from .typedefs import AnyItemDict
+from .utils import assert_keys
+
+from supermechs.abc.item import ItemID
+from supermechs.abc.item_pack import PackKey
+from supermechs.enums.item import Element, Type
+from supermechs.enums.stats import Stat, Tier
+from supermechs.item import ItemData, Tags
+from supermechs.stats import TransformStage
+from supermechs.utils import contains_any_of
+
+_VALID_TAGS: abc.Set[str] = Tags.__annotations__.keys()
+
+
+def to_tags(
+    tags: abc.Iterable[str],
+    start_stage: TransformStage,
+    *,
+    at: DataPath = (),
+) -> Tags:
+    catch = Catch()
+    literal_tags = set[str]()
+
+    for i, tag in enumerate(tags):
+        if not isinstance(tag, str):
+            catch.add(DataTypeError(type(tag), str, at=(*at, i)))
+
+        elif tag not in _VALID_TAGS:
+            msg = f"{tag!r} is not a valid tag"
+            catch.add(DataValueError(msg, at=(*at, i)))
+
+        else:
+            literal_tags.add(tag)
+
+    catch.checkpoint("Problems while parsing item tags:")
+
+    if "legacy" in literal_tags:
+        if start_stage.tier is Tier.MYTHICAL:
+            literal_tags.add("premium")
+
+    elif start_stage.tier >= Tier.LEGENDARY:
+        literal_tags.add("premium")
+
+    if contains_any_of(start_stage.stats, Stat.advance, Stat.retreat):
+        literal_tags.add("require_jump")
+
+    return Tags.from_keywords(literal_tags)
+
+
+def to_item_data(data: AnyItemDict, pack_key: PackKey, *, at: DataPath = ()) -> ItemData:
+    """Construct ItemData from its serialized form.
+
+    Parameters
+    ----------
+    data: Mapping of serialized data.
+    pack_key: The key of a pack this item comes from.
+    """
+    catch = Catch()
+    with catch:
+        id, name, type_, element = assert_keys(
+            tuple[ItemID, str, Type, Element], data, "id", "name", "type", "element", at=at
+        )
+    with catch:
+        start_stage = to_transform_stages(data, at=at)
+        tags = to_tags(data.get("tags", ()), start_stage, at=at)
+    catch.checkpoint("Problems while parsing item data:")
+    return ItemData(
+        id=id,
+        pack_key=pack_key,
+        name=name,
+        type=type_,
+        element=element,
+        tags=tags,
+        start_stage=start_stage,
+    )
+
+
+
+===== PY_REF: serial/stat_providers.py =====
+from collections import abc
+from typing import Final
+
+from attrs import define, field
+
+from .exceptions import OutOfRangeError
+
+from supermechs.abc.stats import StatsMapping, StatType
+from supermechs.enums.stats import Stat
+from supermechs.stats import StatsDict
+
+__all__ = ("InterpolatedStats", "LinearStats", "StaticStats")
+
+
+def lerp(lower: StatType, upper: StatType, weight: float) -> int:
+    """Linear interpolation."""
+    return lower + round((upper - lower) * weight)
+
+
+@define
+class InterpolatedStats:
+    """Stats interpolated between base (minimum) and difference (maximum)."""
+
+    base_stats: Final[StatsMapping] = field()
+    """Stats of the item at level 0."""
+    difference: Final[StatsMapping] = field()
+    """The difference between max stats and base stats."""
+    max_level: Final[int] = field()
+
+    def __contains__(self, stat: Stat, /) -> bool:
+        return stat in self.base_stats
+
+    def at(self, level: int, /) -> StatsDict:
+        """Return the stats at given level."""
+        if level == 0:
+            return dict(self.base_stats)
+
+        if level == self.max_level:
+            return {**self.base_stats, **self.difference}
+
+        OutOfRangeError.check(0, level, self.max_level)
+
+        weight = level / self.max_level
+        stats = dict(self.base_stats)
+
+        for key, value in self.difference.items():
+            stats[key] = lerp(stats[key], value, weight)
+
+        return stats
+
+
+@define
+class StaticStats:
+    """Static stats that do not change with level."""
+
+    base_stats: Final[StatsMapping] = field()
+    """Stats of the item at max level."""
+
+    def __contains__(self, stat: Stat, /) -> bool:
+        return stat in self.base_stats
+
+    def at(self, level: int, /) -> StatsDict:
+        """Return the stats at given level."""
+        if level != 0:
+            raise OutOfRangeError(0, level, 0) from None
+        return dict(self.base_stats)
+
+
+@define
+class LinearStats:
+    """Stats provider listing stats at every level."""
+
+    stats: abc.Sequence[StatsMapping] = field()
+
+    def __contains__(self, stat: Stat, /) -> bool:
+        return stat in self.stats[0]
+
+    def at(self, level: int, /) -> StatsDict:
+        """Return the stats at given level."""
+        try:
+            stats = self.stats[level]
+
+        except IndexError:
+            span = len(self.stats)
+            raise OutOfRangeError(-span, level, span - 1) from None
+
+        return dict(stats)
+
+
+
+===== PY_REF: serial/stats.py =====
+import types
+import typing
+from collections import abc
+
+from .exceptions import Catch, DataPath, DataTypeError, DataValueError
+from .stat_providers import InterpolatedStats, StaticStats
+from .typedefs import AnyItemDict, RawStatsMapping
+from .utils import assert_key, maybe_null
+
+from supermechs.abc.stats import StatsMapping, StatsProvider
+from supermechs.enums.stats import Stat, Tier
+from supermechs.stats import StatsDict, TransformStage
+
+_WU_STAT_TO_STAT = {
+    "weight":      Stat.weight,
+    "health":      Stat.hit_points,
+    "eneCap":      Stat.energy_capacity,
+    "eneReg":      Stat.regeneration,
+    "heaCap":      Stat.heat_capacity,
+    "heaCol":      Stat.cooling,
+    "bulletsCap":  Stat.bullets_capacity,
+    "rocketsCap":  Stat.rockets_capacity,
+    "phyRes":      Stat.physical_resistance,
+    "expRes":      Stat.explosive_resistance,
+    "eleRes":      Stat.electric_resistance,
+    "phyResDmg":   Stat.physical_resistance_damage,
+    "eneDmg":      Stat.energy_damage,
+    "eneCapDmg":   Stat.energy_capacity_damage,
+    "eneRegDmg":   Stat.regeneration_damage,
+    "eleResDmg":   Stat.electric_resistance_damage,
+    "heaDmg":      Stat.heat_damage,
+    "heaCapDmg":   Stat.heat_capacity_damage,
+    "heaColDmg":   Stat.cooling_damage,
+    "expResDmg":   Stat.explosive_resistance_damage,
+    "walk":        Stat.walk,
+    "jump":        Stat.jump,
+    "push":        Stat.push,
+    "pull":        Stat.pull,
+    "recoil":      Stat.recoil,
+    "advance":     Stat.advance,
+    "retreat":     Stat.retreat,
+    "uses":        Stat.uses,
+    "backfire":    Stat.backfire,
+    "heaCost":     Stat.heat_generation,
+    "eneCost":     Stat.energy_cost,
+    "bulletsCost": Stat.bullets_cost,
+    "rocketsCost": Stat.rockets_cost,
+}  # fmt: skip
+_WU_STAT_LIST_TO_STATS = {
+    "phyDmg": (Stat.physical_damage, Stat.physical_damage_addon),
+    "eleDmg": (Stat.electric_damage, Stat.electric_damage_addon),
+    "expDmg": (Stat.explosive_damage, Stat.explosive_damage_addon),
+    "range":  (Stat.range, Stat.range_addon),
+}  # fmt: skip
+_STAT_KEYS_AND_TYPES: abc.Mapping[str, type] = typing.get_type_hints(RawStatsMapping)
+
+
+def _iter_stat_keys_and_types() -> abc.Iterator[tuple[str, type]]:
+    superset = {int, type(None)}
+    for stat_key, data_type in _STAT_KEYS_AND_TYPES.items():
+        origin = typing.get_origin(data_type)
+
+        if origin is int:  # noqa: SIM114
+            yield stat_key, int
+
+        elif origin is types.UnionType and superset.issuperset(typing.get_args(data_type)):
+            yield stat_key, int
+
+        elif origin is list:
+            yield stat_key, list
+
+        else:
+            msg = f"Unexpected type for key {stat_key!r}: {data_type}"
+            raise RuntimeError(msg)
+
+
+def to_stats_mapping(data: RawStatsMapping, /, *, at: DataPath = ()) -> StatsMapping:
+    """Grab only expected keys and check value types. Transform None values into NaNs."""
+    catch = Catch()
+    final_stats: StatsMapping = {}
+    # TODO: extrapolation of missing data
+
+    for key, data_type in _iter_stat_keys_and_types():
+        if key not in data:
+            continue
+
+        match data[key]:
+            case int() | None as value if data_type is int:
+                stat = _WU_STAT_TO_STAT[key]
+                final_stats[stat] = maybe_null(value)
+
+            case [int() | None, int() | None] as values if data_type is list:
+                stats = _WU_STAT_LIST_TO_STATS[key]
+
+                for stat, value in zip(stats, values, strict=True):
+                    final_stats[stat] = maybe_null(value)
+
+            case unknown:
+                unknown: typing.Any
+                catch.add(DataTypeError(type(unknown), data_type, at=(*at, key)))
+
+    unknown_keys = data.keys() - _STAT_KEYS_AND_TYPES.keys()
+    if unknown_keys:
+        msg = f"Unknown extra keys: {', '.join(map(repr, unknown_keys))}"
+        catch.add(DataValueError(msg, at=at))
+
+    catch.checkpoint("Problems while parsing stat mapping:")
+    return final_stats
+
+
+def to_transform_stages(data: AnyItemDict, /, *, at: DataPath = ()) -> TransformStage:
+    catch = Catch()
+
+    with catch:
+        range_str = assert_key(str, data, "transform_range", at=at)
+        final_tier = Tier.of_initial(range_str[-1])
+
+    key = "stats"
+    if key in data:
+        with catch:
+            base_stats = to_stats_mapping(data[key], at=(*at, key))
+
+        catch.checkpoint()
+        return TransformStage(
+            tier=final_tier,
+            stats=StaticStats(base_stats),
+            level_progression=[],  # TODO: level_progression source
+        )
+    del key
+
+    catch.checkpoint()
+    start_tier = Tier.of_initial(range_str[0])
+
+    if start_tier > final_tier:
+        msg = "Starting tier higher than final tier"
+        raise DataValueError(msg, at=at)
+
+    rolling_stats: StatsMapping = {}
+    computed: list[tuple[Tier, StatsProvider]] = []
+
+    for tier in map(Tier.of_value, range(start_tier, final_tier + 1)):
+        key = tier.name.lower()
+        max_key = "max_" + key
+
+        with catch:
+            base_tier_data = assert_key(RawStatsMapping, data, key, at=at)
+            rolling_stats |= to_stats_mapping(base_tier_data, at=(*at, key))
+
+        if tier is final_tier and max_key not in data:
+            upper_stats = StatsDict()
+
+        else:
+            with catch:
+                max_level_data = assert_key(RawStatsMapping, data, max_key, at=at)
+                upper_stats = to_stats_mapping(max_level_data, at=(*at, max_key))
+
+        if not catch.issues:
+            if upper_stats:
+                stats = InterpolatedStats(rolling_stats.copy(), upper_stats, 0)
+
+            else:
+                stats = StaticStats(rolling_stats.copy())
+
+            computed.append((tier, stats))
+
+    catch.checkpoint()
+    current_stage = None
+
+    for tier, stats in reversed(computed):
+        current_stage = TransformStage(
+            tier=tier,
+            stats=stats,
+            level_progression=[],  # TODO: level_progression source
+            next=current_stage,
+        )
+
+    if current_stage is None:
+        msg = "Data contains no item stats"
+        raise DataValueError(msg, at=at)
+
+    return current_stage
+
+
+
+===== PY_REF: serial/typedefs/graphics.py =====
+import typing
+import typing_extensions as typing_
+from collections import abc
+
+from supermechs.typeshed import LiteralURL
+
+__all__ = (
+    "AnyRawAttachment",
+    "ItemImageParams",
+    "RawBox2D",
+    "RawPoint2D",
+    "RawTorsoAttachments",
+    "SpritesSheetMixin",
+)
+
+
+class RawPoint2D(typing_.TypedDict):
+    x: int
+    y: int
+
+
+RawTorsoAttachments: typing.TypeAlias = abc.Mapping[str, RawPoint2D]
+AnyRawAttachment: typing.TypeAlias = RawPoint2D | RawTorsoAttachments | None
+
+
+class RawBox2D(RawPoint2D):
+    width: int
+    height: int
+
+
+class ItemImageParams(typing_.TypedDict, total=False):
+    width: int
+    height: int
+    attachment: RawPoint2D | RawTorsoAttachments
+
+
+class SpritesSheetMixin(typing_.TypedDict):
+    spritesSheet: LiteralURL
+    spritesMap: dict[str, RawBox2D]
+
+
+
+===== PY_REF: serial/typedefs/packs.py =====
+import typing
+import typing_extensions as typing_
+
+from .graphics import ItemImageParams, SpritesSheetMixin
+
+from supermechs.typeshed import LiteralURL
+
+__all__ = (
+    "AnyItemDict",
+    "AnyItemPack",
+    "ItemDictVer1",
+    "ItemDictVer2",
+    "ItemDictVer3",
+    "ItemPackVer1",
+    "ItemPackVer2",
+    "ItemPackVer3",
+    "PackMetadata",
+    "RawStatsMapping",
+)
+
+LiteralTag: typing.TypeAlias = typing.Literal["sword", "melee", "roller"]
+LiteralType: typing.TypeAlias = typing.Literal[
+    "TORSO",
+    "LEGS",
+    "DRONE",
+    "SIDE_WEAPON",
+    "TOP_WEAPON",
+    "TELEPORTER",
+    "CHARGE_ENGINE",
+    "GRAPPLING_HOOK",
+    "MODULE",
+]
+LiteralElement: typing.TypeAlias = typing.Literal["PHYSICAL", "EXPLOSIVE", "ELECTRIC", "COMBINED"]
+_nint: typing.TypeAlias = int | None
+
+
+class RawStatsMapping(typing_.TypedDict, total=False):
+    weight: _nint
+    health: _nint
+    eneCap: _nint
+    eneReg: _nint
+    heaCap: _nint
+    heaCol: _nint
+    phyRes: _nint
+    expRes: _nint
+    eleRes: _nint
+    bulletsCap: _nint
+    rocketsCap: _nint
+    walk: _nint
+    jump: _nint
+    phyDmg: list[_nint]
+    phyResDmg: _nint
+    eleDmg: list[_nint]
+    eneDmg: _nint
+    eneCapDmg: _nint
+    eneRegDmg: _nint
+    eleResDmg: _nint
+    expDmg: list[_nint]
+    heaDmg: _nint
+    heaCapDmg: _nint
+    heaColDmg: _nint
+    expResDmg: _nint
+    range: list[_nint]
+    push: _nint
+    pull: _nint
+    recoil: _nint
+    advance: _nint
+    retreat: _nint
+    uses: _nint
+    backfire: _nint
+    heaCost: _nint
+    eneCost: _nint
+    bulletsCost: _nint
+    rocketsCost: _nint
+
+
+class ItemDictBase(ItemImageParams):
+    id: int
+    name: str
+    type: LiteralType
+    element: LiteralElement
+    transform_range: str
+    tags: typing_.NotRequired[list[LiteralTag]]
+
+
+class PackMetadata(typing_.TypedDict):
+    key: str
+    name: str
+    description: str
+
+
+# ----------------------------------------------- v1 -----------------------------------------------
+
+
+class ItemDictVer1(ItemDictBase):
+    stats: RawStatsMapping
+    image: str
+
+
+class ConfigVer1(PackMetadata):
+    base_url: LiteralURL
+
+
+class ItemPackVer1(typing_.TypedDict):
+    version: typing_.NotRequired[typing.Literal["1"]]
+    config: ConfigVer1
+    items: list[ItemDictVer1]
+
+
+# ----------------------------------------------- v2 -----------------------------------------------
+
+
+class ItemDictVer2(ItemDictBase):
+    stats: RawStatsMapping
+
+
+class ItemPackVer2(PackMetadata, SpritesSheetMixin):
+    version: typing.Literal["2"]
+    items: list[ItemDictVer2]
+
+
+# ----------------------------------------------- v3 -----------------------------------------------
+
+
+class ItemDictVer3(ItemDictBase, total=False):
+    common: RawStatsMapping
+    max_common: RawStatsMapping
+    rare: RawStatsMapping
+    max_rare: RawStatsMapping
+    epic: RawStatsMapping
+    max_epic: RawStatsMapping
+    legendary: RawStatsMapping
+    max_legendary: RawStatsMapping
+    mythical: RawStatsMapping
+    max_mythical: RawStatsMapping
+    divine: RawStatsMapping
+
+
+class ItemPackVer3(PackMetadata, SpritesSheetMixin):
+    version: typing.Literal["3"]
+    items: list[ItemDictVer3]
+
+
+AnyItemDict: typing.TypeAlias = ItemDictVer1 | ItemDictVer2 | ItemDictVer3
+AnyItemPack: typing.TypeAlias = ItemPackVer1 | ItemPackVer2 | ItemPackVer3
+
+
+
+===== PY_REF: serial/utils.py =====
+import typing
+from collections import abc
+from typing import TYPE_CHECKING, Any, Final, NewType, SupportsIndex, is_typeddict
+from typing_extensions import Self, TypeVar, TypeVarTuple, Unpack
+
+from .exceptions import Catch, DataKeyError, DataPath, DataTypeError
+
+from supermechs.enums._base import PartialEnum
+from supermechs.typeshed import T
+
+JSON_KT = TypeVar("JSON_KT", str, int, infer_variance=True)
+E = TypeVar("E", bound=PartialEnum, infer_variance=True)
+Ts = TypeVarTuple("Ts")
+
+
+def js_format(string: str, /, **keys: object) -> str:
+    """Format a JavaScript style string %template% using given keys and values."""
+    # XXX: this will do as many passes as there are kwargs, maybe concatenate the pattern?
+    import re
+
+    for key, value in keys.items():
+        string = re.sub(rf"%{re.escape(key)}%", str(value), string)
+
+    return string
+
+
+class _NullMeta(type):
+    def __new__(cls, name: str, bases: tuple[type, ...], namespace: dict[str, Any]):  # noqa: ANN204
+        def func(self: T, _: int) -> T:
+            return self
+
+        for dunder in ("add", "sub", "mul", "truediv", "floordiv", "mod", "pow"):
+            namespace[f"__{dunder}__"] = func
+            namespace[f"__r{dunder}__"] = func
+
+        # rich comparison is a bit finicky - neither returning True nor False makes full sense
+        # so I'll just do what float("nan") does
+        def rich_comp(self: object, _: int) -> bool:
+            return False
+
+        for lg in "lg":
+            namespace[f"__{lg}t__"] = rich_comp
+            namespace[f"__{lg}e__"] = rich_comp
+
+        return super().__new__(cls, name, bases, namespace)
+
+
+# we lie to type checker that the class is an int for ease of typing,
+# but we don't want it to pass isinstance(obj, int) at runtime
+# so that types like float don't take precedence with arithmetic operations
+class Null(int if TYPE_CHECKING else object, metaclass=_NullMeta):
+    __slots__ = ()
+
+    def __str__(self) -> str:
+        return "?"
+
+    def __repr__(self) -> str:
+        return "NaN"
+
+    def __format__(self, _: str, /) -> str:
+        return self.__str__()
+
+    def __eq__(self, _: object) -> bool:
+        return False
+
+    def __round__(self, _: SupportsIndex, /) -> Self:
+        # round() on float("nan") raises ValueError and probably has a good reason to do so,
+        # but for my purposes it is essential round() returns this object too
+        return self
+
+
+NULL: Final = Null()
+
+
+def maybe_null(value: int | None, /) -> int:
+    return NULL if value is None else value
+
+
+def assert_type(type_: type[T], obj: object, /, *, at: DataPath = ()) -> T:
+    """Assert object is of given type."""
+    base_type: type | None
+    if (base_type := typing.get_origin(type_)) is None:
+        base_type = type_
+        value_type: type | Any = Any
+
+    else:
+        value_type = typing.get_args(type_)[0]
+
+    if isinstance(base_type, NewType):
+        base_type = typing.cast(type, base_type.__supertype__)  # type: ignore[reportUnknownMemberType]
+
+    if is_typeddict(base_type):
+        base_type = dict
+
+    if issubclass(base_type, PartialEnum):
+        return typing.cast(T, assert_enum(base_type, obj, at=at))
+
+    if not isinstance(obj, base_type):
+        raise DataTypeError(type(obj), base_type, at=at) from None
+
+    if issubclass(base_type, abc.Sequence) and not issubclass(base_type, str):
+        assert_iterable(value_type, typing.cast(abc.Sequence[object], obj), at=at)
+
+    return typing.cast(T, obj)
+
+
+def assert_iterable(type_: type[T], obj: abc.Iterable[object], /, *, at: DataPath = ()) -> None:
+    """Assert members of an iterable are of given type."""
+    if type_ is Any:
+        return
+
+    catch = Catch()
+
+    for i, val in enumerate(obj):
+        with catch:
+            assert_type(type_, val, at=(*at, i))
+
+    catch.checkpoint()
+
+
+def assert_enum(enum: type[E], obj: object, /, *, at: DataPath = ()) -> E:
+    """Assert name is a valid enum member."""
+    if isinstance(obj, str):
+        obj = obj.upper()
+        try:
+            return enum.of_name(obj)
+
+        except KeyError:
+            pass
+    else:
+        obj = type(obj)
+
+    raise DataTypeError(obj, enum, at=at) from None
+
+
+def assert_key(
+    type_: type[T],
+    obj: abc.Mapping[JSON_KT, object],
+    /,
+    key: JSON_KT,
+    *,
+    at: DataPath = (),
+) -> T:
+    """Assert key exists in mapping and its value is of given type."""
+    try:
+        value = obj[key]
+
+    except KeyError:
+        raise DataKeyError(key, at=at) from None
+
+    return assert_type(type_, value, at=(*at, key))
+
+
+def assert_keys(
+    types: type[tuple[Unpack[Ts]]],
+    mapping: abc.Mapping[JSON_KT, object],
+    /,
+    *keys: JSON_KT,
+    at: DataPath = (),
+) -> tuple[Unpack[Ts]]:
+    """Assert multiple keys exist in a mapping and their values are of correct type."""
+    results: list[object] = []
+    catch = Catch()
+
+    for type_, key in zip(typing.get_args(types), keys, strict=True):
+        with catch:
+            value = assert_key(type_, mapping, key, at=at)
+            if not catch.issues:
+                results.append(value)
+
+    catch.checkpoint()
+    return tuple(results)  # pyright: ignore[reportReturnType]
+
+
+
+===== PY_REF: smjson.py =====
+import re
+from collections import abc
+from typing import Any, Protocol, TypeAlias
+
+__all__ = ("dumps", "loads", "set_codecs")
+
+Loads: TypeAlias = abc.Callable[[str | bytes], Any]
+
+
+class Dumps(Protocol):
+    def __call__(self, obj: object, /, *, indent: bool = False) -> bytes: ...
+
+
+loads: Loads
+dumps: Dumps
+
+
+def set_codecs(encoder: Dumps, decoder: Loads) -> None:
+    """Override dumps/loads used by plugins."""
+    global dumps, loads
+    dumps, loads = encoder, decoder
+
+
+_INDENTED_ARRAY = re.compile(rb",\n\s+(\d+)")
+
+
+def _dedent_arrays(data: bytes, /) -> bytes:
+    return _INDENTED_ARRAY.sub(lambda match: b", " + match[1], data)
+
+
+try:
+    import orjson
+
+except ImportError:
+    import json
+
+    def _json_dumps(obj: object, /, *, indent: bool = False) -> bytes:
+        if not indent:
+            return json.dumps(obj).encode()
+
+        data = json.dumps(obj, indent=2).encode()
+        return _dedent_arrays(data)
+
+    set_codecs(_json_dumps, json.loads)
+
+else:
+
+    def _orjson_dumps(obj: object, /, *, indent: bool = False) -> bytes:
+        if not indent:
+            return orjson.dumps(obj)
+
+        data = orjson.dumps(obj, option=orjson.OPT_INDENT_2)
+        return _dedent_arrays(data)
+
+    set_codecs(_orjson_dumps, orjson.loads)
+
+
+
+===== PY_REF: supermechs/abc/arenashop.py =====
+from collections import abc
+from typing import TYPE_CHECKING, TypeAlias
+
+if TYPE_CHECKING:
+    from supermechs.enums.arenashop import Category
+
+__all__ = ("ArenaShopMapping", "MutableArenaShopMapping")
+
+ArenaShopMapping: TypeAlias = abc.Mapping["Category", int]
+"""Generic mapping of arena shop categories to their levels."""
+MutableArenaShopMapping: TypeAlias = abc.MutableMapping["Category", int]
+"""Generic mutable mapping of arena shop categories to their levels."""
+
+
+
+===== PY_REF: supermechs/abc/item.py =====
+from typing import Final, NewType, TypeAlias
+
+Name: TypeAlias = str
+"""String representing item name."""
+ItemID: Final = NewType("ItemID", int)
+"""Positive integer representing an item's ID."""
+Paint: TypeAlias = str
+"""The name of the paint, or a #-prefixed hex string as a color."""
+
+
+
+===== PY_REF: supermechs/abc/item_pack.py =====
+from typing import Final, NewType
+
+PackKey: Final = NewType("PackKey", str)
+"""String representing item pack key."""
+
+
+
+===== PY_REF: supermechs/abc/stats.py =====
+from collections import abc
+from typing import Any, Protocol, TypeAlias
+
+from supermechs.enums.stats import Stat
+
+__all__ = ("MutableStatsMapping", "StatsMapping")
+
+StatType: TypeAlias = Any  # TODO: concrete stat type
+StatsMapping: TypeAlias = abc.Mapping[Stat, StatType]
+"""Generic mapping of item stats to their values."""
+MutableStatsMapping: TypeAlias = abc.MutableMapping[Stat, StatType]
+"""Generic mutable mapping of item stats to their values."""
+
+
+class StatsProvider(Protocol):
+    def __contains__(self, stat: Stat, /) -> bool:
+        ...
+
+    def at(self, level: int, /) -> StatsMapping:
+        """Return the stats at given level."""
+        ...
+
+
+
+===== PY_REF: supermechs/api.py =====
+# ruff: noqa: F403
+
+from .arenashop import *
+from .enums.arenashop import *
+from .enums.item import *
+from .enums.stats import *
+from .exceptions import *
+from .gamerules import *
+from .item import *
+from .item_pack import *
+from .mech import *
+from .stats import *
+from .tools.stats import *
+
+
+
+===== PY_REF: supermechs/arenashop.py =====
+from typing import Final, TypeAlias
+
+from .abc.arenashop import ArenaShopMapping, MutableArenaShopMapping
+from .enums.arenashop import Category
+
+__all__ = ("MAX_SHOP", "ArenaShop", "is_shop_empty", "max_shop")
+
+
+ArenaShop: TypeAlias = dict[Category, int]
+"""Collection of arena shop upgrades."""
+
+
+def arena_shop() -> ArenaShop:
+    """Create an empty arena shop."""
+    return dict.fromkeys(Category, 0)
+
+
+def is_shop_empty(shop: ArenaShopMapping, /) -> bool:
+    """Whether all categories are at level 0."""
+    return not any(shop.values())
+
+
+def max_shop(shop: MutableArenaShopMapping, /) -> None:
+    """Set categories of provided arena shop to their maximum level."""
+    for category in Category:
+        shop[category] = category.data.max_level
+
+
+MAX_SHOP: Final[ArenaShopMapping] = {}
+max_shop(MAX_SHOP)
+
+
+
+===== PY_REF: supermechs/battle/item.py =====
+from collections import abc
+from typing import Final
+
+from attrs import define, field
+
+from supermechs.abc.stats import StatsMapping
+from supermechs.item import Item
+
+__all__ = ("BattleItem",)
+
+# XXX: should the multipliers be applied on BattleItem creation, or should it hold a reference?
+# BattleItem should be constructible without an InvItem; it has nothing to do with inventory
+
+
+@define
+class BattleItem:
+    """Represents the state of an item during a battle."""
+
+    item: Final[Item]
+    stats: Final[StatsMapping]
+    multipliers: abc.Mapping[str, float] = field(factory=dict)
+    # already_used: bool? XXX probably better to store elsewhere
+
+
+
+===== PY_REF: supermechs/enums/_base.py =====
+from enum import Enum
+from typing_extensions import Self
+
+
+class PartialEnum(Enum):
+    def __repr__(self) -> str:
+        return str(self)
+
+    @classmethod
+    def of_name(cls, name: str, /) -> Self:
+        """Get enum member by name."""
+        return cls[name]
+
+    @classmethod
+    def of_value(cls, value: object, /) -> Self:
+        """Get enum member by value."""
+        return cls.__call__(value)
+
+
+
+===== PY_REF: supermechs/enums/arenashop.py =====
+# ruff: noqa: FBT003
+from collections import abc
+from enum import auto, unique
+from typing import NamedTuple
+
+from ._base import PartialEnum
+
+__all__ = ("Category",)
+
+
+@unique
+class Category(PartialEnum):
+    """Enumeration of arena shop categories."""
+
+    # fmt: off
+    energy_capacity        = auto()
+    energy_regeneration    = auto()
+    energy_damage          = auto()
+    heat_capacity          = auto()
+    heat_cooling           = auto()
+    heat_damage            = auto()
+    physical_damage        = auto()
+    explosive_damage       = auto()
+    electric_damage        = auto()
+    physical_resistance    = auto()
+    explosive_resistance   = auto()
+    electric_resistance    = auto()
+    fuel_capacity          = auto()
+    fuel_regeneration      = auto()
+    total_hp               = auto()
+    arena_gold_increase    = auto()
+    campaign_gold_increase = auto()
+    titan_damage           = auto()
+    base_crafting_cost     = auto()
+    base_crafting_speed    = auto()
+    base_upgrade_speed     = auto()
+    fortune_boxes          = auto()
+    backfire_reduction     = auto()
+    titan_reward           = auto()
+    # fmt: on
+
+    @property
+    def data(self) -> "CategoryData":
+        return _CATEGORIES_DATA[self]
+
+
+class CategoryData(NamedTuple):
+    progression: abc.Sequence[float]
+    is_absolute: bool
+
+    @property
+    def max_level(self) -> int:
+        return len(self.progression) - 1
+
+
+_TYPICAL = (0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 20)
+_DOUBLED = tuple(x * 2 for x in _TYPICAL)
+_NEGATIVE = tuple(-x for x in _TYPICAL)
+_HP = (0, 10, 30, 60, 90, 120, 150, 180, 220, 260, 300, 350)
+_CATEGORIES_DATA: abc.Mapping[Category, CategoryData] = {
+    Category.energy_capacity:        CategoryData(_TYPICAL, False),
+    Category.energy_regeneration:    CategoryData(_TYPICAL, False),
+    Category.energy_damage:          CategoryData(_TYPICAL, False),
+    Category.heat_capacity:          CategoryData(_TYPICAL, False),
+    Category.heat_cooling:           CategoryData(_TYPICAL, False),
+    Category.heat_damage:            CategoryData(_TYPICAL, False),
+    Category.physical_damage:        CategoryData(_TYPICAL, False),
+    Category.explosive_damage:       CategoryData(_TYPICAL, False),
+    Category.electric_damage:        CategoryData(_TYPICAL, False),
+    Category.physical_resistance:    CategoryData(_DOUBLED, False),
+    Category.explosive_resistance:   CategoryData(_DOUBLED, False),
+    Category.electric_resistance:    CategoryData(_DOUBLED, False),
+    Category.fuel_capacity:          CategoryData((0,), True),
+    Category.fuel_regeneration:      CategoryData((), False),
+    Category.total_hp:               CategoryData(_HP, True),
+    Category.arena_gold_increase:    CategoryData((), False),
+    Category.campaign_gold_increase: CategoryData((), False),
+    Category.titan_damage:           CategoryData((), False),
+    Category.base_crafting_cost:     CategoryData((), False),
+    Category.base_crafting_speed:    CategoryData((), False),
+    Category.base_upgrade_speed:     CategoryData((), False),
+    Category.fortune_boxes:          CategoryData((), True),
+    Category.backfire_reduction:     CategoryData(_NEGATIVE, False),
+    Category.titan_reward:           CategoryData((), False),
+}  # fmt: skip
+
+
+
+===== PY_REF: supermechs/enums/item.py =====
+from enum import auto, unique
+
+from ._base import PartialEnum
+
+__all__ = ("Element", "Type")
+
+
+@unique
+class Element(PartialEnum):
+    """Enumeration of item elements."""
+
+    # fmt: off
+    PHYSICAL  = auto()
+    EXPLOSIVE = auto()
+    ELECTRIC  = auto()
+    COMBINED  = auto()
+    UNKNOWN   = auto()
+    # fmt: on
+
+
+class Type(PartialEnum):
+    """Enumeration of item types."""
+
+    # fmt: off
+    TORSO       = auto()
+    LEGS        = auto()
+    DRONE       = auto()
+    SIDE_WEAPON = auto()
+    TOP_WEAPON  = auto()
+    TELEPORTER  = auto()
+    CHARGE      = auto()
+    HOOK        = auto()
+    SHIELD      = auto()
+    PERK        = auto()
+    MODULE      = auto()
+    CHARGE_ENGINE = CHARGE
+    GRAPPLING_HOOK = HOOK
+    TELEPORT = TELEPORTER
+    # fmt: on
+
+
+
+===== PY_REF: supermechs/enums/stats.py =====
+from collections import abc
+from enum import auto, unique
+from typing import ClassVar
+from typing_extensions import Self
+
+from ._base import PartialEnum
+
+__all__ = ("Stat", "Tier")
+
+
+@unique
+class Stat(int, PartialEnum):
+    """Enumeration of item stats."""
+
+    # fmt: off
+    # summary stats
+    weight                      = auto()
+    hit_points                  = auto()
+    energy_capacity             = auto()
+    regeneration                = auto()
+    heat_capacity               = auto()
+    cooling                     = auto()
+    bullets_capacity            = auto()
+    rockets_capacity            = auto()
+    physical_resistance         = auto()
+    explosive_resistance        = auto()
+    electric_resistance         = auto()
+    # physical weapons
+    physical_damage             = auto()
+    physical_damage_addon       = auto()
+    physical_resistance_damage  = auto()
+    # energy weapons
+    electric_damage             = auto()
+    electric_damage_addon       = auto()
+    energy_damage               = auto()
+    energy_capacity_damage      = auto()
+    regeneration_damage         = auto()
+    electric_resistance_damage  = auto()
+    # heat weapons
+    explosive_damage            = auto()
+    explosive_damage_addon      = auto()
+    heat_damage                 = auto()
+    heat_capacity_damage        = auto()
+    cooling_damage              = auto()
+    explosive_resistance_damage = auto()
+    # mobility
+    walk                        = auto()
+    jump                        = auto()
+    range                       = auto()
+    range_addon                 = auto()
+    push                        = auto()
+    pull                        = auto()
+    recoil                      = auto()
+    advance                     = auto()
+    retreat                     = auto()
+    # costs
+    uses                        = auto()
+    backfire                    = auto()
+    heat_generation             = auto()
+    energy_cost                 = auto()
+    bullets_cost                = auto()
+    rockets_cost                = auto()
+    # fmt: on
+
+
+@unique
+class Tier(int, PartialEnum):
+    """Enumeration of item tiers."""
+
+    # fmt: off
+    COMMON    = auto()
+    RARE      = auto()
+    EPIC      = auto()
+    LEGENDARY = auto()
+    MYTHICAL  = auto()
+    DIVINE    = auto()
+    PERK      = auto()
+    # fmt: on
+
+    _initials2members: ClassVar[abc.Mapping[str, Self]]
+
+    @classmethod
+    def of_initial(cls, letter: str, /) -> Self:
+        """Get enum member by the first letter of its name."""
+        return cls._initials2members[letter.upper()]
+
+
+Tier._initials2members = {tier.name[0]: tier for tier in Tier}  # pyright: ignore[reportPrivateUsage]
+
+
+
+===== PY_REF: supermechs/gamerules.py =====
+from collections import abc
+from typing import Final, Literal, TypeAlias
+
+from attrs import define, field
+
+from .abc.stats import StatType
+from .enums.item import Type
+from .enums.stats import Stat
+
+__all__ = ("DEFAULT_GAME_RULES", "ArenaRules", "BuildRules", "GameRules")
+
+VariadicType: TypeAlias = Literal[Type.SIDE_WEAPON, Type.TOP_WEAPON, Type.MODULE]
+
+
+@define
+class BuildRules:
+    MAX_WEIGHT: Final[int] = 1000
+    """The maximum weight of a mech before overload."""
+    OVERLOAD: Final[int] = 10
+    """The maximum extra weight allowed over the max weight."""
+    STAT_PENALTIES_PER_KG: Final[abc.Mapping[Stat, StatType]] = {Stat.hit_points: 15}
+    """The ratios at which mech stats are reduced for each kg of overload."""
+    EXCLUSIVE_STATS: Final[abc.Set[Stat]] = {
+        Stat.physical_resistance,
+        Stat.explosive_resistance,
+        Stat.electric_resistance,
+    }
+    """A set of stats which can occur at most once among all modules of a mech."""
+    VARIADIC_SLOTS: Final[abc.Mapping[VariadicType, int]] = {
+        Type.SIDE_WEAPON: 4,
+        Type.TOP_WEAPON: 2,
+        Type.MODULE: 8,
+        # Type.KIT: 0,
+    }
+    """Mapping of item types to the maximum number of slots given type has."""
+
+    @property
+    def OVERLOADED_MAX_WEIGHT(self) -> int:
+        """The absolute maximum weight of a mech before it is overweight."""
+        return self.MAX_WEIGHT + self.OVERLOAD
+
+
+@define
+class ArenaRules:
+    SIZE: Final[int] = 10
+    """The length of the arena."""
+    START_POSITIONS: Final[abc.Sequence[tuple[int, int]]] = ((4, 5), (3, 6), (2, 8))
+    """Sequence of start positions to choose from."""
+
+
+@define
+class GameRules:
+    builds: Final[BuildRules] = field(factory=BuildRules)
+    arena: Final[ArenaRules] = field(factory=ArenaRules)
+
+
+DEFAULT_GAME_RULES: Final[GameRules] = GameRules()
+
+
+
+===== PY_REF: supermechs/graphics/api.py =====
+# ruff: noqa: F403
+
+from .joints import *
+from .mech import *
+from .sprites import *
+from .utils import *
+
+
+
+===== PY_REF: supermechs/graphics/joints.py =====
+from collections import abc
+from enum import auto, unique
+from typing import Literal, NamedTuple, TypeAlias
+
+from supermechs.enums._base import PartialEnum
+
+__all__ = ("JointLayer", "Joints", "Point2D", "align_joints")
+
+
+@unique
+class JointLayer(int, PartialEnum):
+    """Enumeration of joint layers."""
+
+    JUMP_JETS = auto()
+    LEFT_SIDE_WEAPON = auto()
+    LEFT_TOP_WEAPON = auto()
+    LEFT_LEG = auto()
+    CHARGE = auto()
+    TORSO = auto()
+    HAT = auto()
+    DRONE = auto()
+    RIGHT_LEG = auto()
+    RIGHT_TOP_WEAPON = auto()
+    RIGHT_SIDE_WEAPON = auto()
+
+
+class Point2D(NamedTuple):
+    x: float = 0
+    y: float = 0
+
+
+VariadicJoint: TypeAlias = Literal[
+    JointLayer.LEFT_SIDE_WEAPON,
+    JointLayer.LEFT_TOP_WEAPON,
+    JointLayer.RIGHT_SIDE_WEAPON,
+    JointLayer.RIGHT_TOP_WEAPON,
+]
+JointLayerType: TypeAlias = JointLayer | tuple[VariadicJoint, int]
+Joints: TypeAlias = abc.Mapping[JointLayerType, Point2D]
+
+
+def align_joints(torso_joint: Point2D, item_joint: Point2D) -> Point2D:
+    return Point2D(item_joint.x - torso_joint.x, item_joint.y - torso_joint.y)
+
+
+
+===== PY_REF: supermechs/graphics/mech.py =====
+import typing
+from collections import abc
+
+from attrs import define, field
+
+from .joints import JointLayer, JointLayerType, Joints
+
+from supermechs.item import Item
+from supermechs.mech import Mech
+from supermechs.typeshed import T
+from supermechs.utils import KeyAccessor
+
+__all__ = ("MechGFX", "get_mech_gfx")
+
+SpriteType: typing.TypeAlias = T | None
+SpriteAccessor: typing.TypeAlias = KeyAccessor[JointLayer, SpriteType[T]]
+
+
+@define
+class JointData:
+    joints: Joints
+
+
+@define
+class MechGFX(typing.Generic[T]):
+    scale: float = 1.0
+    _setup: abc.MutableMapping[JointLayerType, SpriteType[T]] = field(factory=dict, init=False)
+
+    # fmt: off
+    hat       = SpriteAccessor[T](JointLayer.HAT)
+    drone     = SpriteAccessor[T](JointLayer.DRONE)
+    torso     = SpriteAccessor[T](JointLayer.TORSO)
+    right_leg = SpriteAccessor[T](JointLayer.RIGHT_LEG)
+    left_leg  = SpriteAccessor[T](JointLayer.LEFT_LEG)
+    # fmt: on
+
+    def __setitem__(self, slot: JointLayerType, sprite: SpriteType[T], /) -> None:
+        if sprite is None:
+            del self[slot]
+
+        else:
+            self._setup[slot] = sprite
+
+    def __getitem__(self, slot: JointLayerType, /) -> SpriteType[T]:
+        return self._setup.get(slot)
+
+    def __delitem__(self, slot: JointLayerType, /) -> None:
+        self._setup.pop(slot, None)
+
+
+def get_mech_gfx(mech: Mech, get_sprite: abc.Callable[[Item], T]) -> MechGFX[T]:  # noqa: C901
+    gfx = MechGFX[T]()
+
+    if mech.torso is not None:
+        gfx.torso = get_sprite(mech.torso)
+
+    if mech.legs is not None:
+        gfx.left_leg = gfx.right_leg = get_sprite(mech.legs)
+
+    for iterator, left_joint, right_joint in (
+        (mech.side_weapons, JointLayer.LEFT_SIDE_WEAPON, JointLayer.RIGHT_SIDE_WEAPON),
+        (mech.top_weapons, JointLayer.LEFT_TOP_WEAPON, JointLayer.RIGHT_TOP_WEAPON),
+    ):
+        for i, item in enumerate(iterator()):
+            if item is None:
+                continue
+
+            joint = right_joint if i % 2 else left_joint
+
+            gfx[joint, i // 2] = get_sprite(item)
+
+    if mech.drone is not None:
+        gfx.drone = get_sprite(mech.drone)
+
+    if mech.perk is not None:
+        # TODO: distinguishing perk types
+        if "is_torso":
+            gfx.torso = get_sprite(mech.perk)
+
+        elif "is_hat":
+            gfx.hat = get_sprite(mech.perk)
+
+        elif "makes_small":
+            gfx.scale = 0.5
+
+        elif "makes_big":
+            gfx.scale = 1.5
+
+        else:
+            msg = "Unknown perk kind"
+            raise ValueError(msg)
+
+    return gfx
+
+
+
+===== PY_REF: supermechs/graphics/sprites.py =====
+from typing import Literal, NamedTuple, Protocol, TypeAlias, TypedDict
+
+from supermechs.typeshed import LiteralURL
+
+__all__ = ("Metadata", "Rectangular")
+
+ImageSize: TypeAlias = tuple[int, int]
+
+
+class ImageParams(TypedDict, total=False):
+    resize: ImageSize
+    url: LiteralURL
+    bounding_box: tuple[int, int, int, int]
+
+
+class Rectangular(Protocol):
+    """Object with width and height."""
+
+    @property
+    def size(self) -> ImageSize:
+        ...
+
+    @property
+    def width(self) -> int:
+        ...
+
+    @property
+    def height(self) -> int:
+        ...
+
+
+class Metadata(NamedTuple):
+    """Image related metadata."""
+
+    type: Literal["single", "sheet"]
+    extras: ImageParams
+
+
+def get_target_size(image: Rectangular, metadata: Metadata, /) -> ImageSize:
+    x, y = metadata.extras.get("resize") or (0, 0)
+    return (x or image.width, y or image.height)
+
+
+
+===== PY_REF: supermechs/graphics/utils.py =====
+from supermechs.enums.item import Type
+
+__all__ = ("is_attachable", "is_displayable")
+
+
+def is_displayable(type: Type, /) -> bool:
+    """Whether items of given type are a part of mech's sprite."""
+    return type not in (Type.TELEPORTER, Type.CHARGE, Type.HOOK, Type.MODULE)
+
+
+def is_attachable(type: Type, /) -> bool:
+    """Whether item of given type should have a joint."""
+    return is_displayable(type) and type is not Type.DRONE
+
+
+
+===== PY_REF: supermechs/item.py =====
+import uuid
+from bisect import bisect_left
+from collections import abc
+from typing import Final, NamedTuple
+from typing_extensions import Self
+
+from attrs import Factory, define, field, validators
+
+from .abc.item import ItemID, Name, Paint
+from .abc.item_pack import PackKey
+from .enums.item import Element, Type
+from .enums.stats import Tier
+from .exceptions import MaxTierError, NegativeValueError, TierUnreachableError
+from .stats import TransformStage, get_final_stage
+
+__all__ = ("InvItem", "Item", "ItemData", "Tags")
+
+
+class Tags(NamedTuple):
+    """Lightweight class for storing a set of boolean tags about an item."""
+
+    premium: bool = False
+    """Whether the item is considered "premium"."""
+    sword: bool = False
+    """Whether the item "swings" in its animation."""
+    melee: bool = False
+    """Whether the item is a melee weapon."""
+    roller: bool = False
+    """Specific to legs, whether they roll or walk."""
+    legacy: bool = False
+    """Whether the item is considered legacy."""
+    require_jump: bool = False
+    """Whether the item requires the ability to jump to be equipped."""
+    custom: bool = False
+    """Whether the item is not from the default item pack."""
+
+    @classmethod
+    def from_keywords(cls, it: abc.Iterable[str], /) -> Self:
+        """Create Tags object from an iterable of string attributes."""
+        return cls(**dict.fromkeys(it, True))
+
+
+@define(kw_only=True)
+class ItemData:
+    """Dataclass storing item data independent of its tier and level."""
+
+    id: Final[ItemID] = field(validator=validators.ge(ItemID(1)))
+    """The ID of the item, unique within its pack."""
+    pack_key: Final[PackKey] = field()
+    """The key of the pack this item comes from."""
+    name: Final[Name] = field(validator=validators.min_len(1))
+    """The display name of the item."""
+    type: Final[Type] = field(validator=validators.in_(Type), repr=str)
+    """Member of Type enum denoting the function of the item."""
+    element: Final[Element] = field(validator=validators.in_(Element), repr=str)
+    """Member of Element enum denoting the element of the item."""
+    tags: Final[Tags] = field()
+    """A set of boolean tags which alter item's behavior/appearance."""
+    start_stage: Final[TransformStage] = field()
+    """The first transformation stage of this item."""
+
+    def iter_stages(self) -> abc.Iterator[TransformStage]:
+        """Iterate over the transform stages of this item."""
+        stage = self.start_stage
+        yield stage
+
+        while stage := stage.next:
+            yield stage
+
+
+@define(kw_only=True)
+class Item:
+    """Represents unique properties of an item."""
+
+    data: Final[ItemData] = field()
+    stage: TransformStage = field()
+    level: int = field(default=0)
+    paint: Paint | None = field(default=None)
+
+    @property
+    def id(self) -> ItemID:
+        return self.data.id
+
+    @property
+    def pack_key(self) -> PackKey:
+        return self.data.pack_key
+
+    @property
+    def name(self) -> Name:
+        return self.data.name
+
+    @property
+    def type(self) -> Type:
+        return self.data.type
+
+    @property
+    def element(self) -> Element:
+        return self.data.element
+
+    @property
+    def tags(self) -> Tags:
+        return self.data.tags
+
+    @property
+    def tier(self) -> Tier:
+        return self.stage.tier
+
+    @property
+    def display_level(self) -> str:
+        """The level text displayed for this item."""
+        return "max" if self.is_maxed else str(self.level + 1)
+
+    @property
+    def can_transform(self) -> bool:
+        """Whether the item can be transformed, i.e. is not at final stage."""
+        return self.stage.next is not None
+
+    @property
+    def is_max_level(self) -> bool:
+        """Whether the item reached max level for its tier."""
+        return self.level == self.stage.max_level
+
+    @property
+    def is_maxed(self) -> bool:
+        """Whether the item is at its final stage and level."""
+        return not self.can_transform and self.is_max_level
+
+    def __str__(self) -> str:
+        return f"[{self.stage.tier.name[0]}] {self.data.name} lvl {self.display_level}"
+
+    def transform(self) -> None:
+        """Swap the stage of this item one tier higher."""
+        if self.stage.next is None:
+            raise MaxTierError
+
+        self.stage = self.stage.next
+
+    @classmethod
+    def maxed(cls, data: ItemData, /) -> Self:
+        """Create an Item at maximum tier and level."""
+        stage = get_final_stage(data.start_stage)
+        return cls(data=data, stage=stage, level=stage.max_level)
+
+    @classmethod
+    def at_tier(cls, data: ItemData, /, tier: Tier) -> Self:
+        """Create an Item at given tier."""
+        for stage in data.iter_stages():
+            if stage.tier is tier:
+                return cls(data=data, stage=stage)
+
+        raise TierUnreachableError(tier)
+
+
+@define(kw_only=True)
+class InvItem:
+    """Represents an inventory bound item."""
+
+    item: Final[Item] = field()
+    UUID: Final[uuid.UUID] = Factory(uuid.uuid4)
+    _power: int = field(default=0, init=False)
+
+    @property
+    def is_max_power(self) -> bool:
+        """Whether the item has reached the maximum power for its tier."""
+        return self._power == self.max_power
+
+    @property
+    def max_power(self) -> int:
+        """The total power necessary to max the item at current tier."""
+        return self.item.stage.level_progression[-1]
+
+    @property
+    def can_transform(self) -> bool:
+        """True if item has enough power and isn't at max tier."""
+        return self.is_max_power and self.item.can_transform
+
+    @property
+    def power(self) -> int:
+        return self._power
+
+    @power.setter
+    def power(self, power: int, /) -> None:
+        if power < 0:
+            raise NegativeValueError(power)
+
+        progression = self.item.stage.level_progression
+        power = min(power, progression[-1])
+        self._power = power
+        self.item.level = bisect_left(progression, power) + 1
+
+    def __str__(self) -> str:
+        return f"{self.item} {self.UUID}"
+
+    def transform(self) -> None:
+        """Transform the item to higher tier, if it has enough power."""
+        if not self.is_max_power:
+            msg = "Cannot transform a non-maxed item"
+            raise ValueError(msg)
+
+        self.item.transform()
+        self.power = 0
+
+
+
+===== PY_REF: supermechs/item_pack.py =====
+from collections import abc
+from typing import Any, Final, overload
+
+from attrs import define, field
+
+from .abc.item import ItemID
+from .abc.item_pack import PackKey
+from .enums.stats import Tier
+from .exceptions import IDLookupError, PackKeyError
+from .item import Item, ItemData
+from .utils import large_mapping_repr
+
+__all__ = ("ItemPack", "PackData")
+
+
+@define
+class PackData:
+    key: Final[PackKey] = field()
+    name: str = field(default="<no name>")
+    description: str = field(default="<no description>")
+
+
+@define(kw_only=True)
+class ItemPack:
+    """Mapping-like container of items and their graphics."""
+
+    data: Final[PackData] = field()
+    items: Final[abc.Mapping[ItemID, ItemData]] = field(repr=large_mapping_repr)
+    sprites: Final[abc.Mapping[tuple[ItemID, Tier], Any]] = field(repr=large_mapping_repr)
+
+    def __contains__(self, value: ItemID | ItemData, /) -> bool:
+        if isinstance(value, int):
+            return value in self.items
+
+        if isinstance(value, ItemData):
+            return value.pack_key == self.data.key and value.id in self.items
+
+        return False
+
+    def get_item(self, item_id: ItemID, /) -> ItemData:
+        """Lookup an item by its ID.
+
+        Raises
+        ------
+        IDLookupError: item not found.
+        """
+        try:
+            return self.items[item_id]
+
+        except KeyError:
+            raise IDLookupError(item_id) from None
+
+    @overload
+    def get_sprite(self, item: Item, /) -> Any:
+        ...
+
+    @overload
+    def get_sprite(self, item: ItemData, /, tier: Tier) -> Any:
+        ...
+
+    def get_sprite(self, item: ItemData | Item, /, tier: Tier | None = None) -> Any:
+        """Lookup item's sprite.
+
+        Raises
+        ------
+        PackKeyError: item comes from different pack.
+        """
+        if isinstance(item, ItemData):
+            if tier is None:
+                msg = "Tier not provided with ItemData"
+                raise TypeError(msg)
+
+        elif tier is not None:
+            msg = "Tier provided for Item"
+            raise TypeError(msg)
+
+        else:
+            tier = item.tier
+            item = item.data
+
+        if item.pack_key != self.data.key:
+            raise PackKeyError(item.pack_key)
+
+        return self.sprites[item.id, tier]
+
+
+
+===== PY_REF: supermechs/mech.py =====
+from collections import abc
+from typing import Literal, TypeAlias
+
+from attrs import define, field
+
+from .enums.item import Type
+from .gamerules import DEFAULT_GAME_RULES, BuildRules, VariadicType
+from .item import Item
+from .utils import KeyAccessor, SequenceView
+
+__all__ = ("Mech", "SlotMemberType")
+
+SlotMemberType: TypeAlias = Item | None
+SlotType: TypeAlias = Type | tuple[VariadicType, int]
+SlotAccessor: TypeAlias = KeyAccessor[Type, SlotMemberType]
+SlotSelectorType: TypeAlias = SlotType | Literal["body", "weapons", "specials"]
+
+
+@define
+class Mech:
+    """Represents a mech build."""
+
+    rules: BuildRules = field(default=DEFAULT_GAME_RULES.builds)
+    _setup: abc.MutableMapping[SlotType, Item] = field(factory=dict, init=False)
+    # fmt: off
+    torso      = SlotAccessor(Type.TORSO)
+    legs       = SlotAccessor(Type.LEGS)
+    drone      = SlotAccessor(Type.DRONE)
+    teleporter = SlotAccessor(Type.TELEPORTER)
+    charge     = SlotAccessor(Type.CHARGE)
+    hook       = SlotAccessor(Type.HOOK)
+    shield     = SlotAccessor(Type.SHIELD)
+    perk       = SlotAccessor(Type.PERK)
+    # fmt: on
+
+    def side_weapons(self):  # noqa: ANN201
+        """Sequence-like object providing a view on mech's side weapons."""
+        return SequenceView(self, Type.SIDE_WEAPON, self.rules.VARIADIC_SLOTS[Type.SIDE_WEAPON])
+
+    def top_weapons(self):  # noqa: ANN201
+        """Sequence-like object providing a view on mech's top weapons."""
+        return SequenceView(self, Type.TOP_WEAPON, self.rules.VARIADIC_SLOTS[Type.TOP_WEAPON])
+
+    def modules(self):  # noqa: ANN201
+        """Sequence-like object providing a view on mech's modules."""
+        return SequenceView(self, Type.MODULE, self.rules.VARIADIC_SLOTS[Type.MODULE])
+
+    def __setitem__(self, slot: SlotType, item: SlotMemberType, /) -> None:
+        if not isinstance(item, SlotMemberType):
+            msg = f"Expected {SlotMemberType}, got {type(item).__name__}"
+            raise TypeError(msg)
+
+        if isinstance(slot, tuple):
+            variadic_type, index = slot
+            n_slots = self.rules.VARIADIC_SLOTS[variadic_type]
+            if index >= n_slots:
+                msg = f"Slot index greater than allowed ({index} >= {n_slots}) for {variadic_type}"
+                raise IndexError(msg)
+
+        if item is None:
+            del self[slot]
+
+        else:
+            self._setup[slot] = item
+
+    def __getitem__(self, slot: SlotType, /) -> SlotMemberType:
+        return self._setup.get(slot)
+
+    def __delitem__(self, slot: SlotType, /) -> None:
+        self._setup.pop(slot, None)
+
+    def __str__(self) -> str:
+        string_parts = [
+            f"{slot.name.capitalize()}: {item}"
+            for item, slot in zip(self.iter_items("body"), (Type.TORSO, Type.LEGS), strict=True)
+        ]
+
+        if weapon_string := ", ".join(map(str, self.iter_items("weapons"))):
+            string_parts.append("Weapons: " + weapon_string)
+
+        string_parts.extend(
+            f"{item.type.name.capitalize()}: {item}"
+            for item in self.iter_items("specials")
+            if item is not None
+        )
+
+        if modules := ", ".join(map(str, self.iter_items(Type.MODULE))):
+            string_parts.append("Modules: " + modules)
+
+        if perk := self.perk:
+            string_parts.append(f"Perk: {perk}")
+
+        return "\n".join(string_parts)
+
+    def iter_items(self, *slots: "SlotSelectorType") -> abc.Iterator[SlotMemberType]:
+        """Iterate over selected mech's items.
+
+        Parameters
+        ----------
+        slots:
+            The order and `Type`s of items to yield. If no slots are provided, yields every item.
+
+            Literal string shorthands for related types:
+
+            - "body" - `TORSO` & `LEGS`;
+            - "weapons" - `SIDE_WEAPON`s, `TOP_WEAPON`s & `DRONE`;
+            - "specials" - `TELEPORTER`, `CHARGE`, `HOOK` & `SHIELD`.
+        """
+        if slots:
+            slots_ = _selectors_to_slots(slots, self.rules)
+            yield from map(self._setup.get, slots_)
+            return
+
+        variadic = (Type.SIDE_WEAPON, Type.TOP_WEAPON, Type.MODULE)
+
+        for type in Type:
+            if type in variadic:
+                yield from SequenceView(self, type, self.rules.VARIADIC_SLOTS[type])
+
+            else:
+                yield self._setup.get(type)
+
+
+def _selectors_to_slots(
+    args: abc.Iterable[SlotSelectorType], /, rules: BuildRules
+) -> abc.Iterator[SlotType]:
+    for arg in args:
+        if isinstance(arg, Type | tuple):
+            yield arg
+
+        elif arg == "body":
+            yield from (Type.TORSO, Type.LEGS)
+
+        elif arg == "specials":
+            yield from (Type.TELEPORTER, Type.CHARGE, Type.HOOK, Type.SHIELD)
+
+        elif arg == "weapons":
+            for subtype in (Type.SIDE_WEAPON, Type.TOP_WEAPON):
+                yield from ((subtype, n) for n in range(rules.VARIADIC_SLOTS[subtype]))
+            yield Type.DRONE
+
+        else:
+            msg = f"Invalid selector: {arg}"
+            raise TypeError(msg)
+
+
+
+===== PY_REF: supermechs/stats.py =====
+from collections import abc
+from typing import Final, TypeAlias
+from typing_extensions import Self
+
+from attrs import define, field
+
+from .abc.stats import StatsProvider, StatType
+from .enums.stats import Stat, Tier
+
+__all__ = ("StatsDict", "TransformStage", "get_final_stage")
+
+StatsDict: TypeAlias = dict[Stat, StatType]
+"""Concrete mapping type of item stats to values."""
+
+
+@define(kw_only=True)
+class TransformStage:
+    """Stores item tier-dependent data."""
+
+    tier: Final[Tier] = field()
+    """The tier of the transform stage."""
+    stats: Final[StatsProvider] = field()
+    """Object relaying stats data."""
+    level_progression: Final[abc.Sequence[int]] = field()
+    """Sequence of exp thresholds consecutive levels require to reach."""
+    next: Final[Self | None] = field(default=None)
+    """The next stage of transformation."""
+
+    @property
+    def max_level(self) -> int:
+        """The maximum level this stage can reach, starting from 0."""
+        return len(self.level_progression)
+
+    def at(self, level: int, /) -> StatsDict:
+        """Return the stats at given level."""
+        stats = self.stats.at(level)
+
+        if not isinstance(stats, dict):
+            stats = dict(stats)
+
+        return stats
+
+    def min(self) -> StatsDict:
+        """Return the base stats for the stage."""
+        return self.at(0)
+
+    def max(self) -> StatsDict:
+        """Return the max stats for the stage."""
+        return self.at(self.max_level)
+
+
+def get_final_stage(stage: TransformStage, /) -> TransformStage:
+    """Traverse to the final stage and return it."""
+    while stage.next is not None:
+        stage = stage.next
+
+    return stage
+
+
+
+===== PY_REF: supermechs/tools/item.py =====
+from collections import abc
+
+from supermechs.enums.stats import Tier
+from supermechs.item import ItemData
+
+__all__ = ("transform_range",)
+
+
+def transform_range(item: ItemData, /) -> abc.Sequence[Tier]:
+    """Construct a transform range from item data."""
+    return tuple(stage.tier for stage in item.iter_stages())
+
+
+
+===== PY_REF: supermechs/tools/mech.py =====
+from supermechs.enums.item import Element, Type
+from supermechs.mech import Mech
+
+__all__ = ("dominant_element",)
+
+
+def dominant_element(mech: Mech, /, threshold: int = 2) -> Element | None:
+    """Guesses the mech type by equipped items.
+
+    threshold: the difference in item count required for either of the two most common elements\
+     to be considered over the other.
+    """
+    from collections import Counter
+
+    elements = Counter(
+        item.element for item in mech.iter_items("body", "weapons", Type.HOOK) if item is not None
+    ).most_common(2)
+    # return None when there are no elements
+    # or the difference between the two most common is indecisive
+    if len(elements) == 0 or (len(elements) > 1 and elements[0][1] - elements[1][1] < threshold):
+        return None
+
+    # otherwise just return the most common one
+    return elements[0][0]
+
+
+
+===== PY_REF: supermechs/tools/stats.py =====
+from collections import abc
+
+from supermechs.abc.arenashop import ArenaShopMapping
+from supermechs.abc.stats import MutableStatsMapping, StatsMapping
+from supermechs.enums.arenashop import Category
+from supermechs.enums.stats import Stat
+from supermechs.gamerules import DEFAULT_GAME_RULES, BuildRules
+from supermechs.item import Item, ItemData
+from supermechs.mech import Mech
+from supermechs.stats import StatsDict, get_final_stage
+
+__all__ = (
+    "apply_overload_penalties",
+    "buff_stats",
+    "get_item_stats",
+    "max_stats",
+    "mech_summary",
+    "mech_weight",
+)
+
+STAT_TO_CATEGORY: abc.Mapping[Stat, Category] = {
+    Stat.energy_capacity:      Category.energy_capacity,
+    Stat.regeneration:         Category.energy_regeneration,
+    Stat.energy_damage:        Category.energy_damage,
+    Stat.heat_capacity:        Category.heat_capacity,
+    Stat.cooling:              Category.heat_cooling,
+    Stat.heat_damage:          Category.heat_damage,
+    Stat.physical_damage:      Category.physical_damage,
+    Stat.explosive_damage:     Category.explosive_damage,
+    Stat.electric_damage:      Category.electric_damage,
+    Stat.physical_resistance:  Category.physical_resistance,
+    Stat.explosive_resistance: Category.explosive_resistance,
+    Stat.electric_resistance:  Category.electric_resistance,
+    Stat.hit_points:           Category.total_hp,
+    Stat.backfire:             Category.backfire_reduction,
+}  # fmt: skip
+MECH_SUMMARY_STATS: abc.Sequence[Stat] = (
+    Stat.weight,
+    Stat.hit_points,
+    Stat.energy_capacity,
+    Stat.regeneration,
+    Stat.heat_capacity,
+    Stat.cooling,
+    Stat.physical_resistance,
+    Stat.explosive_resistance,
+    Stat.electric_resistance,
+    Stat.bullets_capacity,
+    Stat.rockets_capacity,
+    Stat.walk,
+    Stat.jump,
+)
+
+
+def get_item_stats(item: Item, /) -> StatsDict:
+    """Get the stats of the item at its particular tier and level."""
+    return item.stage.at(item.level)
+
+
+def mech_summary(mech: Mech, /) -> StatsDict:
+    """Construct a dict of the mech's stats, in order as they appear in workshop."""
+    # inherits key order
+    stats: StatsDict = dict.fromkeys(MECH_SUMMARY_STATS, 0)
+
+    for item in filter(None, mech.iter_items()):
+        item_stats = get_item_stats(item)
+
+        for stat in MECH_SUMMARY_STATS:
+            stats[stat] += item_stats.get(stat, 0)
+
+    return stats
+
+
+def mech_weight(mech: Mech, /) -> int:
+    """Total mech's weight."""
+    mass = 0
+
+    for item in filter(None, mech.iter_items()):
+        mass += get_item_stats(item).get(Stat.weight, 0)
+
+    return mass
+
+
+def apply_overload_penalties(
+    stats: MutableStatsMapping, /, ruleset: BuildRules = DEFAULT_GAME_RULES.builds
+) -> None:
+    """TODO: docstring"""
+    if (overload := stats.get(Stat.weight, 0) - ruleset.MAX_WEIGHT) > 0:
+        for stat, penalty in ruleset.STAT_PENALTIES_PER_KG.items():
+            stats[stat] -= overload * penalty
+
+
+def buff_stats(
+    stats: StatsMapping, /, buff_levels: ArenaShopMapping, *, skip_hp: bool = True
+) -> StatsDict:
+    """Return stats buffed according to buff levels."""
+    mutable_stats = dict(stats)
+
+    for stat, value in mutable_stats.items():
+        if (category := STAT_TO_CATEGORY.get(stat)) is None:
+            continue
+
+        if category is Category.total_hp and skip_hp:
+            continue
+
+        data = category.data
+        level = buff_levels[category]
+        addon = int(data.progression[level])
+        buffed_value = value + addon if data.is_absolute else round(value * (1 + addon / 100))
+        mutable_stats[stat] = buffed_value
+
+    return mutable_stats
+
+
+def max_stats(item: ItemData, /) -> StatsDict:
+    """Return the max stats of an item."""
+    stage = get_final_stage(item.start_stage)
+    return stage.max()
+
+
+
+===== PY_REF: supermechs/utils.py =====
+from collections import abc
+from typing import Any, Final, Generic, Protocol, overload
+from typing_extensions import Self
+
+from attrs import define
+
+from .typeshed import KT, VT, T
+
+
+class RestrictedContainer(Protocol[T]):
+    # abc.Container expects __contain__ to take any object
+    def __contains__(self, value: T, /) -> bool:
+        ...
+
+
+def contains_any_of(obj: RestrictedContainer[T], /, *values: T) -> bool:
+    """Return True if a container has any of the specified values."""
+    return any(v in obj for v in values)
+
+
+def _get_display_brackets(cls: type, /) -> tuple[str, str]:
+    if cls is tuple:
+        return "(", ")"
+
+    if cls is list:
+        return "[", "]"
+
+    if cls is set or cls is dict:
+        return "{", "}"
+
+    return f"{cls.__name__}<", ">"
+
+
+def large_collection_repr(obj: abc.Collection[object], /, threshold: int = 20) -> str:
+    if len(obj) <= threshold:
+        return repr(obj)
+
+    import itertools
+
+    items = ", ".join(map(repr, itertools.islice(obj, threshold)))
+    left, right = _get_display_brackets(type(obj))
+    return f"{left}{items}, +{len(obj) - threshold} more{right}"
+
+
+def large_mapping_repr(mapping: abc.Mapping[Any, object], /, threshold: int = 20) -> str:
+    if len(mapping) <= threshold:
+        return repr(mapping)
+
+    import itertools
+
+    items = ", ".join(f"{k!r}: {v!r}" for k, v in itertools.islice(mapping.items(), threshold))
+    left, right = _get_display_brackets(type(mapping))
+    return f"{left}{items}, +{len(mapping) - threshold} more{right}"
+
+
+class _SupportsGetSetItem(Protocol[KT, VT]):
+    # this sort of exists within _typeshed as SupportsItemAccess,
+    # but it also expects class to define __contains__
+
+    def __getitem__(self, key: KT, /) -> VT:
+        ...
+
+    def __setitem__(self, key: KT, value: VT, /) -> None:
+        ...
+
+
+@define
+class KeyAccessor(Generic[KT, VT]):
+    """Data descriptor proxying read/write from/to a specified key of a mapping-like object."""
+
+    key: Final[KT]
+
+    @overload
+    def __get__(self, obj: None, cls: type | None, /) -> Self:
+        ...
+
+    @overload
+    def __get__(self, obj: _SupportsGetSetItem[KT, VT], cls: type | None, /) -> VT:
+        ...
+
+    def __get__(self, obj: _SupportsGetSetItem[KT, VT] | None, cls: type | None, /) -> VT | Self:
+        del cls
+        if obj is None:
+            return self
+
+        return obj[self.key]
+
+    def __set__(self, obj: _SupportsGetSetItem[KT, VT], value: VT, /) -> None:
+        obj[self.key] = value
+
+
+@define
+class SequenceView(Generic[KT, VT]):
+    """A sequence-like object providing a view on a mapping."""
+
+    _obj: Final[_SupportsGetSetItem[tuple[KT, int], VT]]
+    _key: Final[KT]
+    length: int
+
+    def __len__(self) -> int:
+        return self.length
+
+    def __getitem__(self, index: int, /) -> VT:
+        if index >= self.length:
+            raise IndexError
+
+        return self._obj[self._key, index]
+
+    def __setitem__(self, index: int, item: VT, /) -> None:
+        if index >= self.length:
+            raise IndexError
+
+        self._obj[self._key, index] = item
+
+    def __iter__(self) -> abc.Iterator[VT]:
+        for n in range(self.length):
+            yield self._obj[self._key, n]
+
+
+
+===== PY_REF: workshop/bridges.py =====
+from collections import abc
+from typing import TYPE_CHECKING, Any, Literal, TypeAlias
+from typing_extensions import LiteralString, TypedDict
+
+import smjson
+from serial.exceptions import DataError, DataPath, DataValueError, DataVersionError
+from serial.utils import assert_key
+
+from supermechs.abc.item import ItemID, Name
+from supermechs.abc.item_pack import PackKey
+from supermechs.arenashop import MAX_SHOP
+from supermechs.enums.item import Type
+from supermechs.enums.stats import Stat
+from supermechs.item import Item, ItemData
+from supermechs.mech import Mech, SlotMemberType, SlotType
+from supermechs.tools.stats import buff_stats, max_stats
+
+if TYPE_CHECKING:
+    from supermechs.item_pack import ItemPack
+
+__all__ = ("dump_mechs", "load_mechs")
+
+_STAT_TO_WU_STAT: abc.Mapping[Stat, LiteralString] = {
+    Stat.weight:                      "weight",
+    Stat.hit_points:                  "health",
+    Stat.energy_capacity:             "eneCap",
+    Stat.regeneration:                "eneReg",
+    Stat.heat_capacity:               "heaCap",
+    Stat.cooling:                     "heaCol",
+    Stat.bullets_capacity:            "bulletsCap",
+    Stat.rockets_capacity:            "rocketsCap",
+    Stat.physical_resistance:         "phyRes",
+    Stat.explosive_resistance:        "expRes",
+    Stat.electric_resistance:         "eleRes",
+    Stat.physical_damage:             "phyDmg",
+    Stat.physical_resistance_damage:  "phyResDmg",
+    Stat.electric_damage:             "eleDmg",
+    Stat.energy_damage:               "eneDmg",
+    Stat.energy_capacity_damage:      "eneCapDmg",
+    Stat.regeneration_damage:         "eneRegDmg",
+    Stat.electric_resistance_damage:  "eleResDmg",
+    Stat.explosive_damage:            "expDmg",
+    Stat.heat_damage:                 "heaDmg",
+    Stat.heat_capacity_damage:        "heaCapDmg",
+    Stat.cooling_damage:              "heaColDmg",
+    Stat.explosive_resistance_damage: "expResDmg",
+    Stat.walk:                        "walk",
+    Stat.jump:                        "jump",
+    Stat.range:                       "range",
+    Stat.push:                        "push",
+    Stat.pull:                        "pull",
+    Stat.recoil:                      "recoil",
+    Stat.advance:                     "advance",
+    Stat.retreat:                     "retreat",
+    Stat.uses:                        "uses",
+    Stat.backfire:                    "backfire",
+    Stat.heat_generation:             "heaCost",
+    Stat.energy_cost:                 "eneCost",
+    Stat.bullets_cost:                "bulletsCost",
+    Stat.rockets_cost:                "rocketsCost",
+}  # fmt: skip
+_WU_SLOT_TO_SLOT: abc.Mapping[LiteralString, SlotType] = {
+    "torso":         Type.TORSO,
+    "legs":          Type.LEGS,
+    "sideWeapon1":   (Type.SIDE_WEAPON, 0),
+    "sideWeapon2":   (Type.SIDE_WEAPON, 1),
+    "sideWeapon3":   (Type.SIDE_WEAPON, 2),
+    "sideWeapon4":   (Type.SIDE_WEAPON, 3),
+    "topWeapon1":    (Type.TOP_WEAPON, 0),
+    "topWeapon2":    (Type.TOP_WEAPON, 1),
+    "drone":         Type.DRONE,
+    "chargeEngine":  Type.CHARGE,
+    "teleporter":    Type.TELEPORTER,
+    "grapplingHook": Type.HOOK,
+    "module1":       (Type.MODULE, 0),
+    "module2":       (Type.MODULE, 1),
+    "module3":       (Type.MODULE, 2),
+    "module4":       (Type.MODULE, 3),
+    "module5":       (Type.MODULE, 4),
+    "module6":       (Type.MODULE, 5),
+    "module7":       (Type.MODULE, 6),
+    "module8":       (Type.MODULE, 7),
+}  # fmt: skip
+_TYPE_TO_WU_TYPE: abc.Mapping[Type, str] = {type: type.name for type in Type}
+_TYPE_TO_WU_TYPE[Type.CHARGE] = "CHARGE_ENGINE"
+_TYPE_TO_WU_TYPE[Type.HOOK] = "GRAPPLING_HOOK"
+
+# ------------------------------------------ typed dicts -------------------------------------------
+SetupID: TypeAlias = ItemID | Literal[0]
+
+
+class WUBattleItem(TypedDict):
+    slotName: str
+    id: ItemID
+    name: Name
+    type: str
+    stats: abc.Mapping[str, int | list[int]]
+    tags: abc.Mapping[str, bool]
+    element: str
+    timesUsed: Literal[0]
+
+
+class WUMech(TypedDict):
+    name: str
+    setup: abc.Sequence[SetupID]
+
+
+class WUPlayer(TypedDict):
+    name: str
+    itemsHash: str
+    mech: WUMech
+
+
+class ExportedMechs(TypedDict):
+    version: Literal[1]
+    mechs: abc.Mapping[str, abc.Sequence[WUMech]]
+
+
+# --------------------------------------------- WU2lib ---------------------------------------------
+_WU_SLOT_NAMES = tuple(_WU_SLOT_TO_SLOT.keys())
+
+
+def import_mech(data: WUMech, pack: "ItemPack", *, at: DataPath = ()) -> tuple[Mech, str]:
+    """Import a mech from WU mech."""
+    key = "setup"
+    setup = assert_key(list[int], data, key, at=at)
+    name = assert_key(str, data, "name", at=at)
+
+    unknown = setup - pack.items.keys()
+    unknown.discard(0)
+
+    if unknown:
+        msg = f"Unknown item IDs: {', '.join(map(str, sorted(unknown)))}"
+        raise DataValueError(msg, at=(*at, key))
+
+    mech = Mech()
+    expected_len = len(_WU_SLOT_NAMES)
+    received_len = len(setup)
+    if received_len != expected_len:
+        msg = f"Expected {expected_len} elements, got {received_len}"
+        raise DataValueError(msg, at=(*at, key))
+
+    for item_id, wu_slot in zip(setup, _WU_SLOT_NAMES, strict=True):
+        slot = _WU_SLOT_TO_SLOT[wu_slot]
+        if item_id != 0:
+            item_data = pack.get_item(ItemID(item_id))
+            mech[slot] = Item.maxed(item_data)
+
+        else:
+            mech[slot] = None
+
+    return mech, name
+
+
+def import_mechs(
+    data: ExportedMechs, pack: "ItemPack"
+) -> tuple[list[tuple[Mech, str]], list[DataError]]:
+    """Import mechs from parsed .JSON file."""
+    version = assert_key(str, data, "version")
+
+    if version != "1":
+        raise DataVersionError(version, "1")
+
+    at = ("mechs",)
+    all_mechs = assert_key(dict[PackKey, object], data, at[0])
+    mech_list = assert_key(list[Any], all_mechs, pack.data.key, at=at)
+    # TODO: file can contain mechs from different pack than default
+
+    mechs: list[tuple[Mech, str]] = []
+    failed: list[DataError] = []
+
+    for i, wu_mech in enumerate(mech_list):
+        try:
+            mechs.append(import_mech(wu_mech, pack, at=(*at, pack.data.key, i)))
+
+        except DataError as exc:
+            failed.append(exc)
+
+    return mechs, failed
+
+
+def load_mechs(data: bytes, pack: "ItemPack") -> tuple[list[tuple[Mech, str]], list[DataError]]:
+    """Load mechs from bytes object, representing a .JSON file."""
+    return import_mechs(smjson.loads(data), pack)
+
+
+# --------------------------------------------- lib2WU ---------------------------------------------
+
+
+def _mech_items_in_wu_order(mech: Mech, /) -> abc.Iterator[SlotMemberType]:
+    """Yield mech items in the order expected by WU."""
+    yield mech.torso
+    yield mech.legs
+    yield from mech.iter_items(Type.SIDE_WEAPON)
+    yield from mech.iter_items(Type.TOP_WEAPON)
+    yield mech.drone
+    yield mech.charge
+    yield mech.teleporter
+    yield mech.hook
+    yield from mech.iter_items(Type.MODULE)
+
+
+def _mech_item_ids_in_wu_order(mech: Mech, /) -> abc.Iterator[SetupID]:
+    """Yield mech item IDs in WU compatible order."""
+    return (0 if item is None else item.data.id for item in _mech_items_in_wu_order(mech))
+
+
+def is_exportable(mech: Mech, /) -> bool:
+    """Whether mech's items come from at most one pack."""
+    items = filter(None, mech.iter_items())
+    try:
+        first_key = next(items).data.pack_key
+
+    except StopIteration:
+        return True
+
+    return all(item.data.pack_key == first_key for item in items)
+
+
+def export_mech(mech: Mech, /, name: str) -> WUMech:
+    """Export a mech to WU mech."""
+    return {"name": name, "setup": list(_mech_item_ids_in_wu_order(mech))}
+
+
+def export_mechs(mechs: abc.Iterable[tuple[str, Mech]], pack_key: str) -> ExportedMechs:
+    """Export mechs to WU compatible format."""
+    wu_mechs = [export_mech(mech, name) for name, mech in mechs]
+    return {"version": 1, "mechs": {pack_key: wu_mechs}}
+
+
+def dump_mechs(mechs: abc.Iterable[tuple[str, Mech]], pack_key: str) -> bytes:
+    """Dump mechs into bytes representing a .JSON file."""
+    return smjson.dumps(export_mechs(mechs, pack_key), indent=True)
+
+
+def get_battle_item(item: ItemData, slot_name: LiteralString) -> WUBattleItem:
+    # the keys here are ordered in same fashion as in WU, to maximize
+    # chances that the hashes will be same
+    # FIXME: stats no longer contain lists
+    stats = {
+        _STAT_TO_WU_STAT[key]: value if isinstance(value, int) else list(value)
+        for key, value in buff_stats(max_stats(item), MAX_SHOP).items()
+    }
+    return {
+        "slotName": slot_name,
+        "element": item.element.name,
+        "id": item.id,
+        "name": item.name,
+        "stats": stats,
+        "tags": item.tags._asdict(),
+        "timesUsed": 0,
+        "type": _TYPE_TO_WU_TYPE[item.type],
+    }
+
+
+def get_player(mech: Mech, mech_name: str, player_name: str) -> WUPlayer:
+    battle_items_no_modules = [
+        None if item is None else get_battle_item(item.data, slot)
+        for slot, item in zip(_WU_SLOT_NAMES[:-8], _mech_items_in_wu_order(mech), strict=False)
+    ]
+    import hashlib
+
+    data = smjson.dumps(battle_items_no_modules)
+    hash_ = hashlib.sha256(data).hexdigest()
+
+    return {"name": str(player_name), "itemsHash": hash_, "mech": export_mech(mech, mech_name)}
+
