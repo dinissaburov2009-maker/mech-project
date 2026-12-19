@@ -1,5 +1,5 @@
 === SUPER MECHS WEB PROJECT — FULL CORE INDEX ===
-Core code files: 5340
+Core code files: 5341
 --- CORE FILES INDEX ---
 .github/workflows/extract.yml
 .github/workflows/extract_ui_effects.yml
@@ -5339,6 +5339,7 @@ extracted/soundsLibrary_sound/script/scripts/com/supermechs/soundsLibrary/xpDing
 extracted/soundsLibrary_sound/script/scripts/soundsLibrary_sound_fla/MainTimeline.as
 extracted/soundsLibrary_sound/symbolClass/symbols.csv
 index.html
+js/jsj
 sorted/report.txt
 sorted/ui_catalog.json
 
@@ -362174,6 +362175,11 @@ prepare();
 </script>
 </body>
 </html>
+
+
+
+===== FILE: js/jsj =====
+dd
 
 
 

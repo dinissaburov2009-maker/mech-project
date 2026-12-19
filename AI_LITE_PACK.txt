@@ -1,5 +1,5 @@
 === SUPER MECHS WEB PROJECT — LITE ENGINE & ASSETS PACK ===
-Filtered gameplay code files: 1191 (out of 5340 core files)
+Filtered gameplay code files: 1192 (out of 5341 core files)
 
 --- MUSIC (10) ---
 sorted/audio/music/music2.mp3
@@ -505,6 +505,7 @@ extracted/bmmClientCC/image/2326.png
 .nojekyll
 css/style.css
 index.html
+js/jsj
 README.md
 sorted/ui_catalog.json
 extracted/bmmClientCC/script/scripts/BMBar2.as
@@ -2679,6 +2680,11 @@ prepare();
 </script>
 </body>
 </html>
+
+
+
+===== FILE: js/jsj =====
+dd
 
 
 
@@ -65491,4 +65497,4 @@ package net.battleMechsMulti.managers.upgrade
 
 
 
-=== END OF LITE PACK (85/1191 filtered gameplay files) ===
+=== END OF LITE PACK (86/1192 filtered gameplay files) ===
