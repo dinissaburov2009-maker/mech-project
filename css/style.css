@@ -1,4 +1,4 @@
-/* ============ Super Mechs Web — style.css ============ */
+/* ============ Super Mechs Web — css/style.css (v2) ============ */
 
 :root {
   --bg: #12161c;
@@ -12,7 +12,7 @@
   --danger: #d9453b;
   --ok: #55b36b;
 
-  /* цвета редкостей (пригодятся в ангаре) */
+  /* цвета редкостей */
   --r-common: #9aa4b2;
   --r-rare: #4a90e2;
   --r-epic: #a463d9;
@@ -20,10 +20,20 @@
   --r-mythical: #e0483e;
   --r-divine: #3fd6c6;
 
+  /* цвета полос боя */
+  --bar-hp: #55b36b;
+  --bar-hp-low: #d9453b;
+  --bar-heat: #e8742a;
+  --bar-energy: #4a90e2;
+  --bar-bg: #0b0e12;
+
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
+
+  /* высота верхней панели боя (для кнопки "Выйти") */
+  --hud-h: 92px;
 
   --font: "Trebuchet MS", "Segoe UI", Roboto, Arial, sans-serif;
 }
@@ -47,8 +57,11 @@ html, body {
 }
 
 h2 { margin: 0; font-size: 1.2rem; font-weight: 700; }
+h3 { margin: 0; font-size: 1.1rem; font-weight: 700; }
 
 canvas { display: block; image-rendering: auto; }
+
+img { -webkit-user-drag: none; }
 
 /* ============ Кнопки ============ */
 .btn {
@@ -64,7 +77,8 @@ canvas { display: block; image-rendering: auto; }
   cursor: pointer;
 }
 .btn:active { transform: translateY(1px); background: var(--edge); }
-.btn:focus-visible, .tab:focus-visible, select:focus-visible {
+.btn:focus-visible, .tab:focus-visible, .chip:focus-visible, select:focus-visible,
+.action-btn:focus-visible, .weapon-btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -83,7 +97,7 @@ canvas { display: block; image-rendering: auto; }
   display: flex; flex-direction: column;
   align-items: center; justify-content: center;
   gap: 18px;
-  padding: calc(24px + var(--safe-top)) 24px calc(24px + var(--safe-bottom));
+  padding: calc(24px + var(--safe-top)) calc(24px + var(--safe-right)) calc(24px + var(--safe-bottom)) calc(24px + var(--safe-left));
   background: radial-gradient(ellipse at 50% 30%, #1f2733 0%, var(--bg) 70%);
   z-index: 50;
   text-align: center;
@@ -97,9 +111,10 @@ canvas { display: block; image-rendering: auto; }
 .boot-status { color: var(--muted); min-height: 1.4em; max-width: 90vw; }
 
 /* ============ Каркас приложения ============ */
+/* Отступы под вырез экрана задаёт только .screen, поэтому у .app они нулевые */
 .app {
   position: fixed; inset: 0;
-  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  padding: 0;
   overflow: hidden;
 }
 .screen {
@@ -116,6 +131,14 @@ canvas { display: block; image-rendering: auto; }
   border-bottom: 1px solid var(--edge);
 }
 .topbar h2 { flex: 1; }
+
+.section-label {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
 
 .coins { color: var(--accent); font-weight: 700; white-space: nowrap; }
 
@@ -156,25 +179,49 @@ select {
   color: var(--muted);
 }
 
-/* ============ Списки карточек ============ */
+/* ============ Карточки (арены, кампания, магазин, предметы) ============ */
 .card-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 10px;
 }
 .card {
+  position: relative;
   background: var(--panel);
   border: 1px solid var(--edge);
   border-radius: 8px;
   padding: 10px;
   display: flex; flex-direction: column; gap: 6px;
   cursor: pointer;
+  min-width: 0;
 }
 .card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 .card.locked { opacity: 0.5; }
+.card.disabled { opacity: 0.45; pointer-events: none; }
 .card img { width: 100%; height: 90px; object-fit: contain; }
-.card-title { font-weight: 700; font-size: 0.95rem; }
+.card-title { font-weight: 700; font-size: 0.95rem; overflow-wrap: anywhere; }
 .card-sub { color: var(--muted); font-size: 0.8rem; }
+.card-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* значок тира в углу карточки */
+.tier-badge {
+  position: absolute; top: 6px; right: 6px;
+  min-width: 22px; height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--panel-2);
+  border: 1px solid var(--edge);
+  font-size: 0.7rem; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text);
+}
+.tier-badge img { width: 16px; height: 16px; object-fit: contain; }
+.tier-badge.t-common { border-color: var(--r-common); color: var(--r-common); }
+.tier-badge.t-rare { border-color: var(--r-rare); color: var(--r-rare); }
+.tier-badge.t-epic { border-color: var(--r-epic); color: var(--r-epic); }
+.tier-badge.t-legendary { border-color: var(--r-legendary); color: var(--r-legendary); }
+.tier-badge.t-mythical { border-color: var(--r-mythical); color: var(--r-mythical); }
+.tier-badge.t-divine { border-color: var(--r-divine); color: var(--r-divine); }
 
 /* редкости */
 .rarity-common { border-left: 4px solid var(--r-common); }
@@ -184,7 +231,12 @@ select {
 .rarity-mythical { border-left: 4px solid var(--r-mythical); }
 .rarity-divine { border-left: 4px solid var(--r-divine); }
 
-/* ============ Ангар ============ */
+/* карточка Arena Shop: уровень улучшения и кнопка */
+.shop-level { display: flex; gap: 3px; flex-wrap: wrap; }
+.shop-pip { width: 8px; height: 8px; border-radius: 2px; background: var(--edge); }
+.shop-pip.on { background: var(--accent); }
+
+/* ============ Вкладки ============ */
 .tabs { display: flex; gap: 8px; }
 .tab {
   flex: 1;
@@ -200,6 +252,7 @@ select {
 }
 .tab.active { color: #1a1203; background: var(--accent); border-color: var(--accent-dark); }
 
+/* ============ Ангар ============ */
 .hangar-layout {
   display: grid;
   grid-template-columns: 1fr;
@@ -221,6 +274,7 @@ select {
   gap: 6px;
 }
 .slot {
+  position: relative;
   aspect-ratio: 1;
   background: var(--panel-2);
   border: 1px dashed var(--edge);
@@ -232,6 +286,7 @@ select {
 .slot.filled { border-style: solid; }
 .slot.active { border-color: var(--accent); }
 .slot img { width: 100%; height: 100%; object-fit: contain; }
+.slot.empty img { opacity: 0.45; }
 
 .hangar-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 
@@ -245,15 +300,18 @@ select {
   gap: 4px 12px;
   font-size: 0.88rem;
 }
-.stats .stat-row { display: flex; justify-content: space-between; gap: 8px; }
-.stats .stat-name { color: var(--muted); }
+.stats .stat-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.stats .stat-name { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.stats .stat-name img { width: 16px; height: 16px; object-fit: contain; }
+.stats .stat-value.up { color: var(--ok); }
+.stats .stat-value.down { color: var(--danger); }
 
 .weight { font-weight: 700; }
 .weight.over { color: var(--danger); }
 .weight.warn { color: var(--accent); }
 
 .filters { display: flex; flex-wrap: wrap; gap: 6px; }
-.filters .chip {
+.filters .chip, .chip {
   appearance: none;
   border: 1px solid var(--edge);
   background: var(--panel);
@@ -264,15 +322,25 @@ select {
   border-radius: 18px;
   cursor: pointer;
 }
-.filters .chip.active { color: var(--text); border-color: var(--accent); }
+.filters .chip.active, .chip.active { color: var(--text); border-color: var(--accent); }
+.chip.t-common.active { border-color: var(--r-common); }
+.chip.t-rare.active { border-color: var(--r-rare); }
+.chip.t-epic.active { border-color: var(--r-epic); }
+.chip.t-legendary.active { border-color: var(--r-legendary); }
+.chip.t-mythical.active { border-color: var(--r-mythical); }
+.chip.t-divine.active { border-color: var(--r-divine); }
+.chip.locked { opacity: 0.4; pointer-events: none; }
 
 .inventory {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
   gap: 8px;
 }
+.inventory .card { padding: 6px; gap: 4px; }
+.inventory .card img { height: 64px; }
+.inventory .card-title { font-size: 0.78rem; }
 
-/* ============ Бой ============ */
+/* ============ Бой: верхний HUD ============ */
 .screen-battle {
   padding: 0;
   gap: 0;
@@ -280,32 +348,240 @@ select {
   overflow: hidden;
 }
 .battle-top {
-  min-height: 56px;
+  min-height: var(--hud-h);
   padding: calc(6px + var(--safe-top)) calc(8px + var(--safe-right)) 6px calc(8px + var(--safe-left));
   background: var(--panel);
   border-bottom: 1px solid var(--edge);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 8px;
 }
+
+.hud-mech { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.hud-enemy { text-align: right; }
+.hud-name {
+  font-size: 0.8rem; font-weight: 700;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hud-player .hud-name { color: var(--ok); }
+.hud-enemy .hud-name { color: var(--danger); }
+
+.hud-bar {
+  position: relative;
+  height: 14px;
+  background: var(--bar-bg);
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.hud-bar-fill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 100%;                  /* ширину в % выставляет js */
+  transition: width 0.25s ease-out;
+}
+.hud-enemy .hud-bar-fill { left: auto; right: 0; }
+.hud-bar-text {
+  position: relative;
+  display: block;
+  line-height: 12px;
+  font-size: 0.68rem; font-weight: 700;
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 0 2px #000, 0 0 2px #000;
+}
+.hud-hp .hud-bar-fill { background: var(--bar-hp); }
+.hud-hp.low .hud-bar-fill { background: var(--bar-hp-low); }
+.hud-heat .hud-bar-fill { background: var(--bar-heat); }
+.hud-heat.over .hud-bar-fill { background: var(--bar-hp-low); }
+.hud-energy .hud-bar-fill { background: var(--bar-energy); }
+
+.hud-center {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding-top: 2px;
+}
+.hud-turn {
+  font-size: 0.8rem; font-weight: 800;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* очки действий (js добавляет .ap-pip; .used — потраченное) */
+.hud-ap { display: flex; gap: 6px; min-height: 24px; }
+.ap-pip {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--accent-dark);
+  box-shadow: 0 0 6px rgba(240, 160, 48, 0.55);
+}
+.ap-pip.used {
+  background: var(--panel-2);
+  border-color: var(--edge);
+  box-shadow: none;
+}
+.ap-pip img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+/* ============ Бой: арена ============ */
 .battle-stage {
+  position: relative;
   flex: 1; min-height: 0;
   display: flex; align-items: center; justify-content: center;
 }
 .battle-stage canvas {
   width: 100%; height: 100%;
   object-fit: contain;
+  touch-action: none;
 }
+
+.battle-banner {
+  position: absolute;
+  left: 50%; top: 22%;
+  transform: translateX(-50%);
+  padding: 8px 18px;
+  background: rgba(11, 14, 18, 0.82);
+  border: 2px solid var(--accent);
+  border-radius: 6px;
+  color: var(--accent);
+  font-size: clamp(1rem, 5vw, 1.8rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  pointer-events: none;
+  animation: banner-pop 0.35s ease-out;
+}
+.battle-banner.danger { border-color: var(--danger); color: var(--danger); }
+
+@keyframes banner-pop {
+  from { opacity: 0; transform: translateX(-50%) scale(0.7); }
+  to { opacity: 1; transform: translateX(-50%) scale(1); }
+}
+
+/* ============ Бой: нижняя панель ============ */
 .battle-bottom {
   min-height: 64px;
   padding: 6px calc(8px + var(--safe-right)) calc(6px + var(--safe-bottom)) calc(8px + var(--safe-left));
   background: var(--panel);
   border-top: 1px solid var(--edge);
-  display: flex; gap: 6px; overflow-x: auto;
+  display: flex; flex-direction: column; gap: 6px;
 }
+
+.action-bar, .weapon-bar {
+  display: flex; gap: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.action-bar::-webkit-scrollbar, .weapon-bar::-webkit-scrollbar { display: none; }
+
+.action-btn, .weapon-btn {
+  position: relative;
+  flex: 0 0 auto;
+  appearance: none;
+  border: 1px solid var(--edge);
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px;
+}
+.action-btn { width: 56px; height: 56px; padding: 4px; }
+.action-btn img { width: 40px; height: 40px; object-fit: contain; pointer-events: none; }
+.action-btn:active, .weapon-btn:active { background: var(--edge); }
+.action-btn.active, .weapon-btn.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.action-btn.disabled, .weapon-btn.disabled { opacity: 0.4; pointer-events: none; }
+
+.weapon-btn { min-width: 72px; height: 64px; padding: 4px 6px; }
+.weapon-btn img { width: 44px; height: 32px; object-fit: contain; pointer-events: none; }
+.weapon-info {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 0.66rem; color: var(--muted);
+  white-space: nowrap;
+}
+.weapon-info img { width: 12px; height: 12px; }
+.weapon-btn .uses {
+  position: absolute; top: 2px; right: 4px;
+  font-size: 0.65rem; font-weight: 800; color: var(--accent);
+}
+
 .battle-leave {
   position: absolute;
-  top: calc(64px + var(--safe-top));
+  top: calc(var(--hud-h) + 6px);
   right: calc(8px + var(--safe-right));
   opacity: 0.85;
+  z-index: 5;
 }
+
+/* ============ Модальные окна ============ */
+.modal {
+  position: fixed; inset: 0;
+  z-index: 70;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
+}
+.modal-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(5, 7, 10, 0.72);
+}
+.modal-card {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: 92%;
+  display: flex; flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+}
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--edge);
+}
+.modal-head h3 { flex: 1; overflow-wrap: anywhere; }
+.modal-body {
+  padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 10px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.modal-foot {
+  display: flex; gap: 8px;
+  padding: 10px 14px calc(10px + var(--safe-bottom));
+  border-top: 1px solid var(--edge);
+}
+.modal-foot .btn { flex: 1; }
+
+.modal-preview { display: flex; align-items: center; gap: 12px; }
+.modal-preview img {
+  width: 120px; height: 120px;
+  object-fit: contain;
+  background: var(--panel-2);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  flex: 0 0 auto;
+}
+.modal-meta { display: flex; flex-direction: column; gap: 4px; font-size: 0.88rem; color: var(--muted); min-width: 0; }
+.modal-meta b { color: var(--text); }
+
+.level-row { display: flex; align-items: center; gap: 8px; }
+.level-row input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); height: 32px; }
+.level-text { min-width: 56px; text-align: right; font-weight: 700; color: var(--accent); }
+
+/* окно итога боя */
+#result-modal { align-items: center; }
+.modal-result {
+  border-bottom: 1px solid var(--edge);
+  border-radius: 12px;
+  width: min(420px, calc(100% - 24px));
+}
+.modal-result h3 { padding: 14px 14px 0; font-size: 1.4rem; text-align: center; }
+.modal-result.win h3 { color: var(--ok); }
+.modal-result.lose h3 { color: var(--danger); }
 
 /* ============ Сообщение ============ */
 .toast {
@@ -318,22 +594,48 @@ select {
   padding: 10px 16px;
   border-radius: 6px;
   max-width: 90vw;
-  z-index: 60;
+  z-index: 80;
 }
 
-/* ============ Планшет и ландшафт ============ */
+/* ============ Планшет ============ */
 @media (min-width: 720px) {
   .hangar-layout { grid-template-columns: minmax(300px, 1fr) minmax(320px, 1fr); }
   .hangar-mech canvas { max-height: 46vh; }
+  :root { --hud-h: 100px; }
+  .hud-bar { height: 16px; }
+  .hud-bar-text { line-height: 14px; font-size: 0.72rem; }
+  .action-btn { width: 64px; height: 64px; }
+  .action-btn img { width: 48px; height: 48px; }
+  .modal { align-items: center; }
+  .modal-card { border-bottom: 1px solid var(--edge); border-radius: 12px; max-height: 86%; }
 }
 
+/* ============ Ландшафт на телефоне ============ */
 @media (orientation: landscape) and (max-height: 500px) {
+  :root { --hud-h: 64px; }
   .screen { padding-top: calc(6px + var(--safe-top)); padding-bottom: calc(6px + var(--safe-bottom)); gap: 8px; }
   #screen-menu { flex-direction: row; flex-wrap: wrap; gap: 16px 32px; }
   .menu-buttons { flex-direction: row; flex-wrap: wrap; width: auto; justify-content: center; }
   .menu-buttons .btn { min-width: 150px; }
-  .battle-top { min-height: 44px; }
-  .battle-bottom { min-height: 52px; }
+
+  .screen-battle { padding: 0; }
+  .battle-top { padding-top: calc(3px + var(--safe-top)); padding-bottom: 3px; gap: 6px; }
+  .hud-bar { height: 11px; }
+  .hud-bar-text { line-height: 9px; font-size: 0.58rem; }
+  .hud-name { font-size: 0.7rem; }
+  .ap-pip { width: 16px; height: 16px; }
+  .battle-bottom { min-height: 52px; flex-direction: row; align-items: center; padding-top: 3px; padding-bottom: calc(3px + var(--safe-bottom)); }
+  .action-bar { flex: 0 0 auto; max-width: 46%; }
+  .weapon-bar { flex: 1; min-width: 0; }
+  .action-btn { width: 44px; height: 44px; padding: 2px; }
+  .action-btn img { width: 34px; height: 34px; }
+  .weapon-btn { min-width: 64px; height: 48px; padding: 2px 4px; }
+  .weapon-btn img { width: 36px; height: 24px; }
+  .battle-leave { min-height: 32px; padding: 4px 10px; }
+
+  .modal { align-items: center; }
+  .modal-card { max-height: 96%; border-bottom: 1px solid var(--edge); border-radius: 12px; }
+  .modal-preview img { width: 80px; height: 80px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
