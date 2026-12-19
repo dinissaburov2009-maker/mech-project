@@ -362183,25 +362183,33 @@ package soundsLibrary_sound_fla
             </div>
           </div>
           <div class="hud-bars">
-            <div class="hud-bar hud-hp">
-              <div class="hud-bar-fill"></div>
-              <div class="hud-bar-ticks"></div>
-              <span class="hud-bar-text"></span>
+            <div class="hud-bar-row">
+              <div class="hud-bar hud-hp" data-hud-tip="player-hp">
+                <div class="hud-bar-fill"></div>
+                <div class="hud-bar-ticks"></div>
+                <span class="hud-bar-text"></span>
+              </div>
             </div>
-            <div class="hud-bar hud-energy">
-              <div class="hud-bar-fill"></div>
-              <div class="hud-bar-ticks"></div>
-              <span class="hud-bar-text"></span>
+            <div class="hud-bar-row" id="hud-player-energy-row">
+              <img id="hud-player-icon-energy" class="hud-bar-icon" alt="">
+              <div class="hud-bar hud-energy" data-hud-tip="player-energy">
+                <div class="hud-bar-fill"></div>
+                <div class="hud-bar-ticks"></div>
+                <span class="hud-bar-text"></span>
+              </div>
             </div>
-            <div class="hud-bar hud-heat">
-              <div class="hud-bar-fill"></div>
-              <div class="hud-bar-ticks"></div>
-              <span class="hud-bar-text"></span>
+            <div class="hud-bar-row">
+              <img id="hud-player-icon-heat" class="hud-bar-icon" alt="">
+              <div class="hud-bar hud-heat" data-hud-tip="player-heat">
+                <div class="hud-bar-fill"></div>
+                <div class="hud-bar-ticks"></div>
+                <span class="hud-bar-text"></span>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Центр: ход, AP, таймер и кнопки управления (zoom / options / quit) -->
+        <!-- Центр: системные кнопки, таймер (BMBattleTimerDisplay) и индикатор хода -->
         <div class="hud-center">
           <div class="hud-controls">
             <button id="btn-zoom-in" class="hud-icon-btn" type="button" title="Приблизить" aria-label="Приблизить"></button>
@@ -362210,10 +362218,9 @@ package soundsLibrary_sound_fla
             <button id="btn-leave-battle" class="hud-icon-btn battle-leave" type="button" title="Выйти из боя" aria-label="Выйти из боя">✕</button>
           </div>
           <div class="hud-turn-row">
-            <div id="hud-timer" class="hud-timer" hidden>30</div>
+            <div id="hud-timer" class="hud-timer">30</div>
             <div id="hud-turn" class="hud-turn">Ход</div>
           </div>
-          <div id="hud-ap" class="hud-ap" aria-label="Очки действий"></div>
         </div>
 
         <!-- Правая сторона: Противник -->
@@ -362234,20 +362241,28 @@ package soundsLibrary_sound_fla
             </div>
           </div>
           <div class="hud-bars">
-            <div class="hud-bar hud-hp">
-              <div class="hud-bar-fill"></div>
-              <div class="hud-bar-ticks"></div>
-              <span class="hud-bar-text"></span>
+            <div class="hud-bar-row">
+              <div class="hud-bar hud-hp" data-hud-tip="enemy-hp">
+                <div class="hud-bar-fill"></div>
+                <div class="hud-bar-ticks"></div>
+                <span class="hud-bar-text"></span>
+              </div>
             </div>
-            <div class="hud-bar hud-energy">
-              <div class="hud-bar-fill"></div>
-              <div class="hud-bar-ticks"></div>
-              <span class="hud-bar-text"></span>
+            <div class="hud-bar-row" id="hud-enemy-energy-row">
+              <div class="hud-bar hud-energy" data-hud-tip="enemy-energy">
+                <div class="hud-bar-fill"></div>
+                <div class="hud-bar-ticks"></div>
+                <span class="hud-bar-text"></span>
+              </div>
+              <img id="hud-enemy-icon-energy" class="hud-bar-icon" alt="">
             </div>
-            <div class="hud-bar hud-heat">
-              <div class="hud-bar-fill"></div>
-              <div class="hud-bar-ticks"></div>
-              <span class="hud-bar-text"></span>
+            <div class="hud-bar-row">
+              <div class="hud-bar hud-heat" data-hud-tip="enemy-heat">
+                <div class="hud-bar-fill"></div>
+                <div class="hud-bar-ticks"></div>
+                <span class="hud-bar-text"></span>
+              </div>
+              <img id="hud-enemy-icon-heat" class="hud-bar-icon" alt="">
             </div>
           </div>
         </div>
@@ -362258,13 +362273,23 @@ package soundsLibrary_sound_fla
       <div id="battle-announcer" class="battle-announcer" hidden></div>
       <div id="battle-error" class="battle-error" hidden></div>
 
-      <!-- Всплывающая подсказка по кнопке / меху -->
+      <!-- Карточки предпросмотра урона/статов BMMechBattleTooltip (левый и правый мехи) -->
+      <div id="battle-tooltip-left" class="battle-mech-tooltip battle-mech-tooltip-left" hidden></div>
+      <div id="battle-tooltip-right" class="battle-mech-tooltip battle-mech-tooltip-right" hidden></div>
+
+      <!-- Всплывающая подсказка по полосам / резистам верхнего HUD -->
       <div id="battle-tooltip" class="battle-tooltip" hidden></div>
 
-      <!-- Нижняя панель боя (BMScreenBattleInterfaceBottom: 10 кнопок 76x76 + mcInfoText) -->
+      <!-- Нижняя панель боя (BMScreenBattleInterfaceBottom: 8/10 кнопок 76x76 + Autoplay/1x2x + mcInfoText) -->
       <div id="battle-bottom" class="battle-bottom">
         <div id="battle-info-text" class="battle-info-text" hidden></div>
-        <div id="battle-buttons" class="battle-buttons"></div>
+        <div class="battle-bottom-row">
+          <div id="battle-buttons" class="battle-buttons"></div>
+          <div id="battle-autoplay-panel" class="battle-autoplay-panel">
+            <button id="btn-battle-autoplay" class="b-side-ctrl" type="button" title="Автобой">AUTO<br><span>OFF</span></button>
+            <button id="btn-battle-speed" class="b-side-ctrl" type="button" title="Скорость боя">SPEED<br><span>1x</span></button>
+          </div>
+        </div>
         <!-- Совместимость со старыми DOM-id -->
         <div id="battle-actions" class="action-bar" hidden></div>
         <div id="battle-weapons" class="weapon-bar" hidden></div>
@@ -362285,6 +362310,15 @@ package soundsLibrary_sound_fla
     <div class="modal-body">
       <button id="opt-music-toggle" class="btn" type="button">Музыка: вкл</button>
       <button id="opt-sfx-toggle" class="btn" type="button">Звуки: вкл</button>
+      <button id="opt-breathing-toggle" class="btn" type="button">Дыхание мехов: вкл</button>
+      <div class="opt-row">
+        <span class="opt-label">Частицы:</span>
+        <div class="opt-stepper">
+          <button id="opt-particles-minus" class="btn btn-small" type="button" aria-label="Меньше частиц">−</button>
+          <span id="opt-particles-label" class="opt-val">Выс.</span>
+          <button id="opt-particles-plus" class="btn btn-small" type="button" aria-label="Больше частиц">+</button>
+        </div>
+      </div>
       <button id="opt-speed-toggle" class="btn" type="button">Скорость боя: 1x</button>
     </div>
     <footer class="modal-foot">
@@ -362341,7 +362375,7 @@ package soundsLibrary_sound_fla
 <!-- Всплывающее сообщение -->
 <div id="toast" class="toast" hidden></div>
 
-<!-- Навигация между экранами, модалки и toast (работают сами, без остальных файлов) -->
+<!-- Навигация между экранами, модалки и toast -->
 <script>
 (function () {
   var current = 'menu';
@@ -362395,7 +362429,7 @@ package soundsLibrary_sound_fla
 })();
 </script>
 
-<!-- Мягкий запуск: подгружает файлы по мере их появления в репозитории -->
+<!-- Мягкий запуск -->
 <script type="module">
 const status = document.getElementById('boot-status');
 const startBtn = document.getElementById('boot-start');
@@ -362437,7 +362471,6 @@ async function startGame() {
   if (started) { return; }
   started = true;
 
-  // первое касание включает звук (требование браузеров)
   if (window.__audio && typeof window.__audio.unlock === 'function') {
     try { window.__audio.unlock(); } catch (e) { console.warn('audio.unlock:', e); }
   }
@@ -362446,7 +362479,6 @@ async function startGame() {
   app.hidden = false;
   window.showScreen('menu');
 
-  // main.js стартует только после разблокировки звука
   const main = window.__main;
   if (main && typeof main.init === 'function') {
     try { await main.init(); }
@@ -362456,7 +362488,6 @@ async function startGame() {
     }
   }
 
-  // то же самое событием, если main.js слушает его вместо init()
   window.dispatchEvent(new CustomEvent('game:start'));
 }
 
@@ -362464,7 +362495,7 @@ startBtn.addEventListener('click', startGame);
 
 prepare();
 </script>
-<!-- Eruda: консоль на странице (временно, потом удалить) -->
+<!-- Eruda: консоль на странице (удалить на Этапе 7 перед сборкой APK) -->
 <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
 <script>eruda.init();</script>
 </body>
