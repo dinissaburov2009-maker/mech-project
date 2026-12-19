@@ -18,12 +18,17 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Install Pillow for UI contact sheets
+        run: pip install --quiet pillow
+
       - name: Build ai_packs/
         run: |
           python3 - << 'PYEOF'
           import os
+          import re
           import json
           import glob
+          from PIL import Image, ImageDraw, ImageFont
 
           OUT_DIR = "ai_packs"
           os.makedirs(OUT_DIR, exist_ok=True)
@@ -100,6 +105,8 @@ jobs:
           write_files_pack("01_PROJECT_CODE.txt", project_files)
 
           # 2. Compact sorted catalogs + audio list
+          ui_cat = {}
+          mp_cat = {"images": {}, "sprites": {}}
           cat_out = os.path.join(OUT_DIR, "02_UI_CATALOGS.txt")
           with open(cat_out, "w", encoding="utf-8") as out:
               if os.path.isfile("sorted/ui_catalog.json"):
@@ -118,9 +125,9 @@ jobs:
 
               if os.path.isfile("sorted/menu_parts_catalog.json"):
                   with open("sorted/menu_parts_catalog.json", "r", encoding="utf-8") as f:
-                      mp = json.load(f)
-                  imgs = mp.get("images") or {}
-                  sprs = mp.get("sprites") or {}
+                      mp_cat = json.load(f)
+                  imgs = mp_cat.get("images") or {}
+                  sprs = mp_cat.get("sprites") or {}
                   out.write(f"=== sorted/menu_parts_catalog.json (images={len(imgs)}, sprites={len(sprs)}) ===\n")
                   for k in sorted(imgs.keys()):
                       v = imgs[k]
@@ -151,7 +158,7 @@ jobs:
 
           print(f"Created {cat_out} ({os.path.getsize(cat_out)/1024.0:.1f} KB)")
 
-          # 3. AS3 Stage 1: Battle screen & UI
+          # 3-6. AS3 Stage packs
           stage1_as = collect_globs([
               "net/battleMechsMulti/screens/BMScreenBattle*.as",
               "net/battleMechsMulti/screens/battle/*.as",
@@ -186,7 +193,6 @@ jobs:
           ])
           write_files_pack("03_AS3_STAGE1_BATTLE_UI.txt", stage1_as)
 
-          # 4. AS3 Stage 2: Mech, decals, effects & sound
           stage2_as = collect_globs([
               "net/battleMechsMulti/mobiles/BMMechView.as",
               "net/battleMechsMulti/mobiles/BMMechStructure.as",
@@ -199,7 +205,6 @@ jobs:
           ])
           write_files_pack("04_AS3_STAGE2_MECH_FX_SFX.txt", stage2_as)
 
-          # 5. AS3 Stage 3: Workshop / Hangar / Upgrades
           stage3_as = collect_globs([
               "net/battleMechsMulti/screens/workshop/*.as",
               "net/battleMechsMulti/screens/hanger/upgrade/*.as",
@@ -221,7 +226,6 @@ jobs:
           ])
           write_files_pack("05_AS3_STAGE3_WORKSHOP.txt", stage3_as)
 
-          # 6. AS3 Stages 4-6: Main Menu, TopBar, VS, Campaign, Result, Arena Shop, Data
           stage456_as = collect_globs([
               "net/battleMechsMulti/screens/mainMenu/*.as",
               "net/battleMechsMulti/screens/topBar/*.as",
@@ -244,6 +248,129 @@ jobs:
               "BMScreenTopBar*.as",
           ])
           write_files_pack("06_AS3_STAGE4_5_6_MENUS_SHOP_DATA.txt", stage456_as)
+
+          # 7. Labeled PNG contact sheets for visual sprite-ID identification
+          RESAMPLE = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
+          FONT = ImageFont.load_default()
+
+
+          def render_sheet(out_name, items, cols=8, cell_w=190, cell_h=170):
+              if not items:
+                  return
+              rows = (len(items) + cols - 1) // cols
+              sheet = Image.new("RGBA", (cols * cell_w, rows * cell_h), (24, 28, 36, 255))
+              draw = ImageDraw.Draw(sheet)
+              for idx, (label, path) in enumerate(items):
+                  r = idx // cols
+                  c = idx % cols
+                  x0 = c * cell_w
+                  y0 = r * cell_h
+                  draw.rectangle([x0 + 2, y0 + 2, x0 + cell_w - 3, y0 + cell_h - 3], fill=(38, 45, 58, 255), outline=(85, 98, 120, 255))
+                  try:
+                      im = Image.open(path).convert("RGBA")
+                      ow, oh = im.size
+                      max_w = cell_w - 14
+                      max_h = cell_h - 32
+                      scale = min(max_w / max(1, ow), max_h / max(1, oh), 1.0)
+                      nw = max(1, int(ow * scale))
+                      nh = max(1, int(oh * scale))
+                      if scale < 1.0:
+                          im = im.resize((nw, nh), RESAMPLE)
+                      px = x0 + (cell_w - nw) // 2
+                      py = y0 + 6 + (max_h - nh) // 2
+                      sheet.paste(im, (px, py), im)
+                      txt = f"{label} ({ow}x{oh})"
+                  except Exception:
+                      txt = f"{label} (ERR)"
+                  draw.rectangle([x0 + 2, y0 + cell_h - 24, x0 + cell_w - 3, y0 + cell_h - 3], fill=(16, 20, 27, 255))
+                  draw.text((x0 + 6, y0 + cell_h - 20), txt[:28], fill=(240, 210, 120, 255), font=FONT)
+
+              out_path = os.path.join(OUT_DIR, out_name)
+              sheet.save(out_path, optimize=True)
+              print(f"Created {out_path} ({len(items)} items, {os.path.getsize(out_path)/1024.0:.1f} KB)")
+
+
+          def add_ui_frames(target, name, frames=None):
+              entry = ui_cat.get(name)
+              if not entry:
+                  return
+              files = entry.get("files") or []
+              if frames is None:
+                  for i, f in enumerate(files, 1):
+                      if os.path.isfile(f):
+                          lbl = name if len(files) == 1 else f"{name}#{i}"
+                          target.append((lbl, f))
+              else:
+                  for i in frames:
+                      if 1 <= i <= len(files) and os.path.isfile(files[i - 1]):
+                          target.append((f"{name}#{i}", files[i - 1]))
+
+
+          def num_id(s):
+              m = re.search(r"(\d+)(?:\.\w+)?$", s)
+              return int(m.group(1)) if m else -1
+
+
+          def collect_menu_parts_range(lo, hi):
+              out = []
+              for k in sorted((mp_cat.get("sprites") or {}).keys(), key=num_id):
+                  nid = num_id(k)
+                  if lo <= nid <= hi:
+                      files = mp_cat["sprites"][k].get("files") or []
+                      if files and os.path.isfile(files[0]):
+                          short = k.replace("bmmClientCC_sprite_", "spr_")
+                          if len(files) > 1:
+                              short += f"[{len(files)}f]"
+                          out.append((short, files[0]))
+              for k in sorted((mp_cat.get("images") or {}).keys(), key=num_id):
+                  nid = num_id(k)
+                  if lo <= nid <= hi:
+                      f = mp_cat["images"][k].get("file")
+                      if f and os.path.isfile(f):
+                          out.append((k.replace("bmmClientCC_", "img_"), f))
+              return out
+
+
+          # Sheet 1: Battle HUD, Top/Bottom trays, Bars, Resistance flags, Banners (3700..3869)
+          s1 = []
+          for nm in (
+              "BMScreenBattleInterfaceTop",
+              "BMScreenBattleInterfaceBottom",
+              "BMButtonBattle",
+              "BMAutoplayAndGameSpeedPanel2",
+              "mcClock",
+              "mcToolTipBackground",
+              "BMScreenYesNoPopup",
+              "BMScreenYesNoPopup2",
+              "mcActionPoint_111",
+              "mcOverheat_800",
+              "mcTurnOwnerMessageBackground_808",
+              "screenBattleInterfaceTop_resistanceFlag",
+              "mcBarFill_19",
+              "mcButtonRegularBackgrounds_37",
+          ):
+              add_ui_frames(s1, nm)
+          add_ui_frames(s1, "mcActionErrorMessageBackground_805", [1, 4, 8, 12])
+          s1.extend(collect_menu_parts_range(3700, 3869))
+          render_sheet("sheet_01_battle_hud.png", s1)
+
+          # Sheet 2: Battle Buttons, Tooltips, Popups (5200..5450) & Clock 32 digits
+          s2 = []
+          add_ui_frames(s2, "clockNumber_151")
+          add_ui_frames(s2, "mcMechBattleTooltipBackground_443", [1, 7, 8, 14, 15, 21, 22, 28])
+          add_ui_frames(s2, "BMScreenYesNoPopupButton")
+          add_ui_frames(s2, "BMScreenYesNoPopupButton2")
+          add_ui_frames(s2, "screenPopUp_background_1239")
+          s2.extend(collect_menu_parts_range(5200, 5450))
+          render_sheet("sheet_02_battle_buttons_clock.png", s2)
+
+          # Sheet 3+: All other menu_parts (Main Menu, TopBar, Workshop, Campaign, Shop) in 64-item pages
+          menu_rest = []
+          for lo, hi in ((360, 490), (1220, 1620), (2470, 2680), (3550, 3699), (4450, 4620)):
+              menu_rest.extend(collect_menu_parts_range(lo, hi))
+          for page in range(0, len(menu_rest), 64):
+              idx = page // 64 + 1
+              render_sheet(f"sheet_03_menus_{idx}.png", menu_rest[page:page + 64])
           PYEOF
 
       - name: Commit and push ai_packs/
@@ -252,7 +379,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A ai_packs
           if ! git diff --cached --quiet; then
-            git commit -m "Build AI context packs in ai_packs/"
+            git commit -m "Build AI context packs & UI contact sheets in ai_packs/"
             git push
           else
             echo "No changes in ai_packs/"
