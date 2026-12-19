@@ -8,8 +8,9 @@
 //  - Фон/пол/картинки эффектов берутся из assets.js; размеры файлов в справочниках не указаны,
 //    поэтому пол масштабируется по высоте FLOOR_H, фон — «cover» с лёгким параллаксом.
 
-import { ARENA, ANIM, MECH_LAYERS, ARENAS } from './config.js';
+import { ARENA, ANIM, MECH_LAYERS, ARENAS, PATHS } from './config.js';
 import * as Assets from './assets.js';
+import * as Items from './items.js';
 
 const CELL = ARENA.CELL_PX;
 const SIZE = ARENA.SIZE;
@@ -24,6 +25,7 @@ const FLOOR_TOP = -34;         // верх пола относительно з�
 const ZOOM_MIN = 0.45;
 const ZOOM_MAX = 1;
 const JUMP_HEIGHT = 130;
+const MECH_SCALE = 0.6;        // спрайты предметов крупные (торс ~200px, оружие ~300px) — в арене мех уменьшается
 const BREATH_PX = (ANIM.BREATHING_AMPLITUDE || 10) / 2; // размах дыхания ±5px
 const OFF_PAD = 40;
 const SHADOW_NAME = 'mcMechShadow';
@@ -70,9 +72,24 @@ function cached(key, getSync, loadAsync) {
   return null;
 }
 
-const itemImg = (url) => (url ? cached('i:' + url,
-  () => Assets.getCachedImage && Assets.getCachedImage(url),
-  () => (Assets.loadItemImage ? Assets.loadItemImage(url) : Assets.loadImage && Assets.loadImage(url))) : null);
+// Прямая загрузка картинок предметов (без общего кэша assets.js): <img> + onload.
+// Если файла нет (404), показываем иконку «неизвестный предмет», а в консоль пишем путь.
+const directImgs = new Map();
+function directImg(url) {
+  let e = directImgs.get(url);
+  if (!e) {
+    const img = new Image();
+    e = { img, ok: false, fail: false };
+    img.onload = () => { e.ok = true; };
+    img.onerror = () => { e.fail = true; console.warn('render.js: не загрузилась картинка', url); };
+    img.src = url;
+    directImgs.set(url, e);
+  }
+  if (e.ok && e.img.naturalWidth > 0) return e.img;
+  if (e.fail && url !== PATHS.unknownItemIcon) return directImg(PATHS.unknownItemIcon);
+  return null;
+}
+const itemImg = (url) => (url ? directImg(url) : null);
 
 const bgImg = (name) => (name ? cached('b:' + name,
   () => Assets.getCachedAssetImage && Assets.getCachedAssetImage('backgrounds', name),
@@ -107,17 +124,36 @@ function waitEffect(name, timeoutMs = 1500) {
 // ---------------------------------------------------------------------------
 // 2. Раскладка меха (joints) — общая для арены и превью ангара
 // ---------------------------------------------------------------------------
-function itemUrl(it) { return (it && ((it.raw && it.raw.imageUrl) || it.imageUrl)) || null; }
+// ВАЖНО: в боевом мехе item.raw — СЫРАЯ запись items.json (её регистрирует mech.js): в ней нет
+// imageUrl и размеров. Картинку, размеры и attachment (в т.ч. синтетические) даёт items.js.
+function normItem(it) {
+  if (!it) return null;
+  try {
+    return (Items.getItemById && Items.getItemById(it.id))
+      || (Items.getItemByName && it.name && Items.getItemByName(it.name)) || null;
+  } catch (e) { return null; }
+}
+
+function itemUrl(it) {
+  const n = normItem(it);
+  return (n && n.imageUrl) || (it && it.imageUrl) || null;
+}
+
+function itemAttachment(it) {
+  const n = normItem(it);
+  return (n && n.attachment) || (it && (it.attachment || (it.raw && it.raw.attachment))) || null;
+}
 
 function itemSize(it) {
   const img = itemImg(itemUrl(it));
   if (img) return { w: img.naturalWidth || img.width, h: img.naturalHeight || img.height, real: true };
-  const r = (it && it.raw) || it || {};
+  const n = normItem(it);
+  const r = n || (it && it.raw) || it || {};
   return { w: r.width || 160, h: r.height || 160, real: false };
 }
 
 function ownAnchor(it, size) {
-  const a = (it && (it.attachment || (it.raw && it.raw.attachment))) || null;
+  const a = itemAttachment(it);
   if (a && typeof a.x === 'number' && typeof a.y === 'number') return { x: a.x, y: a.y };
   if (a && a.torso && typeof a.torso.x === 'number') return { x: a.torso.x, y: a.torso.y };
   const t = it && it.type;
@@ -137,7 +173,7 @@ function buildLayout(mech) {
   const ts = itemSize(torso);
   sig += ts.real ? 1 : 0;
   parts.torso = { item: torso, x: 0, y: 0, w: ts.w, h: ts.h };
-  const ta = torso.attachment || {};
+  const ta = itemAttachment(torso) || {};
 
   const place = (key, item, joint, fallback) => {
     if (!item) return;
@@ -311,8 +347,8 @@ function renderViewOff(v) {
 function partWorldPos(v, key) {
   const p = v.layout.parts[key] || v.layout.parts.torso;
   if (!p) return { x: v.x, y: -v.lift - 80 };
-  const lx = p.x + p.w / 2 - v.layout.ax;
-  const ly = p.y + p.h / 2 - v.layout.bottom;
+  const lx = (p.x + p.w / 2 - v.layout.ax) * MECH_SCALE;
+  const ly = (p.y + p.h / 2 - v.layout.bottom) * MECH_SCALE;
   return { x: v.x + facingSign(v) * lx, y: -v.lift + ly };
 }
 
@@ -598,7 +634,7 @@ export function createRenderer(canvas, options = {}) {
 
   function drawShadow(v) {
     if (v.layout.empty) return;
-    const w = Math.max(160, (v.layout.rect.r - v.layout.rect.l) * 0.9) * (1 - clamp(v.lift / 400, 0, 0.5));
+    const w = Math.max(120, (v.layout.rect.r - v.layout.rect.l) * 0.9 * MECH_SCALE) * (1 - clamp(v.lift / 400, 0, 0.5));
     const sh = bgImg(SHADOW_NAME);
     ctx.save();
     ctx.globalAlpha = 0.55 * v.alpha;
@@ -620,7 +656,7 @@ export function createRenderer(canvas, options = {}) {
     const sx = v.shakeT > 0 ? Math.sin(time * 90) * 6 * (v.shakeT / 0.3) : 0;
     ctx.save();
     ctx.globalAlpha = v.alpha;
-    ctx.drawImage(v.off, v.x - v.ox + sx, -v.lift + v.sink - v.oy);
+    ctx.drawImage(v.off, v.x - v.ox * MECH_SCALE + sx, -v.lift + v.sink - v.oy * MECH_SCALE, v.off.width * MECH_SCALE, v.off.height * MECH_SCALE);
     ctx.restore();
   }
 
