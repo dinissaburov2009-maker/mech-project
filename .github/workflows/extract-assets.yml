@@ -1,0 +1,80 @@
+name: Extract SWF Assets
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Install Java and tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-17-jre-headless wget unzip p7zip-full
+
+      - name: Download FFDec
+        run: |
+          wget -q https://github.com/jindrapetrik/jpexs-decompiler/releases/download/version21.0.2/ffdec_21.0.2.zip -O ffdec.zip
+          unzip -q ffdec.zip -d ffdec_tool
+          ls -la ffdec_tool
+
+      - name: Extract all SWF files
+        run: |
+          ffdec() {
+            java -Xmx3g -jar ffdec_tool/ffdec.jar "$@"
+          }
+
+          rm -rf extracted
+          mkdir -p extracted
+
+          for f in raw_assets/*.swf; do
+            [ -f "$f" ] || continue
+            name=$(basename "$f" .swf)
+            out="extracted/$name"
+            mkdir -p "$out"
+            echo "=== Extracting $name ==="
+            if [ "$name" = "bmmClientCC" ]; then
+              ffdec -export script,image,sprite,symbolClass "$out" "$f" || true
+            else
+              ffdec -export all "$out" "$f" || true
+            fi
+          done
+
+          echo "=== Summary ==="
+          find extracted -maxdepth 2 -type d
+
+      - name: Build asset catalog
+        run: |
+          python3 - << 'EOF'
+          import os, json
+          catalog = {}
+          for swf in sorted(os.listdir("extracted")):
+              p = os.path.join("extracted", swf)
+              if not os.path.isdir(p): continue
+              catalog[swf] = {}
+              for root, dirs, files in os.walk(p):
+                  rel = os.path.relpath(root, p)
+                  if files:
+                      catalog[swf][rel] = sorted(files)[:30]
+          with open("extracted/catalog_preview.json", "w") as f:
+              json.dump(catalog, f, indent=2)
+          EOF
+
+      - name: Commit extracted assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A extracted
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Extract SWF assets (with bmmClientCC sprites)"
+            git push
+          fi
