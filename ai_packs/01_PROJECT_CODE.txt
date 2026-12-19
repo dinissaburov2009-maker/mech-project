@@ -1,4 +1,4 @@
-# PACK: 01_PROJECT_CODE.txt | FILES: 16
+# PACK: 01_PROJECT_CODE.txt | FILES: 16 | AS_ROOT: extracted/bmmClientCC/scripts
 
 ======================================================================
 FILE: index.html
