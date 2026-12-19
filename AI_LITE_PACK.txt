@@ -1,5 +1,5 @@
 === SUPER MECHS WEB PROJECT — LITE ENGINE & ASSETS PACK ===
-Filtered gameplay code files: 1198 (out of 5347 core files)
+Filtered gameplay code files: 1200 (out of 5349 core files)
 
 --- MUSIC (10) ---
 sorted/audio/music/music2.mp3
@@ -505,11 +505,13 @@ extracted/bmmClientCC/image/2326.png
 .nojekyll
 css/style.css
 index.html
+js/ai.js
 js/assets.js
 js/audio.js
 js/battle.js
 js/config.js
 js/items.js
+js/main.js
 js/mech.js
 js/render.js
 README.md
@@ -2686,6 +2688,282 @@ prepare();
 </script>
 </body>
 </html>
+
+
+
+===== FILE: js/ai.js =====
+// js/ai.js — тактический ИИ-бот Super Mechs Web (файл 10 из 13).
+//
+// Контракт с battle.js:
+//   export function nextAction(battle, side, level) -> action
+//   action = { type:'use', key, cell? } | { type:'walk'|'jump', dir:-1|1 } | { type:'cooldown' }
+//          | { type:'drone', on:boolean } | { type:'endTurn' }
+//
+// Как думает бот:
+//   1) Включает/выключает дрона (стоит 0 AP).
+//   2) Перебирает последовательности действий (глубина = оставшиеся AP, максимум 2)
+//      на КОПИИ боя с «средними» бросками урона (rng = 0.5).
+//   3) Оценивает итоговое состояние: HP, перегрев, энергия, угроза от врага
+//      на следующем ходу, собственный потенциал урона.
+//   4) Возвращает ПЕРВОЕ действие лучшей последовательности (или endTurn).
+//
+// Уровни сложности 1..5 (экспортируются как AI_LEVELS для main.js).
+
+import { ARENA } from './config.js';
+
+export const AI_LEVELS = Object.freeze([
+  Object.freeze({ id: 1, name: 'Новичок' }),
+  Object.freeze({ id: 2, name: 'Лёгкий' }),
+  Object.freeze({ id: 3, name: 'Средний' }),
+  Object.freeze({ id: 4, name: 'Сложный' }),
+  Object.freeze({ id: 5, name: 'Эксперт' }),
+]);
+
+// depth — максимум действий в плане; threatW — вес угрозы от врага; noise — случайный шум оценки;
+// randomP — шанс сделать случайное действие; useDrone — использовать ли дрона; energyW — вес энергии.
+const LEVEL_CFG = {
+  1: { depth: 1, threatW: 0,   noise: 40, randomP: 0.40, useDrone: false, energyW: 0 },
+  2: { depth: 1, threatW: 0.3, noise: 15, randomP: 0.15, useDrone: true,  energyW: 0 },
+  3: { depth: 2, threatW: 0.6, noise: 6,  randomP: 0.05, useDrone: true,  energyW: 4 },
+  4: { depth: 2, threatW: 1.0, noise: 2,  randomP: 0,    useDrone: true,  energyW: 6 },
+  5: { depth: 2, threatW: 1.2, noise: 0,  randomP: 0,    useDrone: true,  energyW: 8 },
+};
+
+const DMG_KEYS = [['phyDmg', 'phy'], ['expDmg', 'exp'], ['eleDmg', 'ele']];
+const NODE_LIMIT = 4000;
+const WIN_SCORE = 1e6;
+
+// ---------------------------------------------------------------------------
+// утилиты
+// ---------------------------------------------------------------------------
+const num = (v) => (typeof v === 'number' && isFinite(v) ? v : 0);
+const mid = (v) => (Array.isArray(v) ? (num(v[0]) + num(v[1] != null ? v[1] : v[0])) / 2 : num(v));
+const rangeOf = (v, def) => (Array.isArray(v) ? [num(v[0]), num(v[1] != null ? v[1] : v[0])] : def);
+const clampLevel = (l) => Math.max(1, Math.min(5, Math.round(num(l)) || 1));
+
+const sizeOf = () => (ARENA && ARENA.SIZE) || 10;
+
+function cloneBattle(b) {
+  const c = Object.create(Object.getPrototypeOf(b));
+  Object.assign(c, b);
+  c.rng = () => 0.5;                                  // средний бросок урона
+  c.fighters = b.fighters.map((f) => ({
+    ...f,
+    resist: { ...f.resist },
+    used: new Set(f.used),
+    weapons: f.weapons.map((w) => ({ ...w })),
+  }));
+  return c;
+}
+
+/** Ожидаемый урон оружия w по цели t (по среднему броску, с учётом резистов). */
+function expectedDamage(w, t) {
+  const s = w.stats || {};
+  let total = 0;
+  for (const [key, rk] of DMG_KEYS) {
+    if (!s[key]) continue;
+    const m = mid(s[key]);
+    if (m <= 0) continue;
+    total += Math.max(1, m - num(t.resist[rk]));
+  }
+  // побочные эффекты переводим в «условный урон»
+  if (num(s.eneDmg)) total += Math.min(num(s.eneDmg), t.energy) * 0.25 + Math.max(0, num(s.eneDmg) - t.energy);
+  if (num(s.heaDmg)) total += num(s.heaDmg) * 0.2;
+  for (const k of ['phyResDmg', 'expResDmg', 'eleResDmg']) if (num(s[k])) total += num(s[k]) * 1.5;
+  for (const k of ['eneCapDmg', 'eneRegDmg', 'heaCapDmg', 'heaColDmg']) if (num(s[k])) total += num(s[k]) * 0.4;
+  return total;
+}
+
+function weaponRange(w, size) {
+  if (w.stats && w.stats.range) return rangeOf(w.stats.range, [1, size]);
+  return w.kind === 'stomp' ? [1, 1] : [1, size];
+}
+
+/** Лучший суммарный урон за `shots` выстрелов с дистанции d (энергия учитывается жадно). */
+function bestShots(f, t, d, shots, size) {
+  if (shots <= 0) return 0;
+  const list = [];
+  for (const w of f.weapons) {
+    if (w.kind === 'drone' || w.kind === 'teleport' || w.usesLeft <= 0) continue;
+    if (w.kind === 'hook' || w.kind === 'charge') {
+      // hook/charge сами сближают; урона может не быть — считаем только если он есть
+      if (w.kind === 'hook' && w.stats.range) {
+        const [a, b] = weaponRange(w, size);
+        if (d < a || d > b) continue;
+      }
+    } else {
+      const [a, b] = weaponRange(w, size);
+      if (d < a || d > b) continue;
+    }
+    const dmg = expectedDamage(w, t);
+    if (dmg <= 0) continue;
+    list.push({ dmg, cost: num(w.stats.eneCost) });
+  }
+  list.sort((x, y) => y.dmg - x.dmg);
+  let energy = f.energy; let total = 0; let n = 0;
+  for (const it of list) {
+    if (n >= shots) break;
+    if (it.cost > energy) continue;
+    energy -= it.cost; total += it.dmg; n++;
+  }
+  return total;
+}
+
+/** Потенциал урона бойца f по t на его ближайшем ходу с дистанции d (с возможностью один раз подвинуться). */
+function potential(f, t, d, ap, size) {
+  let best = bestShots(f, t, d, ap, size);
+  if (ap >= 2) {
+    const moves = new Set();
+    for (const step of [f.walk, f.jump]) {
+      if (step > 0) { moves.add(d + step); moves.add(d - step); }
+    }
+    for (let dd of moves) {
+      dd = Math.max(1, Math.min(size - 1, dd));
+      best = Math.max(best, bestShots(f, t, dd, ap - 1, size));
+    }
+  }
+  return best;
+}
+
+// ---------------------------------------------------------------------------
+// оценка состояния
+// ---------------------------------------------------------------------------
+function evaluate(sim, side, cfg, apMax, size) {
+  const me = sim.fighters[side];
+  const foe = sim.fighters[1 - side];
+  if (sim.over) {
+    if (sim.winner === side) return WIN_SCORE;
+    if (sim.winner === 1 - side) return -WIN_SCORE;
+    return me.hp / me.hpMax >= foe.hp / foe.hpMax ? 50 : -50;   // ничья по лимиту ходов
+  }
+  let score = 0;
+  const myHp = me.hp / me.hpMax;
+  const foeHp = foe.hp / foe.hpMax;
+  score += 100 * myHp - 120 * foeHp;
+
+  // дрон выстрелит в конце хода
+  const dw = me.weapons.find((w) => w.kind === 'drone');
+  if (dw && me.droneActive && !me.shutdown && sim.active === side) {
+    const [a, b] = weaponRange(dw, size);
+    const d = Math.abs(me.cell - foe.cell);
+    if (d >= a && d <= b && dw.usesLeft > 0 && num(dw.stats.eneCost) <= me.energy) {
+      score += (expectedDamage(dw, foe) / foe.hpMax) * 120;
+    }
+  }
+
+  // перегрев
+  const heatFrac = me.heat / me.heatMax;
+  score -= Math.min(heatFrac, 1.5) * 6;
+  if (me.heat > me.heatMax) {
+    score -= 25;
+    if (me.heat - me.heatCooling > me.heatMax) score -= 80;   // полный Shutdown
+  }
+
+  // энергия
+  if (cfg.energyW) score -= (1 - me.energy / me.energyMax) * cfg.energyW;
+
+  // позиция: что смогу я и что сможет враг на следующем ходу
+  const d = Math.abs(me.cell - foe.cell);
+  const myPot = potential(me, foe, d, apMax, size);
+  score += (myPot / foe.hpMax) * 25;
+  if (cfg.threatW > 0) {
+    const threat = potential(foe, me, d, apMax, size);
+    score -= (threat / me.hpMax) * 40 * cfg.threatW;
+  }
+  return score;
+}
+
+// ---------------------------------------------------------------------------
+// поиск плана
+// ---------------------------------------------------------------------------
+function search(battle, side, cfg) {
+  const size = sizeOf(battle);
+  const apMax = Math.max(2, battle.ap || 2);
+  const rng = Math.random;
+  const root = cloneBattle(battle);
+  let nodes = 0;
+  let best = { score: -Infinity, first: null };
+
+  const noise = () => (cfg.noise ? (rng() - 0.5) * 2 * cfg.noise : 0);
+
+  // оценка «ничего не делать дальше» для корня (конец хода)
+  best = { score: evaluate(root, side, cfg, apMax, size) + noise(), first: { type: 'endTurn' } };
+
+  function legalMoves(sim) {
+    return sim.getLegalActions(side).filter((a) => a.type !== 'endTurn' && a.type !== 'drone');
+  }
+
+  function dfs(sim, depthLeft, first, penalty) {
+    if (depthLeft <= 0 || sim.over || sim.active !== side || sim.ap < 1) return;
+    for (const act of legalMoves(sim)) {
+      if (++nodes > NODE_LIMIT) return;
+      const child = cloneBattle(sim);
+      const before = child.ap;
+      const ev = child.perform(act);
+      if (!ev.length && child.ap === before) continue;           // действие ничего не изменило
+      const fa = first || act;
+      const pen = penalty + 0.01;
+      const score = evaluate(child, side, cfg, apMax, size) - pen + noise();
+      if (score > best.score) best = { score, first: fa };
+      dfs(child, depthLeft - 1, fa, pen);
+    }
+  }
+
+  dfs(root, Math.min(cfg.depth, Math.max(1, battle.ap)), null, 0);
+  return best.first;
+}
+
+function randomAction(battle, side) {
+  const acts = battle.getLegalActions(side).filter((a) => a.type !== 'endTurn' && a.type !== 'drone');
+  if (!acts.length) return { type: 'endTurn' };
+  return acts[Math.floor(Math.random() * acts.length)];
+}
+
+// ---------------------------------------------------------------------------
+// дрон
+// ---------------------------------------------------------------------------
+function droneDecision(battle, side, cfg) {
+  const f = battle.me(side);
+  const dw = f.weapons.find((w) => w.kind === 'drone');
+  if (!dw) return null;
+  let want = false;
+  if (cfg.useDrone) {
+    const cost = num(dw.stats.eneCost);
+    const heatAdd = num(dw.stats.heaCost);
+    want = dw.usesLeft > 0 && f.energy >= cost + 1 && f.heat + heatAdd <= f.heatMax;
+  }
+  if (want === f.droneActive) return null;
+  const legal = battle.getLegalActions(side).some((a) => a.type === 'drone' && a.on === want);
+  return legal ? { type: 'drone', on: want } : null;
+}
+
+// ---------------------------------------------------------------------------
+// публичный API
+// ---------------------------------------------------------------------------
+export function nextAction(battle, side, level = 1) {
+  if (!battle || battle.over) return { type: 'endTurn' };
+  const s = side == null ? battle.active : side;
+  if (battle.active !== s) return { type: 'endTurn' };
+  const cfg = LEVEL_CFG[clampLevel(level)];
+
+  const drone = droneDecision(battle, s, cfg);
+  if (drone) return drone;
+
+  const legal = battle.getLegalActions(s);
+  if (!legal.some((a) => a.type !== 'endTurn' && a.type !== 'drone')) return { type: 'endTurn' };
+
+  if (cfg.randomP > 0 && Math.random() < cfg.randomP) return randomAction(battle, s);
+
+  try {
+    const act = search(battle, s, cfg);
+    return act || { type: 'endTurn' };
+  } catch (e) {
+    console.warn('ai.nextAction: ошибка поиска, беру простое действие', e);
+    return randomAction(battle, s);
+  }
+}
+
+export const AI_VERIFY = Object.freeze({ NODE_LIMIT, LEVELS: 5 });
 
 
 
@@ -5134,6 +5412,471 @@ export function createItemInstance(itemOrId, maxed = true) {
 
 
 
+===== FILE: js/main.js =====
+// js/main.js — точка входа Super Mechs Web.
+// Вызывается из index.html: main.init() после первого касания (звук уже разблокирован).
+//
+// Что делает:
+//   - грузит данные (Mech.initMech) и сохранённое состояние;
+//   - меню: кнопка музыки, монеты, музыка по экранам;
+//   - «Быстрый бой»: выбор арены, сложности бота (1..5), меха игрока -> startBattle();
+//   - Arena Shop: уровни улучшений (цены в исходниках не подтверждены -> уровни бесплатные);
+//   - если ангара нет или мех пустой, собирает стартовый мех автоматически (мех в сохранении не меняется);
+//   - если рядом лежат hangar.js / campaign.js, подключает их (init / onShow).
+//
+// Экспорт для hangar.js / campaign.js: init, startQuickBattle, makeBotBuild, toBattleMech, getSelection.
+
+import * as CFG from './config.js';
+import * as Audio from './audio.js';
+import * as Mech from './mech.js';
+import { AI_LEVELS } from './ai.js';
+import { startBattle } from './battle.js';
+
+const $ = (id) => document.getElementById(id);
+const toast = (t) => { if (typeof window !== 'undefined' && window.toast) window.toast(t); };
+
+// ---------------------------------------------------------------------------
+// сохранение выбора (отдельный ключ, чтобы не пересекаться с audio.js и mech.js)
+// ---------------------------------------------------------------------------
+const MAIN_KEY = 'smw_main_v1';
+const sel = { arena: 1, ai: 3, mech: 0, coins: (CFG.START && CFG.START.arenaCoins) || 0 };
+
+function loadSel() {
+  try {
+    const raw = localStorage.getItem(MAIN_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (Number.isInteger(d.arena)) sel.arena = d.arena;
+    if (Number.isInteger(d.ai)) sel.ai = Math.max(1, Math.min(5, d.ai));
+    if (Number.isInteger(d.mech)) sel.mech = Math.max(0, Math.min(Mech.getMechCount() - 1, d.mech));
+    if (Number.isFinite(d.coins)) sel.coins = d.coins;
+  } catch (e) { /* нет хранилища или битые данные */ }
+}
+
+function saveSel() {
+  try { localStorage.setItem(MAIN_KEY, JSON.stringify(sel)); } catch (e) { /* ignore */ }
+}
+
+export function getSelection() { return { ...sel }; }
+
+// ---------------------------------------------------------------------------
+// генератор мехов бота (и стартового меха игрока)
+// ---------------------------------------------------------------------------
+const WANT_TIER = ['common', 'rare', 'epic', 'legendary', 'mythical'];
+const TIER_RANK = { common: 0, rare: 1, epic: 2, legendary: 3, mythical: 4, divine: 5 };
+
+function shuffle(a) {
+  const r = a.slice();
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [r[i], r[j]] = [r[j], r[i]];
+  }
+  return r;
+}
+
+function pickRef(item, level) {
+  const tiers = Mech.itemTiers(item);
+  if (!tiers.length) return null;
+  const want = WANT_TIER[Math.max(0, Math.min(4, level - 1))];
+  let tier;
+  if (tiers.includes(want)) tier = want;
+  else {
+    const last = tiers[tiers.length - 1];
+    tier = TIER_RANK[want] > TIER_RANK[last] ? last : tiers[0];
+  }
+  const maxLv = Mech.itemMaxLevel(item, tier);
+  const frac = Math.min(1, 0.3 + 0.14 * level);
+  return Mech.makeItemRef(item.id, tier, Math.floor(maxLv * frac));
+}
+
+/** Пробует поставить случайный подходящий предмет в слот так, чтобы не было перегруза. */
+function tryFill(build, slotId, level, shop) {
+  const cands = shuffle(Mech.getItemsForSlot(slotId)).slice(0, 16);
+  for (const item of cands) {
+    const ref = pickRef(item, level);
+    if (!ref) continue;
+    if (!Mech.canEquip(build, slotId, ref).ok) continue;
+    build.slots[slotId] = ref;
+    const st = Mech.computeMechStats(build, { shop });
+    if (!st.overweight && st.overloadKg <= 0 && st.hp >= 1) return true;
+    delete build.slots[slotId];
+  }
+  return false;
+}
+
+/** Улучшения Arena Shop у бота растут с уровнем сложности. */
+function botShop(level) {
+  const shop = {};
+  for (const c of Mech.SHOP_CATEGORIES) {
+    shop[c] = Math.floor((Mech.shopMaxLevel(c) * (level - 1)) / 8);
+  }
+  return shop;
+}
+
+/**
+ * Собирает случайный мех под уровень 1..5.
+ * Возвращает { build, shop } или null, если не удалось.
+ */
+export function makeBotBuild(level = 3, name = 'Бот', shop = botShop(level)) {
+  const lv = Math.max(1, Math.min(5, Math.round(level) || 1));
+  const plan = ['top1'];
+  if (lv >= 3) plan.push('top2');
+  for (let i = 1; i <= Math.min(4, lv); i++) plan.push('side' + i);
+  if (lv >= 2 && Math.random() < 0.7) plan.push('drone');
+  for (let i = 1; i <= Math.min(6, lv + 1); i++) plan.push('module' + i);
+  if (lv >= 4) {
+    if (Math.random() < 0.4) plan.push('hook');
+    if (Math.random() < 0.4) plan.push('charge');
+    if (Math.random() < 0.3) plan.push('teleporter');
+  }
+
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const build = Mech.createEmptyBuild(name);
+    if (!tryFill(build, 'torso', lv, shop)) continue;
+    if (!tryFill(build, 'legs', lv, shop)) continue;
+    for (const slot of plan) tryFill(build, slot, lv, shop);
+    if (Mech.getBattleMech(build, { shop })) return { build, shop };
+  }
+  return null;
+}
+
+export function toBattleMech(build, shop) {
+  return Mech.getBattleMech(build, shop ? { shop } : {});
+}
+
+// ---------------------------------------------------------------------------
+// мех игрока
+// ---------------------------------------------------------------------------
+function resolvePlayerMech(index) {
+  const v = Mech.validateMech(index);
+  if (v && v.ok) {
+    const mech = Mech.getBattleMechByIndex(index);
+    if (mech) return { mech, name: (Mech.getMech(index) || {}).name || `Мех ${index + 1}`, starter: false };
+  }
+  const onlyEmpty = v && v.errors.length > 0 && v.errors.every((e) => e.code === 'NO_TORSO' || e.code === 'NO_LEGS');
+  if (onlyEmpty) {
+    const made = makeBotBuild(3, 'Стартовый мех', Mech.getShop());
+    if (made) {
+      const mech = toBattleMech(made.build, made.shop);
+      if (mech) return { mech, name: 'Стартовый мех', starter: true };
+    }
+    toast('Не удалось собрать стартовый мех');
+    return null;
+  }
+  toast((v && v.errors[0] && v.errors[0].message) || 'Мех не готов к бою');
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// быстрый бой
+// ---------------------------------------------------------------------------
+let starting = false;
+
+export async function startQuickBattle(opts = {}) {
+  if (starting) return;
+  starting = true;
+  try {
+    const arenaId = opts.arena != null ? opts.arena : sel.arena;
+    const level = opts.ai != null ? opts.ai : sel.ai;
+    const mechIndex = opts.mech != null ? opts.mech : sel.mech;
+
+    const player = resolvePlayerMech(mechIndex);
+    if (!player) return;
+    const enemyName = 'Бот: ' + ((AI_LEVELS[level - 1] || {}).name || 'ур. ' + level);
+    const enemy = makeBotBuild(level, enemyName);
+    if (!enemy) { toast('Не удалось собрать мех бота'); return; }
+    const enemyMech = toBattleMech(enemy.build, enemy.shop);
+    if (!enemyMech) { toast('Мех бота получился некорректным, попробуй ещё раз'); return; }
+
+    if (player.starter) toast('Ангара пока нет: собран стартовый мех');
+
+    await startBattle({
+      mechA: player.mech,
+      mechB: enemyMech,
+      arenaId,
+      aiLevel: level,
+      names: [player.name, enemyName],
+      playerSide: 0,
+      startIndex: Math.floor(Math.random() * ((CFG.ARENA.START_POSITIONS || [[4, 5]]).length)),
+    });
+  } catch (err) {
+    console.error('startQuickBattle:', err);
+    toast('Ошибка запуска боя: открой консоль браузера');
+  } finally {
+    starting = false;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// экран выбора арены
+// ---------------------------------------------------------------------------
+function renderArenaSelect() {
+  const list = $('arena-list');
+  if (list) {
+    list.innerHTML = '';
+    for (const a of CFG.ARENAS) {
+      const card = document.createElement('div');
+      card.className = 'card' + (a.id === sel.arena ? ' selected' : '');
+      card.dataset.arena = String(a.id);
+      const img = document.createElement('img');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.src = CFG.urlBackground(a.background);
+      img.onerror = () => { img.style.visibility = 'hidden'; };
+      const title = document.createElement('div');
+      title.className = 'card-title';
+      title.textContent = a.name;
+      card.append(img, title);
+      list.appendChild(card);
+    }
+  }
+
+  const lv = $('ai-level-list');
+  if (lv) {
+    lv.innerHTML = '';
+    for (const l of AI_LEVELS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (l.id === sel.ai ? ' active' : '');
+      b.dataset.level = String(l.id);
+      b.textContent = `${l.id}. ${l.name}`;
+      lv.appendChild(b);
+    }
+  }
+  renderMechTabs();
+}
+
+function renderMechTabs() {
+  const tabs = $('arena-mech-tabs');
+  if (!tabs) return;
+  const count = Mech.getMechCount();
+  tabs.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    const build = Mech.getMech(i) || {};
+    const v = Mech.validateMech(i);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tab' + (i === sel.mech ? ' active' : '');
+    b.dataset.mech = String(i);
+    b.textContent = (build.name || `Мех ${i + 1}`) + (v && v.ok ? '' : ' (пусто)');
+    tabs.appendChild(b);
+  }
+}
+
+function bindArenaSelect() {
+  const list = $('arena-list');
+  if (list) {
+    list.addEventListener('click', (e) => {
+      const card = e.target.closest('.card');
+      if (!card) return;
+      sel.arena = Number(card.dataset.arena) || 1;
+      list.querySelectorAll('.card').forEach((c) => c.classList.toggle('selected', c === card));
+      saveSel();
+    });
+  }
+  const lv = $('ai-level-list');
+  if (lv) {
+    lv.addEventListener('click', (e) => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      sel.ai = Number(chip.dataset.level) || 1;
+      lv.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c === chip));
+      saveSel();
+    });
+  }
+  const tabs = $('arena-mech-tabs');
+  if (tabs) {
+    tabs.addEventListener('click', (e) => {
+      const tab = e.target.closest('.tab');
+      if (!tab) return;
+      sel.mech = Number(tab.dataset.mech) || 0;
+      tabs.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t === tab));
+      saveSel();
+    });
+  }
+  const go = $('btn-start-battle');
+  if (go) go.addEventListener('click', () => { startQuickBattle(); });
+}
+
+// ---------------------------------------------------------------------------
+// Arena Shop
+// ---------------------------------------------------------------------------
+const SHOP_NAMES = {
+  energy_capacity: 'Ёмкость энергии',
+  energy_regeneration: 'Регенерация энергии',
+  energy_damage: 'Урон по энергии',
+  heat_capacity: 'Ёмкость тепла',
+  heat_cooling: 'Охлаждение',
+  heat_damage: 'Тепловой урон',
+  physical_damage: 'Физический урон',
+  explosive_damage: 'Взрывной урон',
+  electric_damage: 'Электрический урон',
+  physical_resistance: 'Физ. сопротивление',
+  explosive_resistance: 'Взрыв. сопротивление',
+  electric_resistance: 'Электр. сопротивление',
+  total_hp: 'Общее HP',
+  backfire_reduction: 'Снижение отдачи',
+};
+
+function updateCoins() {
+  const t = 'Arena Coins: ' + sel.coins;
+  const m = $('menu-coins'); if (m) m.textContent = t;
+  const s = $('shop-coins'); if (s) s.textContent = String(sel.coins);
+}
+
+function renderShop() {
+  const list = $('shop-list');
+  if (!list) return;
+  const shop = Mech.getShop();
+  list.innerHTML = '';
+
+  const head = document.createElement('div');
+  head.className = 'card';
+  head.style.gridColumn = '1 / -1';
+  head.innerHTML = '<div class="card-title">Улучшения арены</div>' +
+    '<div class="card-sub">Цены в исходниках не подтверждены, поэтому уровни выставляются бесплатно. Улучшения действуют на твои мехи в бою.</div>';
+  const row = document.createElement('div');
+  row.className = 'card-row';
+  const bMax = document.createElement('button'); bMax.type = 'button'; bMax.className = 'btn btn-small'; bMax.textContent = 'Всё на максимум';
+  const bReset = document.createElement('button'); bReset.type = 'button'; bReset.className = 'btn btn-small'; bReset.textContent = 'Сбросить';
+  bMax.onclick = () => { Mech.maxShop(); renderShop(); };
+  bReset.onclick = () => { Mech.resetShop(); renderShop(); };
+  row.append(bMax, bReset);
+  head.appendChild(row);
+  list.appendChild(head);
+
+  for (const cat of Mech.SHOP_CATEGORIES) {
+    const max = Mech.shopMaxLevel(cat);
+    const lvl = Math.max(0, Math.min(max, Number(shop[cat]) || 0));
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.cursor = 'default';
+
+    const title = document.createElement('div');
+    title.className = 'card-title';
+    title.textContent = SHOP_NAMES[cat] || cat;
+
+    const bonus = Mech.shopBonus(cat, lvl);
+    const sub = document.createElement('div');
+    sub.className = 'card-sub';
+    sub.textContent = `Уровень ${lvl}/${max}` + (typeof bonus === 'number' && lvl > 0 ? ` (+${bonus})` : '');
+
+    const pips = document.createElement('div');
+    pips.className = 'shop-level';
+    for (let i = 0; i < max; i++) {
+      const p = document.createElement('span');
+      p.className = 'shop-pip' + (i < lvl ? ' on' : '');
+      pips.appendChild(p);
+    }
+
+    const ctl = document.createElement('div');
+    ctl.className = 'card-row';
+    const minus = document.createElement('button'); minus.type = 'button'; minus.className = 'btn btn-small'; minus.textContent = '−';
+    const plus = document.createElement('button'); plus.type = 'button'; plus.className = 'btn btn-small'; plus.textContent = '+';
+    minus.disabled = lvl <= 0; plus.disabled = lvl >= max;
+    minus.onclick = () => { Mech.setShopLevel(cat, lvl - 1); renderShop(); };
+    plus.onclick = () => { Mech.setShopLevel(cat, lvl + 1); renderShop(); };
+    ctl.append(minus, plus);
+
+    card.append(title, sub, pips, ctl);
+    list.appendChild(card);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// музыка и меню
+// ---------------------------------------------------------------------------
+function updateMusicButton() {
+  const b = $('btn-music');
+  if (!b) return;
+  let on = true;
+  try { on = Audio.isMusicEnabled(); } catch (e) { /* ignore */ }
+  b.textContent = 'Музыка: ' + (on ? 'вкл' : 'выкл');
+}
+
+function bindMenu() {
+  const b = $('btn-music');
+  if (b) {
+    b.addEventListener('click', () => {
+      try { Audio.toggleMusic(); } catch (e) { console.warn('toggleMusic:', e); }
+      updateMusicButton();
+      try { if (window.getScreen && window.getScreen() === 'menu') Audio.playMusic('menu'); } catch (e) { /* ignore */ }
+    });
+  }
+}
+
+function music(ctx) { try { Audio.playMusic(ctx); } catch (e) { /* ignore */ } }
+
+// ---------------------------------------------------------------------------
+// необязательные модули: ангар и кампания
+// ---------------------------------------------------------------------------
+const optional = { hangar: null, campaign: null };
+
+async function tryImport(path) {
+  try { return await import(path); }
+  catch (err) { console.info('main.js: нет модуля', path); return null; }
+}
+
+async function loadOptional() {
+  optional.hangar = await tryImport('./hangar.js');
+  optional.campaign = await tryImport('./campaign.js');
+  for (const key of ['hangar', 'campaign']) {
+    const m = optional[key];
+    if (m && typeof m.init === 'function') {
+      try { await m.init(); } catch (e) { console.error(key + '.init:', e); }
+    }
+  }
+}
+
+function onScreen(name) {
+  if (name === 'menu') { music('menu'); updateMusicButton(); updateCoins(); return; }
+  if (name === 'arena-select') { renderMechTabs(); return; }
+  if (name === 'shop') { updateCoins(); renderShop(); return; }
+  if (name === 'hangar' || name === 'campaign') {
+    const m = optional[name];
+    if (!m) {
+      toast(name === 'hangar' ? 'Ангар пока не добавлен' : 'Кампания пока не добавлена');
+      if (window.showScreen) window.showScreen('menu');
+      return;
+    }
+    if (name === 'hangar') music('hangar');
+    if (typeof m.onShow === 'function') {
+      try { m.onShow(); } catch (e) { console.error(name + '.onShow:', e); }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// запуск
+// ---------------------------------------------------------------------------
+let initPromise = null;
+
+export function init() {
+  if (!initPromise) initPromise = doInit();
+  return initPromise;
+}
+
+async function doInit() {
+  try {
+    if (!Mech.isReady()) await Mech.initMech();
+  } catch (err) {
+    console.error('main.init: Mech.initMech:', err);
+    toast('Не загрузился data/items.json: открой консоль браузера');
+    return;
+  }
+  loadSel();
+  renderArenaSelect();
+  bindArenaSelect();
+  bindMenu();
+  updateMusicButton();
+  updateCoins();
+  window.addEventListener('screenchange', (e) => onScreen(e && e.detail && e.detail.screen));
+  await loadOptional();
+  music('menu');
+}
+
+
+
 ===== FILE: js/mech.js =====
 // js/mech.js
 // Mech builds for Super Mechs Web: slots, weight/overload, stat resolving,
@@ -6142,7 +6885,6 @@ export function resetAll() {
 
 import { ARENA, ANIM, MECH_LAYERS, ARENAS } from './config.js';
 import * as Assets from './assets.js';
-import * as Items from './items.js';
 
 const CELL = ARENA.CELL_PX;
 const SIZE = ARENA.SIZE;
@@ -6157,7 +6899,6 @@ const FLOOR_TOP = -34;         // верх пола относительно з�
 const ZOOM_MIN = 0.45;
 const ZOOM_MAX = 1;
 const JUMP_HEIGHT = 130;
-const MECH_SCALE = 0.6;        // спрайты предметов крупные (торс ~200px, оружие ~300px) — в арене мех уменьшается
 const BREATH_PX = (ANIM.BREATHING_AMPLITUDE || 10) / 2; // размах дыхания ±5px
 const OFF_PAD = 40;
 const SHADOW_NAME = 'mcMechShadow';
@@ -6241,33 +6982,17 @@ function waitEffect(name, timeoutMs = 1500) {
 // ---------------------------------------------------------------------------
 // 2. Раскладка меха (joints) — общая для арены и превью ангара
 // ---------------------------------------------------------------------------
-// ВАЖНО: в боевом мехе item.raw — СЫРАЯ запись items.json (её регистрирует mech.js): в ней нет
-// imageUrl и размеров. Картинку, размеры и attachment (в т.ч. синтетические) даёт items.js.
-function normItem(it) {
-  if (!it) return null;
-  try { return (Items.getItemById && Items.getItemById(it.id)) || null; } catch (e) { return null; }
-}
-
-function itemUrl(it) {
-  const n = normItem(it);
-  return (n && n.imageUrl) || (it && it.imageUrl) || null;
-}
-
-function itemAttachment(it) {
-  const n = normItem(it);
-  return (n && n.attachment) || (it && (it.attachment || (it.raw && it.raw.attachment))) || null;
-}
+function itemUrl(it) { return (it && ((it.raw && it.raw.imageUrl) || it.imageUrl)) || null; }
 
 function itemSize(it) {
   const img = itemImg(itemUrl(it));
   if (img) return { w: img.naturalWidth || img.width, h: img.naturalHeight || img.height, real: true };
-  const n = normItem(it);
-  const r = n || (it && it.raw) || it || {};
+  const r = (it && it.raw) || it || {};
   return { w: r.width || 160, h: r.height || 160, real: false };
 }
 
 function ownAnchor(it, size) {
-  const a = itemAttachment(it);
+  const a = (it && (it.attachment || (it.raw && it.raw.attachment))) || null;
   if (a && typeof a.x === 'number' && typeof a.y === 'number') return { x: a.x, y: a.y };
   if (a && a.torso && typeof a.torso.x === 'number') return { x: a.torso.x, y: a.torso.y };
   const t = it && it.type;
@@ -6287,7 +7012,7 @@ function buildLayout(mech) {
   const ts = itemSize(torso);
   sig += ts.real ? 1 : 0;
   parts.torso = { item: torso, x: 0, y: 0, w: ts.w, h: ts.h };
-  const ta = itemAttachment(torso) || {};
+  const ta = torso.attachment || {};
 
   const place = (key, item, joint, fallback) => {
     if (!item) return;
@@ -6461,8 +7186,8 @@ function renderViewOff(v) {
 function partWorldPos(v, key) {
   const p = v.layout.parts[key] || v.layout.parts.torso;
   if (!p) return { x: v.x, y: -v.lift - 80 };
-  const lx = (p.x + p.w / 2 - v.layout.ax) * MECH_SCALE;
-  const ly = (p.y + p.h / 2 - v.layout.bottom) * MECH_SCALE;
+  const lx = p.x + p.w / 2 - v.layout.ax;
+  const ly = p.y + p.h / 2 - v.layout.bottom;
   return { x: v.x + facingSign(v) * lx, y: -v.lift + ly };
 }
 
@@ -6748,7 +7473,7 @@ export function createRenderer(canvas, options = {}) {
 
   function drawShadow(v) {
     if (v.layout.empty) return;
-    const w = Math.max(120, (v.layout.rect.r - v.layout.rect.l) * 0.9 * MECH_SCALE) * (1 - clamp(v.lift / 400, 0, 0.5));
+    const w = Math.max(160, (v.layout.rect.r - v.layout.rect.l) * 0.9) * (1 - clamp(v.lift / 400, 0, 0.5));
     const sh = bgImg(SHADOW_NAME);
     ctx.save();
     ctx.globalAlpha = 0.55 * v.alpha;
@@ -6770,7 +7495,7 @@ export function createRenderer(canvas, options = {}) {
     const sx = v.shakeT > 0 ? Math.sin(time * 90) * 6 * (v.shakeT / 0.3) : 0;
     ctx.save();
     ctx.globalAlpha = v.alpha;
-    ctx.drawImage(v.off, v.x - v.ox * MECH_SCALE + sx, -v.lift + v.sink - v.oy * MECH_SCALE, v.off.width * MECH_SCALE, v.off.height * MECH_SCALE);
+    ctx.drawImage(v.off, v.x - v.ox + sx, -v.lift + v.sink - v.oy);
     ctx.restore();
   }
 
@@ -64412,595 +65137,6 @@ package net.battleMechsMulti.screens
 
 
 
-===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/screens/BMScreenBattleOptions.as =====
-package net.battleMechsMulti.screens
-{
-   import flash.display.MovieClip;
-   import flash.display.Sprite;
-   import flash.display.StageQuality;
-   import flash.text.TextField;
-   import net.battleMechsMulti.managers.BMDataManager;
-   import net.battleMechsMulti.managers.BMScreensManager;
-   import net.battleMechsMulti.mobiles.BMPlayerProfile;
-   import net.battleMechsMulti.mobiles.buttons.BMButton;
-   import net.battleMechsMulti.mobiles.buttons.BMButton_pictureE;
-   
-   [Embed(source="/_assets/assets.swf", symbol="symbol3717")]
-   public class BMScreenBattleOptions extends BMBaseScreen
-   {
-      
-      public var mcIconsHolder:Sprite;
-      
-      public var mcButtonsHolder:Sprite;
-      
-      public var mcBackground:MovieClip;
-      
-      public var mcLines:MovieClip;
-      
-      public var mcSizer_btnBreathingOn:Sprite;
-      
-      public var mcSizer_btnBreathingOff:Sprite;
-      
-      public var mcSizer_btnParticlesMinus:Sprite;
-      
-      public var mcSizer_btnParticlesPlus:Sprite;
-      
-      public var mcSizer_btnQualityMinus:Sprite;
-      
-      public var mcSizer_btnQualityPlus:Sprite;
-      
-      public var mcSizer_btnMusicOn:Sprite;
-      
-      public var mcSizer_btnMusicOff:Sprite;
-      
-      public var mcSizer_btnSoundOn:Sprite;
-      
-      public var mcSizer_btnSoundOff:Sprite;
-      
-      public var mcSizer_btnPerformanceFrame:Sprite;
-      
-      public var mcSizer_btnPerformanceTimer1:Sprite;
-      
-      public var mcSizer_btnPerformanceTimer2:Sprite;
-      
-      public var mcSizer_btnPerformanceTimer3:Sprite;
-      
-      public var mcSizer_btnPerformanceTimer10:Sprite;
-      
-      public var mcSizer_btnSlowCPUOff:Sprite;
-      
-      public var mcSizer_btnSlowCPUOn:Sprite;
-      
-      public var mcSizer_btnBack:Sprite;
-      
-      public var mcButtonMarker_music:Sprite;
-      
-      public var mcButtonMarker_sound:Sprite;
-      
-      public var mcButtonMarker_breathing:Sprite;
-      
-      public var btnBreathingOn:BMButton;
-      
-      public var btnBreathingOff:BMButton;
-      
-      public var btnParticlesMinus:BMButton_pictureE;
-      
-      public var btnParticlesPlus:BMButton_pictureE;
-      
-      public var btnQualityMinus:BMButton_pictureE;
-      
-      public var btnQualityPlus:BMButton_pictureE;
-      
-      public var btnMusicOn:BMButton;
-      
-      public var btnMusicOff:BMButton;
-      
-      public var btnSoundOn:BMButton;
-      
-      public var btnSoundOff:BMButton;
-      
-      public var btnPerformanceFrame:BMButton;
-      
-      public var btnPerformanceTimer1:BMButton;
-      
-      public var btnPerformanceTimer2:BMButton;
-      
-      public var btnPerformanceTimer3:BMButton;
-      
-      public var btnPerformanceTimer10:BMButton;
-      
-      public var btnSlowCPUOff:BMButton;
-      
-      public var btnSlowCPUOn:BMButton;
-      
-      public var btnBack:BMButton_pictureE;
-      
-      public var txtTitle:TextField;
-      
-      public var txtMusic:TextField;
-      
-      public var txtSound:TextField;
-      
-      public var txtMechsBreathingTitle:TextField;
-      
-      public var txtParticleEffectsTitle:TextField;
-      
-      public var txtParticleEffectsLevel:TextField;
-      
-      public var txtQualityTitle:TextField;
-      
-      public var txtQualityLevel:TextField;
-      
-      private var _initialGameSettings:String;
-      
-      private var _firstRefresh:Boolean = true;
-      
-      public function BMScreenBattleOptions()
-      {
-         super();
-      }
-      
-      public function initialize() : void
-      {
-         generateSingletonClassesPointers("");
-         setLanguageManagerScreenName("options");
-      }
-      
-      public function refreshScreen() : void
-      {
-         var _loc2_:Function = null;
-         var _loc3_:Function = null;
-         var _loc4_:Function = null;
-         var _loc5_:Function = null;
-         var _loc6_:Function = null;
-         var _loc7_:Function = null;
-         var _loc8_:Function = null;
-         var _loc9_:Function = null;
-         var _loc10_:Function = null;
-         var _loc11_:Function = null;
-         var _loc12_:Function = null;
-         var _loc13_:Function = null;
-         if(this._firstRefresh)
-         {
-            if(dataM.runAsMobile == false)
-            {
-               screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnQualityMinus","pictureE");
-               screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnQualityPlus","pictureE");
-            }
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnBreathingOn","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnBreathingOff","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnParticlesMinus","pictureE");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnParticlesPlus","pictureE");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnMusicOn","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnMusicOff","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnSoundOn","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnSoundOff","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnPerformanceFrame","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnPerformanceTimer1","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnPerformanceTimer2","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnPerformanceTimer3","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnPerformanceTimer10","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnSlowCPUOff","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnSlowCPUOn","regular");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnBack","pictureE");
-            _loc2_ = this.breathingOnClicked;
-            _loc3_ = this.breathingOffClicked;
-            _loc4_ = this.particlesMinusClicked;
-            _loc5_ = this.particlesPlusClicked;
-            _loc6_ = this.qualityMinusClicked;
-            _loc7_ = this.qualityPlusClicked;
-            _loc8_ = this.musicOnClicked;
-            _loc9_ = this.musicOffClicked;
-            _loc10_ = this.soundOnClicked;
-            _loc11_ = this.soundOffClicked;
-            _loc12_ = this.performanceClicked;
-            _loc13_ = this.backClicked;
-            if(dataM.runAsMobile)
-            {
-               _loc2_ = null;
-               _loc3_ = null;
-               _loc4_ = null;
-               _loc5_ = null;
-               _loc6_ = null;
-               _loc7_ = null;
-               _loc8_ = null;
-               _loc9_ = null;
-               _loc10_ = null;
-               _loc11_ = null;
-               _loc12_ = null;
-               _loc13_ = null;
-            }
-            if(!dataM.runAsMobile)
-            {
-               this.btnQualityMinus.initialize("","",externalAssetsM.getAsset("general","interface_minus"),[],_loc6_,dataM.runAsMobile);
-               this.btnQualityPlus.initialize("","",externalAssetsM.getAsset("general","interface_plus"),[],_loc7_,dataM.runAsMobile);
-               this.btnQualityMinus.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-               this.btnQualityPlus.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            }
-            this.btnBreathingOn.initialize(getScreenText("on"),"blue",null,[],_loc2_,dataM.runAsMobile);
-            this.btnBreathingOff.initialize(getScreenText("off"),"blue",null,[],_loc3_,dataM.runAsMobile);
-            this.btnParticlesMinus.initialize("","",externalAssetsM.getAsset("general","interface_minus"),[],_loc4_,dataM.runAsMobile);
-            this.btnParticlesPlus.initialize("","",externalAssetsM.getAsset("general","interface_plus"),[],_loc5_,dataM.runAsMobile);
-            this.btnMusicOn.initialize(getScreenText("on"),"blue",null,[],_loc8_,dataM.runAsMobile);
-            this.btnMusicOff.initialize(getScreenText("off"),"blue",null,[],_loc9_,dataM.runAsMobile);
-            this.btnSoundOn.initialize(getScreenText("on"),"blue",null,[],_loc10_,dataM.runAsMobile);
-            this.btnSoundOff.initialize(getScreenText("off"),"blue",null,[],_loc11_,dataM.runAsMobile);
-            this.btnPerformanceFrame.initialize("FRAME","",null,["frame"],_loc12_,dataM.runAsMobile);
-            this.btnPerformanceTimer1.initialize("T1 : 15","",null,["timer1"],_loc12_,dataM.runAsMobile);
-            this.btnPerformanceTimer2.initialize("T2 : 35","",null,["timer2"],_loc12_,dataM.runAsMobile);
-            this.btnPerformanceTimer3.initialize("T3 : 45","",null,["timer3"],_loc12_,dataM.runAsMobile);
-            this.btnPerformanceTimer10.initialize("T10 : 100","",null,["timer10"],_loc12_,dataM.runAsMobile);
-            this.btnSlowCPUOff.initialize("SLOW OFF","",null,["slowOff"],_loc12_,dataM.runAsMobile);
-            this.btnSlowCPUOn.initialize("SLOW ON","",null,["slowOn"],_loc12_,dataM.runAsMobile);
-            this.btnBack.initialize("","",externalAssetsM.getAsset("general","interface_cancel"),null,_loc13_,dataM.runAsMobile);
-            this.btnBreathingOn.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnBreathingOff.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnParticlesMinus.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnParticlesPlus.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnMusicOn.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnMusicOff.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnSoundOn.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnSoundOff.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnBack.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.languageUpdate();
-            this._firstRefresh = false;
-         }
-         else if(lastLanguageID != dataM.languageID)
-         {
-            this.languageUpdate();
-         }
-         var _loc1_:BMPlayerProfile = dataM["player" + dataM.player1PlayerID + "Profile"];
-         this._initialGameSettings = _loc1_.gameSettings;
-         this.refreshButtons();
-         this.btnPerformanceFrame.visible = false;
-         this.btnPerformanceTimer1.visible = false;
-         this.btnPerformanceTimer2.visible = false;
-         this.btnPerformanceTimer3.visible = false;
-         this.btnPerformanceTimer10.visible = false;
-         this.btnSlowCPUOff.visible = false;
-         this.btnSlowCPUOn.visible = false;
-         if(dataM.specialUser || dataM.clientRunningLocally)
-         {
-            this.btnPerformanceFrame.visible = true;
-            this.btnPerformanceTimer1.visible = true;
-            this.btnPerformanceTimer2.visible = true;
-            this.btnPerformanceTimer3.visible = true;
-            this.btnPerformanceTimer10.visible = true;
-            this.btnSlowCPUOff.visible = true;
-            this.btnSlowCPUOn.visible = true;
-         }
-      }
-      
-      private function languageUpdate() : void
-      {
-         updateTextAndFormat(this.txtTitle,getScreenText("title"));
-         updateTextAndFormat(this.txtMusic,getScreenText("music"));
-         updateTextAndFormat(this.txtSound,getScreenText("sound"));
-         updateTextAndFormat(this.txtParticleEffectsTitle,getScreenText("particleEffects"));
-         updateTextAndFormat(this.txtMechsBreathingTitle,getScreenText("mechsBreathing"));
-         updateTextAndFormat(this.txtQualityTitle,getScreenText("quality"));
-         if(dataM.runAsMobile)
-         {
-            screensM.createMultipleTextsBitmap("battleOption_titles",[this.txtTitle,this.txtMusic,this.txtSound,this.txtParticleEffectsTitle,this.txtMechsBreathingTitle,this.txtQualityTitle],"",this);
-         }
-         this.btnBreathingOn.setButtonName(getScreenText("on"));
-         this.btnBreathingOff.setButtonName(getScreenText("off"));
-         this.btnMusicOn.setButtonName(getScreenText("on"));
-         this.btnMusicOff.setButtonName(getScreenText("off"));
-         this.btnSoundOn.setButtonName(getScreenText("on"));
-         this.btnSoundOff.setButtonName(getScreenText("off"));
-      }
-      
-      public function performanceClicked(param1:String) : void
-      {
-         switch(param1)
-         {
-            case "slowOff":
-               dataM.generalSpeedRatio = 1;
-               break;
-            case "slowOn":
-               dataM.generalSpeedRatio = 2;
-               break;
-            default:
-               screensM.setOnEnterFrameType(param1);
-         }
-      }
-      
-      private function refreshButtons() : void
-      {
-         if(dataM.runAsMobile == false)
-         {
-            this.refreshQualityButtons();
-         }
-         this.refreshParticleEffectsButtons();
-         this.refreshParticleEffectsText();
-         this.refreshQualityText();
-         if(dataM.myProfile.getSetting("music") == 1)
-         {
-            this.mcButtonMarker_music.x = this.btnMusicOn.x;
-            this.mcButtonMarker_music.y = this.btnMusicOn.y;
-         }
-         else
-         {
-            this.mcButtonMarker_music.x = this.btnMusicOff.x;
-            this.mcButtonMarker_music.y = this.btnMusicOff.y;
-         }
-         if(dataM.myProfile.getSetting("sound") == 1)
-         {
-            this.mcButtonMarker_sound.x = this.btnSoundOn.x;
-            this.mcButtonMarker_sound.y = this.btnSoundOn.y;
-         }
-         else
-         {
-            this.mcButtonMarker_sound.x = this.btnSoundOff.x;
-            this.mcButtonMarker_sound.y = this.btnSoundOff.y;
-         }
-      }
-      
-      public function refreshGameSettings(param1:String, param2:Number) : void
-      {
-         var _loc3_:BMPlayerProfile = null;
-         if(dataM.gameType != BMDataManager.GAME_TYPE_TUTORIAL)
-         {
-            _loc3_ = dataM["player" + dataM.ONLINE_PLAYER_ID + "Profile"];
-            _loc3_.setSetting(param1,param2);
-         }
-      }
-      
-      public function breathingOnClicked() : void
-      {
-         dataM.breathingEffect = true;
-         this.refreshGameSettings("breathing",1);
-         this.refreshButtons();
-         this.mcButtonMarker_breathing.x = this.btnBreathingOn.x;
-      }
-      
-      public function breathingOffClicked() : void
-      {
-         dataM.breathingEffect = false;
-         this.refreshGameSettings("breathing",0);
-         this.refreshButtons();
-         this.mcButtonMarker_breathing.x = this.btnBreathingOff.x;
-      }
-      
-      public function particlesMinusClicked() : void
-      {
-         if(dataM.movieClipParticleEffectsLevel > 0)
-         {
-            --dataM.movieClipParticleEffectsLevel;
-            if(dataM.movieClipParticleEffectsLevel == 0)
-            {
-               dataM.movieClipParticleEffects = false;
-               effectsM.setAllSparksAndDebriesForDeletion();
-            }
-            else
-            {
-               dataM.movieClipParticleEffects = true;
-            }
-         }
-         dataM.refreshMovieClipParticlesRatio();
-         this.refreshParticleEffectsButtons();
-         this.refreshParticleEffectsText();
-         this.refreshGameSettings("particles",dataM.movieClipParticleEffectsLevel);
-      }
-      
-      public function particlesPlusClicked() : void
-      {
-         if(dataM.movieClipParticleEffectsLevel < 3)
-         {
-            ++dataM.movieClipParticleEffectsLevel;
-         }
-         dataM.movieClipParticleEffects = true;
-         dataM.refreshMovieClipParticlesRatio();
-         this.refreshParticleEffectsButtons();
-         this.refreshParticleEffectsText();
-         this.refreshGameSettings("particles",dataM.movieClipParticleEffectsLevel);
-      }
-      
-      private function refreshParticleEffectsButtons() : void
-      {
-         this.btnParticlesMinus.enableMe();
-         this.btnParticlesPlus.enableMe();
-         if(dataM.movieClipParticleEffectsLevel == 0)
-         {
-            this.btnParticlesMinus.disableMe();
-         }
-         else if(dataM.movieClipParticleEffectsLevel == 3)
-         {
-            this.btnParticlesPlus.disableMe();
-         }
-      }
-      
-      private function refreshParticleEffectsText() : void
-      {
-         var _loc1_:String = "";
-         switch(dataM.movieClipParticleEffectsLevel)
-         {
-            case 0:
-               _loc1_ = getScreenText("off");
-               break;
-            case 1:
-               _loc1_ = getScreenText("low");
-               break;
-            case 2:
-               _loc1_ = getScreenText("medium");
-               break;
-            case 3:
-               _loc1_ = getScreenText("high");
-         }
-         updateTextAndFormat(this.txtParticleEffectsLevel,_loc1_);
-         if(dataM.runAsMobile)
-         {
-            screensM.createMultipleTextsBitmap("battleOptions_txtParticleEffectsLevel",[this.txtParticleEffectsLevel],"",this);
-         }
-      }
-      
-      public function qualityMinusClicked() : void
-      {
-         switch(screensM.stagePointer.quality)
-         {
-            case "BEST":
-            case "best":
-            case "HIGH":
-            case "high":
-               screensM.stagePointer.quality = StageQuality.MEDIUM;
-               break;
-            case "MEDIUM":
-            case "medium":
-               screensM.stagePointer.quality = StageQuality.LOW;
-         }
-         this.refreshQualityButtons();
-         this.refreshQualityText();
-         this.refreshGameSettings("quality",this.getQualityNumber());
-      }
-      
-      public function qualityPlusClicked() : void
-      {
-         switch(screensM.stagePointer.quality)
-         {
-            case "MEDIUM":
-            case "medium":
-               screensM.stagePointer.quality = StageQuality.HIGH;
-               break;
-            case "LOW":
-            case "low":
-               screensM.stagePointer.quality = StageQuality.MEDIUM;
-         }
-         this.refreshQualityButtons();
-         this.refreshQualityText();
-         this.refreshGameSettings("quality",this.getQualityNumber());
-      }
-      
-      private function refreshQualityButtons() : void
-      {
-         this.btnQualityMinus.enableMe();
-         this.btnQualityPlus.enableMe();
-         switch(screensM.stagePointer.quality)
-         {
-            case "BEST":
-            case "best":
-            case "HIGH":
-            case "high":
-               this.btnQualityPlus.disableMe();
-               break;
-            case "LOW":
-            case "low":
-               this.btnQualityMinus.disableMe();
-         }
-      }
-      
-      private function refreshQualityText() : void
-      {
-         var _loc1_:String = "";
-         if(dataM.runAsMobile)
-         {
-            _loc1_ = getScreenText("high");
-         }
-         else
-         {
-            switch(screensM.stagePointer.quality)
-            {
-               case "BEST":
-               case "best":
-               case "HIGH":
-               case "high":
-                  _loc1_ = getScreenText("high");
-                  break;
-               case "MEDIUM":
-               case "medium":
-                  _loc1_ = getScreenText("medium");
-                  break;
-               case "LOW":
-               case "low":
-                  _loc1_ = getScreenText("low");
-            }
-         }
-         updateTextAndFormat(this.txtQualityLevel,_loc1_);
-         if(dataM.runAsMobile)
-         {
-            screensM.createMultipleTextsBitmap("battleOptions_txtQualityLevel",[this.txtQualityLevel],"",this);
-         }
-      }
-      
-      private function getQualityNumber() : Number
-      {
-         var _loc1_:Number = 2;
-         switch(screensM.stagePointer.quality)
-         {
-            case "MEDIUM":
-            case "medium":
-               _loc1_ = 1;
-               break;
-            case "LOW":
-            case "low":
-               _loc1_ = 0;
-         }
-         return _loc1_;
-      }
-      
-      public function musicOnClicked() : void
-      {
-         if(dataM.myProfile.getSetting("music") == 0)
-         {
-            soundM.setMusic(true,screensM.isScreenOpened(BMScreensManager.SCR_BATTLE));
-            this.refreshGameSettings("music",1);
-            this.refreshButtons();
-         }
-      }
-      
-      public function musicOffClicked() : void
-      {
-         if(dataM.myProfile.getSetting("music") == 1)
-         {
-            soundM.setMusic(false,screensM.isScreenOpened(BMScreensManager.SCR_BATTLE));
-            this.refreshGameSettings("music",0);
-            this.refreshButtons();
-         }
-      }
-      
-      public function soundOnClicked() : void
-      {
-         if(dataM.myProfile.getSetting("sound") == 0)
-         {
-            soundM.setSound(true);
-            this.refreshGameSettings("sound",1);
-            this.refreshButtons();
-         }
-      }
-      
-      public function soundOffClicked() : void
-      {
-         if(dataM.myProfile.getSetting("sound") == 1)
-         {
-            soundM.setSound(false);
-            this.refreshGameSettings("sound",0);
-            this.refreshButtons();
-         }
-      }
-      
-      public function backClicked() : void
-      {
-         var _loc1_:BMPlayerProfile = null;
-         if(screensM.isScreenOpened(BMScreensManager.SCR_BATTLE))
-         {
-            screensM.stagePointer.focus = screensM.screenBattle;
-         }
-         if(dataM.gameType != BMDataManager.GAME_TYPE_TUTORIAL)
-         {
-            _loc1_ = dataM["player" + dataM.ONLINE_PLAYER_ID + "Profile"];
-            if(this._initialGameSettings != _loc1_.gameSettings)
-            {
-               remoteM.lobby_setSettings(_loc1_.gameSettings);
-            }
-         }
-         screensM.removeScreen(BMScreensManager.SCR_BATTLE_OPTIONS);
-      }
-   }
-}
-
-
-
-
 ===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/events/BMDynamicEvent.as =====
 package net.battleMechsMulti.events
 {
@@ -65561,201 +65697,6 @@ package net.battleMechsMulti.helpers
 
 
 
-===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMBattleCreditsManager.as =====
-package net.battleMechsMulti.managers
-{
-   import flash.events.TimerEvent;
-   import flash.utils.Timer;
-   import net.battleMechsMulti.managers.sales.BMSale;
-   import net.battleMechsMulti.managers.sales.BMSalesManager;
-   import net.battleMechsMulti.mobiles.BMBaseClass;
-   import net.battleMechsMulti.screens.arenaShop.BMPlayerSkillData;
-   
-   public class BMBattleCreditsManager extends BMBaseClass
-   {
-      
-      private var _currentTimeTimer:Timer;
-      
-      private var _secondsLeftForBattleCreditAddon:Number;
-      
-      private var _battleCreditsChangeCallbacks:Array;
-      
-      public function BMBattleCreditsManager()
-      {
-         super();
-         generateSingletonClassesPointers();
-      }
-      
-      public function activateMe() : void
-      {
-         this.stopTimer();
-         this._battleCreditsChangeCallbacks = new Array();
-         this._currentTimeTimer = new Timer(1000,0);
-         this._currentTimeTimer.start();
-         this._currentTimeTimer.addEventListener(TimerEvent.TIMER,this.battleCreditsTimerHandler);
-         TsLogger.log("BMBattleCreditsManager activated");
-      }
-      
-      public function deactivateMe() : void
-      {
-         this.stopTimer();
-         TsLogger.log("BMBattleCreditsManager deactivated");
-      }
-      
-      public function get battleCreditsMax() : uint
-      {
-         var _loc3_:Number = NaN;
-         var _loc1_:uint = dataM.battleCreditsMax;
-         var _loc2_:int = dataM.playerSkillsManager.getSkillIDByType(BMPlayerSkillData.TYPE_BATTLE_CREDITS_MAX);
-         if(_loc2_ >= 0)
-         {
-            _loc3_ = dataM.playerSkillsManager.getSkillCurrentLevelBonus(dataM.player1PlayerID,_loc2_);
-            _loc1_ += _loc3_;
-         }
-         return _loc1_;
-      }
-      
-      public function get secondsForNewBattleCredit() : uint
-      {
-         var _loc1_:Number = NaN;
-         var _loc4_:Number = NaN;
-         var _loc5_:BMSale = null;
-         var _loc2_:uint = dataM.secondsForNewBattleCredit;
-         if(dataM.myProfile.tokensSpent > 0)
-         {
-            _loc2_ = dataM.secondsForNewBattleCredit_supporters;
-         }
-         var _loc3_:int = dataM.playerSkillsManager.getSkillIDByType(BMPlayerSkillData.TYPE_BATTLE_CREDITS_REGEN);
-         if(_loc3_ >= 0)
-         {
-            _loc4_ = dataM.playerSkillsManager.getSkillCurrentLevelBonus(dataM.player1PlayerID,_loc3_);
-            if(_loc4_ > 0)
-            {
-               _loc1_ = 100 - _loc4_;
-               _loc2_ = uint(int(Math.ceil(_loc2_ * _loc1_ / 100)));
-            }
-         }
-         if(BMSalesManager.gi().isSaleActive(dataM.currentTime))
-         {
-            _loc5_ = BMSalesManager.gi().getSaleData();
-            if(_loc5_.saleStoreSection == BMSale.STORE_SECTION_CAMPAIGN_BATTLE_CREDITS_REGENERATION)
-            {
-               _loc1_ = 100 - _loc5_.saleEffect;
-               _loc2_ = uint(int(Math.ceil(_loc2_ * _loc1_ / 100)));
-            }
-         }
-         return _loc2_;
-      }
-      
-      private function stopTimer() : void
-      {
-         if(this._currentTimeTimer != null)
-         {
-            this._currentTimeTimer.stop();
-            this._currentTimeTimer.removeEventListener(TimerEvent.TIMER,this.battleCreditsTimerHandler);
-            this._currentTimeTimer = null;
-         }
-      }
-      
-      private function battleCreditsTimerHandler(param1:TimerEvent) : void
-      {
-         var _loc2_:Number = NaN;
-         var _loc3_:Number = NaN;
-         var _loc4_:Number = NaN;
-         if(dataM.gameType != BMDataManager.GAME_TYPE_TUTORIAL)
-         {
-            _loc2_ = dataM.currentTime - dataM.lastBattleCreditAddon;
-            if(_loc2_ >= this.secondsForNewBattleCredit)
-            {
-               _loc3_ = Math.floor(_loc2_ / this.secondsForNewBattleCredit);
-               _loc4_ = _loc2_ - _loc3_ * this.secondsForNewBattleCredit;
-               if(_loc3_ > 0)
-               {
-                  if(dataM.myProfile.battleCredits + _loc3_ > this.battleCreditsMax)
-                  {
-                     _loc3_ = this.battleCreditsMax - dataM.myProfile.battleCredits;
-                  }
-               }
-               dataM.lastBattleCreditAddon = dataM.currentTime - _loc4_;
-               if(_loc3_ > 0)
-               {
-                  dataM.myProfile.battleCredits += _loc3_;
-                  this.sendDataToBattleCreditsChangeCallbacks();
-               }
-            }
-            this._secondsLeftForBattleCreditAddon = this.secondsForNewBattleCredit - _loc2_;
-         }
-      }
-      
-      public function setBattleCredits(param1:uint) : void
-      {
-         dataM.myProfile.battleCredits = param1;
-         this.sendDataToBattleCreditsChangeCallbacks();
-      }
-      
-      public function setBattleCreditsToMax() : void
-      {
-         var _loc1_:int = int(this.battleCreditsMax);
-         if(dataM.myProfile.battleCredits >= _loc1_)
-         {
-            return;
-         }
-         dataM.myProfile.setBattleCredits(_loc1_);
-         this.sendDataToBattleCreditsChangeCallbacks();
-      }
-      
-      public function getSecondsLeftForBattleCreditAddon() : Number
-      {
-         return this._secondsLeftForBattleCreditAddon;
-      }
-      
-      public function addBattleCreditsChangeCallback(param1:Function) : void
-      {
-         var _loc2_:uint = 0;
-         while(_loc2_ < this._battleCreditsChangeCallbacks.length)
-         {
-            if(param1 == this._battleCreditsChangeCallbacks[_loc2_])
-            {
-               return;
-            }
-            _loc2_++;
-         }
-         this._battleCreditsChangeCallbacks.push(param1);
-      }
-      
-      public function removeBattleCreditsChangeCallback(param1:Function) : void
-      {
-         var _loc2_:Number = this._battleCreditsChangeCallbacks.length - 1;
-         while(_loc2_ >= 0)
-         {
-            if(param1 == this._battleCreditsChangeCallbacks[_loc2_])
-            {
-               this._battleCreditsChangeCallbacks.splice(_loc2_,1);
-            }
-            _loc2_--;
-         }
-      }
-      
-      public function clearBattleCreditsChangeCallbacks() : void
-      {
-         this._battleCreditsChangeCallbacks = new Array();
-      }
-      
-      private function sendDataToBattleCreditsChangeCallbacks() : void
-      {
-         var _loc1_:uint = 0;
-         while(_loc1_ < this._battleCreditsChangeCallbacks.length)
-         {
-            this._battleCreditsChangeCallbacks[_loc1_](dataM.myProfile.battleCredits);
-            _loc1_++;
-         }
-      }
-   }
-}
-
-
-
-
 ===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMMarketingManager.as =====
 package net.battleMechsMulti.managers
 {
@@ -65814,4 +65755,4 @@ package net.battleMechsMulti.managers
 
 
 
-=== END OF LITE PACK (88/1198 filtered gameplay files) ===
+=== END OF LITE PACK (88/1200 filtered gameplay files) ===

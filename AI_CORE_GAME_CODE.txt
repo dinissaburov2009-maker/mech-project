@@ -1,5 +1,5 @@
 === SUPER MECHS WEB PROJECT — FULL CORE INDEX ===
-Core code files: 5347
+Core code files: 5349
 --- CORE FILES INDEX ---
 .github/workflows/extract.yml
 .github/workflows/extract_ui_effects.yml
@@ -5339,11 +5339,13 @@ extracted/soundsLibrary_sound/script/scripts/com/supermechs/soundsLibrary/xpDing
 extracted/soundsLibrary_sound/script/scripts/soundsLibrary_sound_fla/MainTimeline.as
 extracted/soundsLibrary_sound/symbolClass/symbols.csv
 index.html
+js/ai.js
 js/assets.js
 js/audio.js
 js/battle.js
 js/config.js
 js/items.js
+js/main.js
 js/mech.js
 js/render.js
 sorted/report.txt
@@ -362184,6 +362186,282 @@ prepare();
 
 
 
+===== FILE: js/ai.js =====
+// js/ai.js — тактический ИИ-бот Super Mechs Web (файл 10 из 13).
+//
+// Контракт с battle.js:
+//   export function nextAction(battle, side, level) -> action
+//   action = { type:'use', key, cell? } | { type:'walk'|'jump', dir:-1|1 } | { type:'cooldown' }
+//          | { type:'drone', on:boolean } | { type:'endTurn' }
+//
+// Как думает бот:
+//   1) Включает/выключает дрона (стоит 0 AP).
+//   2) Перебирает последовательности действий (глубина = оставшиеся AP, максимум 2)
+//      на КОПИИ боя с «средними» бросками урона (rng = 0.5).
+//   3) Оценивает итоговое состояние: HP, перегрев, энергия, угроза от врага
+//      на следующем ходу, собственный потенциал урона.
+//   4) Возвращает ПЕРВОЕ действие лучшей последовательности (или endTurn).
+//
+// Уровни сложности 1..5 (экспортируются как AI_LEVELS для main.js).
+
+import { ARENA } from './config.js';
+
+export const AI_LEVELS = Object.freeze([
+  Object.freeze({ id: 1, name: 'Новичок' }),
+  Object.freeze({ id: 2, name: 'Лёгкий' }),
+  Object.freeze({ id: 3, name: 'Средний' }),
+  Object.freeze({ id: 4, name: 'Сложный' }),
+  Object.freeze({ id: 5, name: 'Эксперт' }),
+]);
+
+// depth — максимум действий в плане; threatW — вес угрозы от врага; noise — случайный шум оценки;
+// randomP — шанс сделать случайное действие; useDrone — использовать ли дрона; energyW — вес энергии.
+const LEVEL_CFG = {
+  1: { depth: 1, threatW: 0,   noise: 40, randomP: 0.40, useDrone: false, energyW: 0 },
+  2: { depth: 1, threatW: 0.3, noise: 15, randomP: 0.15, useDrone: true,  energyW: 0 },
+  3: { depth: 2, threatW: 0.6, noise: 6,  randomP: 0.05, useDrone: true,  energyW: 4 },
+  4: { depth: 2, threatW: 1.0, noise: 2,  randomP: 0,    useDrone: true,  energyW: 6 },
+  5: { depth: 2, threatW: 1.2, noise: 0,  randomP: 0,    useDrone: true,  energyW: 8 },
+};
+
+const DMG_KEYS = [['phyDmg', 'phy'], ['expDmg', 'exp'], ['eleDmg', 'ele']];
+const NODE_LIMIT = 4000;
+const WIN_SCORE = 1e6;
+
+// ---------------------------------------------------------------------------
+// утилиты
+// ---------------------------------------------------------------------------
+const num = (v) => (typeof v === 'number' && isFinite(v) ? v : 0);
+const mid = (v) => (Array.isArray(v) ? (num(v[0]) + num(v[1] != null ? v[1] : v[0])) / 2 : num(v));
+const rangeOf = (v, def) => (Array.isArray(v) ? [num(v[0]), num(v[1] != null ? v[1] : v[0])] : def);
+const clampLevel = (l) => Math.max(1, Math.min(5, Math.round(num(l)) || 1));
+
+const sizeOf = () => (ARENA && ARENA.SIZE) || 10;
+
+function cloneBattle(b) {
+  const c = Object.create(Object.getPrototypeOf(b));
+  Object.assign(c, b);
+  c.rng = () => 0.5;                                  // средний бросок урона
+  c.fighters = b.fighters.map((f) => ({
+    ...f,
+    resist: { ...f.resist },
+    used: new Set(f.used),
+    weapons: f.weapons.map((w) => ({ ...w })),
+  }));
+  return c;
+}
+
+/** Ожидаемый урон оружия w по цели t (по среднему броску, с учётом резистов). */
+function expectedDamage(w, t) {
+  const s = w.stats || {};
+  let total = 0;
+  for (const [key, rk] of DMG_KEYS) {
+    if (!s[key]) continue;
+    const m = mid(s[key]);
+    if (m <= 0) continue;
+    total += Math.max(1, m - num(t.resist[rk]));
+  }
+  // побочные эффекты переводим в «условный урон»
+  if (num(s.eneDmg)) total += Math.min(num(s.eneDmg), t.energy) * 0.25 + Math.max(0, num(s.eneDmg) - t.energy);
+  if (num(s.heaDmg)) total += num(s.heaDmg) * 0.2;
+  for (const k of ['phyResDmg', 'expResDmg', 'eleResDmg']) if (num(s[k])) total += num(s[k]) * 1.5;
+  for (const k of ['eneCapDmg', 'eneRegDmg', 'heaCapDmg', 'heaColDmg']) if (num(s[k])) total += num(s[k]) * 0.4;
+  return total;
+}
+
+function weaponRange(w, size) {
+  if (w.stats && w.stats.range) return rangeOf(w.stats.range, [1, size]);
+  return w.kind === 'stomp' ? [1, 1] : [1, size];
+}
+
+/** Лучший суммарный урон за `shots` выстрелов с дистанции d (энергия учитывается жадно). */
+function bestShots(f, t, d, shots, size) {
+  if (shots <= 0) return 0;
+  const list = [];
+  for (const w of f.weapons) {
+    if (w.kind === 'drone' || w.kind === 'teleport' || w.usesLeft <= 0) continue;
+    if (w.kind === 'hook' || w.kind === 'charge') {
+      // hook/charge сами сближают; урона может не быть — считаем только если он есть
+      if (w.kind === 'hook' && w.stats.range) {
+        const [a, b] = weaponRange(w, size);
+        if (d < a || d > b) continue;
+      }
+    } else {
+      const [a, b] = weaponRange(w, size);
+      if (d < a || d > b) continue;
+    }
+    const dmg = expectedDamage(w, t);
+    if (dmg <= 0) continue;
+    list.push({ dmg, cost: num(w.stats.eneCost) });
+  }
+  list.sort((x, y) => y.dmg - x.dmg);
+  let energy = f.energy; let total = 0; let n = 0;
+  for (const it of list) {
+    if (n >= shots) break;
+    if (it.cost > energy) continue;
+    energy -= it.cost; total += it.dmg; n++;
+  }
+  return total;
+}
+
+/** Потенциал урона бойца f по t на его ближайшем ходу с дистанции d (с возможностью один раз подвинуться). */
+function potential(f, t, d, ap, size) {
+  let best = bestShots(f, t, d, ap, size);
+  if (ap >= 2) {
+    const moves = new Set();
+    for (const step of [f.walk, f.jump]) {
+      if (step > 0) { moves.add(d + step); moves.add(d - step); }
+    }
+    for (let dd of moves) {
+      dd = Math.max(1, Math.min(size - 1, dd));
+      best = Math.max(best, bestShots(f, t, dd, ap - 1, size));
+    }
+  }
+  return best;
+}
+
+// ---------------------------------------------------------------------------
+// оценка состояния
+// ---------------------------------------------------------------------------
+function evaluate(sim, side, cfg, apMax, size) {
+  const me = sim.fighters[side];
+  const foe = sim.fighters[1 - side];
+  if (sim.over) {
+    if (sim.winner === side) return WIN_SCORE;
+    if (sim.winner === 1 - side) return -WIN_SCORE;
+    return me.hp / me.hpMax >= foe.hp / foe.hpMax ? 50 : -50;   // ничья по лимиту ходов
+  }
+  let score = 0;
+  const myHp = me.hp / me.hpMax;
+  const foeHp = foe.hp / foe.hpMax;
+  score += 100 * myHp - 120 * foeHp;
+
+  // дрон выстрелит в конце хода
+  const dw = me.weapons.find((w) => w.kind === 'drone');
+  if (dw && me.droneActive && !me.shutdown && sim.active === side) {
+    const [a, b] = weaponRange(dw, size);
+    const d = Math.abs(me.cell - foe.cell);
+    if (d >= a && d <= b && dw.usesLeft > 0 && num(dw.stats.eneCost) <= me.energy) {
+      score += (expectedDamage(dw, foe) / foe.hpMax) * 120;
+    }
+  }
+
+  // перегрев
+  const heatFrac = me.heat / me.heatMax;
+  score -= Math.min(heatFrac, 1.5) * 6;
+  if (me.heat > me.heatMax) {
+    score -= 25;
+    if (me.heat - me.heatCooling > me.heatMax) score -= 80;   // полный Shutdown
+  }
+
+  // энергия
+  if (cfg.energyW) score -= (1 - me.energy / me.energyMax) * cfg.energyW;
+
+  // позиция: что смогу я и что сможет враг на следующем ходу
+  const d = Math.abs(me.cell - foe.cell);
+  const myPot = potential(me, foe, d, apMax, size);
+  score += (myPot / foe.hpMax) * 25;
+  if (cfg.threatW > 0) {
+    const threat = potential(foe, me, d, apMax, size);
+    score -= (threat / me.hpMax) * 40 * cfg.threatW;
+  }
+  return score;
+}
+
+// ---------------------------------------------------------------------------
+// поиск плана
+// ---------------------------------------------------------------------------
+function search(battle, side, cfg) {
+  const size = sizeOf(battle);
+  const apMax = Math.max(2, battle.ap || 2);
+  const rng = Math.random;
+  const root = cloneBattle(battle);
+  let nodes = 0;
+  let best = { score: -Infinity, first: null };
+
+  const noise = () => (cfg.noise ? (rng() - 0.5) * 2 * cfg.noise : 0);
+
+  // оценка «ничего не делать дальше» для корня (конец хода)
+  best = { score: evaluate(root, side, cfg, apMax, size) + noise(), first: { type: 'endTurn' } };
+
+  function legalMoves(sim) {
+    return sim.getLegalActions(side).filter((a) => a.type !== 'endTurn' && a.type !== 'drone');
+  }
+
+  function dfs(sim, depthLeft, first, penalty) {
+    if (depthLeft <= 0 || sim.over || sim.active !== side || sim.ap < 1) return;
+    for (const act of legalMoves(sim)) {
+      if (++nodes > NODE_LIMIT) return;
+      const child = cloneBattle(sim);
+      const before = child.ap;
+      const ev = child.perform(act);
+      if (!ev.length && child.ap === before) continue;           // действие ничего не изменило
+      const fa = first || act;
+      const pen = penalty + 0.01;
+      const score = evaluate(child, side, cfg, apMax, size) - pen + noise();
+      if (score > best.score) best = { score, first: fa };
+      dfs(child, depthLeft - 1, fa, pen);
+    }
+  }
+
+  dfs(root, Math.min(cfg.depth, Math.max(1, battle.ap)), null, 0);
+  return best.first;
+}
+
+function randomAction(battle, side) {
+  const acts = battle.getLegalActions(side).filter((a) => a.type !== 'endTurn' && a.type !== 'drone');
+  if (!acts.length) return { type: 'endTurn' };
+  return acts[Math.floor(Math.random() * acts.length)];
+}
+
+// ---------------------------------------------------------------------------
+// дрон
+// ---------------------------------------------------------------------------
+function droneDecision(battle, side, cfg) {
+  const f = battle.me(side);
+  const dw = f.weapons.find((w) => w.kind === 'drone');
+  if (!dw) return null;
+  let want = false;
+  if (cfg.useDrone) {
+    const cost = num(dw.stats.eneCost);
+    const heatAdd = num(dw.stats.heaCost);
+    want = dw.usesLeft > 0 && f.energy >= cost + 1 && f.heat + heatAdd <= f.heatMax;
+  }
+  if (want === f.droneActive) return null;
+  const legal = battle.getLegalActions(side).some((a) => a.type === 'drone' && a.on === want);
+  return legal ? { type: 'drone', on: want } : null;
+}
+
+// ---------------------------------------------------------------------------
+// публичный API
+// ---------------------------------------------------------------------------
+export function nextAction(battle, side, level = 1) {
+  if (!battle || battle.over) return { type: 'endTurn' };
+  const s = side == null ? battle.active : side;
+  if (battle.active !== s) return { type: 'endTurn' };
+  const cfg = LEVEL_CFG[clampLevel(level)];
+
+  const drone = droneDecision(battle, s, cfg);
+  if (drone) return drone;
+
+  const legal = battle.getLegalActions(s);
+  if (!legal.some((a) => a.type !== 'endTurn' && a.type !== 'drone')) return { type: 'endTurn' };
+
+  if (cfg.randomP > 0 && Math.random() < cfg.randomP) return randomAction(battle, s);
+
+  try {
+    const act = search(battle, s, cfg);
+    return act || { type: 'endTurn' };
+  } catch (e) {
+    console.warn('ai.nextAction: ошибка поиска, беру простое действие', e);
+    return randomAction(battle, s);
+  }
+}
+
+export const AI_VERIFY = Object.freeze({ NODE_LIMIT, LEVELS: 5 });
+
+
+
 ===== FILE: js/assets.js =====
 // ============ Super Mechs Web — js/assets.js ============
 // Lazy asset loader & cache for items, UI, backgrounds and frame-by-frame effects.
@@ -364629,6 +364907,471 @@ export function createItemInstance(itemOrId, maxed = true) {
 
 
 
+===== FILE: js/main.js =====
+// js/main.js — точка входа Super Mechs Web.
+// Вызывается из index.html: main.init() после первого касания (звук уже разблокирован).
+//
+// Что делает:
+//   - грузит данные (Mech.initMech) и сохранённое состояние;
+//   - меню: кнопка музыки, монеты, музыка по экранам;
+//   - «Быстрый бой»: выбор арены, сложности бота (1..5), меха игрока -> startBattle();
+//   - Arena Shop: уровни улучшений (цены в исходниках не подтверждены -> уровни бесплатные);
+//   - если ангара нет или мех пустой, собирает стартовый мех автоматически (мех в сохранении не меняется);
+//   - если рядом лежат hangar.js / campaign.js, подключает их (init / onShow).
+//
+// Экспорт для hangar.js / campaign.js: init, startQuickBattle, makeBotBuild, toBattleMech, getSelection.
+
+import * as CFG from './config.js';
+import * as Audio from './audio.js';
+import * as Mech from './mech.js';
+import { AI_LEVELS } from './ai.js';
+import { startBattle } from './battle.js';
+
+const $ = (id) => document.getElementById(id);
+const toast = (t) => { if (typeof window !== 'undefined' && window.toast) window.toast(t); };
+
+// ---------------------------------------------------------------------------
+// сохранение выбора (отдельный ключ, чтобы не пересекаться с audio.js и mech.js)
+// ---------------------------------------------------------------------------
+const MAIN_KEY = 'smw_main_v1';
+const sel = { arena: 1, ai: 3, mech: 0, coins: (CFG.START && CFG.START.arenaCoins) || 0 };
+
+function loadSel() {
+  try {
+    const raw = localStorage.getItem(MAIN_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (Number.isInteger(d.arena)) sel.arena = d.arena;
+    if (Number.isInteger(d.ai)) sel.ai = Math.max(1, Math.min(5, d.ai));
+    if (Number.isInteger(d.mech)) sel.mech = Math.max(0, Math.min(Mech.getMechCount() - 1, d.mech));
+    if (Number.isFinite(d.coins)) sel.coins = d.coins;
+  } catch (e) { /* нет хранилища или битые данные */ }
+}
+
+function saveSel() {
+  try { localStorage.setItem(MAIN_KEY, JSON.stringify(sel)); } catch (e) { /* ignore */ }
+}
+
+export function getSelection() { return { ...sel }; }
+
+// ---------------------------------------------------------------------------
+// генератор мехов бота (и стартового меха игрока)
+// ---------------------------------------------------------------------------
+const WANT_TIER = ['common', 'rare', 'epic', 'legendary', 'mythical'];
+const TIER_RANK = { common: 0, rare: 1, epic: 2, legendary: 3, mythical: 4, divine: 5 };
+
+function shuffle(a) {
+  const r = a.slice();
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [r[i], r[j]] = [r[j], r[i]];
+  }
+  return r;
+}
+
+function pickRef(item, level) {
+  const tiers = Mech.itemTiers(item);
+  if (!tiers.length) return null;
+  const want = WANT_TIER[Math.max(0, Math.min(4, level - 1))];
+  let tier;
+  if (tiers.includes(want)) tier = want;
+  else {
+    const last = tiers[tiers.length - 1];
+    tier = TIER_RANK[want] > TIER_RANK[last] ? last : tiers[0];
+  }
+  const maxLv = Mech.itemMaxLevel(item, tier);
+  const frac = Math.min(1, 0.3 + 0.14 * level);
+  return Mech.makeItemRef(item.id, tier, Math.floor(maxLv * frac));
+}
+
+/** Пробует поставить случайный подходящий предмет в слот так, чтобы не было перегруза. */
+function tryFill(build, slotId, level, shop) {
+  const cands = shuffle(Mech.getItemsForSlot(slotId)).slice(0, 16);
+  for (const item of cands) {
+    const ref = pickRef(item, level);
+    if (!ref) continue;
+    if (!Mech.canEquip(build, slotId, ref).ok) continue;
+    build.slots[slotId] = ref;
+    const st = Mech.computeMechStats(build, { shop });
+    if (!st.overweight && st.overloadKg <= 0 && st.hp >= 1) return true;
+    delete build.slots[slotId];
+  }
+  return false;
+}
+
+/** Улучшения Arena Shop у бота растут с уровнем сложности. */
+function botShop(level) {
+  const shop = {};
+  for (const c of Mech.SHOP_CATEGORIES) {
+    shop[c] = Math.floor((Mech.shopMaxLevel(c) * (level - 1)) / 8);
+  }
+  return shop;
+}
+
+/**
+ * Собирает случайный мех под уровень 1..5.
+ * Возвращает { build, shop } или null, если не удалось.
+ */
+export function makeBotBuild(level = 3, name = 'Бот', shop = botShop(level)) {
+  const lv = Math.max(1, Math.min(5, Math.round(level) || 1));
+  const plan = ['top1'];
+  if (lv >= 3) plan.push('top2');
+  for (let i = 1; i <= Math.min(4, lv); i++) plan.push('side' + i);
+  if (lv >= 2 && Math.random() < 0.7) plan.push('drone');
+  for (let i = 1; i <= Math.min(6, lv + 1); i++) plan.push('module' + i);
+  if (lv >= 4) {
+    if (Math.random() < 0.4) plan.push('hook');
+    if (Math.random() < 0.4) plan.push('charge');
+    if (Math.random() < 0.3) plan.push('teleporter');
+  }
+
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const build = Mech.createEmptyBuild(name);
+    if (!tryFill(build, 'torso', lv, shop)) continue;
+    if (!tryFill(build, 'legs', lv, shop)) continue;
+    for (const slot of plan) tryFill(build, slot, lv, shop);
+    if (Mech.getBattleMech(build, { shop })) return { build, shop };
+  }
+  return null;
+}
+
+export function toBattleMech(build, shop) {
+  return Mech.getBattleMech(build, shop ? { shop } : {});
+}
+
+// ---------------------------------------------------------------------------
+// мех игрока
+// ---------------------------------------------------------------------------
+function resolvePlayerMech(index) {
+  const v = Mech.validateMech(index);
+  if (v && v.ok) {
+    const mech = Mech.getBattleMechByIndex(index);
+    if (mech) return { mech, name: (Mech.getMech(index) || {}).name || `Мех ${index + 1}`, starter: false };
+  }
+  const onlyEmpty = v && v.errors.length > 0 && v.errors.every((e) => e.code === 'NO_TORSO' || e.code === 'NO_LEGS');
+  if (onlyEmpty) {
+    const made = makeBotBuild(3, 'Стартовый мех', Mech.getShop());
+    if (made) {
+      const mech = toBattleMech(made.build, made.shop);
+      if (mech) return { mech, name: 'Стартовый мех', starter: true };
+    }
+    toast('Не удалось собрать стартовый мех');
+    return null;
+  }
+  toast((v && v.errors[0] && v.errors[0].message) || 'Мех не готов к бою');
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// быстрый бой
+// ---------------------------------------------------------------------------
+let starting = false;
+
+export async function startQuickBattle(opts = {}) {
+  if (starting) return;
+  starting = true;
+  try {
+    const arenaId = opts.arena != null ? opts.arena : sel.arena;
+    const level = opts.ai != null ? opts.ai : sel.ai;
+    const mechIndex = opts.mech != null ? opts.mech : sel.mech;
+
+    const player = resolvePlayerMech(mechIndex);
+    if (!player) return;
+    const enemyName = 'Бот: ' + ((AI_LEVELS[level - 1] || {}).name || 'ур. ' + level);
+    const enemy = makeBotBuild(level, enemyName);
+    if (!enemy) { toast('Не удалось собрать мех бота'); return; }
+    const enemyMech = toBattleMech(enemy.build, enemy.shop);
+    if (!enemyMech) { toast('Мех бота получился некорректным, попробуй ещё раз'); return; }
+
+    if (player.starter) toast('Ангара пока нет: собран стартовый мех');
+
+    await startBattle({
+      mechA: player.mech,
+      mechB: enemyMech,
+      arenaId,
+      aiLevel: level,
+      names: [player.name, enemyName],
+      playerSide: 0,
+      startIndex: Math.floor(Math.random() * ((CFG.ARENA.START_POSITIONS || [[4, 5]]).length)),
+    });
+  } catch (err) {
+    console.error('startQuickBattle:', err);
+    toast('Ошибка запуска боя: открой консоль браузера');
+  } finally {
+    starting = false;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// экран выбора арены
+// ---------------------------------------------------------------------------
+function renderArenaSelect() {
+  const list = $('arena-list');
+  if (list) {
+    list.innerHTML = '';
+    for (const a of CFG.ARENAS) {
+      const card = document.createElement('div');
+      card.className = 'card' + (a.id === sel.arena ? ' selected' : '');
+      card.dataset.arena = String(a.id);
+      const img = document.createElement('img');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.src = CFG.urlBackground(a.background);
+      img.onerror = () => { img.style.visibility = 'hidden'; };
+      const title = document.createElement('div');
+      title.className = 'card-title';
+      title.textContent = a.name;
+      card.append(img, title);
+      list.appendChild(card);
+    }
+  }
+
+  const lv = $('ai-level-list');
+  if (lv) {
+    lv.innerHTML = '';
+    for (const l of AI_LEVELS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (l.id === sel.ai ? ' active' : '');
+      b.dataset.level = String(l.id);
+      b.textContent = `${l.id}. ${l.name}`;
+      lv.appendChild(b);
+    }
+  }
+  renderMechTabs();
+}
+
+function renderMechTabs() {
+  const tabs = $('arena-mech-tabs');
+  if (!tabs) return;
+  const count = Mech.getMechCount();
+  tabs.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    const build = Mech.getMech(i) || {};
+    const v = Mech.validateMech(i);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tab' + (i === sel.mech ? ' active' : '');
+    b.dataset.mech = String(i);
+    b.textContent = (build.name || `Мех ${i + 1}`) + (v && v.ok ? '' : ' (пусто)');
+    tabs.appendChild(b);
+  }
+}
+
+function bindArenaSelect() {
+  const list = $('arena-list');
+  if (list) {
+    list.addEventListener('click', (e) => {
+      const card = e.target.closest('.card');
+      if (!card) return;
+      sel.arena = Number(card.dataset.arena) || 1;
+      list.querySelectorAll('.card').forEach((c) => c.classList.toggle('selected', c === card));
+      saveSel();
+    });
+  }
+  const lv = $('ai-level-list');
+  if (lv) {
+    lv.addEventListener('click', (e) => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      sel.ai = Number(chip.dataset.level) || 1;
+      lv.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c === chip));
+      saveSel();
+    });
+  }
+  const tabs = $('arena-mech-tabs');
+  if (tabs) {
+    tabs.addEventListener('click', (e) => {
+      const tab = e.target.closest('.tab');
+      if (!tab) return;
+      sel.mech = Number(tab.dataset.mech) || 0;
+      tabs.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t === tab));
+      saveSel();
+    });
+  }
+  const go = $('btn-start-battle');
+  if (go) go.addEventListener('click', () => { startQuickBattle(); });
+}
+
+// ---------------------------------------------------------------------------
+// Arena Shop
+// ---------------------------------------------------------------------------
+const SHOP_NAMES = {
+  energy_capacity: 'Ёмкость энергии',
+  energy_regeneration: 'Регенерация энергии',
+  energy_damage: 'Урон по энергии',
+  heat_capacity: 'Ёмкость тепла',
+  heat_cooling: 'Охлаждение',
+  heat_damage: 'Тепловой урон',
+  physical_damage: 'Физический урон',
+  explosive_damage: 'Взрывной урон',
+  electric_damage: 'Электрический урон',
+  physical_resistance: 'Физ. сопротивление',
+  explosive_resistance: 'Взрыв. сопротивление',
+  electric_resistance: 'Электр. сопротивление',
+  total_hp: 'Общее HP',
+  backfire_reduction: 'Снижение отдачи',
+};
+
+function updateCoins() {
+  const t = 'Arena Coins: ' + sel.coins;
+  const m = $('menu-coins'); if (m) m.textContent = t;
+  const s = $('shop-coins'); if (s) s.textContent = String(sel.coins);
+}
+
+function renderShop() {
+  const list = $('shop-list');
+  if (!list) return;
+  const shop = Mech.getShop();
+  list.innerHTML = '';
+
+  const head = document.createElement('div');
+  head.className = 'card';
+  head.style.gridColumn = '1 / -1';
+  head.innerHTML = '<div class="card-title">Улучшения арены</div>' +
+    '<div class="card-sub">Цены в исходниках не подтверждены, поэтому уровни выставляются бесплатно. Улучшения действуют на твои мехи в бою.</div>';
+  const row = document.createElement('div');
+  row.className = 'card-row';
+  const bMax = document.createElement('button'); bMax.type = 'button'; bMax.className = 'btn btn-small'; bMax.textContent = 'Всё на максимум';
+  const bReset = document.createElement('button'); bReset.type = 'button'; bReset.className = 'btn btn-small'; bReset.textContent = 'Сбросить';
+  bMax.onclick = () => { Mech.maxShop(); renderShop(); };
+  bReset.onclick = () => { Mech.resetShop(); renderShop(); };
+  row.append(bMax, bReset);
+  head.appendChild(row);
+  list.appendChild(head);
+
+  for (const cat of Mech.SHOP_CATEGORIES) {
+    const max = Mech.shopMaxLevel(cat);
+    const lvl = Math.max(0, Math.min(max, Number(shop[cat]) || 0));
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.cursor = 'default';
+
+    const title = document.createElement('div');
+    title.className = 'card-title';
+    title.textContent = SHOP_NAMES[cat] || cat;
+
+    const bonus = Mech.shopBonus(cat, lvl);
+    const sub = document.createElement('div');
+    sub.className = 'card-sub';
+    sub.textContent = `Уровень ${lvl}/${max}` + (typeof bonus === 'number' && lvl > 0 ? ` (+${bonus})` : '');
+
+    const pips = document.createElement('div');
+    pips.className = 'shop-level';
+    for (let i = 0; i < max; i++) {
+      const p = document.createElement('span');
+      p.className = 'shop-pip' + (i < lvl ? ' on' : '');
+      pips.appendChild(p);
+    }
+
+    const ctl = document.createElement('div');
+    ctl.className = 'card-row';
+    const minus = document.createElement('button'); minus.type = 'button'; minus.className = 'btn btn-small'; minus.textContent = '−';
+    const plus = document.createElement('button'); plus.type = 'button'; plus.className = 'btn btn-small'; plus.textContent = '+';
+    minus.disabled = lvl <= 0; plus.disabled = lvl >= max;
+    minus.onclick = () => { Mech.setShopLevel(cat, lvl - 1); renderShop(); };
+    plus.onclick = () => { Mech.setShopLevel(cat, lvl + 1); renderShop(); };
+    ctl.append(minus, plus);
+
+    card.append(title, sub, pips, ctl);
+    list.appendChild(card);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// музыка и меню
+// ---------------------------------------------------------------------------
+function updateMusicButton() {
+  const b = $('btn-music');
+  if (!b) return;
+  let on = true;
+  try { on = Audio.isMusicEnabled(); } catch (e) { /* ignore */ }
+  b.textContent = 'Музыка: ' + (on ? 'вкл' : 'выкл');
+}
+
+function bindMenu() {
+  const b = $('btn-music');
+  if (b) {
+    b.addEventListener('click', () => {
+      try { Audio.toggleMusic(); } catch (e) { console.warn('toggleMusic:', e); }
+      updateMusicButton();
+      try { if (window.getScreen && window.getScreen() === 'menu') Audio.playMusic('menu'); } catch (e) { /* ignore */ }
+    });
+  }
+}
+
+function music(ctx) { try { Audio.playMusic(ctx); } catch (e) { /* ignore */ } }
+
+// ---------------------------------------------------------------------------
+// необязательные модули: ангар и кампания
+// ---------------------------------------------------------------------------
+const optional = { hangar: null, campaign: null };
+
+async function tryImport(path) {
+  try { return await import(path); }
+  catch (err) { console.info('main.js: нет модуля', path); return null; }
+}
+
+async function loadOptional() {
+  optional.hangar = await tryImport('./hangar.js');
+  optional.campaign = await tryImport('./campaign.js');
+  for (const key of ['hangar', 'campaign']) {
+    const m = optional[key];
+    if (m && typeof m.init === 'function') {
+      try { await m.init(); } catch (e) { console.error(key + '.init:', e); }
+    }
+  }
+}
+
+function onScreen(name) {
+  if (name === 'menu') { music('menu'); updateMusicButton(); updateCoins(); return; }
+  if (name === 'arena-select') { renderMechTabs(); return; }
+  if (name === 'shop') { updateCoins(); renderShop(); return; }
+  if (name === 'hangar' || name === 'campaign') {
+    const m = optional[name];
+    if (!m) {
+      toast(name === 'hangar' ? 'Ангар пока не добавлен' : 'Кампания пока не добавлена');
+      if (window.showScreen) window.showScreen('menu');
+      return;
+    }
+    if (name === 'hangar') music('hangar');
+    if (typeof m.onShow === 'function') {
+      try { m.onShow(); } catch (e) { console.error(name + '.onShow:', e); }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// запуск
+// ---------------------------------------------------------------------------
+let initPromise = null;
+
+export function init() {
+  if (!initPromise) initPromise = doInit();
+  return initPromise;
+}
+
+async function doInit() {
+  try {
+    if (!Mech.isReady()) await Mech.initMech();
+  } catch (err) {
+    console.error('main.init: Mech.initMech:', err);
+    toast('Не загрузился data/items.json: открой консоль браузера');
+    return;
+  }
+  loadSel();
+  renderArenaSelect();
+  bindArenaSelect();
+  bindMenu();
+  updateMusicButton();
+  updateCoins();
+  window.addEventListener('screenchange', (e) => onScreen(e && e.detail && e.detail.screen));
+  await loadOptional();
+  music('menu');
+}
+
+
+
 ===== FILE: js/mech.js =====
 // js/mech.js
 // Mech builds for Super Mechs Web: slots, weight/overload, stat resolving,
@@ -365637,7 +366380,6 @@ export function resetAll() {
 
 import { ARENA, ANIM, MECH_LAYERS, ARENAS } from './config.js';
 import * as Assets from './assets.js';
-import * as Items from './items.js';
 
 const CELL = ARENA.CELL_PX;
 const SIZE = ARENA.SIZE;
@@ -365652,7 +366394,6 @@ const FLOOR_TOP = -34;         // верх пола относительно з�
 const ZOOM_MIN = 0.45;
 const ZOOM_MAX = 1;
 const JUMP_HEIGHT = 130;
-const MECH_SCALE = 0.6;        // спрайты предметов крупные (торс ~200px, оружие ~300px) — в арене мех уменьшается
 const BREATH_PX = (ANIM.BREATHING_AMPLITUDE || 10) / 2; // размах дыхания ±5px
 const OFF_PAD = 40;
 const SHADOW_NAME = 'mcMechShadow';
@@ -365736,33 +366477,17 @@ function waitEffect(name, timeoutMs = 1500) {
 // ---------------------------------------------------------------------------
 // 2. Раскладка меха (joints) — общая для арены и превью ангара
 // ---------------------------------------------------------------------------
-// ВАЖНО: в боевом мехе item.raw — СЫРАЯ запись items.json (её регистрирует mech.js): в ней нет
-// imageUrl и размеров. Картинку, размеры и attachment (в т.ч. синтетические) даёт items.js.
-function normItem(it) {
-  if (!it) return null;
-  try { return (Items.getItemById && Items.getItemById(it.id)) || null; } catch (e) { return null; }
-}
-
-function itemUrl(it) {
-  const n = normItem(it);
-  return (n && n.imageUrl) || (it && it.imageUrl) || null;
-}
-
-function itemAttachment(it) {
-  const n = normItem(it);
-  return (n && n.attachment) || (it && (it.attachment || (it.raw && it.raw.attachment))) || null;
-}
+function itemUrl(it) { return (it && ((it.raw && it.raw.imageUrl) || it.imageUrl)) || null; }
 
 function itemSize(it) {
   const img = itemImg(itemUrl(it));
   if (img) return { w: img.naturalWidth || img.width, h: img.naturalHeight || img.height, real: true };
-  const n = normItem(it);
-  const r = n || (it && it.raw) || it || {};
+  const r = (it && it.raw) || it || {};
   return { w: r.width || 160, h: r.height || 160, real: false };
 }
 
 function ownAnchor(it, size) {
-  const a = itemAttachment(it);
+  const a = (it && (it.attachment || (it.raw && it.raw.attachment))) || null;
   if (a && typeof a.x === 'number' && typeof a.y === 'number') return { x: a.x, y: a.y };
   if (a && a.torso && typeof a.torso.x === 'number') return { x: a.torso.x, y: a.torso.y };
   const t = it && it.type;
@@ -365782,7 +366507,7 @@ function buildLayout(mech) {
   const ts = itemSize(torso);
   sig += ts.real ? 1 : 0;
   parts.torso = { item: torso, x: 0, y: 0, w: ts.w, h: ts.h };
-  const ta = itemAttachment(torso) || {};
+  const ta = torso.attachment || {};
 
   const place = (key, item, joint, fallback) => {
     if (!item) return;
@@ -365956,8 +366681,8 @@ function renderViewOff(v) {
 function partWorldPos(v, key) {
   const p = v.layout.parts[key] || v.layout.parts.torso;
   if (!p) return { x: v.x, y: -v.lift - 80 };
-  const lx = (p.x + p.w / 2 - v.layout.ax) * MECH_SCALE;
-  const ly = (p.y + p.h / 2 - v.layout.bottom) * MECH_SCALE;
+  const lx = p.x + p.w / 2 - v.layout.ax;
+  const ly = p.y + p.h / 2 - v.layout.bottom;
   return { x: v.x + facingSign(v) * lx, y: -v.lift + ly };
 }
 
@@ -366243,7 +366968,7 @@ export function createRenderer(canvas, options = {}) {
 
   function drawShadow(v) {
     if (v.layout.empty) return;
-    const w = Math.max(120, (v.layout.rect.r - v.layout.rect.l) * 0.9 * MECH_SCALE) * (1 - clamp(v.lift / 400, 0, 0.5));
+    const w = Math.max(160, (v.layout.rect.r - v.layout.rect.l) * 0.9) * (1 - clamp(v.lift / 400, 0, 0.5));
     const sh = bgImg(SHADOW_NAME);
     ctx.save();
     ctx.globalAlpha = 0.55 * v.alpha;
@@ -366265,7 +366990,7 @@ export function createRenderer(canvas, options = {}) {
     const sx = v.shakeT > 0 ? Math.sin(time * 90) * 6 * (v.shakeT / 0.3) : 0;
     ctx.save();
     ctx.globalAlpha = v.alpha;
-    ctx.drawImage(v.off, v.x - v.ox * MECH_SCALE + sx, -v.lift + v.sink - v.oy * MECH_SCALE, v.off.width * MECH_SCALE, v.off.height * MECH_SCALE);
+    ctx.drawImage(v.off, v.x - v.ox + sx, -v.lift + v.sink - v.oy);
     ctx.restore();
   }
 
