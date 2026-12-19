@@ -1,7 +1,7 @@
 // ============ Super Mechs Web — js/battle.js (Stage 0 + Stage 1 Complete Sync) ============
 // Пошаговый бой по BMScreenBattle.as, BMBattleManager.as, BMScreenBattleInterfaceTop.as,
 // BMScreenBattleInterfaceBottom.as, BMScreenBattleOptions.as, BMBattleTimerDisplay.as,
-// BMButtonBattle.as, BMMechBattleTooltip.as (сцена 800x480 @ 30 FPS).
+// BMAutoplayAndGameSpeedPanel.as, BMButtonBattle.as, BMMechBattleTooltip.as (800x480 @ 30 FPS).
 
 import * as AI from './ai.js';
 import * as Assets from './assets.js';
@@ -56,6 +56,14 @@ function fmtNum(n) {
   return v.toLocaleString('en-US');
 }
 
+function detectTouchDevice() {
+  return Boolean(
+    (typeof window !== 'undefined' && 'ontouchstart' in window)
+    || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0)
+    || (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches),
+  );
+}
+
 function loadBattleOptions() {
   const defaults = { speed: 1, breathing: true, particles: 3, autoplay: false };
   try {
@@ -94,6 +102,11 @@ function playSfxSafe(sfxEntry) {
 
 function uiUrl(name, frame = 1) {
   return name && Assets.getUiCatalogEntry(name) ? Assets.resolveAssetUrl('ui', name, frame) : null;
+}
+
+function icoImg(statKey) {
+  const u = uiUrl(statKey, 1);
+  return u ? `<img class="bmt-ico" src="${u}" alt="">` : '';
 }
 
 function itemUrl(item) {
@@ -143,14 +156,14 @@ function normalizeBattleMech(raw, side, startCell) {
   const heatMax = Math.max(10, Math.round(stats.heatMax ?? stats.heaCap ?? raw?.heatMax ?? 150));
 
   const weapons = [];
-  if (Array.isArray(raw?.top)) {
-    raw.top.forEach((w, i) => {
-      if (w) { weapons.push(makeUsesObj(w, `top${i + 1}`)); }
-    });
-  }
   if (Array.isArray(raw?.side)) {
     raw.side.forEach((w, i) => {
       if (w) { weapons.push(makeUsesObj(w, `side${i + 1}`)); }
+    });
+  }
+  if (Array.isArray(raw?.top)) {
+    raw.top.forEach((w, i) => {
+      if (w) { weapons.push(makeUsesObj(w, `top${i + 1}`)); }
     });
   }
   if (weapons.length === 0 && Array.isArray(raw?.weapons)) {
@@ -223,6 +236,12 @@ function elementEffect(el) {
   return 'effect_getHitSpark1';
 }
 
+function damageIconByElement(el) {
+  if (el === 'EXPLOSIVE') { return STAT_ICONS.expDmg; }
+  if (el === 'ELECTRIC') { return STAT_ICONS.eleDmg; }
+  return STAT_ICONS.phyDmg;
+}
+
 // ---------- Battle Engine ----------
 export class Battle {
   constructor(cfg = {}) {
@@ -259,7 +278,7 @@ export class Battle {
       enemy: enemyMech,
     };
 
-    this.submenu = 'menu'; // 'menu' | 'weapons' | 'movement' | 'specials' | 'teleport'
+    this.submenu = 'menu'; // 'menu' | 'weapons' | 'movement' | 'moveToStep' | 'specials' | 'teleport'
     this.busy = false;
     this.turnSecondsLeft = BATTLE.TURN_TIMER_SECONDS;
     this.lastTickSoundSec = -1;
@@ -516,6 +535,10 @@ export class Battle {
   }
 
   async start() {
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.toggle('is-touch', detectTouchDevice());
+    }
+
     await Assets.loadUiCatalog();
     if (this.destroyed) { return; }
 
@@ -541,23 +564,35 @@ export class Battle {
   }
 
   setupStaticIcons() {
-    const setBtnIcon = (btn, uiName, fallbackTxt) => {
+    const setBtnIcon = (btn, bgSkinName, iconName, fallbackTxt) => {
       if (!btn) { return; }
-      const url = uiUrl(uiName, 1);
-      if (url) {
-        btn.innerHTML = `<img src="${url}" alt="${fallbackTxt}">`;
+      const bgUrl = uiUrl(bgSkinName, 1);
+      const iconUrl = uiUrl(iconName, 1);
+      if (bgUrl) {
+        btn.classList.add('has-skin');
+        btn.style.backgroundImage = `url("${bgUrl}")`;
+      } else {
+        btn.classList.remove('has-skin');
+        btn.style.backgroundImage = '';
+      }
+      if (iconUrl) {
+        btn.innerHTML = `<img src="${iconUrl}" alt="${fallbackTxt}">`;
       } else if (fallbackTxt) {
         btn.textContent = fallbackTxt;
       }
     };
-    setBtnIcon(this.dom.btnZoomIn, BATTLE_UI.zoomIn, '+');
-    setBtnIcon(this.dom.btnZoomOut, BATTLE_UI.zoomOut, '−');
-    setBtnIcon(this.dom.btnOptions, BATTLE_UI.options, '⚙');
-    setBtnIcon(this.dom.btnLeave, BATTLE_UI.quit, '✕');
+
+    setBtnIcon(this.dom.btnZoomIn, BATTLE_UI.topBtnBg, BATTLE_UI.zoomIn, '+');
+    setBtnIcon(this.dom.btnZoomOut, BATTLE_UI.topBtnBg, BATTLE_UI.zoomOut, '−');
+    setBtnIcon(this.dom.btnOptions, BATTLE_UI.topBtnBg, BATTLE_UI.options, '⚙');
+    setBtnIcon(this.dom.btnLeave, BATTLE_UI.topBtnQuitBg, BATTLE_UI.quit, '✕');
 
     const ohUrl = uiUrl(BATTLE_UI.overheat, 1);
     for (const el of [this.dom.pOverheat, this.dom.eOverheat]) {
-      if (el && ohUrl) { el.style.backgroundImage = `url("${ohUrl}")`; }
+      if (el && ohUrl) {
+        el.classList.add('has-skin');
+        el.style.backgroundImage = `url("${ohUrl}")`;
+      }
     }
 
     const eIconUrl = uiUrl(STAT_ICONS.energy, 1);
@@ -568,6 +603,38 @@ export class Battle {
     for (const img of [this.dom.pIconHeat, this.dom.eIconHeat]) {
       if (img && hIconUrl) { img.src = hIconUrl; }
     }
+  }
+
+  bindSideCtrlSkin(btn, getSkinName, fallbackHtml) {
+    if (!btn) { return; }
+    const skin = getSkinName();
+    const u1 = uiUrl(skin, 1);
+    if (!u1) {
+      btn.classList.remove('has-skin');
+      btn.innerHTML = fallbackHtml();
+      return;
+    }
+    btn.classList.add('has-skin');
+    btn.innerHTML = `<img class="b-side-ctrl-img" src="${u1}" alt="">`;
+  }
+
+  bindSideCtrlEvents(btn, getSkinName) {
+    if (!btn) { return; }
+    const setFrame = (frame) => {
+      const img = btn.querySelector('.b-side-ctrl-img');
+      if (!img) { return; }
+      const u = uiUrl(getSkinName(), frame);
+      if (u) { img.src = u; }
+    };
+    const on = (ev, fn) => {
+      btn.addEventListener(ev, fn);
+      this.unsubFns.push(() => btn.removeEventListener(ev, fn));
+    };
+    on('pointerenter', (e) => { if (e.pointerType !== 'touch') { setFrame(2); } });
+    on('pointerleave', () => setFrame(1));
+    on('pointerdown', () => setFrame(3));
+    on('pointerup', () => setFrame(1));
+    on('pointercancel', () => setFrame(1));
   }
 
   bindEvents() {
@@ -594,6 +661,15 @@ export class Battle {
       playSfxSafe(SFX.click);
       this.forfeit();
     });
+
+    this.bindSideCtrlEvents(
+      this.dom.btnAutoplay,
+      () => (this.autoplay ? BATTLE_UI.autopilotOff : BATTLE_UI.autopilotOn),
+    );
+    this.bindSideCtrlEvents(
+      this.dom.btnSpeed,
+      () => (this.speedMultiplier === 2 ? BATTLE_UI.speed2x : BATTLE_UI.speed1x),
+    );
 
     on(this.dom.btnAutoplay, 'click', () => {
       playSfxSafe(SFX.click);
@@ -660,7 +736,7 @@ export class Battle {
       window.showScreen?.('menu');
     });
 
-    // Top HUD bar & resist tooltips
+    // Top HUD bar tooltips
     const topBars = document.querySelectorAll('#battle-top [data-hud-tip]');
     topBars.forEach((el) => {
       on(el, 'pointerenter', () => this.showHudBarTooltip(el.dataset.hudTip));
@@ -671,7 +747,7 @@ export class Battle {
       });
     });
 
-    // Arena canvas pointer move & tap (teleport + movement cells)
+    // Arena canvas pointer move & tap (teleport + movement / moveToStep cells)
     on(this.canvas, 'pointermove', (e) => {
       if (!this.renderer || this.state.turn !== 'player') { return; }
       const c = this.renderer.screenToCell(e.clientX);
@@ -695,7 +771,7 @@ export class Battle {
         return;
       }
 
-      if (this.submenu === 'movement') {
+      if (this.submenu === 'movement' || this.submenu === 'moveToStep') {
         for (const dir of [-1, 1]) {
           if (this.canWalk('player', dir) && this.getWalkTarget('player', dir) === cell) {
             this.executePlayerAction({ type: 'walk', dir });
@@ -733,9 +809,10 @@ export class Battle {
   }
 
   syncOptionsModal() {
-    const s = Audio.getSettings();
-    if (this.dom.optMusic) { this.dom.optMusic.textContent = `Музыка: ${s.music ? 'вкл' : 'выкл'}`; }
-    if (this.dom.optSfx) { this.dom.optSfx.textContent = `Звуки: ${s.sfx ? 'вкл' : 'выкл'}`; }
+    const musicOn = Audio.isMusicEnabled();
+    const sfxOn = Audio.isSfxEnabled();
+    if (this.dom.optMusic) { this.dom.optMusic.textContent = `Музыка: ${musicOn ? 'вкл' : 'выкл'}`; }
+    if (this.dom.optSfx) { this.dom.optSfx.textContent = `Звуки: ${sfxOn ? 'вкл' : 'выкл'}`; }
     if (this.dom.optBreathing) { this.dom.optBreathing.textContent = `Дыхание мехов: ${this.breathingEnabled ? 'вкл' : 'выкл'}`; }
     if (this.dom.optParticlesLabel) { this.dom.optParticlesLabel.textContent = PARTICLE_LABELS[this.particlesLevel] || 'Выс.'; }
     if (this.dom.optSpeed) { this.dom.optSpeed.textContent = `Скорость боя: ${this.speedMultiplier}x`; }
@@ -744,13 +821,19 @@ export class Battle {
   syncAutoplayPanel() {
     if (this.dom.btnAutoplay) {
       this.dom.btnAutoplay.classList.toggle('active', this.autoplay);
-      const sp = this.dom.btnAutoplay.querySelector('span');
-      if (sp) { sp.textContent = this.autoplay ? 'ON' : 'OFF'; }
+      this.bindSideCtrlSkin(
+        this.dom.btnAutoplay,
+        () => (this.autoplay ? BATTLE_UI.autopilotOff : BATTLE_UI.autopilotOn),
+        () => `AUTO<br><span>${this.autoplay ? 'ON' : 'OFF'}</span>`,
+      );
     }
     if (this.dom.btnSpeed) {
       this.dom.btnSpeed.classList.toggle('fast', this.speedMultiplier === 2);
-      const sp = this.dom.btnSpeed.querySelector('span');
-      if (sp) { sp.textContent = `${this.speedMultiplier}x`; }
+      this.bindSideCtrlSkin(
+        this.dom.btnSpeed,
+        () => (this.speedMultiplier === 2 ? BATTLE_UI.speed2x : BATTLE_UI.speed1x),
+        () => `SPEED<br><span>${this.speedMultiplier}x</span>`,
+      );
     }
   }
 
@@ -1431,8 +1514,11 @@ export class Battle {
       const ratio = m.heatMax > 0 ? m.heat / m.heatMax : 0;
       if (ratio >= ANIM.OVERHEAT_WARNING_RATIO_SLOW) {
         ohEl.hidden = false;
-        ohEl.classList.toggle('fast', ratio >= ANIM.OVERHEAT_WARNING_RATIO_FAST);
-        ohEl.classList.toggle('slow', ratio < ANIM.OVERHEAT_WARNING_RATIO_FAST);
+        const isFast = ratio >= ANIM.OVERHEAT_WARNING_RATIO_FAST;
+        ohEl.classList.toggle('fast', isFast);
+        ohEl.classList.toggle('slow', !isFast);
+        const ohFrameUrl = uiUrl(BATTLE_UI.overheat, isFast ? 3 : 2) || uiUrl(BATTLE_UI.overheat, 1);
+        if (ohFrameUrl) { ohEl.style.backgroundImage = `url("${ohFrameUrl}")`; }
       } else {
         ohEl.hidden = true;
       }
@@ -1477,7 +1563,7 @@ export class Battle {
     }
   }
 
-  // ---------- BMMechBattleTooltip (Left & Right preview cards) ----------
+  // ---------- BMMechBattleTooltip (Left & Right preview cards with STAT_ICONS) ----------
   computeWeaponPreview(w, isStomp = false) {
     const m = this.state.player;
     const o = this.state.enemy;
@@ -1510,22 +1596,37 @@ export class Battle {
     const bf = (s.backfire || 0) + (s.hpCost || 0);
 
     let leftHtml = `<div class="bmt-title">${w.name}</div>`;
-    leftHtml += `<div class="bmt-row"><span class="bmt-k">Дальность:</span><span class="bmt-v">${rMin === rMax ? rMin : `${rMin}–${rMax}`}</span></div>`;
-    if (eCost > 0) { leftHtml += `<div class="bmt-row"><span class="bmt-k">Энергия:</span><span class="bmt-v ene">−${eCost}</span></div>`; }
-    if (hCost > 0) { leftHtml += `<div class="bmt-row"><span class="bmt-k">Нагрев:</span><span class="bmt-v hea">+${hCost}</span></div>`; }
-    if (bf > 0) { leftHtml += `<div class="bmt-row"><span class="bmt-k">Отдача HP:</span><span class="bmt-v dmg">−${bf}</span></div>`; }
-    if (w.maxUses > 0) { leftHtml += `<div class="bmt-row"><span class="bmt-k">Заряды:</span><span class="bmt-v">${w.usesLeft}/${w.maxUses}</span></div>`; }
-    if (s.advance) { leftHtml += `<div class="bmt-row"><span class="bmt-k">Рывок вперёд:</span><span class="bmt-v ok">+${s.advance}</span></div>`; }
-    if (s.retreat) { leftHtml += `<div class="bmt-row"><span class="bmt-k">Отскок назад:</span><span class="bmt-v ok">−${s.retreat}</span></div>`; }
+    leftHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.range)}Дальность:</span><span class="bmt-v">${rMin === rMax ? rMin : `${rMin}–${rMax}`}</span></div>`;
+    if (bf > 0) { leftHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.backfire)}Отдача HP:</span><span class="bmt-v dmg">−${bf}</span></div>`; }
+    if (hCost > 0) { leftHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.heat)}Нагрев:</span><span class="bmt-v hea">+${hCost}</span></div>`; }
+    if (eCost > 0) { leftHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.energy)}Энергия:</span><span class="bmt-v ene">−${eCost}</span></div>`; }
+    if (s.advance) { leftHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.advance)}Рывок:</span><span class="bmt-v ok">+${s.advance}</span></div>`; }
+    if (s.retreat) { leftHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.recoil)}Отход:</span><span class="bmt-v ok">−${s.retreat}</span></div>`; }
+    if (w.maxUses > 0) {
+      let pips = '';
+      for (let i = 0; i < Math.min(5, w.maxUses); i++) {
+        pips += `<span class="b-use-pip${i < w.usesLeft ? '' : ' used'}"></span>`;
+      }
+      leftHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.uses)}Заряды:</span><span class="bmt-uses">${pips}</span></div>`;
+    }
 
     let rightHtml = `<div class="bmt-title">${o.name}</div>`;
     if (dmgMax > 0) {
-      rightHtml += `<div class="bmt-row"><span class="bmt-k">Урон HP:</span><span class="bmt-v dmg">${dmgMin === dmgMax ? `−${dmgMin}` : `−${dmgMin}..${dmgMax}`}</span></div>`;
+      const dmgIco = icoImg(damageIconByElement(w.element));
+      rightHtml += `<div class="bmt-row"><span class="bmt-k">${dmgIco}Урон HP:</span><span class="bmt-v dmg">${dmgMin === dmgMax ? `−${dmgMin}` : `−${dmgMin}..${dmgMax}`}</span></div>`;
+      const resKey = w.element === 'EXPLOSIVE' ? STAT_ICONS.expRes : (w.element === 'ELECTRIC' ? STAT_ICONS.eleRes : STAT_ICONS.phyRes);
+      const resVal = w.element === 'EXPLOSIVE' ? o.expRes : (w.element === 'ELECTRIC' ? o.eleRes : o.phyRes);
+      if (resVal !== 0) {
+        rightHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(resKey)}Сопр. цели:</span><span class="bmt-v">${resVal}</span></div>`;
+      }
     }
-    if (eneDmg) { rightHtml += `<div class="bmt-row"><span class="bmt-k">Сжиг. EN:</span><span class="bmt-v ene">−${eneDmg}</span></div>`; }
-    if (heaDmg) { rightHtml += `<div class="bmt-row"><span class="bmt-k">Нагрев цели:</span><span class="bmt-v hea">+${heaDmg}</span></div>`; }
-    if (s.push) { rightHtml += `<div class="bmt-row"><span class="bmt-k">Отброс:</span><span class="bmt-v">${s.push}</span></div>`; }
-    if (s.pull) { rightHtml += `<div class="bmt-row"><span class="bmt-k">Притяж.:</span><span class="bmt-v">${s.pull}</span></div>`; }
+    if (eneDmg) { rightHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.eneDmg)}Сжиг. EN:</span><span class="bmt-v ene">−${eneDmg}</span></div>`; }
+    if (heaDmg) { rightHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.heaDmg)}Нагрев цели:</span><span class="bmt-v hea">+${heaDmg}</span></div>`; }
+    if (s.phyResDmg) { rightHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.phyResDmg)}Сброс физ.:</span><span class="bmt-v dmg">−${rangeText(s.phyResDmg)}</span></div>`; }
+    if (s.expResDmg) { rightHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.expResDmg)}Сброс взр.:</span><span class="bmt-v dmg">−${rangeText(s.expResDmg)}</span></div>`; }
+    if (s.eleResDmg) { rightHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.eleResDmg)}Сброс электр.:</span><span class="bmt-v dmg">−${rangeText(s.eleResDmg)}</span></div>`; }
+    if (s.push) { rightHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.push)}Отброс:</span><span class="bmt-v">${s.push}</span></div>`; }
+    if (s.pull) { rightHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.pull)}Притяж.:</span><span class="bmt-v">${s.pull}</span></div>`; }
     if (!inRange) {
       rightHtml += `<div class="bmt-warn">Вне дальности (дист. ${dist})</div>`;
     } else if (!isStomp && m.energy < eCost) {
@@ -1605,7 +1706,7 @@ export class Battle {
         mode: b.kind,
         hologramCell: target,
         targetInRange: false,
-        leftHtml: `<div class="bmt-title">${b.label}</div><div class="bmt-row"><span class="bmt-k">Шагов:</span><span class="bmt-v ok">${b.kind === 'walk' ? m.walk : m.jump}</span></div><div class="bmt-row"><span class="bmt-k">Цена:</span><span class="bmt-v">1 ОД</span></div>`,
+        leftHtml: `<div class="bmt-title">${b.label}</div><div class="bmt-row"><span class="bmt-k">${icoImg(b.kind === 'walk' ? STAT_ICONS.walk : STAT_ICONS.jump)}Шагов:</span><span class="bmt-v ok">${b.kind === 'walk' ? m.walk : m.jump}</span></div><div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.ap)}Цена:</span><span class="bmt-v">1 ОД</span></div>`,
         rightHtml: null,
       };
     }
@@ -1642,7 +1743,7 @@ export class Battle {
         mode: 'teleport',
         hologramCell: null,
         targetInRange: false,
-        leftHtml: `<div class="bmt-title">Телепорт</div><div class="bmt-row"><span class="bmt-k">Энергия:</span><span class="bmt-v ene">−${m.teleporter?.stats?.eneCost || 0}</span></div>`,
+        leftHtml: `<div class="bmt-title">Телепорт</div><div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.energy)}Энергия:</span><span class="bmt-v ene">−${m.teleporter?.stats?.eneCost || 0}</span></div>`,
         rightHtml: null,
       };
     }
@@ -1655,7 +1756,7 @@ export class Battle {
         mode: 'move',
         hologramCell: null,
         targetInRange: false,
-        leftHtml: `<div class="bmt-title">Охлаждение</div><div class="bmt-row"><span class="bmt-k">Сброс нагрева:</span><span class="bmt-v ok">−${cooled}</span></div><div class="bmt-row"><span class="bmt-k">Цена:</span><span class="bmt-v">1 ОД</span></div>`,
+        leftHtml: `<div class="bmt-title">Охлаждение</div><div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.heat)}Сброс нагрева:</span><span class="bmt-v ok">−${cooled}</span></div><div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.ap)}Цена:</span><span class="bmt-v">1 ОД</span></div>`,
         rightHtml: null,
       };
     }
@@ -1679,6 +1780,190 @@ export class Battle {
     this.showMechBattleTooltip(pv.leftHtml, pv.rightHtml);
   }
 
+  // ---------- Action Builders (BMScreenBattleInterfaceBottom.as) ----------
+  makeMoveBtn(kind, dir) {
+    const m = this.state.player;
+    const isLeft = dir < 0;
+    const enabled = kind === 'walk' ? this.canWalk('player', dir) : this.canJump('player', dir);
+    const icon = kind === 'walk'
+      ? (isLeft ? ACTION_ICONS.walkLeft : ACTION_ICONS.walkRight)
+      : (isLeft ? ACTION_ICONS.jumpLeft : ACTION_ICONS.jumpRight);
+    const fallbackIcon = isLeft ? (kind === 'walk' ? ACTION_ICONS.walkRight : ACTION_ICONS.jumpRight) : null;
+    const label = `${kind === 'walk' ? 'Шаг' : 'Прыжок'} ${isLeft ? 'влево' : 'вправо'} (${kind === 'walk' ? m.walk : m.jump})`;
+    return {
+      kind,
+      dir,
+      icon,
+      fallbackIcon,
+      fallbackMirror: isLeft,
+      label,
+      disabled: !enabled,
+      blockReason: enabled ? null : 'blockedMove',
+      onClick: () => {
+        if (!enabled) { this.showError('Путь заблокирован'); return; }
+        this.executePlayerAction({ type: kind, dir });
+      },
+    };
+  }
+
+  makeWeaponBtn(w) {
+    const reason = this.getWeaponBlockReason('player', w);
+    return {
+      kind: 'weapon',
+      weapon: w,
+      item: w.item,
+      label: `${w.name} · Дал. ${rangeText(w.stats?.range)}`,
+      disabled: Boolean(reason),
+      blockReason: reason,
+      usesLeft: w.usesLeft,
+      maxUses: w.maxUses,
+      onClick: () => {
+        if (reason) {
+          this.showError(reason === 'outOfRange' ? 'Цель вне дальности' : reason === 'notEnoughEnergy' ? 'Недостаточно энергии' : reason === 'usesDepleted' ? 'Заряды закончились' : reason === 'alreadyFired' ? 'Уже использовано в этом ходу' : 'Действие недоступно');
+          return;
+        }
+        this.executePlayerAction({ type: 'weapon', weapon: w });
+      },
+    };
+  }
+
+  makeStompBtn() {
+    const m = this.state.player;
+    if (!m.stomp) { return null; }
+    const reason = this.getStompReason('player');
+    return {
+      kind: 'stomp',
+      weapon: m.stomp,
+      icon: ACTION_ICONS.stomp,
+      label: `${m.stomp.name} · Дал. ${rangeText(m.stomp.stats?.range)}`,
+      disabled: Boolean(reason),
+      blockReason: reason,
+      onClick: () => {
+        if (reason) {
+          this.showError(reason === 'outOfRange' ? 'Топот работает только вплотную' : 'Действие недоступно');
+          return;
+        }
+        this.executePlayerAction({ type: 'stomp', weapon: m.stomp });
+      },
+    };
+  }
+
+  makeSpecialBtns() {
+    const m = this.state.player;
+    const out = [];
+    if (m.drone) {
+      out.push({
+        kind: 'drone',
+        icon: ACTION_ICONS.drone,
+        label: m.drone.active ? 'Дрон: ВКЛ' : 'Дрон: ВЫКЛ',
+        droneState: m.drone.active ? 'on' : 'off',
+        onClick: () => this.executePlayerAction({ type: 'drone' }),
+      });
+    }
+    if (m.teleporter) {
+      const r = this.getSpecialBlockReason('player', 'teleporter');
+      out.push({
+        kind: 'teleport',
+        icon: ACTION_ICONS.teleport,
+        label: 'Телепорт',
+        disabled: Boolean(r),
+        blockReason: r,
+        usesLeft: m.teleporter.usesLeft,
+        maxUses: m.teleporter.maxUses,
+        onClick: () => {
+          if (r) { this.showError('Телепорт сейчас недоступен'); return; }
+          this.submenu = 'teleport';
+          this.renderer?.setHighlight(this.getTeleportCells('player'), 'green', 'teleport');
+          this.renderBottomBar();
+        },
+      });
+    }
+    if (m.charge) {
+      const r = this.getSpecialBlockReason('player', 'charge');
+      out.push({
+        kind: 'charge',
+        icon: ACTION_ICONS.charge,
+        label: 'Рывок (Charge)',
+        disabled: Boolean(r),
+        blockReason: r,
+        usesLeft: m.charge.usesLeft,
+        maxUses: m.charge.maxUses,
+        onClick: () => {
+          if (r) { this.showError('Рывок сейчас недоступен'); return; }
+          this.executePlayerAction({ type: 'charge' });
+        },
+      });
+    }
+    if (m.hook) {
+      const r = this.getSpecialBlockReason('player', 'hook');
+      out.push({
+        kind: 'hook',
+        icon: ACTION_ICONS.hook,
+        label: 'Гарпун (Hook)',
+        disabled: Boolean(r),
+        blockReason: r,
+        usesLeft: m.hook.usesLeft,
+        maxUses: m.hook.maxUses,
+        onClick: () => {
+          if (r) { this.showError('Гарпун сейчас недоступен'); return; }
+          this.executePlayerAction({ type: 'hook' });
+        },
+      });
+    }
+    return out;
+  }
+
+  makeShutdownBtn() {
+    const m = this.state.player;
+    return {
+      kind: 'cooldown',
+      icon: ACTION_ICONS.shutDown,
+      label: m.heat > 0 ? `Охлаждение (−${Math.min(m.heat, m.heatCooling)} тепла)` : 'Пропуск хода',
+      disabled: m.ap < 1 || m.shutdown,
+      onClick: () => this.executePlayerAction({ type: m.heat > 0 ? 'cooldown' : 'skip' }),
+    };
+  }
+
+  collectMoveToStepCells() {
+    const valid = [];
+    for (const d of [-1, 1]) {
+      const wC = this.getWalkTarget('player', d);
+      const jC = this.getJumpTarget('player', d);
+      if (this.canWalk('player', d) && wC !== null) { valid.push(wC); }
+      if (this.canJump('player', d) && jC !== null && !valid.includes(jC)) { valid.push(jC); }
+    }
+    return valid;
+  }
+
+  buildTotalActions() {
+    const m = this.state.player;
+    const total = [];
+    if (m.walk > 0 || m.jump > 0) {
+      if (m.jump > 0) {
+        total.push(this.makeMoveBtn('jump', -1));
+        total.push(this.makeMoveBtn('walk', -1));
+        total.push(this.makeMoveBtn('walk', 1));
+        total.push(this.makeMoveBtn('jump', 1));
+      } else if (m.walk > 1) {
+        total.push({
+          icon: ACTION_ICONS.movement,
+          label: 'Перемещение',
+          disabled: !this.canWalk('player', -1) && !this.canWalk('player', 1),
+          onClick: () => { this.submenu = 'moveToStep'; this.renderBottomBar(); },
+        });
+      } else {
+        total.push(this.makeMoveBtn('walk', -1));
+        total.push(this.makeMoveBtn('walk', 1));
+      }
+    }
+    for (const w of m.weapons) { total.push(this.makeWeaponBtn(w)); }
+    total.push(...this.makeSpecialBtns());
+    const stomp = this.makeStompBtn();
+    if (stomp) { total.push(stomp); }
+    total.push(this.makeShutdownBtn());
+    return total;
+  }
+
   renderBottomBar() {
     const bottom = this.dom.bottom;
     const container = this.dom.buttons;
@@ -1695,40 +1980,91 @@ export class Battle {
     }
 
     const m = this.state.player;
-    const slots = [];
+    const totalActions = this.buildTotalActions();
+    const expanded = totalActions.length <= BATTLE.MAX_BUTTONS_WITH_AUTOPILOT;
+    let slots = [];
 
-    if (this.submenu === 'menu') {
-      const hasWeapons = m.weapons.some((w) => this.canUseWeapon('player', w)) || this.canStomp('player');
+    if (this.submenu === 'teleport') {
+      slots.push({
+        icon: ACTION_ICONS.cancel,
+        label: 'Отмена телепорта',
+        isCancel: true,
+        onClick: () => {
+          this.submenu = expanded ? 'menu' : 'specials';
+          this.clearPreviews();
+          this.renderBottomBar();
+        },
+      });
+      this.setInfoText('Нажмите на подсвеченную клетку арены для телепорта');
+    } else if (this.submenu === 'moveToStep') {
+      slots.push({
+        icon: ACTION_ICONS.cancel,
+        label: 'Отмена',
+        isCancel: true,
+        onClick: () => {
+          this.submenu = 'menu';
+          this.clearPreviews();
+          this.renderBottomBar();
+        },
+      });
+      this.renderer?.setHighlight(this.collectMoveToStepCells(), 'green', 'move');
+      this.setInfoText('Нажмите на подсвеченную клетку арены');
+    } else if (expanded && this.submenu === 'menu') {
+      slots = totalActions;
+      this.setInfoText('Выберите действие');
+    } else if (this.submenu === 'menu') {
+      const hasWeapons = m.weapons.some((w) => this.canUseWeapon('player', w));
       const hasMoves = this.canWalk('player', -1) || this.canWalk('player', 1) || this.canJump('player', -1) || this.canJump('player', 1);
-      const hasSpecials = this.canUseCharge('player') || this.canUseHook('player') || this.canUseTeleporter('player') || this.canToggleDrone('player');
+      const hasSpecials = m.charge || m.hook || m.teleporter || m.drone;
 
-      slots.push({
-        icon: ACTION_ICONS.weapons,
-        label: 'Оружие',
-        disabled: m.weapons.length === 0 && !m.stomp,
-        dim: !hasWeapons,
-        onClick: () => { this.submenu = 'weapons'; this.renderBottomBar(); },
-      });
-      slots.push({
-        icon: ACTION_ICONS.movement,
-        label: 'Перемещение',
-        disabled: !hasMoves,
-        onClick: () => { this.submenu = 'movement'; this.renderBottomBar(); },
-      });
-      slots.push({
-        icon: ACTION_ICONS.specials,
-        label: 'Спецспособности',
-        disabled: !m.charge && !m.hook && !m.teleporter && !m.drone,
-        dim: !hasSpecials,
-        onClick: () => { this.submenu = 'specials'; this.renderBottomBar(); },
-      });
-      slots.push({
-        kind: 'cooldown',
-        icon: ACTION_ICONS.shutDown,
-        label: m.heat > 0 ? `Охлаждение (−${Math.min(m.heat, m.heatCooling)} тепла)` : 'Пропуск хода',
-        disabled: m.ap < 1 || m.shutdown,
-        onClick: () => this.executePlayerAction({ type: m.heat > 0 ? 'cooldown' : 'skip' }),
-      });
+      // Exact BMScreenBattleInterfaceBottom.as menu order:
+      // movement -> weapons -> specials -> (kits/blank) -> stomp -> shutDown
+      if (m.walk > 0 || m.jump > 0) {
+        slots.push({
+          icon: ACTION_ICONS.movement,
+          label: 'Перемещение',
+          disabled: !hasMoves,
+          onClick: () => {
+            if (m.jump === 0 || (m.walk >= 2 && m.jump >= 3)) {
+              this.submenu = 'moveToStep';
+            } else {
+              this.submenu = 'movement';
+            }
+            this.renderBottomBar();
+          },
+        });
+      } else {
+        slots.push({ blank: true });
+      }
+
+      if (m.weapons.length > 0) {
+        slots.push({
+          icon: ACTION_ICONS.weapons,
+          label: 'Оружие',
+          disabled: false,
+          dim: !hasWeapons,
+          onClick: () => { this.submenu = 'weapons'; this.renderBottomBar(); },
+        });
+      } else {
+        slots.push({ blank: true });
+      }
+
+      if (hasSpecials) {
+        slots.push({
+          icon: ACTION_ICONS.specials,
+          label: 'Спецспособности',
+          disabled: false,
+          onClick: () => { this.submenu = 'specials'; this.renderBottomBar(); },
+        });
+      } else {
+        slots.push({ blank: true });
+      }
+
+      slots.push({ blank: true }); // kits slot placeholder
+
+      const stomp = this.makeStompBtn();
+      slots.push(stomp || { blank: true });
+      slots.push(this.makeShutdownBtn());
       this.setInfoText('Выберите действие');
     } else if (this.submenu === 'weapons') {
       slots.push({
@@ -1737,44 +2073,7 @@ export class Battle {
         isBack: true,
         onClick: () => { this.submenu = 'menu'; this.clearPreviews(); this.renderBottomBar(); },
       });
-      for (const w of m.weapons) {
-        const reason = this.getWeaponBlockReason('player', w);
-        slots.push({
-          kind: 'weapon',
-          weapon: w,
-          item: w.item,
-          label: `${w.name} · Дал. ${rangeText(w.stats?.range)}`,
-          disabled: Boolean(reason),
-          blockReason: reason,
-          usesLeft: w.usesLeft,
-          maxUses: w.maxUses,
-          onClick: () => {
-            if (reason) {
-              this.showError(reason === 'outOfRange' ? 'Цель вне дальности' : reason === 'notEnoughEnergy' ? 'Недостаточно энергии' : reason === 'usesDepleted' ? 'Заряды закончились' : reason === 'alreadyFired' ? 'Уже использовано в этом ходу' : 'Действие недоступно');
-              return;
-            }
-            this.executePlayerAction({ type: 'weapon', weapon: w });
-          },
-        });
-      }
-      if (m.stomp) {
-        const reason = this.getStompReason('player');
-        slots.push({
-          kind: 'stomp',
-          weapon: m.stomp,
-          icon: ACTION_ICONS.stomp,
-          label: `${m.stomp.name} · Дал. ${rangeText(m.stomp.stats?.range)}`,
-          disabled: Boolean(reason),
-          blockReason: reason,
-          onClick: () => {
-            if (reason) {
-              this.showError(reason === 'outOfRange' ? 'Топот работает только вплотную' : 'Действие недоступно');
-              return;
-            }
-            this.executePlayerAction({ type: 'stomp', weapon: m.stomp });
-          },
-        });
-      }
+      for (const w of m.weapons) { slots.push(this.makeWeaponBtn(w)); }
       this.setInfoText('Выберите оружие');
     } else if (this.submenu === 'movement') {
       slots.push({
@@ -1783,35 +2082,11 @@ export class Battle {
         isBack: true,
         onClick: () => { this.submenu = 'menu'; this.clearPreviews(); this.renderBottomBar(); },
       });
-      const addM = (icon, fallbackIcon, mirrorFallback, label, dir, kind, enabled) => {
-        slots.push({
-          kind,
-          dir,
-          icon,
-          fallbackIcon,
-          fallbackMirror: mirrorFallback,
-          label,
-          disabled: !enabled,
-          blockReason: enabled ? null : 'blockedMove',
-          onClick: () => {
-            if (!enabled) { this.showError('Путь заблокирован'); return; }
-            this.executePlayerAction({ type: kind, dir });
-          },
-        });
-      };
-      addM(ACTION_ICONS.walkLeft, ACTION_ICONS.walkRight, true, `Шаг влево (${m.walk})`, -1, 'walk', this.canWalk('player', -1));
-      addM(ACTION_ICONS.walkRight, null, false, `Шаг вправо (${m.walk})`, 1, 'walk', this.canWalk('player', 1));
-      addM(ACTION_ICONS.jumpLeft, ACTION_ICONS.jumpRight, true, `Прыжок влево (${m.jump})`, -1, 'jump', this.canJump('player', -1));
-      addM(ACTION_ICONS.jumpRight, null, false, `Прыжок вправо (${m.jump})`, 1, 'jump', this.canJump('player', 1));
-
-      const validCells = [];
-      for (const d of [-1, 1]) {
-        const wC = this.getWalkTarget('player', d);
-        const jC = this.getJumpTarget('player', d);
-        if (this.canWalk('player', d) && wC !== null) { validCells.push(wC); }
-        if (this.canJump('player', d) && jC !== null && !validCells.includes(jC)) { validCells.push(jC); }
-      }
-      this.renderer?.setHighlight(validCells, 'green', 'move');
+      slots.push(m.jump > 0 ? this.makeMoveBtn('jump', -1) : { blank: true });
+      slots.push(this.makeMoveBtn('walk', -1));
+      slots.push(this.makeMoveBtn('walk', 1));
+      slots.push(m.jump > 0 ? this.makeMoveBtn('jump', 1) : { blank: true });
+      this.renderer?.setHighlight(this.collectMoveToStepCells(), 'green', 'move');
       this.setInfoText('Выберите направление или нажмите на клетку');
     } else if (this.submenu === 'specials') {
       slots.push({
@@ -1820,82 +2095,8 @@ export class Battle {
         isBack: true,
         onClick: () => { this.submenu = 'menu'; this.clearPreviews(); this.renderBottomBar(); },
       });
-      if (m.charge) {
-        const r = this.getSpecialBlockReason('player', 'charge');
-        slots.push({
-          kind: 'charge',
-          item: m.charge.item,
-          icon: ACTION_ICONS.charge,
-          label: 'Рывок (Charge)',
-          disabled: Boolean(r),
-          blockReason: r,
-          usesLeft: m.charge.usesLeft,
-          maxUses: m.charge.maxUses,
-          onClick: () => {
-            if (r) { this.showError('Рывок сейчас недоступен'); return; }
-            this.executePlayerAction({ type: 'charge' });
-          },
-        });
-      }
-      if (m.hook) {
-        const r = this.getSpecialBlockReason('player', 'hook');
-        slots.push({
-          kind: 'hook',
-          item: m.hook.item,
-          icon: ACTION_ICONS.hook,
-          label: 'Гарпун (Hook)',
-          disabled: Boolean(r),
-          blockReason: r,
-          usesLeft: m.hook.usesLeft,
-          maxUses: m.hook.maxUses,
-          onClick: () => {
-            if (r) { this.showError('Гарпун сейчас недоступен'); return; }
-            this.executePlayerAction({ type: 'hook' });
-          },
-        });
-      }
-      if (m.teleporter) {
-        const r = this.getSpecialBlockReason('player', 'teleporter');
-        slots.push({
-          kind: 'teleport',
-          item: m.teleporter.item,
-          icon: ACTION_ICONS.teleport,
-          label: 'Телепорт',
-          disabled: Boolean(r),
-          blockReason: r,
-          usesLeft: m.teleporter.usesLeft,
-          maxUses: m.teleporter.maxUses,
-          onClick: () => {
-            if (r) { this.showError('Телепорт сейчас недоступен'); return; }
-            this.submenu = 'teleport';
-            this.renderer?.setHighlight(this.getTeleportCells('player'), 'green', 'teleport');
-            this.renderBottomBar();
-          },
-        });
-      }
-      if (m.drone) {
-        slots.push({
-          kind: 'drone',
-          item: m.drone.item,
-          icon: ACTION_ICONS.drone,
-          label: m.drone.active ? 'Дрон: ВКЛ' : 'Дрон: ВЫКЛ',
-          droneState: m.drone.active ? 'on' : 'off',
-          onClick: () => this.executePlayerAction({ type: 'drone' }),
-        });
-      }
+      slots.push(...this.makeSpecialBtns());
       this.setInfoText('Спецспособности');
-    } else if (this.submenu === 'teleport') {
-      slots.push({
-        icon: ACTION_ICONS.cancel,
-        label: 'Отмена телепорта',
-        isCancel: true,
-        onClick: () => {
-          this.submenu = 'specials';
-          this.clearPreviews();
-          this.renderBottomBar();
-        },
-      });
-      this.setInfoText('Нажмите на подсвеченную клетку арены для телепорта');
     }
 
     const useTen = slots.length > BATTLE.MAX_BUTTONS_WITH_AUTOPILOT;
@@ -1910,7 +2111,7 @@ export class Battle {
       btn.type = 'button';
 
       if (b.blank) {
-        btn.className = 'b-btn is-blank';
+        btn.className = 'b-btn is-blank' + (blankUrl ? ' has-skin' : '');
         btn.disabled = true;
         if (blankUrl) { btn.innerHTML = `<img src="${blankUrl}" alt="">`; }
         container.appendChild(btn);
