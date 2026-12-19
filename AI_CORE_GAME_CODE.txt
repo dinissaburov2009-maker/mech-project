@@ -8269,649 +8269,434 @@ jobs:
 
 
 ===== FILE: css/style.css =====
-/* ============ Super Mechs Web — css/style.css (v2) ============ */
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#14181f">
+<title>Super Mechs Web</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
 
-:root {
-  --bg: #12161c;
-  --panel: #1b212b;
-  --panel-2: #232b37;
-  --edge: #2f3948;
-  --text: #e3e8ee;
-  --muted: #8b97a6;
-  --accent: #f0a030;
-  --accent-dark: #b87414;
-  --danger: #d9453b;
-  --ok: #55b36b;
+<noscript>Для игры нужен включённый JavaScript.</noscript>
 
-  /* цвета редкостей */
-  --r-common: #9aa4b2;
-  --r-rare: #4a90e2;
-  --r-epic: #a463d9;
-  --r-legendary: #f0a030;
-  --r-mythical: #e0483e;
-  --r-divine: #3fd6c6;
+<!-- ===== Экран загрузки / статус ===== -->
+<div id="boot" class="boot">
+  <div class="boot-title">SUPER MECHS</div>
+  <div id="boot-status" class="boot-status">Запуск…</div>
+  <button id="boot-start" class="btn btn-primary" type="button" hidden>Нажми, чтобы начать</button>
+</div>
 
-  /* цвета полос боя */
-  --bar-hp: #55b36b;
-  --bar-hp-low: #d9453b;
-  --bar-heat: #e8742a;
-  --bar-energy: #4a90e2;
-  --bar-bg: #0b0e12;
+<div id="app" class="app" hidden>
 
-  --safe-top: env(safe-area-inset-top, 0px);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --safe-left: env(safe-area-inset-left, 0px);
-  --safe-right: env(safe-area-inset-right, 0px);
+  <!-- ===== МЕНЮ ===== -->
+  <section id="screen-menu" class="screen" data-screen="menu">
+    <div class="menu-logo">SUPER MECHS</div>
+    <nav class="menu-buttons">
+      <button class="btn btn-primary" type="button" data-goto="arena-select">Быстрый бой</button>
+      <button class="btn" type="button" data-goto="campaign">Кампания</button>
+      <button class="btn" type="button" data-goto="hangar">Ангар</button>
+      <button class="btn" type="button" data-goto="shop">Arena Shop</button>
+    </nav>
+    <div class="menu-footer">
+      <button id="btn-music" class="btn btn-small" type="button">Музыка: вкл</button>
+      <span id="menu-coins" class="coins">Arena Coins: 0</span>
+    </div>
+  </section>
 
-  /* высота верхней панели боя (для кнопки "Выйти") */
-  --hud-h: 92px;
+  <!-- ===== ВЫБОР АРЕНЫ (быстрый бой) ===== -->
+  <section id="screen-arena-select" class="screen" data-screen="arena-select" hidden>
+    <header class="topbar">
+      <button class="btn btn-small" type="button" data-goto="menu">Назад</button>
+      <h2>Быстрый бой</h2>
+    </header>
 
-  --font: "Trebuchet MS", "Segoe UI", Roboto, Arial, sans-serif;
-}
+    <div class="section-label">Арена</div>
+    <div id="arena-list" class="card-list"></div>
 
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    <div class="section-label">Сложность бота</div>
+    <div id="ai-level-list" class="filters"></div>
 
-[hidden] { display: none !important; }
+    <div class="section-label">Твой мех</div>
+    <div id="arena-mech-tabs" class="tabs">
+      <button class="tab active" type="button" data-mech="0">Мех 1</button>
+      <button class="tab" type="button" data-mech="1">Мех 2</button>
+      <button class="tab" type="button" data-mech="2">Мех 3</button>
+    </div>
 
-html, body {
-  margin: 0;
-  height: 100%;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font);
-  font-size: 16px;
-  line-height: 1.35;
-  overscroll-behavior: none;
-  -webkit-user-select: none;
-  user-select: none;
-  touch-action: manipulation;
-}
+    <div class="screen-actions">
+      <button id="btn-start-battle" class="btn btn-primary" type="button">В бой</button>
+    </div>
+  </section>
 
-h2 { margin: 0; font-size: 1.2rem; font-weight: 700; }
-h3 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+  <!-- ===== АНГАР ===== -->
+  <section id="screen-hangar" class="screen" data-screen="hangar" hidden>
+    <header class="topbar">
+      <button class="btn btn-small" type="button" data-goto="menu">Назад</button>
+      <h2>Ангар</h2>
+      <label class="toggle">
+        <input id="sandbox-toggle" type="checkbox">
+        <span>Песочница</span>
+      </label>
+    </header>
 
-canvas { display: block; image-rendering: auto; }
+    <div class="tabs" id="mech-tabs">
+      <button class="tab active" type="button" data-mech="0">Мех 1</button>
+      <button class="tab" type="button" data-mech="1">Мех 2</button>
+      <button class="tab" type="button" data-mech="2">Мех 3</button>
+    </div>
 
-img { -webkit-user-drag: none; }
+    <div class="hangar-layout">
+      <div class="hangar-mech">
+        <canvas id="hangar-canvas" width="480" height="420"></canvas>
+        <div id="hangar-slots" class="slots"></div>
+      </div>
+      <div class="hangar-side">
+        <div id="hangar-stats" class="stats"></div>
+        <div id="hangar-weight" class="weight"></div>
+        <div id="hangar-filters" class="filters"></div>
+        <div id="hangar-inventory" class="inventory"></div>
+      </div>
+    </div>
+  </section>
 
-/* ============ Кнопки ============ */
-.btn {
-  appearance: none;
-  border: 1px solid var(--edge);
-  background: var(--panel-2);
-  color: var(--text);
-  font: inherit;
-  font-weight: 600;
-  padding: 14px 18px;
-  min-height: 48px;
-  border-radius: 6px;
-  cursor: pointer;
-}
-.btn:active { transform: translateY(1px); background: var(--edge); }
-.btn:focus-visible, .tab:focus-visible, .chip:focus-visible, select:focus-visible,
-.action-btn:focus-visible, .weapon-btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.btn-primary {
-  background: var(--accent);
-  border-color: var(--accent-dark);
-  color: #1a1203;
-}
-.btn-primary:active { background: var(--accent-dark); }
-.btn-small { padding: 8px 12px; min-height: 40px; font-size: 0.9rem; }
-.btn[disabled] { opacity: 0.45; pointer-events: none; }
+  <!-- ===== КАМПАНИЯ ===== -->
+  <section id="screen-campaign" class="screen" data-screen="campaign" hidden>
+    <header class="topbar">
+      <button class="btn btn-small" type="button" data-goto="menu">Назад</button>
+      <h2>Кампания</h2>
+      <select id="difficulty" aria-label="Сложность">
+        <option value="normal">Normal</option>
+        <option value="hard">Hard</option>
+        <option value="insane">Insane</option>
+      </select>
+    </header>
+    <div id="campaign-list" class="card-list"></div>
+  </section>
 
-/* ============ Экран загрузки ============ */
-.boot {
-  position: fixed; inset: 0;
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-  gap: 18px;
-  padding: calc(24px + var(--safe-top)) calc(24px + var(--safe-right)) calc(24px + var(--safe-bottom)) calc(24px + var(--safe-left));
-  background: radial-gradient(ellipse at 50% 30%, #1f2733 0%, var(--bg) 70%);
-  z-index: 50;
-  text-align: center;
-}
-.boot-title {
-  font-size: clamp(2rem, 9vw, 3.4rem);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--accent);
-}
-.boot-status { color: var(--muted); min-height: 1.4em; max-width: 90vw; }
+  <!-- ===== ARENA SHOP ===== -->
+  <section id="screen-shop" class="screen" data-screen="shop" hidden>
+    <header class="topbar">
+      <button class="btn btn-small" type="button" data-goto="menu">Назад</button>
+      <h2>Arena Shop</h2>
+      <span id="shop-coins" class="coins">0</span>
+    </header>
+    <div id="shop-list" class="card-list"></div>
+  </section>
 
-/* ============ Каркас приложения ============ */
-/* Отступы под вырез экрана задаёт только .screen, поэтому у .app они нулевые */
-.app {
-  position: fixed; inset: 0;
-  padding: 0;
-  overflow: hidden;
-}
-.screen {
-  position: absolute; inset: 0;
-  padding: calc(12px + var(--safe-top)) calc(12px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left));
-  display: flex; flex-direction: column; gap: 12px;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-}
+  <!-- ===== БОЙ (сцена 800x480: BMScreenBattle + InterfaceTop + InterfaceBottom) ===== -->
+  <section id="screen-battle" class="screen screen-battle" data-screen="battle" hidden>
+    <div id="battle-viewport" class="battle-viewport">
+      <canvas id="battle-canvas" width="800" height="480"></canvas>
 
-.topbar {
-  display: flex; align-items: center; gap: 12px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--edge);
-}
-.topbar h2 { flex: 1; }
+      <!-- Верхний HUD поверх сцены (BMScreenBattleInterfaceTop) -->
+      <div id="battle-top" class="battle-top">
+        <!-- Левая сторона: Игрок -->
+        <div class="hud-mech hud-player" id="hud-player">
+          <div class="hud-head">
+            <div id="hud-player-avatar" class="hud-avatar">
+              <img id="hud-player-avatar-img" alt="">
+            </div>
+            <div class="hud-meta">
+              <div class="hud-name-row">
+                <div class="hud-name" id="hud-player-name">Игрок</div>
+                <div id="hud-player-overheat" class="hud-overheat" hidden></div>
+              </div>
+              <div class="hud-sub-row">
+                <div id="hud-player-ap" class="hud-side-ap" aria-label="AP игрока"></div>
+                <div id="hud-player-resists" class="hud-resists"></div>
+              </div>
+            </div>
+          </div>
+          <div class="hud-bars">
+            <div class="hud-bar hud-hp">
+              <div class="hud-bar-fill"></div>
+              <div class="hud-bar-ticks"></div>
+              <span class="hud-bar-text"></span>
+            </div>
+            <div class="hud-bar hud-energy">
+              <div class="hud-bar-fill"></div>
+              <div class="hud-bar-ticks"></div>
+              <span class="hud-bar-text"></span>
+            </div>
+            <div class="hud-bar hud-heat">
+              <div class="hud-bar-fill"></div>
+              <div class="hud-bar-ticks"></div>
+              <span class="hud-bar-text"></span>
+            </div>
+          </div>
+        </div>
 
-.section-label {
-  color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
+        <!-- Центр: ход, AP, таймер и кнопки управления (zoom / options / quit) -->
+        <div class="hud-center">
+          <div class="hud-controls">
+            <button id="btn-zoom-in" class="hud-icon-btn" type="button" title="Приблизить" aria-label="Приблизить"></button>
+            <button id="btn-zoom-out" class="hud-icon-btn" type="button" title="Отдалить" aria-label="Отдалить"></button>
+            <button id="btn-battle-options" class="hud-icon-btn" type="button" title="Настройки" aria-label="Настройки"></button>
+            <button id="btn-leave-battle" class="hud-icon-btn battle-leave" type="button" title="Выйти из боя" aria-label="Выйти из боя">✕</button>
+          </div>
+          <div class="hud-turn-row">
+            <div id="hud-timer" class="hud-timer" hidden>30</div>
+            <div id="hud-turn" class="hud-turn">Ход</div>
+          </div>
+          <div id="hud-ap" class="hud-ap" aria-label="Очки действий"></div>
+        </div>
 
-.coins { color: var(--accent); font-weight: 700; white-space: nowrap; }
+        <!-- Правая сторона: Противник -->
+        <div class="hud-mech hud-enemy" id="hud-enemy">
+          <div class="hud-head">
+            <div class="hud-meta">
+              <div class="hud-name-row">
+                <div id="hud-enemy-overheat" class="hud-overheat" hidden></div>
+                <div class="hud-name" id="hud-enemy-name">Бот</div>
+              </div>
+              <div class="hud-sub-row">
+                <div id="hud-enemy-resists" class="hud-resists"></div>
+                <div id="hud-enemy-ap" class="hud-side-ap" aria-label="AP противника"></div>
+              </div>
+            </div>
+            <div id="hud-enemy-avatar" class="hud-avatar">
+              <img id="hud-enemy-avatar-img" alt="">
+            </div>
+          </div>
+          <div class="hud-bars">
+            <div class="hud-bar hud-hp">
+              <div class="hud-bar-fill"></div>
+              <div class="hud-bar-ticks"></div>
+              <span class="hud-bar-text"></span>
+            </div>
+            <div class="hud-bar hud-energy">
+              <div class="hud-bar-fill"></div>
+              <div class="hud-bar-ticks"></div>
+              <span class="hud-bar-text"></span>
+            </div>
+            <div class="hud-bar hud-heat">
+              <div class="hud-bar-fill"></div>
+              <div class="hud-bar-ticks"></div>
+              <span class="hud-bar-text"></span>
+            </div>
+          </div>
+        </div>
+      </div>
 
-.toggle { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--muted); }
-.toggle input { width: 20px; height: 20px; accent-color: var(--accent); }
+      <!-- Баннеры центра сцены (mcTurnOwnerMessage, mcBattleAnnouncer, mcActionErrorMessage) -->
+      <div id="battle-banner" class="battle-banner" hidden></div>
+      <div id="battle-announcer" class="battle-announcer" hidden></div>
+      <div id="battle-error" class="battle-error" hidden></div>
 
-select {
-  background: var(--panel-2);
-  color: var(--text);
-  border: 1px solid var(--edge);
-  border-radius: 6px;
-  padding: 8px 10px;
-  min-height: 40px;
-  font: inherit;
-}
+      <!-- Всплывающая подсказка по кнопке / меху -->
+      <div id="battle-tooltip" class="battle-tooltip" hidden></div>
 
-.screen-actions { margin-top: auto; display: flex; }
-.screen-actions .btn { flex: 1; }
+      <!-- Нижняя панель боя (BMScreenBattleInterfaceBottom: 10 кнопок 76x76 + mcInfoText) -->
+      <div id="battle-bottom" class="battle-bottom">
+        <div id="battle-info-text" class="battle-info-text" hidden></div>
+        <div id="battle-buttons" class="battle-buttons"></div>
+        <!-- Совместимость со старыми DOM-id -->
+        <div id="battle-actions" class="action-bar" hidden></div>
+        <div id="battle-weapons" class="weapon-bar" hidden></div>
+      </div>
+    </div>
+  </section>
 
-/* ============ Меню ============ */
-#screen-menu {
-  align-items: center; justify-content: center; gap: 28px;
-  background: radial-gradient(ellipse at 50% 20%, #1f2733 0%, var(--bg) 70%);
-}
-.menu-logo {
-  font-size: clamp(2.2rem, 10vw, 4rem);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--accent);
-  text-align: center;
-}
-.menu-buttons {
-  display: flex; flex-direction: column; gap: 10px;
-  width: min(360px, 100%);
-}
-.menu-footer {
-  display: flex; align-items: center; gap: 16px;
-  color: var(--muted);
-}
+</div>
 
-/* ============ Карточки (арены, кампания, магазин, предметы) ============ */
-.card-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
-}
-.card {
-  position: relative;
-  background: var(--panel);
-  border: 1px solid var(--edge);
-  border-radius: 8px;
-  padding: 10px;
-  display: flex; flex-direction: column; gap: 6px;
-  cursor: pointer;
-  min-width: 0;
-}
-.card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-.card.locked { opacity: 0.5; }
-.card.disabled { opacity: 0.45; pointer-events: none; }
-.card img { width: 100%; height: 90px; object-fit: contain; }
-.card-title { font-weight: 700; font-size: 0.95rem; overflow-wrap: anywhere; }
-.card-sub { color: var(--muted); font-size: 0.8rem; }
-.card-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+<!-- ===== Настройки боя (BMScreenBattleOptions) ===== -->
+<div id="battle-options-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="battle-options-title">
+  <div class="modal-backdrop" data-modal-close></div>
+  <div class="modal-card modal-result">
+    <header class="modal-head">
+      <h3 id="battle-options-title">Настройки боя</h3>
+      <button class="btn btn-small" type="button" data-modal-close aria-label="Закрыть">✕</button>
+    </header>
+    <div class="modal-body">
+      <button id="opt-music-toggle" class="btn" type="button">Музыка: вкл</button>
+      <button id="opt-sfx-toggle" class="btn" type="button">Звуки: вкл</button>
+      <button id="opt-speed-toggle" class="btn" type="button">Скорость боя: 1x</button>
+    </div>
+    <footer class="modal-foot">
+      <button id="opt-surrender" class="btn" type="button">Выйти в меню</button>
+      <button class="btn btn-primary" type="button" data-modal-close>Продолжить</button>
+    </footer>
+  </div>
+</div>
 
-/* значок тира в углу карточки */
-.tier-badge {
-  position: absolute; top: 6px; right: 6px;
-  min-width: 22px; height: 22px;
-  padding: 0 6px;
-  border-radius: 11px;
-  background: var(--panel-2);
-  border: 1px solid var(--edge);
-  font-size: 0.7rem; font-weight: 800;
-  display: flex; align-items: center; justify-content: center;
-  color: var(--text);
-}
-.tier-badge img { width: 16px; height: 16px; object-fit: contain; }
-.tier-badge.t-common { border-color: var(--r-common); color: var(--r-common); }
-.tier-badge.t-rare { border-color: var(--r-rare); color: var(--r-rare); }
-.tier-badge.t-epic { border-color: var(--r-epic); color: var(--r-epic); }
-.tier-badge.t-legendary { border-color: var(--r-legendary); color: var(--r-legendary); }
-.tier-badge.t-mythical { border-color: var(--r-mythical); color: var(--r-mythical); }
-.tier-badge.t-divine { border-color: var(--r-divine); color: var(--r-divine); }
+<!-- ===== Модальное окно предмета (осмотр, выбор тира и уровня, прокачка) ===== -->
+<div id="item-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="item-modal-title">
+  <div class="modal-backdrop" data-modal-close></div>
+  <div class="modal-card">
+    <header class="modal-head">
+      <h3 id="item-modal-title">Предмет</h3>
+      <button class="btn btn-small" type="button" data-modal-close aria-label="Закрыть">✕</button>
+    </header>
+    <div class="modal-body">
+      <div class="modal-preview">
+        <img id="item-modal-img" alt="">
+        <div id="item-modal-meta" class="modal-meta"></div>
+      </div>
+      <div class="section-label">Тир</div>
+      <div id="item-modal-tiers" class="filters"></div>
+      <div class="section-label">Уровень</div>
+      <div class="level-row">
+        <button id="item-level-minus" class="btn btn-small" type="button" aria-label="Уровень минус">−</button>
+        <input id="item-level-range" type="range" min="0" max="10" value="0">
+        <button id="item-level-plus" class="btn btn-small" type="button" aria-label="Уровень плюс">+</button>
+        <span id="item-level-text" class="level-text">1</span>
+      </div>
+      <div id="item-modal-stats" class="stats"></div>
+    </div>
+    <footer class="modal-foot">
+      <button id="item-modal-action" class="btn btn-primary" type="button">Надеть</button>
+      <button id="item-modal-secondary" class="btn" type="button" hidden>Убрать</button>
+    </footer>
+  </div>
+</div>
 
-/* редкости */
-.rarity-common { border-left: 4px solid var(--r-common); }
-.rarity-rare { border-left: 4px solid var(--r-rare); }
-.rarity-epic { border-left: 4px solid var(--r-epic); }
-.rarity-legendary { border-left: 4px solid var(--r-legendary); }
-.rarity-mythical { border-left: 4px solid var(--r-mythical); }
-.rarity-divine { border-left: 4px solid var(--r-divine); }
+<!-- ===== Итог боя ===== -->
+<div id="result-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="result-title">
+  <div class="modal-backdrop"></div>
+  <div class="modal-card modal-result">
+    <h3 id="result-title">Бой окончен</h3>
+    <div id="result-body" class="modal-body"></div>
+    <footer class="modal-foot">
+      <button id="result-again" class="btn btn-primary" type="button">Ещё раз</button>
+      <button id="result-menu" class="btn" type="button">В меню</button>
+    </footer>
+  </div>
+</div>
 
-/* карточка Arena Shop: уровень улучшения и кнопка */
-.shop-level { display: flex; gap: 3px; flex-wrap: wrap; }
-.shop-pip { width: 8px; height: 8px; border-radius: 2px; background: var(--edge); }
-.shop-pip.on { background: var(--accent); }
+<!-- Всплывающее сообщение -->
+<div id="toast" class="toast" hidden></div>
 
-/* ============ Вкладки ============ */
-.tabs { display: flex; gap: 8px; }
-.tab {
-  flex: 1;
-  appearance: none;
-  border: 1px solid var(--edge);
-  background: var(--panel);
-  color: var(--muted);
-  font: inherit; font-weight: 600;
-  padding: 10px;
-  min-height: 44px;
-  border-radius: 6px;
-  cursor: pointer;
-}
-.tab.active { color: #1a1203; background: var(--accent); border-color: var(--accent-dark); }
+<!-- Навигация между экранами, модалки и toast (работают сами, без остальных файлов) -->
+<script>
+(function () {
+  var current = 'menu';
 
-/* ============ Ангар ============ */
-.hangar-layout {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-  align-items: start;
-}
-.hangar-mech {
-  background: var(--panel);
-  border: 1px solid var(--edge);
-  border-radius: 8px;
-  padding: 8px;
-  display: flex; flex-direction: column; gap: 8px;
-}
-.hangar-mech canvas { width: 100%; height: auto; max-height: 38vh; object-fit: contain; }
+  window.showScreen = function (name) {
+    var target = document.getElementById('screen-' + name);
+    if (!target) { return; }
+    var all = document.querySelectorAll('.screen');
+    for (var i = 0; i < all.length; i++) { all[i].hidden = true; }
+    target.hidden = false;
+    current = name;
+    window.dispatchEvent(new CustomEvent('screenchange', { detail: { screen: name } }));
+  };
 
-.slots {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
-  gap: 6px;
-}
-.slot {
-  position: relative;
-  aspect-ratio: 1;
-  background: var(--panel-2);
-  border: 1px dashed var(--edge);
-  border-radius: 6px;
-  display: flex; align-items: center; justify-content: center;
-  overflow: hidden;
-  cursor: pointer;
-}
-.slot.filled { border-style: solid; }
-.slot.active { border-color: var(--accent); }
-.slot img { width: 100%; height: 100%; object-fit: contain; }
-.slot.empty img { opacity: 0.45; }
+  window.getScreen = function () { return current; };
 
-.hangar-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  window.toast = function (text) {
+    var t = document.getElementById('toast');
+    t.textContent = text;
+    t.hidden = false;
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(function () { t.hidden = true; }, 2500);
+  };
 
-.stats {
-  background: var(--panel);
-  border: 1px solid var(--edge);
-  border-radius: 8px;
-  padding: 10px;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 4px 12px;
-  font-size: 0.88rem;
-}
-.stats .stat-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.stats .stat-name { display: flex; align-items: center; gap: 6px; color: var(--muted); }
-.stats .stat-name img { width: 16px; height: 16px; object-fit: contain; }
-.stats .stat-value.up { color: var(--ok); }
-.stats .stat-value.down { color: var(--danger); }
+  window.openModal = function (id) {
+    var m = document.getElementById(id);
+    if (m) { m.hidden = false; }
+  };
 
-.weight { font-weight: 700; }
-.weight.over { color: var(--danger); }
-.weight.warn { color: var(--accent); }
+  window.closeModal = function (id) {
+    var m = document.getElementById(id);
+    if (m) { m.hidden = true; }
+  };
 
-.filters { display: flex; flex-wrap: wrap; gap: 6px; }
-.filters .chip, .chip {
-  appearance: none;
-  border: 1px solid var(--edge);
-  background: var(--panel);
-  color: var(--muted);
-  font: inherit; font-size: 0.85rem;
-  padding: 6px 12px;
-  min-height: 36px;
-  border-radius: 18px;
-  cursor: pointer;
-}
-.filters .chip.active, .chip.active { color: var(--text); border-color: var(--accent); }
-.chip.t-common.active { border-color: var(--r-common); }
-.chip.t-rare.active { border-color: var(--r-rare); }
-.chip.t-epic.active { border-color: var(--r-epic); }
-.chip.t-legendary.active { border-color: var(--r-legendary); }
-.chip.t-mythical.active { border-color: var(--r-mythical); }
-.chip.t-divine.active { border-color: var(--r-divine); }
-.chip.locked { opacity: 0.4; pointer-events: none; }
+  document.addEventListener('click', function (e) {
+    var go = e.target.closest('[data-goto]');
+    if (go) { window.showScreen(go.getAttribute('data-goto')); return; }
 
-.inventory {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  gap: 8px;
-}
-.inventory .card { padding: 6px; gap: 4px; }
-.inventory .card img { height: 64px; }
-.inventory .card-title { font-size: 0.78rem; }
+    var close = e.target.closest('[data-modal-close]');
+    if (close) {
+      var modal = close.closest('.modal');
+      if (modal) { modal.hidden = true; }
+    }
+  });
 
-/* ============ Бой: верхний HUD ============ */
-.screen-battle {
-  padding: 0;
-  gap: 0;
-  background: #0b0e12;
-  overflow: hidden;
-}
-.battle-top {
-  min-height: var(--hud-h);
-  padding: calc(6px + var(--safe-top)) calc(8px + var(--safe-right)) 6px calc(8px + var(--safe-left));
-  background: var(--panel);
-  border-bottom: 1px solid var(--edge);
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: start;
-  gap: 8px;
-}
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') { return; }
+    var open = document.querySelector('#item-modal:not([hidden]), #battle-options-modal:not([hidden])');
+    if (open) { open.hidden = true; }
+  });
+})();
+</script>
 
-.hud-mech { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.hud-enemy { text-align: right; }
-.hud-name {
-  font-size: 0.8rem; font-weight: 700;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.hud-player .hud-name { color: var(--ok); }
-.hud-enemy .hud-name { color: var(--danger); }
+<!-- Мягкий запуск: подгружает файлы по мере их появления в репозитории -->
+<script type="module">
+const status = document.getElementById('boot-status');
+const startBtn = document.getElementById('boot-start');
+const boot = document.getElementById('boot');
+const app = document.getElementById('app');
 
-.hud-bar {
-  position: relative;
-  height: 14px;
-  background: var(--bar-bg);
-  border: 1px solid var(--edge);
-  border-radius: 3px;
-  overflow: hidden;
-}
-.hud-bar-fill {
-  position: absolute; left: 0; top: 0; bottom: 0;
-  width: 100%;                  /* ширину в % выставляет js */
-  transition: width 0.25s ease-out;
-}
-.hud-enemy .hud-bar-fill { left: auto; right: 0; }
-.hud-bar-text {
-  position: relative;
-  display: block;
-  line-height: 12px;
-  font-size: 0.68rem; font-weight: 700;
-  text-align: center;
-  color: #fff;
-  text-shadow: 0 0 2px #000, 0 0 2px #000;
-}
-.hud-hp .hud-bar-fill { background: var(--bar-hp); }
-.hud-hp.low .hud-bar-fill { background: var(--bar-hp-low); }
-.hud-heat .hud-bar-fill { background: var(--bar-heat); }
-.hud-heat.over .hud-bar-fill { background: var(--bar-hp-low); }
-.hud-energy .hud-bar-fill { background: var(--bar-energy); }
+let started = false;
 
-.hud-center {
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
-  padding-top: 2px;
-}
-.hud-turn {
-  font-size: 0.8rem; font-weight: 800;
-  color: var(--accent);
-  white-space: nowrap;
+function say(text) { status.textContent = text; }
+
+async function tryImport(path) {
+  try { return await import(path); }
+  catch (err) { console.warn('Нет файла или ошибка в', path, err); return null; }
 }
 
-/* очки действий (js добавляет .ap-pip; .used — потраченное) */
-.hud-ap { display: flex; gap: 6px; min-height: 24px; }
-.ap-pip {
-  width: 22px; height: 22px;
-  border-radius: 50%;
-  background: var(--accent);
-  border: 2px solid var(--accent-dark);
-  box-shadow: 0 0 6px rgba(240, 160, 48, 0.55);
-}
-.ap-pip.used {
-  background: var(--panel-2);
-  border-color: var(--edge);
-  box-shadow: none;
-}
-.ap-pip img { width: 100%; height: 100%; object-fit: contain; display: block; }
+async function prepare() {
+  say('Загружаю данные…');
 
-/* ============ Бой: арена ============ */
-.battle-stage {
-  position: relative;
-  flex: 1; min-height: 0;
-  display: flex; align-items: center; justify-content: center;
-}
-.battle-stage canvas {
-  width: 100%; height: 100%;
-  object-fit: contain;
-  touch-action: none;
+  const items = await tryImport('./js/items.js');
+  if (items && typeof items.loadItems === 'function') {
+    try {
+      const data = await items.loadItems();
+      say('Предметов загружено: ' + (data && data.list ? data.list.length : '?'));
+    } catch (err) {
+      console.error(err);
+      say('Ошибка загрузки items.json — открой консоль браузера');
+    }
+  } else {
+    say('js/items.js пока не добавлен');
+  }
+
+  window.__audio = await tryImport('./js/audio.js');
+  window.__main = await tryImport('./js/main.js');
+
+  startBtn.hidden = false;
 }
 
-.battle-banner {
-  position: absolute;
-  left: 50%; top: 22%;
-  transform: translateX(-50%);
-  padding: 8px 18px;
-  background: rgba(11, 14, 18, 0.82);
-  border: 2px solid var(--accent);
-  border-radius: 6px;
-  color: var(--accent);
-  font-size: clamp(1rem, 5vw, 1.8rem);
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  text-align: center;
-  pointer-events: none;
-  animation: banner-pop 0.35s ease-out;
-}
-.battle-banner.danger { border-color: var(--danger); color: var(--danger); }
+async function startGame() {
+  if (started) { return; }
+  started = true;
 
-@keyframes banner-pop {
-  from { opacity: 0; transform: translateX(-50%) scale(0.7); }
-  to { opacity: 1; transform: translateX(-50%) scale(1); }
-}
+  // первое касание включает звук (требование браузеров)
+  if (window.__audio && typeof window.__audio.unlock === 'function') {
+    try { window.__audio.unlock(); } catch (e) { console.warn('audio.unlock:', e); }
+  }
 
-/* ============ Бой: нижняя панель ============ */
-.battle-bottom {
-  min-height: 64px;
-  padding: 6px calc(8px + var(--safe-right)) calc(6px + var(--safe-bottom)) calc(8px + var(--safe-left));
-  background: var(--panel);
-  border-top: 1px solid var(--edge);
-  display: flex; flex-direction: column; gap: 6px;
+  boot.hidden = true;
+  app.hidden = false;
+  window.showScreen('menu');
+
+  // main.js стартует только после разблокировки звука
+  const main = window.__main;
+  if (main && typeof main.init === 'function') {
+    try { await main.init(); }
+    catch (err) {
+      console.error('main.init:', err);
+      window.toast('Ошибка запуска игры — открой консоль браузера');
+    }
+  }
+
+  // то же самое событием, если main.js слушает его вместо init()
+  window.dispatchEvent(new CustomEvent('game:start'));
 }
 
-.action-bar, .weapon-bar {
-  display: flex; gap: 6px;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-.action-bar::-webkit-scrollbar, .weapon-bar::-webkit-scrollbar { display: none; }
+startBtn.addEventListener('click', startGame);
 
-.action-btn, .weapon-btn {
-  position: relative;
-  flex: 0 0 auto;
-  appearance: none;
-  border: 1px solid var(--edge);
-  background: var(--panel-2);
-  color: var(--text);
-  font: inherit;
-  border-radius: 6px;
-  cursor: pointer;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 2px;
-}
-.action-btn { width: 56px; height: 56px; padding: 4px; }
-.action-btn img { width: 40px; height: 40px; object-fit: contain; pointer-events: none; }
-.action-btn:active, .weapon-btn:active { background: var(--edge); }
-.action-btn.active, .weapon-btn.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-.action-btn.disabled, .weapon-btn.disabled { opacity: 0.4; pointer-events: none; }
-
-.weapon-btn { min-width: 72px; height: 64px; padding: 4px 6px; }
-.weapon-btn img { width: 44px; height: 32px; object-fit: contain; pointer-events: none; }
-.weapon-info {
-  display: flex; align-items: center; gap: 4px;
-  font-size: 0.66rem; color: var(--muted);
-  white-space: nowrap;
-}
-.weapon-info img { width: 12px; height: 12px; }
-.weapon-btn .uses {
-  position: absolute; top: 2px; right: 4px;
-  font-size: 0.65rem; font-weight: 800; color: var(--accent);
-}
-
-.battle-leave {
-  position: absolute;
-  top: calc(var(--hud-h) + 6px);
-  right: calc(8px + var(--safe-right));
-  opacity: 0.85;
-  z-index: 5;
-}
-
-/* ============ Модальные окна ============ */
-.modal {
-  position: fixed; inset: 0;
-  z-index: 70;
-  display: flex; align-items: flex-end; justify-content: center;
-  padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
-}
-.modal-backdrop {
-  position: absolute; inset: 0;
-  background: rgba(5, 7, 10, 0.72);
-}
-.modal-card {
-  position: relative;
-  width: min(560px, 100%);
-  max-height: 92%;
-  display: flex; flex-direction: column;
-  background: var(--panel);
-  border: 1px solid var(--edge);
-  border-bottom: 0;
-  border-radius: 12px 12px 0 0;
-  overflow: hidden;
-}
-.modal-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--edge);
-}
-.modal-head h3 { flex: 1; overflow-wrap: anywhere; }
-.modal-body {
-  padding: 12px 14px;
-  display: flex; flex-direction: column; gap: 10px;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-}
-.modal-foot {
-  display: flex; gap: 8px;
-  padding: 10px 14px calc(10px + var(--safe-bottom));
-  border-top: 1px solid var(--edge);
-}
-.modal-foot .btn { flex: 1; }
-
-.modal-preview { display: flex; align-items: center; gap: 12px; }
-.modal-preview img {
-  width: 120px; height: 120px;
-  object-fit: contain;
-  background: var(--panel-2);
-  border: 1px solid var(--edge);
-  border-radius: 8px;
-  flex: 0 0 auto;
-}
-.modal-meta { display: flex; flex-direction: column; gap: 4px; font-size: 0.88rem; color: var(--muted); min-width: 0; }
-.modal-meta b { color: var(--text); }
-
-.level-row { display: flex; align-items: center; gap: 8px; }
-.level-row input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); height: 32px; }
-.level-text { min-width: 56px; text-align: right; font-weight: 700; color: var(--accent); }
-
-/* окно итога боя */
-#result-modal { align-items: center; }
-.modal-result {
-  border-bottom: 1px solid var(--edge);
-  border-radius: 12px;
-  width: min(420px, calc(100% - 24px));
-}
-.modal-result h3 { padding: 14px 14px 0; font-size: 1.4rem; text-align: center; }
-.modal-result.win h3 { color: var(--ok); }
-.modal-result.lose h3 { color: var(--danger); }
-
-/* ============ Сообщение ============ */
-.toast {
-  position: fixed;
-  left: 50%; transform: translateX(-50%);
-  bottom: calc(24px + var(--safe-bottom));
-  background: var(--panel-2);
-  border: 1px solid var(--accent);
-  color: var(--text);
-  padding: 10px 16px;
-  border-radius: 6px;
-  max-width: 90vw;
-  z-index: 80;
-}
-
-/* ============ Планшет ============ */
-@media (min-width: 720px) {
-  .hangar-layout { grid-template-columns: minmax(300px, 1fr) minmax(320px, 1fr); }
-  .hangar-mech canvas { max-height: 46vh; }
-  :root { --hud-h: 100px; }
-  .hud-bar { height: 16px; }
-  .hud-bar-text { line-height: 14px; font-size: 0.72rem; }
-  .action-btn { width: 64px; height: 64px; }
-  .action-btn img { width: 48px; height: 48px; }
-  .modal { align-items: center; }
-  .modal-card { border-bottom: 1px solid var(--edge); border-radius: 12px; max-height: 86%; }
-}
-
-/* ============ Ландшафт на телефоне ============ */
-@media (orientation: landscape) and (max-height: 500px) {
-  :root { --hud-h: 64px; }
-  .screen { padding-top: calc(6px + var(--safe-top)); padding-bottom: calc(6px + var(--safe-bottom)); gap: 8px; }
-  #screen-menu { flex-direction: row; flex-wrap: wrap; gap: 16px 32px; }
-  .menu-buttons { flex-direction: row; flex-wrap: wrap; width: auto; justify-content: center; }
-  .menu-buttons .btn { min-width: 150px; }
-
-  .screen-battle { padding: 0; }
-  .battle-top { padding-top: calc(3px + var(--safe-top)); padding-bottom: 3px; gap: 6px; }
-  .hud-bar { height: 11px; }
-  .hud-bar-text { line-height: 9px; font-size: 0.58rem; }
-  .hud-name { font-size: 0.7rem; }
-  .ap-pip { width: 16px; height: 16px; }
-  .battle-bottom { min-height: 52px; flex-direction: row; align-items: center; padding-top: 3px; padding-bottom: calc(3px + var(--safe-bottom)); }
-  .action-bar { flex: 0 0 auto; max-width: 46%; }
-  .weapon-bar { flex: 1; min-width: 0; }
-  .action-btn { width: 44px; height: 44px; padding: 2px; }
-  .action-btn img { width: 34px; height: 34px; }
-  .weapon-btn { min-width: 64px; height: 48px; padding: 2px 4px; }
-  .weapon-btn img { width: 36px; height: 24px; }
-  .battle-leave { min-height: 32px; padding: 4px 10px; }
-
-  .modal { align-items: center; }
-  .modal-card { max-height: 96%; border-bottom: 1px solid var(--edge); border-radius: 12px; }
-  .modal-preview img { width: 80px; height: 80px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
-}
+prepare();
+</script>
+<!-- Eruda: консоль на странице (временно, потом удалить) -->
+<script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+<script>eruda.init();</script>
+</body>
+</html>
 
 
 
