@@ -40,12 +40,24 @@ jobs:
           for swf in raw_assets/*.swf; do
             name=$(basename "$swf" .swf)
             echo "=== Extracting $name ==="
+            for type in script image sound symbolClass shape; do
+              echo "  -> $type"
+              xvfb-run -a java -Xmx4g -jar "$FFDEC_JAR" -export "$type" "extracted/$name" "$swf" >/tmp/ffdec.log 2>&1 || {
+                echo "  WARN: $name ($type) failed:"
+                tail -n 20 /tmp/ffdec.log
+              }
+            done
             if [[ "$name" == itemsLibrary* ]]; then
-              xvfb-run -a java -Xmx4g -jar "$FFDEC_JAR" -export script,image,shape,sprite,sound,symbolClass "extracted/$name" "$swf"
-            else
-              xvfb-run -a java -Xmx4g -jar "$FFDEC_JAR" -export script,image,shape,sound,symbolClass "extracted/$name" "$swf"
+              echo "  -> sprite"
+              xvfb-run -a java -Xmx4g -jar "$FFDEC_JAR" -export sprite "extracted/$name" "$swf" >/tmp/ffdec.log 2>&1 || {
+                echo "  WARN: $name (sprite) failed:"
+                tail -n 20 /tmp/ffdec.log
+              }
             fi
           done
+          echo "=== Summary ==="
+          du -sh extracted/* || true
+          find extracted -type f | wc -l
 
       - name: Commit and push extracted files
         run: |
