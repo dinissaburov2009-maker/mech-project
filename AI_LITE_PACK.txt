@@ -1702,7 +1702,7 @@ extracted/bmmClientCC/symbolClass/symbols.csv
 
 
 ===== FILE: css/style.css =====
-/* ============ Super Mechs Web — style.css ============ */
+/* ============ Super Mechs Web — css/style.css (v2) ============ */
 
 :root {
   --bg: #12161c;
@@ -1716,7 +1716,7 @@ extracted/bmmClientCC/symbolClass/symbols.csv
   --danger: #d9453b;
   --ok: #55b36b;
 
-  /* цвета редкостей (пригодятся в ангаре) */
+  /* цвета редкостей */
   --r-common: #9aa4b2;
   --r-rare: #4a90e2;
   --r-epic: #a463d9;
@@ -1724,10 +1724,20 @@ extracted/bmmClientCC/symbolClass/symbols.csv
   --r-mythical: #e0483e;
   --r-divine: #3fd6c6;
 
+  /* цвета полос боя */
+  --bar-hp: #55b36b;
+  --bar-hp-low: #d9453b;
+  --bar-heat: #e8742a;
+  --bar-energy: #4a90e2;
+  --bar-bg: #0b0e12;
+
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
+
+  /* высота верхней панели боя (для кнопки "Выйти") */
+  --hud-h: 92px;
 
   --font: "Trebuchet MS", "Segoe UI", Roboto, Arial, sans-serif;
 }
@@ -1751,8 +1761,11 @@ html, body {
 }
 
 h2 { margin: 0; font-size: 1.2rem; font-weight: 700; }
+h3 { margin: 0; font-size: 1.1rem; font-weight: 700; }
 
 canvas { display: block; image-rendering: auto; }
+
+img { -webkit-user-drag: none; }
 
 /* ============ Кнопки ============ */
 .btn {
@@ -1768,7 +1781,8 @@ canvas { display: block; image-rendering: auto; }
   cursor: pointer;
 }
 .btn:active { transform: translateY(1px); background: var(--edge); }
-.btn:focus-visible, .tab:focus-visible, select:focus-visible {
+.btn:focus-visible, .tab:focus-visible, .chip:focus-visible, select:focus-visible,
+.action-btn:focus-visible, .weapon-btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -1787,7 +1801,7 @@ canvas { display: block; image-rendering: auto; }
   display: flex; flex-direction: column;
   align-items: center; justify-content: center;
   gap: 18px;
-  padding: calc(24px + var(--safe-top)) 24px calc(24px + var(--safe-bottom));
+  padding: calc(24px + var(--safe-top)) calc(24px + var(--safe-right)) calc(24px + var(--safe-bottom)) calc(24px + var(--safe-left));
   background: radial-gradient(ellipse at 50% 30%, #1f2733 0%, var(--bg) 70%);
   z-index: 50;
   text-align: center;
@@ -1801,9 +1815,10 @@ canvas { display: block; image-rendering: auto; }
 .boot-status { color: var(--muted); min-height: 1.4em; max-width: 90vw; }
 
 /* ============ Каркас приложения ============ */
+/* Отступы под вырез экрана задаёт только .screen, поэтому у .app они нулевые */
 .app {
   position: fixed; inset: 0;
-  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  padding: 0;
   overflow: hidden;
 }
 .screen {
@@ -1820,6 +1835,14 @@ canvas { display: block; image-rendering: auto; }
   border-bottom: 1px solid var(--edge);
 }
 .topbar h2 { flex: 1; }
+
+.section-label {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
 
 .coins { color: var(--accent); font-weight: 700; white-space: nowrap; }
 
@@ -1860,25 +1883,49 @@ select {
   color: var(--muted);
 }
 
-/* ============ Списки карточек ============ */
+/* ============ Карточки (арены, кампания, магазин, предметы) ============ */
 .card-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 10px;
 }
 .card {
+  position: relative;
   background: var(--panel);
   border: 1px solid var(--edge);
   border-radius: 8px;
   padding: 10px;
   display: flex; flex-direction: column; gap: 6px;
   cursor: pointer;
+  min-width: 0;
 }
 .card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 .card.locked { opacity: 0.5; }
+.card.disabled { opacity: 0.45; pointer-events: none; }
 .card img { width: 100%; height: 90px; object-fit: contain; }
-.card-title { font-weight: 700; font-size: 0.95rem; }
+.card-title { font-weight: 700; font-size: 0.95rem; overflow-wrap: anywhere; }
 .card-sub { color: var(--muted); font-size: 0.8rem; }
+.card-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* значок тира в углу карточки */
+.tier-badge {
+  position: absolute; top: 6px; right: 6px;
+  min-width: 22px; height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--panel-2);
+  border: 1px solid var(--edge);
+  font-size: 0.7rem; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text);
+}
+.tier-badge img { width: 16px; height: 16px; object-fit: contain; }
+.tier-badge.t-common { border-color: var(--r-common); color: var(--r-common); }
+.tier-badge.t-rare { border-color: var(--r-rare); color: var(--r-rare); }
+.tier-badge.t-epic { border-color: var(--r-epic); color: var(--r-epic); }
+.tier-badge.t-legendary { border-color: var(--r-legendary); color: var(--r-legendary); }
+.tier-badge.t-mythical { border-color: var(--r-mythical); color: var(--r-mythical); }
+.tier-badge.t-divine { border-color: var(--r-divine); color: var(--r-divine); }
 
 /* редкости */
 .rarity-common { border-left: 4px solid var(--r-common); }
@@ -1888,7 +1935,12 @@ select {
 .rarity-mythical { border-left: 4px solid var(--r-mythical); }
 .rarity-divine { border-left: 4px solid var(--r-divine); }
 
-/* ============ Ангар ============ */
+/* карточка Arena Shop: уровень улучшения и кнопка */
+.shop-level { display: flex; gap: 3px; flex-wrap: wrap; }
+.shop-pip { width: 8px; height: 8px; border-radius: 2px; background: var(--edge); }
+.shop-pip.on { background: var(--accent); }
+
+/* ============ Вкладки ============ */
 .tabs { display: flex; gap: 8px; }
 .tab {
   flex: 1;
@@ -1904,6 +1956,7 @@ select {
 }
 .tab.active { color: #1a1203; background: var(--accent); border-color: var(--accent-dark); }
 
+/* ============ Ангар ============ */
 .hangar-layout {
   display: grid;
   grid-template-columns: 1fr;
@@ -1925,6 +1978,7 @@ select {
   gap: 6px;
 }
 .slot {
+  position: relative;
   aspect-ratio: 1;
   background: var(--panel-2);
   border: 1px dashed var(--edge);
@@ -1936,6 +1990,7 @@ select {
 .slot.filled { border-style: solid; }
 .slot.active { border-color: var(--accent); }
 .slot img { width: 100%; height: 100%; object-fit: contain; }
+.slot.empty img { opacity: 0.45; }
 
 .hangar-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 
@@ -1949,15 +2004,18 @@ select {
   gap: 4px 12px;
   font-size: 0.88rem;
 }
-.stats .stat-row { display: flex; justify-content: space-between; gap: 8px; }
-.stats .stat-name { color: var(--muted); }
+.stats .stat-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.stats .stat-name { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.stats .stat-name img { width: 16px; height: 16px; object-fit: contain; }
+.stats .stat-value.up { color: var(--ok); }
+.stats .stat-value.down { color: var(--danger); }
 
 .weight { font-weight: 700; }
 .weight.over { color: var(--danger); }
 .weight.warn { color: var(--accent); }
 
 .filters { display: flex; flex-wrap: wrap; gap: 6px; }
-.filters .chip {
+.filters .chip, .chip {
   appearance: none;
   border: 1px solid var(--edge);
   background: var(--panel);
@@ -1968,15 +2026,25 @@ select {
   border-radius: 18px;
   cursor: pointer;
 }
-.filters .chip.active { color: var(--text); border-color: var(--accent); }
+.filters .chip.active, .chip.active { color: var(--text); border-color: var(--accent); }
+.chip.t-common.active { border-color: var(--r-common); }
+.chip.t-rare.active { border-color: var(--r-rare); }
+.chip.t-epic.active { border-color: var(--r-epic); }
+.chip.t-legendary.active { border-color: var(--r-legendary); }
+.chip.t-mythical.active { border-color: var(--r-mythical); }
+.chip.t-divine.active { border-color: var(--r-divine); }
+.chip.locked { opacity: 0.4; pointer-events: none; }
 
 .inventory {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
   gap: 8px;
 }
+.inventory .card { padding: 6px; gap: 4px; }
+.inventory .card img { height: 64px; }
+.inventory .card-title { font-size: 0.78rem; }
 
-/* ============ Бой ============ */
+/* ============ Бой: верхний HUD ============ */
 .screen-battle {
   padding: 0;
   gap: 0;
@@ -1984,32 +2052,240 @@ select {
   overflow: hidden;
 }
 .battle-top {
-  min-height: 56px;
+  min-height: var(--hud-h);
   padding: calc(6px + var(--safe-top)) calc(8px + var(--safe-right)) 6px calc(8px + var(--safe-left));
   background: var(--panel);
   border-bottom: 1px solid var(--edge);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 8px;
 }
+
+.hud-mech { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.hud-enemy { text-align: right; }
+.hud-name {
+  font-size: 0.8rem; font-weight: 700;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hud-player .hud-name { color: var(--ok); }
+.hud-enemy .hud-name { color: var(--danger); }
+
+.hud-bar {
+  position: relative;
+  height: 14px;
+  background: var(--bar-bg);
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.hud-bar-fill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 100%;                  /* ширину в % выставляет js */
+  transition: width 0.25s ease-out;
+}
+.hud-enemy .hud-bar-fill { left: auto; right: 0; }
+.hud-bar-text {
+  position: relative;
+  display: block;
+  line-height: 12px;
+  font-size: 0.68rem; font-weight: 700;
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 0 2px #000, 0 0 2px #000;
+}
+.hud-hp .hud-bar-fill { background: var(--bar-hp); }
+.hud-hp.low .hud-bar-fill { background: var(--bar-hp-low); }
+.hud-heat .hud-bar-fill { background: var(--bar-heat); }
+.hud-heat.over .hud-bar-fill { background: var(--bar-hp-low); }
+.hud-energy .hud-bar-fill { background: var(--bar-energy); }
+
+.hud-center {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding-top: 2px;
+}
+.hud-turn {
+  font-size: 0.8rem; font-weight: 800;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* очки действий (js добавляет .ap-pip; .used — потраченное) */
+.hud-ap { display: flex; gap: 6px; min-height: 24px; }
+.ap-pip {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--accent-dark);
+  box-shadow: 0 0 6px rgba(240, 160, 48, 0.55);
+}
+.ap-pip.used {
+  background: var(--panel-2);
+  border-color: var(--edge);
+  box-shadow: none;
+}
+.ap-pip img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+/* ============ Бой: арена ============ */
 .battle-stage {
+  position: relative;
   flex: 1; min-height: 0;
   display: flex; align-items: center; justify-content: center;
 }
 .battle-stage canvas {
   width: 100%; height: 100%;
   object-fit: contain;
+  touch-action: none;
 }
+
+.battle-banner {
+  position: absolute;
+  left: 50%; top: 22%;
+  transform: translateX(-50%);
+  padding: 8px 18px;
+  background: rgba(11, 14, 18, 0.82);
+  border: 2px solid var(--accent);
+  border-radius: 6px;
+  color: var(--accent);
+  font-size: clamp(1rem, 5vw, 1.8rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  pointer-events: none;
+  animation: banner-pop 0.35s ease-out;
+}
+.battle-banner.danger { border-color: var(--danger); color: var(--danger); }
+
+@keyframes banner-pop {
+  from { opacity: 0; transform: translateX(-50%) scale(0.7); }
+  to { opacity: 1; transform: translateX(-50%) scale(1); }
+}
+
+/* ============ Бой: нижняя панель ============ */
 .battle-bottom {
   min-height: 64px;
   padding: 6px calc(8px + var(--safe-right)) calc(6px + var(--safe-bottom)) calc(8px + var(--safe-left));
   background: var(--panel);
   border-top: 1px solid var(--edge);
-  display: flex; gap: 6px; overflow-x: auto;
+  display: flex; flex-direction: column; gap: 6px;
 }
+
+.action-bar, .weapon-bar {
+  display: flex; gap: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.action-bar::-webkit-scrollbar, .weapon-bar::-webkit-scrollbar { display: none; }
+
+.action-btn, .weapon-btn {
+  position: relative;
+  flex: 0 0 auto;
+  appearance: none;
+  border: 1px solid var(--edge);
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px;
+}
+.action-btn { width: 56px; height: 56px; padding: 4px; }
+.action-btn img { width: 40px; height: 40px; object-fit: contain; pointer-events: none; }
+.action-btn:active, .weapon-btn:active { background: var(--edge); }
+.action-btn.active, .weapon-btn.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.action-btn.disabled, .weapon-btn.disabled { opacity: 0.4; pointer-events: none; }
+
+.weapon-btn { min-width: 72px; height: 64px; padding: 4px 6px; }
+.weapon-btn img { width: 44px; height: 32px; object-fit: contain; pointer-events: none; }
+.weapon-info {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 0.66rem; color: var(--muted);
+  white-space: nowrap;
+}
+.weapon-info img { width: 12px; height: 12px; }
+.weapon-btn .uses {
+  position: absolute; top: 2px; right: 4px;
+  font-size: 0.65rem; font-weight: 800; color: var(--accent);
+}
+
 .battle-leave {
   position: absolute;
-  top: calc(64px + var(--safe-top));
+  top: calc(var(--hud-h) + 6px);
   right: calc(8px + var(--safe-right));
   opacity: 0.85;
+  z-index: 5;
 }
+
+/* ============ Модальные окна ============ */
+.modal {
+  position: fixed; inset: 0;
+  z-index: 70;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
+}
+.modal-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(5, 7, 10, 0.72);
+}
+.modal-card {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: 92%;
+  display: flex; flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+}
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--edge);
+}
+.modal-head h3 { flex: 1; overflow-wrap: anywhere; }
+.modal-body {
+  padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 10px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.modal-foot {
+  display: flex; gap: 8px;
+  padding: 10px 14px calc(10px + var(--safe-bottom));
+  border-top: 1px solid var(--edge);
+}
+.modal-foot .btn { flex: 1; }
+
+.modal-preview { display: flex; align-items: center; gap: 12px; }
+.modal-preview img {
+  width: 120px; height: 120px;
+  object-fit: contain;
+  background: var(--panel-2);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  flex: 0 0 auto;
+}
+.modal-meta { display: flex; flex-direction: column; gap: 4px; font-size: 0.88rem; color: var(--muted); min-width: 0; }
+.modal-meta b { color: var(--text); }
+
+.level-row { display: flex; align-items: center; gap: 8px; }
+.level-row input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); height: 32px; }
+.level-text { min-width: 56px; text-align: right; font-weight: 700; color: var(--accent); }
+
+/* окно итога боя */
+#result-modal { align-items: center; }
+.modal-result {
+  border-bottom: 1px solid var(--edge);
+  border-radius: 12px;
+  width: min(420px, calc(100% - 24px));
+}
+.modal-result h3 { padding: 14px 14px 0; font-size: 1.4rem; text-align: center; }
+.modal-result.win h3 { color: var(--ok); }
+.modal-result.lose h3 { color: var(--danger); }
 
 /* ============ Сообщение ============ */
 .toast {
@@ -2022,22 +2298,48 @@ select {
   padding: 10px 16px;
   border-radius: 6px;
   max-width: 90vw;
-  z-index: 60;
+  z-index: 80;
 }
 
-/* ============ Планшет и ландшафт ============ */
+/* ============ Планшет ============ */
 @media (min-width: 720px) {
   .hangar-layout { grid-template-columns: minmax(300px, 1fr) minmax(320px, 1fr); }
   .hangar-mech canvas { max-height: 46vh; }
+  :root { --hud-h: 100px; }
+  .hud-bar { height: 16px; }
+  .hud-bar-text { line-height: 14px; font-size: 0.72rem; }
+  .action-btn { width: 64px; height: 64px; }
+  .action-btn img { width: 48px; height: 48px; }
+  .modal { align-items: center; }
+  .modal-card { border-bottom: 1px solid var(--edge); border-radius: 12px; max-height: 86%; }
 }
 
+/* ============ Ландшафт на телефоне ============ */
 @media (orientation: landscape) and (max-height: 500px) {
+  :root { --hud-h: 64px; }
   .screen { padding-top: calc(6px + var(--safe-top)); padding-bottom: calc(6px + var(--safe-bottom)); gap: 8px; }
   #screen-menu { flex-direction: row; flex-wrap: wrap; gap: 16px 32px; }
   .menu-buttons { flex-direction: row; flex-wrap: wrap; width: auto; justify-content: center; }
   .menu-buttons .btn { min-width: 150px; }
-  .battle-top { min-height: 44px; }
-  .battle-bottom { min-height: 52px; }
+
+  .screen-battle { padding: 0; }
+  .battle-top { padding-top: calc(3px + var(--safe-top)); padding-bottom: 3px; gap: 6px; }
+  .hud-bar { height: 11px; }
+  .hud-bar-text { line-height: 9px; font-size: 0.58rem; }
+  .hud-name { font-size: 0.7rem; }
+  .ap-pip { width: 16px; height: 16px; }
+  .battle-bottom { min-height: 52px; flex-direction: row; align-items: center; padding-top: 3px; padding-bottom: calc(3px + var(--safe-bottom)); }
+  .action-bar { flex: 0 0 auto; max-width: 46%; }
+  .weapon-bar { flex: 1; min-width: 0; }
+  .action-btn { width: 44px; height: 44px; padding: 2px; }
+  .action-btn img { width: 34px; height: 34px; }
+  .weapon-btn { min-width: 64px; height: 48px; padding: 2px 4px; }
+  .weapon-btn img { width: 36px; height: 24px; }
+  .battle-leave { min-height: 32px; padding: 4px 10px; }
+
+  .modal { align-items: center; }
+  .modal-card { max-height: 96%; border-bottom: 1px solid var(--edge); border-radius: 12px; }
+  .modal-preview img { width: 80px; height: 80px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2058,11 +2360,13 @@ select {
 </head>
 <body>
 
-<!-- Экран загрузки / статус -->
+<noscript>Для игры нужен включённый JavaScript.</noscript>
+
+<!-- ===== Экран загрузки / статус ===== -->
 <div id="boot" class="boot">
   <div class="boot-title">SUPER MECHS</div>
   <div id="boot-status" class="boot-status">Запуск…</div>
-  <button id="boot-start" class="btn btn-primary" hidden>Нажми, чтобы начать</button>
+  <button id="boot-start" class="btn btn-primary" type="button" hidden>Нажми, чтобы начать</button>
 </div>
 
 <div id="app" class="app" hidden>
@@ -2071,10 +2375,10 @@ select {
   <section id="screen-menu" class="screen" data-screen="menu">
     <div class="menu-logo">SUPER MECHS</div>
     <nav class="menu-buttons">
-      <button class="btn btn-primary" data-goto="arena-select">Быстрый бой</button>
-      <button class="btn" data-goto="campaign">Кампания</button>
-      <button class="btn" data-goto="hangar">Ангар</button>
-      <button class="btn" data-goto="shop">Arena Shop</button>
+      <button class="btn btn-primary" type="button" data-goto="arena-select">Быстрый бой</button>
+      <button class="btn" type="button" data-goto="campaign">Кампания</button>
+      <button class="btn" type="button" data-goto="hangar">Ангар</button>
+      <button class="btn" type="button" data-goto="shop">Arena Shop</button>
     </nav>
     <div class="menu-footer">
       <button id="btn-music" class="btn btn-small" type="button">Музыка: вкл</button>
@@ -2085,10 +2389,23 @@ select {
   <!-- ===== ВЫБОР АРЕНЫ (быстрый бой) ===== -->
   <section id="screen-arena-select" class="screen" data-screen="arena-select" hidden>
     <header class="topbar">
-      <button class="btn btn-small" data-goto="menu">Назад</button>
+      <button class="btn btn-small" type="button" data-goto="menu">Назад</button>
       <h2>Быстрый бой</h2>
     </header>
+
+    <div class="section-label">Арена</div>
     <div id="arena-list" class="card-list"></div>
+
+    <div class="section-label">Сложность бота</div>
+    <div id="ai-level-list" class="filters"></div>
+
+    <div class="section-label">Твой мех</div>
+    <div id="arena-mech-tabs" class="tabs">
+      <button class="tab active" type="button" data-mech="0">Мех 1</button>
+      <button class="tab" type="button" data-mech="1">Мех 2</button>
+      <button class="tab" type="button" data-mech="2">Мех 3</button>
+    </div>
+
     <div class="screen-actions">
       <button id="btn-start-battle" class="btn btn-primary" type="button">В бой</button>
     </div>
@@ -2097,7 +2414,7 @@ select {
   <!-- ===== АНГАР ===== -->
   <section id="screen-hangar" class="screen" data-screen="hangar" hidden>
     <header class="topbar">
-      <button class="btn btn-small" data-goto="menu">Назад</button>
+      <button class="btn btn-small" type="button" data-goto="menu">Назад</button>
       <h2>Ангар</h2>
       <label class="toggle">
         <input id="sandbox-toggle" type="checkbox">
@@ -2106,9 +2423,9 @@ select {
     </header>
 
     <div class="tabs" id="mech-tabs">
-      <button class="tab active" data-mech="0">Мех 1</button>
-      <button class="tab" data-mech="1">Мех 2</button>
-      <button class="tab" data-mech="2">Мех 3</button>
+      <button class="tab active" type="button" data-mech="0">Мех 1</button>
+      <button class="tab" type="button" data-mech="1">Мех 2</button>
+      <button class="tab" type="button" data-mech="2">Мех 3</button>
     </div>
 
     <div class="hangar-layout">
@@ -2128,9 +2445,9 @@ select {
   <!-- ===== КАМПАНИЯ ===== -->
   <section id="screen-campaign" class="screen" data-screen="campaign" hidden>
     <header class="topbar">
-      <button class="btn btn-small" data-goto="menu">Назад</button>
+      <button class="btn btn-small" type="button" data-goto="menu">Назад</button>
       <h2>Кампания</h2>
-      <select id="difficulty">
+      <select id="difficulty" aria-label="Сложность">
         <option value="normal">Normal</option>
         <option value="hard">Hard</option>
         <option value="insane">Insane</option>
@@ -2142,7 +2459,7 @@ select {
   <!-- ===== ARENA SHOP ===== -->
   <section id="screen-shop" class="screen" data-screen="shop" hidden>
     <header class="topbar">
-      <button class="btn btn-small" data-goto="menu">Назад</button>
+      <button class="btn btn-small" type="button" data-goto="menu">Назад</button>
       <h2>Arena Shop</h2>
       <span id="shop-coins" class="coins">0</span>
     </header>
@@ -2151,20 +2468,93 @@ select {
 
   <!-- ===== БОЙ ===== -->
   <section id="screen-battle" class="screen screen-battle" data-screen="battle" hidden>
-    <div id="battle-top" class="battle-top"></div>
+
+    <!-- Верхний HUD: два меха, полосы HP / Heat / Energy, пипы AP -->
+    <div id="battle-top" class="battle-top">
+      <div class="hud-mech hud-player" id="hud-player">
+        <div class="hud-name" id="hud-player-name">Игрок</div>
+        <div class="hud-bar hud-hp"><div class="hud-bar-fill"></div><span class="hud-bar-text"></span></div>
+        <div class="hud-bar hud-heat"><div class="hud-bar-fill"></div><span class="hud-bar-text"></span></div>
+        <div class="hud-bar hud-energy"><div class="hud-bar-fill"></div><span class="hud-bar-text"></span></div>
+      </div>
+
+      <div class="hud-center">
+        <div id="hud-turn" class="hud-turn">Ход</div>
+        <div id="hud-ap" class="hud-ap" aria-label="Очки действий"></div>
+      </div>
+
+      <div class="hud-mech hud-enemy" id="hud-enemy">
+        <div class="hud-name" id="hud-enemy-name">Бот</div>
+        <div class="hud-bar hud-hp"><div class="hud-bar-fill"></div><span class="hud-bar-text"></span></div>
+        <div class="hud-bar hud-heat"><div class="hud-bar-fill"></div><span class="hud-bar-text"></span></div>
+        <div class="hud-bar hud-energy"><div class="hud-bar-fill"></div><span class="hud-bar-text"></span></div>
+      </div>
+    </div>
+
     <div class="battle-stage">
       <canvas id="battle-canvas" width="960" height="540"></canvas>
+      <div id="battle-banner" class="battle-banner" hidden></div>
     </div>
-    <div id="battle-bottom" class="battle-bottom"></div>
+
+    <!-- Нижняя панель: действия (иконки sorted/ui/action_*) и оружие -->
+    <div id="battle-bottom" class="battle-bottom">
+      <div id="battle-actions" class="action-bar"></div>
+      <div id="battle-weapons" class="weapon-bar"></div>
+    </div>
+
     <button id="btn-leave-battle" class="btn btn-small battle-leave" type="button">Выйти</button>
   </section>
 
 </div>
 
+<!-- ===== Модальное окно предмета (осмотр, выбор тира и уровня, прокачка) ===== -->
+<div id="item-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="item-modal-title">
+  <div class="modal-backdrop" data-modal-close></div>
+  <div class="modal-card">
+    <header class="modal-head">
+      <h3 id="item-modal-title">Предмет</h3>
+      <button class="btn btn-small" type="button" data-modal-close aria-label="Закрыть">✕</button>
+    </header>
+    <div class="modal-body">
+      <div class="modal-preview">
+        <img id="item-modal-img" alt="">
+        <div id="item-modal-meta" class="modal-meta"></div>
+      </div>
+      <div class="section-label">Тир</div>
+      <div id="item-modal-tiers" class="filters"></div>
+      <div class="section-label">Уровень</div>
+      <div class="level-row">
+        <button id="item-level-minus" class="btn btn-small" type="button" aria-label="Уровень минус">−</button>
+        <input id="item-level-range" type="range" min="0" max="10" value="0">
+        <button id="item-level-plus" class="btn btn-small" type="button" aria-label="Уровень плюс">+</button>
+        <span id="item-level-text" class="level-text">1</span>
+      </div>
+      <div id="item-modal-stats" class="stats"></div>
+    </div>
+    <footer class="modal-foot">
+      <button id="item-modal-action" class="btn btn-primary" type="button">Надеть</button>
+      <button id="item-modal-secondary" class="btn" type="button" hidden>Убрать</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ===== Итог боя ===== -->
+<div id="result-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="result-title">
+  <div class="modal-backdrop"></div>
+  <div class="modal-card modal-result">
+    <h3 id="result-title">Бой окончен</h3>
+    <div id="result-body" class="modal-body"></div>
+    <footer class="modal-foot">
+      <button id="result-again" class="btn btn-primary" type="button">Ещё раз</button>
+      <button id="result-menu" class="btn" type="button">В меню</button>
+    </footer>
+  </div>
+</div>
+
 <!-- Всплывающее сообщение -->
 <div id="toast" class="toast" hidden></div>
 
-<!-- Навигация между экранами (работает сама, без остальных файлов) -->
+<!-- Навигация между экранами, модалки и toast (работают сами, без остальных файлов) -->
 <script>
 (function () {
   var current = 'menu';
@@ -2189,9 +2579,31 @@ select {
     window.__toastTimer = setTimeout(function () { t.hidden = true; }, 2500);
   };
 
+  window.openModal = function (id) {
+    var m = document.getElementById(id);
+    if (m) { m.hidden = false; }
+  };
+
+  window.closeModal = function (id) {
+    var m = document.getElementById(id);
+    if (m) { m.hidden = true; }
+  };
+
   document.addEventListener('click', function (e) {
-    var btn = e.target.closest('[data-goto]');
-    if (btn) { window.showScreen(btn.getAttribute('data-goto')); }
+    var go = e.target.closest('[data-goto]');
+    if (go) { window.showScreen(go.getAttribute('data-goto')); return; }
+
+    var close = e.target.closest('[data-modal-close]');
+    if (close) {
+      var modal = close.closest('.modal');
+      if (modal) { modal.hidden = true; }
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') { return; }
+    var open = document.querySelector('#item-modal:not([hidden])');
+    if (open) { open.hidden = true; }
   });
 })();
 </script>
@@ -2203,6 +2615,8 @@ const startBtn = document.getElementById('boot-start');
 const boot = document.getElementById('boot');
 const app = document.getElementById('app');
 
+let started = false;
+
 function say(text) { status.textContent = text; }
 
 async function tryImport(path) {
@@ -2210,7 +2624,7 @@ async function tryImport(path) {
   catch (err) { console.warn('Нет файла или ошибка в', path, err); return null; }
 }
 
-async function start() {
+async function prepare() {
   say('Загружаю данные…');
 
   const items = await tryImport('./js/items.js');
@@ -2226,26 +2640,42 @@ async function start() {
     say('js/items.js пока не добавлен');
   }
 
-  const audio = await tryImport('./js/audio.js');
-  window.__audio = audio;
-
-  const main = await tryImport('./js/main.js');
-  window.__main = main;
+  window.__audio = await tryImport('./js/audio.js');
+  window.__main = await tryImport('./js/main.js');
 
   startBtn.hidden = false;
 }
 
-startBtn.addEventListener('click', () => {
+async function startGame() {
+  if (started) { return; }
+  started = true;
+
   // первое касание включает звук (требование браузеров)
   if (window.__audio && typeof window.__audio.unlock === 'function') {
-    try { window.__audio.unlock(); } catch (e) { console.warn(e); }
+    try { window.__audio.unlock(); } catch (e) { console.warn('audio.unlock:', e); }
   }
+
   boot.hidden = true;
   app.hidden = false;
   window.showScreen('menu');
-});
 
-start();
+  // main.js стартует только после разблокировки звука
+  const main = window.__main;
+  if (main && typeof main.init === 'function') {
+    try { await main.init(); }
+    catch (err) {
+      console.error('main.init:', err);
+      window.toast('Ошибка запуска игры — открой консоль браузера');
+    }
+  }
+
+  // то же самое событием, если main.js слушает его вместо init()
+  window.dispatchEvent(new CustomEvent('game:start'));
+}
+
+startBtn.addEventListener('click', startGame);
+
+prepare();
 </script>
 </body>
 </html>
@@ -62898,391 +63328,130 @@ package net.battleMechsMulti.screens
 
 
 
-===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/screens/BMScreenBattleInterfaceTop.as =====
+===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/screens/BMScreenBattleOptions.as =====
 package net.battleMechsMulti.screens
 {
-   import com.greensock.TweenMax;
-   import com.greensock.easing.Linear;
-   import flash.display.Bitmap;
-   import flash.display.BitmapData;
    import flash.display.MovieClip;
    import flash.display.Sprite;
-   import flash.events.Event;
-   import flash.events.FocusEvent;
-   import flash.events.MouseEvent;
-   import flash.events.TimerEvent;
+   import flash.display.StageQuality;
    import flash.text.TextField;
-   import flash.utils.Timer;
-   import net.battleMechsMulti.data.BattleTypeResolver;
-   import net.battleMechsMulti.data.ItemRarityResolver;
    import net.battleMechsMulti.managers.BMDataManager;
    import net.battleMechsMulti.managers.BMScreensManager;
-   import net.battleMechsMulti.managers.singlePlayer.BMSinglePlayerManager;
-   import net.battleMechsMulti.mobiles.BMAvatarImage;
-   import net.battleMechsMulti.mobiles.BMBar;
-   import net.battleMechsMulti.mobiles.BMBattleTurnData;
-   import net.battleMechsMulti.mobiles.BMChatBubble;
-   import net.battleMechsMulti.mobiles.BMClanFlag;
-   import net.battleMechsMulti.mobiles.BMItem;
-   import net.battleMechsMulti.mobiles.BMItemData;
-   import net.battleMechsMulti.mobiles.BMMechBattleData;
-   import net.battleMechsMulti.mobiles.BMMechStructure;
-   import net.battleMechsMulti.mobiles.BMPlayerData;
-   import net.battleMechsMulti.mobiles.BMPlayerItemData;
    import net.battleMechsMulti.mobiles.BMPlayerProfile;
-   import net.battleMechsMulti.mobiles.buttons.BMButton_pictureC;
-   import net.battleMechsMulti.mobiles.buttons.BMButton_pictureI;
-   import net.battleMechsMulti.screens.battle.BMBattleTimerDisplay;
-   import net.battleMechsMulti.screens.mainMenu.TextHolder;
-   import net.battleMechsMulti.utils.TextUtils;
+   import net.battleMechsMulti.mobiles.buttons.BMButton;
+   import net.battleMechsMulti.mobiles.buttons.BMButton_pictureE;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol3799")]
-   public class BMScreenBattleInterfaceTop extends BMBaseScreen
+   [Embed(source="/_assets/assets.swf", symbol="symbol3717")]
+   public class BMScreenBattleOptions extends BMBaseScreen
    {
-      
-      public var mcButtonsHolder:Sprite;
-      
-      public var mcAvatarsHolder:Sprite;
       
       public var mcIconsHolder:Sprite;
       
-      public var mcInterfaceBitmapsHolder:Sprite;
+      public var mcButtonsHolder:Sprite;
       
-      public var mcViewScaleIndicator:Sprite;
+      public var mcBackground:MovieClip;
       
-      public var mcBattleTooltipHolder:Sprite;
+      public var mcLines:MovieClip;
       
-      public var mcEmotesAnimationHolder:Sprite;
+      public var mcSizer_btnBreathingOn:Sprite;
       
-      public var mcSizer_btnZoomOut:Sprite;
+      public var mcSizer_btnBreathingOff:Sprite;
       
-      public var mcSizer_btnZoomIn:Sprite;
+      public var mcSizer_btnParticlesMinus:Sprite;
       
-      public var mcSizer_btnQuit:Sprite;
+      public var mcSizer_btnParticlesPlus:Sprite;
       
-      public var mcSizer_btnOptions:Sprite;
+      public var mcSizer_btnQualityMinus:Sprite;
       
-      public var mcSizer_btnChatEnable:Sprite;
+      public var mcSizer_btnQualityPlus:Sprite;
       
-      public var mcSizer_btnChatDisable:Sprite;
+      public var mcSizer_btnMusicOn:Sprite;
       
-      public var mcSizer_btnEmotesOpen:Sprite;
+      public var mcSizer_btnMusicOff:Sprite;
       
-      public var mcSizer_btnEmotesClose:Sprite;
+      public var mcSizer_btnSoundOn:Sprite;
       
-      public var mcSizer_btnPauseReplay:Sprite;
+      public var mcSizer_btnSoundOff:Sprite;
       
-      public var mcSizer_btnPlayReplay:Sprite;
+      public var mcSizer_btnPerformanceFrame:Sprite;
       
-      public var mcP1BulletsBarPosition:Sprite;
+      public var mcSizer_btnPerformanceTimer1:Sprite;
       
-      public var mcP1RocketsBarPosition:Sprite;
+      public var mcSizer_btnPerformanceTimer2:Sprite;
       
-      public var mcP2BulletsBarPosition:Sprite;
+      public var mcSizer_btnPerformanceTimer3:Sprite;
       
-      public var mcP2RocketsBarPosition:Sprite;
+      public var mcSizer_btnPerformanceTimer10:Sprite;
       
-      public var player1AvatarSizer:Sprite;
+      public var mcSizer_btnSlowCPUOff:Sprite;
       
-      public var player1IconHeatSizer:Sprite;
+      public var mcSizer_btnSlowCPUOn:Sprite;
       
-      public var player1IconEnergySizer:Sprite;
+      public var mcSizer_btnBack:Sprite;
       
-      public var player1IconBulletsSizer:Sprite;
+      public var mcButtonMarker_music:Sprite;
       
-      public var player1IconRocketsSizer:Sprite;
+      public var mcButtonMarker_sound:Sprite;
       
-      public var player1IconRankSizer:Sprite;
+      public var mcButtonMarker_breathing:Sprite;
       
-      public var player1ClanFlagSizer:Sprite;
+      public var btnBreathingOn:BMButton;
       
-      public var player2AvatarSizer:Sprite;
+      public var btnBreathingOff:BMButton;
       
-      public var player2IconHeatSizer:Sprite;
+      public var btnParticlesMinus:BMButton_pictureE;
       
-      public var player2IconEnergySizer:Sprite;
+      public var btnParticlesPlus:BMButton_pictureE;
       
-      public var player2IconBulletsSizer:Sprite;
+      public var btnQualityMinus:BMButton_pictureE;
       
-      public var player2IconRocketsSizer:Sprite;
+      public var btnQualityPlus:BMButton_pictureE;
       
-      public var player2IconRankSizer:Sprite;
+      public var btnMusicOn:BMButton;
       
-      public var player2ClanFlagSizer:Sprite;
+      public var btnMusicOff:BMButton;
       
-      public var player2ModuleSizer:Sprite;
+      public var btnSoundOn:BMButton;
       
-      public var player1IconHeat:MovieClip;
+      public var btnSoundOff:BMButton;
       
-      public var player1IconEnergy:MovieClip;
+      public var btnPerformanceFrame:BMButton;
       
-      public var player1IconBullets:MovieClip;
+      public var btnPerformanceTimer1:BMButton;
       
-      public var player1IconRockets:MovieClip;
+      public var btnPerformanceTimer2:BMButton;
       
-      public var player2IconHeat:MovieClip;
+      public var btnPerformanceTimer3:BMButton;
       
-      public var player2IconEnergy:MovieClip;
+      public var btnPerformanceTimer10:BMButton;
       
-      public var player2IconBullets:MovieClip;
+      public var btnSlowCPUOff:BMButton;
       
-      public var player2IconRockets:MovieClip;
+      public var btnSlowCPUOn:BMButton;
       
-      public var player1Overheat:MovieClip;
+      public var btnBack:BMButton_pictureE;
       
-      public var player2Overheat:MovieClip;
+      public var txtTitle:TextField;
       
-      public var player1HPBar:BMBar;
+      public var txtMusic:TextField;
       
-      public var player1EnergyBar:BMBar;
+      public var txtSound:TextField;
       
-      public var player1HeatBar:BMBar;
+      public var txtMechsBreathingTitle:TextField;
       
-      public var player2HPBar:BMBar;
+      public var txtParticleEffectsTitle:TextField;
       
-      public var player2EnergyBar:BMBar;
+      public var txtParticleEffectsLevel:TextField;
       
-      public var player2HeatBar:BMBar;
+      public var txtQualityTitle:TextField;
       
-      public var player1BulletsRoundBar:BMRoundBar;
+      public var txtQualityLevel:TextField;
       
-      public var player1RocketsRoundBar:BMRoundBar;
-      
-      public var player2BulletsRoundBar:BMRoundBar;
-      
-      public var player2RocketsRoundBar:BMRoundBar;
-      
-      public var replayBar:BMBar;
-      
-      public var mcReplayProgressFrame:Sprite;
-      
-      public var txtReplayProgress:TextField;
-      
-      public var player1AP1:MovieClip;
-      
-      public var player1AP2:MovieClip;
-      
-      public var player1AP3:MovieClip;
-      
-      public var player2AP1:MovieClip;
-      
-      public var player2AP2:MovieClip;
-      
-      public var player2AP3:MovieClip;
-      
-      public var mcPlayer1InterfaceBackroundFront:MovieClip;
-      
-      public var mcPlayer2InterfaceBackroundFront:MovieClip;
-      
-      public var mcPlayer2InterfaceBackroundBack:Sprite;
-      
-      private var player1Rank:Sprite;
-      
-      private var player2Rank:Sprite;
-      
-      public var mcActionErrorMessage:MovieClip;
-      
-      public var mcTurnOwnerMessage:MovieClip;
-      
-      public var mcClock:BMBattleTimerDisplay;
-      
-      public var mcChat:MovieClip;
-      
-      public var mcChatAlert:MovieClip;
-      
-      public var btnZoomIn:BMButton_pictureI;
-      
-      public var btnZoomOut:BMButton_pictureI;
-      
-      public var btnQuit:BMButton_pictureC;
-      
-      public var btnOptions:BMButton_pictureI;
-      
-      public var btnChatEnable:BMButton_pictureI;
-      
-      public var btnChatDisable:BMButton_pictureI;
-      
-      public var btnEmotesOpen:BMButton_pictureI;
-      
-      public var btnEmotesClose:BMButton_pictureI;
-      
-      public var btnPauseReplay:BMButton_pictureI;
-      
-      public var btnPlayReplay:BMButton_pictureI;
-      
-      public var chatCloseButton:BMButton_pictureI;
-      
-      public var txtPlayer1Name:TextField;
-      
-      public var txtPlayer1HP:TextField;
-      
-      public var txtPlayer1Energy:TextField;
-      
-      public var txtPlayer1Heat:TextField;
-      
-      public var txtPlayer1Bullets:TextField;
-      
-      public var txtPlayer1Rockets:TextField;
-      
-      public var txtPlayer1Level:TextField;
-      
-      public var txtPlayer2Name:TextField;
-      
-      public var txtPlayer2HP:TextField;
-      
-      public var txtPlayer2Energy:TextField;
-      
-      public var txtPlayer2Heat:TextField;
-      
-      public var txtPlayer2Bullets:TextField;
-      
-      public var txtPlayer2Rockets:TextField;
-      
-      public var txtPlayer2Level:TextField;
-      
-      public var mcToolTip_player1_HP:Sprite;
-      
-      public var mcToolTip_player1_energy:Sprite;
-      
-      public var mcToolTip_player1_heat:Sprite;
-      
-      public var mcToolTip_player1_bullets:Sprite;
-      
-      public var mcToolTip_player1_rockets:Sprite;
-      
-      public var mcToolTip_player1_resist1:Sprite;
-      
-      public var mcToolTip_player1_resist2:Sprite;
-      
-      public var mcToolTip_player1_resist3:Sprite;
-      
-      public var mcToolTip_player1_AP:Sprite;
-      
-      public var mcToolTip_player1_level:Sprite;
-      
-      public var mcToolTip_player2_HP:Sprite;
-      
-      public var mcToolTip_player2_energy:Sprite;
-      
-      public var mcToolTip_player2_heat:Sprite;
-      
-      public var mcToolTip_player2_bullets:Sprite;
-      
-      public var mcToolTip_player2_rockets:Sprite;
-      
-      public var mcToolTip_player2_resist1:Sprite;
-      
-      public var mcToolTip_player2_resist2:Sprite;
-      
-      public var mcToolTip_player2_resist3:Sprite;
-      
-      public var mcToolTip_player2_AP:Sprite;
-      
-      public var mcToolTip_player2_level:Sprite;
-      
-      public var mcPlayer1DestroyMechBadge1:MovieClip;
-      
-      public var mcPlayer1DestroyMechBadge2:MovieClip;
-      
-      public var mcPlayer2DestroyMechBadge1:MovieClip;
-      
-      public var mcPlayer2DestroyMechBadge2:MovieClip;
-      
-      public var mcFinishMove:MovieClip;
-      
-      public var mcBattleAnnouncer:MovieClip;
-      
-      public var mcPlayer1ChatBubble:BMChatBubble;
-      
-      public var mcPlayer2ChatBubble:BMChatBubble;
-      
-      private var player1AvatarImage:BMAvatarImage;
-      
-      private var player2AvatarImage:BMAvatarImage;
-      
-      private var player1ClanFlag:BMClanFlag;
-      
-      private var player2ClanFlag:BMClanFlag;
-      
-      private var player1AvatarItem:BMItem;
-      
-      private var player2AvatarItem:BMItem;
-      
-      private var _clockTimer:Timer;
-      
-      private var _clockSecondsCounter:Number;
-      
-      private var _clockDelayTimer:Timer;
-      
-      private var _clockDelaySecondsCounter:Number;
-      
-      private var _player2InterfaceVisible:Boolean = true;
-      
-      private var _chatEnabled:Boolean = true;
-      
-      private var _player2Modules:Array = new Array();
-      
-      private var _turnOwnerOriginYPos:Number;
-      
-      private var _iconsBMD_1A:BitmapData;
-      
-      private var _iconsBMD_1B:BitmapData;
-      
-      private var _iconsBMD_2A:BitmapData;
-      
-      private var _iconsBMD_2B:BitmapData;
-      
-      private var _iconsBM_1A:Bitmap;
-      
-      private var _iconsBM_1B:Bitmap;
-      
-      private var _iconsBM_2A:Bitmap;
-      
-      private var _iconsBM_2B:Bitmap;
-      
-      private var _waitingForBattleResultActive:Boolean = false;
-      
-      private var _waitingForBattleResultFrameCounter:uint = 0;
-      
-      private var _moveScreenUp:Boolean = false;
+      private var _initialGameSettings:String;
       
       private var _firstRefresh:Boolean = true;
       
-      private var _player1DestroyMechBadge1Active:Boolean;
-      
-      private var _player1DestroyMechBadge2Active:Boolean;
-      
-      private var _player2DestroyMechBadge1Active:Boolean;
-      
-      private var _player2DestroyMechBadge2Active:Boolean;
-      
-      private var _destroyMechBadges1OriginYPos:Number;
-      
-      private var _destroyMechBadges1TargetYPos:Number;
-      
-      private var _destroyMechBadges2OriginYPos:Number;
-      
-      private var _destroyMechBadges2TargetYPos:Number;
-      
-      private var _destroyMechBadgesHandlerActive:Boolean;
-      
-      private var _replayProgressOriginYPos:Number;
-      
-      private var _errorMessageOriginYPos:Number;
-      
-      private const TOTAL_DAMAGE_ANIMATION_FRAMES:Number = 14;
-      
-      private const OVERHEAT_WARNING_RATIO_SLOW:Number = 0.75;
-      
-      private const OVERHEAT_WARNING_RATIO_FAST:Number = 1;
-      
-      private const MECH_ICON_SIZE:Number = 40;
-      
-      private const ROWS_IN_CHAT:Number = 3;
-      
-      private var _announcerTween:TweenMax = null;
-      
-      public function BMScreenBattleInterfaceTop()
+      public function BMScreenBattleOptions()
       {
          super();
       }
@@ -63290,12 +63459,11 @@ package net.battleMechsMulti.screens
       public function initialize() : void
       {
          generateSingletonClassesPointers("");
-         setLanguageManagerScreenName("battleInterfaceTop");
+         setLanguageManagerScreenName("options");
       }
       
       public function refreshScreen() : void
       {
-         var _loc1_:Function = null;
          var _loc2_:Function = null;
          var _loc3_:Function = null;
          var _loc4_:Function = null;
@@ -63304,28 +63472,47 @@ package net.battleMechsMulti.screens
          var _loc7_:Function = null;
          var _loc8_:Function = null;
          var _loc9_:Function = null;
+         var _loc10_:Function = null;
+         var _loc11_:Function = null;
+         var _loc12_:Function = null;
+         var _loc13_:Function = null;
          if(this._firstRefresh)
          {
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_INTERFACE_TOP,"btnZoomIn","pictureI");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_INTERFACE_TOP,"btnZoomOut","pictureI");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_INTERFACE_TOP,"btnQuit","pictureC");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_INTERFACE_TOP,"btnOptions","pictureI");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_INTERFACE_TOP,"btnEmotesOpen","pictureI");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_INTERFACE_TOP,"btnEmotesClose","pictureI");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_INTERFACE_TOP,"btnPauseReplay","pictureI");
-            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_INTERFACE_TOP,"btnPlayReplay","pictureI");
-            _loc1_ = screensM.screenBattle.zoomClicked;
-            _loc2_ = screensM.screenBattle.quitClicked;
-            _loc3_ = screensM.screenBattle.optionsClicked;
-            _loc4_ = this.chatEnableClicked;
-            _loc5_ = this.chatDisableClicked;
-            _loc6_ = this.openEmotesClicked;
-            _loc7_ = this.closeEmotesClicked;
-            _loc8_ = this.pauseReplayClicked;
-            _loc9_ = this.playReplayClicked;
+            if(dataM.runAsMobile == false)
+            {
+               screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnQualityMinus","pictureE");
+               screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnQualityPlus","pictureE");
+            }
+            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnBreathingOn","regular");
+            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnBreathingOff","regular");
+            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnParticlesMinus","pictureE");
+            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnParticlesPlus","pictureE");
+            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnMusicOn","regular");
+            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnMusicOff","regular");
+            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnSoundOn","regular");
+            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnSoundOff","regular");
+            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnPerformanceFrame","regular");
+            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnPerformanceTimer1","regular");
+            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnPerformanceTimer2","regular");
+            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnPerformanceTimer3","regular");
+            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnPerformanceTimer10","regular");
+            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnSlowCPUOff","regular");
+            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnSlowCPUOn","regular");
+            screensM.createButtonFromSizer(BMScreensManager.SCR_BATTLE_OPTIONS,"btnBack","pictureE");
+            _loc2_ = this.breathingOnClicked;
+            _loc3_ = this.breathingOffClicked;
+            _loc4_ = this.particlesMinusClicked;
+            _loc5_ = this.particlesPlusClicked;
+            _loc6_ = this.qualityMinusClicked;
+            _loc7_ = this.qualityPlusClicked;
+            _loc8_ = this.musicOnClicked;
+            _loc9_ = this.musicOffClicked;
+            _loc10_ = this.soundOnClicked;
+            _loc11_ = this.soundOffClicked;
+            _loc12_ = this.performanceClicked;
+            _loc13_ = this.backClicked;
             if(dataM.runAsMobile)
             {
-               _loc1_ = null;
                _loc2_ = null;
                _loc3_ = null;
                _loc4_ = null;
@@ -63334,157 +63521,43 @@ package net.battleMechsMulti.screens
                _loc7_ = null;
                _loc8_ = null;
                _loc9_ = null;
+               _loc10_ = null;
+               _loc11_ = null;
+               _loc12_ = null;
+               _loc13_ = null;
             }
-            this.btnZoomIn.initialize("","",externalAssetsM.getAsset("general","interface_zoomIn"),null,_loc1_,dataM.runAsMobile);
-            this.btnZoomOut.initialize("","",externalAssetsM.getAsset("general","interface_zoomOut"),null,_loc1_,dataM.runAsMobile);
-            this.btnQuit.initialize("","",externalAssetsM.getAsset("general","interface_quit"),null,_loc2_,dataM.runAsMobile);
-            this.btnOptions.initialize("","",externalAssetsM.getAsset("general","interface_options"),null,_loc3_,dataM.runAsMobile);
-            this.btnEmotesOpen.initialize("","",externalAssetsM.getAsset("general","interface_emotesOpen"),null,_loc6_,dataM.runAsMobile);
-            this.btnEmotesClose.initialize("","",externalAssetsM.getAsset("general","interface_emotesClose"),null,_loc7_,dataM.runAsMobile);
-            this.btnPauseReplay.initialize("","",externalAssetsM.getAsset("general","interface_pause"),null,_loc8_,dataM.runAsMobile);
-            this.btnPlayReplay.initialize("","",externalAssetsM.getAsset("general","interface_play"),null,_loc9_,dataM.runAsMobile);
-            if(dataM.runAsMobile == false)
+            if(!dataM.runAsMobile)
             {
-               this.btnZoomIn.buttonCore.addMouseOverListerner(this.zoomInMouseOver);
-               this.btnZoomIn.buttonCore.addMouseOutListerner(this.interfaceButtonMouseOut);
-               this.btnZoomOut.buttonCore.addMouseOverListerner(this.zoomOutMouseOver);
-               this.btnZoomOut.buttonCore.addMouseOutListerner(this.interfaceButtonMouseOut);
-               this.btnQuit.buttonCore.addMouseOverListerner(this.quitMouseOver);
-               this.btnQuit.buttonCore.addMouseOutListerner(this.interfaceButtonMouseOut);
-               this.btnOptions.buttonCore.addMouseOverListerner(this.optionsMouseOver);
-               this.btnOptions.buttonCore.addMouseOutListerner(this.interfaceButtonMouseOut);
-               this.btnEmotesOpen.buttonCore.addMouseOverListerner(this.emotesOpenMouseOver);
-               this.btnEmotesOpen.buttonCore.addMouseOutListerner(this.interfaceButtonMouseOut);
-               this.btnEmotesClose.buttonCore.addMouseOverListerner(this.emotesCloseMouseOver);
-               this.btnEmotesClose.buttonCore.addMouseOutListerner(this.interfaceButtonMouseOut);
-               this.btnPauseReplay.buttonCore.addMouseOverListerner(this.pauseReplayMouseOver);
-               this.btnPauseReplay.buttonCore.addMouseOutListerner(this.interfaceButtonMouseOut);
-               this.btnPlayReplay.buttonCore.addMouseOverListerner(this.playReplayMouseOver);
-               this.btnPlayReplay.buttonCore.addMouseOutListerner(this.interfaceButtonMouseOut);
+               this.btnQualityMinus.initialize("","",externalAssetsM.getAsset("general","interface_minus"),[],_loc6_,dataM.runAsMobile);
+               this.btnQualityPlus.initialize("","",externalAssetsM.getAsset("general","interface_plus"),[],_loc7_,dataM.runAsMobile);
+               this.btnQualityMinus.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
+               this.btnQualityPlus.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
             }
-            this.btnZoomIn.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnZoomOut.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnQuit.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnOptions.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnEmotesOpen.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnEmotesClose.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnPauseReplay.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.btnPlayReplay.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
-            this.player1HPBar.initialize("yellow","right");
-            this.player1EnergyBar.initialize("blue","right");
-            this.player1HeatBar.initialize("orange","right");
-            this.player1BulletsRoundBar.initialize();
-            this.player1BulletsRoundBar.x = this.mcP1BulletsBarPosition.x;
-            this.player1BulletsRoundBar.y = this.mcP1BulletsBarPosition.y;
-            this.player1BulletsRoundBar.fillBar(1);
-            this.player1RocketsRoundBar.initialize();
-            this.player1RocketsRoundBar.x = this.mcP1RocketsBarPosition.x;
-            this.player1RocketsRoundBar.y = this.mcP1RocketsBarPosition.y;
-            this.player1RocketsRoundBar.fillBar(1);
-            this.mcIconsHolder.addChild(this.player1BulletsRoundBar);
-            this.mcIconsHolder.addChild(this.player1RocketsRoundBar);
-            this.player1HPBar.addSeparateorLines(4);
-            this.player1EnergyBar.addSeparateorLines(3);
-            this.player1HeatBar.addSeparateorLines(3);
-            this.player2HPBar.initialize("yellow","left");
-            this.player2EnergyBar.initialize("blue","left");
-            this.player2HeatBar.initialize("orange","left");
-            this.player2BulletsRoundBar.initialize();
-            this.player2BulletsRoundBar.x = this.mcP2BulletsBarPosition.x;
-            this.player2BulletsRoundBar.y = this.mcP2BulletsBarPosition.y;
-            this.player2BulletsRoundBar.fillBar(1);
-            this.player2BulletsRoundBar.scaleX *= -1;
-            this.player2RocketsRoundBar.initialize();
-            this.player2RocketsRoundBar.x = this.mcP2RocketsBarPosition.x;
-            this.player2RocketsRoundBar.y = this.mcP2RocketsBarPosition.y;
-            this.player2RocketsRoundBar.fillBar(1);
-            this.player2RocketsRoundBar.scaleX *= -1;
-            this.mcIconsHolder.addChild(this.player2BulletsRoundBar);
-            this.mcIconsHolder.addChild(this.player2RocketsRoundBar);
-            this.player2HPBar.addSeparateorLines(4);
-            this.player2EnergyBar.addSeparateorLines(3);
-            this.player2HeatBar.addSeparateorLines(3);
-            this.replayBar.initialize("orange","right");
-            this.addIcon("player1IconHeat","icon_heat");
-            this.addIcon("player1IconEnergy","icon_energy");
-            this.addIcon("player1IconBullets","icon_bulletsRound",true);
-            this.addIcon("player1IconRockets","icon_rocketsRound",true);
-            this.addIcon("player2IconHeat","icon_heat");
-            this.addIcon("player2IconEnergy","icon_energy");
-            this.addIcon("player2IconBullets","icon_bulletsRound",true);
-            this.addIcon("player2IconRockets","icon_rocketsRound",true);
-            if(dataM.runAsMobile == false)
-            {
-               this.mcToolTip_player1_HP.addEventListener(MouseEvent.MOUSE_OVER,this.toolTipAreaMouseOver);
-               this.mcToolTip_player1_HP.addEventListener(MouseEvent.MOUSE_OUT,this.toolTipAreaMouseOut);
-               this.mcToolTip_player1_energy.addEventListener(MouseEvent.MOUSE_OVER,this.toolTipAreaMouseOver);
-               this.mcToolTip_player1_energy.addEventListener(MouseEvent.MOUSE_OUT,this.toolTipAreaMouseOut);
-               this.mcToolTip_player1_heat.addEventListener(MouseEvent.MOUSE_OVER,this.toolTipAreaMouseOver);
-               this.mcToolTip_player1_heat.addEventListener(MouseEvent.MOUSE_OUT,this.toolTipAreaMouseOut);
-               this.mcToolTip_player1_bullets.addEventListener(MouseEvent.MOUSE_OVER,this.toolTipAreaMouseOver);
-               this.mcToolTip_player1_bullets.addEventListener(MouseEvent.MOUSE_OUT,this.toolTipAreaMouseOut);
-               this.mcToolTip_player1_rockets.addEventListener(MouseEvent.MOUSE_OVER,this.toolTipAreaMouseOver);
-               this.mcToolTip_player1_rockets.addEventListener(MouseEvent.MOUSE_OUT,this.toolTipAreaMouseOut);
-               this.mcToolTip_player1_resist1.addEventListener(MouseEvent.MOUSE_OVER,this.toolTipAreaMouseOver);
-               this.mcToolTip_player1_resist1.addEventListener(MouseEvent.MOUSE_OUT,this.toolTipAreaMouseOut);
-               this.mcToolTip_player1_resist2.addEventListener(MouseEvent.MOUSE_OVER,this.toolTipAreaMouseOver);
-               this.mcToolTip_player1_resist2.addEventListener(MouseEvent.MOUSE_OUT,this.toolTipAreaMouseOut);
-               this.mcToolTip_player1_resist3.addEventListener(MouseEvent.MOUSE_OVER,this.toolTipAreaMouseOver);
-               this.mcToolTip_player1_resist3.addEventListener(MouseEvent.MOUSE_OUT,this.toolTipAreaMouseOut);
-               this.mcToolTip_player1_AP.addEventListener(MouseEvent.MOUSE_OVER,this.toolTipAreaMouseOver);
-               this.mcToolTip_player1_AP.addEventListener(MouseEvent.MOUSE_OUT,this.toolTipAreaMouseOut);
-               this.mcToolTip_player1_level.addEventListener(MouseEvent.MOUSE_OVER,this.toolTipAreaMouseOver);
-               this.mcToolTip_player1_level.addEventListener(MouseEvent.MOUSE_OUT,this.toolTipAreaMouseOut);
-               this.mcToolTip_player2_HP.addEventListener(MouseEvent.MOUSE_OVER,this.toolTipAreaMouseOver);
-               this.mcToolTip_player2_HP.addEventListener(MouseEvent.MOUSE_OUT,this.toolTipAreaMouseOut);
-               this.mcToolTip_player2_energy.addEventListener(MouseEvent.MOUSE_OVER,this.toolTipAreaMouseOver);
-               this.mcToolTip_player2_energy.addEventListener(MouseEvent.MOUSE_OUT,this.toolTipAreaMouseOut);
-               this.mcToolTip_player2_heat.addEventListener(MouseEvent.MOUSE_OVER,this.toolTipAreaMouseOver);
-               this.mcToolTip_player2_heat.addEventListener(MouseEvent.MOUSE_OUT,this.toolTipAreaMouseOut);
-               this.mcToolTip_player2_bullets.addEventListener(MouseEvent.MOUSE_OVER,this.toolTipAreaMouseOver);
-               this.mcToolTip_player2_bullets.addEventListener(MouseEvent.MOUSE_OUT,this.toolTipAreaMouseOut);
-               this.mcToolTip_player2_rockets.addEventListener(MouseEvent.MOUSE_OVER,this.toolTipAreaMouseOver);
-               this.mcToolTip_player2_rockets.addEventListener(MouseEvent.MOUSE_OUT,this.toolTipAreaMouseOut);
-               this.mcToolTip_player2_resist1.addEventListener(MouseEvent.MOUSE_OVER,this.toolTipAreaMouseOver);
-               this.mcToolTip_player2_resist1.addEventListener(MouseEvent.MOUSE_OUT,this.toolTipAreaMouseOut);
-               this.mcToolTip_player2_resist2.addEventListener(MouseEvent.MOUSE_OVER,this.toolTipAreaMouseOver);
-               this.mcToolTip_player2_resist2.addEventListener(MouseEvent.MOUSE_OUT,this.toolTipAreaMouseOut);
-               this.mcToolTip_player2_resist3.addEventListener(MouseEvent.MOUSE_OVER,this.toolTipAreaMouseOver);
-               this.mcToolTip_player2_resist3.addEventListener(MouseEvent.MOUSE_OUT,this.toolTipAreaMouseOut);
-               this.mcToolTip_player2_AP.addEventListener(MouseEvent.MOUSE_OVER,this.toolTipAreaMouseOver);
-               this.mcToolTip_player2_AP.addEventListener(MouseEvent.MOUSE_OUT,this.toolTipAreaMouseOut);
-               this.mcToolTip_player2_level.addEventListener(MouseEvent.MOUSE_OVER,this.toolTipAreaMouseOver);
-               this.mcToolTip_player2_level.addEventListener(MouseEvent.MOUSE_OUT,this.toolTipAreaMouseOut);
-            }
-            this.mcChatAlert.mouseEnabled = false;
-            this.mcChatAlert.mouseChildren = false;
-            this.mcFinishMove.mouseEnabled = false;
-            this.mcFinishMove.mouseChildren = false;
-            this.player2ModuleSizer.mouseEnabled = false;
-            this.player2ModuleSizer.mouseChildren = false;
-            this.mcPlayer1ChatBubble.initialize();
-            this.mcPlayer2ChatBubble.initialize();
-            this.mcPlayer1ChatBubble.mouseEnabled = false;
-            this.mcPlayer1ChatBubble.mouseChildren = false;
-            this.mcPlayer2ChatBubble.mouseEnabled = false;
-            this.mcPlayer2ChatBubble.mouseChildren = false;
-            this.initializeChat(true);
-            this.mcViewScaleIndicator.visible = false;
-            this.mcPlayer1DestroyMechBadge1.playerNumber = 1;
-            this.mcPlayer1DestroyMechBadge1.badgeNumber = 1;
-            this.mcPlayer1DestroyMechBadge2.playerNumber = 1;
-            this.mcPlayer1DestroyMechBadge2.badgeNumber = 2;
-            this.mcPlayer2DestroyMechBadge1.playerNumber = 2;
-            this.mcPlayer2DestroyMechBadge1.badgeNumber = 1;
-            this.mcPlayer2DestroyMechBadge2.playerNumber = 2;
-            this.mcPlayer2DestroyMechBadge2.badgeNumber = 2;
-            this._destroyMechBadges1OriginYPos = this.mcPlayer1DestroyMechBadge1.y - 65;
-            this._destroyMechBadges1TargetYPos = this.mcPlayer1DestroyMechBadge1.y;
-            this._destroyMechBadges2OriginYPos = this.mcPlayer2DestroyMechBadge2.y - 65;
-            this._destroyMechBadges2TargetYPos = this.mcPlayer2DestroyMechBadge2.y;
-            this._turnOwnerOriginYPos = this.mcTurnOwnerMessage.txtOwner.y;
-            this._replayProgressOriginYPos = this.txtReplayProgress.y;
-            this._errorMessageOriginYPos = this.mcActionErrorMessage.txtError.y;
+            this.btnBreathingOn.initialize(getScreenText("on"),"blue",null,[],_loc2_,dataM.runAsMobile);
+            this.btnBreathingOff.initialize(getScreenText("off"),"blue",null,[],_loc3_,dataM.runAsMobile);
+            this.btnParticlesMinus.initialize("","",externalAssetsM.getAsset("general","interface_minus"),[],_loc4_,dataM.runAsMobile);
+            this.btnParticlesPlus.initialize("","",externalAssetsM.getAsset("general","interface_plus"),[],_loc5_,dataM.runAsMobile);
+            this.btnMusicOn.initialize(getScreenText("on"),"blue",null,[],_loc8_,dataM.runAsMobile);
+            this.btnMusicOff.initialize(getScreenText("off"),"blue",null,[],_loc9_,dataM.runAsMobile);
+            this.btnSoundOn.initialize(getScreenText("on"),"blue",null,[],_loc10_,dataM.runAsMobile);
+            this.btnSoundOff.initialize(getScreenText("off"),"blue",null,[],_loc11_,dataM.runAsMobile);
+            this.btnPerformanceFrame.initialize("FRAME","",null,["frame"],_loc12_,dataM.runAsMobile);
+            this.btnPerformanceTimer1.initialize("T1 : 15","",null,["timer1"],_loc12_,dataM.runAsMobile);
+            this.btnPerformanceTimer2.initialize("T2 : 35","",null,["timer2"],_loc12_,dataM.runAsMobile);
+            this.btnPerformanceTimer3.initialize("T3 : 45","",null,["timer3"],_loc12_,dataM.runAsMobile);
+            this.btnPerformanceTimer10.initialize("T10 : 100","",null,["timer10"],_loc12_,dataM.runAsMobile);
+            this.btnSlowCPUOff.initialize("SLOW OFF","",null,["slowOff"],_loc12_,dataM.runAsMobile);
+            this.btnSlowCPUOn.initialize("SLOW ON","",null,["slowOn"],_loc12_,dataM.runAsMobile);
+            this.btnBack.initialize("","",externalAssetsM.getAsset("general","interface_cancel"),null,_loc13_,dataM.runAsMobile);
+            this.btnBreathingOn.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
+            this.btnBreathingOff.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
+            this.btnParticlesMinus.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
+            this.btnParticlesPlus.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
+            this.btnMusicOn.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
+            this.btnMusicOff.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
+            this.btnSoundOn.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
+            this.btnSoundOff.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
+            this.btnBack.activateSoundFunctions(screensM.sound_buttonClicked,screensM.sound_buttonRollover);
             this.languageUpdate();
             this._firstRefresh = false;
          }
@@ -63492,1619 +63565,351 @@ package net.battleMechsMulti.screens
          {
             this.languageUpdate();
          }
-         this._destroyMechBadgesHandlerActive = false;
-         this.resetDestroyMechBadges();
+         var _loc1_:BMPlayerProfile = dataM["player" + dataM.player1PlayerID + "Profile"];
+         this._initialGameSettings = _loc1_.gameSettings;
+         this.refreshButtons();
+         this.btnPerformanceFrame.visible = false;
+         this.btnPerformanceTimer1.visible = false;
+         this.btnPerformanceTimer2.visible = false;
+         this.btnPerformanceTimer3.visible = false;
+         this.btnPerformanceTimer10.visible = false;
+         this.btnSlowCPUOff.visible = false;
+         this.btnSlowCPUOn.visible = false;
+         if(dataM.specialUser || dataM.clientRunningLocally)
+         {
+            this.btnPerformanceFrame.visible = true;
+            this.btnPerformanceTimer1.visible = true;
+            this.btnPerformanceTimer2.visible = true;
+            this.btnPerformanceTimer3.visible = true;
+            this.btnPerformanceTimer10.visible = true;
+            this.btnSlowCPUOff.visible = true;
+            this.btnSlowCPUOn.visible = true;
+         }
       }
       
       private function languageUpdate() : void
       {
+         updateTextAndFormat(this.txtTitle,getScreenText("title"));
+         updateTextAndFormat(this.txtMusic,getScreenText("music"));
+         updateTextAndFormat(this.txtSound,getScreenText("sound"));
+         updateTextAndFormat(this.txtParticleEffectsTitle,getScreenText("particleEffects"));
+         updateTextAndFormat(this.txtMechsBreathingTitle,getScreenText("mechsBreathing"));
+         updateTextAndFormat(this.txtQualityTitle,getScreenText("quality"));
          if(dataM.runAsMobile)
          {
-            screensM.createMultipleTextsBitmap("battleInterfaceTop_finishMove",[this.mcFinishMove.mcText.txtFinishMove],"",this.mcFinishMove.mcText);
+            screensM.createMultipleTextsBitmap("battleOption_titles",[this.txtTitle,this.txtMusic,this.txtSound,this.txtParticleEffectsTitle,this.txtMechsBreathingTitle,this.txtQualityTitle],"",this);
+         }
+         this.btnBreathingOn.setButtonName(getScreenText("on"));
+         this.btnBreathingOff.setButtonName(getScreenText("off"));
+         this.btnMusicOn.setButtonName(getScreenText("on"));
+         this.btnMusicOff.setButtonName(getScreenText("off"));
+         this.btnSoundOn.setButtonName(getScreenText("on"));
+         this.btnSoundOff.setButtonName(getScreenText("off"));
+      }
+      
+      public function performanceClicked(param1:String) : void
+      {
+         switch(param1)
+         {
+            case "slowOff":
+               dataM.generalSpeedRatio = 1;
+               break;
+            case "slowOn":
+               dataM.generalSpeedRatio = 2;
+               break;
+            default:
+               screensM.setOnEnterFrameType(param1);
          }
       }
       
-      public function onEnterFrameTrigger() : void
+      private function refreshButtons() : void
       {
-         if(parent == null)
+         if(dataM.runAsMobile == false)
          {
-            return;
+            this.refreshQualityButtons();
          }
-         this.waitingForBattleResultHandler();
-         this.destroyMechBadgesHandler();
-         if(this._moveScreenUp)
+         this.refreshParticleEffectsButtons();
+         this.refreshParticleEffectsText();
+         this.refreshQualityText();
+         if(dataM.myProfile.getSetting("music") == 1)
          {
-            if(y > -180)
+            this.mcButtonMarker_music.x = this.btnMusicOn.x;
+            this.mcButtonMarker_music.y = this.btnMusicOn.y;
+         }
+         else
+         {
+            this.mcButtonMarker_music.x = this.btnMusicOff.x;
+            this.mcButtonMarker_music.y = this.btnMusicOff.y;
+         }
+         if(dataM.myProfile.getSetting("sound") == 1)
+         {
+            this.mcButtonMarker_sound.x = this.btnSoundOn.x;
+            this.mcButtonMarker_sound.y = this.btnSoundOn.y;
+         }
+         else
+         {
+            this.mcButtonMarker_sound.x = this.btnSoundOff.x;
+            this.mcButtonMarker_sound.y = this.btnSoundOff.y;
+         }
+      }
+      
+      public function refreshGameSettings(param1:String, param2:Number) : void
+      {
+         var _loc3_:BMPlayerProfile = null;
+         if(dataM.gameType != BMDataManager.GAME_TYPE_TUTORIAL)
+         {
+            _loc3_ = dataM["player" + dataM.ONLINE_PLAYER_ID + "Profile"];
+            _loc3_.setSetting(param1,param2);
+         }
+      }
+      
+      public function breathingOnClicked() : void
+      {
+         dataM.breathingEffect = true;
+         this.refreshGameSettings("breathing",1);
+         this.refreshButtons();
+         this.mcButtonMarker_breathing.x = this.btnBreathingOn.x;
+      }
+      
+      public function breathingOffClicked() : void
+      {
+         dataM.breathingEffect = false;
+         this.refreshGameSettings("breathing",0);
+         this.refreshButtons();
+         this.mcButtonMarker_breathing.x = this.btnBreathingOff.x;
+      }
+      
+      public function particlesMinusClicked() : void
+      {
+         if(dataM.movieClipParticleEffectsLevel > 0)
+         {
+            --dataM.movieClipParticleEffectsLevel;
+            if(dataM.movieClipParticleEffectsLevel == 0)
             {
-               y -= (250 + y) * 0.05;
+               dataM.movieClipParticleEffects = false;
+               effectsM.setAllSparksAndDebriesForDeletion();
+            }
+            else
+            {
+               dataM.movieClipParticleEffects = true;
             }
          }
+         dataM.refreshMovieClipParticlesRatio();
+         this.refreshParticleEffectsButtons();
+         this.refreshParticleEffectsText();
+         this.refreshGameSettings("particles",dataM.movieClipParticleEffectsLevel);
       }
       
-      public function cleanTexts() : void
+      public function particlesPlusClicked() : void
       {
-         this.txtPlayer1Name.text = "";
-         this.txtPlayer1HP.text = "";
-         this.txtPlayer1Energy.text = "";
-         this.txtPlayer1Heat.text = "";
-         this.txtPlayer1Bullets.text = "";
-         this.txtPlayer1Rockets.text = "";
-         this.txtPlayer1Level.text = "";
-         this.txtPlayer2Name.text = "";
-         this.txtPlayer2HP.text = "";
-         this.txtPlayer2Energy.text = "";
-         this.txtPlayer2Heat.text = "";
-         this.txtPlayer2Bullets.text = "";
-         this.txtPlayer2Rockets.text = "";
-         this.txtPlayer2Level.text = "";
-         this.createTextsBitmapForMobile(1);
-         this.createTextsBitmapForMobile(2);
+         if(dataM.movieClipParticleEffectsLevel < 3)
+         {
+            ++dataM.movieClipParticleEffectsLevel;
+         }
+         dataM.movieClipParticleEffects = true;
+         dataM.refreshMovieClipParticlesRatio();
+         this.refreshParticleEffectsButtons();
+         this.refreshParticleEffectsText();
+         this.refreshGameSettings("particles",dataM.movieClipParticleEffectsLevel);
       }
       
-      public function createTextsBitmapForMobile(param1:Number) : void
+      private function refreshParticleEffectsButtons() : void
       {
-         var _loc2_:Array = null;
+         this.btnParticlesMinus.enableMe();
+         this.btnParticlesPlus.enableMe();
+         if(dataM.movieClipParticleEffectsLevel == 0)
+         {
+            this.btnParticlesMinus.disableMe();
+         }
+         else if(dataM.movieClipParticleEffectsLevel == 3)
+         {
+            this.btnParticlesPlus.disableMe();
+         }
+      }
+      
+      private function refreshParticleEffectsText() : void
+      {
+         var _loc1_:String = "";
+         switch(dataM.movieClipParticleEffectsLevel)
+         {
+            case 0:
+               _loc1_ = getScreenText("off");
+               break;
+            case 1:
+               _loc1_ = getScreenText("low");
+               break;
+            case 2:
+               _loc1_ = getScreenText("medium");
+               break;
+            case 3:
+               _loc1_ = getScreenText("high");
+         }
+         updateTextAndFormat(this.txtParticleEffectsLevel,_loc1_);
          if(dataM.runAsMobile)
          {
-            switch(param1)
-            {
-               case 1:
-                  _loc2_ = [this.txtPlayer1Name,this.txtPlayer1HP,this.txtPlayer1Energy,this.txtPlayer1Heat,this.txtPlayer1Bullets,this.txtPlayer1Rockets,this.txtPlayer1Level];
-                  break;
-               case 2:
-                  _loc2_ = [this.txtPlayer2Name,this.txtPlayer2HP,this.txtPlayer2Energy,this.txtPlayer2Heat,this.txtPlayer2Bullets,this.txtPlayer2Rockets,this.txtPlayer2Level];
-            }
-            screensM.createMultipleTextsBitmap("battleInterfaceTop_player" + param1 + "Attributes",_loc2_,"",this.mcIconsHolder);
+            screensM.createMultipleTextsBitmap("battleOptions_txtParticleEffectsLevel",[this.txtParticleEffectsLevel],"",this);
          }
       }
       
-      public function showAvatarImage(param1:Boolean, param2:Number) : void
+      public function qualityMinusClicked() : void
       {
-         var _loc3_:Sprite = null;
-         var _loc7_:String = null;
-         var _loc14_:MovieClip = null;
-         var _loc19_:BMAvatarImage = null;
-         var _loc20_:String = null;
-         var _loc21_:BMClanFlag = null;
-         var _loc22_:Array = null;
-         var _loc23_:MovieClip = null;
-         var _loc24_:BMPlayerProfile = null;
-         var _loc25_:Number = NaN;
-         var _loc26_:Number = NaN;
-         var _loc27_:uint = 0;
-         this.removeAvatarImage(param2);
-         this.removeAvatarItem(param2);
-         this.removeClanFlag(param2);
-         if(param1)
+         switch(screensM.stagePointer.quality)
          {
-            _loc3_ = this["player" + param2 + "AvatarSizer"];
-            this["player" + param2 + "AvatarImage"] = new BMAvatarImage();
-            _loc19_ = this["player" + param2 + "AvatarImage"];
-            _loc20_ = dataM.avatarLink;
-            _loc19_.initialize(param2,_loc20_,_loc3_.width,_loc3_.height);
-            _loc19_.x = _loc3_.x;
-            _loc19_.y = _loc3_.y;
-            return;
-         }
-         var _loc4_:Number = Number(dataM["player" + param2 + "PlayerID"]);
-         var _loc5_:BMPlayerData = dataM.playersData[_loc4_];
-         var _loc6_:Boolean = false;
-         var _loc8_:BMPlayerProfile = dataM["player" + _loc4_ + "Profile"];
-         var _loc9_:BMPlayerProfile = dataM["player" + dataM.player1PlayerID + "Profile"];
-         if(BattleTypeResolver.isClanWar && param2 == 2)
-         {
-            _loc7_ = dataM.clanWarsM.enemyClanData.flag;
-            _loc6_ = true;
-         }
-         else if(_loc8_.clanID > 0)
-         {
-            if(_loc8_.clanFlag != "")
-            {
-               _loc7_ = _loc8_.clanFlag;
-               if(_loc7_ != null)
-               {
-                  _loc6_ = true;
-               }
-            }
-         }
-         if(_loc6_ == false)
-         {
-            if(param2 == 2)
-            {
-               if(dataM.battleType == BMSinglePlayerManager.BATTLE_TYPE_MISSION)
-               {
-                  if(_loc9_.mission_flag != "")
-                  {
-                     _loc7_ = _loc9_.mission_flag;
-                     _loc6_ = true;
-                  }
-               }
-            }
-         }
-         if(_loc6_)
-         {
-            _loc3_ = this["player" + param2 + "ClanFlagSizer"];
-            this["player" + param2 + "ClanFlag"] = new BMClanFlag();
-            _loc21_ = this["player" + param2 + "ClanFlag"];
-            _loc22_ = dataM.getClanFlagData(_loc7_);
-            _loc23_ = externalAssetsM.getAsset("general","clanFlag");
-            this.mcIconsHolder.addChild(_loc23_);
-            _loc21_.initialize(_loc23_,dataM.runAsMobile);
-            _loc21_.updateFlag(_loc22_);
-            _loc23_.width = _loc3_.width;
-            _loc23_.height = _loc3_.height;
-            _loc23_.x = _loc3_.x;
-            _loc23_.y = _loc3_.y;
-            return;
-         }
-         var _loc10_:Number = 0;
-         var _loc11_:BMMechStructure = screensM.screenBattle.getMechStructure(_loc4_,_loc5_.selectedMechID);
-         var _loc12_:BMPlayerItemData = dataM.getPlayerItemData(_loc4_,_loc11_.torso);
-         if(param2 == 2 && dataM.playingVSComputer && dataM.gameType != BMDataManager.GAME_TYPE_PVP)
-         {
-            if(dataM.battleType == BMSinglePlayerManager.BATTLE_TYPE_MISSION)
-            {
-               _loc10_ = _loc12_.colorID;
-            }
-            else if(dataM.battleType == BMSinglePlayerManager.BATTLE_TYPE_CLAN_BOSS)
-            {
-               _loc10_ = dataM.myProfile.clanBossData.colorID;
-            }
-            else if(_loc9_.level == 1)
-            {
-               _loc10_ = BMSinglePlayerManager.MISSION_COLOR_NORMAL;
-            }
-            else
-            {
-               _loc24_ = dataM["player" + dataM.player2PlayerID + "Profile"];
-               _loc25_ = _loc24_.level - _loc9_.levelByItems;
-               _loc10_ = dataM.getComputerColorID(_loc25_);
-            }
-         }
-         else if(_loc12_.colorID > 0)
-         {
-            _loc10_ = _loc12_.colorID;
-         }
-         else
-         {
-            _loc10_ = _loc26_ = dataM.getItemPowerColorID(_loc4_,_loc11_.torso);
-         }
-         var _loc13_:BMItemData = dataM.itemsDB[_loc12_.itemID];
-         var _loc15_:Number = 100;
-         var _loc16_:Boolean = false;
-         var _loc17_:String = "";
-         if(param2 == 2)
-         {
-            if(dataM.battleType == BMSinglePlayerManager.BATTLE_TYPE_MISSION)
-            {
-               switch(dataM.battleSubType)
-               {
-                  case BMSinglePlayerManager.ENEMY_TYPE_JEEP:
-                  case BMSinglePlayerManager.ENEMY_TYPE_TANK:
-                     _loc16_ = true;
-                     _loc27_ = 1;
-                     if(_loc13_.damageType > 0)
-                     {
-                        _loc27_ = uint(_loc13_.damageType);
-                     }
-                     _loc17_ = "missionAvatar_" + dataM.battleSubType + _loc27_;
-               }
-            }
-            else if(dataM.battleType == BMSinglePlayerManager.BATTLE_TYPE_CLAN_BOSS)
-            {
-               _loc16_ = true;
-               _loc17_ = dataM.myProfile.clanBossData.battleAvatar;
-            }
-         }
-         if(_loc16_)
-         {
-            _loc14_ = externalAssetsM.getAsset("items1",_loc17_,0,0,false,true);
-         }
-         else
-         {
-            _loc14_ = externalAssetsM.getAsset("items1",_loc13_.grp,0,0,false,true);
-         }
-         var _loc18_:Array = [param2,_loc15_,_loc10_];
-         if(_loc14_.loading)
-         {
-            externalAssetsM.modifyExternalAssetDuplicationContainer(_loc14_,true,0,this.showAvatarImageSub,_loc18_);
-         }
-         else
-         {
-            this.showAvatarImageSub(_loc14_,_loc18_);
-         }
-      }
-      
-      private function showAvatarImageSub(param1:MovieClip, param2:Array) : void
-      {
-         var _loc3_:uint = uint(param2[0]);
-         var _loc4_:Number = Number(param2[1]);
-         var _loc5_:uint = uint(param2[2]);
-         this["player" + _loc3_ + "AvatarItem"] = new BMItem();
-         var _loc6_:BMItem = this["player" + _loc3_ + "AvatarItem"];
-         _loc6_.initialize(0,_loc4_,_loc4_,param1,0,0,false,null,dataM.runAsMobile);
-         dataM.colorItem(_loc6_,_loc5_);
-         var _loc7_:Sprite = this["player" + _loc3_ + "AvatarSizer"];
-         if(_loc3_ == 1)
-         {
-            _loc6_.x = _loc7_.x - (_loc4_ - _loc7_.width);
-         }
-         else
-         {
-            _loc6_.x = _loc7_.x + _loc4_;
-            _loc6_.scaleX = -1;
-         }
-         _loc6_.y = _loc7_.y - _loc4_ * 0.1;
-         this.mcAvatarsHolder.addChild(_loc6_);
-      }
-      
-      public function removeAvatarImage(param1:Number) : void
-      {
-         var _loc2_:BMAvatarImage = this["player" + param1 + "AvatarImage"];
-         if(_loc2_ != null)
-         {
-            _loc2_.removeMe();
-            if(_loc2_.parent != null)
-            {
-               _loc2_.parent.removeChild(_loc2_);
-               this["player" + param1 + "AvatarImage"] = null;
-            }
-         }
-      }
-      
-      public function removeAvatarItem(param1:Number) : void
-      {
-         var _loc2_:BMItem = this["player" + param1 + "AvatarItem"];
-         if(_loc2_ != null)
-         {
-            _loc2_.removeMe();
-            this["player" + param1 + "AvatarItem"] = null;
-         }
-      }
-      
-      public function removeClanFlag(param1:Number) : void
-      {
-         var _loc2_:BMClanFlag = this["player" + param1 + "ClanFlag"];
-         if(_loc2_ != null)
-         {
-            _loc2_.removeMe();
-            this["player" + param1 + "ClanFlag"] = null;
-         }
-      }
-      
-      public function openEmotesClicked() : void
-      {
-         if(screensM.screenBattleInterfaceEmotes.getStatus() == "closed")
-         {
-            screensM.screenBattleInterfaceEmotes.openMe();
-            this.btnEmotesOpen.visible = false;
-            this.btnEmotesClose.visible = true;
-         }
-      }
-      
-      public function closeEmotesClicked() : void
-      {
-         if(screensM.screenBattleInterfaceEmotes.getStatus() == "opened")
-         {
-            screensM.screenBattleInterfaceEmotes.closeMe();
-            this.btnEmotesOpen.visible = true;
-            this.btnEmotesClose.visible = false;
-         }
-      }
-      
-      public function chatEnableClicked() : void
-      {
-         this.enableChat();
-         this.btnChatEnable.visible = false;
-         this.btnChatDisable.visible = true;
-      }
-      
-      public function chatDisableClicked() : void
-      {
-         this.disableChat();
-         this.btnChatEnable.visible = true;
-         this.btnChatDisable.visible = false;
-      }
-      
-      public function enableChat() : void
-      {
-         this._chatEnabled = true;
-         this.mcChat.visible = true;
-      }
-      
-      public function disableChat() : void
-      {
-         this._chatEnabled = false;
-         this.mcChat.visible = false;
-      }
-      
-      public function refreshChat() : void
-      {
-         if(this._chatEnabled)
-         {
-            this.chatEnableClicked();
-         }
-         else
-         {
-            this.chatDisableClicked();
-         }
-      }
-      
-      public function initializeChat(param1:Boolean) : void
-      {
-         if(param1)
-         {
-            this.mcChat.txtChatInput.text = getScreenText("typeToChat");
-            this.mcChat.txtChatInput.addEventListener(FocusEvent.FOCUS_IN,this.chatTextGotFocus);
-         }
-         else if(this.mcChat.txtChatInput.text != getScreenText("typeToChat"))
-         {
-            this.mcChat.txtChatInput.text = "";
-         }
-         this.closeChatClicked();
-      }
-      
-      private function chatTextGotFocus(param1:Event) : void
-      {
-         if(this.mcChat.txtChatInput.text == getScreenText("typeToChat"))
-         {
-            this.mcChat.txtChatInput.text = "";
-         }
-         this.mcChat.txtChatInput.removeEventListener(FocusEvent.FOCUS_IN,this.chatTextGotFocus);
-      }
-      
-      public function sendMessageSuccess(param1:String, param2:Number) : void
-      {
-         var _loc3_:Number = NaN;
-         var _loc4_:BMPlayerData = null;
-         var _loc5_:BMChatBubble = null;
-         if(this._chatEnabled)
-         {
-            _loc3_ = 1;
-            _loc4_ = dataM.playersData[dataM.player1PlayerID];
-            if(_loc4_.battlePlayerID != param2)
-            {
-               _loc3_ = 2;
-               param1 = dataM.getCensoredString(param1);
-            }
-            _loc5_ = this["mcPlayer" + _loc3_ + "ChatBubble"];
-            _loc5_.showNewMessage(param1);
-            if(_loc3_ == 1)
-            {
-               this.mcChat.txtChatInput.text = "";
-            }
-            else
-            {
-               soundM.createSound("messagePop",1);
-            }
-         }
-      }
-      
-      private function closeChatClicked() : void
-      {
-         this.mcChat.visible = false;
-      }
-      
-      private function waitingForBattleResultHandler() : void
-      {
-         if(screensM.screenBlack.isActive())
-         {
-            return;
-         }
-         if(this._waitingForBattleResultActive == false)
-         {
-            return;
-         }
-         if(screensM.screenBattle.allowWaitingForBattleResultPopup() == false)
-         {
-            return;
-         }
-         ++this._waitingForBattleResultFrameCounter;
-         if(this._waitingForBattleResultFrameCounter == 150 && screensM.isScreenOpened(BMScreensManager.SCR_BATTLE_RESULT) == false && screensM.isScreenOpened(BMScreensManager.SCR_LADDER_STATUS) == false)
-         {
-            screensM.screenConfirmation.displayQuestionOrNotification("pleaseWait");
-         }
-      }
-      
-      public function resetWaitingForBattleResult() : void
-      {
-         this._waitingForBattleResultActive = false;
-      }
-      
-      public function refreshOpponentBars(param1:Boolean) : void
-      {
-         var _loc2_:uint = screensM.screenBattle.opponentPlayerID;
-         var _loc3_:BMPlayerData = dataM.playersData[_loc2_];
-         var _loc4_:String = screensM.screenBattle.getMechSlot(_loc2_);
-         this.refreshEnergy(_loc2_,param1);
-         this.refreshHP(_loc2_,param1);
-         this.refreshHeat(_loc2_,param1);
-         this.refreshBullets(_loc2_,param1);
-         this.refreshRockets(_loc2_,param1);
-         this.refreshResistance(_loc2_,1,true);
-         this.refreshResistance(_loc2_,2,true);
-         this.refreshResistance(_loc2_,3,true);
-      }
-      
-      public function refreshLevelAndRank(param1:Number) : void
-      {
-         var _loc5_:BMPlayerProfile = null;
-         var _loc6_:Boolean = false;
-         var _loc7_:Sprite = null;
-         var _loc8_:Number = NaN;
-         var _loc9_:Number = NaN;
-         var _loc2_:Number = dataM.getInterfacePlayerID(param1);
-         var _loc3_:Sprite = this["player" + _loc2_ + "Rank"];
-         if(_loc3_ != null)
-         {
-            _loc3_.parent.removeChild(_loc3_);
-            this["player" + _loc2_ + "Rank"] = null;
-         }
-         var _loc4_:TextField = this["txtPlayer" + _loc2_ + "Level"];
-         _loc4_.text = "";
-         if(_loc2_ == 1 || _loc2_ == 2 && this._player2InterfaceVisible)
-         {
-            _loc5_ = dataM["player" + param1 + "Profile"];
-            _loc6_ = true;
-            switch(dataM.gameType)
-            {
-               case BMDataManager.GAME_TYPE_PVE:
-                  if(_loc2_ == 2)
-                  {
-                     _loc6_ = false;
-                  }
-                  break;
-               case BMDataManager.GAME_TYPE_PVP:
-               case BMDataManager.GAME_TYPE_REPLAY:
-                  break;
-               default:
-                  _loc6_ = false;
-            }
-            if(_loc6_)
-            {
-               if(dataM.showRankingListPosition())
-               {
-                  if(dataM.gameType == BMDataManager.GAME_TYPE_PVP)
-                  {
-                     _loc9_ = _loc5_.pvpInitialRankingListPosition;
-                  }
-                  else
-                  {
-                     _loc9_ = _loc5_.rankingListPosition;
-                  }
-                  _loc4_.text = String("#" + TextUtils.getNumberWithComma(_loc9_));
-               }
-               else
-               {
-                  _loc4_.text = String(dataM.getLadderRankByProgress(_loc5_.ladderProgress));
-               }
-            }
-            else
-            {
-               _loc4_.text = "";
-            }
-            _loc7_ = this["player" + _loc2_ + "IconRankSizer"];
-            if(_loc6_)
-            {
-               _loc8_ = dataM.getLadderRankIconNumber(dataM.getLadderRankByProgress(_loc5_.ladderProgress));
-            }
-            else
-            {
-               _loc8_ = 0;
-            }
-            if(_loc8_ > 0)
-            {
-               this["player" + _loc2_ + "Rank"] = externalAssetsM.getAsset("general","Grp_rank" + _loc8_,_loc7_.width,_loc7_.height,false,false);
-               _loc3_ = this["player" + _loc2_ + "Rank"];
-               _loc3_.x = _loc7_.x;
-               _loc3_.y = _loc7_.y;
-               this.mcIconsHolder.addChild(_loc3_);
-            }
-            else
-            {
-               _loc3_ = this["player" + _loc2_ + "Rank"];
-               if(_loc3_ != null)
-               {
-                  if(_loc3_.parent != null)
-                  {
-                     _loc3_.parent.removeChild(_loc3_);
-                     this["player" + _loc2_ + "Rank"] = null;
-                  }
-               }
-            }
-         }
-      }
-      
-      public function setNameAndFlag(param1:Number, param2:String) : void
-      {
-         var _loc4_:BMMechBattleData = null;
-         var _loc5_:BMPlayerProfile = null;
-         var _loc6_:String = null;
-         var _loc3_:Number = dataM.getInterfacePlayerID(param1);
-         if(_loc3_ == 1 || _loc3_ == 2 && this._player2InterfaceVisible)
-         {
-            _loc4_ = screensM.screenBattle.mechBattleDatas[screensM.screenBattle.getMechSlot(param1)];
-            _loc5_ = dataM["player" + _loc4_.playerID + "Profile"];
-            _loc6_ = "";
-            if(_loc5_.playerName != null && _loc5_.playerName != "")
-            {
-               _loc6_ = _loc5_.playerName;
-            }
-            if(_loc3_ == 2)
-            {
-               if(dataM.isPlayerIDAdmin(_loc5_.userID))
-               {
-                  _loc6_ = "<FONT COLOR=\'#" + dataM.chatData.COLOR_ADMIN + "\'>" + _loc6_ + "</FONT>";
-               }
-               else if(dataM.isMyFriend(_loc5_.userID))
-               {
-                  _loc6_ = "<FONT COLOR=\'#" + dataM.chatData.COLOR_FRIEND + "\'>" + _loc6_ + "</FONT>";
-               }
-            }
-            updateTextAndFormat(this["txtPlayer" + _loc3_ + "Name"],_loc6_);
-         }
-      }
-      
-      public function refreshHP(param1:Number, param2:Boolean) : void
-      {
-         var _loc4_:String = null;
-         var _loc5_:BMMechBattleData = null;
-         var _loc6_:BMBar = null;
-         var _loc7_:TextField = null;
-         var _loc8_:Number = NaN;
-         var _loc9_:Number = NaN;
-         var _loc10_:String = null;
-         var _loc3_:Number = dataM.getInterfacePlayerID(param1);
-         if(_loc3_ == 1 || _loc3_ == 2 && this._player2InterfaceVisible)
-         {
-            _loc4_ = screensM.screenBattle.getMechSlot(param1);
-            _loc5_ = screensM.screenBattle.mechBattleDatas[_loc4_];
-            _loc6_ = this["player" + _loc3_ + "HPBar"];
-            _loc7_ = this["txtPlayer" + _loc3_ + "HP"];
-            _loc8_ = _loc5_.HP;
-            if(_loc8_ < 0)
-            {
-               _loc8_ = 0;
-            }
-            _loc9_ = _loc8_ / _loc5_.HPMax;
-            _loc6_.setFill(_loc9_,param2);
-            _loc10_ = "";
-            if(_loc5_.HP < 0)
-            {
-               _loc10_ = "<FONT COLOR=\'#FF0000\'>" + TextUtils.getNumberWithComma(_loc5_.HP) + "</FONT> / " + TextUtils.getNumberWithComma(_loc5_.HPMax);
-            }
-            else
-            {
-               _loc10_ = TextUtils.getNumberWithComma(_loc5_.HP) + " / " + TextUtils.getNumberWithComma(_loc5_.HPMax);
-            }
-            _loc7_.htmlText = _loc10_;
-            if(_loc5_.HPBar != null)
-            {
-               _loc5_.HPBar.setFill(_loc9_,param2);
-            }
-            if(_loc5_.HP <= 0 && screensM.screenBattle.getPlayerLostID() == param1)
-            {
-               switch(dataM.gameType)
-               {
-                  case BMDataManager.GAME_TYPE_PVE:
-                  case BMDataManager.GAME_TYPE_PVP:
-                     this._waitingForBattleResultActive = true;
-                     this._waitingForBattleResultFrameCounter = 0;
-               }
-            }
-         }
-      }
-      
-      public function refreshEnergy(param1:Number, param2:Boolean) : void
-      {
-         var _loc4_:BMMechBattleData = null;
-         var _loc5_:BMBar = null;
-         var _loc6_:TextField = null;
-         var _loc3_:Number = dataM.getInterfacePlayerID(param1);
-         if(_loc3_ == 1 || _loc3_ == 2 && this._player2InterfaceVisible)
-         {
-            _loc4_ = screensM.screenBattle.mechBattleDatas[screensM.screenBattle.getMechSlot(param1)];
-            _loc5_ = this["player" + _loc3_ + "EnergyBar"];
-            _loc6_ = this["txtPlayer" + _loc3_ + "Energy"];
-            if(_loc4_.energyMax > 0)
-            {
-               _loc5_.setFill(_loc4_.energy / _loc4_.energyMax,param2);
-               _loc6_.text = _loc4_.energy + " / " + _loc4_.energyMax;
-               _loc5_.visible = true;
-            }
-            else
-            {
-               _loc6_.text = "";
-               _loc5_.visible = false;
-            }
-         }
-      }
-      
-      public function refreshHeat(param1:Number, param2:Boolean) : void
-      {
-         var _loc4_:BMPlayerData = null;
-         var _loc5_:BMMechBattleData = null;
-         var _loc6_:BMBar = null;
-         var _loc7_:TextField = null;
-         var _loc8_:MovieClip = null;
-         var _loc9_:Number = NaN;
-         var _loc10_:Boolean = false;
-         var _loc11_:Number = NaN;
-         var _loc12_:BMBattleTurnData = null;
-         var _loc3_:Number = dataM.getInterfacePlayerID(param1);
-         if(_loc3_ == 1 || _loc3_ == 2 && this._player2InterfaceVisible)
-         {
-            _loc4_ = dataM.playersData[param1];
-            _loc5_ = screensM.screenBattle.mechBattleDatas[screensM.screenBattle.getMechSlot(param1)];
-            _loc6_ = this["player" + _loc3_ + "HeatBar"];
-            _loc7_ = this["txtPlayer" + _loc3_ + "Heat"];
-            _loc8_ = this["player" + _loc3_ + "Overheat"];
-            if(_loc5_.heat / _loc5_.heatMax > this.OVERHEAT_WARNING_RATIO_SLOW)
-            {
-               if(_loc5_.heat / _loc5_.heatMax > this.OVERHEAT_WARNING_RATIO_FAST)
-               {
-                  _loc8_.gotoAndStop("animOn_fast");
-               }
-               else
-               {
-                  _loc8_.gotoAndStop("animOn_slow");
-               }
-            }
-            else
-            {
-               _loc8_.gotoAndStop("animOff");
-            }
-            if(_loc5_.heatMax > 0)
-            {
-               _loc9_ = _loc5_.heat / _loc5_.heatMax;
-               if(_loc9_ > 1)
-               {
-                  _loc9_ = 1;
-               }
-               _loc6_.setFill(_loc9_,param2);
-               _loc7_.text = _loc5_.heat + " / " + _loc5_.heatMax;
-               _loc6_.visible = true;
-            }
-            else
-            {
-               _loc7_.text = "";
-               _loc6_.visible = false;
-            }
-            switch(dataM.gameType)
-            {
-               case BMDataManager.GAME_TYPE_PVE:
-               case BMDataManager.GAME_TYPE_PVP:
-                  if(_loc5_.playerID == dataM.player1PlayerID)
-                  {
-                     if(_loc5_.heat / _loc5_.heatMax > this.OVERHEAT_WARNING_RATIO_SLOW)
-                     {
-                        _loc10_ = false;
-                        _loc11_ = 1;
-                        if(_loc3_ == 1)
-                        {
-                           _loc11_ = 2;
-                        }
-                        _loc12_ = screensM.screenBattle.getBattleTurnData();
-                        if(_loc12_ != null)
-                        {
-                           if(_loc12_.get_HP(_loc3_,_loc4_.selectedMechID) == 0 || _loc12_.get_HP(_loc11_,_loc4_.selectedMechID) == 0)
-                           {
-                              _loc10_ = true;
-                           }
-                        }
-                        if(_loc10_ == false)
-                        {
-                           screensM.screenBattleInterfaceBottom.setHeatCriticalAlertCountdownToMax();
-                           screensM.screenBattleInterfaceBottom.activateActionErrorMessage("heatCritical");
-                        }
-                     }
-                  }
-            }
-         }
-      }
-      
-      public function refreshBullets(param1:Number, param2:Boolean) : void
-      {
-         var _loc4_:BMMechBattleData = null;
-         var _loc5_:BMRoundBar = null;
-         var _loc6_:TextField = null;
-         var _loc7_:MovieClip = null;
-         var _loc8_:Boolean = false;
-         var _loc3_:Number = dataM.getInterfacePlayerID(param1);
-         if(_loc3_ == 1 || _loc3_ == 2 && this._player2InterfaceVisible)
-         {
-            _loc4_ = screensM.screenBattle.mechBattleDatas[screensM.screenBattle.getMechSlot(param1)];
-            _loc5_ = this["player" + _loc3_ + "BulletsRoundBar"];
-            _loc6_ = this["txtPlayer" + _loc3_ + "Bullets"];
-            _loc7_ = this["player" + _loc3_ + "IconBullets"];
-            _loc5_.hideEmptyCover();
-            if(_loc4_.bulletsMax > 0)
-            {
-               _loc5_.fillBar(_loc4_.bullets / _loc4_.bulletsMax);
-               _loc6_.text = String(_loc4_.bullets);
-               _loc5_.visible = true;
-               _loc7_.visible = true;
-            }
-            else
-            {
-               _loc8_ = false;
-               if(_loc4_.bulletsMax > 0 || _loc4_.rocketsMax > 0)
-               {
-                  _loc8_ = true;
-               }
-               _loc6_.text = "";
-               if(_loc8_)
-               {
-                  _loc5_.visible = true;
-                  _loc5_.fillBar(0);
-                  _loc5_.showEmptyCover();
-               }
-               else
-               {
-                  _loc5_.visible = false;
-               }
-               _loc7_.visible = false;
-            }
-         }
-      }
-      
-      public function refreshRockets(param1:Number, param2:Boolean) : void
-      {
-         var _loc4_:BMMechBattleData = null;
-         var _loc5_:BMRoundBar = null;
-         var _loc6_:TextField = null;
-         var _loc7_:MovieClip = null;
-         var _loc8_:Boolean = false;
-         var _loc3_:Number = dataM.getInterfacePlayerID(param1);
-         if(_loc3_ == 1 || _loc3_ == 2 && this._player2InterfaceVisible)
-         {
-            _loc4_ = screensM.screenBattle.mechBattleDatas[screensM.screenBattle.getMechSlot(param1)];
-            _loc5_ = this["player" + _loc3_ + "RocketsRoundBar"];
-            _loc6_ = this["txtPlayer" + _loc3_ + "Rockets"];
-            _loc7_ = this["player" + _loc3_ + "IconRockets"];
-            _loc5_.hideEmptyCover();
-            if(_loc4_.rocketsMax > 0)
-            {
-               _loc5_.fillBar(_loc4_.rockets / _loc4_.rocketsMax);
-               _loc6_.text = String(_loc4_.rockets);
-               _loc5_.visible = true;
-               _loc7_.visible = true;
-            }
-            else
-            {
-               _loc8_ = false;
-               if(_loc4_.bulletsMax > 0 || _loc4_.rocketsMax > 0)
-               {
-                  _loc8_ = true;
-               }
-               _loc6_.text = "";
-               if(_loc8_)
-               {
-                  _loc5_.visible = true;
-                  _loc5_.fillBar(0);
-                  _loc5_.showEmptyCover();
-               }
-               else
-               {
-                  _loc5_.visible = false;
-               }
-               _loc7_.visible = false;
-            }
-         }
-      }
-      
-      private function hideAnnouncerText() : *
-      {
-         this.mcBattleAnnouncer.gotoAndStop(1);
-         this._announcerTween = null;
-      }
-      
-      public function showAnnouncerText(param1:String, param2:uint, param3:Number = 2, param4:Number = 1, param5:Boolean = true) : *
-      {
-         if(this._announcerTween != null)
-         {
-            this._announcerTween.kill();
-            this.hideAnnouncerText();
-         }
-         var _loc6_:TextField = this.mcBattleAnnouncer.mcText.txtFinishMove;
-         _loc6_.textColor = param2;
-         _loc6_.text = param1;
-         this.mcBattleAnnouncer.scaleX = param4;
-         this.mcBattleAnnouncer.scaleY = param4;
-         var _loc7_:MovieClip = this.mcBattleAnnouncer.mcBannerImage.mcBannerImageSub;
-         _loc7_.width = _loc6_.textWidth + 10;
-         if(param5)
-         {
-            this._announcerTween = TweenMax.to(this.mcBattleAnnouncer,param3,{
-               "frame":88,
-               "ease":Linear.easeNone,
-               "onComplete":this.hideAnnouncerText
-            });
-         }
-         else
-         {
-            this._announcerTween = TweenMax.to(this.mcBattleAnnouncer,param3 * (11 / 88),{
-               "frame":11,
-               "ease":Linear.easeNone,
-               "onComplete":this.wiggleLessAnnouncerTweenPartTwo
-            });
-            this._announcerTween.data = param3;
-         }
-      }
-      
-      private function wiggleLessAnnouncerTweenPartTwo() : *
-      {
-         var _loc1_:Number = this._announcerTween.data;
-         this.mcBattleAnnouncer.gotoAndStop(30);
-         this._announcerTween = TweenMax.delayedCall(_loc1_ * (30 - 11) / 88,this.wiggleLessAnnouncerTweenPartThree);
-         this._announcerTween.data = _loc1_;
-      }
-      
-      private function wiggleLessAnnouncerTweenPartThree() : *
-      {
-         var _loc1_:Number = this._announcerTween.data;
-         this._announcerTween = TweenMax.to(this.mcBattleAnnouncer,_loc1_ * (88 - 30) / 88,{
-            "frame":88,
-            "ease":Linear.easeNone,
-            "onComplete":this.hideAnnouncerText
-         });
-      }
-      
-      public function blinkResistance(param1:Number, param2:Number) : void
-      {
-         var _loc4_:BMMechBattleData = null;
-         var _loc5_:Boolean = false;
-         var _loc6_:MovieClip = null;
-         var _loc3_:Number = dataM.getInterfacePlayerID(param1);
-         if(_loc3_ == 1 || _loc3_ == 2 && this._player2InterfaceVisible)
-         {
-            _loc4_ = screensM.screenBattle.mechBattleDatas[screensM.screenBattle.getMechSlot(param1)];
-            _loc5_ = false;
-            switch(param2)
-            {
-               case 1:
-                  _loc5_ = _loc4_.resist1 != 0;
-                  break;
-               case 2:
-                  _loc5_ = _loc4_.resist2 != 0;
-                  break;
-               case 3:
-                  _loc5_ = _loc4_.resist3 != 0;
-            }
-            if(!_loc5_)
-            {
-               return;
-            }
-            _loc6_ = null;
-            if(_loc3_ == 1)
-            {
-               _loc6_ = this.mcPlayer1InterfaceBackroundFront["mcResist" + param2];
-            }
-            else
-            {
-               _loc6_ = this.mcPlayer2InterfaceBackroundFront["mcResist" + param2];
-            }
-            TweenMax.to(_loc6_,0.05,{
-               "scaleX":1.2,
-               "scaleY":1.2,
-               "delay":0,
-               "colorTransform":{
-                  "tint":16777215,
-                  "tintAmount":0
-               }
-            });
-            TweenMax.to(_loc6_,0.2,{
-               "scaleX":1.2,
-               "scaleY":1.2,
-               "delay":0.1,
-               "colorTransform":{
-                  "tint":16777215,
-                  "tintAmount":0.4
-               }
-            });
-            TweenMax.to(_loc6_,0.3,{
-               "scaleX":1,
-               "scaleY":1,
-               "delay":0.4,
-               "colorTransform":{
-                  "tint":16777215,
-                  "tintAmount":0
-               }
-            });
-         }
-      }
-      
-      private function getResistTextHolder(param1:Number, param2:Number) : TextHolder
-      {
-         if(param1 == 1)
-         {
-            return this.mcPlayer1InterfaceBackroundFront["mcResist" + param2];
-         }
-         return this.mcPlayer2InterfaceBackroundFront["mcResist" + param2];
-      }
-      
-      public function refreshResistance(param1:Number, param2:Number, param3:Boolean) : void
-      {
-         var _loc5_:TextHolder = null;
-         var _loc6_:BMMechBattleData = null;
-         var _loc7_:Boolean = false;
-         var _loc8_:Boolean = false;
-         var _loc9_:Number = NaN;
-         var _loc10_:Number = NaN;
-         var _loc11_:String = null;
-         var _loc12_:String = null;
-         var _loc13_:Object = null;
-         var _loc14_:Number = NaN;
-         var _loc4_:Number = dataM.getInterfacePlayerID(param1);
-         if(_loc4_ == 1 || _loc4_ == 2 && this._player2InterfaceVisible)
-         {
-            _loc5_ = this.getResistTextHolder(_loc4_,param2);
-            _loc6_ = screensM.screenBattle.mechBattleDatas[screensM.screenBattle.getMechSlot(param1)];
-            _loc7_ = false;
-            if(_loc6_.resist1 != 0 || _loc6_.resist2 != 0 || _loc6_.resist3 != 0)
-            {
-               _loc7_ = true;
-            }
-            _loc8_ = false;
-            _loc9_ = 0;
-            if(dataM.battle_floorBuffsData != null)
-            {
-               _loc13_ = dataM.battle_floorBuffsData[_loc6_.currentStepCode];
-               if(_loc13_ != null)
-               {
-                  if(_loc13_.type == "ignoreResistance")
-                  {
-                     _loc8_ = true;
-                  }
-                  if(_loc13_.type == "resistanceIncrease")
-                  {
-                     _loc9_ = dataM.floorBuff_resistanceDelta;
-                  }
-                  if(_loc13_.type == "resistanceDecrease")
-                  {
-                     _loc9_ = -dataM.floorBuff_resistanceDelta;
-                  }
-               }
-            }
-            _loc10_ = 0;
-            _loc11_ = "";
-            if(_loc8_)
-            {
-               _loc11_ = "<FONT COLOR=\'#666666\'>" + String(_loc10_) + "</FONT>";
-            }
-            else
-            {
-               _loc10_ = Number(_loc6_["resist" + param2]);
-               if(_loc9_ != 0)
-               {
-                  _loc10_ += _loc9_;
-               }
-               _loc14_ = int(_loc5_.text);
-               if(_loc10_ != 0)
-               {
-                  _loc11_ = String(_loc10_);
-               }
-            }
-            _loc5_.text = _loc11_;
-            _loc12_ = "hidden";
-            if(_loc7_)
-            {
-               if(_loc10_ == 0)
-               {
-                  _loc12_ = "empty";
-               }
-               else
-               {
-                  _loc12_ = "resist" + param2;
-               }
-            }
-            if(_loc4_ == 1)
-            {
-               this.mcPlayer1InterfaceBackroundFront["mcResist" + param2].gotoAndStop(_loc12_);
-            }
-            else
-            {
-               this.mcPlayer2InterfaceBackroundFront["mcResist" + param2].gotoAndStop(_loc12_);
-            }
-         }
-      }
-      
-      public function refreshAP(param1:Number, param2:String = "") : void
-      {
-         var _loc4_:BMPlayerData = null;
-         var _loc5_:uint = 0;
-         var _loc6_:MovieClip = null;
-         var _loc3_:Number = dataM.getInterfacePlayerID(param1);
-         if(_loc3_ == 1 || _loc3_ == 2 && this._player2InterfaceVisible)
-         {
-            _loc4_ = dataM.playersData[param1];
-            _loc5_ = 1;
-            while(_loc5_ <= 3)
-            {
-               _loc6_ = this["player" + _loc3_ + "AP" + _loc5_];
-               if(_loc4_.APMax >= _loc5_)
-               {
-                  _loc6_.visible = true;
-                  if(_loc4_.AP >= _loc5_)
-                  {
-                     _loc6_.gotoAndStop("available");
-                  }
-                  else
-                  {
-                     _loc6_.gotoAndStop("used");
-                  }
-               }
-               else if(_loc4_.AP == _loc5_)
-               {
-                  _loc6_.visible = true;
-               }
-               else
-               {
-                  _loc6_.visible = false;
-               }
-               _loc5_++;
-            }
-         }
-      }
-      
-      public function showReplayProgressBar() : void
-      {
-         this.replayBar.visible = true;
-         this.mcReplayProgressFrame.visible = true;
-         updateTextAndFormat(this.txtReplayProgress,getScreenText("replayProgress"));
-      }
-      
-      public function hideReplayProgressBar() : void
-      {
-         this.replayBar.visible = false;
-         this.mcReplayProgressFrame.visible = false;
-         this.txtReplayProgress.text = "";
-      }
-      
-      public function pauseReplayClicked() : void
-      {
-         if(dataM.gameType != BMDataManager.GAME_TYPE_REPLAY)
-         {
-            return;
-         }
-         this.showReplayProgressBar();
-         dataM.battle_gamePaused = true;
-         this.btnPlayReplay.visible = true;
-         this.btnPauseReplay.visible = false;
-      }
-      
-      public function playReplayClicked() : void
-      {
-         if(dataM.gameType != BMDataManager.GAME_TYPE_REPLAY)
-         {
-            return;
-         }
-         this.hideReplayProgressBar();
-         dataM.battle_gamePaused = false;
-         this.btnPlayReplay.visible = false;
-         this.btnPauseReplay.visible = true;
-      }
-      
-      public function zoomInMouseOver() : void
-      {
-         tooltip.showToolTip("regularText",getScreenText("zoomIn"),-1,-1);
-      }
-      
-      public function zoomOutMouseOver() : void
-      {
-         tooltip.showToolTip("regularText",getScreenText("zoomOut"),-1,-1);
-      }
-      
-      public function quitMouseOver() : void
-      {
-         tooltip.showToolTip("regularText",getScreenText("quit"),-1,-1);
-      }
-      
-      public function optionsMouseOver() : void
-      {
-         tooltip.showToolTip("regularText",getGeneralText("options"),-1,-1);
-      }
-      
-      private function chatEnableMouseOver() : void
-      {
-         tooltip.showToolTip("regularText",getScreenText("enableChat"),-1,-1);
-      }
-      
-      private function chatDisableMouseOver() : void
-      {
-         tooltip.showToolTip("regularText",getScreenText("disableChat"),-1,-1);
-      }
-      
-      public function emotesOpenMouseOver() : void
-      {
-         tooltip.showToolTip("regularText",getScreenText("emotesOpen"),-1,-1);
-      }
-      
-      public function emotesCloseMouseOver() : void
-      {
-         tooltip.showToolTip("regularText",getScreenText("emotesClose"),-1,-1);
-      }
-      
-      public function pauseReplayMouseOver() : void
-      {
-         tooltip.showToolTip("regularText",getScreenText("pauseReplay"),-1,-1);
-      }
-      
-      public function playReplayMouseOver() : void
-      {
-         tooltip.showToolTip("regularText",getScreenText("playReplay"),-1,-1);
-      }
-      
-      private function interfaceButtonMouseOut() : void
-      {
-         tooltip.hideToolTip();
-      }
-      
-      private function addIcon(param1:String, param2:String, param3:Boolean = false) : void
-      {
-         var _loc4_:Sprite = this[param1 + "Sizer"];
-         this[param1] = externalAssetsM.getAsset("general",param2,_loc4_.width,_loc4_.height,false,false);
-         if(param3)
-         {
-            this[param1].x = _loc4_.x + _loc4_.width / 2;
-            this[param1].y = _loc4_.y + _loc4_.height / 2;
-         }
-         else
-         {
-            this[param1].x = _loc4_.x;
-            this[param1].y = _loc4_.y;
-         }
-         this.mcIconsHolder.addChild(this[param1]);
-      }
-      
-      private function toolTipAreaMouseOver(param1:MouseEvent) : void
-      {
-         this.toolTipAreaMouseOverSub(param1.target.name);
-      }
-      
-      public function toolTipAreaMouseOverSub(param1:String) : void
-      {
-         if(screensM.screenBattle.opponentAvailable == false)
-         {
-            return;
-         }
-         var _loc2_:Number = int(param1.substr(16,1));
-         var _loc3_:String = param1.substr(18,param1.length - 18);
-         var _loc4_:Boolean = true;
-         var _loc5_:Number = Number(dataM["player" + _loc2_ + "PlayerID"]);
-         var _loc6_:BMPlayerData = dataM.playersData[_loc5_];
-         var _loc7_:BMPlayerProfile = dataM["player" + _loc5_ + "Profile"];
-         var _loc8_:String = screensM.screenBattle.getMechSlot(_loc5_);
-         var _loc9_:BMMechBattleData = screensM.screenBattle.mechBattleDatas[_loc8_];
-         switch(_loc3_)
-         {
-            case "bullets":
-               if(_loc9_.bulletsMax == 0)
-               {
-                  _loc4_ = false;
-               }
+            case "BEST":
+            case "best":
+            case "HIGH":
+            case "high":
+               screensM.stagePointer.quality = StageQuality.MEDIUM;
                break;
-            case "rockets":
-               if(_loc9_.rocketsMax == 0)
-               {
-                  _loc4_ = false;
-               }
-               break;
-            case "resist1":
-               if(_loc9_.resist1 == 0)
-               {
-                  _loc4_ = false;
-               }
-               break;
-            case "resist2":
-               if(_loc9_.resist2 == 0)
-               {
-                  _loc4_ = false;
-               }
-               break;
-            case "resist3":
-               if(_loc9_.resist3 == 0)
-               {
-                  _loc4_ = false;
-               }
+            case "MEDIUM":
+            case "medium":
+               screensM.stagePointer.quality = StageQuality.LOW;
          }
-         if(_loc4_)
+         this.refreshQualityButtons();
+         this.refreshQualityText();
+         this.refreshGameSettings("quality",this.getQualityNumber());
+      }
+      
+      public function qualityPlusClicked() : void
+      {
+         switch(screensM.stagePointer.quality)
          {
-            tooltip.showToolTip("battleInterface",_loc3_,_loc2_,-1);
+            case "MEDIUM":
+            case "medium":
+               screensM.stagePointer.quality = StageQuality.HIGH;
+               break;
+            case "LOW":
+            case "low":
+               screensM.stagePointer.quality = StageQuality.MEDIUM;
+         }
+         this.refreshQualityButtons();
+         this.refreshQualityText();
+         this.refreshGameSettings("quality",this.getQualityNumber());
+      }
+      
+      private function refreshQualityButtons() : void
+      {
+         this.btnQualityMinus.enableMe();
+         this.btnQualityPlus.enableMe();
+         switch(screensM.stagePointer.quality)
+         {
+            case "BEST":
+            case "best":
+            case "HIGH":
+            case "high":
+               this.btnQualityPlus.disableMe();
+               break;
+            case "LOW":
+            case "low":
+               this.btnQualityMinus.disableMe();
          }
       }
       
-      private function toolTipAreaMouseOut(param1:MouseEvent) : void
+      private function refreshQualityText() : void
       {
-         tooltip.hideToolTip();
-      }
-      
-      public function activateClock(param1:Number) : void
-      {
-         this.stopClockTimer();
-         if(this._clockDelaySecondsCounter > 1)
+         var _loc1_:String = "";
+         if(dataM.runAsMobile)
          {
-            --this._clockDelaySecondsCounter;
+            _loc1_ = getScreenText("high");
          }
          else
          {
-            this._clockDelaySecondsCounter = 0;
-         }
-         var _loc2_:Number = dataM.battleData.general.secondsInTurn - this._clockDelaySecondsCounter;
-         this.stopAndResetDelayTimer();
-         if(param1 == 1)
-         {
-            _loc2_ += dataM.battleData.general.firstTurnSecondsAddon;
-         }
-         this._clockTimer = new Timer(1000,_loc2_);
-         this._clockTimer.addEventListener(TimerEvent.TIMER,this.clockTimerEvent);
-         this._clockTimer.start();
-         this._clockSecondsCounter = _loc2_;
-         this.updateClock();
-         this.mcClock.showDigits();
-         this.mcClock.setSecondsTotal(dataM.battleData.general.secondsInTurn);
-      }
-      
-      public function clockTimerNotice() : void
-      {
-         this.stopClockTimer();
-         this.mcClock.showTimeEnded();
-      }
-      
-      public function disableTimer() : void
-      {
-         this.stopClockTimer();
-         this.mcClock.showDisabled();
-      }
-      
-      private function clockTimerEvent(param1:TimerEvent) : void
-      {
-         --this._clockSecondsCounter;
-         this.updateClock();
-         if(this._clockSecondsCounter == 0)
-         {
-            this.stopClockTimer();
-            if(screensM.isScreenOpened(BMScreensManager.SCR_BATTLE))
+            switch(screensM.stagePointer.quality)
             {
-               screensM.screenBattle.clientSideTimerEnded();
-            }
-         }
-      }
-      
-      private function updateClock() : void
-      {
-         this.mcClock.updateTimerDisplay(this._clockSecondsCounter);
-      }
-      
-      private function stopClockTimer() : void
-      {
-         if(this._clockTimer != null)
-         {
-            this._clockTimer.stop();
-            this._clockTimer.removeEventListener(TimerEvent.TIMER,this.clockTimerEvent);
-         }
-      }
-      
-      public function stopAndResetDelayTimer() : void
-      {
-         if(this._clockDelayTimer != null)
-         {
-            this._clockDelayTimer.stop();
-         }
-         this._clockDelaySecondsCounter = 0;
-      }
-      
-      public function startClockDelay() : void
-      {
-         this.stopAndResetDelayTimer();
-         this._clockDelayTimer = new Timer(1000,0);
-         this._clockDelayTimer.addEventListener(TimerEvent.TIMER,this.clockDelayTimerEvent);
-         this._clockDelayTimer.start();
-      }
-      
-      private function clockDelayTimerEvent(param1:TimerEvent) : void
-      {
-         ++this._clockDelaySecondsCounter;
-      }
-      
-      private function logoutMouseOver() : void
-      {
-         tooltip.showToolTip("regularText","Logout",-1,-1);
-      }
-      
-      private function clearGuestSharedObjectClicked() : void
-      {
-         dataM.resetGuestSharedObject("battleInterfaceTop clearGuestSharedObjectClicked");
-      }
-      
-      private function clearGuestSharedObjectMouseOver() : void
-      {
-         tooltip.showToolTip("regularText","Clear guest shared object",-1,-1);
-      }
-      
-      private function generalButtonMouseOut() : void
-      {
-         tooltip.hideToolTip();
-      }
-      
-      public function moveScreenUp() : void
-      {
-         this._moveScreenUp = true;
-      }
-      
-      public function showOpponentInterface() : void
-      {
-         this._player2InterfaceVisible = true;
-         this.mcPlayer2InterfaceBackroundFront.visible = true;
-         this.mcPlayer2InterfaceBackroundBack.visible = true;
-         this.txtPlayer2HP.visible = true;
-         this.txtPlayer2Energy.visible = true;
-         this.txtPlayer2Heat.visible = true;
-         this.txtPlayer2Bullets.visible = true;
-         this.txtPlayer2Rockets.visible = true;
-         this.mcToolTip_player2_HP.visible = true;
-         this.mcToolTip_player2_energy.visible = true;
-         this.mcToolTip_player2_heat.visible = true;
-         this.mcToolTip_player2_bullets.visible = true;
-         this.mcToolTip_player2_rockets.visible = true;
-         this.mcToolTip_player2_resist1.visible = true;
-         this.mcToolTip_player2_resist2.visible = true;
-         this.mcToolTip_player2_resist3.visible = true;
-         this.mcToolTip_player2_AP.visible = true;
-         this.mcToolTip_player2_level.visible = true;
-         this.player2BulletsRoundBar.visible = true;
-         this.player2RocketsRoundBar.visible = true;
-         this.player2IconHeat.visible = true;
-         this.player2IconEnergy.visible = true;
-         this.player2IconBullets.visible = true;
-         this.player2IconRockets.visible = true;
-         this.player2AP1.visible = true;
-         this.player2AP2.visible = true;
-         this.player2AP3.visible = true;
-         this.player2HPBar.visible = true;
-         this.player2EnergyBar.visible = true;
-         this.player2HeatBar.visible = true;
-         this.player2Overheat.visible = true;
-      }
-      
-      public function hideOpponentInterface() : void
-      {
-         this._player2InterfaceVisible = false;
-         this.mcPlayer2InterfaceBackroundFront.visible = false;
-         this.mcPlayer2InterfaceBackroundBack.visible = false;
-         this.txtPlayer2HP.visible = false;
-         this.txtPlayer2Energy.visible = false;
-         this.txtPlayer2Heat.visible = false;
-         this.txtPlayer2Bullets.visible = false;
-         this.txtPlayer2Rockets.visible = false;
-         this.mcToolTip_player2_HP.visible = false;
-         this.mcToolTip_player2_energy.visible = false;
-         this.mcToolTip_player2_heat.visible = false;
-         this.mcToolTip_player2_bullets.visible = false;
-         this.mcToolTip_player2_rockets.visible = false;
-         this.mcToolTip_player2_resist1.visible = false;
-         this.mcToolTip_player2_resist2.visible = false;
-         this.mcToolTip_player2_resist3.visible = false;
-         this.mcToolTip_player2_AP.visible = false;
-         this.mcToolTip_player2_level.visible = false;
-         this.player2BulletsRoundBar.visible = false;
-         this.player2RocketsRoundBar.visible = false;
-         this.player2IconHeat.visible = false;
-         this.player2IconEnergy.visible = false;
-         this.player2IconBullets.visible = false;
-         this.player2IconRockets.visible = false;
-         this.player2AP1.visible = false;
-         this.player2AP2.visible = false;
-         this.player2AP3.visible = false;
-         this.player2HPBar.visible = false;
-         this.player2EnergyBar.visible = false;
-         this.player2HeatBar.visible = false;
-         this.player2Overheat.visible = false;
-      }
-      
-      public function displayOpponentModules() : void
-      {
-         var _loc1_:BMPlayerData = null;
-         var _loc2_:BMMechStructure = null;
-         var _loc3_:uint = 0;
-         var _loc4_:Number = NaN;
-         var _loc5_:Number = NaN;
-         var _loc6_:BMPlayerItemData = null;
-         var _loc7_:BMItemData = null;
-         var _loc8_:MovieClip = null;
-         var _loc9_:Number = NaN;
-         var _loc10_:BMPlayerItemData = null;
-         var _loc11_:BMItemData = null;
-         var _loc12_:MovieClip = null;
-         if(dataM.isPlayerIDAdmin(dataM.userID))
-         {
-            _loc1_ = dataM.playersData[dataM.player2PlayerID];
-            _loc2_ = screensM.screenBattle.getMechStructure(dataM.player2PlayerID,_loc1_.selectedMechID);
-            _loc3_ = 1;
-            while(_loc3_ <= dataM.maxEquipment["module"])
-            {
-               _loc5_ = Number(_loc2_["module" + _loc3_]);
-               if(_loc5_ > 0)
-               {
-                  _loc6_ = dataM.getPlayerItemData(dataM.player2PlayerID,_loc5_);
-                  _loc7_ = dataM.itemsDB[_loc6_.itemID];
-                  _loc8_ = externalAssetsM.getAsset(dataM.itemTypeSourceDB["module"],_loc7_.grp,this.player2ModuleSizer.width,this.player2ModuleSizer.height,false,true);
-                  _loc8_.x = this.player2ModuleSizer.x;
-                  _loc8_.y = this.player2ModuleSizer.y + this._player2Modules.length * (this.player2ModuleSizer.height + 3);
-                  this.mcIconsHolder.addChild(_loc8_);
-                  this._player2Modules.push(_loc8_);
-               }
-               _loc3_++;
-            }
-            _loc4_ = this._player2Modules.length;
-            _loc3_ = 1;
-            while(_loc3_ <= dataM.maxEquipment["kit"])
-            {
-               _loc9_ = Number(_loc2_["kit" + _loc3_]);
-               if(_loc9_ > 0)
-               {
-                  _loc10_ = dataM.getPlayerItemData(dataM.player2PlayerID,_loc9_);
-                  _loc11_ = dataM.itemsDB[_loc10_.itemID];
-                  _loc12_ = externalAssetsM.getAsset(dataM.itemTypeSourceDB["kit"],_loc11_.grp,this.player2ModuleSizer.width,this.player2ModuleSizer.height,false,true);
-                  _loc12_.x = this.player2ModuleSizer.x - (this.player2ModuleSizer.width + 3);
-                  _loc12_.y = this.player2ModuleSizer.y + (this._player2Modules.length - _loc4_) * (this.player2ModuleSizer.height + 3);
-                  this.mcIconsHolder.addChild(_loc12_);
-                  this._player2Modules.push(_loc12_);
-               }
-               _loc3_++;
-            }
-         }
-      }
-      
-      public function clearOpponentModules() : void
-      {
-         var _loc1_:uint = 0;
-         var _loc2_:MovieClip = null;
-         if(dataM.isPlayerIDAdmin(dataM.userID))
-         {
-            _loc1_ = 0;
-            while(_loc1_ < this._player2Modules.length)
-            {
-               _loc2_ = this._player2Modules[_loc1_];
-               if(_loc2_.parent != null)
-               {
-                  _loc2_.parent.removeChild(_loc2_);
-               }
-               _loc2_ = null;
-               this._player2Modules[_loc1_] = null;
-               _loc1_++;
-            }
-            this._player2Modules = new Array();
-         }
-      }
-      
-      public function activateTurnOwnerMessage(param1:String) : void
-      {
-         var _loc3_:String = null;
-         if(this.mcTurnOwnerMessage.parent == null)
-         {
-            addChild(this.mcTurnOwnerMessage);
-         }
-         var _loc2_:uint = 20;
-         switch(dataM.languageID)
-         {
-            case 5:
-               _loc2_ = 18;
-               break;
-            case 7:
-               _loc2_ = 16;
-               break;
-            case 9:
-               _loc2_ = 18;
-         }
-         if(this.mcTurnOwnerMessage.mcBackground.currentLabel != param1)
-         {
-            _loc3_ = "";
-            switch(param1)
-            {
-               case "opponentTurn":
-                  _loc3_ = getScreenText("enemyTurn");
+               case "BEST":
+               case "best":
+               case "HIGH":
+               case "high":
+                  _loc1_ = getScreenText("high");
                   break;
-               case "myTurn":
-                  _loc3_ = "<FONT COLOR=\'#" + ItemRarityResolver.COLOR_RARE_ITEM + "\'>" + getScreenText("yourTurn") + "</FONT>";
+               case "MEDIUM":
+               case "medium":
+                  _loc1_ = getScreenText("medium");
+                  break;
+               case "LOW":
+               case "low":
+                  _loc1_ = getScreenText("low");
             }
-            updateTextAndFormat(this.mcTurnOwnerMessage.txtOwner,_loc3_);
-            if(dataM.runAsMobile)
+         }
+         updateTextAndFormat(this.txtQualityLevel,_loc1_);
+         if(dataM.runAsMobile)
+         {
+            screensM.createMultipleTextsBitmap("battleOptions_txtQualityLevel",[this.txtQualityLevel],"",this);
+         }
+      }
+      
+      private function getQualityNumber() : Number
+      {
+         var _loc1_:Number = 2;
+         switch(screensM.stagePointer.quality)
+         {
+            case "MEDIUM":
+            case "medium":
+               _loc1_ = 1;
+               break;
+            case "LOW":
+            case "low":
+               _loc1_ = 0;
+         }
+         return _loc1_;
+      }
+      
+      public function musicOnClicked() : void
+      {
+         if(dataM.myProfile.getSetting("music") == 0)
+         {
+            soundM.setMusic(true,screensM.isScreenOpened(BMScreensManager.SCR_BATTLE));
+            this.refreshGameSettings("music",1);
+            this.refreshButtons();
+         }
+      }
+      
+      public function musicOffClicked() : void
+      {
+         if(dataM.myProfile.getSetting("music") == 1)
+         {
+            soundM.setMusic(false,screensM.isScreenOpened(BMScreensManager.SCR_BATTLE));
+            this.refreshGameSettings("music",0);
+            this.refreshButtons();
+         }
+      }
+      
+      public function soundOnClicked() : void
+      {
+         if(dataM.myProfile.getSetting("sound") == 0)
+         {
+            soundM.setSound(true);
+            this.refreshGameSettings("sound",1);
+            this.refreshButtons();
+         }
+      }
+      
+      public function soundOffClicked() : void
+      {
+         if(dataM.myProfile.getSetting("sound") == 1)
+         {
+            soundM.setSound(false);
+            this.refreshGameSettings("sound",0);
+            this.refreshButtons();
+         }
+      }
+      
+      public function backClicked() : void
+      {
+         var _loc1_:BMPlayerProfile = null;
+         if(screensM.isScreenOpened(BMScreensManager.SCR_BATTLE))
+         {
+            screensM.stagePointer.focus = screensM.screenBattle;
+         }
+         if(dataM.gameType != BMDataManager.GAME_TYPE_TUTORIAL)
+         {
+            _loc1_ = dataM["player" + dataM.ONLINE_PLAYER_ID + "Profile"];
+            if(this._initialGameSettings != _loc1_.gameSettings)
             {
-               screensM.createMultipleTextsBitmap("battleInterfaceTop_turnOwner",[this.mcTurnOwnerMessage.txtOwner],"",this.mcTurnOwnerMessage);
+               remoteM.lobby_setSettings(_loc1_.gameSettings);
             }
-            this.mcTurnOwnerMessage.mcBackground.gotoAndStop(param1);
          }
-      }
-      
-      public function deactivateTurnOwnerMessage() : void
-      {
-         if(this.mcTurnOwnerMessage.parent != null)
-         {
-            this.mcTurnOwnerMessage.parent.removeChild(this.mcTurnOwnerMessage);
-         }
-      }
-      
-      public function resetDestroyMechBadges() : void
-      {
-         this._player1DestroyMechBadge1Active = false;
-         this._player1DestroyMechBadge2Active = false;
-         this._player2DestroyMechBadge1Active = false;
-         this._player2DestroyMechBadge2Active = false;
-         this.mcPlayer1DestroyMechBadge1.visible = false;
-         this.mcPlayer1DestroyMechBadge2.visible = false;
-         this.mcPlayer2DestroyMechBadge1.visible = false;
-         this.mcPlayer2DestroyMechBadge2.visible = false;
-         this.mcPlayer1DestroyMechBadge1.y = this._destroyMechBadges1OriginYPos;
-         this.mcPlayer1DestroyMechBadge2.y = this._destroyMechBadges2OriginYPos;
-         this.mcPlayer2DestroyMechBadge1.y = this._destroyMechBadges1OriginYPos;
-         this.mcPlayer2DestroyMechBadge2.y = this._destroyMechBadges2OriginYPos;
-         this._destroyMechBadgesHandlerActive = false;
-      }
-      
-      private function destroyMechBadgesHandler() : void
-      {
-         var _loc3_:uint = 0;
-         var _loc4_:Sprite = null;
-         var _loc5_:Number = NaN;
-         if(this._destroyMechBadgesHandlerActive == false)
-         {
-            return;
-         }
-         var _loc1_:Boolean = false;
-         var _loc2_:uint = 1;
-         while(_loc2_ <= 2)
-         {
-            _loc3_ = 1;
-            while(_loc3_ <= 2)
-            {
-               if(this["_player" + _loc2_ + "DestroyMechBadge" + _loc3_ + "Active"] != false)
-               {
-                  _loc4_ = this["mcPlayer" + _loc2_ + "DestroyMechBadge" + _loc3_];
-                  _loc5_ = Number(this["_destroyMechBadges" + _loc3_ + "TargetYPos"]);
-                  if(_loc4_.y < _loc5_)
-                  {
-                     _loc4_.y += (_loc5_ - _loc4_.y) * 0.3;
-                     if(_loc4_.y > _loc5_ - 1)
-                     {
-                        _loc4_.y = _loc5_;
-                     }
-                     else
-                     {
-                        _loc1_ = true;
-                     }
-                  }
-               }
-               _loc3_++;
-            }
-            _loc2_++;
-         }
-         if(_loc1_ == false)
-         {
-            this._destroyMechBadgesHandlerActive = false;
-         }
-      }
-      
-      public function activateDestroyMechBadge(param1:uint) : void
-      {
-         var _loc2_:uint = 1;
-         if(this["_player" + param1 + "DestroyMechBadge" + _loc2_ + "Active"])
-         {
-            _loc2_ = 2;
-         }
-         this["_player" + param1 + "DestroyMechBadge" + _loc2_ + "Active"] = true;
-         this["mcPlayer" + param1 + "DestroyMechBadge" + _loc2_].visible = true;
-         this._destroyMechBadgesHandlerActive = true;
-      }
-      
-      public function finishMoveTextAnimationDone() : void
-      {
-         screensM.screenBattle.showFinishMovesInterface();
-      }
-      
-      public function removeMe() : void
-      {
-         screensM.removeScreen(BMScreensManager.SCR_BATTLE_INTERFACE_TOP);
+         screensM.removeScreen(BMScreensManager.SCR_BATTLE_OPTIONS);
       }
    }
 }
@@ -65518,6 +64323,1147 @@ package net.battleMechsMulti.helpers
 
 
 
+===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/helpers/BMGameShortcutsHelper.as =====
+package net.battleMechsMulti.helpers
+{
+   public class BMGameShortcutsHelper
+   {
+      
+      private static const SHORTCUT_DISABLE_ALL_SHORTCUTS:Boolean = false;
+      
+      private static const SHORTCUT_SCREEN_ITEM_CARDS:Boolean = true;
+      
+      private static const SHORTCUT_GAME_SPEED:Boolean = false;
+      
+      private static const SHORTCUT_LEVEL_UP:Boolean = false;
+      
+      private static const SHORTCUT_MISSION_COMPLETED:Boolean = false;
+      
+      private static const SHORTCUT_SHOP:Boolean = true;
+      
+      private static const SHORTCUT_VS:Boolean = true;
+      
+      private static const SHORTCUT_MECH_DESTRUCTION:Boolean = true;
+      
+      private static const SHORTCUT_BATTLE_RESULT_SCREEN:Boolean = false;
+      
+      private static const SHORTCUT_BATTLE_STOMP_GUIDE:Boolean = true;
+      
+      private static const SHORTCUT_BATTLE_EXTRA_DAMAGE:Boolean = false;
+      
+      private static const SHORTCUT_OPENING_SEQUENCE:Boolean = true;
+      
+      public function BMGameShortcutsHelper()
+      {
+         super();
+         throw new Error("Don\'t construct this class");
+      }
+      
+      public static function extraDamamgeShortcut() : Boolean
+      {
+         return false;
+      }
+      
+      public static function missionCompletedShortcut() : Boolean
+      {
+         return false;
+      }
+      
+      public static function battleStompGuideShortcut() : Boolean
+      {
+         return false;
+      }
+      
+      public static function battleResultScreenShortcut() : Boolean
+      {
+         return false;
+      }
+      
+      public static function mechDestructionShortcut() : Boolean
+      {
+         return false;
+      }
+      
+      public static function vsShortcut() : Boolean
+      {
+         return false;
+      }
+      
+      public static function shopShortcut() : Boolean
+      {
+         return false;
+      }
+      
+      public static function openingSequenceShortcut() : Boolean
+      {
+         return false;
+      }
+      
+      public static function screenItemCardsShortcut() : Boolean
+      {
+         return false;
+      }
+      
+      public static function gameSpeedShortcut() : Boolean
+      {
+         return false;
+      }
+      
+      public static function levelUpShortcut() : Boolean
+      {
+         return false;
+      }
+   }
+}
+
+
+
+
+===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/helpers/BMMultiplayerCallToActionHelper.as =====
+package net.battleMechsMulti.helpers
+{
+   import net.battleMechsMulti.managers.BMDataManager;
+   import net.battleMechsMulti.managers.BMTutorialManager;
+   import net.battleMechsMulti.managers.singlePlayer.BMSinglePlayerManager;
+   
+   public class BMMultiplayerCallToActionHelper
+   {
+      
+      public function BMMultiplayerCallToActionHelper()
+      {
+         super();
+         throw new Error("Do not instantiate this class");
+      }
+      
+      public static function shouldDirectPlayerToMultiplayer() : Boolean
+      {
+         var _loc7_:uint = 0;
+         var _loc8_:Boolean = false;
+         var _loc9_:Boolean = false;
+         var _loc10_:Boolean = false;
+         if(BMTutorialManager.gi().isTutorialActive())
+         {
+            return false;
+         }
+         var _loc1_:int = BMSinglePlayerManager.STORY_ID_CAMPAIGN_1V1;
+         var _loc2_:int = 0;
+         var _loc3_:BMDataManager = BMDataManager.getInstance();
+         var _loc4_:BMSinglePlayerManager = _loc3_.singlePlayerM;
+         if(_loc3_.getGeneralSetting("allowMultiplayerCallToAction",0) == 0)
+         {
+            return false;
+         }
+         if(_loc4_.didCompleteChapter(BMSinglePlayerManager.STORY_ID_CAMPAIGN_1V1,3,0))
+         {
+            return false;
+         }
+         var _loc5_:int = _loc4_.getRecommendedMissionSlot(_loc1_,_loc2_);
+         var _loc6_:* = _loc4_.didCompleteCampaign(_loc1_,_loc2_);
+         for each(_loc7_ in _loc4_.missionsItemBoxSlots[_loc1_])
+         {
+            _loc8_ = Boolean(_loc6_) || _loc5_ > _loc7_;
+            _loc9_ = _loc4_.didCompleteSlot(_loc1_,_loc7_,_loc2_);
+            _loc10_ = _loc4_.getSpecificMissionDB(_loc1_,_loc7_).onlineWinsRequired <= _loc3_.myProfile.ladderWins;
+            if(_loc8_ && !_loc9_ && !_loc10_)
+            {
+               return true;
+            }
+         }
+         return false;
+      }
+   }
+}
+
+
+
+
+===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMAndroidStoreKitManager.as =====
+package net.battleMechsMulti.managers
+{
+   import com.distriqt.extension.inappbilling.BillingService;
+   import com.distriqt.extension.inappbilling.ErrorCodes;
+   import com.distriqt.extension.inappbilling.InAppBilling;
+   import com.distriqt.extension.inappbilling.Product;
+   import com.distriqt.extension.inappbilling.Purchase;
+   import com.distriqt.extension.inappbilling.PurchaseRequest;
+   import com.distriqt.extension.inappbilling.events.InAppBillingEvent;
+   import com.distriqt.extension.inappbilling.events.PurchaseEvent;
+   import flash.events.EventDispatcher;
+   import flash.net.SharedObject;
+   import net.battleMechsMulti.events.AndroidStoreEvent;
+   import net.tacticsoft.events.DynamicEvent;
+   import net.tacticsoft.managers.BMMSessionManager;
+   import net.tacticsoft.responders.AndroidPurchasingResponder;
+   import net.tacticsoft.utils.MiscUtils;
+   
+   public class BMAndroidStoreKitManager extends EventDispatcher
+   {
+      
+      private static var _instance:BMAndroidStoreKitManager;
+      
+      private static const PUBLIC_KEY:String = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuE4KHnfSqJ9VRFdcJwE8g8bJLZmE6RwKgZ0wvp9UoExo6pKDZ2uXJGiuUVo07mjDiY08XhvzANBqINFc3hHid3iwdTa6GmeU46o/v0K5yuhDAdszApcr6GHc87VA6BhEhL7bR4H8TRCjCxMKNupvXcsDYEk5Hb/W6Zc/PmHL/hGDzrgbLZ4Z5DS12RApjzzwPH6vYJtvfw6oH8JP4L0VTsKofTS+PUpmiYqzf26QFMPHS13he9QqhijUDWO7eYnfNiCey7pbJuaCSWdiF9YcvCcP+D0tiFTUimADAznbDh7ANeNYjXPAMNfYB+lURPFsstNTsqwvtWhVEhmDTrvMLwIDAQAB";
+      
+      private var purchasePending:Object;
+      
+      private var validProducts:Array = [];
+      
+      private var tsProducts:Array = [];
+      
+      private var purchaseSO:SharedObject;
+      
+      private var androidPurchasingResponder:AndroidPurchasingResponder;
+      
+      public var productsAvailable:Boolean = false;
+      
+      public var restoreTransactionsNeeded:Boolean = false;
+      
+      private var _pendingPurchases:Vector.<Purchase>;
+      
+      private var _initialized:Boolean = false;
+      
+      private var testMode:Boolean = false;
+      
+      public function BMAndroidStoreKitManager()
+      {
+         super();
+         TsLogger.log("BMAndroidStoreKitManager :: Constructor.");
+         if(BMAndroidStoreKitManager._instance)
+         {
+            throw new Error("BMAndroidStoreKitManager is a singleton, see BMAndroidStoreKitManager.getInstance()");
+         }
+         this.initialize();
+      }
+      
+      public static function getInstance() : BMAndroidStoreKitManager
+      {
+         if(_instance == null)
+         {
+            _instance = new BMAndroidStoreKitManager();
+         }
+         return _instance;
+      }
+      
+      public static function gi() : BMAndroidStoreKitManager
+      {
+         return getInstance();
+      }
+      
+      private function initialize() : void
+      {
+         if(!this._initialized)
+         {
+            if(!InAppBilling.isSupported)
+            {
+               TsLogger.log("BMAndroidStoreKitManager :: initialize() - StoreKit only works on android !");
+               if(!this.testMode)
+               {
+                  dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.STOREKIT_UNAVAILABLE));
+                  return;
+               }
+            }
+            if(!this.testMode)
+            {
+               InAppBilling.service.addEventListener(InAppBillingEvent.SETUP_SUCCESS,this.onSetupComplete);
+               InAppBilling.service.addEventListener(InAppBillingEvent.SETUP_FAILURE,this.onSetupFailure);
+               InAppBilling.service.addEventListener(InAppBillingEvent.PRODUCTS_LOADED,this.onItemDetails);
+               InAppBilling.service.addEventListener(InAppBillingEvent.PRODUCTS_FAILED,this.onItemDetailsFailed);
+               InAppBilling.service.addEventListener(PurchaseEvent.GET_PURCHASES_COMPLETE,this.onInventoryLoaded);
+               InAppBilling.service.addEventListener(PurchaseEvent.GET_PURCHASES_FAILED,this.onInventoryFailed);
+               InAppBilling.service.addEventListener(PurchaseEvent.PURCHASES_UPDATED,this.onPurchasesUpdated);
+               InAppBilling.service.addEventListener(PurchaseEvent.PURCHASE_FAILED,this.onPurchaseFailed);
+               InAppBilling.service.addEventListener(InAppBillingEvent.FINISH_SUCCESS,this.finishPurchase_successHandler);
+               InAppBilling.service.addEventListener(InAppBillingEvent.FINISH_FAILED,this.finishPurchase_failedHandler);
+               InAppBilling.service.addEventListener(InAppBillingEvent.CONSUME_SUCCESS,this.onConsumed);
+               InAppBilling.service.addEventListener(InAppBillingEvent.CONSUME_FAILED,this.onConsumeFailed);
+               InAppBilling.service.setup(new BillingService().setGooglePlayPublicKey(PUBLIC_KEY));
+            }
+            this.purchaseSO = SharedObject.getLocal("iabPurchaseSO","/");
+            if(!this.purchaseSO.data.created)
+            {
+               this.purchaseSO.data.created = new Date();
+               this.purchaseSO.data.currentPlayerID = null;
+               this.purchaseSO.data.previousPlayerID = null;
+               this.purchaseSO.data.purchaseMap = {};
+               this.purchaseSO.flush();
+            }
+            if(this.purchaseSO.data.purchaseMap == null)
+            {
+               this.purchaseSO.data.purchaseMap = {};
+               this.purchaseSO.flush();
+            }
+            this.androidPurchasingResponder = new AndroidPurchasingResponder(BMMSessionManager.gi("").session.serviceURL);
+            this._initialized = true;
+            if(this.testMode)
+            {
+               this.initializeProducts();
+            }
+         }
+      }
+      
+      private function get useEXOrderFunctions() : Boolean
+      {
+         return BMDataManager.getInstance().getGeneralSetting("androidPurchaseEX",0) == 1;
+      }
+      
+      public function playerUserConnected(param1:uint) : void
+      {
+         if(this.purchaseSO.data.currentPlayerID != null)
+         {
+            this.purchaseSO.data.previousPlayerID = this.purchaseSO.data.currentPlayerID;
+         }
+         this.purchaseSO.data.currentPlayerID = param1;
+         this.purchaseSO.flush();
+      }
+      
+      private function onItemDetails(param1:InAppBillingEvent) : void
+      {
+         var _loc2_:Product = null;
+         var _loc3_:Object = null;
+         TsLogger.log("BMAndroidStoreKitManager :: onItemDetails() - ");
+         for each(_loc2_ in param1.data)
+         {
+            _loc3_ = {};
+            _loc3_.productId = _loc2_.id;
+            _loc3_.title = _loc2_.title.replace(" (Super Mechs)","");
+            _loc3_.description = _loc2_.description;
+            _loc3_.price = Number(_loc2_.price).toPrecision(6);
+            _loc3_.localId = _loc2_.currencyCode;
+            _loc3_.localizedPrice = _loc2_.price;
+            _loc3_.displayPrice = _loc2_.price + " " + _loc2_.currencyCode;
+            _loc3_.tsProduct = this.tsProducts[_loc2_.id];
+            _loc3_.sort = uint(_loc3_.tsProduct.count);
+            this.validProducts[_loc2_.id] = _loc3_;
+         }
+         this.productsAvailable = true;
+         dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.PRODUCT_DETAILS_LOADED));
+         this.purchaseSO.data.previousValidProducts = this.validProducts;
+         this.purchaseSO.flush();
+         this.loadPendingPurchases();
+      }
+      
+      private function onItemDetailsFailed(param1:InAppBillingEvent) : void
+      {
+         TsLogger.log("BMAndroidStoreKitManager :: onItemDetailsFailed() - Error event:");
+         TsLogger.log("[" + param1.errorCode + "] " + param1.message);
+         dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.PRODUCT_DETAILS_FAILED));
+      }
+      
+      public function loadPendingPurchases() : void
+      {
+         TsLogger.log("BMAndroidStoreKitManager :: loadPlayerInventory");
+         InAppBilling.service.getPurchases();
+      }
+      
+      private function onInventoryFailed(param1:PurchaseEvent) : void
+      {
+         TsLogger.log("BMAndroidStoreKitManager :: onInventoryFailed() - Error event:");
+         TsLogger.log("[" + param1.errorCode + "] " + param1.message);
+      }
+      
+      private function onInventoryLoaded(param1:PurchaseEvent) : void
+      {
+         var _loc2_:Purchase = null;
+         TsLogger.log("BMAndroidStoreKitManager :: onInventoryLoaded");
+         this._pendingPurchases = param1.data;
+         if(this._pendingPurchases != null && this._pendingPurchases.length > 0)
+         {
+            for each(_loc2_ in this._pendingPurchases)
+            {
+               BMDataManager.getInstance().trackEvent(BMDataManager.ANALYTICS_PRIORITY_HIGHEST,"Monetization","PendingPurchaseLoaded",_loc2_.productId,_loc2_.transactionDate.time,_loc2_.transactionId,_loc2_.developerPayload);
+               this.consumeItem(_loc2_);
+            }
+         }
+         if(this.hasPendingPurchases)
+         {
+            dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.NEW_PENDING_PURCHASES));
+         }
+      }
+      
+      public function get hasPendingPurchases() : *
+      {
+         return this._pendingPurchases != null && this._pendingPurchases.length > 0;
+      }
+      
+      public function hasPendingPurchase(param1:String) : Boolean
+      {
+         var _loc2_:Purchase = null;
+         if(this._pendingPurchases == null)
+         {
+            return false;
+         }
+         for each(_loc2_ in InAppBilling.service.getPendingPurchases())
+         {
+            if(_loc2_.productId == param1)
+            {
+               return true;
+            }
+         }
+         return false;
+      }
+      
+      public function processNextPendingPurchase() : *
+      {
+         if(!this.hasPendingPurchases)
+         {
+            return;
+         }
+         var _loc1_:Purchase = this._pendingPurchases.shift();
+         this.purchasePending = {};
+         this.purchasePending.purchase = _loc1_;
+         this.purchasePending.purchaseToken = _loc1_.transactionId;
+         this.purchasePending.itemId = _loc1_.productId;
+         this.purchaseSO.data.purchasePending = this.purchasePending;
+         this.purchaseSO.flush();
+         this.androidPurchasingResponder.addEventListener(AndroidPurchasingResponder.EVENT_COMPLETEORDER_RESULT,this.onCompleteOrderResult);
+         this.androidPurchasingResponder.addEventListener(AndroidPurchasingResponder.EVENT_COMPLETEORDER_FAULT,this.onCompleteOrderFault);
+         this.completeOrderImpl(null,_loc1_.originalMessage);
+      }
+      
+      private function completeOrderImpl(param1:*, param2:*) : *
+      {
+         if(this.useEXOrderFunctions)
+         {
+            this.androidPurchasingResponder.completeOrderEX(BMDataManager.getInstance().userID,param1,param2);
+         }
+         else
+         {
+            this.androidPurchasingResponder.completeOrder(param1,param2);
+         }
+      }
+      
+      public function initializeProducts(param1:InAppBillingEvent = null) : void
+      {
+         TsLogger.log("BMAndroidStoreKitManager :: initializeProducts() - ");
+         this.androidPurchasingResponder.addEventListener(AndroidPurchasingResponder.EVENT_GETPRODUCTLIST_RESULT,this.onGetProductListResult);
+         this.androidPurchasingResponder.addEventListener(AndroidPurchasingResponder.EVENT_GETPRODUCTLIST_FAULT,this.onGetProductListFault);
+         this.androidPurchasingResponder.getProductList();
+      }
+      
+      private function onSetupComplete(param1:InAppBillingEvent) : void
+      {
+         TsLogger.log("BMAndroidStoreKitManager :: onSetupComplete() - ");
+         this.initializeProducts(null);
+      }
+      
+      private function onSetupFailure(param1:InAppBillingEvent) : void
+      {
+         TsLogger.log("BMAndroidStoreKitManager :: onSetupFailure() - ");
+      }
+      
+      private function onGetProductListResult(param1:DynamicEvent) : void
+      {
+         TsLogger.log("BMAndroidStoreKitManager :: onGetProductListResult() - ");
+         this.androidPurchasingResponder.removeEventListener(AndroidPurchasingResponder.EVENT_GETPRODUCTLIST_RESULT,this.onGetProductListResult);
+         this.androidPurchasingResponder.removeEventListener(AndroidPurchasingResponder.EVENT_GETPRODUCTLIST_FAULT,this.onGetProductListFault);
+         this.loadProductDetails(param1.result);
+      }
+      
+      private function onGetProductListFault(param1:DynamicEvent) : void
+      {
+         TsLogger.log("BMAndroidStoreKitManager :: onGetProductListFault() - ");
+         this.androidPurchasingResponder.removeEventListener(AndroidPurchasingResponder.EVENT_GETPRODUCTLIST_RESULT,this.onGetProductListResult);
+         this.androidPurchasingResponder.removeEventListener(AndroidPurchasingResponder.EVENT_GETPRODUCTLIST_FAULT,this.onGetProductListFault);
+         dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.PRODUCT_DETAILS_FAILED));
+         dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.STOREKIT_UNAVAILABLE));
+      }
+      
+      private function loadProductDetails(param1:Object) : void
+      {
+         var _loc3_:Object = null;
+         var _loc4_:String = null;
+         TsLogger.log("BMAndroidStoreKitManager :: loadProductDetails() - ");
+         var _loc2_:Array = [];
+         for each(_loc3_ in param1)
+         {
+            _loc4_ = String(_loc3_["android_id"]);
+            _loc2_.push(_loc4_);
+            this.tsProducts[_loc4_] = _loc3_;
+         }
+         if(!this.testMode && Boolean(InAppBilling.isSupported))
+         {
+            InAppBilling.service.getProducts(_loc2_);
+         }
+         else
+         {
+            TsLogger.log("BMAndroidStoreKitManager :: loadProductDetails() - Manually adding products.");
+            this.validProducts["com.supermechs.superapp.1"] = {};
+            this.validProducts["com.supermechs.superapp.1"].productId = "com.supermechs.superapp.1";
+            this.validProducts["com.supermechs.superapp.1"].title = "200 Tokens";
+            this.validProducts["com.supermechs.superapp.1"].description = "200 Tokens for use in game.";
+            this.validProducts["com.supermechs.superapp.1"].localizedPrice = "4.99";
+            this.validProducts["com.supermechs.superapp.1"].tsProduct = this.tsProducts["com.supermechs.superapp.1"];
+            this.validProducts["com.supermechs.superapp.1"].sort = uint(this.tsProducts["com.supermechs.superapp.1"].count);
+            this.validProducts["com.supermechs.superapp.2"] = {};
+            this.validProducts["com.supermechs.superapp.2"].productId = "com.supermechs.superapp.2";
+            this.validProducts["com.supermechs.superapp.2"].title = "400 Tokens";
+            this.validProducts["com.supermechs.superapp.2"].description = "400 Tokens for use in game.";
+            this.validProducts["com.supermechs.superapp.2"].localizedPrice = "7.99";
+            this.validProducts["com.supermechs.superapp.2"].tsProduct = this.tsProducts["com.supermechs.superapp.2"];
+            this.validProducts["com.supermechs.superapp.2"].sort = uint(this.tsProducts["com.supermechs.superapp.2"].count);
+            this.validProducts["com.supermechs.superapp.3"] = {};
+            this.validProducts["com.supermechs.superapp.3"].productId = "com.supermechs.superapp.3";
+            this.validProducts["com.supermechs.superapp.3"].title = "1000 Tokens";
+            this.validProducts["com.supermechs.superapp.3"].description = "1000 Tokens for use in game.";
+            this.validProducts["com.supermechs.superapp.3"].localizedPrice = "17.99";
+            this.validProducts["com.supermechs.superapp.3"].tsProduct = this.tsProducts["com.supermechs.superapp.3"];
+            this.validProducts["com.supermechs.superapp.3"].sort = uint(this.tsProducts["com.supermechs.superapp.3"].count);
+            this.productsAvailable = true;
+            dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.PRODUCT_DETAILS_LOADED));
+         }
+      }
+      
+      public function doPurchase(param1:String) : Boolean
+      {
+         TsLogger.log("BMAndroidStoreKitManager :: doPurchase() - productID: " + param1);
+         if(!this._initialized)
+         {
+            TsLogger.log("BMAndroidStoreKitManager :: doPurchase() - Not initialized!");
+            return false;
+         }
+         if(this.validProducts[param1] == undefined)
+         {
+            TsLogger.log("BMAndroidStoreKitManager :: doPurchase() - Product does not exist!");
+            MiscUtils.traceObject(this.validProducts,9);
+            return false;
+         }
+         if(this.purchasePending)
+         {
+            TsLogger.log("BMAndroidStoreKitManager :: doPurchase() - Purchase already in progress!");
+            return false;
+         }
+         if(this.hasPendingPurchase(param1))
+         {
+            this.processNextPendingPurchase();
+            return true;
+         }
+         this.purchasePending = this.validProducts[param1];
+         this.purchaseSO.data.purchasePending = this.purchasePending;
+         this.purchaseSO.flush();
+         this.androidPurchasingResponder.addEventListener(AndroidPurchasingResponder.EVENT_CREATEORDER_RESULT,this.onCreateOrderResult);
+         this.androidPurchasingResponder.addEventListener(AndroidPurchasingResponder.EVENT_CREATEORDER_FAULT,this.onCreateOrderFault);
+         dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.PURCHASE_CREATINGORDER));
+         if(this.useEXOrderFunctions)
+         {
+            this.androidPurchasingResponder.createOrderEX(BMDataManager.getInstance().userID,this.purchasePending);
+         }
+         else
+         {
+            this.androidPurchasingResponder.createOrder(this.purchasePending);
+         }
+         return true;
+      }
+      
+      protected function onCreateOrderResult(param1:DynamicEvent) : void
+      {
+         TsLogger.log("BMAndroidStoreKitManager :: onCreateOrderResult(" + param1.result + ") - ");
+         this.androidPurchasingResponder.removeEventListener(AndroidPurchasingResponder.EVENT_CREATEORDER_RESULT,this.onCreateOrderResult);
+         this.androidPurchasingResponder.removeEventListener(AndroidPurchasingResponder.EVENT_CREATEORDER_FAULT,this.onCreateOrderFault);
+         if(param1.result != false)
+         {
+            this.purchasePending = param1.result;
+            this.purchaseSO.data.purchasePending = this.purchasePending;
+            this.purchaseSO.data.purchaseMap[this.purchasePending.productData.productId] = this.purchasePending;
+            this.purchaseSO.flush();
+         }
+         if(param1.result != false && Boolean(this.purchasePending))
+         {
+            if(this.purchasePending.productData)
+            {
+               if(this.purchasePending.productData.productId)
+               {
+                  dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.PURCHASE_ORDERCREATED));
+                  InAppBilling.service.makePurchase(new PurchaseRequest(this.purchasePending.productData.productId).setApplicationUsername(this.purchasePending.GUID));
+                  return;
+               }
+            }
+         }
+         else if(param1.result == false && Boolean(this.purchasePending))
+         {
+            TsLogger.log("BMAndroidStoreKitManager :: onCreateOrderResult() - Create order failed, but have pending purchase.");
+         }
+         TsLogger.log("BMAndroidStoreKitManager :: onCreateOrderResult() - could not get product info from createOrder!");
+         dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.PURCHASE_ORDERCREATEFAULT));
+         this.deletePending();
+      }
+      
+      protected function onCreateOrderFault(param1:DynamicEvent) : void
+      {
+         TsLogger.log("BMAndroidStoreKitManager :: onCreateOrderFault() - ");
+         this.androidPurchasingResponder.removeEventListener(AndroidPurchasingResponder.EVENT_CREATEORDER_RESULT,this.onCreateOrderResult);
+         this.androidPurchasingResponder.removeEventListener(AndroidPurchasingResponder.EVENT_CREATEORDER_FAULT,this.onCreateOrderFault);
+         MiscUtils.traceObject(param1.fault,9);
+         this.deletePending();
+         dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.PURCHASE_ORDERCREATEFAULT,false,false,param1.fault));
+      }
+      
+      private function deletePending() : void
+      {
+         TsLogger.log("BMAndroidStoreKitManager :: deletePending()");
+         this.purchaseSO.data.purchasePending = null;
+         delete this.purchaseSO.data.purchasePending;
+         this.purchaseSO.flush();
+         this.purchasePending = null;
+      }
+      
+      protected function addPurchaseToInventory(param1:Purchase) : void
+      {
+         TsLogger.log("BMAndroidStoreKitManager :: addPurchaseToInventory()");
+         if(this.purchasePending == null)
+         {
+            TsLogger.log("BMAndroidStoreKitManager :: onPurchaseSuccess() - Verifying with no pending transaction.");
+            this.purchasePending = {};
+            this.purchasePending.productData = this.purchaseSO.data.previousValidProducts[param1.productId];
+         }
+         this.purchasePending.purchase = param1;
+         this.purchasePending.purchaseToken = param1.transactionId;
+         this.purchasePending.itemId = param1.productId;
+         this.purchaseSO.data.purchasePending = this.purchasePending;
+         this.purchaseSO.flush();
+         this.androidPurchasingResponder.addEventListener(AndroidPurchasingResponder.EVENT_COMPLETEORDER_RESULT,this.onCompleteOrderResult);
+         this.androidPurchasingResponder.addEventListener(AndroidPurchasingResponder.EVENT_COMPLETEORDER_FAULT,this.onCompleteOrderFault);
+         this.completeOrderImpl(this.purchasePending,param1.originalMessage);
+      }
+      
+      protected function onCompleteOrderResult(param1:DynamicEvent) : void
+      {
+         TsLogger.log("BMAndroidStoreKitManager :: onCompleteOrderResult()");
+         this.androidPurchasingResponder.removeEventListener(AndroidPurchasingResponder.EVENT_COMPLETEORDER_RESULT,this.onCompleteOrderResult);
+         this.androidPurchasingResponder.removeEventListener(AndroidPurchasingResponder.EVENT_COMPLETEORDER_FAULT,this.onCompleteOrderFault);
+         var _loc2_:Object = param1.result;
+         var _loc3_:Object = {
+            "purchaseValue":_loc2_.productData.price,
+            "trackingCost":Number(_loc2_.productData.tsProduct.cost),
+            "trackingID":_loc2_.GUID,
+            "trackingName":_loc2_.productData.title,
+            "trackingSKU":_loc2_.productData.productId,
+            "localizedCost":_loc2_.productData.price,
+            "localizedCurrency":_loc2_.productData.localId
+         };
+         var _loc4_:AndroidStoreEvent = new AndroidStoreEvent(AndroidStoreEvent.PURCHASE_SUCCEEDED,false,false,_loc3_);
+         this.finishTransaction(this.purchasePending.purchase);
+         dispatchEvent(_loc4_);
+         this.processNextPendingPurchase();
+      }
+      
+      protected function onCompleteOrderFault(param1:DynamicEvent) : void
+      {
+         TsLogger.log("BMAndroidStoreKitManager :: onCompleteOrderFault()");
+         this.androidPurchasingResponder.removeEventListener(AndroidPurchasingResponder.EVENT_COMPLETEORDER_RESULT,this.onCompleteOrderResult);
+         this.androidPurchasingResponder.removeEventListener(AndroidPurchasingResponder.EVENT_COMPLETEORDER_FAULT,this.onCompleteOrderFault);
+         MiscUtils.traceObject(param1.fault,9);
+         dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.PURCHASE_FAILED));
+         this.loadPendingPurchases();
+      }
+      
+      private function finishTransaction(param1:Purchase) : void
+      {
+         TsLogger.log("BMAndroidStoreKitManager :: finishTransaction(" + param1.productId + ") - Calling manualFinishTransaction.");
+         InAppBilling.service.finishPurchase(param1);
+         this.purchaseSO.data.purchaseMap[param1.productId] = null;
+         this.purchaseSO.flush();
+         this.deletePending();
+      }
+      
+      private function finishPurchase_successHandler(param1:InAppBillingEvent) : void
+      {
+         TsLogger.log("BMAndroidStoreKitManager :: finishPurchase_successHandler()");
+         this.consumeItem(param1.data[0]);
+      }
+      
+      private function finishPurchase_failedHandler(param1:InAppBillingEvent) : void
+      {
+         TsLogger.log("BMAndroidStoreKitManager :: finishPurchase_failedHandler() - Error event:");
+         TsLogger.log("[" + param1.errorCode + "] " + param1.message);
+      }
+      
+      private function consumeItem(param1:Purchase) : void
+      {
+         TsLogger.log("BMAndroidStoreKitManager :: consumeItem " + param1.productId);
+         InAppBilling.service.consumePurchase(param1);
+      }
+      
+      private function onConsumed(param1:InAppBillingEvent) : void
+      {
+         TsLogger.log("BMAndroidStoreKitManager :: onConsumed() - ");
+         MiscUtils.traceObject(param1,999);
+      }
+      
+      private function onConsumeFailed(param1:InAppBillingEvent) : void
+      {
+         TsLogger.log("BMAndroidStoreKitManager :: onConsumeFailed() - Error event:");
+         TsLogger.log("[" + param1.errorCode + "] " + param1.message);
+      }
+      
+      protected function onPurchasesUpdated(param1:PurchaseEvent) : void
+      {
+         var _loc2_:Purchase = null;
+         this.traceStoreEvent(param1);
+         for each(_loc2_ in param1.data)
+         {
+            switch(_loc2_.transactionState)
+            {
+               case Purchase.STATE_PURCHASING:
+               case Purchase.STATE_DEFERRED:
+                  break;
+               case Purchase.STATE_PURCHASED:
+                  this.addPurchaseToInventory(_loc2_);
+                  break;
+               case Purchase.STATE_FAILED:
+               case Purchase.STATE_REFUNDED:
+               case Purchase.STATE_RESTORED:
+               case Purchase.STATE_REMOVED:
+               case Purchase.STATE_NOTALLOWED:
+                  this.finishTransaction(_loc2_);
+                  break;
+               case Purchase.STATE_CANCELLED:
+                  this.finishTransaction(_loc2_);
+                  dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.PURCHASE_CANCELLED));
+            }
+         }
+      }
+      
+      protected function onPurchaseFailed(param1:PurchaseEvent) : void
+      {
+         TsLogger.log("BMAndroidStoreKitManager :: onPurchaseFailed() - " + param1.errorCode);
+         this.deletePending();
+         if(Boolean(param1.data) && param1.data.length > 0)
+         {
+            this.finishTransaction(param1.data[0]);
+         }
+         if(param1.errorCode == ErrorCodes.ITEM_ALREADY_OWNED)
+         {
+            this.loadPendingPurchases();
+         }
+         else
+         {
+            dispatchEvent(new AndroidStoreEvent(AndroidStoreEvent.PURCHASE_FAILED));
+         }
+      }
+      
+      public function getValidProducts() : Array
+      {
+         return this.validProducts;
+      }
+      
+      private function traceStoreEvent(param1:*) : void
+      {
+         MiscUtils.traceObject(param1,9);
+      }
+   }
+}
+
+
+
+
+===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMBattleCreditsManager.as =====
+package net.battleMechsMulti.managers
+{
+   import flash.events.TimerEvent;
+   import flash.utils.Timer;
+   import net.battleMechsMulti.managers.sales.BMSale;
+   import net.battleMechsMulti.managers.sales.BMSalesManager;
+   import net.battleMechsMulti.mobiles.BMBaseClass;
+   import net.battleMechsMulti.screens.arenaShop.BMPlayerSkillData;
+   
+   public class BMBattleCreditsManager extends BMBaseClass
+   {
+      
+      private var _currentTimeTimer:Timer;
+      
+      private var _secondsLeftForBattleCreditAddon:Number;
+      
+      private var _battleCreditsChangeCallbacks:Array;
+      
+      public function BMBattleCreditsManager()
+      {
+         super();
+         generateSingletonClassesPointers();
+      }
+      
+      public function activateMe() : void
+      {
+         this.stopTimer();
+         this._battleCreditsChangeCallbacks = new Array();
+         this._currentTimeTimer = new Timer(1000,0);
+         this._currentTimeTimer.start();
+         this._currentTimeTimer.addEventListener(TimerEvent.TIMER,this.battleCreditsTimerHandler);
+         TsLogger.log("BMBattleCreditsManager activated");
+      }
+      
+      public function deactivateMe() : void
+      {
+         this.stopTimer();
+         TsLogger.log("BMBattleCreditsManager deactivated");
+      }
+      
+      public function get battleCreditsMax() : uint
+      {
+         var _loc3_:Number = NaN;
+         var _loc1_:uint = dataM.battleCreditsMax;
+         var _loc2_:int = dataM.playerSkillsManager.getSkillIDByType(BMPlayerSkillData.TYPE_BATTLE_CREDITS_MAX);
+         if(_loc2_ >= 0)
+         {
+            _loc3_ = dataM.playerSkillsManager.getSkillCurrentLevelBonus(dataM.player1PlayerID,_loc2_);
+            _loc1_ += _loc3_;
+         }
+         return _loc1_;
+      }
+      
+      public function get secondsForNewBattleCredit() : uint
+      {
+         var _loc1_:Number = NaN;
+         var _loc4_:Number = NaN;
+         var _loc5_:BMSale = null;
+         var _loc2_:uint = dataM.secondsForNewBattleCredit;
+         if(dataM.myProfile.tokensSpent > 0)
+         {
+            _loc2_ = dataM.secondsForNewBattleCredit_supporters;
+         }
+         var _loc3_:int = dataM.playerSkillsManager.getSkillIDByType(BMPlayerSkillData.TYPE_BATTLE_CREDITS_REGEN);
+         if(_loc3_ >= 0)
+         {
+            _loc4_ = dataM.playerSkillsManager.getSkillCurrentLevelBonus(dataM.player1PlayerID,_loc3_);
+            if(_loc4_ > 0)
+            {
+               _loc1_ = 100 - _loc4_;
+               _loc2_ = uint(int(Math.ceil(_loc2_ * _loc1_ / 100)));
+            }
+         }
+         if(BMSalesManager.gi().isSaleActive(dataM.currentTime))
+         {
+            _loc5_ = BMSalesManager.gi().getSaleData();
+            if(_loc5_.saleStoreSection == BMSale.STORE_SECTION_CAMPAIGN_BATTLE_CREDITS_REGENERATION)
+            {
+               _loc1_ = 100 - _loc5_.saleEffect;
+               _loc2_ = uint(int(Math.ceil(_loc2_ * _loc1_ / 100)));
+            }
+         }
+         return _loc2_;
+      }
+      
+      private function stopTimer() : void
+      {
+         if(this._currentTimeTimer != null)
+         {
+            this._currentTimeTimer.stop();
+            this._currentTimeTimer.removeEventListener(TimerEvent.TIMER,this.battleCreditsTimerHandler);
+            this._currentTimeTimer = null;
+         }
+      }
+      
+      private function battleCreditsTimerHandler(param1:TimerEvent) : void
+      {
+         var _loc2_:Number = NaN;
+         var _loc3_:Number = NaN;
+         var _loc4_:Number = NaN;
+         if(dataM.gameType != BMDataManager.GAME_TYPE_TUTORIAL)
+         {
+            _loc2_ = dataM.currentTime - dataM.lastBattleCreditAddon;
+            if(_loc2_ >= this.secondsForNewBattleCredit)
+            {
+               _loc3_ = Math.floor(_loc2_ / this.secondsForNewBattleCredit);
+               _loc4_ = _loc2_ - _loc3_ * this.secondsForNewBattleCredit;
+               if(_loc3_ > 0)
+               {
+                  if(dataM.myProfile.battleCredits + _loc3_ > this.battleCreditsMax)
+                  {
+                     _loc3_ = this.battleCreditsMax - dataM.myProfile.battleCredits;
+                  }
+               }
+               dataM.lastBattleCreditAddon = dataM.currentTime - _loc4_;
+               if(_loc3_ > 0)
+               {
+                  dataM.myProfile.battleCredits += _loc3_;
+                  this.sendDataToBattleCreditsChangeCallbacks();
+               }
+            }
+            this._secondsLeftForBattleCreditAddon = this.secondsForNewBattleCredit - _loc2_;
+         }
+      }
+      
+      public function setBattleCredits(param1:uint) : void
+      {
+         dataM.myProfile.battleCredits = param1;
+         this.sendDataToBattleCreditsChangeCallbacks();
+      }
+      
+      public function setBattleCreditsToMax() : void
+      {
+         var _loc1_:int = int(this.battleCreditsMax);
+         if(dataM.myProfile.battleCredits >= _loc1_)
+         {
+            return;
+         }
+         dataM.myProfile.setBattleCredits(_loc1_);
+         this.sendDataToBattleCreditsChangeCallbacks();
+      }
+      
+      public function getSecondsLeftForBattleCreditAddon() : Number
+      {
+         return this._secondsLeftForBattleCreditAddon;
+      }
+      
+      public function addBattleCreditsChangeCallback(param1:Function) : void
+      {
+         var _loc2_:uint = 0;
+         while(_loc2_ < this._battleCreditsChangeCallbacks.length)
+         {
+            if(param1 == this._battleCreditsChangeCallbacks[_loc2_])
+            {
+               return;
+            }
+            _loc2_++;
+         }
+         this._battleCreditsChangeCallbacks.push(param1);
+      }
+      
+      public function removeBattleCreditsChangeCallback(param1:Function) : void
+      {
+         var _loc2_:Number = this._battleCreditsChangeCallbacks.length - 1;
+         while(_loc2_ >= 0)
+         {
+            if(param1 == this._battleCreditsChangeCallbacks[_loc2_])
+            {
+               this._battleCreditsChangeCallbacks.splice(_loc2_,1);
+            }
+            _loc2_--;
+         }
+      }
+      
+      public function clearBattleCreditsChangeCallbacks() : void
+      {
+         this._battleCreditsChangeCallbacks = new Array();
+      }
+      
+      private function sendDataToBattleCreditsChangeCallbacks() : void
+      {
+         var _loc1_:uint = 0;
+         while(_loc1_ < this._battleCreditsChangeCallbacks.length)
+         {
+            this._battleCreditsChangeCallbacks[_loc1_](dataM.myProfile.battleCredits);
+            _loc1_++;
+         }
+      }
+   }
+}
+
+
+
+
+===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMBoxFragmentsManager.as =====
+package net.battleMechsMulti.managers
+{
+   import flash.utils.Dictionary;
+   import net.battleMechsMulti.managers.shop.BMShopManager;
+   
+   public class BMBoxFragmentsManager
+   {
+      
+      private var _costDict:Dictionary;
+      
+      private var _fragmentAmounts:Dictionary;
+      
+      private var _boxesWithFragments:* = new Array();
+      
+      public function BMBoxFragmentsManager()
+      {
+         super();
+      }
+      
+      public static function parseFragmentAmountObject(param1:Object) : Dictionary
+      {
+         return createDictionaryFromIntObject(param1,true);
+      }
+      
+      public static function getNumberOfFragments(param1:Dictionary) : int
+      {
+         var _loc3_:String = null;
+         var _loc4_:int = 0;
+         var _loc2_:int = 0;
+         for(_loc3_ in param1)
+         {
+            _loc4_ = int(_loc3_);
+            _loc2_ += param1[_loc4_];
+         }
+         return _loc2_;
+      }
+      
+      private static function createDictionaryFromIntObject(param1:Object, param2:Boolean = false) : Dictionary
+      {
+         var _loc4_:String = null;
+         var _loc3_:Dictionary = new Dictionary();
+         if(param1 != null)
+         {
+            for(_loc4_ in param1)
+            {
+               if(!(param2 && param1[_loc4_] == 0))
+               {
+                  _loc3_[int(_loc4_)] = param1[_loc4_];
+               }
+            }
+         }
+         return _loc3_;
+      }
+      
+      public function updateDB(param1:Object) : void
+      {
+         this._costDict = createDictionaryFromIntObject(param1);
+      }
+      
+      public function addFragmentAmounts(param1:Dictionary) : void
+      {
+         var _loc2_:String = null;
+         var _loc3_:int = 0;
+         for(_loc2_ in param1)
+         {
+            _loc3_ = int(_loc2_);
+            if(this._fragmentAmounts[_loc3_] != null)
+            {
+               this._fragmentAmounts[_loc3_] += param1[_loc3_];
+            }
+            else
+            {
+               this._fragmentAmounts[_loc3_] = param1[_loc3_];
+               this._boxesWithFragments.push(_loc3_);
+            }
+         }
+      }
+      
+      public function updateState(param1:Object) : void
+      {
+         this._fragmentAmounts = new Dictionary();
+         this._boxesWithFragments = new Array();
+         this.addFragmentAmounts(parseFragmentAmountObject(param1));
+      }
+      
+      public function getBoxesWithFragments() : Array
+      {
+         return this._boxesWithFragments;
+      }
+      
+      public function getFragmentsRequiredForBox(param1:int) : int
+      {
+         return this._costDict[param1];
+      }
+      
+      public function getNumberOfFragmentsOwned(param1:int) : int
+      {
+         return this._fragmentAmounts[param1];
+      }
+      
+      public function tryToClaimFragmentBox(param1:int) : void
+      {
+         BMRemoteManager.getInstance().socketM.lobby_claimFragmentBox(param1);
+      }
+      
+      public function notifyFragmentBoxBought(param1:int) : void
+      {
+         this._fragmentAmounts[param1] -= this.getFragmentsRequiredForBox(param1);
+         if(this._fragmentAmounts[param1] <= 0)
+         {
+            delete this._fragmentAmounts[param1];
+            this._boxesWithFragments.splice(this._boxesWithFragments.indexOf(param1),1);
+         }
+         BMShopManager.gi().refresh();
+      }
+      
+      public function getNumberOfBoxesReadyToBeClaimed() : int
+      {
+         var _loc2_:int = 0;
+         var _loc1_:int = 0;
+         for each(_loc2_ in this._boxesWithFragments)
+         {
+            _loc1_ += this.getNumberOfClaimsAvailableForBox(_loc2_);
+         }
+         return _loc1_;
+      }
+      
+      public function getNumberOfClaimsAvailableForBox(param1:int) : int
+      {
+         var _loc2_:int = this.getFragmentsRequiredForBox(param1);
+         var _loc3_:int = this.getNumberOfFragmentsOwned(param1);
+         return int(_loc3_ / _loc2_);
+      }
+   }
+}
+
+
+
+
+===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/BMLoginServicesManager.as =====
+package net.battleMechsMulti.managers
+{
+   import net.battleMechsMulti.session.LoginServices;
+   
+   public class BMLoginServicesManager
+   {
+      
+      public function BMLoginServicesManager()
+      {
+         super();
+      }
+      
+      public static function getActiveServices() : Array
+      {
+         var _loc1_:Array = new Array();
+         _loc1_.push(LoginServices.FACEBOOK);
+         _loc1_.push(LoginServices.SUPERMECHS);
+         _loc1_.push(LoginServices.GOOGLE_PLAY);
+         return _loc1_;
+      }
+      
+      public static function isServiceActive(param1:String) : *
+      {
+         return getActiveServices().indexOf(param1) >= 0;
+      }
+      
+      public static function getServiceDisplayName(param1:String) : *
+      {
+         switch(param1)
+         {
+            case LoginServices.FACEBOOK:
+               return "FACEBOOK";
+            case LoginServices.SUPERMECHS:
+               return "SUPERMECHS";
+            case LoginServices.GOOGLE_PLAY:
+               return "GOOGLE PLAY";
+            case LoginServices.GAME_CENTER:
+               return "GAME CENTER";
+            case LoginServices.KONGREGATE:
+               return "KONGREGATE";
+            default:
+               TsLogger.log("getServiceDisplayName() :: Unknown service " + param1);
+               return null;
+         }
+      }
+      
+      public static function getServiceSubtitle(param1:String) : *
+      {
+         switch(param1)
+         {
+            case LoginServices.SUPERMECHS:
+               return "ACCOUNT";
+            default:
+               return null;
+         }
+      }
+      
+      public static function isServiceImplemented(param1:String) : *
+      {
+         switch(param1)
+         {
+            case LoginServices.GAME_CENTER:
+               return true;
+            default:
+               return true;
+         }
+      }
+   }
+}
+
+
+
+
 ===== FILE: extracted/bmmClientCC/script/scripts/net/battleMechsMulti/managers/upgrade/BMItemUpgradeData.as =====
 package net.battleMechsMulti.managers.upgrade
 {
@@ -65545,4 +65491,4 @@ package net.battleMechsMulti.managers.upgrade
 
 
 
-=== END OF LITE PACK (79/1191 filtered gameplay files) ===
+=== END OF LITE PACK (85/1191 filtered gameplay files) ===
