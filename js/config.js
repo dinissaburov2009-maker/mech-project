@@ -1,9 +1,9 @@
-// ============ Super Mechs Web — js/config.js (v3.1, Stage 1 Battle Sync) ============
+// ============ Super Mechs Web — js/config.js (v3.2, Stage 1 Battle UI Skins) ============
 // Все настройки, пути к файлам и правила игры в одном месте.
 // Источники: BMDataManager.as, BMScreenBattle.as, BMScreenBattleInterfaceTop.as,
 // BMScreenBattleInterfaceBottom.as, BMScreenBattleOptions.as, BMButtonBattle.as,
-// BMActionRange.as, BMBar.as, BMFlyingNumber.as, BMBattleTimerDisplay.as,
-// BMMechBattleTooltip.as, BMMechView.as, BMBattleManager.as, data/items.json.
+// BMAutoplayAndGameSpeedPanel.as, BMBasicButton.as, BMActionRange.as, BMBar.as,
+// BMFlyingNumber.as, BMBattleTimerDisplay.as, BMMechBattleTooltip.as, BMMechView.as.
 
 // ---------- Paths ----------
 export const PATHS = {
@@ -84,7 +84,7 @@ export const BATTLE = {
   WEAPON_USES_PER_TURN: 1,
   BUTTON_SIZE: 76,
   BUTTON_SIZE_SHRINK: 61,
-  BUTTON_GAP: 6,
+  BUTTON_GAP: 3.5,
   INTERFACE_HEIGHT: 90,
   INTERFACE_MOTION_RATIO: 0.3,
   DISABLED_BUTTON_Y_ADDON: 7,
@@ -99,6 +99,7 @@ export const BATTLE = {
   TOOLTIP_X_POS: 90,                         // BMMechBattleTooltip X от края
   HEAT_CRITICAL_ALERT_FRAMES: 65,
   SHUTTING_DOWN_ALERT_FRAMES: 65,
+  ZOOM_OUT_BORDER_PX: 35,
 };
 
 // ---------- Mech animation & Battle timings (30 FPS) ----------
@@ -415,7 +416,7 @@ export const STAT_ICONS = {
   unknownItem: 'icon_unknownItem',
 };
 
-// ---------- Battle HUD & Arena UI asset keys ----------
+// ---------- Battle HUD & Arena UI asset keys (verified in sorted/ui_catalog.json) ----------
 export const BATTLE_UI = {
   apPoint: 'mcActionPoint_111',
   barFill: 'mcBarFill_19',
@@ -433,7 +434,21 @@ export const BATTLE_UI = {
   minus: 'interface_minus',
   plus: 'interface_plus',
   cancel: 'interface_cancel',
+  topBtnBg: 'BMButton_pictureI',
+  topBtnQuitBg: 'BMButton_pictureC',
   blankButton: 'mcBlankBattleButton',
+  autopilotOn: 'BMUserAutopilotOnButton',
+  autopilotOff: 'BMUserAutopilotOffButton',
+  speed1x: 'BMGameX1SpeedButton',
+  speed2x: 'BMGameX2SpeedButton',
+  autoplayPanel2: 'BMAutoplayAndGameSpeedPanel2',
+  clockHousing: 'mcClock',
+  clockAlert: 'mcClockAlertAnim_152',
+  turnOwnerBg: 'mcTurnOwnerMessageBackground_808',
+  actionErrorBg: 'mcActionErrorMessageBackground_805',
+  equipMarker: 'mcMechEquipmentMarker',
+  noAmmo: 'mcMechEquipmentNotEnoughAmmo',
+  tooltipBg: 'mcToolTipBackground',
   turnMarker1: 'generalLibraryExt_mcMechTurnMarker1',
   turnMarker2: 'generalLibraryExt_mcMechTurnMarker2',
   turnMarker1Alt: 'mcMechTurnMarker1',
@@ -467,6 +482,13 @@ export const MULTI_FRAME_UI = {
   mcActionRangeBorder: 2,
   mcActionMoveArrow: 2,
   mcActionTeleportArrow: 3,
+  mcTurnOwnerMessageBackground_808: 2,
+  mcActionErrorMessageBackground_805: 12,
+  mcMechEquipmentNotEnoughAmmo: 3,
+  BMUserAutopilotOnButton: 4,
+  BMUserAutopilotOffButton: 4,
+  BMGameX1SpeedButton: 4,
+  BMGameX2SpeedButton: 4,
   icon_tier0: 2, icon_tier1: 2, icon_tier2: 2, icon_tier3: 2, icon_tier4: 2, icon_tier5: 2,
 };
 
