@@ -1,9 +1,7 @@
-name: Sort
+name: Sort Assets
+
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/sort.yml'
 
 permissions:
   contents: write
@@ -12,137 +10,25 @@ jobs:
   sort:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Organize items, audio, catalog and report
-        run: |
-          python3 - << 'EOF'
-          import os, re, json, shutil
-          from collections import defaultdict
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
 
-          with open('assets_map.json', encoding='utf-8') as f:
-              items = json.load(f)
-
-          shutil.rmtree('Папки', ignore_errors=True)
-          shutil.rmtree('sorted', ignore_errors=True)
-
-          catalog = {}
-          counts = defaultdict(list)
-
-          for name, src in items.items():
-              if not os.path.isfile(src):
-                  continue
-
-              low = name.lower()
-              if 'drone' in low:
-                  cat = 'drones'
-              elif 'torso' in low or 'body' in low:
-                  cat = 'torsos'
-              elif any(x in low for x in ['leg', 'foot', 'feet', 'tread', 'wheel']):
-                  cat = 'legs'
-              elif any(x in low for x in ['module', 'booster', 'cooler', 'plate', 'capacitor', 'engine', 'regenerat']):
-                  cat = 'modules'
-              elif any(x in low for x in ['charge', 'hook', 'tele', 'grap', 'shield']):
-                  cat = 'specials'
-              elif 'itemsLibrary2' in src:
-                  cat = 'weapons'
-              elif 'itemsLibrary3' in src:
-                  cat = 'modules_or_specials'
-              else:
-                  cat = 'other'
-
-              out_dir = os.path.join('sorted', 'items', cat)
-              os.makedirs(out_dir, exist_ok=True)
-              dst = os.path.join(out_dir, f'{name}.png')
-              shutil.copy2(src, dst)
-
-              src_dir = os.path.dirname(src)
-              frames = 1
-              if os.path.isdir(src_dir):
-                  frames = len([fn for fn in os.listdir(src_dir) if fn.lower().endswith('.png')])
-
-              catalog[name] = {
-                  'category': cat,
-                  'img': dst.replace('\\', '/'),
-                  'frames': frames,
-                  'src': src.replace('\\', '/')
-              }
-              counts[cat].append(name)
-
-          music_dir = os.path.join('sorted', 'audio', 'music')
-          os.makedirs(music_dir, exist_ok=True)
-          music_count = 0
-          if os.path.isdir('raw_assets'):
-              for fn in sorted(os.listdir('raw_assets')):
-                  if fn.lower().endswith('.mp3'):
-                      shutil.copy2(os.path.join('raw_assets', fn), os.path.join(music_dir, fn))
-                      music_count += 1
-
-          sfx_dir = os.path.join('sorted', 'audio', 'sfx')
-          os.makedirs(sfx_dir, exist_ok=True)
-          sfx_names = {}
-          sfx_csv = os.path.join('extracted', 'soundsLibrary_sound', 'symbolClass', 'symbols.csv')
-          if os.path.isfile(sfx_csv):
-              with open(sfx_csv, encoding='utf-8-sig', errors='ignore') as f:
-                  for line in f:
-                      if ';' in line:
-                          sid, cls = line.strip().split(';', 1)
-                          sfx_names[sid.strip()] = cls.strip().strip('"').split('.')[-1]
-
-          sfx_count = 0
-          sfx_root = os.path.join('extracted', 'soundsLibrary_sound')
-          if os.path.isdir(sfx_root):
-              for root, _, files in os.walk(sfx_root):
-                  for fn in sorted(files):
-                      if fn.lower().endswith(('.mp3', '.wav', '.ogg')):
-                          base, ext = os.path.splitext(fn)
-                          m = re.match(r'^(\d+)', base)
-                          sid = m.group(1) if m else ''
-                          clean_name = sfx_names.get(sid, base)
-                          out_fn = f'{clean_name}{ext}'
-                          out_path = os.path.join(sfx_dir, out_fn)
-                          if os.path.exists(out_path):
-                              out_path = os.path.join(sfx_dir, f'{clean_name}_{sfx_count}{ext}')
-                          shutil.copy2(os.path.join(root, fn), out_path)
-                          sfx_count += 1
-
-          with open(os.path.join('sorted', 'catalog.json'), 'w', encoding='utf-8') as f:
-              json.dump(catalog, f, ensure_ascii=False, indent=2)
-
-          report = ['=== ITEMS BY CATEGORY ===']
-          for cat, lst in sorted(counts.items()):
-              report.append(f'{cat}: {len(lst)} -> {", ".join(lst[:8])}')
-
-          report.append('')
-          report.append(f'=== AUDIO ===')
-          report.append(f'music: {music_count}')
-          report.append(f'sfx: {sfx_count}')
-
-          report.append('')
-          report.append('=== KEY SCRIPTS ===')
-          if os.path.isfile('scripts_list.txt'):
-              with open('scripts_list.txt', encoding='utf-8') as f:
-                  for line in f:
-                      s = line.strip()
-                      sl = s.lower()
-                      if any(w in sl for w in ['battle', 'mech', 'damage', 'weapon', 'fight', 'arena', 'turn', 'stat', 'item']):
-                          if '/com/' in sl or s.count('/') <= 5:
-                              report.append(s)
-
-          with open(os.path.join('sorted', 'report.txt'), 'w', encoding='utf-8') as f:
-              f.write('\n'.join(report))
-
-          print(f'Done! Items: {len(catalog)}, Music: {music_count}, SFX: {sfx_count}')
-          EOF
+      - name: Run sort_assets.py
+        run: python3 sort_assets.py
 
       - name: Commit and push sorted assets
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if git diff --staged --quiet; then
-            echo "Nothing to commit"
-          else
-            git commit -m "Organize sorted items, audio, catalog and report [skip ci]"
+          git add -A sorted
+          if ! git diff --cached --quiet; then
+            git commit -m "Sort extracted assets into sorted/"
             git push
+          else
+            echo "No changes in sorted/"
           fi
