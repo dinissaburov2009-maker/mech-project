@@ -9,6 +9,7 @@ import {
   ANIM,
   ARENA,
   ARENAS,
+  BATTLE,
   BATTLE_UI,
   MECH_LAYERS,
   MECH_SHADOW,
@@ -24,7 +25,8 @@ export const RENDER_CONSTANTS = {
   FLOOR_WIDTH: ARENA.CELL_COUNT * ARENA.CELL_PX, // 2000
   GROUND_Y: ARENA.GROUND_Y,                      // 344 (above 90px bottom bar)
   MECH_SCALE: ARENA.MECH_SIZE_RATIO,             // 0.7
-  MIN_SCALE: ARENA.VIEW_SCALE_MINIMUM,           // 0.771
+  MIN_SCALE: ARENA.VIEW_SCALE_MINIMUM,           // 0.771 (max auto-zoom scale)
+  ZOOM_OUT_SCALE: (ARENA.STAGE_WIDTH - (BATTLE.ZOOM_OUT_BORDER_PX || 35) * 2) / (ARENA.CELL_COUNT * ARENA.CELL_PX), // 0.365
   FRAME_MS: 1000 / ANIM.FPS,                     // 33.333ms @ 30 FPS
 };
 
@@ -356,9 +358,14 @@ export function createRenderer(canvas, options = {}) {
   let lastTickMs = 0;
   let frameClock = 0;
 
-  // Camera state in 800x480 logical space
+  // Camera state in 800x480 logical space (anchored vertically at GROUND_Y like BMScreenBattle)
   let zoomMode = 'auto'; // 'auto' | 'in' | 'out'
-  const cam = { x: 0, y: 0, scale: 0.9, targetX: 0, targetY: 0, targetScale: 0.9 };
+  const cam = {
+    x: RENDER_CONSTANTS.FLOOR_WIDTH * 0.5,
+    scale: RENDER_CONSTANTS.MIN_SCALE,
+    targetX: RENDER_CONSTANTS.FLOOR_WIDTH * 0.5,
+    targetScale: RENDER_CONSTANTS.MIN_SCALE,
+  };
   const shakeState = { frames: 0, maxFrames: 0, power: 0 };
 
   const actionRangeAnim = { alpha: 0, targetAlpha: 0, key: '' };
@@ -413,45 +420,55 @@ export function createRenderer(canvas, options = {}) {
 
   function updateCamera(dtFrames) {
     const W = RENDER_CONSTANTS.STAGE_W;
-    const H = RENDER_CONSTANTS.STAGE_H;
     const FL = RENDER_CONSTANTS.FLOOR_WIDTH;
+    const halfStage = W * 0.5; // 400
     const px = getMechX('player');
     const ex = getMechX('enemy');
-    const span = Math.abs(px - ex) + 280;
+    const span = Math.abs(px - ex);
     const midX = (px + ex) * 0.5;
 
     let desiredScale;
     let desiredCenterX = midX;
 
     if (zoomMode === 'out') {
-      desiredScale = RENDER_CONSTANTS.MIN_SCALE;
+      desiredScale = RENDER_CONSTANTS.ZOOM_OUT_SCALE; // 0.365 -> entire 2000px floor + 35px borders
+      desiredCenterX = FL * 0.5;
     } else if (zoomMode === 'in') {
-      desiredScale = 1.0;
+      desiredScale = 0.88;
       if (state?.turn && state[state.turn]) {
         desiredCenterX = getMechX(state.turn);
       }
     } else {
-      const fit = W / (span * 1.15);
-      desiredScale = Math.max(RENDER_CONSTANTS.MIN_SCALE, Math.min(1.0, fit));
+      // Exact BMScreenBattle.battleViewHandler formula
+      desiredScale = 1;
+      if (span > halfStage) {
+        desiredScale = 1 / (1 + (span - halfStage) / halfStage / ARENA.DISTANCE_FROM_MECHS_TO_SCREEN_BORDERS_RATIO);
+      }
+      if (desiredScale > RENDER_CONSTANTS.MIN_SCALE) {
+        desiredScale = RENDER_CONSTANTS.MIN_SCALE;
+      }
+      desiredScale = Math.max(RENDER_CONSTANTS.ZOOM_OUT_SCALE, desiredScale);
     }
 
-    const halfVis = (W * 0.5) / desiredScale;
-    const minCenter = Math.max(halfVis - 60, 0);
-    const maxCenter = Math.min(FL - halfVis + 60, FL);
-    const clampedX = Math.max(minCenter, Math.min(maxCenter, desiredCenterX));
+    if (zoomMode !== 'out') {
+      const halfVis = halfStage / desiredScale;
+      const minCenter = Math.max(halfVis - 80, 0);
+      const maxCenter = Math.min(FL - halfVis + 80, FL);
+      desiredCenterX = minCenter <= maxCenter
+        ? Math.max(minCenter, Math.min(maxCenter, desiredCenterX))
+        : FL * 0.5;
+    }
 
     cam.targetScale = desiredScale;
-    cam.targetX = clampedX;
-    cam.targetY = H * 0.5;
+    cam.targetX = desiredCenterX;
 
-    const zoomSpeed = Math.min(1, dtFrames / ARENA.ZOOM_VIEW_CHANGE_FRAMES * 2.2);
+    const zoomSpeed = Math.min(1, (dtFrames / ARENA.ZOOM_VIEW_CHANGE_FRAMES) * 3.0);
     const moveSpeed = Math.min(1, ARENA.MOVING_MAIN_HOLDER_PER_FRAME_RATIO * dtFrames);
     cam.scale += (cam.targetScale - cam.scale) * zoomSpeed;
     const dx = cam.targetX - cam.x;
     if (Math.abs(dx) > ARENA.MOVING_MAIN_HOLDER_MIN_CHANGE_IN_PIXELS || Math.abs(dx) < 0.01) {
       cam.x += dx * moveSpeed;
     }
-    cam.y += (cam.targetY - cam.y) * moveSpeed;
 
     if (shakeState.frames > 0) {
       shakeState.frames = Math.max(0, shakeState.frames - dtFrames);
@@ -460,12 +477,12 @@ export function createRenderer(canvas, options = {}) {
 
   function drawBackground() {
     const W = RENDER_CONSTANTS.STAGE_W;
-    const H = RENDER_CONSTANTS.STAGE_H;
+    const H = RENDER_CONSTANTS.STAGE_HEIGHT ?? RENDER_CONSTANTS.STAGE_H;
     if (bgImg) {
       const ratio = Math.max(W / bgImg.naturalWidth, H / bgImg.naturalHeight);
       const dw = bgImg.naturalWidth * ratio;
       const dh = bgImg.naturalHeight * ratio;
-      const parX = -(cam.x - RENDER_CONSTANTS.FLOOR_WIDTH * 0.5) * 0.14;
+      const parX = -(cam.x - RENDER_CONSTANTS.FLOOR_WIDTH * 0.5) * 0.03;
       ctx.drawImage(bgImg, (W - dw) * 0.5 + parX, (H - dh) * 0.45, dw, dh);
     } else {
       const g = ctx.createLinearGradient(0, 0, 0, H);
@@ -487,9 +504,16 @@ export function createRenderer(canvas, options = {}) {
     const gY = RENDER_CONSTANTS.GROUND_Y;
     const FL = RENDER_CONSTANTS.FLOOR_WIDTH;
 
+    // Seamless ground fill beneath floor sprite for wide zoom-out (0.365)
+    const subGrad = ctx.createLinearGradient(0, gY - 8, 0, gY + 380);
+    subGrad.addColorStop(0, '#1b222d');
+    subGrad.addColorStop(1, '#06080d');
+    ctx.fillStyle = subGrad;
+    ctx.fillRect(-350, gY - 8, FL + 700, 420);
+
     if (floorImg) {
       const fw = FL;
-      const fh = Math.max(floorImg.naturalHeight || 160, 165);
+      const fh = Math.max(floorImg.naturalHeight || 160, 175);
       ctx.drawImage(floorImg, 0, gY - 34, fw, fh);
     } else {
       const g = ctx.createLinearGradient(0, gY - 12, 0, gY + 140);
@@ -506,7 +530,7 @@ export function createRenderer(canvas, options = {}) {
       const borderX = c * RENDER_CONSTANTS.CELL_PX;
       if (c > 0) {
         if (stepLineSprite) {
-          ctx.globalAlpha = 0.45;
+          ctx.globalAlpha = 0.5;
           ctx.drawImage(stepLineSprite, borderX - stepLineSprite.naturalWidth * 0.5, gY - 4);
         } else {
           ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
@@ -519,9 +543,9 @@ export function createRenderer(canvas, options = {}) {
       }
 
       if (ARENA.DISPLAY_STEP_NUMBERS) {
-        ctx.globalAlpha = 0.55;
+        ctx.globalAlpha = 0.62;
         ctx.fillStyle = '#d7e1ef';
-        ctx.font = 'bold 11px sans-serif';
+        ctx.font = 'bold 12px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(String(c + 1), cx, gY + ARENA.STEP_NUMBER_OFFSET_Y + 6);
       }
@@ -529,10 +553,14 @@ export function createRenderer(canvas, options = {}) {
     ctx.restore();
 
     const mapBorderSprite = getUiSprite(BATTLE_UI.mapBorder, 1);
-    for (const bx of [-10, FL + 10]) {
+    for (const [bx, flip] of [[-25, false], [FL + 25, true]]) {
       ctx.save();
       if (mapBorderSprite) {
-        ctx.drawImage(mapBorderSprite, bx - mapBorderSprite.naturalWidth * 0.5, gY - mapBorderSprite.naturalHeight + 16);
+        const bw = mapBorderSprite.naturalWidth || 40;
+        const bh = mapBorderSprite.naturalHeight || 220;
+        ctx.translate(bx, gY + 12);
+        if (flip) { ctx.scale(-1, 1); }
+        ctx.drawImage(mapBorderSprite, -bw * 0.5, -bh, bw, bh);
       } else {
         const grad = ctx.createLinearGradient(0, gY - 220, 0, gY + 10);
         grad.addColorStop(0, 'rgba(255, 72, 48, 0)');
@@ -555,13 +583,14 @@ export function createRenderer(canvas, options = {}) {
     const spriteName = activeSide === 'player' ? BATTLE_UI.turnMarker1 : BATTLE_UI.turnMarker2;
     const altName = activeSide === 'player' ? BATTLE_UI.turnMarker1Alt : BATTLE_UI.turnMarker2Alt;
     const markerImg = getUiSprite(spriteName, 1) || getUiSprite(altName, 1);
-    const pulse = 0.78 + Math.sin(frameClock * 0.25) * 0.18;
+    const pulse = 0.8 + Math.sin(frameClock * 0.25) * 0.16;
 
     ctx.save();
     ctx.globalAlpha = pulse;
     if (markerImg) {
-      const mw = markerImg.naturalWidth || 150;
-      const mh = markerImg.naturalHeight || 36;
+      const mw = 150;
+      const aspect = markerImg.naturalWidth ? (markerImg.naturalHeight / markerImg.naturalWidth) : 0.24;
+      const mh = mw * aspect;
       ctx.drawImage(markerImg, cx - mw * 0.5, gY - mh * 0.45, mw, mh);
     } else {
       ctx.strokeStyle = activeSide === 'player' ? '#49e06f' : '#ff5247';
@@ -613,7 +642,7 @@ export function createRenderer(canvas, options = {}) {
       const startX = c * step;
 
       if (c === hoverCell) {
-        ctx.fillStyle = isRed ? 'rgba(255, 72, 56, 0.20)' : 'rgba(65, 224, 110, 0.20)';
+        ctx.fillStyle = isRed ? 'rgba(255, 72, 56, 0.20)' : 'rgba(65, 224, 110, 0.22)';
         ctx.fillRect(startX + 4, gY - 12, step - 8, 28);
       }
 
@@ -631,24 +660,26 @@ export function createRenderer(canvas, options = {}) {
         const cx = cellToX(c);
         const bob = Math.sin(frameClock * 0.25) * 4;
         if (highlight.mode === 'teleport' && tpArrowImg) {
-          ctx.drawImage(tpArrowImg, cx - tpArrowImg.naturalWidth * 0.5, gY - 128 + bob);
+          ctx.drawImage(tpArrowImg, cx - tpArrowImg.naturalWidth * 0.5, gY - 78 - tpArrowImg.naturalHeight * 0.5 + bob);
         } else if (guideArrowImg) {
-          ctx.drawImage(guideArrowImg, cx - guideArrowImg.naturalWidth * 0.5, gY - 120 + bob);
+          const gw = guideArrowImg.naturalWidth || 44;
+          const gh = guideArrowImg.naturalHeight || 54;
+          ctx.drawImage(guideArrowImg, cx - gw * 0.5, gY - 50 - gh * 0.5 + bob, gw, gh);
         } else if (moveArrowImg && c === hoverCell) {
-          ctx.drawImage(moveArrowImg, cx - moveArrowImg.naturalWidth * 0.5, gY - 120 + bob);
+          ctx.drawImage(moveArrowImg, cx - moveArrowImg.naturalWidth * 0.5, gY - 90 + bob);
         } else {
           ctx.save();
           ctx.strokeStyle = '#6dff8f';
           ctx.fillStyle = 'rgba(40, 190, 82, 0.35)';
           ctx.lineWidth = 2.5;
           ctx.beginPath();
-          ctx.moveTo(cx, gY - 56 + bob);
-          ctx.lineTo(cx - 16, gY - 78 + bob);
-          ctx.lineTo(cx - 6, gY - 78 + bob);
-          ctx.lineTo(cx - 6, gY - 96 + bob);
-          ctx.lineTo(cx + 6, gY - 96 + bob);
-          ctx.lineTo(cx + 6, gY - 78 + bob);
-          ctx.lineTo(cx + 16, gY - 78 + bob);
+          ctx.moveTo(cx, gY - 42 + bob);
+          ctx.lineTo(cx - 16, gY - 64 + bob);
+          ctx.lineTo(cx - 6, gY - 64 + bob);
+          ctx.lineTo(cx - 6, gY - 82 + bob);
+          ctx.lineTo(cx + 6, gY - 82 + bob);
+          ctx.lineTo(cx + 6, gY - 64 + bob);
+          ctx.lineTo(cx + 16, gY - 64 + bob);
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
@@ -799,6 +830,7 @@ export function createRenderer(canvas, options = {}) {
   function renderFrame(dtFrames) {
     const W = RENDER_CONSTANTS.STAGE_W;
     const H = RENDER_CONSTANTS.STAGE_H;
+    const gY = RENDER_CONSTANTS.GROUND_Y;
 
     updateCamera(dtFrames);
     ctx.clearRect(0, 0, W, H);
@@ -814,9 +846,9 @@ export function createRenderer(canvas, options = {}) {
     }
 
     ctx.save();
-    ctx.translate(W * 0.5 + shakeX, H * 0.5 + shakeY);
+    ctx.translate(W * 0.5 + shakeX, gY + shakeY);
     ctx.scale(cam.scale, cam.scale);
-    ctx.translate(-cam.x, -cam.y);
+    ctx.translate(-cam.x, -gY);
 
     drawFloorAndBorders();
     drawTurnMarker();
@@ -826,8 +858,8 @@ export function createRenderer(canvas, options = {}) {
     if (state) {
       const pX = getMechX('player');
       const eX = getMechX('enemy');
-      const pY = RENDER_CONSTANTS.GROUND_Y + getMechYOffset('player');
-      const eY = RENDER_CONSTANTS.GROUND_Y + getMechYOffset('enemy');
+      const pY = gY + getMechYOffset('player');
+      const eY = gY + getMechYOffset('enemy');
 
       for (const side of ['enemy', 'player']) {
         const m = state[side];
