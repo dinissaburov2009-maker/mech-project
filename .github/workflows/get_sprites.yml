@@ -7,16 +7,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download sprites
+      - name: Copy item images
         run: |
-          mkdir -p data
-          curl -fL -o data/items_sprites.png "https://cdn.discordapp.com/attachments/996245427189985330/996251950985265172/unknown.png" \
-          || curl -fL -o data/items_sprites.png "https://cdn.jsdelivr.net/gh/ctrlraul/workshop-unlimited@master/public/gfx/items.png"
-          file data/items_sprites.png
+          git clone --depth 1 https://github.com/ctrlraul/supermechs-item-images.git /tmp/imgs
+          mkdir -p data/item_images
+          cp /tmp/imgs/reloaded/png/*.png data/item_images/
+          ls data/item_images | wc -l
+      - name: Check coverage
+        run: |
+          python3 - <<'EOF'
+          import json, os, re
+          n = lambda s: re.sub(r'[^a-z0-9]', '', s.lower())
+          files = {n(f[:-4]): f for f in os.listdir('data/item_images') if f.endswith('.png')}
+          items = json.load(open('data/items.json'))['items']
+          missing = [i['name'] for i in items if n(i['name']) not in files]
+          out = f"items: {len(items)}\nmissing: {len(missing)}\n" + "\n".join(missing)
+          open('data/item_images_report.txt', 'w').write(out)
+          print(out)
+          EOF
       - name: Commit
         run: |
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data/items_sprites.png
-          git commit -m "add items_sprites.png" || echo "nothing to commit"
+          git add data/item_images data/item_images_report.txt
+          git commit -m "add item images" || echo "nothing to commit"
           git push
