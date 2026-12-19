@@ -1,0 +1,6 @@
+items: 214
+missing: 4
+Flame Battery Armor
+Energy Fortress
+Repulser
+Basic Teleporter
