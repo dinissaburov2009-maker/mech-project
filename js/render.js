@@ -9,7 +9,6 @@ import {
   ANIM,
   ARENA,
   ARENAS,
-  BATTLE,
   BATTLE_UI,
   MECH_LAYERS,
   MECH_SHADOW,
@@ -81,7 +80,10 @@ function getGlowOrangeFrames() {
   if (!glowLoadStarted) {
     glowLoadStarted = true;
     Assets.loadEffect(BATTLE_UI.glowOrange || 'glowOrange')
-      .then((frames) => { if (Array.isArray(frames) && frames.length) { glowFramesCache = frames; } })
+      .then((res) => {
+        const imgs = Array.isArray(res) ? res : res?.images;
+        if (imgs && imgs.length) { glowFramesCache = imgs; }
+      })
       .catch(() => {});
   }
   return null;
@@ -497,7 +499,6 @@ export function createRenderer(canvas, options = {}) {
       ctx.fillRect(-100, gY - 6, FL + 200, 160);
     }
 
-    // Step divider lines & step numbers (BMScreenBattle: DISPLAY_STEP_NUMBERS)
     const stepLineSprite = getUiSprite(BATTLE_UI.stepNumberLine, 1);
     ctx.save();
     for (let c = 0; c < RENDER_CONSTANTS.CELL_COUNT; c++) {
@@ -527,7 +528,6 @@ export function createRenderer(canvas, options = {}) {
     }
     ctx.restore();
 
-    // Map borders at x = -10 and x = 2010 (mcMapBorder)
     const mapBorderSprite = getUiSprite(BATTLE_UI.mapBorder, 1);
     for (const bx of [-10, FL + 10]) {
       ctx.save();
@@ -593,7 +593,7 @@ export function createRenderer(canvas, options = {}) {
     if (actionRangeAnim.alpha <= 0.01 || activeCells.length === 0) { return; }
 
     const isRed = highlight.color === 'red';
-    const frameIdx = isRed ? 1 : 2; // 1 = red, 2 = green
+    const frameIdx = isRed ? 1 : 2;
     const lineImg = getUiSprite(BATTLE_UI.rangeLine, frameIdx);
     const borderImg = getUiSprite(BATTLE_UI.rangeBorder, frameIdx);
     const guideArrowImg = getUiSprite(BATTLE_UI.guideArrow, 1);
@@ -627,7 +627,6 @@ export function createRenderer(canvas, options = {}) {
         ctx.fillRect(startX + 6, gY - 4, step - 12, 12);
       }
 
-      // Guide arrow for valid move/jump/teleport cells
       if (!isRed && (highlight.mode === 'move' || highlight.mode === 'jump' || highlight.mode === 'teleport')) {
         const cx = cellToX(c);
         const bob = Math.sin(frameClock * 0.25) * 4;
@@ -638,7 +637,6 @@ export function createRenderer(canvas, options = {}) {
         } else if (moveArrowImg && c === hoverCell) {
           ctx.drawImage(moveArrowImg, cx - moveArrowImg.naturalWidth * 0.5, gY - 120 + bob);
         } else {
-          // Hollow guide chevron above valid move cell
           ctx.save();
           ctx.strokeStyle = '#6dff8f';
           ctx.fillStyle = 'rgba(40, 190, 82, 0.35)';
@@ -659,7 +657,6 @@ export function createRenderer(canvas, options = {}) {
       }
     }
 
-    // Borders on contiguous segment edges
     for (let i = 0; i < sorted.length; i++) {
       const c = sorted[i];
       const hasPrev = i > 0 && sorted[i - 1] === c - 1;
@@ -934,7 +931,8 @@ export function createRenderer(canvas, options = {}) {
     spawnEffect: async (name, x, y, opts = {}) => {
       if (renderOptions.particles <= 0) { return; }
       try {
-        const frames = await Assets.loadEffect(name);
+        const res = await Assets.loadEffect(name);
+        const frames = Array.isArray(res) ? res : res?.images;
         if (frames && frames.length) {
           const pScale = renderOptions.particles === 1 ? 0.72 : (renderOptions.particles === 2 ? 0.88 : 1);
           effects.push({
