@@ -1,0 +1,84 @@
+name: Setup Site
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/setup.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build map and starter page
+        run: |
+          touch .nojekyll
+
+          python3 - << 'EOF'
+          import os, re, json
+
+          items = {}
+          for lib in ['itemsLibrary1', 'itemsLibrary2', 'itemsLibrary3']:
+              sp_dir = f'extracted/{lib}/sprite'
+              csv_file = f'extracted/{lib}/symbolClass/symbols.csv'
+              if not os.path.isdir(sp_dir) or not os.path.isfile(csv_file):
+                  continue
+              id_map = {}
+              for d in os.listdir(sp_dir):
+                  m = re.match(r'^DefineSprite_(\d+)(?:_|$)', d)
+                  if m and os.path.isdir(f'{sp_dir}/{d}'):
+                      pngs = [f for f in os.listdir(f'{sp_dir}/{d}') if f.endswith('.png')]
+                      if pngs:
+                          first = '1.png' if '1.png' in pngs else sorted(pngs)[0]
+                          id_map[m.group(1)] = f'{sp_dir}/{d}/{first}'
+              with open(csv_file, encoding='utf-8-sig', errors='ignore') as f:
+                  for line in f:
+                      if ';' in line:
+                          sid, cls = line.strip().split(';', 1)
+                          name = cls.strip().strip('"').split('.')[-1]
+                          if sid.strip() in id_map:
+                              key = name if name not in items else f'{lib}_{name}'
+                              items[key] = id_map[sid.strip()]
+
+          with open('assets_map.json', 'w', encoding='utf-8') as f:
+              json.dump(items, f, ensure_ascii=False, indent=2)
+
+          scripts = []
+          for root, _, files in os.walk('extracted/bmmClientCC/script/scripts'):
+              for fn in sorted(files):
+                  if fn.endswith('.as'):
+                      scripts.append(os.path.join(root, fn).replace('\\', '/'))
+          with open('scripts_list.txt', 'w', encoding='utf-8') as f:
+              f.write('\n'.join(sorted(scripts)))
+          EOF
+
+          if [ ! -f index.html ]; then
+          cat << 'EOF' > index.html
+          <!DOCTYPE html>
+          <html lang="ru">
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Mech Project</title>
+          </head>
+          <body style="background:#11151c;color:#fff;font-family:sans-serif;text-align:center;padding:30px">
+            <h2>Сайт работает!</h2>
+            <img src="extracted/itemsLibrary1/sprite/DefineSprite_10/1.png" style="max-width:180px;display:block;margin:20px auto">
+            <button onclick="document.getElementById('m').play()" style="padding:12px 24px;font-size:16px;background:#e67e22;color:#fff;border:0;border-radius:8px">Музыка</button>
+            <audio id="m" src="raw_assets/music2.mp3" loop></audio>
+          </body>
+          </html>
+          EOF
+          fi
+
+      - name: Save to GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .nojekyll assets_map.json scripts_list.txt index.html
+          git diff --staged --quiet || (git commit -m "Setup site [skip ci]" && git push)
