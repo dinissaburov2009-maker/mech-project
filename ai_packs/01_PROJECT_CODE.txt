@@ -467,7 +467,7 @@ prepare();
 ======================================================================
 FILE: css/style.css
 ======================================================================
-/* ============ Super Mechs Web — css/style.css (Stage 1: Battle 800x480 Exact Sync) ============ */
+/* ============ Super Mechs Web — css/style.css (Stage 1: Battle 800x480 + Original UI Skins) ============ */
 
 :root {
   --bg: #12161d;
@@ -614,6 +614,7 @@ button, select, input { font: inherit; color: inherit; }
 .card img { width: 100%; height: 90px; object-fit: cover; border-radius: 6px; background: #0c0f14; }
 .card-title { font-weight: 700; font-size: 14px; }
 .card-sub { font-size: 12px; color: var(--muted); }
+.card-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .screen-actions { margin-top: auto; padding-top: 8px; display: flex; justify-content: flex-end; }
 .screen-actions .btn { width: min(260px, 100%); }
 
@@ -642,6 +643,7 @@ button, select, input { font: inherit; color: inherit; }
 
 .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
 .slot {
+  position: relative;
   background: var(--panel-2);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -672,7 +674,8 @@ button, select, input { font: inherit; color: inherit; }
   font-size: 13px;
 }
 .stat-row { display: flex; justify-content: space-between; gap: 6px; }
-.stat-name { color: var(--muted); }
+.stat-name { color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+.stat-name img { width: 16px; height: 16px; object-fit: contain; }
 .stat-value { font-weight: 700; }
 .stat-value.up { color: var(--ok); }
 .stat-value.down { color: var(--danger); }
@@ -684,7 +687,8 @@ button, select, input { font: inherit; color: inherit; }
   padding: 8px 12px;
   font-weight: 700;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 4px;
 }
 .weight.warn { border-color: var(--accent); color: var(--accent); }
 .weight.over { border-color: var(--danger); color: var(--danger); }
@@ -754,7 +758,7 @@ button, select, input { font: inherit; color: inherit; }
 .card.disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* ---------- Arena Shop ---------- */
-.shop-pips { display: flex; gap: 3px; flex-wrap: wrap; }
+.shop-pips, .shop-level { display: flex; gap: 3px; flex-wrap: wrap; }
 .shop-pip { width: 10px; height: 10px; border-radius: 2px; background: #141922; border: 1px solid var(--border); }
 .shop-pip.on { background: var(--accent); border-color: #f8c46b; }
 
@@ -803,7 +807,7 @@ button, select, input { font: inherit; color: inherit; }
   top: 0;
   left: 0;
   right: 0;
-  padding: 1.1% 1.25% 0;
+  padding: 1.0% 1.15% 0;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -812,16 +816,16 @@ button, select, input { font: inherit; color: inherit; }
 }
 
 .hud-mech {
-  width: 38.5%;
+  width: 38.6%;
   pointer-events: auto;
-  background: linear-gradient(180deg, rgba(28, 34, 46, 0.92), rgba(13, 17, 24, 0.9));
-  border: 1.5px solid #4e5d75;
+  background: linear-gradient(180deg, rgba(28, 35, 48, 0.93), rgba(12, 16, 23, 0.91));
+  border: 1.5px solid #52637d;
   border-radius: 5px;
-  padding: 0.85% 1.1% 1%;
+  padding: 0.8% 1.05% 0.95%;
   display: flex;
   flex-direction: column;
-  gap: 0.26em;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 10px rgba(0, 0, 0, 0.72);
+  gap: 0.24em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 3px 10px rgba(0, 0, 0, 0.72);
 }
 
 .hud-head { display: flex; align-items: center; gap: 0.45em; }
@@ -855,14 +859,15 @@ button, select, input { font: inherit; color: inherit; }
 
 .hud-overheat {
   flex: 0 0 auto;
-  width: 1.3em;
-  height: 1.3em;
+  width: 1.35em;
+  height: 1.35em;
   border-radius: 3px;
-  background: rgba(255, 72, 24, 0.25) center / contain no-repeat;
+  background: rgba(255, 72, 24, 0.2) center / contain no-repeat;
   border: 1px solid #ff6a2a;
 }
+.hud-overheat.has-skin { background-color: transparent; border: none; }
 .hud-overheat.slow { animation: ohBlink 1.1s ease-in-out infinite; }
-.hud-overheat.fast { animation: ohBlink 0.35s ease-in-out infinite; border-color: #ff2626; }
+.hud-overheat.fast { animation: ohBlink 0.35s ease-in-out infinite; }
 @keyframes ohBlink {
   0%, 100% { opacity: 1; filter: drop-shadow(0 0 4px #ff5100); }
   50% { opacity: 0.3; filter: none; }
@@ -871,7 +876,6 @@ button, select, input { font: inherit; color: inherit; }
 .hud-sub-row { display: flex; align-items: center; justify-content: space-between; gap: 0.3em; min-height: 1.05em; }
 .hud-side-ap { display: flex; align-items: center; gap: 0.18em; cursor: help; }
 .hud-enemy .hud-side-ap { justify-content: flex-end; }
-.hud-ap-icon { width: 0.92em; height: 0.92em; display: inline-block; object-fit: contain; }
 
 .hud-resists { display: flex; align-items: center; gap: 0.22em; }
 .hud-res-flag {
@@ -879,7 +883,7 @@ button, select, input { font: inherit; color: inherit; }
   align-items: center;
   gap: 0.14em;
   padding: 0.05em 0.28em;
-  background: rgba(8, 12, 18, 0.8);
+  background: rgba(8, 12, 18, 0.82);
   border: 1px solid rgba(110, 128, 155, 0.55);
   border-radius: 3px;
   font-size: 0.68em;
@@ -890,7 +894,7 @@ button, select, input { font: inherit; color: inherit; }
 .hud-res-flag img { width: 1em; height: 1em; object-fit: contain; }
 .hud-res-flag.neg { color: #ff6b6b; border-color: rgba(224, 72, 62, 0.7); }
 
-/* ---------- BMBar (HP / Energy / Heat with icons & tick marks) ---------- */
+/* ---------- BMBar (HP 4px ticks / Energy & Heat 3px ticks) ---------- */
 .hud-bars { display: flex; flex-direction: column; gap: 0.18em; }
 .hud-bar-row { display: flex; align-items: center; gap: 0.26em; width: 100%; }
 .hud-bar-icon {
@@ -934,8 +938,14 @@ button, select, input { font: inherit; color: inherit; }
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: repeating-linear-gradient(90deg, transparent 0 5px, rgba(0, 0, 0, 0.36) 5px 6px);
   z-index: 1;
+}
+.hud-hp .hud-bar-ticks {
+  background-image: repeating-linear-gradient(90deg, transparent 0 4px, rgba(0, 0, 0, 0.32) 4px 5px);
+}
+.hud-energy .hud-bar-ticks,
+.hud-heat .hud-bar-ticks {
+  background-image: repeating-linear-gradient(90deg, transparent 0 3px, rgba(0, 0, 0, 0.32) 3px 4px);
 }
 .hud-bar-text {
   position: relative;
@@ -951,7 +961,7 @@ button, select, input { font: inherit; color: inherit; }
 }
 .hud-bar.neg .hud-bar-text { color: #ff453a; }
 
-/* ---------- Center Controls & Timer (BMBattleTimerDisplay) ---------- */
+/* ---------- Center Controls & Timer (BMBattleTimerDisplay + BMButton_pictureI/C) ---------- */
 .hud-center {
   width: 21%;
   pointer-events: auto;
@@ -960,12 +970,12 @@ button, select, input { font: inherit; color: inherit; }
   align-items: center;
   gap: 0.3em;
 }
-.hud-controls { display: flex; align-items: center; justify-content: center; gap: 0.28em; width: 100%; }
+.hud-controls { display: flex; align-items: center; justify-content: center; gap: 0.25em; width: 100%; }
 .hud-icon-btn {
-  width: 1.95em;
-  height: 1.95em;
+  width: 2.05em;
+  height: 2.05em;
   padding: 0.16em;
-  background: linear-gradient(180deg, #2d3748, #151b24);
+  background: linear-gradient(180deg, #2d3748, #151b24) center / contain no-repeat;
   border: 1.5px solid #5a6b85;
   border-radius: 5px;
   cursor: pointer;
@@ -978,9 +988,19 @@ button, select, input { font: inherit; color: inherit; }
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
   touch-action: manipulation;
 }
+.hud-icon-btn.has-skin {
+  background-color: transparent;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
 .hud-icon-btn:active { transform: translateY(1px) scale(0.95); }
-.hud-icon-btn img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
-.hud-icon-btn.battle-leave { border-color: #8c4844; }
+.hud-icon-btn img { width: 64%; height: 64%; object-fit: contain; display: block; pointer-events: none; }
+.hud-icon-btn:not(.has-skin) img { width: 100%; height: 100%; }
+.hud-icon-btn.battle-leave:not(.has-skin) { border-color: #8c4844; }
 
 .hud-turn-row { display: flex; align-items: center; justify-content: center; gap: 0.35em; }
 .hud-turn {
@@ -996,10 +1016,10 @@ button, select, input { font: inherit; color: inherit; }
 }
 
 .hud-timer {
-  width: 1.95em;
-  height: 1.95em;
+  width: 2.0em;
+  height: 2.0em;
   border-radius: 50%;
-  background: radial-gradient(circle, #18202c 60%, #0a0d12);
+  background: radial-gradient(circle, #18202c 60%, #0a0d12) center / contain no-repeat;
   border: 2px solid #3fbf6f;
   display: flex;
   align-items: center;
@@ -1112,7 +1132,7 @@ button, select, input { font: inherit; color: inherit; }
 .battle-mech-tooltip {
   position: absolute;
   top: 21.5%;
-  width: 28%;
+  width: 28.5%;
   padding: 0.45em 0.6em;
   background: linear-gradient(180deg, rgba(22, 28, 38, 0.95), rgba(11, 15, 22, 0.95));
   border: 1.5px solid #6c7f9c;
@@ -1124,7 +1144,7 @@ button, select, input { font: inherit; color: inherit; }
   z-index: 16;
   display: flex;
   flex-direction: column;
-  gap: 0.2em;
+  gap: 0.22em;
 }
 .battle-mech-tooltip-left { left: 1.5%; border-left: 3px solid #f0a030; }
 .battle-mech-tooltip-right { right: 1.5%; border-right: 3px solid #e0483e; }
@@ -1140,13 +1160,15 @@ button, select, input { font: inherit; color: inherit; }
   text-overflow: ellipsis;
 }
 .battle-mech-tooltip-right .bmt-title { color: #ff8e86; }
-.bmt-row { display: flex; justify-content: space-between; gap: 0.4em; line-height: 1.25; }
-.bmt-k { color: #9fb0c7; }
-.bmt-v { font-weight: 800; color: #fff; }
+.bmt-row { display: flex; justify-content: space-between; align-items: center; gap: 0.35em; line-height: 1.25; }
+.bmt-k { color: #9fb0c7; display: inline-flex; align-items: center; gap: 0.28em; min-width: 0; }
+.bmt-ico { width: 1.2em; height: 1.2em; object-fit: contain; flex: 0 0 auto; }
+.bmt-v { font-weight: 800; color: #fff; white-space: nowrap; }
 .bmt-v.dmg { color: #ff7a70; }
 .bmt-v.ene { color: #5eb8ff; }
 .bmt-v.hea { color: #ff9447; }
 .bmt-v.ok { color: #67e68d; }
+.bmt-uses { display: inline-flex; gap: 3px; align-items: center; }
 .bmt-warn { color: #ff6b60; font-weight: 800; font-size: 0.94em; margin-top: 0.1em; }
 
 /* ---------- Bottom Interface (BMScreenBattleInterfaceBottom: 90px tray, 8/10 x 76x76 + Autoplay/1x2x) ---------- */
@@ -1214,10 +1236,10 @@ button, select, input { font: inherit; color: inherit; }
   width: auto;
   max-width: 9.5%;
   padding: 0;
-  background: linear-gradient(180deg, #3a4559, #222936 52%, #171c26);
-  border: 2px solid #6a7b96;
+  background: linear-gradient(180deg, #3c485c, #242c3b 52%, #171c26);
+  border: 2px solid #6c7e9c;
   border-radius: 6px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 3px 6px rgba(0, 0, 0, 0.65);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 6px rgba(0, 0, 0, 0.65);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -1234,10 +1256,11 @@ button, select, input { font: inherit; color: inherit; }
   cursor: not-allowed;
   box-shadow: none;
 }
-.b-btn.is-disabled .b-btn-icon { opacity: 0.42; filter: grayscale(0.45); }
+.b-btn.is-disabled .b-btn-icon { opacity: 0.45; filter: grayscale(0.4); }
 .b-btn.is-selected { border-color: #ffd059; box-shadow: 0 0 0 2px rgba(240, 160, 48, 0.75); }
-.b-btn.is-blank { background: linear-gradient(180deg, #1d232e, #12161e); border-color: #354052; cursor: default; box-shadow: none; opacity: 0.72; }
-.b-btn.is-blank img { width: 96%; height: 96%; object-fit: contain; opacity: 0.85; }
+.b-btn.is-blank { background: linear-gradient(180deg, #1d232e, #12161e); border-color: #354052; cursor: default; box-shadow: none; opacity: 0.75; }
+.b-btn.is-blank.has-skin { background: transparent; border: none; box-shadow: none; opacity: 1; }
+.b-btn.is-blank img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .b-btn.is-back { border-color: #7c8ca6; background: linear-gradient(180deg, #434f66, #242c3b); }
 .b-btn.is-cancel { border-color: #cf564e; background: linear-gradient(180deg, #5e2522, #331312); }
 
@@ -1255,6 +1278,11 @@ button, select, input { font: inherit; color: inherit; }
   pointer-events: none;
   z-index: 3;
 }
+/* TASK-MOBILE-NUMS: скрыть цифры горячих клавиш на тач-устройствах (BMScreenBattle.USE_NUMBER_KEYS_FOR_INTERFACE = false) */
+@media (hover: none), (pointer: coarse) {
+  .b-btn-num { display: none !important; }
+}
+body.is-touch .b-btn-num { display: none !important; }
 
 .b-btn-uses {
   position: absolute;
@@ -1354,14 +1382,16 @@ button, select, input { font: inherit; color: inherit; }
 .battle-autoplay-panel {
   flex: 0 0 auto;
   height: 84.4%;
+  max-width: 21%;
   display: flex;
   gap: 0.28em;
-  align-items: stretch;
+  align-items: center;
   padding-left: 0.45%;
   border-left: 1px solid rgba(110, 128, 155, 0.45);
 }
 .b-side-ctrl {
   min-width: 3.4em;
+  height: 100%;
   padding: 0.15em 0.38em;
   background: linear-gradient(180deg, #2d3748, #161c26);
   border: 1.5px solid #586882;
@@ -1388,6 +1418,22 @@ button, select, input { font: inherit; color: inherit; }
   background: linear-gradient(180deg, #9c6216, #5a370a);
   border-color: #ffd059;
   color: #ffe8ad;
+}
+.b-side-ctrl.has-skin {
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  height: 100%;
+}
+.b-side-ctrl-img {
+  height: 100%;
+  width: auto;
+  max-width: 5.8em;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
 }
 .b-side-ctrl:active { transform: scale(0.95); }
 
@@ -1478,12 +1524,12 @@ button, select, input { font: inherit; color: inherit; }
 ======================================================================
 FILE: js/config.js
 ======================================================================
-// ============ Super Mechs Web — js/config.js (v3.1, Stage 1 Battle Sync) ============
+// ============ Super Mechs Web — js/config.js (v3.2, Stage 1 Battle UI Skins) ============
 // Все настройки, пути к файлам и правила игры в одном месте.
 // Источники: BMDataManager.as, BMScreenBattle.as, BMScreenBattleInterfaceTop.as,
 // BMScreenBattleInterfaceBottom.as, BMScreenBattleOptions.as, BMButtonBattle.as,
-// BMActionRange.as, BMBar.as, BMFlyingNumber.as, BMBattleTimerDisplay.as,
-// BMMechBattleTooltip.as, BMMechView.as, BMBattleManager.as, data/items.json.
+// BMAutoplayAndGameSpeedPanel.as, BMBasicButton.as, BMActionRange.as, BMBar.as,
+// BMFlyingNumber.as, BMBattleTimerDisplay.as, BMMechBattleTooltip.as, BMMechView.as.
 
 // ---------- Paths ----------
 export const PATHS = {
@@ -1564,7 +1610,7 @@ export const BATTLE = {
   WEAPON_USES_PER_TURN: 1,
   BUTTON_SIZE: 76,
   BUTTON_SIZE_SHRINK: 61,
-  BUTTON_GAP: 6,
+  BUTTON_GAP: 3.5,
   INTERFACE_HEIGHT: 90,
   INTERFACE_MOTION_RATIO: 0.3,
   DISABLED_BUTTON_Y_ADDON: 7,
@@ -1579,6 +1625,7 @@ export const BATTLE = {
   TOOLTIP_X_POS: 90,                         // BMMechBattleTooltip X от края
   HEAT_CRITICAL_ALERT_FRAMES: 65,
   SHUTTING_DOWN_ALERT_FRAMES: 65,
+  ZOOM_OUT_BORDER_PX: 35,
 };
 
 // ---------- Mech animation & Battle timings (30 FPS) ----------
@@ -1895,7 +1942,7 @@ export const STAT_ICONS = {
   unknownItem: 'icon_unknownItem',
 };
 
-// ---------- Battle HUD & Arena UI asset keys ----------
+// ---------- Battle HUD & Arena UI asset keys (verified in sorted/ui_catalog.json) ----------
 export const BATTLE_UI = {
   apPoint: 'mcActionPoint_111',
   barFill: 'mcBarFill_19',
@@ -1913,7 +1960,21 @@ export const BATTLE_UI = {
   minus: 'interface_minus',
   plus: 'interface_plus',
   cancel: 'interface_cancel',
+  topBtnBg: 'BMButton_pictureI',
+  topBtnQuitBg: 'BMButton_pictureC',
   blankButton: 'mcBlankBattleButton',
+  autopilotOn: 'BMUserAutopilotOnButton',
+  autopilotOff: 'BMUserAutopilotOffButton',
+  speed1x: 'BMGameX1SpeedButton',
+  speed2x: 'BMGameX2SpeedButton',
+  autoplayPanel2: 'BMAutoplayAndGameSpeedPanel2',
+  clockHousing: 'mcClock',
+  clockAlert: 'mcClockAlertAnim_152',
+  turnOwnerBg: 'mcTurnOwnerMessageBackground_808',
+  actionErrorBg: 'mcActionErrorMessageBackground_805',
+  equipMarker: 'mcMechEquipmentMarker',
+  noAmmo: 'mcMechEquipmentNotEnoughAmmo',
+  tooltipBg: 'mcToolTipBackground',
   turnMarker1: 'generalLibraryExt_mcMechTurnMarker1',
   turnMarker2: 'generalLibraryExt_mcMechTurnMarker2',
   turnMarker1Alt: 'mcMechTurnMarker1',
@@ -1947,6 +2008,13 @@ export const MULTI_FRAME_UI = {
   mcActionRangeBorder: 2,
   mcActionMoveArrow: 2,
   mcActionTeleportArrow: 3,
+  mcTurnOwnerMessageBackground_808: 2,
+  mcActionErrorMessageBackground_805: 12,
+  mcMechEquipmentNotEnoughAmmo: 3,
+  BMUserAutopilotOnButton: 4,
+  BMUserAutopilotOffButton: 4,
+  BMGameX1SpeedButton: 4,
+  BMGameX2SpeedButton: 4,
   icon_tier0: 2, icon_tier1: 2, icon_tier2: 2, icon_tier3: 2, icon_tier4: 2, icon_tier5: 2,
 };
 
@@ -2420,10 +2488,13 @@ FILE: js/assets.js
 // Resolves single-frame vs multi-frame paths via sorted/ui_catalog.json.
 
 import {
+  ACTION_ICONS,
   ARENAS,
+  BATTLE_UI,
   MECH_SHADOW,
   MULTI_FRAME_UI,
   PATHS,
+  STAT_ICONS,
   urlAsset,
 } from './config.js';
 
@@ -2625,10 +2696,18 @@ export async function loadUi(name, frame = 1) {
 }
 
 export async function loadOtherSprite(name) {
+  await loadUiCatalog();
+  const uiEntry = getUiCatalogEntry(name);
+  if (uiEntry) {
+    const url = resolveAssetUrl(uiEntry.category || 'ui', name, 1);
+    const img = await loadImage(url);
+    if (img) { return img; }
+  }
   const catalog = await loadSwfCatalog();
   const entry = catalog[name];
-  const url = entry && entry.src ? entry.src : `sorted/items/other/${name}.png`;
-  return loadImage(url);
+  const primary = entry && entry.img ? entry.img : `sorted/items/other/${name}.png`;
+  const fallback = entry && entry.src ? entry.src : null;
+  return loadImage(primary, fallback);
 }
 
 export async function loadEffect(name) {
@@ -2677,6 +2756,7 @@ export async function preloadUiList(names = []) {
   await loadUiCatalog();
   const tasks = [];
   for (const name of names) {
+    if (!name || !getUiCatalogEntry(name)) { continue; }
     const frames = getAssetFrameCount(name, 'ui');
     for (let f = 1; f <= frames; f++) {
       tasks.push(loadAssetImage('ui', name, f));
@@ -2689,16 +2769,71 @@ export async function preloadBattleCore(arenaId = 1) {
   await loadUiCatalog();
   const arena = ARENAS.find((a) => a.id === Number(arenaId)) || ARENAS[0];
 
+  const uiNames = [
+    BATTLE_UI.apPoint,
+    BATTLE_UI.turnMarker1,
+    BATTLE_UI.turnMarker2,
+    BATTLE_UI.turnMarker1Alt,
+    BATTLE_UI.turnMarker2Alt,
+    BATTLE_UI.rangeLine,
+    BATTLE_UI.rangeBorder,
+    BATTLE_UI.moveArrow,
+    BATTLE_UI.teleportArrow,
+    BATTLE_UI.guideArrow,
+    BATTLE_UI.mapBorder,
+    BATTLE_UI.stepNumberLine,
+    BATTLE_UI.blankButton,
+    BATTLE_UI.topBtnBg,
+    BATTLE_UI.topBtnQuitBg,
+    BATTLE_UI.zoomIn,
+    BATTLE_UI.zoomOut,
+    BATTLE_UI.options,
+    BATTLE_UI.quit,
+    BATTLE_UI.autopilotOn,
+    BATTLE_UI.autopilotOff,
+    BATTLE_UI.speed1x,
+    BATTLE_UI.speed2x,
+    BATTLE_UI.turnOwnerBg,
+    BATTLE_UI.overheat,
+    ACTION_ICONS.back,
+    ACTION_ICONS.cancel,
+    ACTION_ICONS.weapons,
+    ACTION_ICONS.movement,
+    ACTION_ICONS.specials,
+    ACTION_ICONS.stomp,
+    ACTION_ICONS.shutDown,
+    ACTION_ICONS.walkLeft,
+    ACTION_ICONS.walkRight,
+    ACTION_ICONS.jumpLeft,
+    ACTION_ICONS.jumpRight,
+    ACTION_ICONS.charge,
+    ACTION_ICONS.hook,
+    ACTION_ICONS.teleport,
+    ACTION_ICONS.drone,
+    STAT_ICONS.health,
+    STAT_ICONS.energy,
+    STAT_ICONS.heat,
+    STAT_ICONS.range,
+    STAT_ICONS.backfire,
+    STAT_ICONS.push,
+    STAT_ICONS.pull,
+    STAT_ICONS.pushSelf,
+    STAT_ICONS.pullSelf,
+    STAT_ICONS.phyRes,
+    STAT_ICONS.expRes,
+    STAT_ICONS.eleRes,
+    STAT_ICONS.phyDmg,
+    STAT_ICONS.expDmg,
+    STAT_ICONS.eleDmg,
+    STAT_ICONS.eneDmg,
+    STAT_ICONS.heaDmg,
+  ];
+
   const tasks = [
     loadBackground(arena.background),
     loadBackground(arena.floor),
     loadBackground(MECH_SHADOW),
-    loadUi('mcActionPoint_111', 1),
-    loadUi('mcActionPoint_111', 2),
-    loadUi('generalLibraryExt_mcMechTurnMarker1', 1),
-    loadUi('generalLibraryExt_mcMechTurnMarker2', 1),
-    loadUi('mcActionRangeLine', 1),
-    loadUi('mcActionRangeBorder', 1),
+    preloadUiList(uiNames),
     loadOtherSprite('harpoon'),
     loadEffect('effect_getHitSpark1'),
     loadEffect('effect_getHit_phys1'),
@@ -2710,6 +2845,8 @@ export async function preloadBattleCore(arenaId = 1) {
     loadEffect('shutDownAnim_fast'),
     loadEffect('jumpJetAnim_fast'),
     loadEffect('effect_teleport'),
+    loadEffect('stompLegHit1'),
+    loadEffect(BATTLE_UI.glowOrange),
   ];
 
   await Promise.all(tasks);
@@ -4258,6 +4395,7 @@ import {
   ANIM,
   ARENA,
   ARENAS,
+  BATTLE,
   BATTLE_UI,
   MECH_LAYERS,
   MECH_SHADOW,
@@ -4273,7 +4411,8 @@ export const RENDER_CONSTANTS = {
   FLOOR_WIDTH: ARENA.CELL_COUNT * ARENA.CELL_PX, // 2000
   GROUND_Y: ARENA.GROUND_Y,                      // 344 (above 90px bottom bar)
   MECH_SCALE: ARENA.MECH_SIZE_RATIO,             // 0.7
-  MIN_SCALE: ARENA.VIEW_SCALE_MINIMUM,           // 0.771
+  MIN_SCALE: ARENA.VIEW_SCALE_MINIMUM,           // 0.771 (max auto-zoom scale)
+  ZOOM_OUT_SCALE: (ARENA.STAGE_WIDTH - (BATTLE.ZOOM_OUT_BORDER_PX || 35) * 2) / (ARENA.CELL_COUNT * ARENA.CELL_PX), // 0.365
   FRAME_MS: 1000 / ANIM.FPS,                     // 33.333ms @ 30 FPS
 };
 
@@ -4605,9 +4744,14 @@ export function createRenderer(canvas, options = {}) {
   let lastTickMs = 0;
   let frameClock = 0;
 
-  // Camera state in 800x480 logical space
+  // Camera state in 800x480 logical space (anchored vertically at GROUND_Y like BMScreenBattle)
   let zoomMode = 'auto'; // 'auto' | 'in' | 'out'
-  const cam = { x: 0, y: 0, scale: 0.9, targetX: 0, targetY: 0, targetScale: 0.9 };
+  const cam = {
+    x: RENDER_CONSTANTS.FLOOR_WIDTH * 0.5,
+    scale: RENDER_CONSTANTS.MIN_SCALE,
+    targetX: RENDER_CONSTANTS.FLOOR_WIDTH * 0.5,
+    targetScale: RENDER_CONSTANTS.MIN_SCALE,
+  };
   const shakeState = { frames: 0, maxFrames: 0, power: 0 };
 
   const actionRangeAnim = { alpha: 0, targetAlpha: 0, key: '' };
@@ -4662,45 +4806,55 @@ export function createRenderer(canvas, options = {}) {
 
   function updateCamera(dtFrames) {
     const W = RENDER_CONSTANTS.STAGE_W;
-    const H = RENDER_CONSTANTS.STAGE_H;
     const FL = RENDER_CONSTANTS.FLOOR_WIDTH;
+    const halfStage = W * 0.5; // 400
     const px = getMechX('player');
     const ex = getMechX('enemy');
-    const span = Math.abs(px - ex) + 280;
+    const span = Math.abs(px - ex);
     const midX = (px + ex) * 0.5;
 
     let desiredScale;
     let desiredCenterX = midX;
 
     if (zoomMode === 'out') {
-      desiredScale = RENDER_CONSTANTS.MIN_SCALE;
+      desiredScale = RENDER_CONSTANTS.ZOOM_OUT_SCALE; // 0.365 -> entire 2000px floor + 35px borders
+      desiredCenterX = FL * 0.5;
     } else if (zoomMode === 'in') {
-      desiredScale = 1.0;
+      desiredScale = 0.88;
       if (state?.turn && state[state.turn]) {
         desiredCenterX = getMechX(state.turn);
       }
     } else {
-      const fit = W / (span * 1.15);
-      desiredScale = Math.max(RENDER_CONSTANTS.MIN_SCALE, Math.min(1.0, fit));
+      // Exact BMScreenBattle.battleViewHandler formula
+      desiredScale = 1;
+      if (span > halfStage) {
+        desiredScale = 1 / (1 + (span - halfStage) / halfStage / ARENA.DISTANCE_FROM_MECHS_TO_SCREEN_BORDERS_RATIO);
+      }
+      if (desiredScale > RENDER_CONSTANTS.MIN_SCALE) {
+        desiredScale = RENDER_CONSTANTS.MIN_SCALE;
+      }
+      desiredScale = Math.max(RENDER_CONSTANTS.ZOOM_OUT_SCALE, desiredScale);
     }
 
-    const halfVis = (W * 0.5) / desiredScale;
-    const minCenter = Math.max(halfVis - 60, 0);
-    const maxCenter = Math.min(FL - halfVis + 60, FL);
-    const clampedX = Math.max(minCenter, Math.min(maxCenter, desiredCenterX));
+    if (zoomMode !== 'out') {
+      const halfVis = halfStage / desiredScale;
+      const minCenter = Math.max(halfVis - 80, 0);
+      const maxCenter = Math.min(FL - halfVis + 80, FL);
+      desiredCenterX = minCenter <= maxCenter
+        ? Math.max(minCenter, Math.min(maxCenter, desiredCenterX))
+        : FL * 0.5;
+    }
 
     cam.targetScale = desiredScale;
-    cam.targetX = clampedX;
-    cam.targetY = H * 0.5;
+    cam.targetX = desiredCenterX;
 
-    const zoomSpeed = Math.min(1, dtFrames / ARENA.ZOOM_VIEW_CHANGE_FRAMES * 2.2);
+    const zoomSpeed = Math.min(1, (dtFrames / ARENA.ZOOM_VIEW_CHANGE_FRAMES) * 3.0);
     const moveSpeed = Math.min(1, ARENA.MOVING_MAIN_HOLDER_PER_FRAME_RATIO * dtFrames);
     cam.scale += (cam.targetScale - cam.scale) * zoomSpeed;
     const dx = cam.targetX - cam.x;
     if (Math.abs(dx) > ARENA.MOVING_MAIN_HOLDER_MIN_CHANGE_IN_PIXELS || Math.abs(dx) < 0.01) {
       cam.x += dx * moveSpeed;
     }
-    cam.y += (cam.targetY - cam.y) * moveSpeed;
 
     if (shakeState.frames > 0) {
       shakeState.frames = Math.max(0, shakeState.frames - dtFrames);
@@ -4709,12 +4863,12 @@ export function createRenderer(canvas, options = {}) {
 
   function drawBackground() {
     const W = RENDER_CONSTANTS.STAGE_W;
-    const H = RENDER_CONSTANTS.STAGE_H;
+    const H = RENDER_CONSTANTS.STAGE_HEIGHT ?? RENDER_CONSTANTS.STAGE_H;
     if (bgImg) {
       const ratio = Math.max(W / bgImg.naturalWidth, H / bgImg.naturalHeight);
       const dw = bgImg.naturalWidth * ratio;
       const dh = bgImg.naturalHeight * ratio;
-      const parX = -(cam.x - RENDER_CONSTANTS.FLOOR_WIDTH * 0.5) * 0.14;
+      const parX = -(cam.x - RENDER_CONSTANTS.FLOOR_WIDTH * 0.5) * 0.03;
       ctx.drawImage(bgImg, (W - dw) * 0.5 + parX, (H - dh) * 0.45, dw, dh);
     } else {
       const g = ctx.createLinearGradient(0, 0, 0, H);
@@ -4736,9 +4890,16 @@ export function createRenderer(canvas, options = {}) {
     const gY = RENDER_CONSTANTS.GROUND_Y;
     const FL = RENDER_CONSTANTS.FLOOR_WIDTH;
 
+    // Seamless ground fill beneath floor sprite for wide zoom-out (0.365)
+    const subGrad = ctx.createLinearGradient(0, gY - 8, 0, gY + 380);
+    subGrad.addColorStop(0, '#1b222d');
+    subGrad.addColorStop(1, '#06080d');
+    ctx.fillStyle = subGrad;
+    ctx.fillRect(-350, gY - 8, FL + 700, 420);
+
     if (floorImg) {
       const fw = FL;
-      const fh = Math.max(floorImg.naturalHeight || 160, 165);
+      const fh = Math.max(floorImg.naturalHeight || 160, 175);
       ctx.drawImage(floorImg, 0, gY - 34, fw, fh);
     } else {
       const g = ctx.createLinearGradient(0, gY - 12, 0, gY + 140);
@@ -4755,7 +4916,7 @@ export function createRenderer(canvas, options = {}) {
       const borderX = c * RENDER_CONSTANTS.CELL_PX;
       if (c > 0) {
         if (stepLineSprite) {
-          ctx.globalAlpha = 0.45;
+          ctx.globalAlpha = 0.5;
           ctx.drawImage(stepLineSprite, borderX - stepLineSprite.naturalWidth * 0.5, gY - 4);
         } else {
           ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
@@ -4768,9 +4929,9 @@ export function createRenderer(canvas, options = {}) {
       }
 
       if (ARENA.DISPLAY_STEP_NUMBERS) {
-        ctx.globalAlpha = 0.55;
+        ctx.globalAlpha = 0.62;
         ctx.fillStyle = '#d7e1ef';
-        ctx.font = 'bold 11px sans-serif';
+        ctx.font = 'bold 12px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(String(c + 1), cx, gY + ARENA.STEP_NUMBER_OFFSET_Y + 6);
       }
@@ -4778,10 +4939,14 @@ export function createRenderer(canvas, options = {}) {
     ctx.restore();
 
     const mapBorderSprite = getUiSprite(BATTLE_UI.mapBorder, 1);
-    for (const bx of [-10, FL + 10]) {
+    for (const [bx, flip] of [[-25, false], [FL + 25, true]]) {
       ctx.save();
       if (mapBorderSprite) {
-        ctx.drawImage(mapBorderSprite, bx - mapBorderSprite.naturalWidth * 0.5, gY - mapBorderSprite.naturalHeight + 16);
+        const bw = mapBorderSprite.naturalWidth || 40;
+        const bh = mapBorderSprite.naturalHeight || 220;
+        ctx.translate(bx, gY + 12);
+        if (flip) { ctx.scale(-1, 1); }
+        ctx.drawImage(mapBorderSprite, -bw * 0.5, -bh, bw, bh);
       } else {
         const grad = ctx.createLinearGradient(0, gY - 220, 0, gY + 10);
         grad.addColorStop(0, 'rgba(255, 72, 48, 0)');
@@ -4804,13 +4969,14 @@ export function createRenderer(canvas, options = {}) {
     const spriteName = activeSide === 'player' ? BATTLE_UI.turnMarker1 : BATTLE_UI.turnMarker2;
     const altName = activeSide === 'player' ? BATTLE_UI.turnMarker1Alt : BATTLE_UI.turnMarker2Alt;
     const markerImg = getUiSprite(spriteName, 1) || getUiSprite(altName, 1);
-    const pulse = 0.78 + Math.sin(frameClock * 0.25) * 0.18;
+    const pulse = 0.8 + Math.sin(frameClock * 0.25) * 0.16;
 
     ctx.save();
     ctx.globalAlpha = pulse;
     if (markerImg) {
-      const mw = markerImg.naturalWidth || 150;
-      const mh = markerImg.naturalHeight || 36;
+      const mw = 150;
+      const aspect = markerImg.naturalWidth ? (markerImg.naturalHeight / markerImg.naturalWidth) : 0.24;
+      const mh = mw * aspect;
       ctx.drawImage(markerImg, cx - mw * 0.5, gY - mh * 0.45, mw, mh);
     } else {
       ctx.strokeStyle = activeSide === 'player' ? '#49e06f' : '#ff5247';
@@ -4862,7 +5028,7 @@ export function createRenderer(canvas, options = {}) {
       const startX = c * step;
 
       if (c === hoverCell) {
-        ctx.fillStyle = isRed ? 'rgba(255, 72, 56, 0.20)' : 'rgba(65, 224, 110, 0.20)';
+        ctx.fillStyle = isRed ? 'rgba(255, 72, 56, 0.20)' : 'rgba(65, 224, 110, 0.22)';
         ctx.fillRect(startX + 4, gY - 12, step - 8, 28);
       }
 
@@ -4880,24 +5046,26 @@ export function createRenderer(canvas, options = {}) {
         const cx = cellToX(c);
         const bob = Math.sin(frameClock * 0.25) * 4;
         if (highlight.mode === 'teleport' && tpArrowImg) {
-          ctx.drawImage(tpArrowImg, cx - tpArrowImg.naturalWidth * 0.5, gY - 128 + bob);
+          ctx.drawImage(tpArrowImg, cx - tpArrowImg.naturalWidth * 0.5, gY - 78 - tpArrowImg.naturalHeight * 0.5 + bob);
         } else if (guideArrowImg) {
-          ctx.drawImage(guideArrowImg, cx - guideArrowImg.naturalWidth * 0.5, gY - 120 + bob);
+          const gw = guideArrowImg.naturalWidth || 44;
+          const gh = guideArrowImg.naturalHeight || 54;
+          ctx.drawImage(guideArrowImg, cx - gw * 0.5, gY - 50 - gh * 0.5 + bob, gw, gh);
         } else if (moveArrowImg && c === hoverCell) {
-          ctx.drawImage(moveArrowImg, cx - moveArrowImg.naturalWidth * 0.5, gY - 120 + bob);
+          ctx.drawImage(moveArrowImg, cx - moveArrowImg.naturalWidth * 0.5, gY - 90 + bob);
         } else {
           ctx.save();
           ctx.strokeStyle = '#6dff8f';
           ctx.fillStyle = 'rgba(40, 190, 82, 0.35)';
           ctx.lineWidth = 2.5;
           ctx.beginPath();
-          ctx.moveTo(cx, gY - 56 + bob);
-          ctx.lineTo(cx - 16, gY - 78 + bob);
-          ctx.lineTo(cx - 6, gY - 78 + bob);
-          ctx.lineTo(cx - 6, gY - 96 + bob);
-          ctx.lineTo(cx + 6, gY - 96 + bob);
-          ctx.lineTo(cx + 6, gY - 78 + bob);
-          ctx.lineTo(cx + 16, gY - 78 + bob);
+          ctx.moveTo(cx, gY - 42 + bob);
+          ctx.lineTo(cx - 16, gY - 64 + bob);
+          ctx.lineTo(cx - 6, gY - 64 + bob);
+          ctx.lineTo(cx - 6, gY - 82 + bob);
+          ctx.lineTo(cx + 6, gY - 82 + bob);
+          ctx.lineTo(cx + 6, gY - 64 + bob);
+          ctx.lineTo(cx + 16, gY - 64 + bob);
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
@@ -5048,6 +5216,7 @@ export function createRenderer(canvas, options = {}) {
   function renderFrame(dtFrames) {
     const W = RENDER_CONSTANTS.STAGE_W;
     const H = RENDER_CONSTANTS.STAGE_H;
+    const gY = RENDER_CONSTANTS.GROUND_Y;
 
     updateCamera(dtFrames);
     ctx.clearRect(0, 0, W, H);
@@ -5063,9 +5232,9 @@ export function createRenderer(canvas, options = {}) {
     }
 
     ctx.save();
-    ctx.translate(W * 0.5 + shakeX, H * 0.5 + shakeY);
+    ctx.translate(W * 0.5 + shakeX, gY + shakeY);
     ctx.scale(cam.scale, cam.scale);
-    ctx.translate(-cam.x, -cam.y);
+    ctx.translate(-cam.x, -gY);
 
     drawFloorAndBorders();
     drawTurnMarker();
@@ -5075,8 +5244,8 @@ export function createRenderer(canvas, options = {}) {
     if (state) {
       const pX = getMechX('player');
       const eX = getMechX('enemy');
-      const pY = RENDER_CONSTANTS.GROUND_Y + getMechYOffset('player');
-      const eY = RENDER_CONSTANTS.GROUND_Y + getMechYOffset('enemy');
+      const pY = gY + getMechYOffset('player');
+      const eY = gY + getMechYOffset('enemy');
 
       for (const side of ['enemy', 'player']) {
         const m = state[side];
@@ -5246,7 +5415,7 @@ FILE: js/battle.js
 // ============ Super Mechs Web — js/battle.js (Stage 0 + Stage 1 Complete Sync) ============
 // Пошаговый бой по BMScreenBattle.as, BMBattleManager.as, BMScreenBattleInterfaceTop.as,
 // BMScreenBattleInterfaceBottom.as, BMScreenBattleOptions.as, BMBattleTimerDisplay.as,
-// BMButtonBattle.as, BMMechBattleTooltip.as (сцена 800x480 @ 30 FPS).
+// BMAutoplayAndGameSpeedPanel.as, BMButtonBattle.as, BMMechBattleTooltip.as (800x480 @ 30 FPS).
 
 import * as AI from './ai.js';
 import * as Assets from './assets.js';
@@ -5301,6 +5470,14 @@ function fmtNum(n) {
   return v.toLocaleString('en-US');
 }
 
+function detectTouchDevice() {
+  return Boolean(
+    (typeof window !== 'undefined' && 'ontouchstart' in window)
+    || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0)
+    || (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches),
+  );
+}
+
 function loadBattleOptions() {
   const defaults = { speed: 1, breathing: true, particles: 3, autoplay: false };
   try {
@@ -5339,6 +5516,11 @@ function playSfxSafe(sfxEntry) {
 
 function uiUrl(name, frame = 1) {
   return name && Assets.getUiCatalogEntry(name) ? Assets.resolveAssetUrl('ui', name, frame) : null;
+}
+
+function icoImg(statKey) {
+  const u = uiUrl(statKey, 1);
+  return u ? `<img class="bmt-ico" src="${u}" alt="">` : '';
 }
 
 function itemUrl(item) {
@@ -5388,14 +5570,14 @@ function normalizeBattleMech(raw, side, startCell) {
   const heatMax = Math.max(10, Math.round(stats.heatMax ?? stats.heaCap ?? raw?.heatMax ?? 150));
 
   const weapons = [];
-  if (Array.isArray(raw?.top)) {
-    raw.top.forEach((w, i) => {
-      if (w) { weapons.push(makeUsesObj(w, `top${i + 1}`)); }
-    });
-  }
   if (Array.isArray(raw?.side)) {
     raw.side.forEach((w, i) => {
       if (w) { weapons.push(makeUsesObj(w, `side${i + 1}`)); }
+    });
+  }
+  if (Array.isArray(raw?.top)) {
+    raw.top.forEach((w, i) => {
+      if (w) { weapons.push(makeUsesObj(w, `top${i + 1}`)); }
     });
   }
   if (weapons.length === 0 && Array.isArray(raw?.weapons)) {
@@ -5468,6 +5650,12 @@ function elementEffect(el) {
   return 'effect_getHitSpark1';
 }
 
+function damageIconByElement(el) {
+  if (el === 'EXPLOSIVE') { return STAT_ICONS.expDmg; }
+  if (el === 'ELECTRIC') { return STAT_ICONS.eleDmg; }
+  return STAT_ICONS.phyDmg;
+}
+
 // ---------- Battle Engine ----------
 export class Battle {
   constructor(cfg = {}) {
@@ -5504,7 +5692,7 @@ export class Battle {
       enemy: enemyMech,
     };
 
-    this.submenu = 'menu'; // 'menu' | 'weapons' | 'movement' | 'specials' | 'teleport'
+    this.submenu = 'menu'; // 'menu' | 'weapons' | 'movement' | 'moveToStep' | 'specials' | 'teleport'
     this.busy = false;
     this.turnSecondsLeft = BATTLE.TURN_TIMER_SECONDS;
     this.lastTickSoundSec = -1;
@@ -5761,6 +5949,10 @@ export class Battle {
   }
 
   async start() {
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.toggle('is-touch', detectTouchDevice());
+    }
+
     await Assets.loadUiCatalog();
     if (this.destroyed) { return; }
 
@@ -5786,23 +5978,35 @@ export class Battle {
   }
 
   setupStaticIcons() {
-    const setBtnIcon = (btn, uiName, fallbackTxt) => {
+    const setBtnIcon = (btn, bgSkinName, iconName, fallbackTxt) => {
       if (!btn) { return; }
-      const url = uiUrl(uiName, 1);
-      if (url) {
-        btn.innerHTML = `<img src="${url}" alt="${fallbackTxt}">`;
+      const bgUrl = uiUrl(bgSkinName, 1);
+      const iconUrl = uiUrl(iconName, 1);
+      if (bgUrl) {
+        btn.classList.add('has-skin');
+        btn.style.backgroundImage = `url("${bgUrl}")`;
+      } else {
+        btn.classList.remove('has-skin');
+        btn.style.backgroundImage = '';
+      }
+      if (iconUrl) {
+        btn.innerHTML = `<img src="${iconUrl}" alt="${fallbackTxt}">`;
       } else if (fallbackTxt) {
         btn.textContent = fallbackTxt;
       }
     };
-    setBtnIcon(this.dom.btnZoomIn, BATTLE_UI.zoomIn, '+');
-    setBtnIcon(this.dom.btnZoomOut, BATTLE_UI.zoomOut, '−');
-    setBtnIcon(this.dom.btnOptions, BATTLE_UI.options, '⚙');
-    setBtnIcon(this.dom.btnLeave, BATTLE_UI.quit, '✕');
+
+    setBtnIcon(this.dom.btnZoomIn, BATTLE_UI.topBtnBg, BATTLE_UI.zoomIn, '+');
+    setBtnIcon(this.dom.btnZoomOut, BATTLE_UI.topBtnBg, BATTLE_UI.zoomOut, '−');
+    setBtnIcon(this.dom.btnOptions, BATTLE_UI.topBtnBg, BATTLE_UI.options, '⚙');
+    setBtnIcon(this.dom.btnLeave, BATTLE_UI.topBtnQuitBg, BATTLE_UI.quit, '✕');
 
     const ohUrl = uiUrl(BATTLE_UI.overheat, 1);
     for (const el of [this.dom.pOverheat, this.dom.eOverheat]) {
-      if (el && ohUrl) { el.style.backgroundImage = `url("${ohUrl}")`; }
+      if (el && ohUrl) {
+        el.classList.add('has-skin');
+        el.style.backgroundImage = `url("${ohUrl}")`;
+      }
     }
 
     const eIconUrl = uiUrl(STAT_ICONS.energy, 1);
@@ -5813,6 +6017,38 @@ export class Battle {
     for (const img of [this.dom.pIconHeat, this.dom.eIconHeat]) {
       if (img && hIconUrl) { img.src = hIconUrl; }
     }
+  }
+
+  bindSideCtrlSkin(btn, getSkinName, fallbackHtml) {
+    if (!btn) { return; }
+    const skin = getSkinName();
+    const u1 = uiUrl(skin, 1);
+    if (!u1) {
+      btn.classList.remove('has-skin');
+      btn.innerHTML = fallbackHtml();
+      return;
+    }
+    btn.classList.add('has-skin');
+    btn.innerHTML = `<img class="b-side-ctrl-img" src="${u1}" alt="">`;
+  }
+
+  bindSideCtrlEvents(btn, getSkinName) {
+    if (!btn) { return; }
+    const setFrame = (frame) => {
+      const img = btn.querySelector('.b-side-ctrl-img');
+      if (!img) { return; }
+      const u = uiUrl(getSkinName(), frame);
+      if (u) { img.src = u; }
+    };
+    const on = (ev, fn) => {
+      btn.addEventListener(ev, fn);
+      this.unsubFns.push(() => btn.removeEventListener(ev, fn));
+    };
+    on('pointerenter', (e) => { if (e.pointerType !== 'touch') { setFrame(2); } });
+    on('pointerleave', () => setFrame(1));
+    on('pointerdown', () => setFrame(3));
+    on('pointerup', () => setFrame(1));
+    on('pointercancel', () => setFrame(1));
   }
 
   bindEvents() {
@@ -5839,6 +6075,15 @@ export class Battle {
       playSfxSafe(SFX.click);
       this.forfeit();
     });
+
+    this.bindSideCtrlEvents(
+      this.dom.btnAutoplay,
+      () => (this.autoplay ? BATTLE_UI.autopilotOff : BATTLE_UI.autopilotOn),
+    );
+    this.bindSideCtrlEvents(
+      this.dom.btnSpeed,
+      () => (this.speedMultiplier === 2 ? BATTLE_UI.speed2x : BATTLE_UI.speed1x),
+    );
 
     on(this.dom.btnAutoplay, 'click', () => {
       playSfxSafe(SFX.click);
@@ -5905,7 +6150,7 @@ export class Battle {
       window.showScreen?.('menu');
     });
 
-    // Top HUD bar & resist tooltips
+    // Top HUD bar tooltips
     const topBars = document.querySelectorAll('#battle-top [data-hud-tip]');
     topBars.forEach((el) => {
       on(el, 'pointerenter', () => this.showHudBarTooltip(el.dataset.hudTip));
@@ -5916,7 +6161,7 @@ export class Battle {
       });
     });
 
-    // Arena canvas pointer move & tap (teleport + movement cells)
+    // Arena canvas pointer move & tap (teleport + movement / moveToStep cells)
     on(this.canvas, 'pointermove', (e) => {
       if (!this.renderer || this.state.turn !== 'player') { return; }
       const c = this.renderer.screenToCell(e.clientX);
@@ -5940,7 +6185,7 @@ export class Battle {
         return;
       }
 
-      if (this.submenu === 'movement') {
+      if (this.submenu === 'movement' || this.submenu === 'moveToStep') {
         for (const dir of [-1, 1]) {
           if (this.canWalk('player', dir) && this.getWalkTarget('player', dir) === cell) {
             this.executePlayerAction({ type: 'walk', dir });
@@ -5978,9 +6223,10 @@ export class Battle {
   }
 
   syncOptionsModal() {
-    const s = Audio.getSettings();
-    if (this.dom.optMusic) { this.dom.optMusic.textContent = `Музыка: ${s.music ? 'вкл' : 'выкл'}`; }
-    if (this.dom.optSfx) { this.dom.optSfx.textContent = `Звуки: ${s.sfx ? 'вкл' : 'выкл'}`; }
+    const musicOn = Audio.isMusicEnabled();
+    const sfxOn = Audio.isSfxEnabled();
+    if (this.dom.optMusic) { this.dom.optMusic.textContent = `Музыка: ${musicOn ? 'вкл' : 'выкл'}`; }
+    if (this.dom.optSfx) { this.dom.optSfx.textContent = `Звуки: ${sfxOn ? 'вкл' : 'выкл'}`; }
     if (this.dom.optBreathing) { this.dom.optBreathing.textContent = `Дыхание мехов: ${this.breathingEnabled ? 'вкл' : 'выкл'}`; }
     if (this.dom.optParticlesLabel) { this.dom.optParticlesLabel.textContent = PARTICLE_LABELS[this.particlesLevel] || 'Выс.'; }
     if (this.dom.optSpeed) { this.dom.optSpeed.textContent = `Скорость боя: ${this.speedMultiplier}x`; }
@@ -5989,13 +6235,19 @@ export class Battle {
   syncAutoplayPanel() {
     if (this.dom.btnAutoplay) {
       this.dom.btnAutoplay.classList.toggle('active', this.autoplay);
-      const sp = this.dom.btnAutoplay.querySelector('span');
-      if (sp) { sp.textContent = this.autoplay ? 'ON' : 'OFF'; }
+      this.bindSideCtrlSkin(
+        this.dom.btnAutoplay,
+        () => (this.autoplay ? BATTLE_UI.autopilotOff : BATTLE_UI.autopilotOn),
+        () => `AUTO<br><span>${this.autoplay ? 'ON' : 'OFF'}</span>`,
+      );
     }
     if (this.dom.btnSpeed) {
       this.dom.btnSpeed.classList.toggle('fast', this.speedMultiplier === 2);
-      const sp = this.dom.btnSpeed.querySelector('span');
-      if (sp) { sp.textContent = `${this.speedMultiplier}x`; }
+      this.bindSideCtrlSkin(
+        this.dom.btnSpeed,
+        () => (this.speedMultiplier === 2 ? BATTLE_UI.speed2x : BATTLE_UI.speed1x),
+        () => `SPEED<br><span>${this.speedMultiplier}x</span>`,
+      );
     }
   }
 
@@ -6676,8 +6928,11 @@ export class Battle {
       const ratio = m.heatMax > 0 ? m.heat / m.heatMax : 0;
       if (ratio >= ANIM.OVERHEAT_WARNING_RATIO_SLOW) {
         ohEl.hidden = false;
-        ohEl.classList.toggle('fast', ratio >= ANIM.OVERHEAT_WARNING_RATIO_FAST);
-        ohEl.classList.toggle('slow', ratio < ANIM.OVERHEAT_WARNING_RATIO_FAST);
+        const isFast = ratio >= ANIM.OVERHEAT_WARNING_RATIO_FAST;
+        ohEl.classList.toggle('fast', isFast);
+        ohEl.classList.toggle('slow', !isFast);
+        const ohFrameUrl = uiUrl(BATTLE_UI.overheat, isFast ? 3 : 2) || uiUrl(BATTLE_UI.overheat, 1);
+        if (ohFrameUrl) { ohEl.style.backgroundImage = `url("${ohFrameUrl}")`; }
       } else {
         ohEl.hidden = true;
       }
@@ -6722,7 +6977,7 @@ export class Battle {
     }
   }
 
-  // ---------- BMMechBattleTooltip (Left & Right preview cards) ----------
+  // ---------- BMMechBattleTooltip (Left & Right preview cards with STAT_ICONS) ----------
   computeWeaponPreview(w, isStomp = false) {
     const m = this.state.player;
     const o = this.state.enemy;
@@ -6755,22 +7010,37 @@ export class Battle {
     const bf = (s.backfire || 0) + (s.hpCost || 0);
 
     let leftHtml = `<div class="bmt-title">${w.name}</div>`;
-    leftHtml += `<div class="bmt-row"><span class="bmt-k">Дальность:</span><span class="bmt-v">${rMin === rMax ? rMin : `${rMin}–${rMax}`}</span></div>`;
-    if (eCost > 0) { leftHtml += `<div class="bmt-row"><span class="bmt-k">Энергия:</span><span class="bmt-v ene">−${eCost}</span></div>`; }
-    if (hCost > 0) { leftHtml += `<div class="bmt-row"><span class="bmt-k">Нагрев:</span><span class="bmt-v hea">+${hCost}</span></div>`; }
-    if (bf > 0) { leftHtml += `<div class="bmt-row"><span class="bmt-k">Отдача HP:</span><span class="bmt-v dmg">−${bf}</span></div>`; }
-    if (w.maxUses > 0) { leftHtml += `<div class="bmt-row"><span class="bmt-k">Заряды:</span><span class="bmt-v">${w.usesLeft}/${w.maxUses}</span></div>`; }
-    if (s.advance) { leftHtml += `<div class="bmt-row"><span class="bmt-k">Рывок вперёд:</span><span class="bmt-v ok">+${s.advance}</span></div>`; }
-    if (s.retreat) { leftHtml += `<div class="bmt-row"><span class="bmt-k">Отскок назад:</span><span class="bmt-v ok">−${s.retreat}</span></div>`; }
+    leftHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.range)}Дальность:</span><span class="bmt-v">${rMin === rMax ? rMin : `${rMin}–${rMax}`}</span></div>`;
+    if (bf > 0) { leftHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.backfire)}Отдача HP:</span><span class="bmt-v dmg">−${bf}</span></div>`; }
+    if (hCost > 0) { leftHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.heat)}Нагрев:</span><span class="bmt-v hea">+${hCost}</span></div>`; }
+    if (eCost > 0) { leftHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.energy)}Энергия:</span><span class="bmt-v ene">−${eCost}</span></div>`; }
+    if (s.advance) { leftHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.advance)}Рывок:</span><span class="bmt-v ok">+${s.advance}</span></div>`; }
+    if (s.retreat) { leftHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.recoil)}Отход:</span><span class="bmt-v ok">−${s.retreat}</span></div>`; }
+    if (w.maxUses > 0) {
+      let pips = '';
+      for (let i = 0; i < Math.min(5, w.maxUses); i++) {
+        pips += `<span class="b-use-pip${i < w.usesLeft ? '' : ' used'}"></span>`;
+      }
+      leftHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.uses)}Заряды:</span><span class="bmt-uses">${pips}</span></div>`;
+    }
 
     let rightHtml = `<div class="bmt-title">${o.name}</div>`;
     if (dmgMax > 0) {
-      rightHtml += `<div class="bmt-row"><span class="bmt-k">Урон HP:</span><span class="bmt-v dmg">${dmgMin === dmgMax ? `−${dmgMin}` : `−${dmgMin}..${dmgMax}`}</span></div>`;
+      const dmgIco = icoImg(damageIconByElement(w.element));
+      rightHtml += `<div class="bmt-row"><span class="bmt-k">${dmgIco}Урон HP:</span><span class="bmt-v dmg">${dmgMin === dmgMax ? `−${dmgMin}` : `−${dmgMin}..${dmgMax}`}</span></div>`;
+      const resKey = w.element === 'EXPLOSIVE' ? STAT_ICONS.expRes : (w.element === 'ELECTRIC' ? STAT_ICONS.eleRes : STAT_ICONS.phyRes);
+      const resVal = w.element === 'EXPLOSIVE' ? o.expRes : (w.element === 'ELECTRIC' ? o.eleRes : o.phyRes);
+      if (resVal !== 0) {
+        rightHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(resKey)}Сопр. цели:</span><span class="bmt-v">${resVal}</span></div>`;
+      }
     }
-    if (eneDmg) { rightHtml += `<div class="bmt-row"><span class="bmt-k">Сжиг. EN:</span><span class="bmt-v ene">−${eneDmg}</span></div>`; }
-    if (heaDmg) { rightHtml += `<div class="bmt-row"><span class="bmt-k">Нагрев цели:</span><span class="bmt-v hea">+${heaDmg}</span></div>`; }
-    if (s.push) { rightHtml += `<div class="bmt-row"><span class="bmt-k">Отброс:</span><span class="bmt-v">${s.push}</span></div>`; }
-    if (s.pull) { rightHtml += `<div class="bmt-row"><span class="bmt-k">Притяж.:</span><span class="bmt-v">${s.pull}</span></div>`; }
+    if (eneDmg) { rightHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.eneDmg)}Сжиг. EN:</span><span class="bmt-v ene">−${eneDmg}</span></div>`; }
+    if (heaDmg) { rightHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.heaDmg)}Нагрев цели:</span><span class="bmt-v hea">+${heaDmg}</span></div>`; }
+    if (s.phyResDmg) { rightHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.phyResDmg)}Сброс физ.:</span><span class="bmt-v dmg">−${rangeText(s.phyResDmg)}</span></div>`; }
+    if (s.expResDmg) { rightHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.expResDmg)}Сброс взр.:</span><span class="bmt-v dmg">−${rangeText(s.expResDmg)}</span></div>`; }
+    if (s.eleResDmg) { rightHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.eleResDmg)}Сброс электр.:</span><span class="bmt-v dmg">−${rangeText(s.eleResDmg)}</span></div>`; }
+    if (s.push) { rightHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.push)}Отброс:</span><span class="bmt-v">${s.push}</span></div>`; }
+    if (s.pull) { rightHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.pull)}Притяж.:</span><span class="bmt-v">${s.pull}</span></div>`; }
     if (!inRange) {
       rightHtml += `<div class="bmt-warn">Вне дальности (дист. ${dist})</div>`;
     } else if (!isStomp && m.energy < eCost) {
@@ -6850,7 +7120,7 @@ export class Battle {
         mode: b.kind,
         hologramCell: target,
         targetInRange: false,
-        leftHtml: `<div class="bmt-title">${b.label}</div><div class="bmt-row"><span class="bmt-k">Шагов:</span><span class="bmt-v ok">${b.kind === 'walk' ? m.walk : m.jump}</span></div><div class="bmt-row"><span class="bmt-k">Цена:</span><span class="bmt-v">1 ОД</span></div>`,
+        leftHtml: `<div class="bmt-title">${b.label}</div><div class="bmt-row"><span class="bmt-k">${icoImg(b.kind === 'walk' ? STAT_ICONS.walk : STAT_ICONS.jump)}Шагов:</span><span class="bmt-v ok">${b.kind === 'walk' ? m.walk : m.jump}</span></div><div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.ap)}Цена:</span><span class="bmt-v">1 ОД</span></div>`,
         rightHtml: null,
       };
     }
@@ -6887,7 +7157,7 @@ export class Battle {
         mode: 'teleport',
         hologramCell: null,
         targetInRange: false,
-        leftHtml: `<div class="bmt-title">Телепорт</div><div class="bmt-row"><span class="bmt-k">Энергия:</span><span class="bmt-v ene">−${m.teleporter?.stats?.eneCost || 0}</span></div>`,
+        leftHtml: `<div class="bmt-title">Телепорт</div><div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.energy)}Энергия:</span><span class="bmt-v ene">−${m.teleporter?.stats?.eneCost || 0}</span></div>`,
         rightHtml: null,
       };
     }
@@ -6900,7 +7170,7 @@ export class Battle {
         mode: 'move',
         hologramCell: null,
         targetInRange: false,
-        leftHtml: `<div class="bmt-title">Охлаждение</div><div class="bmt-row"><span class="bmt-k">Сброс нагрева:</span><span class="bmt-v ok">−${cooled}</span></div><div class="bmt-row"><span class="bmt-k">Цена:</span><span class="bmt-v">1 ОД</span></div>`,
+        leftHtml: `<div class="bmt-title">Охлаждение</div><div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.heat)}Сброс нагрева:</span><span class="bmt-v ok">−${cooled}</span></div><div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.ap)}Цена:</span><span class="bmt-v">1 ОД</span></div>`,
         rightHtml: null,
       };
     }
@@ -6924,6 +7194,190 @@ export class Battle {
     this.showMechBattleTooltip(pv.leftHtml, pv.rightHtml);
   }
 
+  // ---------- Action Builders (BMScreenBattleInterfaceBottom.as) ----------
+  makeMoveBtn(kind, dir) {
+    const m = this.state.player;
+    const isLeft = dir < 0;
+    const enabled = kind === 'walk' ? this.canWalk('player', dir) : this.canJump('player', dir);
+    const icon = kind === 'walk'
+      ? (isLeft ? ACTION_ICONS.walkLeft : ACTION_ICONS.walkRight)
+      : (isLeft ? ACTION_ICONS.jumpLeft : ACTION_ICONS.jumpRight);
+    const fallbackIcon = isLeft ? (kind === 'walk' ? ACTION_ICONS.walkRight : ACTION_ICONS.jumpRight) : null;
+    const label = `${kind === 'walk' ? 'Шаг' : 'Прыжок'} ${isLeft ? 'влево' : 'вправо'} (${kind === 'walk' ? m.walk : m.jump})`;
+    return {
+      kind,
+      dir,
+      icon,
+      fallbackIcon,
+      fallbackMirror: isLeft,
+      label,
+      disabled: !enabled,
+      blockReason: enabled ? null : 'blockedMove',
+      onClick: () => {
+        if (!enabled) { this.showError('Путь заблокирован'); return; }
+        this.executePlayerAction({ type: kind, dir });
+      },
+    };
+  }
+
+  makeWeaponBtn(w) {
+    const reason = this.getWeaponBlockReason('player', w);
+    return {
+      kind: 'weapon',
+      weapon: w,
+      item: w.item,
+      label: `${w.name} · Дал. ${rangeText(w.stats?.range)}`,
+      disabled: Boolean(reason),
+      blockReason: reason,
+      usesLeft: w.usesLeft,
+      maxUses: w.maxUses,
+      onClick: () => {
+        if (reason) {
+          this.showError(reason === 'outOfRange' ? 'Цель вне дальности' : reason === 'notEnoughEnergy' ? 'Недостаточно энергии' : reason === 'usesDepleted' ? 'Заряды закончились' : reason === 'alreadyFired' ? 'Уже использовано в этом ходу' : 'Действие недоступно');
+          return;
+        }
+        this.executePlayerAction({ type: 'weapon', weapon: w });
+      },
+    };
+  }
+
+  makeStompBtn() {
+    const m = this.state.player;
+    if (!m.stomp) { return null; }
+    const reason = this.getStompReason('player');
+    return {
+      kind: 'stomp',
+      weapon: m.stomp,
+      icon: ACTION_ICONS.stomp,
+      label: `${m.stomp.name} · Дал. ${rangeText(m.stomp.stats?.range)}`,
+      disabled: Boolean(reason),
+      blockReason: reason,
+      onClick: () => {
+        if (reason) {
+          this.showError(reason === 'outOfRange' ? 'Топот работает только вплотную' : 'Действие недоступно');
+          return;
+        }
+        this.executePlayerAction({ type: 'stomp', weapon: m.stomp });
+      },
+    };
+  }
+
+  makeSpecialBtns() {
+    const m = this.state.player;
+    const out = [];
+    if (m.drone) {
+      out.push({
+        kind: 'drone',
+        icon: ACTION_ICONS.drone,
+        label: m.drone.active ? 'Дрон: ВКЛ' : 'Дрон: ВЫКЛ',
+        droneState: m.drone.active ? 'on' : 'off',
+        onClick: () => this.executePlayerAction({ type: 'drone' }),
+      });
+    }
+    if (m.teleporter) {
+      const r = this.getSpecialBlockReason('player', 'teleporter');
+      out.push({
+        kind: 'teleport',
+        icon: ACTION_ICONS.teleport,
+        label: 'Телепорт',
+        disabled: Boolean(r),
+        blockReason: r,
+        usesLeft: m.teleporter.usesLeft,
+        maxUses: m.teleporter.maxUses,
+        onClick: () => {
+          if (r) { this.showError('Телепорт сейчас недоступен'); return; }
+          this.submenu = 'teleport';
+          this.renderer?.setHighlight(this.getTeleportCells('player'), 'green', 'teleport');
+          this.renderBottomBar();
+        },
+      });
+    }
+    if (m.charge) {
+      const r = this.getSpecialBlockReason('player', 'charge');
+      out.push({
+        kind: 'charge',
+        icon: ACTION_ICONS.charge,
+        label: 'Рывок (Charge)',
+        disabled: Boolean(r),
+        blockReason: r,
+        usesLeft: m.charge.usesLeft,
+        maxUses: m.charge.maxUses,
+        onClick: () => {
+          if (r) { this.showError('Рывок сейчас недоступен'); return; }
+          this.executePlayerAction({ type: 'charge' });
+        },
+      });
+    }
+    if (m.hook) {
+      const r = this.getSpecialBlockReason('player', 'hook');
+      out.push({
+        kind: 'hook',
+        icon: ACTION_ICONS.hook,
+        label: 'Гарпун (Hook)',
+        disabled: Boolean(r),
+        blockReason: r,
+        usesLeft: m.hook.usesLeft,
+        maxUses: m.hook.maxUses,
+        onClick: () => {
+          if (r) { this.showError('Гарпун сейчас недоступен'); return; }
+          this.executePlayerAction({ type: 'hook' });
+        },
+      });
+    }
+    return out;
+  }
+
+  makeShutdownBtn() {
+    const m = this.state.player;
+    return {
+      kind: 'cooldown',
+      icon: ACTION_ICONS.shutDown,
+      label: m.heat > 0 ? `Охлаждение (−${Math.min(m.heat, m.heatCooling)} тепла)` : 'Пропуск хода',
+      disabled: m.ap < 1 || m.shutdown,
+      onClick: () => this.executePlayerAction({ type: m.heat > 0 ? 'cooldown' : 'skip' }),
+    };
+  }
+
+  collectMoveToStepCells() {
+    const valid = [];
+    for (const d of [-1, 1]) {
+      const wC = this.getWalkTarget('player', d);
+      const jC = this.getJumpTarget('player', d);
+      if (this.canWalk('player', d) && wC !== null) { valid.push(wC); }
+      if (this.canJump('player', d) && jC !== null && !valid.includes(jC)) { valid.push(jC); }
+    }
+    return valid;
+  }
+
+  buildTotalActions() {
+    const m = this.state.player;
+    const total = [];
+    if (m.walk > 0 || m.jump > 0) {
+      if (m.jump > 0) {
+        total.push(this.makeMoveBtn('jump', -1));
+        total.push(this.makeMoveBtn('walk', -1));
+        total.push(this.makeMoveBtn('walk', 1));
+        total.push(this.makeMoveBtn('jump', 1));
+      } else if (m.walk > 1) {
+        total.push({
+          icon: ACTION_ICONS.movement,
+          label: 'Перемещение',
+          disabled: !this.canWalk('player', -1) && !this.canWalk('player', 1),
+          onClick: () => { this.submenu = 'moveToStep'; this.renderBottomBar(); },
+        });
+      } else {
+        total.push(this.makeMoveBtn('walk', -1));
+        total.push(this.makeMoveBtn('walk', 1));
+      }
+    }
+    for (const w of m.weapons) { total.push(this.makeWeaponBtn(w)); }
+    total.push(...this.makeSpecialBtns());
+    const stomp = this.makeStompBtn();
+    if (stomp) { total.push(stomp); }
+    total.push(this.makeShutdownBtn());
+    return total;
+  }
+
   renderBottomBar() {
     const bottom = this.dom.bottom;
     const container = this.dom.buttons;
@@ -6940,40 +7394,91 @@ export class Battle {
     }
 
     const m = this.state.player;
-    const slots = [];
+    const totalActions = this.buildTotalActions();
+    const expanded = totalActions.length <= BATTLE.MAX_BUTTONS_WITH_AUTOPILOT;
+    let slots = [];
 
-    if (this.submenu === 'menu') {
-      const hasWeapons = m.weapons.some((w) => this.canUseWeapon('player', w)) || this.canStomp('player');
+    if (this.submenu === 'teleport') {
+      slots.push({
+        icon: ACTION_ICONS.cancel,
+        label: 'Отмена телепорта',
+        isCancel: true,
+        onClick: () => {
+          this.submenu = expanded ? 'menu' : 'specials';
+          this.clearPreviews();
+          this.renderBottomBar();
+        },
+      });
+      this.setInfoText('Нажмите на подсвеченную клетку арены для телепорта');
+    } else if (this.submenu === 'moveToStep') {
+      slots.push({
+        icon: ACTION_ICONS.cancel,
+        label: 'Отмена',
+        isCancel: true,
+        onClick: () => {
+          this.submenu = 'menu';
+          this.clearPreviews();
+          this.renderBottomBar();
+        },
+      });
+      this.renderer?.setHighlight(this.collectMoveToStepCells(), 'green', 'move');
+      this.setInfoText('Нажмите на подсвеченную клетку арены');
+    } else if (expanded && this.submenu === 'menu') {
+      slots = totalActions;
+      this.setInfoText('Выберите действие');
+    } else if (this.submenu === 'menu') {
+      const hasWeapons = m.weapons.some((w) => this.canUseWeapon('player', w));
       const hasMoves = this.canWalk('player', -1) || this.canWalk('player', 1) || this.canJump('player', -1) || this.canJump('player', 1);
-      const hasSpecials = this.canUseCharge('player') || this.canUseHook('player') || this.canUseTeleporter('player') || this.canToggleDrone('player');
+      const hasSpecials = m.charge || m.hook || m.teleporter || m.drone;
 
-      slots.push({
-        icon: ACTION_ICONS.weapons,
-        label: 'Оружие',
-        disabled: m.weapons.length === 0 && !m.stomp,
-        dim: !hasWeapons,
-        onClick: () => { this.submenu = 'weapons'; this.renderBottomBar(); },
-      });
-      slots.push({
-        icon: ACTION_ICONS.movement,
-        label: 'Перемещение',
-        disabled: !hasMoves,
-        onClick: () => { this.submenu = 'movement'; this.renderBottomBar(); },
-      });
-      slots.push({
-        icon: ACTION_ICONS.specials,
-        label: 'Спецспособности',
-        disabled: !m.charge && !m.hook && !m.teleporter && !m.drone,
-        dim: !hasSpecials,
-        onClick: () => { this.submenu = 'specials'; this.renderBottomBar(); },
-      });
-      slots.push({
-        kind: 'cooldown',
-        icon: ACTION_ICONS.shutDown,
-        label: m.heat > 0 ? `Охлаждение (−${Math.min(m.heat, m.heatCooling)} тепла)` : 'Пропуск хода',
-        disabled: m.ap < 1 || m.shutdown,
-        onClick: () => this.executePlayerAction({ type: m.heat > 0 ? 'cooldown' : 'skip' }),
-      });
+      // Exact BMScreenBattleInterfaceBottom.as menu order:
+      // movement -> weapons -> specials -> (kits/blank) -> stomp -> shutDown
+      if (m.walk > 0 || m.jump > 0) {
+        slots.push({
+          icon: ACTION_ICONS.movement,
+          label: 'Перемещение',
+          disabled: !hasMoves,
+          onClick: () => {
+            if (m.jump === 0 || (m.walk >= 2 && m.jump >= 3)) {
+              this.submenu = 'moveToStep';
+            } else {
+              this.submenu = 'movement';
+            }
+            this.renderBottomBar();
+          },
+        });
+      } else {
+        slots.push({ blank: true });
+      }
+
+      if (m.weapons.length > 0) {
+        slots.push({
+          icon: ACTION_ICONS.weapons,
+          label: 'Оружие',
+          disabled: false,
+          dim: !hasWeapons,
+          onClick: () => { this.submenu = 'weapons'; this.renderBottomBar(); },
+        });
+      } else {
+        slots.push({ blank: true });
+      }
+
+      if (hasSpecials) {
+        slots.push({
+          icon: ACTION_ICONS.specials,
+          label: 'Спецспособности',
+          disabled: false,
+          onClick: () => { this.submenu = 'specials'; this.renderBottomBar(); },
+        });
+      } else {
+        slots.push({ blank: true });
+      }
+
+      slots.push({ blank: true }); // kits slot placeholder
+
+      const stomp = this.makeStompBtn();
+      slots.push(stomp || { blank: true });
+      slots.push(this.makeShutdownBtn());
       this.setInfoText('Выберите действие');
     } else if (this.submenu === 'weapons') {
       slots.push({
@@ -6982,44 +7487,7 @@ export class Battle {
         isBack: true,
         onClick: () => { this.submenu = 'menu'; this.clearPreviews(); this.renderBottomBar(); },
       });
-      for (const w of m.weapons) {
-        const reason = this.getWeaponBlockReason('player', w);
-        slots.push({
-          kind: 'weapon',
-          weapon: w,
-          item: w.item,
-          label: `${w.name} · Дал. ${rangeText(w.stats?.range)}`,
-          disabled: Boolean(reason),
-          blockReason: reason,
-          usesLeft: w.usesLeft,
-          maxUses: w.maxUses,
-          onClick: () => {
-            if (reason) {
-              this.showError(reason === 'outOfRange' ? 'Цель вне дальности' : reason === 'notEnoughEnergy' ? 'Недостаточно энергии' : reason === 'usesDepleted' ? 'Заряды закончились' : reason === 'alreadyFired' ? 'Уже использовано в этом ходу' : 'Действие недоступно');
-              return;
-            }
-            this.executePlayerAction({ type: 'weapon', weapon: w });
-          },
-        });
-      }
-      if (m.stomp) {
-        const reason = this.getStompReason('player');
-        slots.push({
-          kind: 'stomp',
-          weapon: m.stomp,
-          icon: ACTION_ICONS.stomp,
-          label: `${m.stomp.name} · Дал. ${rangeText(m.stomp.stats?.range)}`,
-          disabled: Boolean(reason),
-          blockReason: reason,
-          onClick: () => {
-            if (reason) {
-              this.showError(reason === 'outOfRange' ? 'Топот работает только вплотную' : 'Действие недоступно');
-              return;
-            }
-            this.executePlayerAction({ type: 'stomp', weapon: m.stomp });
-          },
-        });
-      }
+      for (const w of m.weapons) { slots.push(this.makeWeaponBtn(w)); }
       this.setInfoText('Выберите оружие');
     } else if (this.submenu === 'movement') {
       slots.push({
@@ -7028,35 +7496,11 @@ export class Battle {
         isBack: true,
         onClick: () => { this.submenu = 'menu'; this.clearPreviews(); this.renderBottomBar(); },
       });
-      const addM = (icon, fallbackIcon, mirrorFallback, label, dir, kind, enabled) => {
-        slots.push({
-          kind,
-          dir,
-          icon,
-          fallbackIcon,
-          fallbackMirror: mirrorFallback,
-          label,
-          disabled: !enabled,
-          blockReason: enabled ? null : 'blockedMove',
-          onClick: () => {
-            if (!enabled) { this.showError('Путь заблокирован'); return; }
-            this.executePlayerAction({ type: kind, dir });
-          },
-        });
-      };
-      addM(ACTION_ICONS.walkLeft, ACTION_ICONS.walkRight, true, `Шаг влево (${m.walk})`, -1, 'walk', this.canWalk('player', -1));
-      addM(ACTION_ICONS.walkRight, null, false, `Шаг вправо (${m.walk})`, 1, 'walk', this.canWalk('player', 1));
-      addM(ACTION_ICONS.jumpLeft, ACTION_ICONS.jumpRight, true, `Прыжок влево (${m.jump})`, -1, 'jump', this.canJump('player', -1));
-      addM(ACTION_ICONS.jumpRight, null, false, `Прыжок вправо (${m.jump})`, 1, 'jump', this.canJump('player', 1));
-
-      const validCells = [];
-      for (const d of [-1, 1]) {
-        const wC = this.getWalkTarget('player', d);
-        const jC = this.getJumpTarget('player', d);
-        if (this.canWalk('player', d) && wC !== null) { validCells.push(wC); }
-        if (this.canJump('player', d) && jC !== null && !validCells.includes(jC)) { validCells.push(jC); }
-      }
-      this.renderer?.setHighlight(validCells, 'green', 'move');
+      slots.push(m.jump > 0 ? this.makeMoveBtn('jump', -1) : { blank: true });
+      slots.push(this.makeMoveBtn('walk', -1));
+      slots.push(this.makeMoveBtn('walk', 1));
+      slots.push(m.jump > 0 ? this.makeMoveBtn('jump', 1) : { blank: true });
+      this.renderer?.setHighlight(this.collectMoveToStepCells(), 'green', 'move');
       this.setInfoText('Выберите направление или нажмите на клетку');
     } else if (this.submenu === 'specials') {
       slots.push({
@@ -7065,82 +7509,8 @@ export class Battle {
         isBack: true,
         onClick: () => { this.submenu = 'menu'; this.clearPreviews(); this.renderBottomBar(); },
       });
-      if (m.charge) {
-        const r = this.getSpecialBlockReason('player', 'charge');
-        slots.push({
-          kind: 'charge',
-          item: m.charge.item,
-          icon: ACTION_ICONS.charge,
-          label: 'Рывок (Charge)',
-          disabled: Boolean(r),
-          blockReason: r,
-          usesLeft: m.charge.usesLeft,
-          maxUses: m.charge.maxUses,
-          onClick: () => {
-            if (r) { this.showError('Рывок сейчас недоступен'); return; }
-            this.executePlayerAction({ type: 'charge' });
-          },
-        });
-      }
-      if (m.hook) {
-        const r = this.getSpecialBlockReason('player', 'hook');
-        slots.push({
-          kind: 'hook',
-          item: m.hook.item,
-          icon: ACTION_ICONS.hook,
-          label: 'Гарпун (Hook)',
-          disabled: Boolean(r),
-          blockReason: r,
-          usesLeft: m.hook.usesLeft,
-          maxUses: m.hook.maxUses,
-          onClick: () => {
-            if (r) { this.showError('Гарпун сейчас недоступен'); return; }
-            this.executePlayerAction({ type: 'hook' });
-          },
-        });
-      }
-      if (m.teleporter) {
-        const r = this.getSpecialBlockReason('player', 'teleporter');
-        slots.push({
-          kind: 'teleport',
-          item: m.teleporter.item,
-          icon: ACTION_ICONS.teleport,
-          label: 'Телепорт',
-          disabled: Boolean(r),
-          blockReason: r,
-          usesLeft: m.teleporter.usesLeft,
-          maxUses: m.teleporter.maxUses,
-          onClick: () => {
-            if (r) { this.showError('Телепорт сейчас недоступен'); return; }
-            this.submenu = 'teleport';
-            this.renderer?.setHighlight(this.getTeleportCells('player'), 'green', 'teleport');
-            this.renderBottomBar();
-          },
-        });
-      }
-      if (m.drone) {
-        slots.push({
-          kind: 'drone',
-          item: m.drone.item,
-          icon: ACTION_ICONS.drone,
-          label: m.drone.active ? 'Дрон: ВКЛ' : 'Дрон: ВЫКЛ',
-          droneState: m.drone.active ? 'on' : 'off',
-          onClick: () => this.executePlayerAction({ type: 'drone' }),
-        });
-      }
+      slots.push(...this.makeSpecialBtns());
       this.setInfoText('Спецспособности');
-    } else if (this.submenu === 'teleport') {
-      slots.push({
-        icon: ACTION_ICONS.cancel,
-        label: 'Отмена телепорта',
-        isCancel: true,
-        onClick: () => {
-          this.submenu = 'specials';
-          this.clearPreviews();
-          this.renderBottomBar();
-        },
-      });
-      this.setInfoText('Нажмите на подсвеченную клетку арены для телепорта');
     }
 
     const useTen = slots.length > BATTLE.MAX_BUTTONS_WITH_AUTOPILOT;
@@ -7155,7 +7525,7 @@ export class Battle {
       btn.type = 'button';
 
       if (b.blank) {
-        btn.className = 'b-btn is-blank';
+        btn.className = 'b-btn is-blank' + (blankUrl ? ' has-skin' : '');
         btn.disabled = true;
         if (blankUrl) { btn.innerHTML = `<img src="${blankUrl}" alt="">`; }
         container.appendChild(btn);
