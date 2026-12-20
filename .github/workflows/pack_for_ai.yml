@@ -45,7 +45,6 @@ jobs:
           import json
           import math
           import os
-          import re
           import shutil
           import subprocess
           from PIL import Image, ImageDraw, ImageFont
@@ -54,7 +53,8 @@ jobs:
           OUT_DIR = os.path.join(ROOT, "ai_packs")
           SCRIPTS_ROOT = os.path.join(ROOT, "extracted", "bmmClientCC", "script", "scripts")
 
-          shutil.rmtree(OUT_DIR, exist_ok=True)
+          if os.path.exists(OUT_DIR):
+              shutil.rmtree(OUT_DIR)
           os.makedirs(OUT_DIR, exist_ok=True)
 
           def git_info():
@@ -145,7 +145,6 @@ jobs:
               else:
                   cat_sections.append((json_rel, "[NOT FOUND]"))
 
-          # Inventory of sorted/menu_parts with dimensions
           menu_parts_lines = []
           for sub in ["sprites", "images"]:
               folder = os.path.join(ROOT, "sorted", "menu_parts", sub)
@@ -165,7 +164,6 @@ jobs:
                           menu_parts_lines.append(f"  {fn}: invalid")
           cat_sections.append(("sorted/menu_parts (dimensions)", "\n".join(menu_parts_lines) or "[EMPTY]"))
 
-          # Directory trees for sorted/backgrounds, sorted/effects, sorted/items, sorted/audio, data/item_images
           tree_lines = []
           for rel_dir in [
               "sorted/backgrounds",
@@ -193,12 +191,19 @@ jobs:
               tree_lines.extend(entries)
           cat_sections.append(("ASSET FOLDERS INVENTORY", "\n".join(tree_lines)))
 
-          # Compact summary of data/items.json
           items_raw = read_text("data/items.json")
           if items_raw:
               try:
                   items_data = json.loads(items_raw)
-                  items_list = items_data.get("items", items_data if isinstance(items_data, list) else [])
+                  if isinstance(items_data, dict):
+                      items_list = items_data.get("items", [])
+                      items_ver = items_data.get("version", "?")
+                  elif isinstance(items_data, list):
+                      items_list = items_data
+                      items_ver = "?"
+                  else:
+                      items_list = []
+                      items_ver = "?"
                   by_type = {}
                   item_rows = []
                   for it in items_list:
@@ -209,7 +214,7 @@ jobs:
                           f"name={it.get('name')} | sprite={it.get('spritesMap', '-')}"
                       )
                   summary = [
-                      f"version={items_data.get('version', '?') if isinstance(items_data, dict) else '?'}",
+                      f"version={items_ver}",
                       f"total={len(items_list)}",
                       "by_type: " + ", ".join(f"{k}={v}" for k, v in sorted(by_type.items())),
                       "",
@@ -356,8 +361,7 @@ jobs:
           RESAMPLE = getattr(Image, "Resampling", Image).LANCZOS
           FONT = ImageFont.load_default()
 
-          def draw_checker(img, x0, y0, w, h, step=10):
-              draw = ImageDraw.Draw(img)
+          def draw_checker(draw, x0, y0, w, h, step=10):
               c1 = (34, 38, 46, 255)
               c2 = (46, 52, 62, 255)
               for yy in range(y0, y0 + h, step):
@@ -366,7 +370,6 @@ jobs:
                       draw.rectangle([xx, yy, min(xx + step, x0 + w) - 1, min(yy + step, y0 + h) - 1], fill=col)
 
           def make_sheet(items, out_name, title, cols=6, cell_w=210, cell_h=145):
-              # items: list of (label, file_path)
               if not items:
                   return
               pad = 12
@@ -388,7 +391,7 @@ jobs:
                   x = pad + c * (cell_w + pad)
                   y = header_h + pad + r * (cell_h + pad)
                   draw.rectangle([x, y, x + cell_w - 1, y + cell_h - 1], outline=(72, 82, 98, 255), fill=(26, 29, 36, 255))
-                  draw_checker(sheet, x + 4, y + 4, thumb_box_w, thumb_box_h, step=10)
+                  draw_checker(draw, x + 4, y + 4, thumb_box_w, thumb_box_h, step=10)
                   dim_str = "err"
                   try:
                       with Image.open(fp) as im:
@@ -414,7 +417,6 @@ jobs:
               sheet.save(out_path, "PNG", optimize=True)
               print(f"Wrote {out_name}: {sheet_w}x{sheet_h}")
 
-          # Gather sorted/menu_parts/sprites and sorted/menu_parts/images
           def sorted_pngs(folder, prefix_label=""):
               if not os.path.isdir(folder):
                   return []
@@ -427,27 +429,15 @@ jobs:
           menu_sprites = sorted_pngs(os.path.join(ROOT, "sorted", "menu_parts", "sprites"), "sp:")
           menu_images = sorted_pngs(os.path.join(ROOT, "sorted", "menu_parts", "images"), "im:")
 
-          # Sheet 01: Battle HUD (known battle menu sprites + large panels + HUD UI clips)
           battle_hud_ids = {
               "3720", "3736", "3737", "3805", "5272", "5276", "5280", "5284", "5286", "5288",
               "5289", "5290", "5291", "5292", "5293", "5294", "3756"
           }
           hud_items = []
           for lbl, fp in menu_sprites:
-              sid = lbl.replace("sp:", "")
-              include = sid in battle_hud_ids
-              if not include:
-                  try:
-                      with Image.open(fp) as im:
-                          w, h = im.size
-                      if w >= 120 or h >= 80:
-                          include = True
-                  except Exception:
-                      pass
-              if include:
+              if lbl.replace("sp:", "") in battle_hud_ids:
                   hud_items.append((lbl, fp))
 
-          # Add key HUD items from sorted/ui/
           ui_dir = os.path.join(ROOT, "sorted", "ui")
           if os.path.isdir(ui_dir):
               for entry in sorted(os.listdir(ui_dir)):
@@ -464,16 +454,25 @@ jobs:
                           "screenBattleInterfaceTop_resistanceFlag", "BMUserAutopilot",
                           "BMGameX", "mcAction", "mcMechTurnMarker", "mcBarFill"
                       ]):
-                          frames = sorted_pngs(full_e, f"ui:{entry}/")
-                          hud_items.extend(frames[:10])
+                          hud_items.extend(sorted_pngs(full_e, f"ui:{entry}/")[:10])
 
-          make_sheet(hud_items[:72], "sheet_01_battle_hud.png", "SHEET 01: BATTLE HUD & PANELS", cols=6, cell_w=230, cell_h=150)
-
-          # Sheet 02: Battle buttons, clockNumber_151, action icons, small block/arrow icons
-          btn_clock_items = []
           for lbl, fp in menu_sprites:
               sid = lbl.replace("sp:", "")
               if sid in battle_hud_ids:
+                  continue
+              try:
+                  with Image.open(fp) as im:
+                      w, h = im.size
+                  if w >= 120 or h >= 80:
+                      hud_items.append((lbl, fp))
+              except Exception:
+                  pass
+
+          make_sheet(hud_items[:72], "sheet_01_battle_hud.png", "SHEET 01: BATTLE HUD & PANELS", cols=6, cell_w=230, cell_h=150)
+
+          btn_clock_items = []
+          for lbl, fp in menu_sprites:
+              if lbl.replace("sp:", "") in battle_hud_ids:
                   btn_clock_items.append((lbl, fp))
           if os.path.isdir(ui_dir):
               clock_dir = os.path.join(ui_dir, "clockNumber_151")
@@ -484,9 +483,8 @@ jobs:
                   if os.path.isfile(full_e) and entry.lower().endswith(".png"):
                       if entry.startswith("action_") or entry.startswith("icon_") or "Blocked" in entry:
                           btn_clock_items.append((f"ui:{os.path.splitext(entry)[0]}", full_e))
-          make_sheet(btn_clock_items[:96], "sheet_02_battle_buttons_clock.png", "SHEET 02: BATTLE BUTTONS, CLOCK & ICONS", cols=8, cell_w=175, cell_h=130)
+          make_sheet(btn_clock_items[:120], "sheet_02_battle_buttons_clock.png", "SHEET 02: BATTLE BUTTONS, CLOCK & ICONS", cols=8, cell_w=175, cell_h=130)
 
-          # Sheet 03..N: All menu_parts sprites + images paginated
           all_menu = menu_sprites + menu_images
           per_sheet = 80
           total_sheets = max(1, math.ceil(len(all_menu) / per_sheet))
