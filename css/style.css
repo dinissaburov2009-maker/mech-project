@@ -1,4 +1,4 @@
-/* ============ Super Mechs Web — css/style.css (v5.2, Stage 1 Pixel-Perfect Clean UI) ============ */
+/* ============ Super Mechs Web — css/style.css (v5.3, Stage 1: bottom-bar pitch 79.5, hide offset 90px, AP order) ============ */
 
 @font-face {
   font-family: 'American Captain Eternal';
@@ -472,6 +472,8 @@ button, select, input { font: inherit; color: inherit; }
 .hud-player .hud-name { left: 27.76%; text-align: left; }
 .hud-enemy .hud-name { right: 27.76%; text-align: right; }
 
+/* AP-точки: player1AP1 — самая правая у игрока (на скриншоте при AP=1 слева "использована", справа залита),
+   player2AP1 — самая левая у врага (зеркально). */
 .hud-side-ap {
   position: absolute;
   top: 3.8%;
@@ -481,8 +483,8 @@ button, select, input { font: inherit; color: inherit; }
   cursor: help;
   z-index: 3;
 }
-.hud-player .hud-side-ap { right: 2.3%; }
-.hud-enemy .hud-side-ap { left: 2.3%; flex-direction: row-reverse; }
+.hud-player .hud-side-ap { right: 2.3%; flex-direction: row-reverse; }
+.hud-enemy .hud-side-ap { left: 2.3%; }
 
 .hud-overheat {
   position: absolute;
@@ -568,7 +570,6 @@ button, select, input { font: inherit; color: inherit; }
   text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 1px 2px #000;
   white-space: nowrap;
 }
-.hud-bar.neg .hud-bar-text { color: #ff453a; }
 
 /* ---------- HP Bar + Split Energy & Heat Bars (deep_stage1_battle.txt) ---------- */
 .hud-mech .hud-hp {
@@ -897,7 +898,7 @@ button, select, input { font: inherit; color: inherit; }
 .bmt-uses { display: inline-flex; gap: 3px; align-items: center; }
 .bmt-warn { color: #ff6b60; font-weight: 600; font-size: 0.94em; margin-top: 0.1em; }
 
-/* ---------- Bottom Hex Tray (y=369.8..480) & 76x76 Buttons at x=6+i*76, y=398 ---------- */
+/* ---------- Bottom Hex Tray (y=369.8..480) & 76x76 Buttons: x = 6 + i*(76+3.5), y = 398 ---------- */
 .battle-bottom {
   position: absolute;
   left: 0;
@@ -912,7 +913,10 @@ button, select, input { font: inherit; color: inherit; }
   z-index: 12;
   transition: transform 0.22s ease;
 }
-.battle-bottom.is-hidden { transform: translateY(105%); }
+/* BMScreenBattleInterfaceBottom.as: INTERFACE_HEIGHT = 90 (hide: y = 90), 90/800 = 11.25cqw */
+.battle-bottom.is-hidden { transform: translateY(11.25cqw); }
+/* mcAutoplayAndGameSpeedPanel.y = origY - interface.y: панель X1/Play остаётся на месте */
+.battle-bottom.is-hidden .battle-autoplay-panel { transform: translateY(-11.25cqw); }
 
 .battle-info-text {
   position: absolute;
@@ -951,20 +955,21 @@ button, select, input { font: inherit; color: inherit; }
   border-top: none;
 }
 
-/* Точная раскладка BMScreenBattleInterfaceBottom.as: x = 6 + i*76, y = 398 (top 25.59% от 369.8, height 68.965% = 76px) */
+/* BMScreenBattleInterfaceBottom.as (refreshInterfaceType): x = 6 + i*(76 + 3.5), y = 398
+   (top 25.59% от 369.8, height 68.965% = 76px); 8 кнопок = 632.5px (79.0625%), 10 кнопок = 791.5px (98.9375%) */
 .battle-buttons {
   position: absolute;
   left: 0.75%;
   top: 25.59%;
   height: 68.965%;
-  width: 76%;
+  width: 79.0625%;
   display: flex;
   align-items: flex-start;
   justify-content: flex-start;
-  gap: 0;
+  gap: 0.4375cqw;
 }
 .battle-buttons.is-ten {
-  width: 95%;
+  width: 98.9375%;
 }
 
 .b-btn {
@@ -1151,6 +1156,7 @@ body.is-touch .b-btn-num { display: none !important; }
   align-items: center;
   justify-content: space-between;
   pointer-events: auto;
+  transition: transform 0.22s ease;
 }
 .b-side-ctrl {
   height: 100%;
