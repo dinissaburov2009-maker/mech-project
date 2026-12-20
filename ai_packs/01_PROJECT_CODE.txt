@@ -1,6 +1,6 @@
 ================================================================================
 SUPER MECHS WEB — 01 PROJECT CODE (13 CORE FILES + WORKFLOWS)
-Generated: 2026-12-20 17:04:31 UTC | Commit: 039b6110 (Stage 1: нижняя панель по BMScreenBattleInterfaceBottom.as (зазор 3.5, скрытие на 90px, панель X1/Play неподвижна), порядок AP-точек по скриншоту)
+Generated: 2026-12-20 17:08:01 UTC | Commit: 3269a27b (Stage 1: AP врага до хода, Energy/Heat без разделителя тысяч, красное отрицательное HP, иконка блокировки шага (sp3756), убраны самодельные тексты ошибок и подсказок)
 ================================================================================
 
 
@@ -15,7 +15,7 @@ Generated: 2026-12-20 17:04:31 UTC | Commit: 039b6110 (Stage 1: нижняя п�
 - js/items.js (524 lines, 15648 bytes)
 - js/mech.js (992 lines, 34301 bytes)
 - js/render.js (1008 lines, 36486 bytes)
-- js/battle.js (2595 lines, 95645 bytes)
+- js/battle.js (2606 lines, 96754 bytes)
 - js/ai.js (701 lines, 22304 bytes)
 - js/hangar.js (601 lines, 22204 bytes)
 - js/campaign.js (427 lines, 16768 bytes)
@@ -6191,7 +6191,7 @@ export function createRenderer(canvas, options = {}) {
 ################################################################################
 # FILE: js/battle.js
 ################################################################################
-// ============ Super Mechs Web — js/battle.js (v5.1, Stage 1 Pixel-Perfect: Clean Buttons + sp5284 + Options Marker) ============
+// ============ Super Mechs Web — js/battle.js (v5.2, Stage 1: AP init, Energy/Heat number format, original block icons) ============
 // Пошаговый бой по BMScreenBattle.as, BMBattleManager.as, BMScreenBattleInterfaceTop.as,
 // BMScreenBattleInterfaceBottom.as, BMScreenBattleOptions.as, BMBattleTimerDisplay.as,
 // BMAutoplayAndGameSpeedPanel.as, BMButtonBattle.as, BMMechBattleTooltip.as, BMScreenConfirmation.as (800x480 @ 30 FPS).
@@ -6487,6 +6487,8 @@ export class Battle {
 
     const playerMech = normalizeBattleMech(cfg.mechA || cfg.player, 'player', pCell);
     const enemyMech = normalizeBattleMech(cfg.mechB || cfg.enemy, 'enemy', eCell);
+    // Оригинальный скриншот (01_battle_main): до своего хода у врага обе AP-точки залиты ("available")
+    enemyMech.ap = ARENA.AP_MAX;
     if (Array.isArray(cfg.names)) {
       if (cfg.names[0]) { playerMech.name = cfg.names[0]; }
       if (cfg.names[1]) { enemyMech.name = cfg.names[1]; }
@@ -7316,21 +7318,19 @@ export class Battle {
     this._annT = setTimeout(() => { el.hidden = true; }, (frames * (1000 / ANIM.FPS)) / this.speedMultiplier);
   }
 
+  // В оригинале клик по заблокированной кнопке ничего не делает (disableClickFunction), а mcActionErrorMessage
+  // показывается только при наведении и берёт тексты из языкового файла (error_*). Самодельные тексты убраны.
   showError(text) {
+    void text;
     const el = this.dom.errorMsg;
-    if (!el) { return; }
-    el.textContent = text;
-    el.hidden = false;
-    clearTimeout(this._errT);
-    this._errT = setTimeout(() => { el.hidden = true; }, 1400);
+    if (el) { el.hidden = true; el.textContent = ''; }
   }
 
-  setInfoText(text) {
+  // Плашка mcInfoText в оригинале есть только в десктопной сборке (в mobile удаляется), тексты берутся из infoTextDB.
+  // Самодельные подсказки убраны.
+  setInfoText() {
     const el = this.dom.infoText;
-    if (!el) { return; }
-    if (!text) { el.hidden = true; el.textContent = ''; return; }
-    el.textContent = text;
-    el.hidden = false;
+    if (el) { el.hidden = true; el.textContent = ''; }
   }
 
   clearPreviews() {
@@ -7910,6 +7910,8 @@ export class Battle {
       }
     }
 
+    // BMScreenBattleInterfaceTop.as: HP = getNumberWithComma(HP) + " / " + getNumberWithComma(HPMax) (отрицательное HP — красным),
+    // Energy/Heat = value + " / " + max без разделителя тысяч.
     const setBar = (sel, val, max, opts = {}) => {
       const bar = root.querySelector(sel);
       if (!bar) { return; }
@@ -7923,11 +7925,15 @@ export class Battle {
         }
       }
       if (txt) {
-        txt.textContent = `${fmtNum(val)} / ${fmtNum(max)}`;
+        const fmt = opts.plain ? (n) => String(Math.round(Number(n) || 0)) : fmtNum;
+        if (opts.allowNeg && val < 0) {
+          txt.innerHTML = `<span style="color:#ff0000">${fmt(val)}</span> / ${fmt(max)}`;
+        } else {
+          txt.textContent = `${fmt(val)} / ${fmt(max)}`;
+        }
       }
       bar.classList.toggle('low', Boolean(opts.low));
       bar.classList.toggle('over', Boolean(opts.over));
-      bar.classList.toggle('neg', Boolean(opts.allowNeg && val < 0));
     };
 
     const isLowHp = m.hpMax > 0 && m.hp / m.hpMax <= 0.25;
@@ -7940,12 +7946,14 @@ export class Battle {
     if (m.energyMax > 0) {
       setBar('.hud-energy', m.energy, m.energyMax, {
         compact: true,
+        plain: true,
         fillUrl: CLEAN_UI_V2.barFillBlue,
       });
     }
     const isOverHeat = m.heat > m.heatMax;
     setBar('.hud-heat', m.heat, m.heatMax, {
       compact: true,
+      plain: true,
       over: isOverHeat,
       fillUrl: isOverHeat ? CLEAN_UI_V2.barFillRed : CLEAN_UI_V2.barFillOrange2,
     });
@@ -8243,13 +8251,14 @@ export class Battle {
       ? (isLeft ? ACTION_ICONS.walkLeft : ACTION_ICONS.walkRight)
       : (isLeft ? ACTION_ICONS.jumpLeft : ACTION_ICONS.jumpRight);
     const fallbackIcon = isLeft ? (kind === 'walk' ? ACTION_ICONS.walkRight : ACTION_ICONS.jumpRight) : null;
+    const fallbackMirror = isLeft;
     const label = `${kind === 'walk' ? 'Шаг' : 'Прыжок'} ${isLeft ? 'влево' : 'вправо'} (${kind === 'walk' ? m.walk : m.jump})`;
     return {
       kind,
       dir,
       icon,
       fallbackIcon,
-      fallbackMirror: isLeft,
+      fallbackMirror,
       label,
       disabled: !enabled,
       blockReason: enabled ? null : 'blockedMove',
@@ -8449,7 +8458,7 @@ export class Battle {
           this.renderBottomBar();
         },
       });
-      this.setInfoText('Нажмите на подсвеченную клетку арены для телепорта');
+      this.setInfoText('');
     } else if (this.submenu === 'moveToStep') {
       slots.push({
         icon: ACTION_ICONS.cancel,
@@ -8462,7 +8471,7 @@ export class Battle {
         },
       });
       this.renderer?.setHighlight(this.collectMoveToStepCells(), 'green', 'move');
-      this.setInfoText('Нажмите на подсвеченную клетку арены');
+      this.setInfoText('');
     } else if (expanded && this.submenu === 'menu') {
       slots = totalActions;
       this.setInfoText('');
@@ -8665,8 +8674,10 @@ export class Battle {
           }
           btn.appendChild(ov);
         } else {
+          // BMScreenBattleInterfaceBottom.refreshButton: недоступный шаг/прыжок = showOutOfRangeBlock (sp3756)
           const directSpriteMap = {
             outOfRange: BATTLE_MENU_SPRITES.btnBlockRange,
+            blockedMove: BATTLE_MENU_SPRITES.btnBlockRange,
             notEnoughEnergy: BATTLE_MENU_SPRITES.btnBlockEnergy,
             notEnoughHP: BATTLE_MENU_SPRITES.btnBlockHp,
             notEnoughBullets: BATTLE_MENU_SPRITES.btnBlockBullets,

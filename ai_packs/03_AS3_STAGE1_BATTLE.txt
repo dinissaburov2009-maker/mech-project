@@ -1,6 +1,6 @@
 ================================================================================
 SUPER MECHS WEB — 03 AS3 STAGE 1 (SCRIPTS_ROOT=/home/runner/work/mech-project/mech-project/extracted/bmmClientCC/scripts)
-Generated: 2026-12-20 17:04:31 UTC | Commit: 039b6110 (Stage 1: нижняя панель по BMScreenBattleInterfaceBottom.as (зазор 3.5, скрытие на 90px, панель X1/Play неподвижна), порядок AP-точек по скриншоту)
+Generated: 2026-12-20 17:08:01 UTC | Commit: 3269a27b (Stage 1: AP врага до хода, Energy/Heat без разделителя тысяч, красное отрицательное HP, иконка блокировки шага (sp3756), убраны самодельные тексты ошибок и подсказок)
 ================================================================================
 
 
