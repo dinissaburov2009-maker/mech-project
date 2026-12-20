@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14181f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Super Mechs Web</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -31,6 +33,7 @@
     </nav>
     <div class="menu-footer">
       <button id="btn-music" class="btn btn-small" type="button">Музыка: вкл</button>
+      <button id="btn-fullscreen" class="btn btn-small" type="button" data-fullscreen-toggle data-fs-label="Полный экран">Полный экран: выкл</button>
       <span id="menu-coins" class="coins">Arena Coins: 0</span>
     </div>
   </section>
@@ -272,6 +275,7 @@
         </div>
       </div>
       <button id="opt-speed-toggle" class="btn" type="button">Скорость боя: 1x</button>
+      <button id="opt-fullscreen-toggle" class="btn" type="button" data-fullscreen-toggle data-fs-label="Полный экран">Полный экран: выкл</button>
     </div>
     <footer class="modal-foot">
       <button id="opt-surrender" class="btn" type="button">Выйти в меню</button>
@@ -327,7 +331,7 @@
 <!-- Всплывающее сообщение -->
 <div id="toast" class="toast" hidden></div>
 
-<!-- Навигация между экранами, модалки и toast -->
+<!-- Навигация между экранами, полный экран (альбом), модалки и toast -->
 <script>
 (function () {
   var current = 'menu';
@@ -362,7 +366,77 @@
     if (m) { m.hidden = true; }
   };
 
+  window.isFullscreen = function () {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+  };
+
+  function lockLandscape() {
+    try {
+      if (screen.orientation && typeof screen.orientation.lock === 'function') {
+        var p = screen.orientation.lock('landscape');
+        if (p && typeof p.catch === 'function') { p.catch(function () {}); }
+      }
+    } catch (e) {}
+  }
+
+  window.enterFullscreenLandscape = function () {
+    var el = document.documentElement;
+    var rfs = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (rfs && !window.isFullscreen()) {
+      try {
+        var res = rfs.call(el);
+        if (res && typeof res.then === 'function') {
+          res.then(lockLandscape).catch(function () { lockLandscape(); });
+        } else {
+          lockLandscape();
+        }
+      } catch (e) {
+        lockLandscape();
+      }
+    } else {
+      lockLandscape();
+    }
+  };
+
+  window.exitFullscreenMode = function () {
+    var efs = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+    try {
+      if (screen.orientation && typeof screen.orientation.unlock === 'function') {
+        screen.orientation.unlock();
+      }
+    } catch (e) {}
+    if (efs && window.isFullscreen()) {
+      try {
+        var res = efs.call(document);
+        if (res && typeof res.catch === 'function') { res.catch(function () {}); }
+      } catch (e) {}
+    }
+  };
+
+  window.toggleFullscreen = function () {
+    if (window.isFullscreen()) {
+      window.exitFullscreenMode();
+    } else {
+      window.enterFullscreenLandscape();
+    }
+  };
+
+  function syncFullscreenButtons() {
+    var on = window.isFullscreen();
+    var btns = document.querySelectorAll('[data-fullscreen-toggle]');
+    for (var i = 0; i < btns.length; i++) {
+      var prefix = btns[i].getAttribute('data-fs-label') || 'Полный экран';
+      btns[i].textContent = prefix + ': ' + (on ? 'вкл' : 'выкл');
+    }
+  }
+
+  document.addEventListener('fullscreenchange', syncFullscreenButtons);
+  document.addEventListener('webkitfullscreenchange', syncFullscreenButtons);
+
   document.addEventListener('click', function (e) {
+    var fs = e.target.closest('[data-fullscreen-toggle]');
+    if (fs) { window.toggleFullscreen(); return; }
+
     var go = e.target.closest('[data-goto]');
     if (go) { window.showScreen(go.getAttribute('data-goto')); return; }
 
@@ -422,6 +496,10 @@ async function prepare() {
 async function startGame() {
   if (started) { return; }
   started = true;
+
+  if (typeof window.enterFullscreenLandscape === 'function') {
+    window.enterFullscreenLandscape();
+  }
 
   if (window.__audio && typeof window.__audio.unlock === 'function') {
     try { window.__audio.unlock(); } catch (e) { console.warn('audio.unlock:', e); }
