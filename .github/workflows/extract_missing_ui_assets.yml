@@ -37,11 +37,11 @@ jobs:
           rm -rf /tmp/bmm_xml /tmp/bmm_sprites /tmp/gen_xml /tmp/gen_sprites /tmp/gen_shapes
           mkdir -p /tmp/bmm_xml /tmp/bmm_sprites /tmp/gen_xml /tmp/gen_sprites /tmp/gen_shapes
 
-          java -Xmx3g -jar ffdec_tool/ffdec.jar -export xml /tmp/bmm_xml raw_assets/bmmClientCC.swf
+          java -Xmx3g -jar ffdec_tool/ffdec.jar -swf2xml raw_assets/bmmClientCC.swf /tmp/bmm_xml/bmmClientCC.xml
           java -Xmx3g -jar ffdec_tool/ffdec.jar -export sprite /tmp/bmm_sprites raw_assets/bmmClientCC.swf || true
 
           if [ -f raw_assets/generalLibrary.swf ]; then
-            java -Xmx3g -jar ffdec_tool/ffdec.jar -export xml /tmp/gen_xml raw_assets/generalLibrary.swf || true
+            java -Xmx3g -jar ffdec_tool/ffdec.jar -swf2xml raw_assets/generalLibrary.swf /tmp/gen_xml/generalLibrary.xml || true
             java -Xmx3g -jar ffdec_tool/ffdec.jar -export sprite /tmp/gen_sprites raw_assets/generalLibrary.swf || true
             java -Xmx3g -jar ffdec_tool/ffdec.jar -export shape /tmp/gen_shapes raw_assets/generalLibrary.swf || true
           fi
@@ -50,9 +50,7 @@ jobs:
         run: |
           cat << 'PYEOF' > /tmp/extract_ui_v2.py
           import copy
-          import csv
           import glob
-          import json
           import math
           import os
           import re
@@ -98,8 +96,7 @@ jobs:
           bmm_xml_files = sorted(glob.glob("/tmp/bmm_xml/**/*.xml", recursive=True))
           if not bmm_xml_files:
               raise RuntimeError("No XML exported from bmmClientCC.swf")
-          bmm_xml_path = bmm_xml_files[0]
-          tree = ET.parse(bmm_xml_path)
+          tree = ET.parse(bmm_xml_files[0])
           xml_root = tree.getroot()
           tags_el = xml_root.find("tags")
           if tags_el is None:
@@ -134,7 +131,12 @@ jobs:
               ):
                   button_cids.add(sid)
 
-          # Helper: read FrameLabels per sprite
+          insert_idx = len(tags_el)
+          for idx, child in enumerate(list(tags_el)):
+              if child.attrib.get("type") in ("ShowFrameTag", "EndTag"):
+                  insert_idx = idx
+                  break
+
           def get_frame_labels(sprite_id):
               sp = sprite_map.get(sprite_id)
               if sp is None:
@@ -154,14 +156,27 @@ jobs:
                       frame += 1
               return labels
 
+          def get_frame1_child_names(sprite_id):
+              sp = sprite_map.get(sprite_id)
+              if sp is None:
+                  return set()
+              sub = sp.find("subTags")
+              if sub is None:
+                  return set()
+              names = set()
+              for ch in sub:
+                  ct = ch.attrib.get("type", "")
+                  if ct == "ShowFrameTag":
+                      break
+                  if ct in ("PlaceObjectTag", "PlaceObject2Tag", "PlaceObject3Tag", "PlaceObject4Tag"):
+                      nm = ch.attrib.get("name", "")
+                      if nm:
+                          names.add(nm)
+              return names
+
           def find_bmm_sprite_dir(sid):
-              pats = [
-                  f"/tmp/bmm_sprites/DefineSprite_{sid}",
-                  f"/tmp/bmm_sprites/DefineSprite_{sid}_*",
-              ]
-              for p in pats:
-                  matches = sorted(glob.glob(p))
-                  for m in matches:
+              for p in (f"/tmp/bmm_sprites/DefineSprite_{sid}", f"/tmp/bmm_sprites/DefineSprite_{sid}_*"):
+                  for m in sorted(glob.glob(p)):
                       if os.path.isdir(m):
                           return m
               return None
@@ -221,7 +236,6 @@ jobs:
                   target_sheet.append((f"{folder_name}/{fname}", dst_fp))
               report.append(f"[OK] {folder_name} (sid={sid}): {len(pngs)} frames | labels={labels}")
 
-          # Also export raw bottom tray sprite 3805 (800x116) cleanly cropped to content
           for raw_name, sid, out_fn in [
               ("battle_bottom_tray_clean", 3805, "battle_bottom_tray_clean.png"),
               ("battle_hud_left_raw", 3736, "battle_hud_left_raw.png"),
@@ -245,35 +259,34 @@ jobs:
           # 3. CLEAN FILTERED SPRITES VIA MODIFIED XML -> XML2SWF -> FFDEC
           # ------------------------------------------------------------------
           new_sid_counter = max(sprite_map.keys()) + 500
-          mod_specs = []  # (new_sid, out_rel_png, target_sheet, desc)
+          mod_specs = []
 
           def clone_sprite_filtered(src_sid, keep_names=None, drop_names=(), drop_cids=(), drop_text=True, drop_buttons=True):
-              nonlocal new_sid_counter
+              nonlocal new_sid_counter, insert_idx
               orig = sprite_map.get(src_sid)
               if orig is None:
                   return None
+              f1_names = get_frame1_child_names(src_sid)
+              use_keep = keep_names if (keep_names and any(n in f1_names for n in keep_names)) else None
               new_sid_counter += 1
               nsid = new_sid_counter
               cloned = copy.deepcopy(orig)
               cloned.attrib["spriteId"] = str(nsid)
+              cloned.attrib["frameCount"] = "1"
               sub = cloned.find("subTags")
               if sub is not None:
                   new_items = []
-                  first_frame_done = False
                   for ch in list(sub):
                       ct = ch.attrib.get("type", "")
                       if ct == "ShowFrameTag":
                           new_items.append(ch)
-                          first_frame_done = True
                           break
-                      if first_frame_done:
-                          continue
                       if ct in ("PlaceObjectTag", "PlaceObject2Tag", "PlaceObject3Tag", "PlaceObject4Tag"):
                           nm = ch.attrib.get("name", "")
                           cid_s = ch.attrib.get("characterId", "")
                           cid = int(cid_s) if cid_s.isdigit() else -1
-                          if keep_names is not None:
-                              if nm in keep_names:
+                          if use_keep is not None:
+                              if nm in use_keep:
                                   new_items.append(ch)
                               continue
                           if nm and nm in drop_names:
@@ -288,16 +301,25 @@ jobs:
                       elif ct not in ("RemoveObjectTag", "RemoveObject2Tag"):
                           new_items.append(ch)
                   sub[:] = new_items
-              tags_el.append(cloned)
+              tags_el.insert(insert_idx, cloned)
+              insert_idx += 1
               return nsid
 
-          # Stage 1 clean extractions:
           sid_confirm = short_to_id.get("BMScreenConfirmation", 2186)
-          ns = clone_sprite_filtered(sid_confirm, keep_names=("mcBackground",))
+          confirm_names = sorted(get_frame1_child_names(sid_confirm))
+          report.append(f"[INFO] BMScreenConfirmation({sid_confirm}) child names: {confirm_names}")
+          confirm_drop = tuple(n for n in confirm_names if n not in ("mcBackground", "mcFrame", "background", "bg"))
+          ns = clone_sprite_filtered(
+              sid_confirm,
+              keep_names=("mcBackground", "background", "bg"),
+              drop_names=confirm_drop,
+          )
           if ns:
-              mod_specs.append((ns, "confirmation_bg_clean.png", sheet1_items, f"BMScreenConfirmation({sid_confirm}) mcBackground only"))
+              mod_specs.append((ns, "confirmation_bg_clean.png", sheet1_items, f"BMScreenConfirmation({sid_confirm})"))
 
           sid_opts = short_to_id.get("BMScreenBattleOptions", 3717)
+          opts_names = sorted(get_frame1_child_names(sid_opts))
+          report.append(f"[INFO] BMScreenBattleOptions({sid_opts}) child names: {opts_names}")
           ns = clone_sprite_filtered(sid_opts, keep_names=("mcBackground",))
           if ns:
               mod_specs.append((ns, "battle_options_bg_only.png", sheet1_items, f"BMScreenBattleOptions({sid_opts}) mcBackground"))
@@ -327,13 +349,12 @@ jobs:
           if ns:
               mod_specs.append((ns, "battle_top_front_frames.png", sheet1_items, f"Top HUD({sid_top}) front frames"))
 
-          # Stages 3, 4, 5 clean backgrounds (only mcBackground or stripped text/buttons):
           stage_bg_specs = [
               ("BMScreenWorkshop", "workshop_bg_v2.png", None, ("mcBackground",)),
-              ("BMItemPropertiesPanel", "workshop_item_props_v2.png", ("mcBackground", "mcFrame"), None),
+              ("BMItemPropertiesPanel", "workshop_item_props_v2.png", ("mcBackground", "mcFrame"), ()),
               ("BMItemComparisonPanel", "workshop_item_compare_v2.png", None, ("mcBackground",)),
-              ("BMScreenMechBuilds", "workshop_builds_v2.png", None, ("mcBackground", "mcFrame")),
-              ("BMScreenHangerUpgrade", "workshop_upgrade_v2.png", None, ("mcBackground", "mcFrame")),
+              ("BMScreenMechBuilds", "workshop_builds_v2.png", ("mcBackground", "mcFrame"), ("mcBackground", "mcFrame")),
+              ("BMScreenHangerUpgrade", "workshop_upgrade_v2.png", ("mcBackground", "mcFrame"), ("mcBackground", "mcFrame")),
               ("BMScreenTopBar", "topbar_bg_v2.png", None, ()),
               ("BMScreenMainMenu", "main_menu_bg_v2.png", None, ()),
               ("BMScreenVS", "vs_screen_bg_v2.png", None, ()),
@@ -342,8 +363,8 @@ jobs:
               ("BMScreenBattleResult", "battle_result_bg_v2.png", None, ("mcBackground",)),
               ("BMScreenArenaShop", "arena_shop_bg_v2.png", None, ("mcBackground",)),
               ("BMArenaShopSkillPanel", "arena_shop_skill_panel_v2.png", None, ("mcBackground",)),
-              ("BMScreenPopUp", "popup_bg_v2.png", ("mcBackground",), None),
-              ("BMScreenYesNoPopup", "yesno_popup_bg_v2.png", ("mcBackground",), None),
+              ("BMScreenPopUp", "popup_bg_v2.png", ("mcBackground",), ()),
+              ("BMScreenYesNoPopup", "yesno_popup_bg_v2.png", ("mcBackground",), ()),
           ]
 
           for cls_short, out_png, keep_n, drop_n in stage_bg_specs:
@@ -351,10 +372,7 @@ jobs:
               if not sid:
                   report.append(f"[WARN] Class not found in symbols.csv: {cls_short}")
                   continue
-              if keep_n is not None:
-                  ns = clone_sprite_filtered(sid, keep_names=keep_n)
-              else:
-                  ns = clone_sprite_filtered(sid, drop_names=drop_n or (), drop_text=True, drop_buttons=True)
+              ns = clone_sprite_filtered(sid, keep_names=keep_n, drop_names=drop_n or (), drop_text=True, drop_buttons=True)
               if ns:
                   mod_specs.append((ns, out_png, sheet2_items, f"{cls_short}({sid})"))
 
