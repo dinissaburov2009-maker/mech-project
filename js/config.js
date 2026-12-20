@@ -1,9 +1,10 @@
-// ============ Super Mechs Web — js/config.js (v3.4, Stage 1 Exact Original Skins) ============
+// ============ Super Mechs Web — js/config.js (v4.0, Stage 1 Pixel-Perfect Clean UI) ============
 // Все настройки, пути к файлам и правила игры в одном месте.
 // Источники: BMDataManager.as, BMScreenBattle.as, BMScreenBattleInterfaceTop.as,
 // BMScreenBattleInterfaceBottom.as, BMScreenBattleOptions.as, BMButtonBattle.as,
 // BMAutoplayAndGameSpeedPanel.as, BMBasicButton.as, BMActionRange.as, BMBar.as,
-// BMFlyingNumber.as, BMBattleTimerDisplay.as, BMMechBattleTooltip.as, BMMechView.as.
+// BMFlyingNumber.as, BMBattleTimerDisplay.as, BMMechBattleTooltip.as, BMMechView.as,
+// sorted/layouts/stage1_battle_layout.txt, sorted/ui_clean/catalog.json.
 
 // ---------- Paths ----------
 export const PATHS = {
@@ -14,6 +15,7 @@ export const PATHS = {
   uiCatalog: 'sorted/ui_catalog.json',
   backgrounds: 'sorted/backgrounds/',
   ui: 'sorted/ui/',
+  uiClean: 'sorted/ui_clean/',
   menuSprites: 'sorted/menu_parts/sprites/',
   menuImages: 'sorted/menu_parts/images/',
   effects: 'sorted/effects/',
@@ -55,7 +57,7 @@ export const MAX_ALLOWED_WEIGHT = BUILD.MAX_WEIGHT + BUILD.OVERLOAD; // 1010
 export const ARENA = {
   STAGE_WIDTH: 800,
   STAGE_HEIGHT: 480,
-  GROUND_Y: 344,                             // Поднято над нижней панелью 90px (390..480)
+  GROUND_Y: 344,                             // Поднято над нижней панелью (370..480)
   SIZE: 10,                                  // клетки 0..9
   CELL_COUNT: 10,
   CELL_PX: 200,                              // BMScreenBattle.FLOOR_STEP_SIZE
@@ -484,6 +486,24 @@ export const BATTLE_MENU_SPRITES = {
   btnBlockRockets: 'sorted/menu_parts/sprites/bmmClientCC_sprite_5292.png',
   btnBlockCross: 'sorted/menu_parts/sprites/bmmClientCC_sprite_5294.png',
   btnBlockRange: 'sorted/menu_parts/sprites/bmmClientCC_sprite_3756.png',
+};
+
+// ---------- Clean stripped UI frames from sorted/ui_clean/ (verified on sheet_05 & catalog.json) ----------
+export const CLEAN_UI = {
+  battleTopHud: 'sorted/ui_clean/battle_top_hud_clean.png',
+  battleHudLeft: 'sorted/ui_clean/battle_hud_left_clean.png',
+  battleHudRight: 'sorted/ui_clean/battle_hud_right_clean.png',
+  battleHudCenter: 'sorted/ui_clean/battle_hud_center_clean.png',
+  battleClockHousing: 'sorted/ui_clean/battle_clock_housing_clean.png',
+  battleBottom: 'sorted/ui_clean/battle_bottom_clean.png',
+  battleBtnClean: 'sorted/ui_clean/battle_btn_clean.png',
+  battleOptionsBg: 'sorted/ui_clean/battle_options_bg_clean.png',
+  battleOptionsLines: 'sorted/ui_clean/battle_options_lines.png',
+  battleTooltipClean: 'sorted/ui_clean/battle_tooltip_clean.png',
+  btnPictureE: 'sorted/ui_clean/btn_pictureE_states.png',
+  btnPictureC: 'sorted/ui_clean/btn_pictureC_states.png',
+  btnPictureI: 'sorted/ui_clean/btn_pictureI_states.png',
+  confirmationPopup: 'sorted/ui_clean/confirmation_popup_clean.png',
 };
 
 // ---------- Empty slot icons (sorted/ui/) ----------
