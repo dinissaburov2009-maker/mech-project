@@ -1,4 +1,4 @@
-// ============ Super Mechs Web — js/config.js (v3.3, Stage 1 Exact Original Skins) ============
+// ============ Super Mechs Web — js/config.js (v3.4, Stage 1 Exact Original Skins) ============
 // Все настройки, пути к файлам и правила игры в одном месте.
 // Источники: BMDataManager.as, BMScreenBattle.as, BMScreenBattleInterfaceTop.as,
 // BMScreenBattleInterfaceBottom.as, BMScreenBattleOptions.as, BMButtonBattle.as,
@@ -73,7 +73,7 @@ export const ARENA = {
   ACTION_RANGE_ALPHA_PER_FRAME: 0.25,
   ACTION_RANGE_Y_OFFSET: -9,
   STEP_NUMBER_OFFSET_Y: 14,
-  DISPLAY_STEP_NUMBERS: true,
+  DISPLAY_STEP_NUMBERS: false,               // В оригинале (BMScreenBattle.as) скрыто на релизе
 };
 
 // ---------- Battle rules & UI metrics ----------
@@ -463,11 +463,14 @@ export const BATTLE_UI = {
   stepNumberLine: 'mcStepNumberLine',
 };
 
-// ---------- Exact sub-sprites from sorted/menu_parts/sprites/ (verified on sheet_01 & sheet_02) ----------
+// ---------- Exact sub-sprites from sorted/menu_parts/ (verified on sheet_01 & sheet_02) ----------
 export const BATTLE_MENU_SPRITES = {
   topCenterBezel: 'sorted/menu_parts/sprites/bmmClientCC_sprite_3720.png',
   topHudLeft: 'sorted/menu_parts/sprites/bmmClientCC_sprite_3736.png',
   topHudRight: 'sorted/menu_parts/sprites/bmmClientCC_sprite_3737.png',
+  resistShieldPhy: 'sorted/menu_parts/images/bmmClientCC_3727.png',
+  resistShieldExp: 'sorted/menu_parts/images/bmmClientCC_3731.png',
+  resistShieldEle: 'sorted/menu_parts/images/bmmClientCC_3733.png',
   bottomTray: 'sorted/menu_parts/sprites/bmmClientCC_sprite_3805.png',
   btnUp: 'sorted/menu_parts/sprites/bmmClientCC_sprite_5280.png',
   btnDown: 'sorted/menu_parts/sprites/bmmClientCC_sprite_5272.png',
