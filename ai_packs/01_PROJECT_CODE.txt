@@ -1,6 +1,6 @@
 ================================================================================
 SUPER MECHS WEB — 01 PROJECT CODE (13 CORE FILES + WORKFLOWS)
-Generated: 2026-12-20 14:39:36 UTC | Commit: 20b0fbea (Update style.css)
+Generated: 2026-12-20 15:13:40 UTC | Commit: 26f97bcb (Update battle.js)
 ================================================================================
 
 
@@ -15,7 +15,7 @@ Generated: 2026-12-20 14:39:36 UTC | Commit: 20b0fbea (Update style.css)
 - js/items.js (524 lines, 15648 bytes)
 - js/mech.js (992 lines, 34301 bytes)
 - js/render.js (1008 lines, 36486 bytes)
-- js/battle.js (2548 lines, 93414 bytes)
+- js/battle.js (2595 lines, 95645 bytes)
 - js/ai.js (701 lines, 22304 bytes)
 - js/hangar.js (601 lines, 22204 bytes)
 - js/campaign.js (427 lines, 16768 bytes)
@@ -6198,7 +6198,7 @@ export function createRenderer(canvas, options = {}) {
 ################################################################################
 # FILE: js/battle.js
 ################################################################################
-// ============ Super Mechs Web — js/battle.js (v5.0, Stage 1 Pixel-Perfect Clean UI v2) ============
+// ============ Super Mechs Web — js/battle.js (v5.1, Stage 1 Pixel-Perfect: Clean Buttons + sp5284 + Options Marker) ============
 // Пошаговый бой по BMScreenBattle.as, BMBattleManager.as, BMScreenBattleInterfaceTop.as,
 // BMScreenBattleInterfaceBottom.as, BMScreenBattleOptions.as, BMBattleTimerDisplay.as,
 // BMAutoplayAndGameSpeedPanel.as, BMButtonBattle.as, BMMechBattleTooltip.as, BMScreenConfirmation.as (800x480 @ 30 FPS).
@@ -6227,6 +6227,7 @@ import { createRenderer } from './render.js';
 const MAX_CELL = ARENA.CELL_COUNT - 1;
 const OPTIONS_STORAGE_KEY = 'smw_battle_options_v1';
 const PARTICLE_LABELS = ['Выкл.', 'Низкий', 'Средний', 'Высокий'];
+const QUALITY_LABEL = 'Высокий';
 
 let activeBattle = null;
 
@@ -6324,6 +6325,18 @@ function directUiFrameUrl(name, frame = 1) {
 function icoImg(statKey) {
   const u = uiUrl(statKey, 1) || `${PATHS.ui}${statKey}.png`;
   return u ? `<img class="bmt-ico" src="${u}" alt="">` : '';
+}
+
+// mcActionPoint_111: кадр 1 = доступная точка, кадр 2 = потраченная (AP HUD и mcUses1..4 на кнопках)
+function apDotUrl(active) {
+  return (active ? CLEAN_UI_V2.apDotAvail : CLEAN_UI_V2.apDotUsed)
+    || directUiFrameUrl(BATTLE_UI.apPoint, active ? 1 : 2);
+}
+
+function usePipHtml(active) {
+  const u = apDotUrl(active);
+  if (u) { return `<img class="b-use-pip-img${active ? '' : ' used'}" src="${u}" alt="">`; }
+  return `<span class="b-use-pip${active ? '' : ' used'}"></span>`;
 }
 
 function itemUrl(item) {
@@ -6567,11 +6580,10 @@ export class Battle {
       optMusic: q('opt-music-toggle'),
       optSfx: q('opt-sfx-toggle'),
       optBreathing: q('opt-breathing-toggle'),
+      optQualityLabel: q('opt-quality-label'),
       optParticlesMinus: q('opt-particles-minus'),
       optParticlesLabel: q('opt-particles-label'),
       optParticlesPlus: q('opt-particles-plus'),
-      optSpeed: q('opt-speed-toggle'),
-      optSurrender: q('opt-surrender'),
       quitBg: q('battle-quit-bg'),
       quitCancel: q('quit-cancel'),
       quitConfirm: q('quit-confirm'),
@@ -6809,9 +6821,18 @@ export class Battle {
       CLEAN_UI_V2.btnRegularBlue,
       CLEAN_UI_V2.battleOptionsMarker,
       CLEAN_UI_V2.confirmationBg,
+      CLEAN_UI_V2.btnPictureA,
+      CLEAN_UI_V2.btnPictureB,
+      CLEAN_UI_V2.btnPictureC,
       CLEAN_UI_V2.btnPictureD,
+      CLEAN_UI_V2.btnPictureE,
+      CLEAN_UI_V2.btnPictureF,
+      CLEAN_UI_V2.btnPictureI,
       CLEAN_UI_V2.iconCheck,
       CLEAN_UI_V2.iconCancel,
+      CLEAN_UI_V2.apDotAvail,
+      CLEAN_UI_V2.apDotUsed,
+      BATTLE_MENU_SPRITES.btnBlockedBg,
     ]) {
       if (u) { Assets.loadImage(u).catch(() => {}); }
     }
@@ -6846,6 +6867,9 @@ export class Battle {
     if (this.dom.quitBg) {
       this.dom.quitBg.src = CLEAN_UI_V2.confirmationBg;
     }
+    if (this.dom.optQualityLabel) {
+      this.dom.optQualityLabel.textContent = QUALITY_LABEL;
+    }
 
     const setBtnIcon = (btn, cleanBgUrl, fallbackBgName, cleanIconUrl, fallbackIconName, fallbackTxt) => {
       if (!btn) { return; }
@@ -6859,22 +6883,23 @@ export class Battle {
         btn.style.backgroundImage = '';
       }
       if (iconUrl) {
-        btn.innerHTML = `<img src="${iconUrl}" alt="${fallbackTxt}">`;
+        btn.innerHTML = `<img src="${iconUrl}" alt="${fallbackTxt || ''}">`;
       } else if (fallbackTxt) {
         btn.textContent = fallbackTxt;
       }
     };
 
-    setBtnIcon(this.dom.btnZoomIn, CLEAN_UI_V2.btnPictureI || CLEAN_UI.btnPictureI, BATTLE_UI.topBtnBg, CLEAN_UI_V2.iconZoomIn, BATTLE_UI.zoomIn, '+');
-    setBtnIcon(this.dom.btnZoomOut, CLEAN_UI_V2.btnPictureI || CLEAN_UI.btnPictureI, BATTLE_UI.topBtnBg, CLEAN_UI_V2.iconZoomOut, BATTLE_UI.zoomOut, '−');
-    setBtnIcon(this.dom.btnOptions, CLEAN_UI_V2.btnPictureI || CLEAN_UI.btnPictureI, BATTLE_UI.topBtnBg, CLEAN_UI_V2.iconOptions, BATTLE_UI.options, '⚙');
-    setBtnIcon(this.dom.btnLeave, CLEAN_UI_V2.btnPictureC || CLEAN_UI.btnPictureC, BATTLE_UI.topBtnQuitBg, CLEAN_UI_V2.iconQuit, BATTLE_UI.quit, '✕');
+    // Чистые btn_picture*_clean.png (без слоя disabledEffect) из sorted/ui_clean/v2/
+    setBtnIcon(this.dom.btnZoomIn, CLEAN_UI_V2.btnPictureI, BATTLE_UI.topBtnBg, CLEAN_UI_V2.iconZoomIn, BATTLE_UI.zoomIn, '+');
+    setBtnIcon(this.dom.btnZoomOut, CLEAN_UI_V2.btnPictureI, BATTLE_UI.topBtnBg, CLEAN_UI_V2.iconZoomOut, BATTLE_UI.zoomOut, '−');
+    setBtnIcon(this.dom.btnOptions, CLEAN_UI_V2.btnPictureI, BATTLE_UI.topBtnBg, CLEAN_UI_V2.iconOptions, BATTLE_UI.options, '⚙');
+    setBtnIcon(this.dom.btnLeave, CLEAN_UI_V2.btnPictureC, BATTLE_UI.topBtnQuitBg, CLEAN_UI_V2.iconQuit, BATTLE_UI.quit, '✕');
 
-    setBtnIcon(this.dom.optClose, CLEAN_UI_V2.btnPictureE || CLEAN_UI.btnPictureE, null, CLEAN_UI_V2.iconCancel, BATTLE_UI.cancel, '✕');
-    setBtnIcon(this.dom.optParticlesMinus, CLEAN_UI_V2.btnPictureE || CLEAN_UI.btnPictureE, null, CLEAN_UI_V2.iconMinus, BATTLE_UI.minus, '−');
-    setBtnIcon(this.dom.optParticlesPlus, CLEAN_UI_V2.btnPictureE || CLEAN_UI.btnPictureE, null, CLEAN_UI_V2.iconPlus, BATTLE_UI.plus, '+');
+    setBtnIcon(this.dom.optClose, CLEAN_UI_V2.btnPictureE, null, CLEAN_UI_V2.iconCancel, BATTLE_UI.cancel, '✕');
+    setBtnIcon(this.dom.optParticlesMinus, CLEAN_UI_V2.btnPictureE, null, CLEAN_UI_V2.iconMinus, BATTLE_UI.minus, '−');
+    setBtnIcon(this.dom.optParticlesPlus, CLEAN_UI_V2.btnPictureE, null, CLEAN_UI_V2.iconPlus, BATTLE_UI.plus, '+');
 
-    setBtnIcon(this.dom.quitCancel, CLEAN_UI_V2.btnPictureC || CLEAN_UI.btnPictureC, null, CLEAN_UI_V2.iconCancel, BATTLE_UI.cancel, '✕');
+    setBtnIcon(this.dom.quitCancel, CLEAN_UI_V2.btnPictureC, null, CLEAN_UI_V2.iconCancel, BATTLE_UI.cancel, '✕');
     setBtnIcon(this.dom.quitConfirm, CLEAN_UI_V2.btnPictureD, null, CLEAN_UI_V2.iconCheck, null, '✓');
 
     const ohUrl = uiUrl(BATTLE_UI.overheat, 1);
@@ -6955,6 +6980,10 @@ export class Battle {
       this.syncOptionsModal();
       window.openModal?.('battle-options-modal');
     });
+    on(this.dom.optClose, 'click', () => {
+      playSfxSafe(SFX.click);
+      window.closeModal?.('battle-options-modal');
+    });
     on(this.dom.btnLeave, 'click', () => {
       playSfxSafe(SFX.click);
       if (document.getElementById('battle-quit-modal')) {
@@ -6962,6 +6991,10 @@ export class Battle {
       } else {
         this.forfeit();
       }
+    });
+    on(this.dom.quitCancel, 'click', () => {
+      playSfxSafe(SFX.click);
+      window.closeModal?.('battle-quit-modal');
     });
     on(this.dom.quitConfirm, 'click', () => {
       playSfxSafe(SFX.click);
@@ -6988,69 +7021,54 @@ export class Battle {
       }
     });
 
-    const toggleSpeed = () => {
+    on(this.dom.btnSpeed, 'click', () => {
       playSfxSafe(SFX.click);
       this.speedMultiplier = this.speedMultiplier === 1 ? 2 : 1;
       this.persistOptions();
       this.syncAutoplayPanel();
-      this.syncOptionsModal();
-    };
-    on(this.dom.btnSpeed, 'click', toggleSpeed);
-    on(this.dom.optSpeed, 'click', toggleSpeed);
+    });
 
     on(this.dom.optMusic, 'click', (e) => {
       const choiceBtn = e.target.closest('[data-choice]');
-      if (choiceBtn) {
-        const want = choiceBtn.dataset.choice === 'on';
-        if (Audio.isMusicEnabled() === want) { return; }
-        Audio.setMusicEnabled(want);
-      } else {
-        Audio.toggleMusic();
-      }
+      if (!choiceBtn) { return; }
+      const want = choiceBtn.dataset.choice === 'on';
+      if (Audio.isMusicEnabled() === want) { return; }
+      Audio.setMusicEnabled(want);
       playSfxSafe(SFX.click);
       this.syncOptionsModal();
     });
     on(this.dom.optSfx, 'click', (e) => {
       const choiceBtn = e.target.closest('[data-choice]');
-      if (choiceBtn) {
-        const want = choiceBtn.dataset.choice === 'on';
-        if (Audio.isSfxEnabled() === want) { return; }
-        Audio.setSfxEnabled(want);
-      } else {
-        Audio.toggleSfx();
-      }
+      if (!choiceBtn) { return; }
+      const want = choiceBtn.dataset.choice === 'on';
+      if (Audio.isSfxEnabled() === want) { return; }
+      Audio.setSfxEnabled(want);
       playSfxSafe(SFX.click);
       this.syncOptionsModal();
     });
     on(this.dom.optBreathing, 'click', (e) => {
       const choiceBtn = e.target.closest('[data-choice]');
-      if (choiceBtn) {
-        const want = choiceBtn.dataset.choice === 'on';
-        if (this.breathingEnabled === want) { return; }
-        this.breathingEnabled = want;
-      } else {
-        this.breathingEnabled = !this.breathingEnabled;
-      }
+      if (!choiceBtn) { return; }
+      const want = choiceBtn.dataset.choice === 'on';
+      if (this.breathingEnabled === want) { return; }
+      this.breathingEnabled = want;
       playSfxSafe(SFX.click);
       this.persistOptions();
       this.syncOptionsModal();
     });
     on(this.dom.optParticlesMinus, 'click', () => {
+      if (this.particlesLevel <= 0) { return; }
       playSfxSafe(SFX.click);
       this.particlesLevel = Math.max(0, this.particlesLevel - 1);
       this.persistOptions();
       this.syncOptionsModal();
     });
     on(this.dom.optParticlesPlus, 'click', () => {
+      if (this.particlesLevel >= 3) { return; }
       playSfxSafe(SFX.click);
       this.particlesLevel = Math.min(3, this.particlesLevel + 1);
       this.persistOptions();
       this.syncOptionsModal();
-    });
-    on(this.dom.optSurrender, 'click', () => {
-      playSfxSafe(SFX.click);
-      window.closeModal?.('battle-options-modal');
-      this.forfeit();
     });
 
     on(this.dom.resultAgain, 'click', () => {
@@ -7137,6 +7155,7 @@ export class Battle {
     });
   }
 
+  // BMScreenBattleOptions: синяя кнопка 06_blue (.bopt-choice-bg, z-index 1) поверх оранжевого маркера (z-index 0)
   syncOptionsModal() {
     const musicOn = Audio.isMusicEnabled();
     const sfxOn = Audio.isSfxEnabled();
@@ -7145,43 +7164,62 @@ export class Battle {
 
     const syncGroup = (groupEl, isOn) => {
       if (!groupEl) { return; }
-      const choiceBtns = groupEl.querySelectorAll('.bopt-choice-btn');
-      if (choiceBtns.length >= 2) {
-        choiceBtns.forEach((btn) => {
-          const active = (btn.dataset.choice === 'on') === Boolean(isOn);
-          btn.classList.toggle('is-active', active);
-          if (blueSkin) {
-            btn.classList.add('has-skin');
-            btn.style.backgroundImage = `url("${blueSkin}")`;
-          }
-          const prevMarker = btn.querySelector('.bopt-marker');
-          if (prevMarker) { prevMarker.remove(); }
-          if (active && markerUrl) {
-            btn.classList.add('has-marker');
-            const mImg = document.createElement('img');
-            mImg.className = 'bopt-marker';
-            mImg.src = markerUrl;
-            mImg.alt = '';
-            btn.appendChild(mImg);
-          } else {
-            btn.classList.remove('has-marker');
-          }
-        });
-      } else {
-        groupEl.innerHTML = `<span class="opt-dual-pill${!isOn ? ' is-active' : ''}">Выключить</span>`
-          + `<span class="opt-dual-pill${isOn ? ' is-active' : ''}">Включить</span>`;
+      let choiceBtns = groupEl.querySelectorAll('.bopt-choice-btn');
+      if (choiceBtns.length < 2) {
+        groupEl.innerHTML = '<button type="button" class="bopt-choice-btn" data-choice="off"><span class="bopt-choice-txt">Выключить</span></button>'
+          + '<button type="button" class="bopt-choice-btn" data-choice="on"><span class="bopt-choice-txt">Включить</span></button>';
+        choiceBtns = groupEl.querySelectorAll('.bopt-choice-btn');
       }
+      choiceBtns.forEach((btn) => {
+        const active = (btn.dataset.choice === 'on') === Boolean(isOn);
+        btn.classList.toggle('is-active', active);
+
+        let txt = btn.querySelector('.bopt-choice-txt');
+        if (!txt) {
+          const label = btn.textContent.trim() || (btn.dataset.choice === 'on' ? 'Включить' : 'Выключить');
+          Array.from(btn.childNodes).forEach((n) => { if (n.nodeType === 3) { n.remove(); } });
+          txt = document.createElement('span');
+          txt.className = 'bopt-choice-txt';
+          txt.textContent = label;
+          btn.appendChild(txt);
+        }
+
+        let bg = btn.querySelector('.bopt-choice-bg');
+        if (!bg) {
+          bg = document.createElement('img');
+          bg.className = 'bopt-choice-bg';
+          bg.alt = '';
+          btn.insertBefore(bg, btn.firstChild);
+        }
+        if (blueSkin && bg.getAttribute('src') !== blueSkin) { bg.src = blueSkin; }
+
+        let marker = btn.querySelector('.bopt-marker');
+        if (active && markerUrl) {
+          if (!marker) {
+            marker = document.createElement('img');
+            marker.className = 'bopt-marker';
+            marker.alt = '';
+            btn.insertBefore(marker, btn.firstChild);
+          }
+          if (marker.getAttribute('src') !== markerUrl) { marker.src = markerUrl; }
+        } else if (marker) {
+          marker.remove();
+        }
+      });
     };
 
     syncGroup(this.dom.optMusic, musicOn);
     syncGroup(this.dom.optSfx, sfxOn);
     syncGroup(this.dom.optBreathing, this.breathingEnabled);
+
+    if (this.dom.optQualityLabel) {
+      this.dom.optQualityLabel.textContent = QUALITY_LABEL;
+    }
     if (this.dom.optParticlesLabel) {
-      this.dom.optParticlesLabel.textContent = PARTICLE_LABELS[this.particlesLevel] || 'Высокий';
+      this.dom.optParticlesLabel.textContent = PARTICLE_LABELS[this.particlesLevel] || QUALITY_LABEL;
     }
-    if (this.dom.optSpeed) {
-      this.dom.optSpeed.textContent = `Скорость: ${this.speedMultiplier}x`;
-    }
+    this.dom.optParticlesMinus?.classList.toggle('is-limit', this.particlesLevel <= 0);
+    this.dom.optParticlesPlus?.classList.toggle('is-limit', this.particlesLevel >= 3);
   }
 
   syncAutoplayPanel() {
@@ -7935,8 +7973,8 @@ export class Battle {
 
     if (apEl) {
       apEl.innerHTML = '';
-      const activeUrl = directUiFrameUrl(BATTLE_UI.apPoint, 1);
-      const usedUrl = directUiFrameUrl(BATTLE_UI.apPoint, 2);
+      const activeUrl = apDotUrl(true);
+      const usedUrl = apDotUrl(false);
       for (let i = 0; i < ARENA.AP_MAX; i++) {
         const active = i < m.ap;
         const url = active ? activeUrl : usedUrl;
@@ -8028,7 +8066,7 @@ export class Battle {
     if (w.maxUses > 0) {
       let pips = '';
       for (let i = 0; i < Math.min(5, w.maxUses); i++) {
-        pips += `<span class="b-use-pip${i < w.usesLeft ? '' : ' used'}"></span>`;
+        pips += usePipHtml(i < w.usesLeft);
       }
       leftHtml += `<div class="bmt-row"><span class="bmt-k">${icoImg(STAT_ICONS.uses)}Заряды:</span><span class="bmt-uses">${pips}</span></div>`;
     }
@@ -8509,7 +8547,7 @@ export class Battle {
       slots.push(this.makeMoveBtn('walk', -1));
       slots.push(this.makeMoveBtn('walk', 1));
       slots.push(m.jump > 0 ? this.makeMoveBtn('jump', 1) : { blank: true });
-      // В оригинале (Изобр. 7) при входе в меню движения пол остаётся чистым; подсветка появляется при наведении/удержании кнопки
+      // В оригинале при входе в меню движения пол остаётся чистым; подсветка появляется при наведении/удержании кнопки
       this.clearPreviews();
       this.setInfoText('');
     } else if (this.submenu === 'specials') {
@@ -8524,11 +8562,13 @@ export class Battle {
     }
 
     const useTen = slots.length > BATTLE.MAX_BUTTONS_WITH_AUTOPILOT;
+    container.classList.toggle('is-ten', useTen);
     if (this.dom.autoplayPanel) { this.dom.autoplayPanel.hidden = useTen; }
     const targetSlots = useTen ? BATTLE.MAX_BUTTONS_IN_ROW : BATTLE.MAX_BUTTONS_WITH_AUTOPILOT;
     while (slots.length < targetSlots) { slots.push({ blank: true }); }
 
     const blankUrl = uiUrl(BATTLE_UI.blankButton, 1);
+    const blockedBgUrl = BATTLE_MENU_SPRITES.btnBlockedBg;
 
     slots.forEach((b, idx) => {
       const btn = document.createElement('button');
@@ -8545,9 +8585,9 @@ export class Battle {
       const upBg = BATTLE_MENU_SPRITES.btnUp;
       const downBg = BATTLE_MENU_SPRITES.btnDown;
       const hoverBg = BATTLE_MENU_SPRITES.btnHover;
-      const blockedBg = BATTLE_MENU_SPRITES.btnBlockedBg || downBg;
       const hasSkin = Boolean(upBg && downBg);
-      const restBg = b.disabled ? (b.blockReason ? blockedBg : downBg) : upBg;
+      // BMButtonBattle.as: заблокированная кнопка = «нажатый» фон + накладка mcBlockedBackground (sp5284), иконка не темнеет
+      const restBg = b.disabled ? downBg : upBg;
 
       btn.className = 'b-btn'
         + (hasSkin ? ' has-skin' : '')
@@ -8581,19 +8621,26 @@ export class Battle {
       };
       btn.appendChild(img);
 
+      if (b.disabled && blockedBgUrl) {
+        const bgOv = document.createElement('img');
+        bgOv.className = 'b-btn-blocked-bg';
+        bgOv.src = blockedBgUrl;
+        bgOv.alt = '';
+        btn.appendChild(bgOv);
+      }
+
       const numEl = document.createElement('span');
       numEl.className = 'b-btn-num';
       numEl.textContent = idx === 9 ? '0' : String(idx + 1);
       btn.appendChild(numEl);
 
+      // mcUses1..4: mcActionPoint_111 (кадр 1 = заряд есть, кадр 2 = потрачен)
       if (typeof b.maxUses === 'number' && b.maxUses > 0 && b.maxUses <= 4) {
         const usesEl = document.createElement('div');
         usesEl.className = 'b-btn-uses';
-        for (let i = 0; i < b.maxUses; i++) {
-          const pip = document.createElement('span');
-          pip.className = 'b-use-pip' + (i < b.usesLeft ? '' : ' used');
-          usesEl.appendChild(pip);
-        }
+        let pipsHtml = '';
+        for (let i = 0; i < b.maxUses; i++) { pipsHtml += usePipHtml(i < b.usesLeft); }
+        usesEl.innerHTML = pipsHtml;
         btn.appendChild(usesEl);
       }
 
