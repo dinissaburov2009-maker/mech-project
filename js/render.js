@@ -1,7 +1,7 @@
-// ============ Super Mechs Web — js/render.js (Stage 1: 800x480 Exact Arena Sync) ============
-// 2D Canvas renderer for BMScreenBattle, BMMechView layers, BMActionRange,
+// ============ Super Mechs Web — js/render.js (v5.0, Stage 1 Exact Arena, Floor & Drone Sync) ============
+// 2D Canvas renderer for BMScreenBattle, BMMechView layers, BMMechDrone, BMActionRange,
 // BMFlyingNumber, hologram preview, glowOrange target highlight, turn markers,
-// map borders, step numbers, camera zoom/follow, earthQuake & 30 FPS timings.
+// map borders, camera zoom/follow, earthQuake & 30 FPS timings.
 
 import * as Assets from './assets.js';
 import * as Items from './items.js';
@@ -23,9 +23,9 @@ export const RENDER_CONSTANTS = {
   CELL_COUNT: ARENA.CELL_COUNT,
   CELL_PX: ARENA.CELL_PX,
   FLOOR_WIDTH: ARENA.CELL_COUNT * ARENA.CELL_PX, // 2000
-  GROUND_Y: ARENA.GROUND_Y,                      // 344 (above 90px bottom bar)
+  GROUND_Y: ARENA.GROUND_Y,                      // 355 (holder_main.y)
   MECH_SCALE: ARENA.MECH_SIZE_RATIO,             // 0.7
-  MIN_SCALE: ARENA.VIEW_SCALE_MINIMUM,           // 0.771 (max auto-zoom scale)
+  MIN_SCALE: ARENA.VIEW_SCALE_MINIMUM,           // 0.771
   ZOOM_OUT_SCALE: (ARENA.STAGE_WIDTH - (BATTLE.ZOOM_OUT_BORDER_PX || 35) * 2) / (ARENA.CELL_COUNT * ARENA.CELL_PX), // 0.365
   FRAME_MS: 1000 / ANIM.FPS,                     // 33.333ms @ 30 FPS
 };
@@ -285,11 +285,14 @@ function drawMechAt(ctx, mech, x, groundY, opts = {}) {
       const drone = getPartData(mech, 'drone');
       const dImg = getItemImg(drone);
       if (dImg && droneActive) {
-        const hoverY = Math.sin(frameTime * 0.14) * 9;
+        // BMMechDrone.as: смещение (-80, -90) от центра торса (mcCenter), а не от верхнего левого угла
+        const hoverY = Math.sin(frameTime * 0.14) * 7;
         const dW = dImg.naturalWidth || 72;
         const dH = dImg.naturalHeight || 72;
+        const torsoCenterX = torsoDrawX + tW * 0.5;
+        const torsoCenterY = torsoDrawY + tH * 0.5;
         ctx.save();
-        ctx.translate(torsoDrawX + ANIM.DRONE_OFFSET.x, torsoDrawY + ANIM.DRONE_OFFSET.y + hoverY);
+        ctx.translate(torsoCenterX + ANIM.DRONE_OFFSET.x, torsoCenterY + ANIM.DRONE_OFFSET.y + hoverY);
         ctx.drawImage(dImg, -dW * 0.5, -dH * 0.5, dW, dH);
         ctx.restore();
       }
@@ -358,7 +361,7 @@ export function createRenderer(canvas, options = {}) {
   let lastTickMs = 0;
   let frameClock = 0;
 
-  // Camera state in 800x480 logical space (anchored vertically at GROUND_Y like BMScreenBattle)
+  // Camera state in 800x480 logical space
   let zoomMode = 'auto'; // 'auto' | 'in' | 'out'
   const cam = {
     x: RENDER_CONSTANTS.FLOOR_WIDTH * 0.5,
@@ -421,7 +424,7 @@ export function createRenderer(canvas, options = {}) {
   function updateCamera(dtFrames) {
     const W = RENDER_CONSTANTS.STAGE_W;
     const FL = RENDER_CONSTANTS.FLOOR_WIDTH;
-    const halfStage = W * 0.5; // 400
+    const halfStage = W * 0.5;
     const px = getMechX('player');
     const ex = getMechX('enemy');
     const span = Math.abs(px - ex);
@@ -439,7 +442,6 @@ export function createRenderer(canvas, options = {}) {
         desiredCenterX = getMechX(state.turn);
       }
     } else {
-      // Exact BMScreenBattle.battleViewHandler formula
       desiredScale = 1;
       if (span > halfStage) {
         desiredScale = 1 / (1 + (span - halfStage) / halfStage / ARENA.DISTANCE_FROM_MECHS_TO_SCREEN_BORDERS_RATIO);
@@ -477,13 +479,19 @@ export function createRenderer(canvas, options = {}) {
 
   function drawBackground() {
     const W = RENDER_CONSTANTS.STAGE_W;
-    const H = RENDER_CONSTANTS.STAGE_HEIGHT ?? RENDER_CONSTANTS.STAGE_H;
+    const H = RENDER_CONSTANTS.STAGE_H;
+    const gY = RENDER_CONSTANTS.GROUND_Y;
     if (bgImg) {
-      const ratio = Math.max(W / bgImg.naturalWidth, H / bgImg.naturalHeight);
-      const dw = bgImg.naturalWidth * ratio;
-      const dh = bgImg.naturalHeight * ratio;
-      const parX = -(cam.x - RENDER_CONSTANTS.FLOOR_WIDTH * 0.5) * 0.03;
-      ctx.drawImage(bgImg, (W - dw) * 0.5 + parX, (H - dh) * 0.45, dw, dh);
+      // В оригинале (Изобр. 6) фон стыкуется по линии горизонта (GROUND_Y) и покрывает весь верх до y=0
+      const bw = bgImg.naturalWidth || 854;
+      const bh = bgImg.naturalHeight || 478;
+      const targetH = Math.max(H, gY + 60);
+      const ratio = Math.max(W / bw, targetH / bh);
+      const dw = bw * ratio;
+      const dh = bh * ratio;
+      const parX = -(cam.x - RENDER_CONSTANTS.FLOOR_WIDTH * 0.5) * 0.035;
+      const dy = Math.min(0, (gY + 35) - dh);
+      ctx.drawImage(bgImg, (W - dw) * 0.5 + parX, dy, dw, dh);
     } else {
       const g = ctx.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, '#182230');
@@ -504,53 +512,46 @@ export function createRenderer(canvas, options = {}) {
     const gY = RENDER_CONSTANTS.GROUND_Y;
     const FL = RENDER_CONSTANTS.FLOOR_WIDTH;
 
-    // Seamless ground fill beneath floor sprite for wide zoom-out (0.365)
-    const subGrad = ctx.createLinearGradient(0, gY - 8, 0, gY + 380);
-    subGrad.addColorStop(0, '#1b222d');
-    subGrad.addColorStop(1, '#06080d');
-    ctx.fillStyle = subGrad;
-    ctx.fillRect(-350, gY - 8, FL + 700, 420);
-
     if (floorImg) {
-      const fw = FL;
-      const fh = Math.max(floorImg.naturalHeight || 160, 175);
-      ctx.drawImage(floorImg, 0, gY - 34, fw, fh);
+      // Натуральная ширина Grp_floor_*.png ~2816px (закрывает 408px за краями карты с каждой стороны на Zoom Out)
+      const natW = floorImg.naturalWidth || 2816;
+      const natH = floorImg.naturalHeight || 555;
+      const fw = Math.max(FL + 800, natW);
+      const fh = Math.max(natH, 360);
+      const fx = (FL - fw) * 0.5;
+      const fy = gY - 34;
+
+      // Мягкая подложка ниже пола только на случай очень низких Grp_floor (напр. Арена 1: 315px)
+      ctx.fillStyle = '#070a10';
+      ctx.fillRect(fx - 200, fy + fh - 16, fw + 400, 320);
+
+      ctx.drawImage(floorImg, fx, fy, fw, fh);
     } else {
-      const g = ctx.createLinearGradient(0, gY - 12, 0, gY + 140);
+      const g = ctx.createLinearGradient(0, gY - 12, 0, gY + 340);
       g.addColorStop(0, '#2a3340');
-      g.addColorStop(1, '#0c1017');
+      g.addColorStop(1, '#080b10');
       ctx.fillStyle = g;
-      ctx.fillRect(-100, gY - 6, FL + 200, 160);
+      ctx.fillRect(-500, gY - 6, FL + 1000, 380);
     }
 
-    const stepLineSprite = getUiSprite(BATTLE_UI.stepNumberLine, 1);
-    ctx.save();
-    for (let c = 0; c < RENDER_CONSTANTS.CELL_COUNT; c++) {
-      const cx = cellToX(c);
-      const borderX = c * RENDER_CONSTANTS.CELL_PX;
-      if (c > 0) {
-        if (stepLineSprite) {
+    if (ARENA.DISPLAY_STEP_NUMBERS) {
+      const stepLineSprite = getUiSprite(BATTLE_UI.stepNumberLine, 1);
+      ctx.save();
+      for (let c = 0; c < RENDER_CONSTANTS.CELL_COUNT; c++) {
+        const cx = cellToX(c);
+        const borderX = c * RENDER_CONSTANTS.CELL_PX;
+        if (c > 0 && stepLineSprite) {
           ctx.globalAlpha = 0.5;
           ctx.drawImage(stepLineSprite, borderX - stepLineSprite.naturalWidth * 0.5, gY - 4);
-        } else {
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(borderX, gY - 4);
-          ctx.lineTo(borderX, gY + 16);
-          ctx.stroke();
         }
-      }
-
-      if (ARENA.DISPLAY_STEP_NUMBERS) {
         ctx.globalAlpha = 0.62;
         ctx.fillStyle = '#d7e1ef';
-        ctx.font = 'bold 12px sans-serif';
+        ctx.font = '400 12px "American Captain Eternal", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(String(c + 1), cx, gY + ARENA.STEP_NUMBER_OFFSET_Y + 6);
       }
+      ctx.restore();
     }
-    ctx.restore();
 
     const mapBorderSprite = getUiSprite(BATTLE_UI.mapBorder, 1);
     for (const [bx, flip] of [[-25, false], [FL + 25, true]]) {
@@ -583,15 +584,15 @@ export function createRenderer(canvas, options = {}) {
     const spriteName = activeSide === 'player' ? BATTLE_UI.turnMarker1 : BATTLE_UI.turnMarker2;
     const altName = activeSide === 'player' ? BATTLE_UI.turnMarker1Alt : BATTLE_UI.turnMarker2Alt;
     const markerImg = getUiSprite(spriteName, 1) || getUiSprite(altName, 1);
-    const pulse = 0.8 + Math.sin(frameClock * 0.25) * 0.16;
+    const pulse = 0.72 + Math.sin(frameClock * 0.25) * 0.14;
 
     ctx.save();
     ctx.globalAlpha = pulse;
     if (markerImg) {
-      const mw = 150;
-      const aspect = markerImg.naturalWidth ? (markerImg.naturalHeight / markerImg.naturalWidth) : 0.24;
+      const mw = 176;
+      const aspect = markerImg.naturalWidth ? (markerImg.naturalHeight / markerImg.naturalWidth) : 0.44;
       const mh = mw * aspect;
-      ctx.drawImage(markerImg, cx - mw * 0.5, gY - mh * 0.45, mw, mh);
+      ctx.drawImage(markerImg, cx - mw * 0.5, gY - mh * 0.48, mw, mh);
     } else {
       ctx.strokeStyle = activeSide === 'player' ? '#49e06f' : '#ff5247';
       ctx.lineWidth = 3;
@@ -667,23 +668,6 @@ export function createRenderer(canvas, options = {}) {
           ctx.drawImage(guideArrowImg, cx - gw * 0.5, gY - 50 - gh * 0.5 + bob, gw, gh);
         } else if (moveArrowImg && c === hoverCell) {
           ctx.drawImage(moveArrowImg, cx - moveArrowImg.naturalWidth * 0.5, gY - 90 + bob);
-        } else {
-          ctx.save();
-          ctx.strokeStyle = '#6dff8f';
-          ctx.fillStyle = 'rgba(40, 190, 82, 0.35)';
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(cx, gY - 42 + bob);
-          ctx.lineTo(cx - 16, gY - 64 + bob);
-          ctx.lineTo(cx - 6, gY - 64 + bob);
-          ctx.lineTo(cx - 6, gY - 82 + bob);
-          ctx.lineTo(cx + 6, gY - 82 + bob);
-          ctx.lineTo(cx + 6, gY - 64 + bob);
-          ctx.lineTo(cx + 16, gY - 64 + bob);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          ctx.restore();
         }
       }
     }
@@ -816,7 +800,7 @@ export function createRenderer(canvas, options = {}) {
       ctx.globalAlpha = ft.alpha;
       ctx.translate(ft.x, ft.y);
       ctx.scale(0.7, 0.7 * ft.scaleY);
-      ctx.font = '900 32px sans-serif';
+      ctx.font = '400 34px "American Captain Eternal", "Open Sans Semibold", sans-serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 6;
       ctx.strokeStyle = '#07090e';
