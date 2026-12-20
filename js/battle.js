@@ -904,7 +904,8 @@ export class Battle {
     const isOff = this.state.turn !== 'player' || this.state.over;
     if (isOff) {
       el.className = 'hud-timer off';
-      const grayUrl = uiUrl(BATTLE_UI.clockNumber, 1);
+      // clockNumber_151: frame 32 = gray8 (disabled/OFF state on sheet_02)
+      const grayUrl = uiUrl(BATTLE_UI.clockNumber, 32);
       if (d10El && grayUrl) { d10El.src = grayUrl; }
       if (d1El && grayUrl) { d1El.src = grayUrl; }
       return;
@@ -912,7 +913,7 @@ export class Battle {
 
     const sec = clamp(this.turnSecondsLeft, 0, 99);
     const maxSec = BATTLE.TURN_TIMER_SECONDS;
-    // clockNumber_151 frames: 1=gray8, 2..11=green 0..9, 12..21=yellow 0..9, 22..31=red 0..9
+    // clockNumber_151 frames: 2..11=green 0..9, 12..21=yellow 0..9, 22..31=red 0..9, 32=gray8
     let baseFrame = 2;
     let stateCls = '';
     if (sec <= maxSec * 0.25) {
@@ -1555,7 +1556,7 @@ export class Battle {
         }
       }
       if (txt) {
-        txt.textContent = opts.compact ? `${fmtNum(val)} / ${fmtNum(max)}` : `${fmtNum(val)} / ${fmtNum(max)}`;
+        txt.textContent = `${fmtNum(val)} / ${fmtNum(max)}`;
       }
       bar.classList.toggle('low', Boolean(opts.low));
       bar.classList.toggle('over', Boolean(opts.over));
@@ -1608,25 +1609,33 @@ export class Battle {
 
     if (resEl) {
       resEl.innerHTML = '';
-      // screenBattleInterfaceTop_resistanceFlag: #1=empty, #2=phy, #3=exp, #4=ele
-      const list = [
-        { val: m.phyRes, frame: 2, icon: STAT_ICONS.phyRes, title: 'Физ. защита' },
-        { val: m.expRes, frame: 3, icon: STAT_ICONS.expRes, title: 'Взрыв. защита' },
-        { val: m.eleRes, frame: 4, icon: STAT_ICONS.eleRes, title: 'Электр. защита' },
-      ];
-      for (const r of list) {
-        const flag = document.createElement('span');
-        const shieldUrl = uiUrl(BATTLE_UI.resistanceFlag, r.val === 0 ? 1 : r.frame);
-        flag.className = 'hud-res-flag' + (shieldUrl ? ' has-skin' : '') + (r.val < 0 ? ' neg' : '');
-        flag.title = r.title;
-        if (shieldUrl) {
-          flag.style.backgroundImage = `url("${shieldUrl}")`;
-          flag.innerHTML = `<span>${r.val}</span>`;
-        } else {
-          const u = uiUrl(r.icon, 1);
-          flag.innerHTML = (u ? `<img src="${u}" alt="">` : '') + `<span>${r.val}</span>`;
+      // BMScreenBattleInterfaceTop.as: скрыть блок, если все 3 сопротивления == 0
+      const hasAnyResist = m.phyRes !== 0 || m.expRes !== 0 || m.eleRes !== 0;
+      resEl.hidden = !hasAnyResist;
+      if (hasAnyResist) {
+        const list = [
+          { val: m.phyRes, shield: BATTLE_MENU_SPRITES.resistShieldPhy, icon: STAT_ICONS.phyRes, title: 'Физ. защита' },
+          { val: m.expRes, shield: BATTLE_MENU_SPRITES.resistShieldExp, icon: STAT_ICONS.expRes, title: 'Взрыв. защита' },
+          { val: m.eleRes, shield: BATTLE_MENU_SPRITES.resistShieldEle, icon: STAT_ICONS.eleRes, title: 'Электр. защита' },
+        ];
+        for (const r of list) {
+          const flag = document.createElement('span');
+          const isZero = r.val === 0;
+          const shieldUrl = r.shield || BATTLE_MENU_SPRITES.resistShieldPhy;
+          flag.className = 'hud-res-flag'
+            + (shieldUrl ? ' has-skin' : '')
+            + (isZero ? ' is-empty' : '')
+            + (r.val < 0 ? ' neg' : '');
+          flag.title = r.title;
+          if (shieldUrl) {
+            flag.style.backgroundImage = `url("${shieldUrl}")`;
+            flag.innerHTML = isZero ? '' : `<span>${r.val}</span>`;
+          } else {
+            const u = uiUrl(r.icon, 1);
+            flag.innerHTML = (u ? `<img src="${u}" alt="">` : '') + (isZero ? '' : `<span>${r.val}</span>`);
+          }
+          resEl.appendChild(flag);
         }
-        resEl.appendChild(flag);
       }
     }
   }
@@ -2079,7 +2088,7 @@ export class Battle {
       this.setInfoText('Нажмите на подсвеченную клетку арены');
     } else if (expanded && this.submenu === 'menu') {
       slots = totalActions;
-      this.setInfoText('Выберите действие');
+      this.setInfoText('');
     } else if (this.submenu === 'menu') {
       const hasWeapons = m.weapons.some((w) => this.canUseWeapon('player', w));
       const hasMoves = this.canWalk('player', -1) || this.canWalk('player', 1) || this.canJump('player', -1) || this.canJump('player', 1);
@@ -2133,7 +2142,7 @@ export class Battle {
       const stomp = this.makeStompBtn();
       slots.push(stomp || { blank: true });
       slots.push(this.makeShutdownBtn());
-      this.setInfoText('Выберите действие');
+      this.setInfoText('');
     } else if (this.submenu === 'weapons') {
       slots.push({
         icon: ACTION_ICONS.back,
@@ -2142,7 +2151,7 @@ export class Battle {
         onClick: () => { this.submenu = 'menu'; this.clearPreviews(); this.renderBottomBar(); },
       });
       for (const w of m.weapons) { slots.push(this.makeWeaponBtn(w)); }
-      this.setInfoText('Выберите оружие');
+      this.setInfoText('');
     } else if (this.submenu === 'movement') {
       slots.push({
         icon: ACTION_ICONS.back,
@@ -2155,7 +2164,7 @@ export class Battle {
       slots.push(this.makeMoveBtn('walk', 1));
       slots.push(m.jump > 0 ? this.makeMoveBtn('jump', 1) : { blank: true });
       this.renderer?.setHighlight(this.collectMoveToStepCells(), 'green', 'move');
-      this.setInfoText('Выберите направление или нажмите на клетку');
+      this.setInfoText('');
     } else if (this.submenu === 'specials') {
       slots.push({
         icon: ACTION_ICONS.back,
@@ -2164,7 +2173,7 @@ export class Battle {
         onClick: () => { this.submenu = 'menu'; this.clearPreviews(); this.renderBottomBar(); },
       });
       slots.push(...this.makeSpecialBtns());
-      this.setInfoText('Спецспособности');
+      this.setInfoText('');
     }
 
     const useTen = slots.length > BATTLE.MAX_BUTTONS_WITH_AUTOPILOT;
@@ -2188,7 +2197,10 @@ export class Battle {
 
       const upBg = BATTLE_MENU_SPRITES.btnUp;
       const downBg = BATTLE_MENU_SPRITES.btnDown;
+      const hoverBg = BATTLE_MENU_SPRITES.btnHover;
+      const blockedBg = BATTLE_MENU_SPRITES.btnBlockedBg || downBg;
       const hasSkin = Boolean(upBg && downBg);
+      const restBg = b.disabled ? (b.blockReason ? blockedBg : downBg) : upBg;
 
       btn.className = 'b-btn'
         + (hasSkin ? ' has-skin' : '')
@@ -2196,8 +2208,8 @@ export class Battle {
         + (b.isBack ? ' is-back' : '')
         + (b.isCancel ? ' is-cancel' : '');
       btn.title = b.label || '';
-      if (hasSkin) {
-        btn.style.backgroundImage = `url("${b.disabled ? downBg : upBg}")`;
+      if (hasSkin && restBg) {
+        btn.style.backgroundImage = `url("${restBg}")`;
       }
 
       const primarySrc = b.item ? itemUrl(b.item) : uiUrl(b.icon, 1);
@@ -2270,6 +2282,8 @@ export class Battle {
             outOfRange: BATTLE_MENU_SPRITES.btnBlockRange,
             notEnoughEnergy: BATTLE_MENU_SPRITES.btnBlockEnergy,
             notEnoughHP: BATTLE_MENU_SPRITES.btnBlockHp,
+            notEnoughBullets: BATTLE_MENU_SPRITES.btnBlockBullets,
+            notEnoughRockets: BATTLE_MENU_SPRITES.btnBlockRockets,
           };
           const fallbackIconMap = {
             outOfRange: STAT_ICONS.range,
@@ -2287,7 +2301,10 @@ export class Battle {
         }
       }
 
-      btn.addEventListener('pointerenter', () => {
+      btn.addEventListener('pointerenter', (e) => {
+        if (hasSkin && !b.disabled && hoverBg && e.pointerType !== 'touch') {
+          btn.style.backgroundImage = `url("${hoverBg}")`;
+        }
         this.setInfoText(b.label);
         const now = performance.now();
         if (now - this.hoverTick > 90) {
@@ -2298,7 +2315,10 @@ export class Battle {
       });
 
       btn.addEventListener('pointerleave', () => {
-        if (hasSkin && !b.disabled) { btn.style.backgroundImage = `url("${upBg}")`; }
+        if (hasSkin && restBg) { btn.style.backgroundImage = `url("${restBg}")`; }
+        if (this.submenu !== 'teleport' && this.submenu !== 'moveToStep') {
+          this.setInfoText('');
+        }
         this.clearPreviews();
       });
 
@@ -2315,7 +2335,7 @@ export class Battle {
       });
 
       const cancelHold = () => {
-        if (hasSkin && !b.disabled) { btn.style.backgroundImage = `url("${upBg}")`; }
+        if (hasSkin && restBg) { btn.style.backgroundImage = `url("${restBg}")`; }
         clearTimeout(this.holdTimer);
       };
       btn.addEventListener('pointerup', cancelHold);
