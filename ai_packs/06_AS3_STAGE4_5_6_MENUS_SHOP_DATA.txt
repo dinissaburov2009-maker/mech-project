@@ -1,6 +1,6 @@
 ================================================================================
 SUPER MECHS WEB — 06 AS3 STAGES 4-6 (SCRIPTS_ROOT=/home/runner/work/mech-project/mech-project/extracted/bmmClientCC/scripts)
-Generated: 2026-12-20 10:25:27 UTC | Commit: 33edd499 (Update pack_for_ai.yml)
+Generated: 2026-12-20 10:59:15 UTC | Commit: f9950297 (Update config.js)
 ================================================================================
 
 
