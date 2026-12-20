@@ -262,7 +262,7 @@ jobs:
           mod_specs = []
 
           def clone_sprite_filtered(src_sid, keep_names=None, drop_names=(), drop_cids=(), drop_text=True, drop_buttons=True):
-              nonlocal new_sid_counter, insert_idx
+              global new_sid_counter, insert_idx
               orig = sprite_map.get(src_sid)
               if orig is None:
                   return None
