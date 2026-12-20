@@ -52,9 +52,10 @@ jobs:
           ROOT = os.getcwd()
           OUT_DIR = os.path.join(ROOT, "ai_packs")
 
-          if os.path.exists(OUT_DIR):
-              shutil.rmtree(OUT_DIR)
           os.makedirs(OUT_DIR, exist_ok=True)
+          for old_fp in glob.glob(os.path.join(OUT_DIR, "0[1-6]_*.txt")) + glob.glob(os.path.join(OUT_DIR, "sheet_0[1-4]*.png")):
+              if os.path.isfile(old_fp):
+                  os.remove(old_fp)
 
           def find_scripts_root():
               candidates = [
@@ -593,6 +594,25 @@ jobs:
                           mid = frames[min(len(frames) - 1, len(frames) // 2)]
                           fx_items.append((f"fx:{entry}[{len(frames)}f]", os.path.join(full_e, mid)))
           make_sheet(fx_items[:120], "sheet_04_effects_decals.png", "SHEET 04: EFFECTS, DECALS, DEBRIS & SHADOW", cols=8, cell_w=175, cell_h=135)
+
+          # ------------------------------------------------------------------
+          # 8. SYNC CLEAN UI SHEET & LAYOUTS FROM sorted/
+          # ------------------------------------------------------------------
+          for layout_name in [
+              "stage1_battle_layout.txt",
+              "stage3_workshop_layout.txt",
+              "stage4_5_menus_shop_layout.txt",
+              "swfs_and_fonts_audit.txt",
+          ]:
+              src_layout = os.path.join(ROOT, "sorted", "layouts", layout_name)
+              if os.path.isfile(src_layout):
+                  shutil.copy2(src_layout, os.path.join(OUT_DIR, layout_name))
+                  print(f"Synced layout -> ai_packs/{layout_name}")
+
+          src_clean_sheet = os.path.join(ROOT, "sorted", "ui_clean", "sheet_clean_ui.png")
+          if os.path.isfile(src_clean_sheet):
+              shutil.copy2(src_clean_sheet, os.path.join(OUT_DIR, "sheet_05_clean_ui.png"))
+              print("Synced sheet -> ai_packs/sheet_05_clean_ui.png")
           PYEOF
           python3 /tmp/pack_ai.py
 
