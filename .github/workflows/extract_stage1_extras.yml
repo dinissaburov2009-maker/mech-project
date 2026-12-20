@@ -1,0 +1,57 @@
+name: Extract Stage 1 Extras (filters, text params, missing sprites)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-stage1-extras:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Python & Java
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-17-jre-headless wget unzip
+          python3 -m pip install --upgrade pip pillow
+
+      - name: Download FFDec 21.0.2
+        run: |
+          wget -q https://github.com/jindrapetrik/jpexs-decompiler/releases/download/version21.0.2/ffdec_21.0.2.zip -O ffdec.zip
+          unzip -q ffdec.zip -d ffdec_tool
+
+      - name: Export XML, sprites and shapes from bmmClientCC.swf
+        run: |
+          rm -rf /tmp/xml_bmm /tmp/bmm_sprites /tmp/bmm_shapes
+          mkdir -p /tmp/xml_bmm /tmp/bmm_sprites /tmp/bmm_shapes
+          java -Xmx3g -jar ffdec_tool/ffdec.jar -swf2xml raw_assets/bmmClientCC.swf /tmp/xml_bmm/bmmClientCC.xml
+          java -Xmx3g -jar ffdec_tool/ffdec.jar -export sprite /tmp/bmm_sprites raw_assets/bmmClientCC.swf || true
+          java -Xmx3g -jar ffdec_tool/ffdec.jar -export shape /tmp/bmm_shapes raw_assets/bmmClientCC.swf || true
+
+      - name: Dump filters / colorTransform / blend / text params and export missing sprites
+        run: python3 .github/scripts/extract_stage1_extras.py
+
+      - name: Commit extras (only new paths, nothing is deleted)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add sorted/ui_clean/v3_extras sorted/layouts/stage1_extras_filters_text.txt ai_packs/stage1_extras_filters_text.txt ai_packs/stage1_extras_report.txt ai_packs/sheet_08_stage1_extras.png
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "Extract Stage 1 extras: filters, text params, missing sprites [skip ci]"
+          git pull --rebase --autostash origin main || true
+          git push
