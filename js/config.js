@@ -1,4 +1,4 @@
-// ============ Super Mechs Web — js/config.js (v3.2, Stage 1 Battle UI Skins) ============
+// ============ Super Mechs Web — js/config.js (v3.3, Stage 1 Exact Original Skins) ============
 // Все настройки, пути к файлам и правила игры в одном месте.
 // Источники: BMDataManager.as, BMScreenBattle.as, BMScreenBattleInterfaceTop.as,
 // BMScreenBattleInterfaceBottom.as, BMScreenBattleOptions.as, BMButtonBattle.as,
@@ -14,6 +14,8 @@ export const PATHS = {
   uiCatalog: 'sorted/ui_catalog.json',
   backgrounds: 'sorted/backgrounds/',
   ui: 'sorted/ui/',
+  menuSprites: 'sorted/menu_parts/sprites/',
+  menuImages: 'sorted/menu_parts/images/',
   effects: 'sorted/effects/',
   music: 'sorted/audio/music/',
   sfx: 'sorted/audio/sfx/',
@@ -420,6 +422,8 @@ export const STAT_ICONS = {
 export const BATTLE_UI = {
   apPoint: 'mcActionPoint_111',
   barFill: 'mcBarFill_19',
+  resistanceFlag: 'screenBattleInterfaceTop_resistanceFlag',
+  clockNumber: 'clockNumber_151',
   rangeLine: 'mcActionRangeLine',
   rangeBorder: 'mcActionRangeBorder',
   moveArrow: 'mcActionMoveArrow',
@@ -459,6 +463,26 @@ export const BATTLE_UI = {
   stepNumberLine: 'mcStepNumberLine',
 };
 
+// ---------- Exact sub-sprites from sorted/menu_parts/sprites/ (verified on sheet_01 & sheet_02) ----------
+export const BATTLE_MENU_SPRITES = {
+  topCenterBezel: 'sorted/menu_parts/sprites/bmmClientCC_sprite_3720.png',
+  topHudLeft: 'sorted/menu_parts/sprites/bmmClientCC_sprite_3736.png',
+  topHudRight: 'sorted/menu_parts/sprites/bmmClientCC_sprite_3737.png',
+  bottomTray: 'sorted/menu_parts/sprites/bmmClientCC_sprite_3805.png',
+  btnUp: 'sorted/menu_parts/sprites/bmmClientCC_sprite_5280.png',
+  btnDown: 'sorted/menu_parts/sprites/bmmClientCC_sprite_5272.png',
+  btnHover: 'sorted/menu_parts/sprites/bmmClientCC_sprite_5276.png',
+  btnBlockedBg: 'sorted/menu_parts/sprites/bmmClientCC_sprite_5284.png',
+  btnActivateArrow: 'sorted/menu_parts/sprites/bmmClientCC_sprite_5286.png',
+  btnDeactivateArrow: 'sorted/menu_parts/sprites/bmmClientCC_sprite_5288.png',
+  btnBlockBullets: 'sorted/menu_parts/sprites/bmmClientCC_sprite_5289.png',
+  btnBlockHp: 'sorted/menu_parts/sprites/bmmClientCC_sprite_5290.png',
+  btnBlockEnergy: 'sorted/menu_parts/sprites/bmmClientCC_sprite_5291.png',
+  btnBlockRockets: 'sorted/menu_parts/sprites/bmmClientCC_sprite_5292.png',
+  btnBlockCross: 'sorted/menu_parts/sprites/bmmClientCC_sprite_5294.png',
+  btnBlockRange: 'sorted/menu_parts/sprites/bmmClientCC_sprite_3756.png',
+};
+
 // ---------- Empty slot icons (sorted/ui/) ----------
 export const EMPTY_SLOT_ICONS = {
   TORSO: 'emptyItem_torso',
@@ -478,6 +502,8 @@ export const EMPTY_SLOT_ICONS = {
 export const MULTI_FRAME_UI = {
   mcActionPoint_111: 2,
   mcBarFill_19: 7,
+  screenBattleInterfaceTop_resistanceFlag: 5,
+  clockNumber_151: 32,
   mcActionRangeLine: 2,
   mcActionRangeBorder: 2,
   mcActionMoveArrow: 2,
