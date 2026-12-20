@@ -1,0 +1,47 @@
+================================================================================
+EXTRACT MISSING UI & POPUPS V2 REPORT (HONEST AUDIT)
+================================================================================
+
+[OK] btn_regular_all (sid=5404): 8 frames | labels={2: 'gray', 3: 'red', 4: 'green', 5: 'purple', 6: 'blue', 7: 'darkGreen', 8: 'orange'}
+[OK] btn_regular_bmbutton (sid=5406): 1 frames | labels={}
+[OK] btn_pictureA (sid=5393): 1 frames | labels={}
+[OK] btn_pictureB (sid=5386): 1 frames | labels={}
+[OK] btn_pictureC (sid=5377): 1 frames | labels={}
+[OK] btn_pictureD (sid=5374): 1 frames | labels={}
+[OK] btn_pictureE (sid=5373): 1 frames | labels={}
+[OK] btn_pictureF (sid=5370): 1 frames | labels={}
+[OK] btn_pictureI (sid=5354): 1 frames | labels={}
+[OK] battle_hud_bar_fill (sid=387): 7 frames | labels={2: 'red', 3: 'orange', 4: 'green', 5: 'blue', 6: 'yellow', 7: 'orange2'}
+[OK] battle_hud_bar_frame (sid=389): 1 frames | labels={}
+[WARN] Sprite not found in symbols.csv: battle_overheat_badge
+[OK] battle_ap_dot (sid=5210): 1 frames | labels={}
+[OK] battle_tooltip_bg_all (sid=4547): 28 frames | labels={1: 'playerAttacker1', 2: 'opponentAttacker1', 3: 'playerAttacker2', 4: 'opponentAttacker2', 5: 'playerAttacker3', 6: 'opponentAttacker3', 7: 'playerAttacker4', 8: 'opponentAttacker4', 9: 'playerAttacker5', 10: 'opponentAttacker5', 11: 'playerAttacker6', 12: 'opponentAttacker6', 13: 'playerAttacker7', 14: 'opponentAttacker7', 15: 'playerDefender1', 16: 'opponentDefender1', 17: 'playerDefender2', 18: 'opponentDefender2', 19: 'playerDefender3', 20: 'opponentDefender3', 21: 'playerDefender4', 22: 'opponentDefender4', 23: 'playerDefender5', 24: 'opponentDefender5', 25: 'playerDefender6', 26: 'opponentDefender6', 27: 'playerDefender7', 28: 'opponentDefender7'}
+[OK] battle_bottom_tray_clean.png (sid=3805): 800x116
+[OK] battle_hud_left_raw.png (sid=3736): 353x120
+[OK] battle_hud_right_raw.png (sid=3737): 353x120
+[OK] battle_hud_center_raw.png (sid=3720): 297x90
+[OK] battle_clock_housing_raw.png (sid=3746): 83x89
+[INFO] BMScreenConfirmation(2186) child names: ['mcBackground', 'mcButtonsHolder', 'mcBuySellItemBackground', 'mcErrorMarkTermsOfUse', 'mcFacebookIcon', 'mcGoldRewardBackground', 'mcIconBullets', 'mcIconDurability', 'mcIconGoldBuy', 'mcIconGoldReward', 'mcIconGoldRewardClan', 'mcIconGoldSell', 'mcIconRockets', 'mcIconTokens', 'mcInputText1Background', 'mcInputText2Background', 'mcPicture1Sizer', 'mcSMMouseHitArea', 'mcSandClock', 'mcSizer_btnAppStore', 'mcSizer_btnCancel', 'mcSizer_btnCancelOnly', 'mcSizer_btnCancelSmall', 'mcSizer_btnConfirm', 'mcSizer_btnGetCredits', 'mcSizer_btnGetTokens', 'mcSizer_btnHanger', 'mcSizer_btnLater', 'mcSizer_btnOKOnly', 'mcSizer_btnRegister', 'mcSizer_btnSuperMechs', 'mcSizer_weight', 'mcTermsOfUseBackground', 'mcTermsOfUseLinkHitArea1', 'mcTermsOfUseLinkHitArea2', 'mcTutorialArrow_button', 'mcTutorialArrow_inputName', 'mcV', 'mcVFrame', 'mcVMouseHitArea', 'txtBuySell', 'txtGold', 'txtGoldReward', 'txtInput1', 'txtInput2', 'txtNotification', 'txtTermsOfUse', 'txtTokens']
+[INFO] BMScreenBattleOptions(3717) child names: ['mcBackground', 'mcButtonMarker_breathing', 'mcButtonMarker_music', 'mcButtonMarker_sound', 'mcButtonsHolder', 'mcIconsHolder', 'mcLines', 'mcSizer_btnBack', 'mcSizer_btnBreathingOff', 'mcSizer_btnBreathingOn', 'mcSizer_btnMusicOff', 'mcSizer_btnMusicOn', 'mcSizer_btnParticlesMinus', 'mcSizer_btnParticlesPlus', 'mcSizer_btnPerformanceFrame', 'mcSizer_btnPerformanceTimer1', 'mcSizer_btnPerformanceTimer10', 'mcSizer_btnPerformanceTimer2', 'mcSizer_btnPerformanceTimer3', 'mcSizer_btnQualityMinus', 'mcSizer_btnQualityPlus', 'mcSizer_btnSlowCPUOff', 'mcSizer_btnSlowCPUOn', 'mcSizer_btnSoundOff', 'mcSizer_btnSoundOn', 'txtMechsBreathingTitle', 'txtMusic', 'txtParticleEffectsLevel', 'txtParticleEffectsTitle', 'txtQualityLevel', 'txtQualityTitle', 'txtSound', 'txtTitle']
+[OK] confirmation_bg_clean.png (BMScreenConfirmation(2186)): 316x242
+[OK] battle_options_bg_only.png (BMScreenBattleOptions(3717) mcBackground): 656x401
+[OK] battle_options_marker.png (BMScreenBattleOptions(3717) orange active marker): 123x44
+[OK] battle_options_lines_v2.png (BMScreenBattleOptions(3717) divider lines): 800x480
+[OK] battle_top_back_bridges.png (Top HUD(3799) back bridges): 357x104
+[OK] battle_top_front_frames.png (Top HUD(3799) front frames): 800x120
+[OK] workshop_bg_v2.png (BMScreenWorkshop(139)): 966x480
+[WARN 1x1] workshop_item_props_v2.png (BMItemPropertiesPanel(22)): 1x1
+[OK] workshop_item_compare_v2.png (BMItemComparisonPanel(208)): 180x105
+[OK] workshop_builds_v2.png (BMScreenMechBuilds(2802)): 1049x614
+[OK] workshop_upgrade_v2.png (BMScreenHangerUpgrade(2902)): 1914x617
+[OK] topbar_bg_v2.png (BMScreenTopBar(458)): 800x502
+[OK] main_menu_bg_v2.png (BMScreenMainMenu(2595)): 809x484
+[OK] vs_screen_bg_v2.png (BMScreenVS(3564)): 889x485
+[OK] campaign_menu_bg_v2.png (BMScreenCampaignsMenu(1042)): 800x480
+[OK] mission_difficulty_bg_v2.png (BMScreenMissionDifficulty(833)): 296x371
+[OK] battle_result_bg_v2.png (BMScreenBattleResult(3703)): 800x1580
+[OK] arena_shop_bg_v2.png (BMScreenArenaShop(4017)): 810x491
+[OK] arena_shop_skill_panel_v2.png (BMArenaShopSkillPanel(4026)): 126x88
+[OK] popup_bg_v2.png (BMScreenPopUp(2080)): 435x638
+[OK] yesno_popup_bg_v2.png (BMScreenYesNoPopup(2013)): 800x480
+[OK] generalLibrary UI icons/symbols exported: 226
