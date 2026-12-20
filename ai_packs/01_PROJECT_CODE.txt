@@ -1,6 +1,6 @@
 ================================================================================
 SUPER MECHS WEB — 01 PROJECT CODE (13 CORE FILES + WORKFLOWS)
-Generated: 2026-12-20 13:52:08 UTC | Commit: 177be952 (Update render.js)
+Generated: 2026-12-20 13:58:29 UTC | Commit: d2c2096d (Update battle.js)
 ================================================================================
 
 
@@ -15,7 +15,7 @@ Generated: 2026-12-20 13:52:08 UTC | Commit: 177be952 (Update render.js)
 - js/items.js (524 lines, 15648 bytes)
 - js/mech.js (992 lines, 34301 bytes)
 - js/render.js (1008 lines, 36486 bytes)
-- js/battle.js (2434 lines, 89262 bytes)
+- js/battle.js (2548 lines, 93414 bytes)
 - js/ai.js (701 lines, 22304 bytes)
 - js/hangar.js (601 lines, 22204 bytes)
 - js/campaign.js (427 lines, 16768 bytes)
@@ -6128,7 +6128,7 @@ export function createRenderer(canvas, options = {}) {
 ################################################################################
 # FILE: js/battle.js
 ################################################################################
-// ============ Super Mechs Web — js/battle.js (v4.0, Stage 1 Pixel-Perfect Clean UI) ============
+// ============ Super Mechs Web — js/battle.js (v5.0, Stage 1 Pixel-Perfect Clean UI v2) ============
 // Пошаговый бой по BMScreenBattle.as, BMBattleManager.as, BMScreenBattleInterfaceTop.as,
 // BMScreenBattleInterfaceBottom.as, BMScreenBattleOptions.as, BMBattleTimerDisplay.as,
 // BMAutoplayAndGameSpeedPanel.as, BMButtonBattle.as, BMMechBattleTooltip.as, BMScreenConfirmation.as (800x480 @ 30 FPS).
@@ -6144,6 +6144,9 @@ import {
   BATTLE_MENU_SPRITES,
   BATTLE_UI,
   CLEAN_UI,
+  CLEAN_UI_V2,
+  MULTI_FRAME_UI,
+  PATHS,
   SFX,
   STAT_ICONS,
   urlItemImage,
@@ -6153,7 +6156,7 @@ import { createRenderer } from './render.js';
 
 const MAX_CELL = ARENA.CELL_COUNT - 1;
 const OPTIONS_STORAGE_KEY = 'smw_battle_options_v1';
-const PARTICLE_LABELS = ['Выкл.', 'Низк.', 'Средн.', 'Выс.'];
+const PARTICLE_LABELS = ['Выкл.', 'Низкий', 'Средний', 'Высокий'];
 
 let activeBattle = null;
 
@@ -6233,11 +6236,23 @@ function playSfxSafe(sfxEntry) {
 }
 
 function uiUrl(name, frame = 1) {
-  return name && Assets.getUiCatalogEntry(name) ? Assets.resolveAssetUrl('ui', name, frame) : null;
+  if (!name) { return null; }
+  const entry = Assets.getUiCatalogEntry(name);
+  if (entry) { return Assets.resolveAssetUrl('ui', name, frame); }
+  const mf = MULTI_FRAME_UI[name];
+  if (mf && mf > 1) {
+    const safeF = Math.max(1, Math.min(frame, mf));
+    return `${PATHS.ui}${name}/${safeF}.png`;
+  }
+  return null;
+}
+
+function directUiFrameUrl(name, frame = 1) {
+  return uiUrl(name, frame) || `${PATHS.ui}${name}/${frame}.png`;
 }
 
 function icoImg(statKey) {
-  const u = uiUrl(statKey, 1);
+  const u = uiUrl(statKey, 1) || `${PATHS.ui}${statKey}.png`;
   return u ? `<img class="bmt-ico" src="${u}" alt="">` : '';
 }
 
@@ -6477,6 +6492,7 @@ export class Battle {
       btnAutoplay: q('btn-battle-autoplay'),
       btnSpeed: q('btn-battle-speed'),
       optBg: q('battle-options-bg'),
+      optLines: q('battle-options-lines'),
       optClose: q('battle-options-close'),
       optMusic: q('opt-music-toggle'),
       optSfx: q('opt-sfx-toggle'),
@@ -6486,6 +6502,8 @@ export class Battle {
       optParticlesPlus: q('opt-particles-plus'),
       optSpeed: q('opt-speed-toggle'),
       optSurrender: q('opt-surrender'),
+      quitBg: q('battle-quit-bg'),
+      quitCancel: q('quit-cancel'),
       quitConfirm: q('quit-confirm'),
       resultAgain: q('result-again'),
       resultMenu: q('result-menu'),
@@ -6684,6 +6702,7 @@ export class Battle {
     await Assets.loadUiCatalog();
     if (this.destroyed) { return; }
 
+    this.preloadClockDigits();
     this.setupStaticIcons();
     this.bindEvents();
     this.syncOptionsModal();
@@ -6706,32 +6725,62 @@ export class Battle {
     await this.beginTurn('player', true);
   }
 
+  preloadClockDigits() {
+    const frames = [32];
+    for (let i = 2; i <= 31; i++) { frames.push(i); }
+    for (const f of frames) {
+      Assets.loadImage(directUiFrameUrl(BATTLE_UI.clockNumber, f)).catch(() => {});
+    }
+    for (const u of [
+      CLEAN_UI_V2.barFillYellow,
+      CLEAN_UI_V2.barFillBlue,
+      CLEAN_UI_V2.barFillOrange2,
+      CLEAN_UI_V2.barFillRed,
+      CLEAN_UI_V2.btnRegularBlue,
+      CLEAN_UI_V2.battleOptionsMarker,
+      CLEAN_UI_V2.confirmationBg,
+      CLEAN_UI_V2.btnPictureD,
+      CLEAN_UI_V2.iconCheck,
+      CLEAN_UI_V2.iconCancel,
+    ]) {
+      if (u) { Assets.loadImage(u).catch(() => {}); }
+    }
+  }
+
   setupStaticIcons() {
-    // Clean 353x112 Top HUD frames from sorted/ui_clean/ (no baked (00) shields)
     if (this.dom.pFrame) {
       this.dom.pFrame.src = CLEAN_UI.battleHudLeft || BATTLE_MENU_SPRITES.topHudLeft;
     }
     if (this.dom.eFrame) {
       this.dom.eFrame.src = CLEAN_UI.battleHudRight || BATTLE_MENU_SPRITES.topHudRight;
     }
-    if (this.dom.clockHousing && CLEAN_UI.battleClockHousing) {
-      this.dom.clockHousing.src = CLEAN_UI.battleClockHousing;
+    if (this.dom.clockHousing) {
+      this.dom.clockHousing.src = CLEAN_UI.battleClockHousing || `${PATHS.uiClean}battle_clock_housing_clean.png`;
     }
     if (this.dom.hudCenterBg && BATTLE_MENU_SPRITES.topCenterBezel) {
       this.dom.hudCenterBg.src = BATTLE_MENU_SPRITES.topCenterBezel;
     }
-    if (this.dom.bottomRow && BATTLE_MENU_SPRITES.bottomTray) {
-      this.dom.bottomRow.classList.add('has-skin');
-      this.dom.bottomRow.style.backgroundImage = `url("${BATTLE_MENU_SPRITES.bottomTray}")`;
+    if (this.dom.bottomRow) {
+      const trayUrl = CLEAN_UI_V2.battleBottomTray || BATTLE_MENU_SPRITES.bottomTray;
+      if (trayUrl) {
+        this.dom.bottomRow.classList.add('has-skin');
+        this.dom.bottomRow.style.backgroundImage = `url("${trayUrl}")`;
+      }
     }
-    if (this.dom.optBg && CLEAN_UI.battleOptionsBg) {
-      this.dom.optBg.src = CLEAN_UI.battleOptionsBg;
+    if (this.dom.optBg) {
+      this.dom.optBg.src = CLEAN_UI_V2.battleOptionsBgOnly || CLEAN_UI.battleOptionsBg;
+    }
+    if (this.dom.optLines) {
+      this.dom.optLines.src = CLEAN_UI_V2.battleOptionsLines || CLEAN_UI.battleOptionsLines;
+    }
+    if (this.dom.quitBg) {
+      this.dom.quitBg.src = CLEAN_UI_V2.confirmationBg;
     }
 
-    const setBtnIcon = (btn, cleanBgUrl, fallbackBgName, iconName, fallbackTxt) => {
+    const setBtnIcon = (btn, cleanBgUrl, fallbackBgName, cleanIconUrl, fallbackIconName, fallbackTxt) => {
       if (!btn) { return; }
       const bgUrl = cleanBgUrl || uiUrl(fallbackBgName, 1);
-      const iconUrl = uiUrl(iconName, 1);
+      const iconUrl = cleanIconUrl || uiUrl(fallbackIconName, 1);
       if (bgUrl) {
         btn.classList.add('has-skin');
         btn.style.backgroundImage = `url("${bgUrl}")`;
@@ -6746,14 +6795,17 @@ export class Battle {
       }
     };
 
-    setBtnIcon(this.dom.btnZoomIn, CLEAN_UI.btnPictureI, BATTLE_UI.topBtnBg, BATTLE_UI.zoomIn, '+');
-    setBtnIcon(this.dom.btnZoomOut, CLEAN_UI.btnPictureI, BATTLE_UI.topBtnBg, BATTLE_UI.zoomOut, '−');
-    setBtnIcon(this.dom.btnOptions, CLEAN_UI.btnPictureI, BATTLE_UI.topBtnBg, BATTLE_UI.options, '⚙');
-    setBtnIcon(this.dom.btnLeave, CLEAN_UI.btnPictureC, BATTLE_UI.topBtnQuitBg, BATTLE_UI.quit, '✕');
+    setBtnIcon(this.dom.btnZoomIn, CLEAN_UI_V2.btnPictureI || CLEAN_UI.btnPictureI, BATTLE_UI.topBtnBg, CLEAN_UI_V2.iconZoomIn, BATTLE_UI.zoomIn, '+');
+    setBtnIcon(this.dom.btnZoomOut, CLEAN_UI_V2.btnPictureI || CLEAN_UI.btnPictureI, BATTLE_UI.topBtnBg, CLEAN_UI_V2.iconZoomOut, BATTLE_UI.zoomOut, '−');
+    setBtnIcon(this.dom.btnOptions, CLEAN_UI_V2.btnPictureI || CLEAN_UI.btnPictureI, BATTLE_UI.topBtnBg, CLEAN_UI_V2.iconOptions, BATTLE_UI.options, '⚙');
+    setBtnIcon(this.dom.btnLeave, CLEAN_UI_V2.btnPictureC || CLEAN_UI.btnPictureC, BATTLE_UI.topBtnQuitBg, CLEAN_UI_V2.iconQuit, BATTLE_UI.quit, '✕');
 
-    setBtnIcon(this.dom.optClose, CLEAN_UI.btnPictureE, null, BATTLE_UI.cancel, '✕');
-    setBtnIcon(this.dom.optParticlesMinus, CLEAN_UI.btnPictureE, null, BATTLE_UI.minus, '−');
-    setBtnIcon(this.dom.optParticlesPlus, CLEAN_UI.btnPictureE, null, BATTLE_UI.plus, '+');
+    setBtnIcon(this.dom.optClose, CLEAN_UI_V2.btnPictureE || CLEAN_UI.btnPictureE, null, CLEAN_UI_V2.iconCancel, BATTLE_UI.cancel, '✕');
+    setBtnIcon(this.dom.optParticlesMinus, CLEAN_UI_V2.btnPictureE || CLEAN_UI.btnPictureE, null, CLEAN_UI_V2.iconMinus, BATTLE_UI.minus, '−');
+    setBtnIcon(this.dom.optParticlesPlus, CLEAN_UI_V2.btnPictureE || CLEAN_UI.btnPictureE, null, CLEAN_UI_V2.iconPlus, BATTLE_UI.plus, '+');
+
+    setBtnIcon(this.dom.quitCancel, CLEAN_UI_V2.btnPictureC || CLEAN_UI.btnPictureC, null, CLEAN_UI_V2.iconCancel, BATTLE_UI.cancel, '✕');
+    setBtnIcon(this.dom.quitConfirm, CLEAN_UI_V2.btnPictureD, null, CLEAN_UI_V2.iconCheck, null, '✓');
 
     const ohUrl = uiUrl(BATTLE_UI.overheat, 1);
     for (const el of [this.dom.pOverheat, this.dom.eOverheat]) {
@@ -6762,8 +6814,8 @@ export class Battle {
       }
     }
 
-    const eIconUrl = uiUrl(STAT_ICONS.energy, 1);
-    const hIconUrl = uiUrl(STAT_ICONS.heat, 1);
+    const eIconUrl = uiUrl(STAT_ICONS.energy, 1) || `${PATHS.ui}${STAT_ICONS.energy}.png`;
+    const hIconUrl = uiUrl(STAT_ICONS.heat, 1) || `${PATHS.ui}${STAT_ICONS.heat}.png`;
     for (const img of [this.dom.pIconEnergy, this.dom.eIconEnergy]) {
       if (img && eIconUrl) { img.src = eIconUrl; }
     }
@@ -6782,7 +6834,7 @@ export class Battle {
   bindSideCtrlSkin(btn, getSkinName, fallbackHtml) {
     if (!btn) { return; }
     const skin = getSkinName();
-    const u1 = uiUrl(skin, 1);
+    const u1 = directUiFrameUrl(skin, 1);
     if (!u1) {
       btn.classList.remove('has-skin');
       btn.innerHTML = fallbackHtml();
@@ -6797,7 +6849,7 @@ export class Battle {
     const setFrame = (frame) => {
       const img = btn.querySelector('.b-side-ctrl-img');
       if (!img) { return; }
-      const u = uiUrl(getSkinName(), frame);
+      const u = directUiFrameUrl(getSkinName(), frame);
       if (u) { img.src = u; }
     };
     const on = (ev, fn) => {
@@ -6876,19 +6928,40 @@ export class Battle {
     on(this.dom.btnSpeed, 'click', toggleSpeed);
     on(this.dom.optSpeed, 'click', toggleSpeed);
 
-    on(this.dom.optMusic, 'click', () => {
-      Audio.toggleMusic();
+    on(this.dom.optMusic, 'click', (e) => {
+      const choiceBtn = e.target.closest('[data-choice]');
+      if (choiceBtn) {
+        const want = choiceBtn.dataset.choice === 'on';
+        if (Audio.isMusicEnabled() === want) { return; }
+        Audio.setMusicEnabled(want);
+      } else {
+        Audio.toggleMusic();
+      }
       playSfxSafe(SFX.click);
       this.syncOptionsModal();
     });
-    on(this.dom.optSfx, 'click', () => {
-      Audio.toggleSfx();
+    on(this.dom.optSfx, 'click', (e) => {
+      const choiceBtn = e.target.closest('[data-choice]');
+      if (choiceBtn) {
+        const want = choiceBtn.dataset.choice === 'on';
+        if (Audio.isSfxEnabled() === want) { return; }
+        Audio.setSfxEnabled(want);
+      } else {
+        Audio.toggleSfx();
+      }
       playSfxSafe(SFX.click);
       this.syncOptionsModal();
     });
-    on(this.dom.optBreathing, 'click', () => {
+    on(this.dom.optBreathing, 'click', (e) => {
+      const choiceBtn = e.target.closest('[data-choice]');
+      if (choiceBtn) {
+        const want = choiceBtn.dataset.choice === 'on';
+        if (this.breathingEnabled === want) { return; }
+        this.breathingEnabled = want;
+      } else {
+        this.breathingEnabled = !this.breathingEnabled;
+      }
       playSfxSafe(SFX.click);
-      this.breathingEnabled = !this.breathingEnabled;
       this.persistOptions();
       this.syncOptionsModal();
     });
@@ -6997,16 +7070,48 @@ export class Battle {
   syncOptionsModal() {
     const musicOn = Audio.isMusicEnabled();
     const sfxOn = Audio.isSfxEnabled();
-    const setDual = (btn, isOn) => {
-      if (!btn) { return; }
-      btn.innerHTML = `<span class="opt-dual-pill${!isOn ? ' is-active' : ''}">Выключить</span>`
-        + `<span class="opt-dual-pill${isOn ? ' is-active' : ''}">Включить</span>`;
+    const blueSkin = CLEAN_UI_V2.btnRegularBlue;
+    const markerUrl = CLEAN_UI_V2.battleOptionsMarker;
+
+    const syncGroup = (groupEl, isOn) => {
+      if (!groupEl) { return; }
+      const choiceBtns = groupEl.querySelectorAll('.bopt-choice-btn');
+      if (choiceBtns.length >= 2) {
+        choiceBtns.forEach((btn) => {
+          const active = (btn.dataset.choice === 'on') === Boolean(isOn);
+          btn.classList.toggle('is-active', active);
+          if (blueSkin) {
+            btn.classList.add('has-skin');
+            btn.style.backgroundImage = `url("${blueSkin}")`;
+          }
+          const prevMarker = btn.querySelector('.bopt-marker');
+          if (prevMarker) { prevMarker.remove(); }
+          if (active && markerUrl) {
+            btn.classList.add('has-marker');
+            const mImg = document.createElement('img');
+            mImg.className = 'bopt-marker';
+            mImg.src = markerUrl;
+            mImg.alt = '';
+            btn.appendChild(mImg);
+          } else {
+            btn.classList.remove('has-marker');
+          }
+        });
+      } else {
+        groupEl.innerHTML = `<span class="opt-dual-pill${!isOn ? ' is-active' : ''}">Выключить</span>`
+          + `<span class="opt-dual-pill${isOn ? ' is-active' : ''}">Включить</span>`;
+      }
     };
-    setDual(this.dom.optMusic, musicOn);
-    setDual(this.dom.optSfx, sfxOn);
-    setDual(this.dom.optBreathing, this.breathingEnabled);
-    if (this.dom.optParticlesLabel) { this.dom.optParticlesLabel.textContent = PARTICLE_LABELS[this.particlesLevel] || 'Выс.'; }
-    if (this.dom.optSpeed) { this.dom.optSpeed.textContent = `Скорость: ${this.speedMultiplier}x`; }
+
+    syncGroup(this.dom.optMusic, musicOn);
+    syncGroup(this.dom.optSfx, sfxOn);
+    syncGroup(this.dom.optBreathing, this.breathingEnabled);
+    if (this.dom.optParticlesLabel) {
+      this.dom.optParticlesLabel.textContent = PARTICLE_LABELS[this.particlesLevel] || 'Высокий';
+    }
+    if (this.dom.optSpeed) {
+      this.dom.optSpeed.textContent = `Скорость: ${this.speedMultiplier}x`;
+    }
   }
 
   syncAutoplayPanel() {
@@ -7015,7 +7120,7 @@ export class Battle {
       this.bindSideCtrlSkin(
         this.dom.btnAutoplay,
         () => (this.autoplay ? BATTLE_UI.autopilotOff : BATTLE_UI.autopilotOn),
-        () => `AUTO<br><span>${this.autoplay ? 'ON' : 'OFF'}</span>`,
+        () => (this.autoplay ? '❚❚' : '▶'),
       );
     }
     if (this.dom.btnSpeed) {
@@ -7023,7 +7128,7 @@ export class Battle {
       this.bindSideCtrlSkin(
         this.dom.btnSpeed,
         () => (this.speedMultiplier === 2 ? BATTLE_UI.speed2x : BATTLE_UI.speed1x),
-        () => `SPEED<br><span>${this.speedMultiplier}x</span>`,
+        () => `X${this.speedMultiplier}`,
       );
     }
   }
@@ -7065,8 +7170,7 @@ export class Battle {
     const isOff = this.state.turn !== 'player' || this.state.over;
     if (isOff) {
       el.className = 'hud-timer off';
-      // clockNumber_151: frame 32 = gray8 (disabled/OFF state on sheet_02)
-      const grayUrl = uiUrl(BATTLE_UI.clockNumber, 32);
+      const grayUrl = CLEAN_UI_V2.clockGray8 || directUiFrameUrl(BATTLE_UI.clockNumber, 32);
       if (d10El && grayUrl) { d10El.src = grayUrl; }
       if (d1El && grayUrl) { d1El.src = grayUrl; }
       return;
@@ -7074,7 +7178,7 @@ export class Battle {
 
     const sec = clamp(this.turnSecondsLeft, 0, 99);
     const maxSec = BATTLE.TURN_TIMER_SECONDS;
-    // clockNumber_151 frames: 2..11=green 0..9, 12..21=yellow 0..9, 22..31=red 0..9, 32=gray8
+    // clockNumber_151: 2..11=green 0..9, 12..21=yellow 0..9, 22..31=red 0..9, 32=gray8
     let baseFrame = 2;
     let stateCls = '';
     if (sec <= maxSec * 0.25) {
@@ -7086,8 +7190,8 @@ export class Battle {
     }
 
     el.className = 'hud-timer' + stateCls;
-    const u10 = uiUrl(BATTLE_UI.clockNumber, baseFrame + Math.floor(sec / 10));
-    const u1 = uiUrl(BATTLE_UI.clockNumber, baseFrame + (sec % 10));
+    const u10 = directUiFrameUrl(BATTLE_UI.clockNumber, baseFrame + Math.floor(sec / 10));
+    const u1 = directUiFrameUrl(BATTLE_UI.clockNumber, baseFrame + (sec % 10));
     if (d10El && u10) { d10El.src = u10; }
     if (d1El && u1) { d1El.src = u1; }
   }
@@ -7603,7 +7707,7 @@ export class Battle {
 
     playSfxSafe(SFX.hit);
     const fxName = isStomp ? 'stompLegHit1' : elementEffect(w.element);
-    this.renderer?.spawnEffect(fxName, toX, (this.renderer?.getGroundY() || 344) - (isStomp ? 32 : 70));
+    this.renderer?.spawnEffect(fxName, toX, (this.renderer?.getGroundY() || ARENA.GROUND_Y) - (isStomp ? 32 : 70));
     this.updateHud();
     if (isDrone) { await this.waitFrames(8); }
   }
@@ -7713,9 +7817,8 @@ export class Battle {
       const pct = max > 0 ? clamp((val / max) * 100, 0, 100) : 0;
       if (fill) {
         fill.style.width = `${pct}%`;
-        if (opts.fillFrame) {
-          const fu = uiUrl(BATTLE_UI.barFill, opts.fillFrame);
-          if (fu) { fill.style.backgroundImage = `url("${fu}")`; }
+        if (opts.fillUrl) {
+          fill.style.backgroundImage = `url("${opts.fillUrl}")`;
         }
       }
       if (txt) {
@@ -7727,13 +7830,24 @@ export class Battle {
     };
 
     const isLowHp = m.hpMax > 0 && m.hp / m.hpMax <= 0.25;
-    setBar('.hud-hp', m.hp, m.hpMax, { low: isLowHp, allowNeg: true, fillFrame: isLowHp ? 1 : 6 });
+    setBar('.hud-hp', m.hp, m.hpMax, {
+      low: isLowHp,
+      allowNeg: true,
+      fillUrl: isLowHp ? CLEAN_UI_V2.barFillRed : CLEAN_UI_V2.barFillYellow,
+    });
     if (energyRow) { energyRow.hidden = m.energyMax <= 0; }
     if (m.energyMax > 0) {
-      setBar('.hud-energy', m.energy, m.energyMax, { compact: true, fillFrame: 5 });
+      setBar('.hud-energy', m.energy, m.energyMax, {
+        compact: true,
+        fillUrl: CLEAN_UI_V2.barFillBlue,
+      });
     }
     const isOverHeat = m.heat > m.heatMax;
-    setBar('.hud-heat', m.heat, m.heatMax, { compact: true, over: isOverHeat, fillFrame: isOverHeat ? 1 : 7 });
+    setBar('.hud-heat', m.heat, m.heatMax, {
+      compact: true,
+      over: isOverHeat,
+      fillUrl: isOverHeat ? CLEAN_UI_V2.barFillRed : CLEAN_UI_V2.barFillOrange2,
+    });
 
     if (ohEl) {
       const ratio = m.heatMax > 0 ? m.heat / m.heatMax : 0;
@@ -7742,7 +7856,7 @@ export class Battle {
         const isFast = ratio >= ANIM.OVERHEAT_WARNING_RATIO_FAST;
         ohEl.classList.toggle('fast', isFast);
         ohEl.classList.toggle('slow', !isFast);
-        const ohFrameUrl = uiUrl(BATTLE_UI.overheat, isFast ? 3 : 2) || uiUrl(BATTLE_UI.overheat, 1);
+        const ohFrameUrl = directUiFrameUrl(BATTLE_UI.overheat, isFast ? 3 : 2);
         if (ohFrameUrl) { ohEl.style.backgroundImage = `url("${ohFrameUrl}")`; }
       } else {
         ohEl.hidden = true;
@@ -7751,8 +7865,8 @@ export class Battle {
 
     if (apEl) {
       apEl.innerHTML = '';
-      const activeUrl = uiUrl(BATTLE_UI.apPoint, 1);
-      const usedUrl = uiUrl(BATTLE_UI.apPoint, 2);
+      const activeUrl = directUiFrameUrl(BATTLE_UI.apPoint, 1);
+      const usedUrl = directUiFrameUrl(BATTLE_UI.apPoint, 2);
       for (let i = 0; i < ARENA.AP_MAX; i++) {
         const active = i < m.ap;
         const url = active ? activeUrl : usedUrl;
@@ -7772,7 +7886,6 @@ export class Battle {
 
     if (resEl) {
       resEl.innerHTML = '';
-      // BMScreenBattleInterfaceTop.as: скрыть блок, если все 3 сопротивления == 0
       const hasAnyResist = m.phyRes !== 0 || m.expRes !== 0 || m.eleRes !== 0;
       resEl.hidden = !hasAnyResist;
       if (hasAnyResist) {
@@ -8326,7 +8439,8 @@ export class Battle {
       slots.push(this.makeMoveBtn('walk', -1));
       slots.push(this.makeMoveBtn('walk', 1));
       slots.push(m.jump > 0 ? this.makeMoveBtn('jump', 1) : { blank: true });
-      this.renderer?.setHighlight(this.collectMoveToStepCells(), 'green', 'move');
+      // В оригинале (Изобр. 7) при входе в меню движения пол остаётся чистым; подсветка появляется при наведении/удержании кнопки
+      this.clearPreviews();
       this.setInfoText('');
     } else if (this.submenu === 'specials') {
       slots.push({

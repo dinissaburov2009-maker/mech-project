@@ -1,6 +1,6 @@
 ================================================================================
 SUPER MECHS WEB — 02 UI CATALOGS, MENU PARTS, ASSETS & ITEMS SUMMARY
-Generated: 2026-12-20 13:52:08 UTC | Commit: 177be952 (Update render.js)
+Generated: 2026-12-20 13:58:29 UTC | Commit: d2c2096d (Update battle.js)
 ================================================================================
 
 
