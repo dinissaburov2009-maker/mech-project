@@ -1,0 +1,266 @@
+{
+  "arena_shop_bg_clean": {
+    "frames": 1,
+    "height": 491,
+    "id": 4017,
+    "width": 810
+  },
+  "arena_shop_skill_panel_clean": {
+    "frames": 1,
+    "height": 88,
+    "id": 4026,
+    "width": 126
+  },
+  "arena_shop_stats_bg": {
+    "frames": 1,
+    "height": 237,
+    "id": 4000,
+    "width": 318
+  },
+  "battle_announcer_banner": {
+    "frames": 1,
+    "height": 182,
+    "id": 3798,
+    "width": 914
+  },
+  "battle_bottom_clean": {
+    "frames": 1,
+    "height": 486,
+    "id": 3815,
+    "width": 800
+  },
+  "battle_btn_clean": {
+    "frames": 1,
+    "height": 75,
+    "id": 5295,
+    "width": 75
+  },
+  "battle_clock_housing_clean": {
+    "frames": 1,
+    "height": 89,
+    "id": 3746,
+    "width": 83
+  },
+  "battle_finish_move_banner": {
+    "frames": 1,
+    "height": 182,
+    "id": 3793,
+    "width": 914
+  },
+  "battle_hud_center_clean": {
+    "frames": 1,
+    "height": 90,
+    "id": 3720,
+    "width": 297
+  },
+  "battle_hud_left_clean": {
+    "frames": 1,
+    "height": 112,
+    "id": 3736,
+    "width": 353
+  },
+  "battle_hud_right_clean": {
+    "frames": 1,
+    "height": 112,
+    "id": 3737,
+    "width": 353
+  },
+  "battle_options_bg_clean": {
+    "frames": 1,
+    "height": 480,
+    "id": 3717,
+    "width": 800
+  },
+  "battle_options_lines": {
+    "frames": 1,
+    "height": 316,
+    "id": 3708,
+    "width": 628
+  },
+  "battle_result_bg_clean": {
+    "frames": 1,
+    "height": 1580,
+    "id": 3703,
+    "width": 800
+  },
+  "battle_result_premium_ac_bg_clean": {
+    "frames": 1,
+    "height": 1500,
+    "id": 3645,
+    "width": 800
+  },
+  "battle_result_premium_bg_clean": {
+    "frames": 1,
+    "height": 1500,
+    "id": 3655,
+    "width": 800
+  },
+  "battle_tooltip_bg_frames": {
+    "frames": 28,
+    "height": 191,
+    "id": 4547,
+    "width": 235
+  },
+  "battle_tooltip_clean": {
+    "frames": 1,
+    "height": 191,
+    "id": 4555,
+    "width": 235
+  },
+  "battle_top_hud_clean": {
+    "frames": 1,
+    "height": 120,
+    "id": 3799,
+    "width": 811
+  },
+  "btn_pictureC_states": {
+    "frames": 1,
+    "height": 113,
+    "id": 5377,
+    "width": 113
+  },
+  "btn_pictureE_states": {
+    "frames": 1,
+    "height": 113,
+    "id": 5373,
+    "width": 113
+  },
+  "btn_pictureI_states": {
+    "frames": 1,
+    "height": 113,
+    "id": 5354,
+    "width": 113
+  },
+  "btn_regular_states": {
+    "frames": 8,
+    "height": 50,
+    "id": 5404,
+    "width": 150
+  },
+  "btn_workbench_states": {
+    "frames": 1,
+    "height": 75,
+    "id": 5270,
+    "width": 75
+  },
+  "campaign_btn_bg": {
+    "frames": 2,
+    "height": 184,
+    "id": 1129,
+    "width": 588
+  },
+  "campaign_menu_bg_clean": {
+    "frames": 1,
+    "height": 480,
+    "id": 1042,
+    "width": 800
+  },
+  "confirmation_popup_clean": {
+    "frames": 1,
+    "height": 480,
+    "id": 2186,
+    "width": 800
+  },
+  "item_card_clean": {
+    "frames": 1,
+    "height": 492,
+    "id": 5184,
+    "width": 384
+  },
+  "item_info_bg_clean": {
+    "frames": 1,
+    "height": 277,
+    "id": 1289,
+    "width": 210
+  },
+  "main_menu_bg_clean": {
+    "frames": 1,
+    "height": 484,
+    "id": 2595,
+    "width": 809
+  },
+  "main_menu_platform": {
+    "frames": 1,
+    "height": 419,
+    "id": 2623,
+    "width": 279
+  },
+  "mission_difficulty_bg_clean": {
+    "frames": 1,
+    "height": 439,
+    "id": 833,
+    "width": 297
+  },
+  "popup_bg_clean": {
+    "frames": 1,
+    "height": 763,
+    "id": 2080,
+    "width": 800
+  },
+  "popup_frame": {
+    "frames": 1,
+    "height": 638,
+    "id": 2070,
+    "width": 435
+  },
+  "topbar_bg_clean": {
+    "frames": 1,
+    "height": 502,
+    "id": 458,
+    "width": 800
+  },
+  "vs_screen_bg_clean": {
+    "frames": 1,
+    "height": 485,
+    "id": 3564,
+    "width": 889
+  },
+  "workshop_bg_clean": {
+    "frames": 1,
+    "height": 480,
+    "id": 139,
+    "width": 966
+  },
+  "workshop_builds_bg_clean": {
+    "frames": 1,
+    "height": 614,
+    "id": 2802,
+    "width": 1049
+  },
+  "workshop_item_compare_bg_clean": {
+    "frames": 1,
+    "height": 465,
+    "id": 208,
+    "width": 259
+  },
+  "workshop_item_compare_frame": {
+    "frames": 1,
+    "height": 465,
+    "id": 157,
+    "width": 259
+  },
+  "workshop_item_props_bg_clean": {
+    "frames": 1,
+    "height": 1,
+    "id": 22,
+    "width": 1
+  },
+  "workshop_item_props_frame": {
+    "frames": 1,
+    "height": 223,
+    "id": 21,
+    "width": 353
+  },
+  "workshop_upgrade_bg_clean": {
+    "frames": 1,
+    "height": 617,
+    "id": 2902,
+    "width": 1914
+  },
+  "workshop_weight_bg": {
+    "frames": 1,
+    "height": 49,
+    "id": 10,
+    "width": 174
+  }
+}

@@ -1,0 +1,18 @@
+=== RAW_ASSETS SWFs ===
+  raw_assets/bmmClientCC.swf (6.22 MB)
+  raw_assets/generalLibrary.swf (3.59 MB)
+  raw_assets/generalLibraryExt.swf (2.76 MB)
+  raw_assets/itemsLibrary1.swf (1.44 MB)
+  raw_assets/itemsLibrary2.swf (1.49 MB)
+  raw_assets/itemsLibrary3.swf (0.86 MB)
+  raw_assets/soundsLibrary_sound.swf (0.72 MB)
+
+=== FONTS IN bmmClientCC.swf ===
+  fontId=1287: "Helvetica"
+  fontId=14: "American Captain Eternal"
+  fontId=25: "Open Sans Semibold"
+  fontId=297: ""
+  fontId=324: "Arial"
+  fontId=5282: "Arial Bold"
+
+Total symbols=1027, sprites=1616, shapes=1860, editTexts=1453
