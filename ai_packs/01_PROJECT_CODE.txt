@@ -1,13 +1,13 @@
 ================================================================================
 SUPER MECHS WEB — 01 PROJECT CODE (13 CORE FILES + WORKFLOWS)
-Generated: 2026-12-20 11:56:26 UTC | Commit: 19ba982b (Update config.js)
+Generated: 2026-12-20 11:58:19 UTC | Commit: 6eb23f8d (Update index.html)
 ================================================================================
 
 
 ################################################################################
 # FILE: TABLE OF CONTENTS
 ################################################################################
-- index.html (533 lines, 22448 bytes)
+- index.html (548 lines, 23539 bytes)
 - css/style.css (1203 lines, 32478 bytes)
 - js/config.js (566 lines, 20672 bytes)
 - js/audio.js (434 lines, 11054 bytes)
@@ -158,11 +158,11 @@ Generated: 2026-12-20 11:56:26 UTC | Commit: 19ba982b (Update config.js)
     <div id="battle-viewport" class="battle-viewport">
       <canvas id="battle-canvas" width="800" height="480"></canvas>
 
-      <!-- Верхний HUD поверх сцены (BMScreenBattleInterfaceTop: 3736 / 3720 / 3737) -->
+      <!-- Верхний HUD поверх сцены (BMScreenBattleInterfaceTop: ui_clean 353x112 + mcClock 83x89) -->
       <div id="battle-top" class="battle-top">
         <img id="hud-center-bg" class="hud-center-bg" alt="">
 
-        <!-- Левая сторона: Игрок (spr_3736 353x120) -->
+        <!-- Левая сторона: Игрок (battle_hud_left_clean 353x112) -->
         <div class="hud-mech hud-player" id="hud-player">
           <img id="hud-player-frame" class="hud-frame-bg" alt="">
           <div id="hud-player-avatar" class="hud-avatar">
@@ -200,11 +200,12 @@ Generated: 2026-12-20 11:56:26 UTC | Commit: 19ba982b (Update config.js)
           <div id="hud-player-resists" class="hud-resists"></div>
         </div>
 
-        <!-- Центр: 7-сегментный таймер (clockNumber_151) + Настройки / Выход -->
+        <!-- Центр: mcClock (battle_clock_housing_clean 83x89 + clockNumber_151) + Настройки / Выход -->
         <div class="hud-center">
           <div id="hud-timer" class="hud-timer">
-            <img id="hud-timer-10s" class="hud-timer-digit" alt="">
-            <img id="hud-timer-1s" class="hud-timer-digit" alt="">
+            <img id="hud-clock-housing" class="hud-clock-housing" alt="">
+            <img id="hud-timer-10s" class="hud-timer-digit hud-timer-10s" alt="">
+            <img id="hud-timer-1s" class="hud-timer-digit hud-timer-1s" alt="">
           </div>
           <div class="hud-controls">
             <button id="btn-battle-options" class="hud-icon-btn" type="button" title="Настройки" aria-label="Настройки"></button>
@@ -213,7 +214,7 @@ Generated: 2026-12-20 11:56:26 UTC | Commit: 19ba982b (Update config.js)
           <div id="hud-turn" class="hud-turn" hidden>Ход</div>
         </div>
 
-        <!-- Правая сторона: Противник (spr_3737 353x120) -->
+        <!-- Правая сторона: Противник (battle_hud_right_clean 353x112) -->
         <div class="hud-mech hud-enemy" id="hud-enemy">
           <img id="hud-enemy-frame" class="hud-frame-bg" alt="">
           <div id="hud-enemy-avatar" class="hud-avatar">
@@ -252,18 +253,18 @@ Generated: 2026-12-20 11:56:26 UTC | Commit: 19ba982b (Update config.js)
         </div>
       </div>
 
-      <!-- Кнопка зума в правом нижнем углу над панелью (как в BMScreenBattleInterfaceTop) -->
+      <!-- Кнопка зума в правом нижнем углу над панелью (pos 759.45, 331.95) -->
       <div class="battle-zoom-corner">
         <button id="btn-zoom-out" class="hud-icon-btn" type="button" title="Отдалить" aria-label="Отдалить"></button>
         <button id="btn-zoom-in" class="hud-icon-btn" type="button" title="Приблизить" aria-label="Приблизить" hidden></button>
       </div>
 
-      <!-- Баннеры центра сцены (mcTurnOwnerMessage, mcBattleAnnouncer, mcActionErrorMessage) -->
+      <!-- Баннеры центра сцены -->
       <div id="battle-banner" class="battle-banner" hidden></div>
       <div id="battle-announcer" class="battle-announcer" hidden></div>
       <div id="battle-error" class="battle-error" hidden></div>
 
-      <!-- Карточки предпросмотра урона/статов BMMechBattleTooltip (левый и правый мехи) -->
+      <!-- Карточки предпросмотра урона/статов BMMechBattleTooltip -->
       <div id="battle-tooltip-left" class="battle-mech-tooltip battle-mech-tooltip-left" hidden></div>
       <div id="battle-tooltip-right" class="battle-mech-tooltip battle-mech-tooltip-right" hidden></div>
 
@@ -289,33 +290,47 @@ Generated: 2026-12-20 11:56:26 UTC | Commit: 19ba982b (Update config.js)
 
 </div>
 
-<!-- ===== Настройки боя (BMScreenBattleOptions) ===== -->
-<div id="battle-options-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="battle-options-title">
+<!-- ===== Настройки боя (BMScreenBattleOptions 800x480 1-в-1) ===== -->
+<div id="battle-options-modal" class="modal modal-battle-options" hidden role="dialog" aria-modal="true" aria-labelledby="battle-options-title">
   <div class="modal-backdrop" data-modal-close></div>
-  <div class="modal-card modal-result">
-    <header class="modal-head">
-      <h3 id="battle-options-title">Настройки боя</h3>
-      <button class="btn btn-small" type="button" data-modal-close aria-label="Закрыть">✕</button>
-    </header>
-    <div class="modal-body">
-      <button id="opt-music-toggle" class="btn" type="button">Музыка: вкл</button>
-      <button id="opt-sfx-toggle" class="btn" type="button">Звуки: вкл</button>
-      <button id="opt-breathing-toggle" class="btn" type="button">Дыхание мехов: вкл</button>
-      <div class="opt-row">
-        <span class="opt-label">Частицы:</span>
-        <div class="opt-stepper">
-          <button id="opt-particles-minus" class="btn btn-small" type="button" aria-label="Меньше частиц">−</button>
-          <span id="opt-particles-label" class="opt-val">Выс.</span>
-          <button id="opt-particles-plus" class="btn btn-small" type="button" aria-label="Больше частиц">+</button>
-        </div>
-      </div>
-      <button id="opt-speed-toggle" class="btn" type="button">Скорость боя: 1x</button>
-      <button id="opt-fullscreen-toggle" class="btn" type="button" data-fullscreen-toggle data-fs-label="Полный экран">Полный экран: выкл</button>
+  <div class="battle-options-stage">
+    <img id="battle-options-bg" class="battle-options-bg" alt="">
+    <h3 id="battle-options-title" class="bopt-title">Настройки</h3>
+    <button id="battle-options-close" class="bopt-close" type="button" data-modal-close aria-label="Закрыть">✕</button>
+
+    <!-- Левая колонка -->
+    <div class="bopt-lbl bopt-lbl-speed">Скорость / Экран</div>
+    <button id="opt-speed-toggle" class="bopt-blue-btn bopt-speed-btn" type="button">Скорость: 1x</button>
+    <button id="opt-fullscreen-toggle" class="bopt-blue-btn bopt-fs-btn" type="button" data-fullscreen-toggle data-fs-label="Экран">Экран: выкл</button>
+
+    <div class="bopt-lbl bopt-lbl-particles">Эффекты частиц</div>
+    <button id="opt-particles-minus" class="bopt-sq-btn bopt-p-minus" type="button" aria-label="Меньше частиц">−</button>
+    <span id="opt-particles-label" class="bopt-p-val">Выс.</span>
+    <button id="opt-particles-plus" class="bopt-sq-btn bopt-p-plus" type="button" aria-label="Больше частиц">+</button>
+
+    <div class="bopt-lbl bopt-lbl-breathing">Дыхание Машин</div>
+    <button id="opt-breathing-toggle" class="bopt-dual-btn bopt-breathing-btn" type="button">Дыхание мехов: вкл</button>
+
+    <!-- Правая колонка -->
+    <div class="bopt-lbl bopt-lbl-music">Музыка</div>
+    <button id="opt-music-toggle" class="bopt-dual-btn bopt-music-btn" type="button">Музыка: вкл</button>
+
+    <div class="bopt-lbl bopt-lbl-sound">Звук</div>
+    <button id="opt-sfx-toggle" class="bopt-dual-btn bopt-sound-btn" type="button">Звуки: вкл</button>
+
+    <button id="opt-surrender" class="bopt-red-btn bopt-surrender-btn" type="button">Выйти в меню</button>
+  </div>
+</div>
+
+<!-- ===== Подтверждение выхода (BMScreenConfirmation 1-в-1) ===== -->
+<div id="battle-quit-modal" class="modal modal-battle-quit" hidden role="dialog" aria-modal="true" aria-labelledby="battle-quit-title">
+  <div class="modal-backdrop" data-modal-close></div>
+  <div class="battle-quit-card">
+    <h3 id="battle-quit-title" class="bquit-title">Вы уверены, что хотите выйти?</h3>
+    <div class="bquit-actions">
+      <button id="quit-cancel" class="bquit-btn bquit-no" type="button" data-modal-close aria-label="Отмена">✕</button>
+      <button id="quit-confirm" class="bquit-btn bquit-yes" type="button" aria-label="Выйти">✓</button>
     </div>
-    <footer class="modal-foot">
-      <button id="opt-surrender" class="btn" type="button">Выйти в меню</button>
-      <button class="btn btn-primary" type="button" data-modal-close>Продолжить</button>
-    </footer>
   </div>
 </div>
 
@@ -484,7 +499,7 @@ Generated: 2026-12-20 11:56:26 UTC | Commit: 19ba982b (Update config.js)
 
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') { return; }
-    var open = document.querySelector('#item-modal:not([hidden]), #battle-options-modal:not([hidden])');
+    var open = document.querySelector('#item-modal:not([hidden]), #battle-options-modal:not([hidden]), #battle-quit-modal:not([hidden])');
     if (open) { open.hidden = true; }
   });
 })();
