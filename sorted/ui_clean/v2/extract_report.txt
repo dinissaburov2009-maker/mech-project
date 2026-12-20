@@ -23,6 +23,13 @@ EXTRACT MISSING UI & POPUPS V2 REPORT (HONEST AUDIT)
 [OK] battle_clock_housing_raw.png (sid=3746): 83x89
 [INFO] BMScreenConfirmation(2186) child names: ['mcBackground', 'mcButtonsHolder', 'mcBuySellItemBackground', 'mcErrorMarkTermsOfUse', 'mcFacebookIcon', 'mcGoldRewardBackground', 'mcIconBullets', 'mcIconDurability', 'mcIconGoldBuy', 'mcIconGoldReward', 'mcIconGoldRewardClan', 'mcIconGoldSell', 'mcIconRockets', 'mcIconTokens', 'mcInputText1Background', 'mcInputText2Background', 'mcPicture1Sizer', 'mcSMMouseHitArea', 'mcSandClock', 'mcSizer_btnAppStore', 'mcSizer_btnCancel', 'mcSizer_btnCancelOnly', 'mcSizer_btnCancelSmall', 'mcSizer_btnConfirm', 'mcSizer_btnGetCredits', 'mcSizer_btnGetTokens', 'mcSizer_btnHanger', 'mcSizer_btnLater', 'mcSizer_btnOKOnly', 'mcSizer_btnRegister', 'mcSizer_btnSuperMechs', 'mcSizer_weight', 'mcTermsOfUseBackground', 'mcTermsOfUseLinkHitArea1', 'mcTermsOfUseLinkHitArea2', 'mcTutorialArrow_button', 'mcTutorialArrow_inputName', 'mcV', 'mcVFrame', 'mcVMouseHitArea', 'txtBuySell', 'txtGold', 'txtGoldReward', 'txtInput1', 'txtInput2', 'txtNotification', 'txtTermsOfUse', 'txtTokens']
 [INFO] BMScreenBattleOptions(3717) child names: ['mcBackground', 'mcButtonMarker_breathing', 'mcButtonMarker_music', 'mcButtonMarker_sound', 'mcButtonsHolder', 'mcIconsHolder', 'mcLines', 'mcSizer_btnBack', 'mcSizer_btnBreathingOff', 'mcSizer_btnBreathingOn', 'mcSizer_btnMusicOff', 'mcSizer_btnMusicOn', 'mcSizer_btnParticlesMinus', 'mcSizer_btnParticlesPlus', 'mcSizer_btnPerformanceFrame', 'mcSizer_btnPerformanceTimer1', 'mcSizer_btnPerformanceTimer10', 'mcSizer_btnPerformanceTimer2', 'mcSizer_btnPerformanceTimer3', 'mcSizer_btnQualityMinus', 'mcSizer_btnQualityPlus', 'mcSizer_btnSlowCPUOff', 'mcSizer_btnSlowCPUOn', 'mcSizer_btnSoundOff', 'mcSizer_btnSoundOn', 'txtMechsBreathingTitle', 'txtMusic', 'txtParticleEffectsLevel', 'txtParticleEffectsTitle', 'txtQualityLevel', 'txtQualityTitle', 'txtSound', 'txtTitle']
+[OK] btn_pictureA_clean.png (BMButton_pictureA(5393) mcBackground only): 227x113
+[OK] btn_pictureB_clean.png (BMButton_pictureB(5386) mcBackground only): 92x122
+[OK] btn_pictureC_clean.png (BMButton_pictureC(5377) mcBackground only): 113x113
+[OK] btn_pictureD_clean.png (BMButton_pictureD(5374) mcBackground only): 113x113
+[OK] btn_pictureE_clean.png (BMButton_pictureE(5373) mcBackground only): 113x113
+[OK] btn_pictureF_clean.png (BMButton_pictureF(5370) mcBackground only): 113x113
+[OK] btn_pictureI_clean.png (BMButton_pictureI(5354) mcBackground only): 113x113
 [OK] confirmation_bg_clean.png (BMScreenConfirmation(2186)): 316x242
 [OK] battle_options_bg_only.png (BMScreenBattleOptions(3717) mcBackground): 656x401
 [OK] battle_options_marker.png (BMScreenBattleOptions(3717) orange active marker): 123x44
