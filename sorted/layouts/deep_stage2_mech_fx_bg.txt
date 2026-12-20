@@ -1,0 +1,1749 @@
+================================================================================
+DEEP STAGE 2 LAYOUT & ASSET AUDIT: BACKGROUNDS, CLOCK, FX, DECALS, GENERAL LIB
+================================================================================
+
+--- 1. SORTED/BACKGROUNDS DIMENSIONS ---
+  Grp_background_1.png: 840x389
+  Grp_background_100.png: 843x440
+  Grp_background_2.png: 854x478
+  Grp_background_3.png: 854x409
+  Grp_background_4.png: 838x437
+  Grp_background_5.png: 854x478
+  Grp_background_6.png: 854x478
+  Grp_background_7.png: 854x549
+  Grp_background_8.png: 879x396
+  Grp_background_9.png: 854x478
+  Grp_floor_1.png: 2802x315
+  Grp_floor_100.png: 2820x795
+  Grp_floor_2.png: 2816x555
+  Grp_floor_3.png: 2816x613
+  Grp_floor_4.png: 2816x618
+  Grp_floor_5.png: 2816x802
+  Grp_floor_6.png: 2816x736
+  Grp_floor_7.png: 2816x669
+  Grp_floor_8.png: 2816x591
+  Grp_floor_9.png: 2816x714
+  ScreenMainMenuPlatform.png: 279x419
+  mcMechShadow.png: 255x255
+
+--- 2. SORTED/UI/clockNumber_151 & mcBarFill_19 & key UI frame audit ---
+  sorted/ui/clockNumber_151: 32 frames
+    1.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    2.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    3.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    4.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    5.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    6.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    7.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    8.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    9.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    10.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    11.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    12.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    13.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    14.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    15.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    16.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    17.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    18.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    19.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    20.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    21.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    22.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    23.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    24.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    25.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    26.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    27.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    28.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    29.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    30.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    31.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+    32.png: 111x201 | nonTransparentBox=(0, 0, 111, 201)
+  sorted/ui/mcBarFill_19: 7 frames
+    1.png: 150x30 | nonTransparentBox=(0, 0, 150, 30)
+    2.png: 150x30 | nonTransparentBox=(0, 0, 150, 30)
+    3.png: 150x30 | nonTransparentBox=(0, 0, 150, 30)
+    4.png: 150x30 | nonTransparentBox=(0, 0, 150, 30)
+    5.png: 150x30 | nonTransparentBox=(0, 0, 150, 30)
+    6.png: 150x30 | nonTransparentBox=(0, 0, 150, 30)
+    7.png: 150x30 | nonTransparentBox=(0, 0, 150, 30)
+  [MISSING DIR] sorted/ui/mcMechTurnMarker1
+  [MISSING DIR] sorted/ui/mcMechTurnMarker2
+  sorted/ui/mcActionMoveArrow: 2 frames
+    1.png: 48x117 | nonTransparentBox=None
+    2.png: 48x117 | nonTransparentBox=(0, 0, 48, 72)
+  sorted/ui/mcActionTeleportArrow: 3 frames
+    1.png: 48x134 | nonTransparentBox=None
+    2.png: 48x134 | nonTransparentBox=(0, 18, 48, 90)
+    3.png: 48x134 | nonTransparentBox=(0, 18, 48, 91)
+
+--- 3. SORTED/EFFECTS AUDIT (frame counts & empty checks) ---
+  file Grp_energyCharge_blue.png: 155x155
+  file Grp_energyCharge_orange.png: 155x155
+  file Grp_energyCharge_red.png: 155x155
+  file bullet1.png: 40x17
+  file bullet2.png: 44x21
+  file bullet3.png: 71x36
+  file bullet4.png: 74x74
+  file bulletCharge1.png: 123x63
+  file bulletFire1.png: 100x119
+  file bulletFire2.png: 113x135
+  file bulletFire3.png: 133x159
+  file chargeEngineAnimation.png: 193x163
+  file chicken.png: 103x103
+  file debrie_general1.png: 15x13
+  file debrie_general2.png: 13x21
+  file debrie_general3.png: 18x23
+  file debrie_general4.png: 22x13
+  file debrie_general5.png: 7x19
+  file defaultDamageDecalA1.png: 62x59
+  file defaultDamageDecalA2.png: 49x48
+  file defaultDamageDecalA3.png: 45x57
+  file defaultDamageDecalA4.png: 29x29
+  file defaultDamageDecalA5.png: 23x19
+  file defaultDamageDecalA6.png: 25x23
+  file defaultDamageDecalB1.png: 30x28
+  file defaultDamageDecalB2.png: 47x16
+  file defaultDamageDecalB3.png: 49x17
+  file defaultDamageDecalB4.png: 30x28
+  file defaultDamageDecalB5.png: 19x34
+  file defaultDamageDecalC1.png: 23x20
+  file defaultDamageDecalC2.png: 24x20
+  file defaultDamageDecalC3.png: 25x19
+  file defaultDamageDecalC4.png: 29x25
+  file defaultDamageDecalC5.png: 51x33
+  file defaultDamageDecalC6.png: 42x28
+  file defaultDamageDecalC7.png: 35x24
+  file defaultDamageDecalC8.png: 31x23
+  dir  effect_electricity1/: 12 frames
+  dir  effect_electricity2/: 13 frames
+  dir  effect_energyColumn1/: 15 frames
+  dir  effect_explosionBig1/: 28 frames
+  dir  effect_explosionMedium1/: 17 frames
+  dir  effect_fireColumn1/: 16 frames
+  dir  effect_fireTrail1/: 29 frames
+  dir  effect_flame2/: 13 frames
+  dir  effect_flame2_blue/: 13 frames
+  dir  effect_flame3/: 15 frames
+  dir  effect_flame3_blue/: 15 frames
+  dir  effect_flame4/: 18 frames
+  dir  effect_flame4_blue/: 18 frames
+  dir  effect_floorFireHuge/: 14 frames
+  dir  effect_getHitSpark1/: 6 frames
+  dir  effect_getHit_energy1/: 8 frames
+  dir  effect_getHit_heat1/: 8 frames
+  dir  effect_getHit_heat2/: 16 frames
+  dir  effect_getHit_phys1/: 8 frames
+  dir  effect_getHit_snow1/: 8 frames
+  dir  effect_itemCardExplosion3/: 12 frames
+  dir  effect_teleport/: 27 frames
+  file electricity1.png: 39x47
+  file electricity2.png: 33x51
+  file electricity3.png: 46x49
+  file electricityBig1.png: 39x47
+  file electricityRed1.png: 39x47
+  file electricityRed2.png: 33x51
+  file electricityRed3.png: 46x49
+  file electricityRedBig1.png: 39x47
+  file energyExplosion.png: 1336x562
+  file explosion_orange1.png: 172x172
+  file explosion_orange2.png: 220x220
+  file explosion_orange3.png: 190x190
+  file flame1.png: 212x212
+  file flameB1.png: 212x212
+  file flameC1.png: 212x212
+  file flameD1.png: 212x212
+  file flameFire1.png: 31x31
+  file flameFireB1.png: 31x31
+  file flameFireC1.png: 31x31
+  file flameFireD1.png: 31x31
+  file flameThrower1.png: 133x56
+  file flameThrower1A.png: 133x56
+  file flameThrower2.png: 143x75
+  file flameThrower2A.png: 143x75
+  file flameThrower3.png: 129x68
+  file flameThrower3A.png: 129x68
+  file flameThrower4.png: 122x66
+  file flameThrower4A.png: 122x66
+  file flameThrower5A.png: 112x74
+  file flameThrower5A2.png: 112x74
+  file flameThrower5B.png: 141x74
+  file flameThrower5B2.png: 141x74
+  file flameThrower6.png: 123x73
+  file flameThrower7A.png: 167x77
+  file flameThrower7A2.png: 167x77
+  file flameThrower7B.png: 183x77
+  file flameThrower7B2.png: 183x77
+  file flameThrower8A.png: 128x72
+  file flameThrower8A2.png: 128x72
+  file flameThrower8A2_mask.png: 128x72
+  file flameThrower8A_mask.png: 128x72
+  file flameThrower8B.png: 169x87
+  file flameThrower8B2.png: 169x87
+  file flameThrower8B2_mask.png: 168x87
+  file flameThrower8B_mask.png: 168x87
+  file flameThrower9A1.png: 147x77
+  file flameThrower9A2.png: 162x77
+  file flameThrower9B1.png: 147x77
+  file flameThrower9B2.png: 162x77
+  file flameThrower9C1.png: 147x77
+  file flameThrower9C2.png: 162x77
+  file flameThrower9D1.png: 147x77
+  file flameThrower9D2.png: 162x77
+  dir  glowOrange/: 10 frames
+  file grenade1.png: 38x31
+  dir  grenade1_fast/: 16 frames
+  file grenade2.png: 39x32
+  dir  grenade2_fast/: 16 frames
+  file grenade3.png: 40x32
+  dir  grenade3_fast/: 16 frames
+  file grenadeLauncher1A.png: 109x56
+  file grenadeLauncher1A2.png: 109x56
+  file grenadeLauncher1A3.png: 109x56
+  file grenadeLauncher1B.png: 124x56
+  file grenadeLauncher1B2.png: 124x56
+  file grenadeLauncher1B3.png: 124x56
+  file grenadeLauncher2A.png: 128x72
+  file grenadeLauncher2A2.png: 128x72
+  file grenadeLauncher2A3.png: 128x72
+  file grenadeLauncher2B.png: 152x72
+  file grenadeLauncher2B2.png: 152x72
+  file grenadeLauncher2B3.png: 152x72
+  file grenadePull1.png: 36x36
+  dir  grenadePull1_fast/: 22 frames
+  file grenadePull2.png: 37x37
+  dir  grenadePull2_fast/: 22 frames
+  file grenadePull3.png: 37x37
+  dir  grenadePull3_fast/: 22 frames
+  file grenadePull_snow.png: 56x56
+  file grenade_snow.png: 54x54
+  file grpBeamChargeRoundBlue.png: 60x71
+  file grpBeamChargeRoundRed.png: 76x89
+  file grpBeamChargeRoundSnow.png: 63x75
+  file grpBeamChargeRoundSub.png: 37x44
+  file grpBeamChargeRoundYellow.png: 68x80
+  file grpBeamChargeStraightBlue.png: 45x85
+  file grpBeamChargeStraightRed.png: 43x83
+  file grpBeamChargeStraightSnow.png: 33x78
+  file grpBeamChargeStraightSub.png: 21x54
+  file grpBeamChargeStraightYellow.png: 47x88
+  file grpBeamSubBlue.png: 1678x43
+  file grpBeamSubRed.png: 1679x43
+  file grpBeamSubSnow.png: 1678x41
+  file grpBeamSubYellow.png: 1678x43
+  file grpBeamWaveBlue.png: 226x85
+  file grpBeamWaveRed.png: 223x84
+  file grpBeamWaveSnow.png: 212x83
+  file grpBeamWaveSub.png: 171x69
+  file grpBeamWaveYellow.png: 231x94
+  file heat1.png: 64x23
+  file heat2.png: 121x60
+  file heat3.png: 76x76
+  file heatCharge1.png: 135x60
+  file heatFire1.png: 92x109
+  file heatFire2.png: 120x143
+  dir  jumpJetAnim/: 23 frames
+  file jumpJetAnimManual.png: 20x19
+  dir  jumpJetAnim_fast/: 14 frames
+  file laser1.png: 65x23
+  file laser10.png: 108x58
+  file laser1000.png: 203x127
+  file laser1001A.png: 136x73
+  file laser1001B.png: 136x73
+  file laser11A.png: 110x51
+  file laser11B.png: 127x51
+  file laser12A.png: 99x56
+  file laser12B.png: 108x56
+  file laser12C.png: 118x56
+  file laser13.png: 97x61
+  file laser14.png: 110x58
+  file laser15.png: 127x66
+  file laser16.png: 81x44
+  file laser17A.png: 144x50
+  file laser17B.png: 159x50
+  file laser18.png: 128x54
+  file laser19.png: 125x66
+  file laser1A.png: 99x36
+  file laser1B.png: 121x48
+  file laser1C.png: 131x46
+  file laser2.png: 74x74
+  file laser20A.png: 95x49
+  file laser20B.png: 113x49
+  file laser21A.png: 109x50
+  file laser21B.png: 124x50
+  file laser22A.png: 95x55
+  file laser22B.png: 127x55
+  file laser23A.png: 95x55
+  file laser23B.png: 127x55
+  file laser24A.png: 128x59
+  file laser24B.png: 128x72
+  file laser24C.png: 128x82
+  file laser25A.png: 160x70
+  file laser25B.png: 180x70
+  file laser26A.png: 160x70
+  file laser26B.png: 180x70
+  file laser27A.png: 137x60
+  file laser27B.png: 133x70
+  file laser27C.png: 155x70
+  file laser28A.png: 178x59
+  file laser28B.png: 177x54
+  file laser28C.png: 176x62
+  file laser29A.png: 124x60
+  file laser29B.png: 127x81
+  file laser29C.png: 153x81
+  file laser2A.png: 98x47
+  file laser2B.png: 88x60
+  file laser2C.png: 82x63
+  file laser3.png: 126x64
+  file laser30A.png: 118x57
+  file laser30A_mask.png: 118x57
+  file laser30B.png: 118x77
+  file laser30B_mask.png: 118x77
+  file laser30C.png: 147x77
+  file laser30C_mask.png: 147x77
+  file laser31A.png: 99x67
+  file laser31B.png: 123x73
+  file laser31C.png: 147x73
+  file laser32A.png: 118x57
+  file laser32A_mask.png: 118x57
+  file laser32B.png: 118x77
+  file laser32B_mask.png: 118x77
+  file laser32C.png: 147x77
+  file laser32C_mask.png: 147x77
+  file laser33A.png: 119x56
+  file laser33B.png: 128x56
+  file laser33C.png: 140x56
+  file laser34A.png: 106x58
+  file laser34B.png: 135x70
+  file laser35.png: 92x63
+  file laser36A.png: 89x59
+  file laser36B.png: 144x59
+  file laser36C.png: 181x68
+  file laser37A.png: 111x56
+  file laser37B.png: 128x56
+  file laser38A.png: 111x56
+  file laser38B.png: 128x56
+  file laser39A.png: 147x57
+  file laser39B.png: 159x57
+  file laser40A.png: 124x60
+  file laser40A2.png: 124x60
+  file laser40A3.png: 124x60
+  file laser40B.png: 151x60
+  file laser40B2.png: 151x60
+  file laser40B3.png: 151x60
+  file laser41A.png: 127x86
+  file laser41B.png: 127x108
+  file laser42A.png: 180x73
+  file laser42B.png: 197x73
+  file laser43A.png: 143x82
+  file laser43B.png: 156x82
+  file laser44A.png: 143x82
+  file laser44B.png: 156x82
+  file laser45.png: 206x61
+  file laser46A.png: 132x81
+  file laser46B.png: 146x81
+  file laser47A.png: 118x74
+  file laser47B.png: 118x92
+  file laser48A.png: 142x53
+  file laser48A2.png: 142x53
+  file laser48A2_mask.png: 142x52
+  file laser48A3.png: 142x53
+  file laser48A3_mask.png: 142x52
+  file laser48A_mask.png: 142x52
+  file laser48B.png: 168x53
+  file laser48B2.png: 168x53
+  file laser48B2_mask.png: 168x52
+  file laser48B3.png: 168x53
+  file laser48B3_mask.png: 168x52
+  file laser48B_mask.png: 168x52
+  file laser48C.png: 184x53
+  file laser48C2.png: 184x53
+  file laser48C2_mask.png: 184x52
+  file laser48C3.png: 184x53
+  file laser48C3_mask.png: 184x52
+  file laser48C_mask.png: 184x52
+  file laser4A.png: 92x48
+  file laser4B.png: 104x53
+  file laser5A.png: 81x52
+  file laser5B.png: 81x63
+  file laser6.png: 122x53
+  file laser7A.png: 98x49
+  file laser7B.png: 111x49
+  file laser8A.png: 92x46
+  file laser8B.png: 106x53
+  file laser9.png: 144x42
+  file laserCharge1.png: 126x64
+  file laserFire1.png: 91x110
+  file laserFire2.png: 118x142
+  file machineGunFire1.png: 117x138
+  file machineGunFire1_new.png: 185x107
+  file machineGunFire1_snow.png: 103x49
+  file machineGunFire2.png: 100x138
+  file machineGunFire2_new.png: 182x138
+  file machineGunFire2_snow.png: 103x70
+  file machineGunFire3.png: 118x138
+  file machineGunFire3_new.png: 185x138
+  file machineGunFire3_snow.png: 117x70
+  file mcBulletShell1.png: 10x4
+  file mcBulletShell2.png: 16x6
+  file mcMechHologramEffect.png: 1x1
+  dir  mcOverheat_800/: 3 frames
+  file megaExplosion.png: 1347x552
+  file megaExplosionFalloutOnly.png: 1347x552
+  file orbBlue1.png: 64x64
+  file orbExplosion.png: 317x432
+  file orbFireBlue1.png: 64x64
+  file orbFireOrange1.png: 64x64
+  file orbFireRed1.png: 66x66
+  file orbFireWhite1.png: 64x64
+  file orbOrange1.png: 64x64
+  file orbRed1.png: 66x66
+  file orbTailBlue1.png: 53x60
+  file orbTailOrange1.png: 53x60
+  file orbTailRed1.png: 55x60
+  file orbTailWhite1.png: 53x62
+  file orbWhite1.png: 65x64
+  file repair1.png: 25x25
+  file rocket1.png: 34x13
+  file rocket1_new.png: 39x16
+  file rocket1_snow.png: 41x30
+  file rocket2.png: 46x17
+  file rocket2_new.png: 53x20
+  file rocket2_snow.png: 60x45
+  file rocketFire1.png: 67x77
+  file rocketFire2.png: 81x93
+  file rocketLauncher10A.png: 118x92
+  file rocketLauncher10B.png: 142x92
+  file rocketLauncher10C.png: 134x111
+  file rocketLauncher11A.png: 102x81
+  file rocketLauncher11B.png: 102x93
+  file rocketLauncher11C.png: 111x93
+  file rocketLauncher12.png: 128x75
+  file rocketLauncher13.png: 120x65
+  file rocketLauncher14A.png: 143x69
+  file rocketLauncher14B.png: 162x69
+  file rocketLauncher15A.png: 106x74
+  file rocketLauncher15B.png: 119x89
+  file rocketLauncher16A.png: 134x74
+  file rocketLauncher16A_mask.png: 134x74
+  file rocketLauncher16B.png: 146x79
+  file rocketLauncher16B_mask.png: 145x79
+  file rocketLauncher16C.png: 169x89
+  file rocketLauncher16C_mask.png: 169x88
+  file rocketLauncher17A.png: 127x61
+  file rocketLauncher17A_mask.png: 127x61
+  file rocketLauncher17B.png: 127x72
+  file rocketLauncher17B_mask.png: 127x72
+  file rocketLauncher17C.png: 168x82
+  file rocketLauncher17C_mask.png: 168x82
+  file rocketLauncher18A.png: 98x48
+  file rocketLauncher18B.png: 107x48
+  file rocketLauncher18C.png: 107x60
+  file rocketLauncher19.png: 88x74
+  file rocketLauncher1A.png: 74x77
+  file rocketLauncher20A.png: 68x77
+  file rocketLauncher20B.png: 76x77
+  file rocketLauncher21A.png: 82x68
+  file rocketLauncher21B.png: 102x68
+  file rocketLauncher22A.png: 93x69
+  file rocketLauncher22A_mask.png: 93x69
+  file rocketLauncher22B.png: 93x96
+  file rocketLauncher22C.png: 110x96
+  file rocketLauncher22D.png: 93x96
+  file rocketLauncher23A.png: 73x54
+  file rocketLauncher23B.png: 73x82
+  file rocketLauncher23C.png: 100x82
+  file rocketLauncher24A.png: 142x82
+  file rocketLauncher24B.png: 142x98
+  file rocketLauncher24C.png: 155x98
+  file rocketLauncher25A.png: 93x59
+  file rocketLauncher25B.png: 93x83
+  file rocketLauncher25C.png: 116x83
+  file rocketLauncher26A.png: 138x95
+  file rocketLauncher26B.png: 150x95
+  file rocketLauncher27A.png: 99x67
+  file rocketLauncher27B.png: 111x67
+  file rocketLauncher28A.png: 108x98
+  file rocketLauncher28B.png: 119x98
+  file rocketLauncher29A1.png: 147x86
+  file rocketLauncher29A1_mask.png: 147x86
+  file rocketLauncher29A2.png: 147x86
+  file rocketLauncher29A2_mask.png: 147x86
+  file rocketLauncher29A3.png: 147x86
+  file rocketLauncher29A3_mask.png: 147x86
+  file rocketLauncher29B1.png: 162x86
+  file rocketLauncher29B1_mask.png: 162x86
+  file rocketLauncher29B2.png: 162x86
+  file rocketLauncher29B2_mask.png: 162x86
+  file rocketLauncher29B3.png: 162x86
+  file rocketLauncher29B3_mask.png: 162x86
+  file rocketLauncher29C1.png: 175x86
+  file rocketLauncher29C1_mask.png: 175x86
+  file rocketLauncher29C2.png: 175x86
+  file rocketLauncher29C2_mask.png: 175x86
+  file rocketLauncher29C3.png: 175x86
+  file rocketLauncher29C3_mask.png: 175x86
+  file rocketLauncher2A.png: 68x85
+  file rocketLauncher2B.png: 76x85
+  file rocketLauncher3.png: 77x77
+  file rocketLauncher4.png: 123x67
+  file rocketLauncher5.png: 100x82
+  file rocketLauncher6.png: 84x79
+  file rocketLauncher7.png: 94x73
+  file rocketLauncher8A.png: 72x75
+  file rocketLauncher8B.png: 83x80
+  file rocketLauncher9A.png: 79x96
+  file rocketLauncher9B.png: 88x96
+  file shockWaveShotBlue1.png: 74x65
+  file shockWaveShotOrange1.png: 74x65
+  file shockWaveShotRed1.png: 74x65
+  dir  shockWaveTailBlue1/: 10 frames
+  dir  shockWaveTailOrange1/: 10 frames
+  dir  shockWaveTailRed1/: 10 frames
+  file shotgunFire1.png: 122x40
+  file shotgunFire1_new.png: 148x106
+  file shotgunFire2.png: 122x40
+  file shotgunFire2_new.png: 131x87
+  file shotgunFire3.png: 122x41
+  file shotgunFire3_new.png: 131x100
+  file shotgunFire_snow.png: 99x68
+  file shutDownAnim.png: 53x39
+  dir  shutDownAnim_fast/: 22 frames
+  file skullFire1.png: 181x85
+  file skullFire2.png: 182x86
+  file skullFire3.png: 180x85
+  file smallExplosionAnim1.png: 98x98
+  file snow_bullet1.png: 14x14
+  file snow_bullet2.png: 22x22
+  file snow_bullet3.png: 30x30
+  file snow_bulletFire1.png: 100x119
+  file snow_bulletFire2.png: 133x159
+  file snow_bulletFire3.png: 133x159
+  file spark0.png: 7x7
+  file spark1.png: 5x5
+  file stompFinish1.png: 353x212
+  file stompFire1.png: 353x212
+  file stompFire2.png: 353x212
+  file stompFire3.png: 353x212
+  dir  stompLegHit1/: 6 frames
+  dir  stompLegHit2/: 6 frames
+  dir  stompLegHit3/: 6 frames
+  file teleportAfterEffect.png: 291x291
+  file teleportDisappearAnim.png: 258x256
+  file teleportFire1.png: 353x212
+  file teleportReappearAnim.png: 258x256
+
+--- 4. KEY STAGE 2 SPRITES IN bmmClientCC.swf ---
+=== SPRITE 4502: mcMechShadow | frames=1 | box=(0.0, 0.0, 255.95, 255.95) ===
+  f1 d=1 cid=4501 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 255.95, 255.95)
+
+=== SPRITE 4503: mcMechHologramEffect | frames=1 | box=None ===
+  f1 d=1 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mechViewHolder" alpha=0.551
+
+[MISSING SPRITE] mcMechTurnMarker1 (sid=None)
+[MISSING SPRITE] mcMechTurnMarker2 (sid=None)
+=== SPRITE 4601: mcMapBorder | frames=1 | box=(-15.4, -98.8, 30.8, 110.4) ===
+  f1 d=3 cid=4596 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-7.55, -85.6, 15.15, 97.2)
+  f1 d=4 cid=4600 pos=(0.0,-83.4) scale=(1.3509,1.3509) rot=0.0 | name="mcLight" cls=grpMapBorderLight_419 box=(-11.4, -11.4, 22.8, 22.8)
+
+=== SPRITE 4500: mcStepNumberLine | frames=1 | box=(-0.05, -0.05, 4.15, 99.1) ===
+  f1 d=1 cid=4499 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.05, -0.05, 4.15, 99.1)
+
+--- 5. SYMBOLS IN generalLibrary.swf ---
+  total exported symbols: 1029
+  3137: com.supermechs.generalLibrary.Grp_background_1
+  3135: com.supermechs.generalLibrary.Grp_background_2
+  3018: com.supermechs.generalLibrary.Grp_energyCharge_blue
+  3054: com.supermechs.generalLibrary.Grp_energyCharge_orange
+  3026: com.supermechs.generalLibrary.Grp_energyCharge_red
+  2408: com.supermechs.generalLibrary.Grp_energySpark_blue
+  2405: com.supermechs.generalLibrary.Grp_energySpark_blue_new
+  2403: com.supermechs.generalLibrary.Grp_energySpark_brown
+  2402: com.supermechs.generalLibrary.Grp_energySpark_brown_new
+  2399: com.supermechs.generalLibrary.Grp_energySpark_green
+  2398: com.supermechs.generalLibrary.Grp_energySpark_green_new
+  2395: com.supermechs.generalLibrary.Grp_energySpark_orange
+  2392: com.supermechs.generalLibrary.Grp_energySpark_orange_new
+  2390: com.supermechs.generalLibrary.Grp_energySpark_purple
+  2389: com.supermechs.generalLibrary.Grp_energySpark_purple_new
+  2386: com.supermechs.generalLibrary.Grp_energySpark_red
+  2383: com.supermechs.generalLibrary.Grp_energySpark_red_new
+  2381: com.supermechs.generalLibrary.Grp_energySpark_white
+  2380: com.supermechs.generalLibrary.Grp_energySpark_white_new
+  3132: com.supermechs.generalLibrary.Grp_floor_1
+  3129: com.supermechs.generalLibrary.Grp_floor_2
+  2378: com.supermechs.generalLibrary.Grp_itemBoxSpark
+  2376: com.supermechs.generalLibrary.Grp_itemCardSpark2
+  2373: com.supermechs.generalLibrary.Grp_itemCardSpark3
+  2370: com.supermechs.generalLibrary.Grp_itemCardSpark4
+  800: com.supermechs.generalLibrary.Grp_missionFloor1
+  1470: com.supermechs.generalLibrary.Grp_rank1
+  1449: com.supermechs.generalLibrary.Grp_rank10
+  1448: com.supermechs.generalLibrary.Grp_rank11
+  1447: com.supermechs.generalLibrary.Grp_rank12
+  1446: com.supermechs.generalLibrary.Grp_rank13
+  1445: com.supermechs.generalLibrary.Grp_rank13_large
+  1441: com.supermechs.generalLibrary.Grp_rank14
+  1440: com.supermechs.generalLibrary.Grp_rank15
+  1439: com.supermechs.generalLibrary.Grp_rank16
+  1438: com.supermechs.generalLibrary.Grp_rank17
+  1437: com.supermechs.generalLibrary.Grp_rank18
+  1436: com.supermechs.generalLibrary.Grp_rank19
+  1469: com.supermechs.generalLibrary.Grp_rank1_large
+  1468: com.supermechs.generalLibrary.Grp_rank2
+  1435: com.supermechs.generalLibrary.Grp_rank20
+  1434: com.supermechs.generalLibrary.Grp_rank21
+  1433: com.supermechs.generalLibrary.Grp_rank22
+  1432: com.supermechs.generalLibrary.Grp_rank23
+  1431: com.supermechs.generalLibrary.Grp_rank24
+  1430: com.supermechs.generalLibrary.Grp_rank24_large
+  1429: com.supermechs.generalLibrary.Grp_rank25
+  1428: com.supermechs.generalLibrary.Grp_rank25_large
+  1427: com.supermechs.generalLibrary.Grp_rank26
+  1426: com.supermechs.generalLibrary.Grp_rank26_large
+  1425: com.supermechs.generalLibrary.Grp_rank27
+  1424: com.supermechs.generalLibrary.Grp_rank28
+  1423: com.supermechs.generalLibrary.Grp_rank29
+  1467: com.supermechs.generalLibrary.Grp_rank2_large
+  1466: com.supermechs.generalLibrary.Grp_rank3
+  1422: com.supermechs.generalLibrary.Grp_rank30
+  1421: com.supermechs.generalLibrary.Grp_rank31
+  1420: com.supermechs.generalLibrary.Grp_rank32
+  1419: com.supermechs.generalLibrary.Grp_rank33
+  1418: com.supermechs.generalLibrary.Grp_rank33_large
+  1417: com.supermechs.generalLibrary.Grp_rank34
+  1416: com.supermechs.generalLibrary.Grp_rank34_large
+  1415: com.supermechs.generalLibrary.Grp_rank35
+  1414: com.supermechs.generalLibrary.Grp_rank35_large
+  1413: com.supermechs.generalLibrary.Grp_rank36
+  1412: com.supermechs.generalLibrary.Grp_rank37
+  1411: com.supermechs.generalLibrary.Grp_rank38
+  1410: com.supermechs.generalLibrary.Grp_rank39
+  1465: com.supermechs.generalLibrary.Grp_rank3_large
+  1464: com.supermechs.generalLibrary.Grp_rank4
+  1406: com.supermechs.generalLibrary.Grp_rank40
+  1405: com.supermechs.generalLibrary.Grp_rank40_large
+  1404: com.supermechs.generalLibrary.Grp_rank41
+  1403: com.supermechs.generalLibrary.Grp_rank41_large
+  1402: com.supermechs.generalLibrary.Grp_rank42
+  1401: com.supermechs.generalLibrary.Grp_rank42_large
+  1400: com.supermechs.generalLibrary.Grp_rank43
+  1399: com.supermechs.generalLibrary.Grp_rank44
+  1398: com.supermechs.generalLibrary.Grp_rank45
+  1397: com.supermechs.generalLibrary.Grp_rank46
+  1396: com.supermechs.generalLibrary.Grp_rank47
+  1395: com.supermechs.generalLibrary.Grp_rank48
+  1394: com.supermechs.generalLibrary.Grp_rank49
+  1463: com.supermechs.generalLibrary.Grp_rank4_large
+  1462: com.supermechs.generalLibrary.Grp_rank5
+  1393: com.supermechs.generalLibrary.Grp_rank50
+  1390: com.supermechs.generalLibrary.Grp_rank51
+  1389: com.supermechs.generalLibrary.Grp_rank52
+  1388: com.supermechs.generalLibrary.Grp_rank53
+  1384: com.supermechs.generalLibrary.Grp_rank54
+  1383: com.supermechs.generalLibrary.Grp_rank55
+  1379: com.supermechs.generalLibrary.Grp_rank56
+  1378: com.supermechs.generalLibrary.Grp_rank56_large
+  1377: com.supermechs.generalLibrary.Grp_rank57
+  1376: com.supermechs.generalLibrary.Grp_rank57_large
+  1372: com.supermechs.generalLibrary.Grp_rank58
+  1518: com.supermechs.generalLibrary.Grp_rank59
+  1369: com.supermechs.generalLibrary.Grp_rank59_large
+  1461: com.supermechs.generalLibrary.Grp_rank5_large
+  1460: com.supermechs.generalLibrary.Grp_rank6
+  1532: com.supermechs.generalLibrary.Grp_rank60
+  1366: com.supermechs.generalLibrary.Grp_rank60_large
+  1545: com.supermechs.generalLibrary.Grp_rank61
+  1363: com.supermechs.generalLibrary.Grp_rank61_large
+  1360: com.supermechs.generalLibrary.Grp_rank62
+  1359: com.supermechs.generalLibrary.Grp_rank62_large
+  1459: com.supermechs.generalLibrary.Grp_rank6_large
+  1458: com.supermechs.generalLibrary.Grp_rank7
+  1457: com.supermechs.generalLibrary.Grp_rank7_large
+  1456: com.supermechs.generalLibrary.Grp_rank8
+  1455: com.supermechs.generalLibrary.Grp_rank8_large
+  1454: com.supermechs.generalLibrary.Grp_rank9
+  1453: com.supermechs.generalLibrary.Grp_rank9_large
+  2197: com.supermechs.generalLibrary.achievementRank
+  2253: com.supermechs.generalLibrary.achievement_buyItemBoxes
+  2251: com.supermechs.generalLibrary.achievement_chargeKills
+  2249: com.supermechs.generalLibrary.achievement_completeCampaign1
+  2247: com.supermechs.generalLibrary.achievement_completeCampaign2
+  2245: com.supermechs.generalLibrary.achievement_completeCampaign3
+  2243: com.supermechs.generalLibrary.achievement_createJoinClan
+  2241: com.supermechs.generalLibrary.achievement_droneKills
+  2239: com.supermechs.generalLibrary.achievement_energyExtraDamage
+  2237: com.supermechs.generalLibrary.achievement_flameThrowerCombos
+  2235: com.supermechs.generalLibrary.achievement_fuseItems
+  2233: com.supermechs.generalLibrary.achievement_harpoonKills
+  2231: com.supermechs.generalLibrary.achievement_highestLadderProgress
+  2229: com.supermechs.generalLibrary.achievement_highestWinStreak
+  2227: com.supermechs.generalLibrary.achievement_ladderWins
+  2225: com.supermechs.generalLibrary.achievement_legHighestPowerLevel
+  2223: com.supermechs.generalLibrary.achievement_machineGunCombos
+  2221: com.supermechs.generalLibrary.achievement_maxItemsEquipped
+  2219: com.supermechs.generalLibrary.achievement_maxWeightEquipped
+  2217: com.supermechs.generalLibrary.achievement_oneHPLeft
+  2215: com.supermechs.generalLibrary.achievement_overheats
+  2213: com.supermechs.generalLibrary.achievement_shotgunCombos
+  2211: com.supermechs.generalLibrary.achievement_stompCombos
+  2209: com.supermechs.generalLibrary.achievement_swordCombos
+  2207: com.supermechs.generalLibrary.achievement_teleportKills
+  2205: com.supermechs.generalLibrary.achievement_torsoHighestPowerLevel
+  2203: com.supermechs.generalLibrary.achievement_totalOverheats
+  2201: com.supermechs.generalLibrary.achievement_weaponHighestPowerLevel
+  2199: com.supermechs.generalLibrary.achievement_winsVSGodMode
+  2149: com.supermechs.generalLibrary.action_back
+  2148: com.supermechs.generalLibrary.action_cancel
+  2145: com.supermechs.generalLibrary.action_charge
+  2142: com.supermechs.generalLibrary.action_drone
+  2139: com.supermechs.generalLibrary.action_finish1
+  2137: com.supermechs.generalLibrary.action_finish2
+  2135: com.supermechs.generalLibrary.action_finish3
+  2133: com.supermechs.generalLibrary.action_finish4
+  2131: com.supermechs.generalLibrary.action_finish5
+  2129: com.supermechs.generalLibrary.action_finish6
+  2127: com.supermechs.generalLibrary.action_finish7
+  2125: com.supermechs.generalLibrary.action_finish8
+  2123: com.supermechs.generalLibrary.action_harpoon
+  2120: com.supermechs.generalLibrary.action_jumpLeft
+  2118: com.supermechs.generalLibrary.action_jumpRight
+  2115: com.supermechs.generalLibrary.action_kits
+  2112: com.supermechs.generalLibrary.action_movement
+  2109: com.supermechs.generalLibrary.action_shield
+  2106: com.supermechs.generalLibrary.action_shutDown
+  2103: com.supermechs.generalLibrary.action_skipEngineBooster
+  2101: com.supermechs.generalLibrary.action_specials
+  2098: com.supermechs.generalLibrary.action_stomp
+  2095: com.supermechs.generalLibrary.action_switchMech
+  2092: com.supermechs.generalLibrary.action_teleport
+  2089: com.supermechs.generalLibrary.action_walkLeft
+  2087: com.supermechs.generalLibrary.action_walkRight
+  2084: com.supermechs.generalLibrary.action_weapons
+  3088: com.supermechs.generalLibrary.animationPicture_artilleryBarrage1
+  3087: com.supermechs.generalLibrary.animationPicture_artilleryDiagonal1
+  3086: com.supermechs.generalLibrary.animationPicture_beamBlue1
+  3084: com.supermechs.generalLibrary.animationPicture_beamBlue2
+  3082: com.supermechs.generalLibrary.animationPicture_beamRed1
+  3080: com.supermechs.generalLibrary.animationPicture_beamRed2
+  3078: com.supermechs.generalLibrary.animationPicture_beamRoundBlue1
+  3076: com.supermechs.generalLibrary.animationPicture_beamRoundBlue2
+  3074: com.supermechs.generalLibrary.animationPicture_beamRoundRed1
+  3072: com.supermechs.generalLibrary.animationPicture_beamRoundRed2
+  3070: com.supermechs.generalLibrary.animationPicture_beamRoundYellow1
+  3068: com.supermechs.generalLibrary.animationPicture_beamRoundYellow2
+  3066: com.supermechs.generalLibrary.animationPicture_beamYellow1
+  3063: com.supermechs.generalLibrary.animationPicture_beamYellow2
+  3059: com.supermechs.generalLibrary.animationPicture_bullet1
+  3058: com.supermechs.generalLibrary.animationPicture_bullet2
+  3056: com.supermechs.generalLibrary.animationPicture_bullet3
+  3055: com.supermechs.generalLibrary.animationPicture_bulletCharge1
+  3049: com.supermechs.generalLibrary.animationPicture_flame1
+  3047: com.supermechs.generalLibrary.animationPicture_flame2
+  3045: com.supermechs.generalLibrary.animationPicture_flame3
+  3043: com.supermechs.generalLibrary.animationPicture_flame4
+  3041: com.supermechs.generalLibrary.animationPicture_grenade1
+  3040: com.supermechs.generalLibrary.animationPicture_grenade2
+  3039: com.supermechs.generalLibrary.animationPicture_grenade3
+  3038: com.supermechs.generalLibrary.animationPicture_grenadePull1
+  3037: com.supermechs.generalLibrary.animationPicture_grenadePull2
+  3036: com.supermechs.generalLibrary.animationPicture_grenadePull3
+  3034: com.supermechs.generalLibrary.animationPicture_heat1
+  3032: com.supermechs.generalLibrary.animationPicture_heat2
+  3030: com.supermechs.generalLibrary.animationPicture_heat3
+  3029: com.supermechs.generalLibrary.animationPicture_heatCharge1
+  3024: com.supermechs.generalLibrary.animationPicture_laser1
+  3022: com.supermechs.generalLibrary.animationPicture_laser2
+  3020: com.supermechs.generalLibrary.animationPicture_laser3
+  3019: com.supermechs.generalLibrary.animationPicture_laserCharge1
+  3015: com.supermechs.generalLibrary.animationPicture_machineGun1
+  3013: com.supermechs.generalLibrary.animationPicture_machineGun2
+  3012: com.supermechs.generalLibrary.animationPicture_machineGun3
+  3010: com.supermechs.generalLibrary.animationPicture_orbBlue1
+  3008: com.supermechs.generalLibrary.animationPicture_orbOrange1
+  3006: com.supermechs.generalLibrary.animationPicture_orbRed1
+  3004: com.supermechs.generalLibrary.animationPicture_repair1
+  3002: com.supermechs.generalLibrary.animationPicture_rocketBarrage1
+  3001: com.supermechs.generalLibrary.animationPicture_rocketBarrage2
+  3000: com.supermechs.generalLibrary.animationPicture_rocketBarrage3
+  2997: com.supermechs.generalLibrary.animationPicture_shield1
+  2995: com.supermechs.generalLibrary.animationPicture_shield2
+  2993: com.supermechs.generalLibrary.animationPicture_shield3
+  2991: com.supermechs.generalLibrary.animationPicture_shockWaveBlue1
+  2984: com.supermechs.generalLibrary.animationPicture_shockWaveOrange1
+  2978: com.supermechs.generalLibrary.animationPicture_shockWaveRed1
+  2969: com.supermechs.generalLibrary.animationPicture_shotgun1
+  2967: com.supermechs.generalLibrary.animationPicture_shotgun2
+  2965: com.supermechs.generalLibrary.animationPicture_shotgun3
+  2963: com.supermechs.generalLibrary.animationPicture_specialElectric1
+  2961: com.supermechs.generalLibrary.animationPicture_specialExplosive1
+  2959: com.supermechs.generalLibrary.animationPicture_specialPhysical1
+  2957: com.supermechs.generalLibrary.animationPicture_stomp1
+  2955: com.supermechs.generalLibrary.animationPicture_stomp2
+  2953: com.supermechs.generalLibrary.animationPicture_stomp3
+  2951: com.supermechs.generalLibrary.animationPicture_sword1
+  2949: com.supermechs.generalLibrary.animationPicture_sword2
+  2947: com.supermechs.generalLibrary.animationPicture_sword3
+  2945: com.supermechs.generalLibrary.animationPicture_wand1
+  2943: com.supermechs.generalLibrary.animationPicture_wand2
+  2941: com.supermechs.generalLibrary.animationPicture_wand3
+  2773: com.supermechs.generalLibrary.bullet1
+  2770: com.supermechs.generalLibrary.bullet2
+  2767: com.supermechs.generalLibrary.bullet3
+  2764: com.supermechs.generalLibrary.bullet4
+  3052: com.supermechs.generalLibrary.bulletCharge1
+  2761: com.supermechs.generalLibrary.bulletFire1
+  2760: com.supermechs.generalLibrary.bulletFire2
+  2759: com.supermechs.generalLibrary.bulletFire3
+  2338: com.supermechs.generalLibrary.buyItemBox_itemBox19
+  2337: com.supermechs.generalLibrary.buyItemBox_itemBox20
+  2336: com.supermechs.generalLibrary.buyItemBox_itemBox21
+  2335: com.supermechs.generalLibrary.buyItemBox_itemBox22
+  2334: com.supermechs.generalLibrary.buyItemBox_itemBox23
+  2333: com.supermechs.generalLibrary.buyItemBox_itemBox24
+  2332: com.supermechs.generalLibrary.buyItemBox_itemBox25
+  2342: com.supermechs.generalLibrary.buyItemBox_itemBox5
+  2341: com.supermechs.generalLibrary.buyItemBox_itemBox6
+  2196: com.supermechs.generalLibrary.campaignMission_completeLadderBattle
+  2194: com.supermechs.generalLibrary.campaignMission_completeTutorial
+  2192: com.supermechs.generalLibrary.campaignMission_equipCharge
+  2190: com.supermechs.generalLibrary.campaignMission_equipDrone
+  2188: com.supermechs.generalLibrary.campaignMission_equipHarpoon
+  2186: com.supermechs.generalLibrary.campaignMission_equipShield
+  2184: com.supermechs.generalLibrary.campaignMission_equipTeleport
+  2182: com.supermechs.generalLibrary.campaignMission_kitsUsed
+  2180: com.supermechs.generalLibrary.campaignMission_winsVSComputer
+  2178: com.supermechs.generalLibrary.campaignMission_winsVSHardComputer
+  2176: com.supermechs.generalLibrary.campaignMission_winsVSInsaneComputer
+  2935: com.supermechs.generalLibrary.chargeEngineAnimation
+  2688: com.supermechs.generalLibrary.chicken
+  1344: com.supermechs.generalLibrary.clanFlag
+  2930: com.supermechs.generalLibrary.debrie_general1
+  2927: com.supermechs.generalLibrary.debrie_general2
+  2924: com.supermechs.generalLibrary.debrie_general3
+  2921: com.supermechs.generalLibrary.debrie_general4
+  2918: com.supermechs.generalLibrary.debrie_general5
+  3126: com.supermechs.generalLibrary.defaultDamageDecalA1
+  3124: com.supermechs.generalLibrary.defaultDamageDecalA2
+  3122: com.supermechs.generalLibrary.defaultDamageDecalA3
+  3120: com.supermechs.generalLibrary.defaultDamageDecalA4
+  3118: com.supermechs.generalLibrary.defaultDamageDecalA5
+  3116: com.supermechs.generalLibrary.defaultDamageDecalA6
+  3114: com.supermechs.generalLibrary.defaultDamageDecalB1
+  3112: com.supermechs.generalLibrary.defaultDamageDecalB2
+  3110: com.supermechs.generalLibrary.defaultDamageDecalB3
+  3108: com.supermechs.generalLibrary.defaultDamageDecalB4
+  3106: com.supermechs.generalLibrary.defaultDamageDecalB5
+  3104: com.supermechs.generalLibrary.defaultDamageDecalC1
+  3102: com.supermechs.generalLibrary.defaultDamageDecalC2
+  3100: com.supermechs.generalLibrary.defaultDamageDecalC3
+  3098: com.supermechs.generalLibrary.defaultDamageDecalC4
+  3096: com.supermechs.generalLibrary.defaultDamageDecalC5
+  3094: com.supermechs.generalLibrary.defaultDamageDecalC6
+  3092: com.supermechs.generalLibrary.defaultDamageDecalC7
+  3090: com.supermechs.generalLibrary.defaultDamageDecalC8
+  1245: com.supermechs.generalLibrary.dirt100_1
+  1242: com.supermechs.generalLibrary.dirt100_2
+  1239: com.supermechs.generalLibrary.dirt100_3
+  1296: com.supermechs.generalLibrary.dirt1_1
+  1295: com.supermechs.generalLibrary.dirt1_2
+  1294: com.supermechs.generalLibrary.dirt1_3
+  1293: com.supermechs.generalLibrary.dirt2_1
+  1290: com.supermechs.generalLibrary.dirt2_2
+  1287: com.supermechs.generalLibrary.dirt2_3
+  1284: com.supermechs.generalLibrary.dirt3_1
+  1281: com.supermechs.generalLibrary.dirt3_2
+  1278: com.supermechs.generalLibrary.dirt3_3
+  1275: com.supermechs.generalLibrary.dirt4_1
+  1272: com.supermechs.generalLibrary.dirt4_2
+  1269: com.supermechs.generalLibrary.dirt4_3
+  1266: com.supermechs.generalLibrary.dirt5_1
+  1265: com.supermechs.generalLibrary.dirt5_2
+  1264: com.supermechs.generalLibrary.dirt5_3
+  1263: com.supermechs.generalLibrary.dirt6_1
+  1262: com.supermechs.generalLibrary.dirt6_2
+  1261: com.supermechs.generalLibrary.dirt6_3
+  1260: com.supermechs.generalLibrary.dirt7_1
+  1259: com.supermechs.generalLibrary.dirt7_2
+  1258: com.supermechs.generalLibrary.dirt7_3
+  1257: com.supermechs.generalLibrary.dirt8_1
+  1256: com.supermechs.generalLibrary.dirt8_2
+  1255: com.supermechs.generalLibrary.dirt8_3
+  1254: com.supermechs.generalLibrary.dirt9_1
+  1251: com.supermechs.generalLibrary.dirt9_2
+  1248: com.supermechs.generalLibrary.dirt9_3
+  535: com.supermechs.generalLibrary.effect_electricity1
+  510: com.supermechs.generalLibrary.effect_electricity2
+  483: com.supermechs.generalLibrary.effect_energyColumn1
+  452: com.supermechs.generalLibrary.effect_explosionBig1
+  395: com.supermechs.generalLibrary.effect_explosionMedium1
+  360: com.supermechs.generalLibrary.effect_fireColumn1
+  327: com.supermechs.generalLibrary.effect_fireTrail1
+  265: com.supermechs.generalLibrary.effect_flame2
+  238: com.supermechs.generalLibrary.effect_flame2_blue
+  211: com.supermechs.generalLibrary.effect_flame3
+  180: com.supermechs.generalLibrary.effect_flame3_blue
+  149: com.supermechs.generalLibrary.effect_floorFireHuge
+  35: com.supermechs.generalLibrary.effect_getHitSpark1
+  120: com.supermechs.generalLibrary.effect_getHit_energy1
+  103: com.supermechs.generalLibrary.effect_getHit_heat1
+  86: com.supermechs.generalLibrary.effect_getHit_heat2
+  69: com.supermechs.generalLibrary.effect_getHit_phys1
+  52: com.supermechs.generalLibrary.effect_getHit_snow1
+  22: com.supermechs.generalLibrary.effect_teleport
+  2915: com.supermechs.generalLibrary.electricity1
+  2910: com.supermechs.generalLibrary.electricity2
+  2901: com.supermechs.generalLibrary.electricity3
+  2892: com.supermechs.generalLibrary.electricityBig1
+  2883: com.supermechs.generalLibrary.electricityRed1
+  2878: com.supermechs.generalLibrary.electricityRed2
+  2869: com.supermechs.generalLibrary.electricityRed3
+  2860: com.supermechs.generalLibrary.electricityRedBig1
+  2081: com.supermechs.generalLibrary.emote_angry
+  2079: com.supermechs.generalLibrary.emote_bored
+  2077: com.supermechs.generalLibrary.emote_happy
+  2075: com.supermechs.generalLibrary.emote_showOff
+  2073: com.supermechs.generalLibrary.emote_tease
+  2071: com.supermechs.generalLibrary.emote_threaten
+  2069: com.supermechs.generalLibrary.emote_welcome
+  2067: com.supermechs.generalLibrary.emote_wellPlayed
+  2065: com.supermechs.generalLibrary.emptyItem_charge
+  1683: com.supermechs.generalLibrary.emptyItem_charge2
+  2063: com.supermechs.generalLibrary.emptyItem_drone
+  2061: com.supermechs.generalLibrary.emptyItem_harpoon
+  1676: com.supermechs.generalLibrary.emptyItem_harpoon2
+  2059: com.supermechs.generalLibrary.emptyItem_kit
+  1599: com.supermechs.generalLibrary.emptyItem_leg
+  2057: com.supermechs.generalLibrary.emptyItem_module
+  2055: com.supermechs.generalLibrary.emptyItem_perk
+  2053: com.supermechs.generalLibrary.emptyItem_shield
+  1578: com.supermechs.generalLibrary.emptyItem_sideWeaponLeft
+  2051: com.supermechs.generalLibrary.emptyItem_sideWeaponRight
+  2049: com.supermechs.generalLibrary.emptyItem_special
+  2047: com.supermechs.generalLibrary.emptyItem_teleport
+  1661: com.supermechs.generalLibrary.emptyItem_teleport2
+  1564: com.supermechs.generalLibrary.emptyItem_topWeaponLeft
+  2045: com.supermechs.generalLibrary.emptyItem_topWeaponRight
+  1561: com.supermechs.generalLibrary.emptyItem_torso
+  2851: com.supermechs.generalLibrary.energyExplosion
+  2344: com.supermechs.generalLibrary.eventSpecial_snowMan1
+  2837: com.supermechs.generalLibrary.explosion_orange1
+  2834: com.supermechs.generalLibrary.explosion_orange2
+  2830: com.supermechs.generalLibrary.explosion_orange3
+  2682: com.supermechs.generalLibrary.feather
+  2753: com.supermechs.generalLibrary.flame1
+  2740: com.supermechs.generalLibrary.flameB1
+  2728: com.supermechs.generalLibrary.flameC1
+  2716: com.supermechs.generalLibrary.flameD1
+  2704: com.supermechs.generalLibrary.flameFire1
+  2700: com.supermechs.generalLibrary.flameFireB1
+  2696: com.supermechs.generalLibrary.flameFireC1
+  2692: com.supermechs.generalLibrary.flameFireD1
+  1850: com.supermechs.generalLibrary.friendship_active
+  1848: com.supermechs.generalLibrary.friendship_battleInvitation
+  1846: com.supermechs.generalLibrary.friendship_pendingReceiver
+  1844: com.supermechs.generalLibrary.friendship_pendingSender
+  2300: com.supermechs.generalLibrary.globalShop_fortuneBoxTimed0
+  2298: com.supermechs.generalLibrary.globalShop_fortuneBoxTimed1
+  2296: com.supermechs.generalLibrary.globalShop_fortuneBoxTimed2
+  2292: com.supermechs.generalLibrary.globalShop_gachaMachine1
+  2275: com.supermechs.generalLibrary.globalShop_gachaMachine19
+  2289: com.supermechs.generalLibrary.globalShop_gachaMachine2
+  2273: com.supermechs.generalLibrary.globalShop_gachaMachine21
+  2271: com.supermechs.generalLibrary.globalShop_gachaMachine22
+  2269: com.supermechs.generalLibrary.globalShop_gachaMachine23
+  2267: com.supermechs.generalLibrary.globalShop_gachaMachine24
+  2287: com.supermechs.generalLibrary.globalShop_gachaMachine2B
+  2284: com.supermechs.generalLibrary.globalShop_gachaMachine3
+  2282: com.supermechs.generalLibrary.globalShop_gachaMachine3B
+  2279: com.supermechs.generalLibrary.globalShop_gachaMachine4
+  2265: com.supermechs.generalLibrary.globalShop_gachaMachine50
+  2262: com.supermechs.generalLibrary.globalShop_itemBoxTimed0
+  2259: com.supermechs.generalLibrary.globalShop_itemBoxTimed1
+  2256: com.supermechs.generalLibrary.globalShop_itemBoxTimed2
+  2329: com.supermechs.generalLibrary.globalShop_itemInfo1_1
+  2326: com.supermechs.generalLibrary.globalShop_itemInfo1_2
+  2314: com.supermechs.generalLibrary.globalShop_itemInfo1_21
+  2311: com.supermechs.generalLibrary.globalShop_itemInfo1_22
+  2308: com.supermechs.generalLibrary.globalShop_itemInfo1_23
+  2305: com.supermechs.generalLibrary.globalShop_itemInfo1_24
+  2323: com.supermechs.generalLibrary.globalShop_itemInfo1_3
+  2321: com.supermechs.generalLibrary.globalShop_itemInfo1_4
+  2318: com.supermechs.generalLibrary.globalShop_itemInfo1_5
+  2302: com.supermechs.generalLibrary.globalShop_itemInfo1_50
+  2450: com.supermechs.generalLibrary.glowOrange
+  2678: com.supermechs.generalLibrary.grenade1
+  2677: com.supermechs.generalLibrary.grenade1_fast
+  2676: com.supermechs.generalLibrary.grenade2
+  2675: com.supermechs.generalLibrary.grenade2_fast
+  2674: com.supermechs.generalLibrary.grenade3
+  2673: com.supermechs.generalLibrary.grenade3_fast
+  2669: com.supermechs.generalLibrary.grenadePull1
+  2668: com.supermechs.generalLibrary.grenadePull1_fast
+  2664: com.supermechs.generalLibrary.grenadePull2
+  2663: com.supermechs.generalLibrary.grenadePull2_fast
+  2659: com.supermechs.generalLibrary.grenadePull3
+  2658: com.supermechs.generalLibrary.grenadePull3_fast
+  2672: com.supermechs.generalLibrary.grenadePull_snow
+  2679: com.supermechs.generalLibrary.grenade_snow
+  2827: com.supermechs.generalLibrary.grpBeamChargeRoundBlue
+  2824: com.supermechs.generalLibrary.grpBeamChargeRoundRed
+  2821: com.supermechs.generalLibrary.grpBeamChargeRoundSnow
+  2818: com.supermechs.generalLibrary.grpBeamChargeRoundSub
+  2816: com.supermechs.generalLibrary.grpBeamChargeRoundYellow
+  2813: com.supermechs.generalLibrary.grpBeamChargeStraightBlue
+  2808: com.supermechs.generalLibrary.grpBeamChargeStraightRed
+  2805: com.supermechs.generalLibrary.grpBeamChargeStraightSnow
+  2810: com.supermechs.generalLibrary.grpBeamChargeStraightSub
+  2802: com.supermechs.generalLibrary.grpBeamChargeStraightYellow
+  2799: com.supermechs.generalLibrary.grpBeamSubBlue
+  2796: com.supermechs.generalLibrary.grpBeamSubRed
+  2793: com.supermechs.generalLibrary.grpBeamSubSnow
+  2790: com.supermechs.generalLibrary.grpBeamSubYellow
+  2787: com.supermechs.generalLibrary.grpBeamWaveBlue
+  2782: com.supermechs.generalLibrary.grpBeamWaveRed
+  2779: com.supermechs.generalLibrary.grpBeamWaveSnow
+  2784: com.supermechs.generalLibrary.grpBeamWaveSub
+  2776: com.supermechs.generalLibrary.grpBeamWaveYellow
+  2654: com.supermechs.generalLibrary.heat1
+  2972: com.supermechs.generalLibrary.heat2
+  2651: com.supermechs.generalLibrary.heat3
+  3031: com.supermechs.generalLibrary.heatCharge1
+  2648: com.supermechs.generalLibrary.heatFire1
+  2647: com.supermechs.generalLibrary.heatFire2
+  1205: com.supermechs.generalLibrary.icon_HP
+  2034: com.supermechs.generalLibrary.icon_battleCreditsMax
+  2032: com.supermechs.generalLibrary.icon_battleCreditsRegen
+  1214: com.supermechs.generalLibrary.icon_bullets
+  2029: com.supermechs.generalLibrary.icon_bulletsRound
+  2027: com.supermechs.generalLibrary.icon_costTokens
+  2025: com.supermechs.generalLibrary.icon_costTokensAndDiscount
+  2023: com.supermechs.generalLibrary.icon_damage
+  2021: com.supermechs.generalLibrary.icon_damageEnergyAddon
+  2019: com.supermechs.generalLibrary.icon_damageEnergyBase
+  2017: com.supermechs.generalLibrary.icon_damageHeatAddon
+  2015: com.supermechs.generalLibrary.icon_damageHeatBase
+  2013: com.supermechs.generalLibrary.icon_damageResist_electric
+  2011: com.supermechs.generalLibrary.icon_damageResist_explosive
+  2009: com.supermechs.generalLibrary.icon_damageResist_physical
+  1572: com.supermechs.generalLibrary.icon_damageType_electric
+  2007: com.supermechs.generalLibrary.icon_damageType_electricPlus
+  1569: com.supermechs.generalLibrary.icon_damageType_explosive
+  2005: com.supermechs.generalLibrary.icon_damageType_explosivePlus
+  1566: com.supermechs.generalLibrary.icon_damageType_physical
+  2003: com.supermechs.generalLibrary.icon_displayPowerRating
+  2001: com.supermechs.generalLibrary.icon_durability
+  1211: com.supermechs.generalLibrary.icon_energy
+  2000: com.supermechs.generalLibrary.icon_energyProtected
+  1998: com.supermechs.generalLibrary.icon_energyRegeneration
+  1649: com.supermechs.generalLibrary.icon_gold
+  1208: com.supermechs.generalLibrary.icon_heat
+  1592: com.supermechs.generalLibrary.icon_heatCooling
+  1996: com.supermechs.generalLibrary.icon_hpAddon
+  1995: com.supermechs.generalLibrary.icon_hpCost
+  1993: com.supermechs.generalLibrary.icon_itemBought
+  1991: com.supermechs.generalLibrary.icon_itemBought2
+  1989: com.supermechs.generalLibrary.icon_itemBought3
+  1987: com.supermechs.generalLibrary.icon_itemBox
+  1985: com.supermechs.generalLibrary.icon_itemDurability
+  1983: com.supermechs.generalLibrary.icon_itemEquipped
+  1975: com.supermechs.generalLibrary.icon_itemNew
+  1973: com.supermechs.generalLibrary.icon_levelByItems
+  1236: com.supermechs.generalLibrary.icon_lootA
+  1235: com.supermechs.generalLibrary.icon_lootB
+  1234: com.supermechs.generalLibrary.icon_lootBig
+  1230: com.supermechs.generalLibrary.icon_lootC
+  1229: com.supermechs.generalLibrary.icon_lootCenter
+  1223: com.supermechs.generalLibrary.icon_lootLeft
+  1219: com.supermechs.generalLibrary.icon_lootRight
+  1971: com.supermechs.generalLibrary.icon_mechBackground
+  1969: com.supermechs.generalLibrary.icon_medal
+  1967: com.supermechs.generalLibrary.icon_movement_jump
+  1965: com.supermechs.generalLibrary.icon_movement_walk
+  1964: com.supermechs.generalLibrary.icon_notEnoughGold
+  1962: com.supermechs.generalLibrary.icon_notEnoughGoldAndTokens
+  1959: com.supermechs.generalLibrary.icon_notEnoughTokens
+  1605: com.supermechs.generalLibrary.icon_power
+  1956: com.supermechs.generalLibrary.icon_pull
+  1954: com.supermechs.generalLibrary.icon_pullSelf
+  1952: com.supermechs.generalLibrary.icon_push
+  1950: com.supermechs.generalLibrary.icon_pushSelf
+  1948: com.supermechs.generalLibrary.icon_range
+  1946: com.supermechs.generalLibrary.icon_rangeInfinit
+  1943: com.supermechs.generalLibrary.icon_repair
+  1941: com.supermechs.generalLibrary.icon_resist_all
+  1939: com.supermechs.generalLibrary.icon_resist_electric
+  1937: com.supermechs.generalLibrary.icon_resist_explosive
+  1935: com.supermechs.generalLibrary.icon_resist_ignore
+  1596: com.supermechs.generalLibrary.icon_resist_physical
+  1202: com.supermechs.generalLibrary.icon_rockets
+  1933: com.supermechs.generalLibrary.icon_rocketsRound
+  1931: com.supermechs.generalLibrary.icon_sellValue_gold
+  1929: com.supermechs.generalLibrary.icon_shieldBlock
+  1927: com.supermechs.generalLibrary.icon_shieldBlockHeat
+  1909: com.supermechs.generalLibrary.icon_tier0
+  1908: com.supermechs.generalLibrary.icon_tier0_forFragment
+  1907: com.supermechs.generalLibrary.icon_tier0_forLibrary
+  1906: com.supermechs.generalLibrary.icon_tier0_old
+  1905: com.supermechs.generalLibrary.icon_tier1
+  1862: com.supermechs.generalLibrary.icon_tier10
+  1903: com.supermechs.generalLibrary.icon_tier1_forFragment
+  1902: com.supermechs.generalLibrary.icon_tier1_forLibrary
+  1899: com.supermechs.generalLibrary.icon_tier1_old
+  1896: com.supermechs.generalLibrary.icon_tier2
+  1894: com.supermechs.generalLibrary.icon_tier2_forFragment
+  1893: com.supermechs.generalLibrary.icon_tier2_forLibrary
+  1890: com.supermechs.generalLibrary.icon_tier2_old
+  1887: com.supermechs.generalLibrary.icon_tier3
+  1885: com.supermechs.generalLibrary.icon_tier3_forFragment
+  1884: com.supermechs.generalLibrary.icon_tier3_forLibrary
+  1881: com.supermechs.generalLibrary.icon_tier3_old
+  1878: com.supermechs.generalLibrary.icon_tier4
+  1876: com.supermechs.generalLibrary.icon_tier4_forFragment
+  1873: com.supermechs.generalLibrary.icon_tier4_forLibrary
+  1870: com.supermechs.generalLibrary.icon_tier4_old
+  1865: com.supermechs.generalLibrary.icon_tier5
+  1864: com.supermechs.generalLibrary.icon_tier5_forLibrary
+  1925: com.supermechs.generalLibrary.icon_tier_empty0
+  1924: com.supermechs.generalLibrary.icon_tier_empty1
+  1921: com.supermechs.generalLibrary.icon_tier_empty2
+  1918: com.supermechs.generalLibrary.icon_tier_empty3
+  1915: com.supermechs.generalLibrary.icon_tier_empty4
+  1912: com.supermechs.generalLibrary.icon_tier_empty5
+  1958: com.supermechs.generalLibrary.icon_tokens
+  1855: com.supermechs.generalLibrary.icon_unknownItem
+  1215: com.supermechs.generalLibrary.icon_upgradeBullets
+  1212: com.supermechs.generalLibrary.icon_upgradeEnergy
+  1206: com.supermechs.generalLibrary.icon_upgradeHP
+  1209: com.supermechs.generalLibrary.icon_upgradeHeat
+  1203: com.supermechs.generalLibrary.icon_upgradeRockets
+  1854: com.supermechs.generalLibrary.icon_uses
+  1852: com.supermechs.generalLibrary.icon_weight
+  1696: com.supermechs.generalLibrary.interface_V
+  1842: com.supermechs.generalLibrary.interface_acceptBattleInvitation
+  1840: com.supermechs.generalLibrary.interface_acceptClanInvitation
+  1838: com.supermechs.generalLibrary.interface_accounts
+  1836: com.supermechs.generalLibrary.interface_achievements
+  1834: com.supermechs.generalLibrary.interface_arrowDown
+  1832: com.supermechs.generalLibrary.interface_arrowLeft
+  1831: com.supermechs.generalLibrary.interface_arrowRight
+  1830: com.supermechs.generalLibrary.interface_arrowUp
+  1828: com.supermechs.generalLibrary.interface_back
+  1826: com.supermechs.generalLibrary.interface_back2
+  1824: com.supermechs.generalLibrary.interface_back3
+  1822: com.supermechs.generalLibrary.interface_backward
+  1816: com.supermechs.generalLibrary.interface_battleInvitationsDisabled
+  1814: com.supermechs.generalLibrary.interface_battleInvitationsEnabled
+  1820: com.supermechs.generalLibrary.interface_battle_multiPlayer
+  1818: com.supermechs.generalLibrary.interface_battle_singlePlayer
+  1812: com.supermechs.generalLibrary.interface_cancel
+  1810: com.supermechs.generalLibrary.interface_changeMechsOrder
+  1808: com.supermechs.generalLibrary.interface_chat
+  1806: com.supermechs.generalLibrary.interface_chatBlock
+  1804: com.supermechs.generalLibrary.interface_chatUnBlock
+  1802: com.supermechs.generalLibrary.interface_clan
+  1800: com.supermechs.generalLibrary.interface_clanInviteToJoin
+  1799: com.supermechs.generalLibrary.interface_clanKick
+  1797: com.supermechs.generalLibrary.interface_clanLeave
+  1795: com.supermechs.generalLibrary.interface_clanRequestToJoin
+  1793: com.supermechs.generalLibrary.interface_closeDropList
+  1791: com.supermechs.generalLibrary.interface_community
+  1789: com.supermechs.generalLibrary.interface_createBattleInvitation
+  1787: com.supermechs.generalLibrary.interface_debugger
+  1785: com.supermechs.generalLibrary.interface_declineBattleInvitation
+  1783: com.supermechs.generalLibrary.interface_declineClanInvitation
+  1781: com.supermechs.generalLibrary.interface_edit
+  1779: com.supermechs.generalLibrary.interface_emotesClose
+  1777: com.supermechs.generalLibrary.interface_emotesOpen
+  1775: com.supermechs.generalLibrary.interface_forum
+  1773: com.supermechs.generalLibrary.interface_forward
+  1771: com.supermechs.generalLibrary.interface_friendAccept
+  1769: com.supermechs.generalLibrary.interface_friendAdd
+  1768: com.supermechs.generalLibrary.interface_friendRemove
+  1766: com.supermechs.generalLibrary.interface_friendRemoveAll
+  1764: com.supermechs.generalLibrary.interface_friends
+  1762: com.supermechs.generalLibrary.interface_fusion
+  1760: com.supermechs.generalLibrary.interface_getCredits
+  1759: com.supermechs.generalLibrary.interface_getTokens
+  1758: com.supermechs.generalLibrary.interface_gift
+  1756: com.supermechs.generalLibrary.interface_googleAchievements
+  1754: com.supermechs.generalLibrary.interface_hanger
+  1752: com.supermechs.generalLibrary.interface_help
+  1750: com.supermechs.generalLibrary.interface_info
+  1748: com.supermechs.generalLibrary.interface_inspect
+  1746: com.supermechs.generalLibrary.interface_itemBox
+  1744: com.supermechs.generalLibrary.interface_itemBoxSilverGold
+  1742: com.supermechs.generalLibrary.interface_ladderBattles
+  1740: com.supermechs.generalLibrary.interface_mech
+  1738: com.supermechs.generalLibrary.interface_mechHistory
+  1736: com.supermechs.generalLibrary.interface_menu_rankingList
+  1734: com.supermechs.generalLibrary.interface_minus
+  1732: com.supermechs.generalLibrary.interface_multiPlayer
+  1730: com.supermechs.generalLibrary.interface_news
+  1728: com.supermechs.generalLibrary.interface_openDropList
+  1726: com.supermechs.generalLibrary.interface_options
+  1724: com.supermechs.generalLibrary.interface_pause
+  1722: com.supermechs.generalLibrary.interface_play
+  1720: com.supermechs.generalLibrary.interface_plus
+  1718: com.supermechs.generalLibrary.interface_profile
+  1716: com.supermechs.generalLibrary.interface_quit
+  1714: com.supermechs.generalLibrary.interface_replay
+  1712: com.supermechs.generalLibrary.interface_replays
+  1710: com.supermechs.generalLibrary.interface_sendClanInvitation
+  1708: com.supermechs.generalLibrary.interface_sendTokens
+  1704: com.supermechs.generalLibrary.interface_shop
+  1702: com.supermechs.generalLibrary.interface_shopMythical
+  1700: com.supermechs.generalLibrary.interface_shopRegular
+  1698: com.supermechs.generalLibrary.interface_singlePlayer
+  1694: com.supermechs.generalLibrary.interface_youtube
+  1692: com.supermechs.generalLibrary.interface_zoomIn
+  1690: com.supermechs.generalLibrary.interface_zoomOut
+  2446: com.supermechs.generalLibrary.jumpJetAnim
+  2444: com.supermechs.generalLibrary.jumpJetAnimManual
+  2445: com.supermechs.generalLibrary.jumpJetAnim_fast
+  2641: com.supermechs.generalLibrary.laser1
+  2638: com.supermechs.generalLibrary.laser2
+  3021: com.supermechs.generalLibrary.laser3
+  3016: com.supermechs.generalLibrary.laserCharge1
+  2635: com.supermechs.generalLibrary.laserFire1
+  2634: com.supermechs.generalLibrary.laserFire2
+  2627: com.supermechs.generalLibrary.machineGunFire1
+  2625: com.supermechs.generalLibrary.machineGunFire1_new
+  2622: com.supermechs.generalLibrary.machineGunFire1_snow
+  2620: com.supermechs.generalLibrary.machineGunFire2
+  2619: com.supermechs.generalLibrary.machineGunFire2_new
+  2618: com.supermechs.generalLibrary.machineGunFire2_snow
+  2617: com.supermechs.generalLibrary.machineGunFire3
+  2614: com.supermechs.generalLibrary.machineGunFire3_new
+  2606: com.supermechs.generalLibrary.machineGunFire3_snow
+  1065: com.supermechs.generalLibrary.map_clanWarFloorSquare
+  1061: com.supermechs.generalLibrary.map_floorMarker
+  1056: com.supermechs.generalLibrary.map_floorSquare
+  2939: com.supermechs.generalLibrary.mcBulletShell1
+  2937: com.supermechs.generalLibrary.mcBulletShell2
+  1355: com.supermechs.generalLibrary.mcChest
+  3140: com.supermechs.generalLibrary.mcClientVersion
+  1302: com.supermechs.generalLibrary.mcMechTurnMarker1
+  1299: com.supermechs.generalLibrary.mcMechTurnMarker2
+  2420: com.supermechs.generalLibrary.mcShieldBlue
+  2416: com.supermechs.generalLibrary.mcShieldRed
+  1504: com.supermechs.generalLibrary.medal1
+  1496: com.supermechs.generalLibrary.medal1_10
+  1502: com.supermechs.generalLibrary.medal1_3
+  1499: com.supermechs.generalLibrary.medal1_5
+  1493: com.supermechs.generalLibrary.medal2
+  1485: com.supermechs.generalLibrary.medal2_10
+  1491: com.supermechs.generalLibrary.medal2_3
+  1488: com.supermechs.generalLibrary.medal2_5
+  1482: com.supermechs.generalLibrary.medal3
+  1473: com.supermechs.generalLibrary.medal3_10
+  1479: com.supermechs.generalLibrary.medal3_3
+  1476: com.supermechs.generalLibrary.medal3_5
+  1556: com.supermechs.generalLibrary.medalClan1
+  1547: com.supermechs.generalLibrary.medalClan1_10
+  1553: com.supermechs.generalLibrary.medalClan1_3
+  1550: com.supermechs.generalLibrary.medalClan1_5
+  1543: com.supermechs.generalLibrary.medalClan2
+  1534: com.supermechs.generalLibrary.medalClan2_10
+  1540: com.supermechs.generalLibrary.medalClan2_3
+  1537: com.supermechs.generalLibrary.medalClan2_5
+  1530: com.supermechs.generalLibrary.medalClan3
+  1521: com.supermechs.generalLibrary.medalClan3_10
+  1527: com.supermechs.generalLibrary.medalClan3_3
+  1524: com.supermechs.generalLibrary.medalClan3_5
+  1516: com.supermechs.generalLibrary.medalGhost_1
+  1507: com.supermechs.generalLibrary.medalGhost_10
+  1513: com.supermechs.generalLibrary.medalGhost_3
+  1510: com.supermechs.generalLibrary.medalGhost_5
+  2845: com.supermechs.generalLibrary.megaExplosion
+  2844: com.supermechs.generalLibrary.megaExplosionFalloutOnly
+  943: com.supermechs.generalLibrary.mo_X1
+  924: com.supermechs.generalLibrary.mo_X10
+  922: com.supermechs.generalLibrary.mo_X11
+  920: com.supermechs.generalLibrary.mo_X12
+  918: com.supermechs.generalLibrary.mo_X13
+  916: com.supermechs.generalLibrary.mo_X14
+  914: com.supermechs.generalLibrary.mo_X15
+  912: com.supermechs.generalLibrary.mo_X16
+  910: com.supermechs.generalLibrary.mo_X17
+  941: com.supermechs.generalLibrary.mo_X2
+  938: com.supermechs.generalLibrary.mo_X3
+  936: com.supermechs.generalLibrary.mo_X4
+  934: com.supermechs.generalLibrary.mo_X5
+  932: com.supermechs.generalLibrary.mo_X6
+  930: com.supermechs.generalLibrary.mo_X7
+  928: com.supermechs.generalLibrary.mo_X8
+  926: com.supermechs.generalLibrary.mo_X9
+  1054: com.supermechs.generalLibrary.mo_XX
+  797: com.supermechs.generalLibrary.mo_animatedJeep
+  752: com.supermechs.generalLibrary.mo_animatedTank
+  1184: com.supermechs.generalLibrary.mo_boss
+  1183: com.supermechs.generalLibrary.mo_boss_1
+  1182: com.supermechs.generalLibrary.mo_boss_1_x2
+  1181: com.supermechs.generalLibrary.mo_boss_1_x3
+  1180: com.supermechs.generalLibrary.mo_boss_2
+  1179: com.supermechs.generalLibrary.mo_boss_2_x2
+  1178: com.supermechs.generalLibrary.mo_boss_2_x3
+  1177: com.supermechs.generalLibrary.mo_boss_3
+  1176: com.supermechs.generalLibrary.mo_boss_3_x2
+  1175: com.supermechs.generalLibrary.mo_boss_3_x3
+  1053: com.supermechs.generalLibrary.mo_crateA1
+  1048: com.supermechs.generalLibrary.mo_crateA2
+  1043: com.supermechs.generalLibrary.mo_crateA3
+  1038: com.supermechs.generalLibrary.mo_crateB1
+  1033: com.supermechs.generalLibrary.mo_crateB2
+  1197: com.supermechs.generalLibrary.mo_damageFloorA1
+  1025: com.supermechs.generalLibrary.mo_explosiveA1
+  1028: com.supermechs.generalLibrary.mo_explosiveA2
+  1027: com.supermechs.generalLibrary.mo_explosiveA3
+  1026: com.supermechs.generalLibrary.mo_explosiveA4
+  884: com.supermechs.generalLibrary.mo_gate1
+  882: com.supermechs.generalLibrary.mo_gate2
+  1174: com.supermechs.generalLibrary.mo_jeep
+  1173: com.supermechs.generalLibrary.mo_jeep_1
+  1172: com.supermechs.generalLibrary.mo_jeep_1_x2
+  1170: com.supermechs.generalLibrary.mo_jeep_1_x3
+  1168: com.supermechs.generalLibrary.mo_jeep_2
+  1167: com.supermechs.generalLibrary.mo_jeep_2_x2
+  1165: com.supermechs.generalLibrary.mo_jeep_2_x3
+  1161: com.supermechs.generalLibrary.mo_jeep_3
+  1158: com.supermechs.generalLibrary.mo_jeep_3_x2
+  1154: com.supermechs.generalLibrary.mo_jeep_3_x3
+  1087: com.supermechs.generalLibrary.mo_loot1A
+  1086: com.supermechs.generalLibrary.mo_loot1B
+  1085: com.supermechs.generalLibrary.mo_loot1C
+  1084: com.supermechs.generalLibrary.mo_loot2A
+  1083: com.supermechs.generalLibrary.mo_loot2B
+  1082: com.supermechs.generalLibrary.mo_loot2C
+  1081: com.supermechs.generalLibrary.mo_loot3A
+  1076: com.supermechs.generalLibrary.mo_loot3B
+  1071: com.supermechs.generalLibrary.mo_loot3C
+  1146: com.supermechs.generalLibrary.mo_mech
+  1145: com.supermechs.generalLibrary.mo_mech_1
+  1144: com.supermechs.generalLibrary.mo_mech_1_x2
+  1142: com.supermechs.generalLibrary.mo_mech_1_x3
+  1140: com.supermechs.generalLibrary.mo_mech_2
+  1139: com.supermechs.generalLibrary.mo_mech_2_x2
+  1137: com.supermechs.generalLibrary.mo_mech_2_x3
+  1133: com.supermechs.generalLibrary.mo_mech_3
+  1130: com.supermechs.generalLibrary.mo_mech_3_x2
+  1126: com.supermechs.generalLibrary.mo_mech_3_x3
+  697: com.supermechs.generalLibrary.mo_playerMech
+  1118: com.supermechs.generalLibrary.mo_specialBoss1
+  1023: com.supermechs.generalLibrary.mo_structureA1
+  1018: com.supermechs.generalLibrary.mo_structureB1
+  1013: com.supermechs.generalLibrary.mo_structureC1
+  1008: com.supermechs.generalLibrary.mo_structureD1
+  1003: com.supermechs.generalLibrary.mo_structureD2
+  998: com.supermechs.generalLibrary.mo_structureE1
+  993: com.supermechs.generalLibrary.mo_structureF1
+  988: com.supermechs.generalLibrary.mo_structureG1
+  983: com.supermechs.generalLibrary.mo_structureH1
+  978: com.supermechs.generalLibrary.mo_structureH2
+  973: com.supermechs.generalLibrary.mo_structureI1
+  969: com.supermechs.generalLibrary.mo_structureI2
+  964: com.supermechs.generalLibrary.mo_structureJ1
+  961: com.supermechs.generalLibrary.mo_structureK1
+  956: com.supermechs.generalLibrary.mo_structureK2
+  1115: com.supermechs.generalLibrary.mo_tank
+  1114: com.supermechs.generalLibrary.mo_tank_1
+  1113: com.supermechs.generalLibrary.mo_tank_1_x2
+  1111: com.supermechs.generalLibrary.mo_tank_1_x3
+  1109: com.supermechs.generalLibrary.mo_tank_2
+  1108: com.supermechs.generalLibrary.mo_tank_2_x2
+  1106: com.supermechs.generalLibrary.mo_tank_2_x3
+  1102: com.supermechs.generalLibrary.mo_tank_3
+  1099: com.supermechs.generalLibrary.mo_tank_3_x2
+  1095: com.supermechs.generalLibrary.mo_tank_3_x3
+  951: com.supermechs.generalLibrary.mo_turret1_down
+  949: com.supermechs.generalLibrary.mo_turret1_left
+  947: com.supermechs.generalLibrary.mo_turret1_right
+  945: com.supermechs.generalLibrary.mo_turret1_up
+  908: com.supermechs.generalLibrary.mo_turretA1D
+  905: com.supermechs.generalLibrary.mo_turretA1L
+  902: com.supermechs.generalLibrary.mo_turretA1R
+  897: com.supermechs.generalLibrary.mo_turretA2D
+  892: com.supermechs.generalLibrary.mo_turretA2L
+  889: com.supermechs.generalLibrary.mo_turretA2R
+  840: com.supermechs.generalLibrary.mo_wall2Horizontal0
+  838: com.supermechs.generalLibrary.mo_wall2Horizontal1
+  820: com.supermechs.generalLibrary.mo_wall2Horizontal10
+  836: com.supermechs.generalLibrary.mo_wall2Horizontal2
+  834: com.supermechs.generalLibrary.mo_wall2Horizontal3
+  832: com.supermechs.generalLibrary.mo_wall2Horizontal4
+  830: com.supermechs.generalLibrary.mo_wall2Horizontal5
+  828: com.supermechs.generalLibrary.mo_wall2Horizontal6
+  826: com.supermechs.generalLibrary.mo_wall2Horizontal7
+  824: com.supermechs.generalLibrary.mo_wall2Horizontal8
+  822: com.supermechs.generalLibrary.mo_wall2Horizontal9
+  802: com.supermechs.generalLibrary.mo_wall2Vertical10
+  818: com.supermechs.generalLibrary.mo_wall2Vertical2
+  816: com.supermechs.generalLibrary.mo_wall2Vertical3
+  814: com.supermechs.generalLibrary.mo_wall2Vertical4
+  812: com.supermechs.generalLibrary.mo_wall2Vertical5
+  810: com.supermechs.generalLibrary.mo_wall2Vertical6
+  808: com.supermechs.generalLibrary.mo_wall2Vertical7
+  806: com.supermechs.generalLibrary.mo_wall2Vertical8
+  804: com.supermechs.generalLibrary.mo_wall2Vertical9
+  880: com.supermechs.generalLibrary.mo_wallHorizontal0
+  878: com.supermechs.generalLibrary.mo_wallHorizontal1
+  860: com.supermechs.generalLibrary.mo_wallHorizontal10
+  876: com.supermechs.generalLibrary.mo_wallHorizontal2
+  874: com.supermechs.generalLibrary.mo_wallHorizontal3
+  872: com.supermechs.generalLibrary.mo_wallHorizontal4
+  870: com.supermechs.generalLibrary.mo_wallHorizontal5
+  868: com.supermechs.generalLibrary.mo_wallHorizontal6
+  866: com.supermechs.generalLibrary.mo_wallHorizontal7
+  864: com.supermechs.generalLibrary.mo_wallHorizontal8
+  862: com.supermechs.generalLibrary.mo_wallHorizontal9
+  842: com.supermechs.generalLibrary.mo_wallVertical10
+  858: com.supermechs.generalLibrary.mo_wallVertical2
+  856: com.supermechs.generalLibrary.mo_wallVertical3
+  854: com.supermechs.generalLibrary.mo_wallVertical4
+  852: com.supermechs.generalLibrary.mo_wallVertical5
+  850: com.supermechs.generalLibrary.mo_wallVertical6
+  848: com.supermechs.generalLibrary.mo_wallVertical7
+  846: com.supermechs.generalLibrary.mo_wallVertical8
+  844: com.supermechs.generalLibrary.mo_wallVertical9
+  574: com.supermechs.generalLibrary.newInterfaceSMTV2
+  2043: com.supermechs.generalLibrary.occupiedItem
+  2036: com.supermechs.generalLibrary.occupiedItemRed
+  2599: com.supermechs.generalLibrary.orbBlue1
+  2840: com.supermechs.generalLibrary.orbExplosion
+  2598: com.supermechs.generalLibrary.orbFireBlue1
+  2590: com.supermechs.generalLibrary.orbFireOrange1
+  2581: com.supermechs.generalLibrary.orbFireRed1
+  2572: com.supermechs.generalLibrary.orbFireWhite1
+  2589: com.supermechs.generalLibrary.orbOrange1
+  2580: com.supermechs.generalLibrary.orbRed1
+  2594: com.supermechs.generalLibrary.orbTailBlue1
+  2585: com.supermechs.generalLibrary.orbTailOrange1
+  2576: com.supermechs.generalLibrary.orbTailRed1
+  2571: com.supermechs.generalLibrary.orbTailWhite1
+  2570: com.supermechs.generalLibrary.orbWhite1
+  2174: com.supermechs.generalLibrary.quest_achievementStar1
+  2172: com.supermechs.generalLibrary.quest_achievementStar2
+  2170: com.supermechs.generalLibrary.quest_achievementStar3
+  2167: com.supermechs.generalLibrary.quest_boss_icon
+  2164: com.supermechs.generalLibrary.quest_campeign_icon
+  2161: com.supermechs.generalLibrary.quest_item_icon
+  2158: com.supermechs.generalLibrary.quest_pvp_icon
+  2155: com.supermechs.generalLibrary.quest_trophy_icon
+  2152: com.supermechs.generalLibrary.quest_upgrade_icon
+  2565: com.supermechs.generalLibrary.repair1
+  2998: com.supermechs.generalLibrary.rocket1
+  2559: com.supermechs.generalLibrary.rocket1_new
+  2556: com.supermechs.generalLibrary.rocket1_snow
+  2555: com.supermechs.generalLibrary.rocket2
+  2551: com.supermechs.generalLibrary.rocket2_new
+  2548: com.supermechs.generalLibrary.rocket2_snow
+  2544: com.supermechs.generalLibrary.rocketFire1
+  2543: com.supermechs.generalLibrary.rocketFire2
+  2428: com.supermechs.generalLibrary.shieldAbsorbDamageTop_blue
+  2424: com.supermechs.generalLibrary.shieldAbsorbDamageTop_red
+  2436: com.supermechs.generalLibrary.shieldAbsorbDamage_blue
+  2432: com.supermechs.generalLibrary.shieldAbsorbDamage_red
+  2537: com.supermechs.generalLibrary.shockWaveShotBlue1
+  2534: com.supermechs.generalLibrary.shockWaveShotOrange1
+  2531: com.supermechs.generalLibrary.shockWaveShotRed1
+  2988: com.supermechs.generalLibrary.shockWaveTailBlue1
+  2982: com.supermechs.generalLibrary.shockWaveTailOrange1
+  2976: com.supermechs.generalLibrary.shockWaveTailRed1
+  2524: com.supermechs.generalLibrary.shotgunFire1
+  2520: com.supermechs.generalLibrary.shotgunFire1_new
+  2516: com.supermechs.generalLibrary.shotgunFire2
+  2512: com.supermechs.generalLibrary.shotgunFire2_new
+  2508: com.supermechs.generalLibrary.shotgunFire3
+  2504: com.supermechs.generalLibrary.shotgunFire3_new
+  2528: com.supermechs.generalLibrary.shotgunFire_snow
+  2412: com.supermechs.generalLibrary.shutDownAnim
+  2411: com.supermechs.generalLibrary.shutDownAnim_fast
+  2500: com.supermechs.generalLibrary.skullFire1
+  2497: com.supermechs.generalLibrary.skullFire2
+  2494: com.supermechs.generalLibrary.skullFire3
+  2831: com.supermechs.generalLibrary.smallExplosionAnim1
+  2491: com.supermechs.generalLibrary.snow_bullet1
+  2489: com.supermechs.generalLibrary.snow_bullet2
+  2487: com.supermechs.generalLibrary.snow_bullet3
+  2484: com.supermechs.generalLibrary.snow_bulletFire1
+  2483: com.supermechs.generalLibrary.snow_bulletFire2
+  2481: com.supermechs.generalLibrary.snow_bulletFire3
+  2473: com.supermechs.generalLibrary.stompFinish1
+  2472: com.supermechs.generalLibrary.stompFire1
+  2470: com.supermechs.generalLibrary.stompFire2
+  2466: com.supermechs.generalLibrary.stompFire3
+  2464: com.supermechs.generalLibrary.stompLegHit1
+  2462: com.supermechs.generalLibrary.stompLegHit2
+  2458: com.supermechs.generalLibrary.stompLegHit3
+  1687: com.supermechs.generalLibrary.subType_inventory_all
+  1684: com.supermechs.generalLibrary.subType_inventory_charge
+  1681: com.supermechs.generalLibrary.subType_inventory_drone
+  1680: com.supermechs.generalLibrary.subType_inventory_enhancer
+  1677: com.supermechs.generalLibrary.subType_inventory_harpoon
+  1674: com.supermechs.generalLibrary.subType_inventory_kit
+  1673: com.supermechs.generalLibrary.subType_inventory_leg
+  1672: com.supermechs.generalLibrary.subType_inventory_module
+  1671: com.supermechs.generalLibrary.subType_inventory_shield
+  1670: com.supermechs.generalLibrary.subType_inventory_sideWeapon
+  1669: com.supermechs.generalLibrary.subType_inventory_special
+  1668: com.supermechs.generalLibrary.subType_inventory_specialDrone
+  1665: com.supermechs.generalLibrary.subType_inventory_specialModule
+  1662: com.supermechs.generalLibrary.subType_inventory_teleport
+  1659: com.supermechs.generalLibrary.subType_inventory_topWeapon
+  1658: com.supermechs.generalLibrary.subType_inventory_torso
+  1657: com.supermechs.generalLibrary.subType_inventory_torsoLeg
+  1654: com.supermechs.generalLibrary.subType_shop_combined_box_regular
+  1652: com.supermechs.generalLibrary.subType_shop_combined_box_tokens
+  1650: com.supermechs.generalLibrary.subType_shop_combined_gold
+  1644: com.supermechs.generalLibrary.subType_shop_combined_kits
+  1642: com.supermechs.generalLibrary.subType_shop_combined_premiumAccount
+  1614: com.supermechs.generalLibrary.subType_shop_drone
+  1611: com.supermechs.generalLibrary.subType_shop_kit_bulletsRockets
+  1610: com.supermechs.generalLibrary.subType_shop_kit_color
+  1609: com.supermechs.generalLibrary.subType_shop_kit_colorPower
+  1607: com.supermechs.generalLibrary.subType_shop_kit_energyHeat
+  1606: com.supermechs.generalLibrary.subType_shop_kit_power
+  1603: com.supermechs.generalLibrary.subType_shop_kit_repairResistance
+  1600: com.supermechs.generalLibrary.subType_shop_leg
+  1597: com.supermechs.generalLibrary.subType_shop_module_armorResistance
+  1594: com.supermechs.generalLibrary.subType_shop_module_bulletsRockets
+  1593: com.supermechs.generalLibrary.subType_shop_module_energyHeat
+  1640: com.supermechs.generalLibrary.subType_shop_myth_drone
+  1638: com.supermechs.generalLibrary.subType_shop_myth_leg
+  1636: com.supermechs.generalLibrary.subType_shop_myth_module_armorResistance
+  1635: com.supermechs.generalLibrary.subType_shop_myth_module_bulletsRockets
+  1634: com.supermechs.generalLibrary.subType_shop_myth_module_energyHeat
+  1632: com.supermechs.generalLibrary.subType_shop_myth_shield
+  1630: com.supermechs.generalLibrary.subType_shop_myth_sideWeapon_electric
+  1629: com.supermechs.generalLibrary.subType_shop_myth_sideWeapon_explosive
+  1628: com.supermechs.generalLibrary.subType_shop_myth_sideWeapon_melee
+  1626: com.supermechs.generalLibrary.subType_shop_myth_sideWeapon_physical
+  1624: com.supermechs.generalLibrary.subType_shop_myth_specials
+  1622: com.supermechs.generalLibrary.subType_shop_myth_topWeapon_electric
+  1621: com.supermechs.generalLibrary.subType_shop_myth_topWeapon_explosive
+  1620: com.supermechs.generalLibrary.subType_shop_myth_topWeapon_physical
+  1618: com.supermechs.generalLibrary.subType_shop_myth_torso
+  1588: com.supermechs.generalLibrary.subType_shop_mythical
+  1586: com.supermechs.generalLibrary.subType_shop_shield
+  1583: com.supermechs.generalLibrary.subType_shop_sideWeapon_electric
+  1582: com.supermechs.generalLibrary.subType_shop_sideWeapon_explosive
+  1581: com.supermechs.generalLibrary.subType_shop_sideWeapon_melee
+  1579: com.supermechs.generalLibrary.subType_shop_sideWeapon_physical
+  1576: com.supermechs.generalLibrary.subType_shop_specials
+  1573: com.supermechs.generalLibrary.subType_shop_topWeapon_electric
+  1570: com.supermechs.generalLibrary.subType_shop_topWeapon_explosive
+  1567: com.supermechs.generalLibrary.subType_shop_topWeapon_physical
+  1562: com.supermechs.generalLibrary.subType_shop_torso
+  2367: com.supermechs.generalLibrary.teleportAfterEffect
+  2364: com.supermechs.generalLibrary.teleportDisappearAnim
+  2454: com.supermechs.generalLibrary.teleportFire1
+  2363: com.supermechs.generalLibrary.teleportReappearAnim
+  638: com.supermechs.generalLibrary.worldMapClanBoss_available
+  637: com.supermechs.generalLibrary.worldMapClanBoss_completed
+  636: com.supermechs.generalLibrary.worldMapClanBoss_locked
+  635: com.supermechs.generalLibrary.worldMapMissionRegular1A_available
+  632: com.supermechs.generalLibrary.worldMapMissionRegular1A_completed
+  630: com.supermechs.generalLibrary.worldMapMissionRegular1A_locked
+  627: com.supermechs.generalLibrary.worldMapMissionRegular1B_available
+  624: com.supermechs.generalLibrary.worldMapMissionRegular1B_completed
+  621: com.supermechs.generalLibrary.worldMapMissionRegular1B_locked
+  618: com.supermechs.generalLibrary.worldMapMissionRegular2A_available
+  615: com.supermechs.generalLibrary.worldMapMissionRegular2A_completed
+  614: com.supermechs.generalLibrary.worldMapMissionRegular2A_locked
+  611: com.supermechs.generalLibrary.worldMapMissionRegular3A_available
+  608: com.supermechs.generalLibrary.worldMapMissionRegular3A_completed
+  605: com.supermechs.generalLibrary.worldMapMissionRegular3A_locked
+  602: com.supermechs.generalLibrary.worldMapMissionRegular4A_available
+  599: com.supermechs.generalLibrary.worldMapMissionRegular4A_completed
+  596: com.supermechs.generalLibrary.worldMapMissionRegular4A_locked
+  593: com.supermechs.generalLibrary.worldMapMissionRegular4A_tauntBoss
+  591: com.supermechs.generalLibrary.worldMapMissionRegular4B_available
+  588: com.supermechs.generalLibrary.worldMapMissionRegular4B_completed
+  585: com.supermechs.generalLibrary.worldMapMissionRegular4B_locked
+  582: com.supermechs.generalLibrary.worldMapMissionRegular4B_tauntBoss
+  580: com.supermechs.generalLibrary.worldMapPart1
+  577: com.supermechs.generalLibrary.worldMapPart2
+  0: generalLibrary_fla.MainTimeline
+  1060: generalLibrary_fla.grpFloorMarker_1101
+  760: generalLibrary_fla.grpMapJeepTorsoDownCockpit_1252
+  787: generalLibrary_fla.grpMapJeepTorsoSideCockpit_1268
+  773: generalLibrary_fla.grpMapJeepTorsoUpCockpit_1260
+  648: generalLibrary_fla.grpMapMechTorsoDownCockpit_1314
+  682: generalLibrary_fla.grpMapMechTorsoSideCockpit_1332
+  665: generalLibrary_fla.grpMapMechTorsoUpCockpit_1323
+  707: generalLibrary_fla.grpMapTankTorsoDownCockpit_1283
+  741: generalLibrary_fla.grpMapTankTorsoSideCockpit_1301
+  724: generalLibrary_fla.grpMapTankTorsoUpCockpit_1292
+  556: generalLibrary_fla.grpWatchReplaysBackgrounds2_1364
+  1196: generalLibrary_fla.mcDamageFloorA1Effect_1008
+  1343: generalLibrary_fla.mcFlagCenter_957
+  1315: generalLibrary_fla.mcFlagSides_956
+  560: generalLibrary_fla.mcSMTVBlackScreen2_1366
+  568: generalLibrary_fla.mcSMTVScreens2_1365
+
+--- 5. SYMBOLS IN generalLibraryExt.swf ---
+  total exported symbols: 163
+  267: com.supermechs.generalLibrary.ColorPattern500
+  264: com.supermechs.generalLibrary.ColorPattern501
+  261: com.supermechs.generalLibrary.ColorPattern502
+  258: com.supermechs.generalLibrary.ColorPattern510
+  255: com.supermechs.generalLibrary.ColorPattern511
+  252: com.supermechs.generalLibrary.ColorPattern520
+  249: com.supermechs.generalLibrary.ColorPattern521
+  246: com.supermechs.generalLibrary.ColorPattern522
+  243: com.supermechs.generalLibrary.ColorPattern530
+  240: com.supermechs.generalLibrary.ColorPattern531
+  237: com.supermechs.generalLibrary.ColorPattern540
+  234: com.supermechs.generalLibrary.ColorPattern541
+  573: com.supermechs.generalLibrary.Grp_background_100
+  594: com.supermechs.generalLibrary.Grp_background_3
+  591: com.supermechs.generalLibrary.Grp_background_4
+  588: com.supermechs.generalLibrary.Grp_background_5
+  585: com.supermechs.generalLibrary.Grp_background_6
+  582: com.supermechs.generalLibrary.Grp_background_7
+  579: com.supermechs.generalLibrary.Grp_background_8
+  576: com.supermechs.generalLibrary.Grp_background_9
+  549: com.supermechs.generalLibrary.Grp_floor_100
+  570: com.supermechs.generalLibrary.Grp_floor_3
+  567: com.supermechs.generalLibrary.Grp_floor_4
+  564: com.supermechs.generalLibrary.Grp_floor_5
+  561: com.supermechs.generalLibrary.Grp_floor_6
+  558: com.supermechs.generalLibrary.Grp_floor_7
+  555: com.supermechs.generalLibrary.Grp_floor_8
+  552: com.supermechs.generalLibrary.Grp_floor_9
+  148: com.supermechs.generalLibrary.Grp_missionFloor100
+  172: com.supermechs.generalLibrary.Grp_missionFloor2
+  169: com.supermechs.generalLibrary.Grp_missionFloor3
+  166: com.supermechs.generalLibrary.Grp_missionFloor4
+  163: com.supermechs.generalLibrary.Grp_missionFloor5
+  160: com.supermechs.generalLibrary.Grp_missionFloor6
+  157: com.supermechs.generalLibrary.Grp_missionFloor7
+  154: com.supermechs.generalLibrary.Grp_missionFloor8
+  151: com.supermechs.generalLibrary.Grp_missionFloor9
+  542: com.supermechs.generalLibrary.buyItemBox_itemBox19
+  541: com.supermechs.generalLibrary.buyItemBox_itemBox20
+  540: com.supermechs.generalLibrary.buyItemBox_itemBox21
+  539: com.supermechs.generalLibrary.buyItemBox_itemBox22
+  538: com.supermechs.generalLibrary.buyItemBox_itemBox23
+  537: com.supermechs.generalLibrary.buyItemBox_itemBox24
+  536: com.supermechs.generalLibrary.buyItemBox_itemBox25
+  546: com.supermechs.generalLibrary.buyItemBox_itemBox5
+  545: com.supermechs.generalLibrary.buyItemBox_itemBox6
+  220: com.supermechs.generalLibrary.clanFlag
+  100: com.supermechs.generalLibrary.effect_flame4
+  63: com.supermechs.generalLibrary.effect_flame4_blue
+  26: com.supermechs.generalLibrary.effect_itemCardExplosion3
+  484: com.supermechs.generalLibrary.globalShop_fortuneBoxTimed0
+  482: com.supermechs.generalLibrary.globalShop_fortuneBoxTimed1
+  480: com.supermechs.generalLibrary.globalShop_fortuneBoxTimed2
+  476: com.supermechs.generalLibrary.globalShop_gachaMachine1
+  444: com.supermechs.generalLibrary.globalShop_gachaMachine100
+  442: com.supermechs.generalLibrary.globalShop_gachaMachine101
+  440: com.supermechs.generalLibrary.globalShop_gachaMachine102
+  438: com.supermechs.generalLibrary.globalShop_gachaMachine103
+  436: com.supermechs.generalLibrary.globalShop_gachaMachine104
+  434: com.supermechs.generalLibrary.globalShop_gachaMachine105
+  432: com.supermechs.generalLibrary.globalShop_gachaMachine106
+  430: com.supermechs.generalLibrary.globalShop_gachaMachine107
+  428: com.supermechs.generalLibrary.globalShop_gachaMachine108
+  456: com.supermechs.generalLibrary.globalShop_gachaMachine19
+  473: com.supermechs.generalLibrary.globalShop_gachaMachine2
+  426: com.supermechs.generalLibrary.globalShop_gachaMachine200
+  424: com.supermechs.generalLibrary.globalShop_gachaMachine201
+  420: com.supermechs.generalLibrary.globalShop_gachaMachine202
+  416: com.supermechs.generalLibrary.globalShop_gachaMachine203
+  412: com.supermechs.generalLibrary.globalShop_gachaMachine204
+  408: com.supermechs.generalLibrary.globalShop_gachaMachine205
+  454: com.supermechs.generalLibrary.globalShop_gachaMachine21
+  452: com.supermechs.generalLibrary.globalShop_gachaMachine22
+  450: com.supermechs.generalLibrary.globalShop_gachaMachine23
+  448: com.supermechs.generalLibrary.globalShop_gachaMachine24
+  471: com.supermechs.generalLibrary.globalShop_gachaMachine2B
+  468: com.supermechs.generalLibrary.globalShop_gachaMachine3
+  404: com.supermechs.generalLibrary.globalShop_gachaMachine300
+  466: com.supermechs.generalLibrary.globalShop_gachaMachine3B
+  463: com.supermechs.generalLibrary.globalShop_gachaMachine4
+  459: com.supermechs.generalLibrary.globalShop_gachaMachine5
+  446: com.supermechs.generalLibrary.globalShop_gachaMachine50
+  399: com.supermechs.generalLibrary.globalShop_gachaMachine502
+  393: com.supermechs.generalLibrary.globalShop_gachaMachine503
+  387: com.supermechs.generalLibrary.globalShop_gachaMachine519
+  380: com.supermechs.generalLibrary.globalShop_gachaMachine900
+  374: com.supermechs.generalLibrary.globalShop_gachaMachine901
+  368: com.supermechs.generalLibrary.globalShop_gachaMachine902
+  362: com.supermechs.generalLibrary.globalShop_gachaMachine903
+  356: com.supermechs.generalLibrary.globalShop_gachaMachine904
+  350: com.supermechs.generalLibrary.globalShop_gachaMachine905
+  343: com.supermechs.generalLibrary.globalShop_goldPackage1
+  340: com.supermechs.generalLibrary.globalShop_goldPackage2
+  337: com.supermechs.generalLibrary.globalShop_goldPackage3
+  335: com.supermechs.generalLibrary.globalShop_goldPackage4
+  333: com.supermechs.generalLibrary.globalShop_itemBoxTimed0
+  330: com.supermechs.generalLibrary.globalShop_itemBoxTimed1
+  327: com.supermechs.generalLibrary.globalShop_itemBoxTimed2
+  533: com.supermechs.generalLibrary.globalShop_itemInfo1_1
+  530: com.supermechs.generalLibrary.globalShop_itemInfo1_2
+  520: com.supermechs.generalLibrary.globalShop_itemInfo1_21
+  517: com.supermechs.generalLibrary.globalShop_itemInfo1_22
+  514: com.supermechs.generalLibrary.globalShop_itemInfo1_23
+  511: com.supermechs.generalLibrary.globalShop_itemInfo1_24
+  528: com.supermechs.generalLibrary.globalShop_itemInfo1_3
+  526: com.supermechs.generalLibrary.globalShop_itemInfo1_4
+  524: com.supermechs.generalLibrary.globalShop_itemInfo1_5
+  508: com.supermechs.generalLibrary.globalShop_itemInfo1_50
+  506: com.supermechs.generalLibrary.globalShop_itemInfo2_1
+  503: com.supermechs.generalLibrary.globalShop_itemInfo2_2
+  500: com.supermechs.generalLibrary.globalShop_itemInfo2_3
+  497: com.supermechs.generalLibrary.globalShop_itemInfo2_4
+  494: com.supermechs.generalLibrary.globalShop_itemInfo5_1
+  492: com.supermechs.generalLibrary.globalShop_itemInfo5_2
+  490: com.supermechs.generalLibrary.globalShop_itemInfo5_3
+  488: com.supermechs.generalLibrary.globalShop_itemInfo5_4
+  486: com.supermechs.generalLibrary.globalShop_itemInfo5_5
+  324: com.supermechs.generalLibrary.globalShop_minedTokens
+  323: com.supermechs.generalLibrary.globalShop_premiumPackage1
+  319: com.supermechs.generalLibrary.globalShop_premiumPackage2
+  316: com.supermechs.generalLibrary.globalShop_premiumPackage3
+  313: com.supermechs.generalLibrary.globalShop_premiumPackage4
+  310: com.supermechs.generalLibrary.globalShop_premiumPackage5
+  306: com.supermechs.generalLibrary.globalShop_tokens1
+  303: com.supermechs.generalLibrary.globalShop_tokens2
+  300: com.supermechs.generalLibrary.globalShop_tokens3
+  297: com.supermechs.generalLibrary.globalShop_tokens4
+  295: com.supermechs.generalLibrary.globalShop_tokens5
+  293: com.supermechs.generalLibrary.globalShop_tokens6
+  291: com.supermechs.generalLibrary.globalShop_tokens997
+  288: com.supermechs.generalLibrary.globalShop_tokens998
+  231: com.supermechs.generalLibrary.mcChest
+  597: com.supermechs.generalLibrary.mcClientVersion
+  178: com.supermechs.generalLibrary.mcMechTurnMarker1
+  175: com.supermechs.generalLibrary.mcMechTurnMarker2
+  284: com.supermechs.generalLibrary.starterPack_gold3
+  282: com.supermechs.generalLibrary.starterPack_gold4
+  279: com.supermechs.generalLibrary.starterPack_goldAndTokens1
+  276: com.supermechs.generalLibrary.starterPack_tokens4
+  273: com.supermechs.generalLibrary.starterPack_tokens5
+  270: com.supermechs.generalLibrary.starterPack_tokens6
+  145: com.supermechs.generalLibrary.worldMap2Part1
+  144: com.supermechs.generalLibrary.worldMap2Part2
+  143: com.supermechs.generalLibrary.worldMap2Part3
+  142: com.supermechs.generalLibrary.worldMap2Part4
+  141: com.supermechs.generalLibrary.worldMap2Part5
+  140: com.supermechs.generalLibrary.worldMap2Part6
+  139: com.supermechs.generalLibrary.worldMap2Part7
+  138: com.supermechs.generalLibrary.worldMap3Part1
+  135: com.supermechs.generalLibrary.worldMap3Part2
+  132: com.supermechs.generalLibrary.worldMap3Part3
+  129: com.supermechs.generalLibrary.worldMap3Part4
+  126: com.supermechs.generalLibrary.worldMap3Part5
+  123: com.supermechs.generalLibrary.worldMap3Part6
+  120: com.supermechs.generalLibrary.worldMap3Part7
+  115: com.supermechs.generalLibrary.worldMapPart3
+  112: com.supermechs.generalLibrary.worldMapPart4
+  109: com.supermechs.generalLibrary.worldMapPart5
+  106: com.supermechs.generalLibrary.worldMapPart6
+  103: com.supermechs.generalLibrary.worldMapPart7
+  0: generalLibraryExt_fla.MainTimeline
+  219: generalLibraryExt_fla.mcFlagCenter_154
+  191: generalLibraryExt_fla.mcFlagSides_153

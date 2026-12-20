@@ -1,0 +1,1354 @@
+================================================================================
+DEEP STAGE 1 LAYOUT: BATTLE, HUD, OPTIONS, CONFIRMATION, CLOCK, BARS, BUTTONS
+================================================================================
+FONTS IN bmmClientCC.swf: 14:American Captain Eternal\u0000, 25:Open Sans Semibold\u0000, 297:_sans\u0000, 324:Arial\u0000, 1287:Helvetica\u0000, 5282:Arial Bold\u0000
+
+=== SPRITE 3817: net.battleMechsMulti.screens.BMScreenBattle | frames=1 | box=(0.0, 0.0, 800.0, 480.0) ===
+  f1 d=2 cid=3816 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 800.0, 480.0)
+  f1 d=3 cid=5 pos=(0.0,349.45) scale=(1.0,1.0) rot=0.0 | name="holder_backgrounds"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+  f1 d=5 cid=5 pos=(0.0,355.0) scale=(1.0,1.0) rot=0.0 | name="holder_main"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+  f1 d=7 cid=5 pos=(0.0,329.45) scale=(1.0,1.0) rot=0.0 | name="holder_mechBattleTooltips"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+  f1 d=9 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="holder_staticEffects"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+  f1 d=11 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mouseHitAreaHolder"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+  f1 d=13 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcButtonsHolder"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+
+=== SPRITE 3799: net.battleMechsMulti.screens.BMScreenBattleInterfaceTop | frames=1 | box=(-4.6, -228.4, 811.47, 700.25) ===
+  f1 d=1 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcEmotesAnimationHolder"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+  f1 d=3 cid=3191 pos=(20.0,92.4) scale=(1.0,1.0) rot=0.0 | name="mcPlayer1DestroyMechBadge1" box=(-18.0, -1.0, 36.0, 61.9)
+    === SPRITE 3191: sprite_3191 | frames=1 | box=(-18.0, -1.0, 36.0, 61.9) ===
+      f1 d=4 cid=3190 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-18.0, -1.0, 36.0, 61.9)
+  f1 d=8 cid=3191 pos=(48.0,83.4) scale=(1.0,1.0) rot=0.0 | name="mcPlayer1DestroyMechBadge2" box=(-18.0, -1.0, 36.0, 61.9)
+    === SPRITE 3191: sprite_3191 | frames=1 | box=(-18.0, -1.0, 36.0, 61.9) ===
+      f1 d=4 cid=3190 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-18.0, -1.0, 36.0, 61.9)
+  f1 d=13 cid=3191 pos=(750.25,83.4) scale=(1.0,1.0) rot=0.0 | name="mcPlayer2DestroyMechBadge2" box=(-18.0, -1.0, 36.0, 61.9)
+    === SPRITE 3191: sprite_3191 | frames=1 | box=(-18.0, -1.0, 36.0, 61.9) ===
+      f1 d=4 cid=3190 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-18.0, -1.0, 36.0, 61.9)
+  f1 d=18 cid=3191 pos=(778.25,92.4) scale=(1.0,1.0) rot=0.0 | name="mcPlayer2DestroyMechBadge1" box=(-18.0, -1.0, 36.0, 61.9)
+    === SPRITE 3191: sprite_3191 | frames=1 | box=(-18.0, -1.0, 36.0, 61.9) ===
+      f1 d=4 cid=3190 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-18.0, -1.0, 36.0, 61.9)
+  f1 d=23 cid=3718 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-4.6, -4.8, 359.8, 104.35)
+  f1 d=24 cid=3720 pos=(449.3,0.0) scale=(1.2009,1.15) rot=0.0 | name="mcPlayer2InterfaceBackroundBack" box=(0.0, -6.1, 297.75, 90.9)
+    === SPRITE 3720: sprite_3720 | frames=1 | box=(0.0, -6.1, 297.75, 90.9) ===
+      f1 d=1 cid=3719 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, -6.1, 297.75, 90.9)
+  f1 d=26 cid=1857 pos=(97.2,56.25) scale=(0.849,1.0846) rot=0.0 | name="player1EnergyBar" cls=BMBar_small box=(0.0, 0.0, 111.02, 19.0)
+    === SPRITE 1857: net.battleMechsMulti.mobiles.BMBar_small | frames=1 | box=(0.0, 0.0, 111.02, 19.0) ===
+      f1 d=1 cid=380 pos=(0.0,0.0) scale=(0.444,0.6327) rot=0.0 | name="mcBackground" box=(0.02, 0.01, 249.98, 30.0)
+        === SPRITE 380: sprite_380 | frames=1 | box=(0.02, 0.01, 249.98, 30.0) ===
+          f1 d=1 cid=379 pos=(253.95,-1.8) scale=(0.8674,0.4027) rot=0.0 | box=(-292.75, 4.5, 288.2, 74.5)
+      f1 d=3 cid=387 pos=(0.0,0.0) scale=(0.7401,0.6333) rot=0.0 | name="mcFill" cls=mcBarFill_19 box=(0.0, 0.0, 150.0, 30.0)
+        === SPRITE 387: bmmClientCC_fla.mcBarFill_19 | frames=7 | box=(0.0, 0.0, 150.0, 30.0) ===
+          f1 d=1 cid=381 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 150.0, 30.0)
+      f1 d=5 cid=1856 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(2.75, 4.75, 105.05, 8.0)
+      f1 d=6 cid=4 pos=(0.0,0.0) scale=(1.1098,0.1899) rot=0.0 | name="mcFillSizer" box=(0.0, 0.0, 100.0, 100.0)
+        === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+          f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=33 cid=1857 pos=(222.55,56.25) scale=(0.8525,1.0534) rot=0.0 | name="player1HeatBar" cls=BMBar_small box=(0.0, 0.0, 111.02, 19.0)
+    === SPRITE 1857: net.battleMechsMulti.mobiles.BMBar_small | frames=1 | box=(0.0, 0.0, 111.02, 19.0) ===
+      f1 d=1 cid=380 pos=(0.0,0.0) scale=(0.444,0.6327) rot=0.0 | name="mcBackground" box=(0.02, 0.01, 249.98, 30.0)
+        === SPRITE 380: sprite_380 | frames=1 | box=(0.02, 0.01, 249.98, 30.0) ===
+          f1 d=1 cid=379 pos=(253.95,-1.8) scale=(0.8674,0.4027) rot=0.0 | box=(-292.75, 4.5, 288.2, 74.5)
+      f1 d=3 cid=387 pos=(0.0,0.0) scale=(0.7401,0.6333) rot=0.0 | name="mcFill" cls=mcBarFill_19 box=(0.0, 0.0, 150.0, 30.0)
+        === SPRITE 387: bmmClientCC_fla.mcBarFill_19 | frames=7 | box=(0.0, 0.0, 150.0, 30.0) ===
+          f1 d=1 cid=381 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 150.0, 30.0)
+      f1 d=5 cid=1856 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(2.75, 4.75, 105.05, 8.0)
+      f1 d=6 cid=4 pos=(0.0,0.0) scale=(1.1098,0.1899) rot=0.0 | name="mcFillSizer" box=(0.0, 0.0, 100.0, 100.0)
+        === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+          f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=40 cid=389 pos=(96.1,26.65) scale=(0.9249,0.9018) rot=0.0 | name="player1HPBar" cls=BMBar box=(0.0, 0.0, 265.62, 26.13)
+    === SPRITE 389: net.battleMechsMulti.mobiles.BMBar | frames=1 | box=(0.0, 0.0, 265.62, 26.13) ===
+      f1 d=1 cid=380 pos=(0.0,0.0) scale=(1.0624,0.8706) rot=0.0 | name="mcBackground" box=(0.02, 0.01, 249.98, 30.0)
+        === SPRITE 380: sprite_380 | frames=1 | box=(0.02, 0.01, 249.98, 30.0) ===
+          f1 d=1 cid=379 pos=(253.95,-1.8) scale=(0.8674,0.4027) rot=0.0 | box=(-292.75, 4.5, 288.2, 74.5)
+      f1 d=3 cid=387 pos=(0.0,0.0) scale=(1.7694,0.8663) rot=0.0 | name="mcFill" cls=mcBarFill_19 box=(0.0, 0.0, 150.0, 30.0)
+        === SPRITE 387: bmmClientCC_fla.mcBarFill_19 | frames=7 | box=(0.0, 0.0, 150.0, 30.0) ===
+          f1 d=1 cid=381 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 150.0, 30.0)
+      f1 d=5 cid=388 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(2.75, 5.75, 260.0, 8.0)
+      f1 d=6 cid=4 pos=(0.0,0.0) scale=(2.6562,0.261) rot=0.0 | name="mcFillSizer" box=(0.0, 0.0, 100.0, 100.0)
+        === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+          f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=47 cid=389 pos=(458.65,26.65) scale=(0.9249,0.9025) rot=0.0 | name="player2HPBar" cls=BMBar box=(0.0, 0.0, 265.62, 26.13)
+    === SPRITE 389: net.battleMechsMulti.mobiles.BMBar | frames=1 | box=(0.0, 0.0, 265.62, 26.13) ===
+      f1 d=1 cid=380 pos=(0.0,0.0) scale=(1.0624,0.8706) rot=0.0 | name="mcBackground" box=(0.02, 0.01, 249.98, 30.0)
+        === SPRITE 380: sprite_380 | frames=1 | box=(0.02, 0.01, 249.98, 30.0) ===
+          f1 d=1 cid=379 pos=(253.95,-1.8) scale=(0.8674,0.4027) rot=0.0 | box=(-292.75, 4.5, 288.2, 74.5)
+      f1 d=3 cid=387 pos=(0.0,0.0) scale=(1.7694,0.8663) rot=0.0 | name="mcFill" cls=mcBarFill_19 box=(0.0, 0.0, 150.0, 30.0)
+        === SPRITE 387: bmmClientCC_fla.mcBarFill_19 | frames=7 | box=(0.0, 0.0, 150.0, 30.0) ===
+          f1 d=1 cid=381 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 150.0, 30.0)
+      f1 d=5 cid=388 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(2.75, 5.75, 260.0, 8.0)
+      f1 d=6 cid=4 pos=(0.0,0.0) scale=(2.6562,0.261) rot=0.0 | name="mcFillSizer" box=(0.0, 0.0, 100.0, 100.0)
+        === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+          f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=54 cid=1857 pos=(608.7,56.25) scale=(0.8489,1.2429) rot=0.0 | name="player2EnergyBar" cls=BMBar_small box=(0.0, 0.0, 111.02, 19.0)
+    === SPRITE 1857: net.battleMechsMulti.mobiles.BMBar_small | frames=1 | box=(0.0, 0.0, 111.02, 19.0) ===
+      f1 d=1 cid=380 pos=(0.0,0.0) scale=(0.444,0.6327) rot=0.0 | name="mcBackground" box=(0.02, 0.01, 249.98, 30.0)
+        === SPRITE 380: sprite_380 | frames=1 | box=(0.02, 0.01, 249.98, 30.0) ===
+          f1 d=1 cid=379 pos=(253.95,-1.8) scale=(0.8674,0.4027) rot=0.0 | box=(-292.75, 4.5, 288.2, 74.5)
+      f1 d=3 cid=387 pos=(0.0,0.0) scale=(0.7401,0.6333) rot=0.0 | name="mcFill" cls=mcBarFill_19 box=(0.0, 0.0, 150.0, 30.0)
+        === SPRITE 387: bmmClientCC_fla.mcBarFill_19 | frames=7 | box=(0.0, 0.0, 150.0, 30.0) ===
+          f1 d=1 cid=381 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 150.0, 30.0)
+      f1 d=5 cid=1856 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(2.75, 4.75, 105.05, 8.0)
+      f1 d=6 cid=4 pos=(0.0,0.0) scale=(1.1098,0.1899) rot=0.0 | name="mcFillSizer" box=(0.0, 0.0, 100.0, 100.0)
+        === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+          f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=61 cid=1857 pos=(482.75,56.25) scale=(0.8489,1.2562) rot=0.0 | name="player2HeatBar" cls=BMBar_small box=(0.0, 0.0, 111.02, 19.0)
+    === SPRITE 1857: net.battleMechsMulti.mobiles.BMBar_small | frames=1 | box=(0.0, 0.0, 111.02, 19.0) ===
+      f1 d=1 cid=380 pos=(0.0,0.0) scale=(0.444,0.6327) rot=0.0 | name="mcBackground" box=(0.02, 0.01, 249.98, 30.0)
+        === SPRITE 380: sprite_380 | frames=1 | box=(0.02, 0.01, 249.98, 30.0) ===
+          f1 d=1 cid=379 pos=(253.95,-1.8) scale=(0.8674,0.4027) rot=0.0 | box=(-292.75, 4.5, 288.2, 74.5)
+      f1 d=3 cid=387 pos=(0.0,0.0) scale=(0.7401,0.6333) rot=0.0 | name="mcFill" cls=mcBarFill_19 box=(0.0, 0.0, 150.0, 30.0)
+        === SPRITE 387: bmmClientCC_fla.mcBarFill_19 | frames=7 | box=(0.0, 0.0, 150.0, 30.0) ===
+          f1 d=1 cid=381 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 150.0, 30.0)
+      f1 d=5 cid=1856 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(2.75, 4.75, 105.05, 8.0)
+      f1 d=6 cid=4 pos=(0.0,0.0) scale=(1.1098,0.1899) rot=0.0 | name="mcFillSizer" box=(0.0, 0.0, 100.0, 100.0)
+        === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+          f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=68 cid=389 pos=(274.0,441.0) scale=(0.952,1.0) rot=0.0 | name="replayBar" cls=BMBar box=(0.0, 0.0, 265.62, 26.13)
+    === SPRITE 389: net.battleMechsMulti.mobiles.BMBar | frames=1 | box=(0.0, 0.0, 265.62, 26.13) ===
+      f1 d=1 cid=380 pos=(0.0,0.0) scale=(1.0624,0.8706) rot=0.0 | name="mcBackground" box=(0.02, 0.01, 249.98, 30.0)
+        === SPRITE 380: sprite_380 | frames=1 | box=(0.02, 0.01, 249.98, 30.0) ===
+          f1 d=1 cid=379 pos=(253.95,-1.8) scale=(0.8674,0.4027) rot=0.0 | box=(-292.75, 4.5, 288.2, 74.5)
+      f1 d=3 cid=387 pos=(0.0,0.0) scale=(1.7694,0.8663) rot=0.0 | name="mcFill" cls=mcBarFill_19 box=(0.0, 0.0, 150.0, 30.0)
+        === SPRITE 387: bmmClientCC_fla.mcBarFill_19 | frames=7 | box=(0.0, 0.0, 150.0, 30.0) ===
+          f1 d=1 cid=381 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 150.0, 30.0)
+      f1 d=5 cid=388 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(2.75, 5.75, 260.0, 8.0)
+      f1 d=6 cid=4 pos=(0.0,0.0) scale=(2.6562,0.261) rot=0.0 | name="mcFillSizer" box=(0.0, 0.0, 100.0, 100.0)
+        === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+          f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=75 cid=3723 pos=(269.0,437.0) scale=(1.0,1.0) rot=0.0 | name="mcReplayProgressFrame" box=(0.0, 0.0, 263.05, 34.85)
+    === SPRITE 3723: sprite_3723 | frames=1 | box=(0.0, 0.0, 263.05, 34.85) ===
+      f1 d=1 cid=3722 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 263.05, 34.85)
+  f1 d=77 cid=3736 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcPlayer1InterfaceBackroundFront" box=(0.0, 0.0, 353.05, 120.7)
+    === SPRITE 3736: sprite_3736 | frames=1 | box=(0.0, 0.0, 353.05, 120.7) ===
+      f1 d=1 cid=3726 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 353.05, 112.1)
+        === SPRITE 3726: sprite_3726 | frames=1 | box=(0.0, 0.0, 353.05, 112.1) ===
+          f1 d=2 cid=3725 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 353.05, 112.1)
+      f1 d=4 cid=3735 pos=(118.5,101.0) scale=(1.0,1.0) rot=0.0 | name="mcResist1" cls=screenBattleInterfaceTop_resistanceFlag box=(-19.45, -19.0, 39.25, 38.7)
+        === SPRITE 3735: screenBattleInterfaceTop_resistanceFlag | frames=5 | box=(-19.45, -19.0, 39.25, 38.7) ===
+          [FrameLabel f1] "empty"
+          f1 d=1 cid=3728 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-19.0, -19.0, 38.8, 38.7)
+          f1 d=2 cid=3729 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-11.75, -12.1, 23.5, 24.25)
+          f1 d=3 cid=3730 pos=(-17.45,-10.25) scale=(1.0,1.0) rot=0.0 | name="textField" box=(-2.0, -2.0, 38.9, 24.5) TEXT(font="American Captain Eternal\u0000" 13.0px #DCDCDC center init="<p align="center"><font face="American Captain Eternal" s...")
+      f1 d=8 cid=3735 pos=(153.5,101.0) scale=(1.0,1.0) rot=0.0 | name="mcResist2" cls=screenBattleInterfaceTop_resistanceFlag box=(-19.45, -19.0, 39.25, 38.7)
+        === SPRITE 3735: screenBattleInterfaceTop_resistanceFlag | frames=5 | box=(-19.45, -19.0, 39.25, 38.7) ===
+          [FrameLabel f1] "empty"
+          f1 d=1 cid=3728 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-19.0, -19.0, 38.8, 38.7)
+          f1 d=2 cid=3729 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-11.75, -12.1, 23.5, 24.25)
+          f1 d=3 cid=3730 pos=(-17.45,-10.25) scale=(1.0,1.0) rot=0.0 | name="textField" box=(-2.0, -2.0, 38.9, 24.5) TEXT(font="American Captain Eternal\u0000" 13.0px #DCDCDC center init="<p align="center"><font face="American Captain Eternal" s...")
+      f1 d=12 cid=3735 pos=(188.5,101.0) scale=(1.0,1.0) rot=0.0 | name="mcResist3" cls=screenBattleInterfaceTop_resistanceFlag box=(-19.45, -19.0, 39.25, 38.7)
+        === SPRITE 3735: screenBattleInterfaceTop_resistanceFlag | frames=5 | box=(-19.45, -19.0, 39.25, 38.7) ===
+          [FrameLabel f1] "empty"
+          f1 d=1 cid=3728 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-19.0, -19.0, 38.8, 38.7)
+          f1 d=2 cid=3729 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-11.75, -12.1, 23.5, 24.25)
+          f1 d=3 cid=3730 pos=(-17.45,-10.25) scale=(1.0,1.0) rot=0.0 | name="textField" box=(-2.0, -2.0, 38.9, 24.5) TEXT(font="American Captain Eternal\u0000" 13.0px #DCDCDC center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=90 cid=3737 pos=(800.0,0.0) scale=(-1.0,1.0) rot=0.0 | name="mcPlayer2InterfaceBackroundFront" box=(0.0, 0.0, 353.05, 120.7)
+    === SPRITE 3737: sprite_3737 | frames=1 | box=(0.0, 0.0, 353.05, 120.7) ===
+      f1 d=1 cid=3726 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 353.05, 112.1)
+        === SPRITE 3726: sprite_3726 | frames=1 | box=(0.0, 0.0, 353.05, 112.1) ===
+          f1 d=2 cid=3725 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 353.05, 112.1)
+      f1 d=4 cid=3735 pos=(117.65,101.0) scale=(-1.0,1.0) rot=0.0 | name="mcResist1" cls=screenBattleInterfaceTop_resistanceFlag box=(-19.45, -19.0, 39.25, 38.7)
+        === SPRITE 3735: screenBattleInterfaceTop_resistanceFlag | frames=5 | box=(-19.45, -19.0, 39.25, 38.7) ===
+          [FrameLabel f1] "empty"
+          f1 d=1 cid=3728 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-19.0, -19.0, 38.8, 38.7)
+          f1 d=2 cid=3729 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-11.75, -12.1, 23.5, 24.25)
+          f1 d=3 cid=3730 pos=(-17.45,-10.25) scale=(1.0,1.0) rot=0.0 | name="textField" box=(-2.0, -2.0, 38.9, 24.5) TEXT(font="American Captain Eternal\u0000" 13.0px #DCDCDC center init="<p align="center"><font face="American Captain Eternal" s...")
+      f1 d=8 cid=3735 pos=(152.65,101.0) scale=(-1.0,1.0) rot=0.0 | name="mcResist2" cls=screenBattleInterfaceTop_resistanceFlag box=(-19.45, -19.0, 39.25, 38.7)
+        === SPRITE 3735: screenBattleInterfaceTop_resistanceFlag | frames=5 | box=(-19.45, -19.0, 39.25, 38.7) ===
+          [FrameLabel f1] "empty"
+          f1 d=1 cid=3728 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-19.0, -19.0, 38.8, 38.7)
+          f1 d=2 cid=3729 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-11.75, -12.1, 23.5, 24.25)
+          f1 d=3 cid=3730 pos=(-17.45,-10.25) scale=(1.0,1.0) rot=0.0 | name="textField" box=(-2.0, -2.0, 38.9, 24.5) TEXT(font="American Captain Eternal\u0000" 13.0px #DCDCDC center init="<p align="center"><font face="American Captain Eternal" s...")
+      f1 d=12 cid=3735 pos=(188.3,101.0) scale=(-1.0,1.0) rot=0.0 | name="mcResist3" cls=screenBattleInterfaceTop_resistanceFlag box=(-19.45, -19.0, 39.25, 38.7)
+        === SPRITE 3735: screenBattleInterfaceTop_resistanceFlag | frames=5 | box=(-19.45, -19.0, 39.25, 38.7) ===
+          [FrameLabel f1] "empty"
+          f1 d=1 cid=3728 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-19.0, -19.0, 38.8, 38.7)
+          f1 d=2 cid=3729 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-11.75, -12.1, 23.5, 24.25)
+          f1 d=3 cid=3730 pos=(-17.45,-10.25) scale=(1.0,1.0) rot=0.0 | name="textField" box=(-2.0, -2.0, 38.9, 24.5) TEXT(font="American Captain Eternal\u0000" 13.0px #DCDCDC center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=103 cid=3739 pos=(399.0,-25.0) scale=(1.0,1.0) rot=0.0 | name="mcViewScaleIndicator" box=(-8.5, -8.5, 17.0, 17.0)
+    === SPRITE 3739: sprite_3739 | frames=1 | box=(-8.5, -8.5, 17.0, 17.0) ===
+      f1 d=1 cid=3738 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-8.5, -8.5, 17.0, 17.0)
+  f1 d=105 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcInterfaceBitmapsHolder"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+  f1 d=107 cid=3744 pos=(295.35,13.35) scale=(0.9028,0.9028) rot=0.0 | name="player1AP3" cls=mcActionPoint_111 box=(-10.0, -10.1, 19.99, 20.0)
+    === SPRITE 3744: bmmClientCC_fla.mcActionPoint_111 | frames=2 | box=(-10.0, -10.1, 19.99, 20.0) ===
+      [FrameLabel f1] "available"
+      f1 d=1 cid=3741 pos=(0.0,-0.1) scale=(0.1416,0.1417) rot=0.0 | box=(-70.6, -70.55, 141.2, 141.15)
+        === SPRITE 3741: sprite_3741 | frames=1 | box=(-70.6, -70.55, 141.2, 141.15) ===
+          f1 d=1 cid=3740 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-70.6, -70.55, 141.2, 141.15)
+  f1 d=109 cid=3744 pos=(315.25,13.35) scale=(0.9028,0.9028) rot=0.0 | name="player1AP2" cls=mcActionPoint_111 box=(-10.0, -10.1, 19.99, 20.0)
+    === SPRITE 3744: bmmClientCC_fla.mcActionPoint_111 | frames=2 | box=(-10.0, -10.1, 19.99, 20.0) ===
+      [FrameLabel f1] "available"
+      f1 d=1 cid=3741 pos=(0.0,-0.1) scale=(0.1416,0.1417) rot=0.0 | box=(-70.6, -70.55, 141.2, 141.15)
+        === SPRITE 3741: sprite_3741 | frames=1 | box=(-70.6, -70.55, 141.2, 141.15) ===
+          f1 d=1 cid=3740 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-70.6, -70.55, 141.2, 141.15)
+  f1 d=111 cid=3744 pos=(335.1,13.35) scale=(0.9028,0.9028) rot=0.0 | name="player1AP1" cls=mcActionPoint_111 box=(-10.0, -10.1, 19.99, 20.0)
+    === SPRITE 3744: bmmClientCC_fla.mcActionPoint_111 | frames=2 | box=(-10.0, -10.1, 19.99, 20.0) ===
+      [FrameLabel f1] "available"
+      f1 d=1 cid=3741 pos=(0.0,-0.1) scale=(0.1416,0.1417) rot=0.0 | box=(-70.6, -70.55, 141.2, 141.15)
+        === SPRITE 3741: sprite_3741 | frames=1 | box=(-70.6, -70.55, 141.2, 141.15) ===
+          f1 d=1 cid=3740 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-70.6, -70.55, 141.2, 141.15)
+  f1 d=113 cid=3744 pos=(504.45,13.35) scale=(0.9028,0.9028) rot=0.0 | name="player2AP3" cls=mcActionPoint_111 box=(-10.0, -10.1, 19.99, 20.0)
+    === SPRITE 3744: bmmClientCC_fla.mcActionPoint_111 | frames=2 | box=(-10.0, -10.1, 19.99, 20.0) ===
+      [FrameLabel f1] "available"
+      f1 d=1 cid=3741 pos=(0.0,-0.1) scale=(0.1416,0.1417) rot=0.0 | box=(-70.6, -70.55, 141.2, 141.15)
+        === SPRITE 3741: sprite_3741 | frames=1 | box=(-70.6, -70.55, 141.2, 141.15) ===
+          f1 d=1 cid=3740 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-70.6, -70.55, 141.2, 141.15)
+  f1 d=115 cid=3744 pos=(484.6,13.35) scale=(0.9028,0.9028) rot=0.0 | name="player2AP2" cls=mcActionPoint_111 box=(-10.0, -10.1, 19.99, 20.0)
+    === SPRITE 3744: bmmClientCC_fla.mcActionPoint_111 | frames=2 | box=(-10.0, -10.1, 19.99, 20.0) ===
+      [FrameLabel f1] "available"
+      f1 d=1 cid=3741 pos=(0.0,-0.1) scale=(0.1416,0.1417) rot=0.0 | box=(-70.6, -70.55, 141.2, 141.15)
+        === SPRITE 3741: sprite_3741 | frames=1 | box=(-70.6, -70.55, 141.2, 141.15) ===
+          f1 d=1 cid=3740 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-70.6, -70.55, 141.2, 141.15)
+  f1 d=117 cid=3744 pos=(464.75,13.35) scale=(0.9028,0.9028) rot=0.0 | name="player2AP1" cls=mcActionPoint_111 box=(-10.0, -10.1, 19.99, 20.0)
+    === SPRITE 3744: bmmClientCC_fla.mcActionPoint_111 | frames=2 | box=(-10.0, -10.1, 19.99, 20.0) ===
+      [FrameLabel f1] "available"
+      f1 d=1 cid=3741 pos=(0.0,-0.1) scale=(0.1416,0.1417) rot=0.0 | box=(-70.6, -70.55, 141.2, 141.15)
+        === SPRITE 3741: sprite_3741 | frames=1 | box=(-70.6, -70.55, 141.2, 141.15) ===
+          f1 d=1 cid=3740 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-70.6, -70.55, 141.2, 141.15)
+  f1 d=119 cid=3746 pos=(351.7,-0.3) scale=(1.18,1.18) rot=0.0 | name="mcClock" cls=mcClock box=(-0.2, -3.85, 83.2, 89.0)
+    === SPRITE 3746: mcClock | frames=1 | box=(-0.2, -3.85, 83.2, 89.0) ===
+      f1 d=2 cid=3745 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.2, -3.85, 83.2, 89.0)
+      f1 d=3 cid=3548 pos=(13.5,6.7) scale=(0.2264,0.206) rot=0.0 | name="clock_10s" cls=clockNumber_151 box=(-0.5, -0.5, 111.0, 201.0)
+        === SPRITE 3548: bmmClientCC_fla.clockNumber_151 | frames=32 | box=(-0.5, -0.5, 111.0, 201.0) ===
+          f1 d=1 cid=3517 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.5, -0.5, 111.0, 201.0)
+      f1 d=6 cid=3548 pos=(45.2,6.7) scale=(0.2264,0.206) rot=0.0 | name="clock_1s" cls=clockNumber_151 box=(-0.5, -0.5, 111.0, 201.0)
+        === SPRITE 3548: bmmClientCC_fla.clockNumber_151 | frames=32 | box=(-0.5, -0.5, 111.0, 201.0) ===
+          f1 d=1 cid=3517 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.5, -0.5, 111.0, 201.0)
+      f1 d=9 cid=3551 pos=(6.8,4.45) scale=(1.0,1.0) rot=0.0 | name="mcAlert" cls=mcClockAlertAnim_152 box=(0.0, 0.0, 70.0, 45.6)
+        === SPRITE 3551: bmmClientCC_fla.mcClockAlertAnim_152 | frames=49 | box=(0.0, 0.0, 70.0, 45.6) ===
+          f1 d=1 cid=3550 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 70.0, 45.6) alpha=0.0
+  f1 d=129 cid=3747 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(10.95, 9.35, 778.35, 67.2)
+  f1 d=130 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcAvatarsHolder"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+  f1 d=133 cid=3751 pos=(222.5,56.45) scale=(1.2408,1.1109) rot=0.0 | name="player1Overheat" cls=mcOverheat_800 box=(0.0, 0.0, 76.0, 17.9)
+    === SPRITE 3751: bmmClientCC_fla.mcOverheat_800 | frames=3 | box=(0.0, 0.0, 76.0, 17.9) ===
+      [FrameLabel f1] "animOff"
+      f1 d=1 cid=3748 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 76.0, 17.9) alpha=0.0
+        === SPRITE 3748: sprite_3748 | frames=1 | box=(0.0, 0.0, 76.0, 17.9) ===
+          f1 d=1 cid=3549 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 76.0, 17.9)
+  f1 d=135 cid=3751 pos=(483.15,56.0) scale=(1.2359,1.1708) rot=0.0 | name="player2Overheat" cls=mcOverheat_800 box=(0.0, 0.0, 76.0, 17.9)
+    === SPRITE 3751: bmmClientCC_fla.mcOverheat_800 | frames=3 | box=(0.0, 0.0, 76.0, 17.9) ===
+      [FrameLabel f1] "animOff"
+      f1 d=1 cid=3748 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 76.0, 17.9) alpha=0.0
+        === SPRITE 3748: sprite_3748 | frames=1 | box=(0.0, 0.0, 76.0, 17.9) ===
+          f1 d=1 cid=3549 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 76.0, 17.9)
+  f1 d=137 cid=3764 pos=(400.0,350.0) scale=(1.0,1.0) rot=0.0 | name="mcActionErrorMessage" box=(-134.0, -21.0, 268.0, 42.1)
+    === SPRITE 3764: sprite_3764 | frames=1 | box=(-134.0, -21.0, 268.0, 42.1) ===
+      f1 d=1 cid=3762 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcBackground" cls=mcActionErrorMessageBackground_805 box=(-134.0, -21.0, 268.0, 42.1)
+        === SPRITE 3762: bmmClientCC_fla.mcActionErrorMessageBackground_805 | frames=12 | box=(-134.0, -21.0, 268.0, 42.1) ===
+          [FrameLabel f1] "outOfRange"
+          f1 d=2 cid=3752 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-134.0, -21.0, 268.0, 42.1)
+          f1 d=3 cid=3756 pos=(-112.45,0.05) scale=(0.8667,0.8667) rot=0.0 | box=(-15.0, -15.0, 30.0, 30.0)
+          f1 d=7 cid=3756 pos=(112.55,0.05) scale=(0.8667,0.8667) rot=0.0 | box=(-15.0, -15.0, 30.0, 30.0)
+      f1 d=9 cid=3763 pos=(-124.95,-14.1) scale=(1.0,1.0) rot=0.0 | name="txtError" box=(-2.0, -2.0, 253.95, 32.4) TEXT(font="American Captain Eternal\u0000" 22.0px #CC0000 center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=147 cid=3769 pos=(400.0,141.0) scale=(1.0,1.0) rot=0.0 | name="mcTurnOwnerMessage" box=(-104.0, -21.0, 208.0, 42.1)
+    === SPRITE 3769: sprite_3769 | frames=1 | box=(-104.0, -21.0, 208.0, 42.1) ===
+      f1 d=1 cid=3767 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcBackground" cls=mcTurnOwnerMessageBackground_808 box=(-104.0, -21.0, 208.0, 42.1)
+        === SPRITE 3767: bmmClientCC_fla.mcTurnOwnerMessageBackground_808 | frames=2 | box=(-104.0, -21.0, 208.0, 42.1) ===
+          [FrameLabel f1] "opponentTurn"
+          f1 d=2 cid=3765 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-104.0, -21.0, 208.0, 42.1)
+      f1 d=4 cid=3768 pos=(-97.95,-13.6) scale=(1.0,1.0) rot=0.0 | name="txtOwner" box=(-2.0, -2.0, 199.9, 32.4) TEXT(font="American Captain Eternal\u0000" 20.0px #CC0000 center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=152 cid=5 pos=(231.05,97.75) scale=(1.0,1.0) rot=0.0 | name="mcP1BulletsBarPosition"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+  f1 d=154 cid=5 pos=(275.05,97.75) scale=(1.0,1.0) rot=0.0 | name="mcP1RocketsBarPosition"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+  f1 d=156 cid=5 pos=(571.3,97.75) scale=(1.0,1.0) rot=0.0 | name="mcP2BulletsBarPosition"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+  f1 d=158 cid=5 pos=(524.8,97.75) scale=(1.0,1.0) rot=0.0 | name="mcP2RocketsBarPosition"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+  f1 d=160 cid=1093 pos=(231.1,97.4) scale=(0.65,0.65) rot=0.0 | name="player1BulletsRoundBar" cls=BMRoundBar box=(-31.5, -31.5, 63.0, 63.0)
+    === SPRITE 1093: BMRoundBar | frames=1 | box=(-31.5, -31.5, 63.0, 63.0) ===
+      f1 d=1 cid=1089 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-29.0, -29.0, 58.0, 58.0)
+      f1 d=2 cid=5 pos=(0.0,0.0) scale=(0.8909,0.8909) rot=0.0 | name="mcFillHolder"
+        === SPRITE 5: sprite_5 | frames=1 | box=None ===
+      f1 d=4 cid=1090 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-31.5, -31.5, 63.0, 63.0)
+      f1 d=5 cid=1092 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcEmptyCover" box=(-31.4, -31.4, 62.8, 62.8)
+        === SPRITE 1092: sprite_1092 | frames=1 | box=(-31.4, -31.4, 62.8, 62.8) ===
+          f1 d=1 cid=1091 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-31.4, -31.4, 62.8, 62.8)
+  f1 d=166 cid=1093 pos=(275.1,97.4) scale=(0.65,0.65) rot=0.0 | name="player1RocketsRoundBar" cls=BMRoundBar box=(-31.5, -31.5, 63.0, 63.0)
+    === SPRITE 1093: BMRoundBar | frames=1 | box=(-31.5, -31.5, 63.0, 63.0) ===
+      f1 d=1 cid=1089 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-29.0, -29.0, 58.0, 58.0)
+      f1 d=2 cid=5 pos=(0.0,0.0) scale=(0.8909,0.8909) rot=0.0 | name="mcFillHolder"
+        === SPRITE 5: sprite_5 | frames=1 | box=None ===
+      f1 d=4 cid=1090 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-31.5, -31.5, 63.0, 63.0)
+      f1 d=5 cid=1092 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcEmptyCover" box=(-31.4, -31.4, 62.8, 62.8)
+        === SPRITE 1092: sprite_1092 | frames=1 | box=(-31.4, -31.4, 62.8, 62.8) ===
+          f1 d=1 cid=1091 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-31.4, -31.4, 62.8, 62.8)
+  f1 d=172 cid=1093 pos=(572.1,97.4) scale=(0.65,0.65) rot=0.0 | name="player2BulletsRoundBar" cls=BMRoundBar box=(-31.5, -31.5, 63.0, 63.0)
+    === SPRITE 1093: BMRoundBar | frames=1 | box=(-31.5, -31.5, 63.0, 63.0) ===
+      f1 d=1 cid=1089 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-29.0, -29.0, 58.0, 58.0)
+      f1 d=2 cid=5 pos=(0.0,0.0) scale=(0.8909,0.8909) rot=0.0 | name="mcFillHolder"
+        === SPRITE 5: sprite_5 | frames=1 | box=None ===
+      f1 d=4 cid=1090 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-31.5, -31.5, 63.0, 63.0)
+      f1 d=5 cid=1092 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcEmptyCover" box=(-31.4, -31.4, 62.8, 62.8)
+        === SPRITE 1092: sprite_1092 | frames=1 | box=(-31.4, -31.4, 62.8, 62.8) ===
+          f1 d=1 cid=1091 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-31.4, -31.4, 62.8, 62.8)
+  f1 d=178 cid=1093 pos=(525.1,97.4) scale=(0.65,0.65) rot=0.0 | name="player2RocketsRoundBar" cls=BMRoundBar box=(-31.5, -31.5, 63.0, 63.0)
+    === SPRITE 1093: BMRoundBar | frames=1 | box=(-31.5, -31.5, 63.0, 63.0) ===
+      f1 d=1 cid=1089 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-29.0, -29.0, 58.0, 58.0)
+      f1 d=2 cid=5 pos=(0.0,0.0) scale=(0.8909,0.8909) rot=0.0 | name="mcFillHolder"
+        === SPRITE 5: sprite_5 | frames=1 | box=None ===
+      f1 d=4 cid=1090 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-31.5, -31.5, 63.0, 63.0)
+      f1 d=5 cid=1092 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcEmptyCover" box=(-31.4, -31.4, 62.8, 62.8)
+        === SPRITE 1092: sprite_1092 | frames=1 | box=(-31.4, -31.4, 62.8, 62.8) ===
+          f1 d=1 cid=1091 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-31.4, -31.4, 62.8, 62.8)
+  f1 d=184 cid=4 pos=(261.75,84.9) scale=(0.26,0.26) rot=0.0 | name="player1IconRocketsSizer" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=186 cid=4 pos=(217.8,84.4) scale=(0.258,0.258) rot=0.0 | name="player1IconBulletsSizer" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=188 cid=4 pos=(194.2,55.25) scale=(0.2166,0.2166) rot=0.0 | name="player1IconEnergySizer" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=190 cid=4 pos=(319.7,55.25) scale=(0.2166,0.2166) rot=0.0 | name="player1IconHeatSizer" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=192 cid=4 pos=(511.55,84.9) scale=(0.26,0.26) rot=0.0 | name="player2IconRocketsSizer" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=194 cid=4 pos=(558.75,84.9) scale=(0.26,0.26) rot=0.0 | name="player2IconBulletsSizer" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=196 cid=4 pos=(583.7,55.25) scale=(0.2171,0.2171) rot=0.0 | name="player2IconEnergySizer" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=198 cid=4 pos=(458.45,55.25) scale=(0.2171,0.2171) rot=0.0 | name="player2IconHeatSizer" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=200 cid=4 pos=(5.55,84.65) scale=(0.21,0.21) rot=0.0 | name="player1IconRankSizer" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=202 cid=4 pos=(773.55,84.45) scale=(0.21,0.21) rot=0.0 | name="player2IconRankSizer" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=204 cid=4 pos=(10.8,9.45) scale=(0.7829,0.6713) rot=0.0 | name="player1AvatarSizer" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=206 cid=4 pos=(711.4,9.15) scale=(0.7794,0.6718) rot=0.0 | name="player2AvatarSizer" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=208 cid=4 pos=(766.8,135.9) scale=(0.3,0.3) rot=0.0 | name="player2ModuleSizer" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=210 cid=4 pos=(10.8,9.45) scale=(0.7799,0.6702) rot=0.0 | name="player1ClanFlagSizer" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=212 cid=4 pos=(711.25,9.2) scale=(0.7807,0.6714) rot=0.0 | name="player2ClanFlagSizer" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=214 cid=4 pos=(759.45,331.95) scale=(0.3975,0.3975) rot=0.0 | name="mcSizer_btnZoomIn" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=216 cid=4 pos=(402.7,65.45) scale=(0.3977,0.3977) rot=0.0 | name="mcSizer_btnQuit" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=218 cid=4 pos=(759.45,331.95) scale=(0.3977,0.3977) rot=0.0 | name="mcSizer_btnZoomOut" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=220 cid=4 pos=(359.45,65.45) scale=(0.3977,0.3977) rot=0.0 | name="mcSizer_btnOptions" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=222 cid=4 pos=(451.8,-228.15) scale=(0.3975,0.3975) rot=0.0 | name="mcSizer_btnChatEnable" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=224 cid=4 pos=(451.95,-228.4) scale=(0.3977,0.3977) rot=0.0 | name="mcSizer_btnChatDisable" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=226 cid=4 pos=(359.45,65.45) scale=(0.3977,0.3977) rot=0.0 | name="mcSizer_btnEmotesOpen" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=228 cid=4 pos=(359.45,65.45) scale=(0.3977,0.3977) rot=0.0 | name="mcSizer_btnEmotesClose" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=230 cid=4 pos=(359.45,65.45) scale=(0.3977,0.3977) rot=0.0 | name="mcSizer_btnPauseReplay" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=232 cid=4 pos=(359.45,65.45) scale=(0.3977,0.3977) rot=0.0 | name="mcSizer_btnPlayReplay" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=234 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcIconsHolder"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+  f1 d=236 cid=3770 pos=(83.5,27.1) scale=(1.0002,1.0) rot=0.0 | name="txtPlayer1HP" box=(13.05, -2.0, 244.45, 29.8) TEXT(font="American Captain Eternal\u0000" 18.0px #DDDDDD center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=237 cid=3771 pos=(462.85,27.1) scale=(1.0,1.0) rot=0.0 | name="txtPlayer2HP" box=(-2.0, -2.0, 240.3, 29.8) TEXT(font="American Captain Eternal\u0000" 18.0px #DDDDDD center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=238 cid=3772 pos=(115.75,57.0) scale=(1.0,1.0) rot=0.0 | name="txtPlayer1Energy" box=(-18.2, -2.0, 94.45, 24.65) TEXT(font="American Captain Eternal\u0000" 14.0px #DDDDDD center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=239 cid=3773 pos=(225.25,57.0) scale=(1.0,1.0) rot=0.0 | name="txtPlayer1Heat" box=(-2.0, -2.0, 93.35, 24.65) TEXT(font="American Captain Eternal\u0000" 14.0px #DDDDDD center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=240 cid=3774 pos=(111.05,-48.15) scale=(1.0,1.0) rot=0.0 | name="txtPlayer1Rockets" box=(24.5, -2.0, 50.7, 24.65) TEXT(font="American Captain Eternal\u0000" 16.0px #DDDDDD center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=241 cid=3775 pos=(38.25,-48.5) scale=(1.0,1.0) rot=0.0 | name="txtPlayer1Bullets" box=(4.8, -2.0, 52.5, 24.65) TEXT(font="American Captain Eternal\u0000" 16.0px #DDDDDD center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=242 cid=3776 pos=(609.75,57.0) scale=(1.0,1.0) rot=0.0 | name="txtPlayer2Energy" box=(-2.0, -2.0, 95.4, 24.65) TEXT(font="American Captain Eternal\u0000" 14.0px #DDDDDD center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=243 cid=3777 pos=(485.0,57.0) scale=(1.0,1.0) rot=0.0 | name="txtPlayer2Heat" box=(-2.0, -2.0, 95.1, 24.65) TEXT(font="American Captain Eternal\u0000" 14.0px #DDDDDD center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=244 cid=3778 pos=(615.25,-43.0) scale=(1.0,1.0) rot=0.0 | name="txtPlayer2Rockets" box=(-2.0, -2.0, 53.85, 24.65) TEXT(font="American Captain Eternal\u0000" 16.0px #DDDDDD center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=245 cid=3779 pos=(706.75,-43.0) scale=(1.0,1.0) rot=0.0 | name="txtPlayer2Bullets" box=(-2.0, -2.0, 51.4, 24.65) TEXT(font="American Captain Eternal\u0000" 16.0px #DDDDDD center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=246 cid=3780 pos=(277.75,444.0) scale=(1.0,1.0) rot=0.0 | name="txtReplayProgress" box=(-2.0, -2.0, 248.35, 24.5) TEXT(font="American Captain Eternal\u0000" 14.0px #DDDDDD center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=247 cid=3781 pos=(32.25,86.1) scale=(1.0,1.0) rot=0.0 | name="txtPlayer1Level" box=(-2.0, -2.0, 69.8, 22.05) TEXT(font="American Captain Eternal\u0000" 14.0px #DDDDDD left init="<p align="left"><font face="American Captain Eternal" siz...")
+  f1 d=248 cid=3782 pos=(744.75,86.5) scale=(1.0,1.0) rot=0.0 | name="txtPlayer2Level" box=(-35.85, -2.0, 62.75, 22.05) TEXT(font="American Captain Eternal\u0000" 14.0px #DDDDDD right init="<p align="right"><font face="American Captain Eternal" si...")
+  f1 d=249 cid=3783 pos=(98.0,3.6) scale=(1.0002,1.0) rot=0.0 | name="txtPlayer1Name" box=(-2.0, -2.0, 184.5, 24.75) TEXT(font="American Captain Eternal\u0000" 14.0px #DDDDDD left init="<p align="left"><font face="American Captain Eternal" siz...")
+  f1 d=250 cid=3784 pos=(525.55,3.95) scale=(1.0002,1.0) rot=0.0 | name="txtPlayer2Name" box=(-7.95, -2.0, 186.4, 24.75) TEXT(font="American Captain Eternal\u0000" 14.0px #DDDDDD right init="<p align="right"><font face="American Captain Eternal" si...")
+  f1 d=251 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcButtonsHolder"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+  f1 d=253 cid=4 pos=(93.35,25.75) scale=(2.5087,0.2915) rot=0.0 | name="mcToolTip_player1_HP" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=255 cid=4 pos=(93.6,52.75) scale=(1.2626,0.2773) rot=0.0 | name="mcToolTip_player1_energy" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=257 cid=4 pos=(219.0,52.75) scale=(1.2517,0.2773) rot=0.0 | name="mcToolTip_player1_heat" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=259 cid=4 pos=(210.1,79.05) scale=(0.4146,0.383) rot=0.0 | name="mcToolTip_player1_bullets" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=261 cid=4 pos=(254.65,79.5) scale=(0.4067,0.3794) rot=0.0 | name="mcToolTip_player1_rockets" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=263 cid=4 pos=(282.3,-0.75) scale=(0.687,0.2877) rot=0.0 | name="mcToolTip_player1_AP" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=265 cid=4 pos=(101.7,86.5) scale=(0.3474,0.4129) rot=0.0 | name="mcToolTip_player1_resist1" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=267 cid=4 pos=(136.45,86.5) scale=(0.3313,0.4129) rot=0.0 | name="mcToolTip_player1_resist2" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=269 cid=4 pos=(169.55,86.5) scale=(0.381,0.4129) rot=0.0 | name="mcToolTip_player1_resist3" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=271 cid=4 pos=(453.7,26.0) scale=(2.5345,0.282) rot=0.0 | name="mcToolTip_player2_HP" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=273 cid=4 pos=(580.8,52.8) scale=(1.2554,0.2768) rot=0.0 | name="mcToolTip_player2_energy" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=275 cid=4 pos=(455.1,52.75) scale=(1.279,0.2824) rot=0.0 | name="mcToolTip_player2_heat" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=277 cid=4 pos=(551.2,78.95) scale=(0.4014,0.3772) rot=0.0 | name="mcToolTip_player2_bullets" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=279 cid=4 pos=(504.0,79.0) scale=(0.4296,0.3769) rot=0.0 | name="mcToolTip_player2_rockets" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=281 cid=4 pos=(449.65,-0.5) scale=(0.687,0.2877) rot=0.0 | name="mcToolTip_player2_AP" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=283 cid=4 pos=(666.25,82.5) scale=(0.3517,0.3929) rot=0.0 | name="mcToolTip_player2_resist1" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=285 cid=4 pos=(630.2,82.5) scale=(0.3603,0.3929) rot=0.0 | name="mcToolTip_player2_resist2" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=287 cid=4 pos=(594.9,82.5) scale=(0.353,0.3929) rot=0.0 | name="mcToolTip_player2_resist3" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=289 cid=4 pos=(1.9,81.5) scale=(0.9632,0.2625) rot=0.0 | name="mcToolTip_player1_level" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=291 cid=4 pos=(711.15,80.65) scale=(0.8885,0.2625) rot=0.0 | name="mcToolTip_player2_level" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=293 cid=949 pos=(95.5,155.6) scale=(1.0,1.0) rot=0.0 | name="mcPlayer1ChatBubble" cls=BMChatBubble box=(0.0, 0.0, 261.0, 93.55)
+    === SPRITE 949: net.battleMechsMulti.mobiles.BMChatBubble | frames=1 | box=(0.0, 0.0, 261.0, 93.55) ===
+      f1 d=1 cid=945 pos=(0.0,0.0) scale=(1.0,1.1698) rot=0.0 | name="mcBackground" box=(0.0, 0.0, 261.0, 51.5)
+        === SPRITE 945: sprite_945 | frames=1 | box=(0.0, 0.0, 261.0, 51.5) ===
+          f1 d=1 cid=944 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 261.0, 51.5)
+      f1 d=3 cid=947 pos=(131.2,56.65) scale=(1.0,1.0) rot=0.0 | name="mcArrow" box=(-17.6, 0.0, 25.6, 36.9)
+        === SPRITE 947: sprite_947 | frames=1 | box=(-17.6, 0.0, 25.6, 36.9) ===
+          f1 d=1 cid=946 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-17.6, 0.0, 25.6, 36.9)
+      f1 d=5 cid=948 pos=(9.05,5.15) scale=(1.0,1.0) rot=0.0 | name="txtMessage" box=(-2.0, -2.0, 246.9, 64.85) TEXT(font="American Captain Eternal\u0000" 14.0px #000000 left init="message\rmessage\rmessage")
+  f1 d=299 cid=949 pos=(108.5,167.6) scale=(1.0,1.0) rot=0.0 | name="mcPlayer2ChatBubble" cls=BMChatBubble box=(0.0, 0.0, 261.0, 93.55)
+    === SPRITE 949: net.battleMechsMulti.mobiles.BMChatBubble | frames=1 | box=(0.0, 0.0, 261.0, 93.55) ===
+      f1 d=1 cid=945 pos=(0.0,0.0) scale=(1.0,1.1698) rot=0.0 | name="mcBackground" box=(0.0, 0.0, 261.0, 51.5)
+        === SPRITE 945: sprite_945 | frames=1 | box=(0.0, 0.0, 261.0, 51.5) ===
+          f1 d=1 cid=944 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 261.0, 51.5)
+      f1 d=3 cid=947 pos=(131.2,56.65) scale=(1.0,1.0) rot=0.0 | name="mcArrow" box=(-17.6, 0.0, 25.6, 36.9)
+        === SPRITE 947: sprite_947 | frames=1 | box=(-17.6, 0.0, 25.6, 36.9) ===
+          f1 d=1 cid=946 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-17.6, 0.0, 25.6, 36.9)
+      f1 d=5 cid=948 pos=(9.05,5.15) scale=(1.0,1.0) rot=0.0 | name="txtMessage" box=(-2.0, -2.0, 246.9, 64.85) TEXT(font="American Captain Eternal\u0000" 14.0px #000000 left init="message\rmessage\rmessage")
+  f1 d=305 cid=3787 pos=(400.7,120.9) scale=(1.0,1.0) rot=0.0 | name="mcChat" box=(-100.0, -41.65, 198.5, 26.15)
+    === SPRITE 3787: sprite_3787 | frames=1 | box=(-100.0, -41.65, 198.5, 26.15) ===
+      f1 d=2 cid=3785 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-100.0, -41.65, 198.5, 25.0)
+      f1 d=3 cid=3786 pos=(-92.9,-36.65) scale=(1.0,1.0) rot=0.0 | name="txtChatInput" box=(-2.0, -2.0, 188.4, 23.15) TEXT(font="American Captain Eternal\u0000" 12.0px #000000 left init="<p align="left"><font face="American Captain Eternal" siz...")
+  f1 d=309 cid=3790 pos=(467.2,53.25) scale=(0.6856,0.6856) rot=0.0 | name="mcChatAlert" cls=mcChatAlert_810 box=(0.0, 0.0, 45.0, 45.0)
+    === SPRITE 3790: bmmClientCC_fla.mcChatAlert_810 | frames=8 | box=(0.0, 0.0, 45.0, 45.0) ===
+      f1 d=1 cid=3789 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 45.0, 45.0) alpha=0.0
+        === SPRITE 3789: sprite_3789 | frames=1 | box=(0.0, 0.0, 45.0, 45.0) ===
+          f1 d=1 cid=3788 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 45.0, 45.0)
+  f1 d=311 cid=3793 pos=(399.3,147.35) scale=(1.0,1.0) rot=0.0 | name="mcFinishMove" cls=mcFinishMove_812 box=(-351.85, -30.35, 703.75, 60.7)
+    === SPRITE 3793: bmmClientCC_fla.mcFinishMove_812 | frames=88 | box=(-351.85, -30.35, 703.75, 60.7) ===
+      [FrameLabel f1] "anomOff"
+      f1 d=1 cid=3792 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcText" box=(-351.85, -30.35, 703.75, 60.7) alpha=0.0
+        === SPRITE 3792: sprite_3792 | frames=1 | box=(-351.85, -30.35, 703.75, 60.7) ===
+          f1 d=1 cid=3791 pos=(-349.85,-28.35) scale=(1.0,1.0) rot=0.0 | name="txtFinishMove" box=(-2.0, -2.0, 703.75, 60.7) TEXT(font="American Captain Eternal\u0000" 44.0px #FF9900 center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=313 cid=3798 pos=(399.3,147.35) scale=(1.0,1.0) rot=0.0 | name="mcBattleAnnouncer" cls=mcBattleAnnouncer_814 box=(-351.85, -35.25, 703.75, 70.5)
+    === SPRITE 3798: bmmClientCC_fla.mcBattleAnnouncer_814 | frames=88 | box=(-351.85, -35.25, 703.75, 70.5) ===
+      f1 d=1 cid=3797 pos=(0.0,0.0) scale=(1.5,1.5) rot=0.0 | name="mcBannerImage" box=(-156.5, -23.5, 313.0, 47.0)
+        === SPRITE 3797: sprite_3797 | frames=1 | box=(-156.5, -23.5, 313.0, 47.0) ===
+          f1 d=1 cid=3796 pos=(0.5,0.5) scale=(1.0,1.0) rot=0.0 | name="mcBannerImageSub" box=(-157.0, -24.0, 313.0, 47.0)
+      f1 d=3 cid=3792 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcText" box=(-351.85, -30.35, 703.75, 60.7) alpha=0.0
+        === SPRITE 3792: sprite_3792 | frames=1 | box=(-351.85, -30.35, 703.75, 60.7) ===
+          f1 d=1 cid=3791 pos=(-349.85,-28.35) scale=(1.0,1.0) rot=0.0 | name="txtFinishMove" box=(-2.0, -2.0, 703.75, 60.7) TEXT(font="American Captain Eternal\u0000" 44.0px #FF9900 center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=317 cid=5 pos=(0.0,113.0) scale=(1.0,1.0) rot=0.0 | name="mcBattleTooltipHolder"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+
+=== SPRITE 3815: net.battleMechsMulti.screens.BMScreenBattleInterfaceBottom | frames=1 | box=(-49.0, 369.75, 927.39, 116.25) ===
+  f1 d=1 cid=3805 pos=(0.0,369.8) scale=(1.0,1.0) rot=0.0 | name="mcBackground" box=(-0.05, -0.05, 800.1, 116.25)
+    === SPRITE 3805: sprite_3805 | frames=1 | box=(-0.05, -0.05, 800.1, 116.25) ===
+      f1 d=21 cid=3804 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.05, -0.05, 800.1, 116.25)
+  f1 d=23 cid=3806 pos=(650.05,409.35) scale=(1.0,1.0) rot=0.0 | name="mcAutoplayAndGameSpeedPanel" cls=BMAutoplayAndGameSpeedPanel2 box=(0.0, -35.09, 228.34, 93.08)
+    === SPRITE 3806: BMAutoplayAndGameSpeedPanel2 | frames=1 | box=(0.0, -35.09, 228.34, 93.08) ===
+      f1 d=1 cid=926 pos=(74.5,0.0) scale=(0.804,0.8887) rot=0.0 | name="btnAutopilotOff" cls=BMUserAutopilotOffButton box=(0.0, 0.0, 85.7, 65.25)
+        === SPRITE 926: BMUserAutopilotOffButton | frames=4 | box=(0.0, 0.0, 85.7, 65.25) ===
+          [FrameLabel f1] "up"
+          f1 d=1 cid=905 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 85.7, 65.25)
+          f1 d=2 cid=921 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(3.25, 2.5, 78.95, 60.1)
+          f1 d=3 cid=922 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(30.8, 16.45, 24.15, 33.0)
+          f1 d=4 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="txtPlaceHolder"
+      f1 d=8 cid=928 pos=(0.0,0.0) scale=(0.804,0.8887) rot=0.0 | name="btnX2Speed" cls=BMGameX2SpeedButton box=(0.0, 0.0, 85.7, 65.25)
+        === SPRITE 928: BMGameX2SpeedButton | frames=4 | box=(0.0, 0.0, 85.7, 65.25) ===
+          [FrameLabel f1] "up"
+          f1 d=1 cid=905 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 85.7, 65.25)
+          f1 d=2 cid=921 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(3.25, 2.5, 78.95, 60.1)
+          f1 d=3 cid=927 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(15.1, 17.95, 56.05, 29.35)
+          f1 d=4 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="txtPlaceHolder"
+      f1 d=15 cid=930 pos=(74.5,0.0) scale=(0.804,0.8887) rot=0.0 | name="btnAutopilotOn" cls=BMUserAutopilotOnButton box=(0.0, 0.0, 85.7, 65.25)
+        === SPRITE 930: BMUserAutopilotOnButton | frames=4 | box=(0.0, 0.0, 85.7, 65.25) ===
+          [FrameLabel f1] "up"
+          f1 d=1 cid=905 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 85.7, 65.25)
+          f1 d=2 cid=921 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(3.25, 2.5, 78.95, 60.1)
+          f1 d=3 cid=929 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(30.6, 16.45, 30.4, 32.2)
+          f1 d=4 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="txtPlaceHolder"
+      f1 d=22 cid=932 pos=(0.0,0.0) scale=(0.804,0.8888) rot=0.0 | name="btnX1Speed" cls=BMGameX1SpeedButton box=(0.0, 0.0, 85.7, 65.25)
+        === SPRITE 932: BMGameX1SpeedButton | frames=4 | box=(0.0, 0.0, 85.7, 65.25) ===
+          [FrameLabel f1] "up"
+          f1 d=1 cid=905 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 85.7, 65.25)
+          f1 d=2 cid=921 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(3.25, 2.5, 78.95, 60.1)
+          f1 d=3 cid=931 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(18.6, 18.0, 47.35, 29.3)
+          f1 d=4 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="txtPlaceHolder"
+      f1 d=29 cid=933 pos=(108.65,2.45) scale=(1.0,1.0) rot=0.0 | name="mcUserAutopilotArrow" box=(0.0, -37.54, 119.69, 75.08)
+        === SPRITE 933: sprite_933 | frames=1 | box=(0.0, -37.54, 119.69, 75.08) ===
+          f1 d=1 cid=101 pos=(0.0,0.0) scale=(0.4779,0.4779) rot=0.0 | name="mcArrow" box=(0.0, -78.55, 250.45, 157.1)
+  f1 d=53 cid=3812 pos=(400.0,387.3) scale=(1.0,1.0) rot=0.0 | name="mcInfoText" box=(-153.31, -15.25, 306.61, 30.5)
+    === SPRITE 3812: sprite_3812 | frames=1 | box=(-153.31, -15.25, 306.61, 30.5) ===
+      f1 d=1 cid=3807 pos=(0.0,-15.25) scale=(1.1949,1.0) rot=0.0 | name="mcMask" box=(-128.3, 0.0, 256.6, 30.5)
+        === SPRITE 3807: sprite_3807 | frames=1 | box=(-128.3, 0.0, 256.6, 30.5) ===
+          f1 d=1 cid=288 pos=(-128.3,0.0) scale=(1.5913,10.1667) rot=0.0 | box=(0.0, 0.0, 161.25, 3.0)
+      f1 d=3 cid=3808 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-152.45, -11.1, 304.9, 22.05)
+      f1 d=4 cid=3809 pos=(-149.3,-10.2) scale=(1.0,1.0) rot=0.0 | name="txtInfo" box=(-2.0, -2.0, 302.65, 24.65) TEXT(font="American Captain Eternal\u0000" 14.0px #DDDDDD center init="<p align="center"><font face="American Captain Eternal" s...")
+      f1 d=7 cid=3811 pos=(0.0,-11.0) scale=(1.0,1.0) rot=0.0 | name="mcTextBox_left" box=(-10.55, -0.05, 10.6, 22.1)
+        === SPRITE 3811: sprite_3811 | frames=1 | box=(-10.55, -0.05, 10.6, 22.1) ===
+          f1 d=2 cid=3810 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-10.55, -0.05, 10.6, 22.1)
+      f1 d=10 cid=3811 pos=(0.0,-11.0) scale=(-1.0,1.0) rot=0.0 | name="mcTextBox_right" box=(-10.55, -0.05, 10.6, 22.1)
+        === SPRITE 3811: sprite_3811 | frames=1 | box=(-10.55, -0.05, 10.6, 22.1) ===
+          f1 d=2 cid=3810 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-10.55, -0.05, 10.6, 22.1)
+  f1 d=64 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcButtonsHolder"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+  f1 d=66 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcScreenBitmapHolder"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+  f1 d=68 cid=3814 pos=(16.0,422.0) scale=(1.0,1.0) rot=0.0 | name="miniChat" cls=BMMiniChat_battle box=(0.0, 0.0, 618.24, 40.0)
+    === SPRITE 3814: BMMiniChat_battle | frames=1 | box=(0.0, 0.0, 618.24, 40.0) ===
+      f1 d=1 cid=748 pos=(60.0,6.0) scale=(0.8458,1.0) rot=0.0 | name="mcMessageBackground" box=(0.01, 0.02, 660.0, 30.0)
+        === SPRITE 748: sprite_748 | frames=1 | box=(0.01, 0.02, 660.0, 30.0) ===
+          f1 d=1 cid=98 pos=(-40.05,-1.8) scale=(9.1035,0.424) rot=0.0 | box=(4.4, 4.3, 72.5, 70.75)
+      f1 d=3 cid=3813 pos=(63.0,7.0) scale=(1.0,1.0) rot=0.0 | name="txtMessage" box=(-2.0, -2.0, 557.2, 27.2) TEXT(font="American Captain Eternal\u0000" 18.0px #FFFFFF left init="<p align="left"><font face="American Captain Eternal" siz...")
+      f1 d=4 cid=5 pos=(61.0,10.0) scale=(1.0,1.0) rot=0.0 | name="mcTextBitmapHolder"
+        === SPRITE 5: sprite_5 | frames=1 | box=None ===
+      f1 d=6 cid=756 pos=(-0.05,-0.05) scale=(1.0,1.0) rot=0.0 | name="btnOpenChat" cls=BMChatSendMessageButton box=(0.05, 0.05, 55.0, 40.0)
+        === SPRITE 756: BMChatSendMessageButton | frames=1 | box=(0.05, 0.05, 55.0, 40.0) ===
+          f1 d=1 cid=754 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcSkins" cls=chatSendMessageButtonSkins_138 box=(0.05, 0.05, 55.0, 40.0)
+          f1 d=3 cid=755 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(11.85, 5.1, 32.05, 29.9)
+      f1 d=10 cid=758 pos=(-0.05,-0.05) scale=(1.0,1.0) rot=0.0 | name="btnOpenChat_blocked" cls=BMCampaignChatUnblockButton box=(0.05, 0.05, 55.0, 40.0)
+        === SPRITE 758: BMCampaignChatUnblockButton | frames=1 | box=(0.05, 0.05, 55.0, 40.0) ===
+          f1 d=1 cid=754 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcSkins" cls=chatSendMessageButtonSkins_138 box=(0.05, 0.05, 55.0, 40.0)
+          f1 d=4 cid=757 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(10.7, 3.4, 33.2, 32.75)
+  f1 d=79 cid=1314 pos=(-49.0,397.3) scale=(0.0,0.0) rot=-0.3277 | name="mcTutorialArrow_interface" cls=mcGuideArrow_delay80 box=(0.0, -78.55, 250.45, 157.1)
+    === SPRITE 1314: mcGuideArrow_delay80 | frames=2 | box=(0.0, -78.55, 250.45, 157.1) ===
+      [FrameLabel f1] "animOff"
+      f1 d=1 cid=101 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, -78.55, 250.45, 157.1) alpha=0.0
+        === SPRITE 101: sprite_101 | frames=1 | box=(0.0, -78.55, 250.45, 157.1) ===
+          f1 d=1 cid=100 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, -78.55, 250.45, 157.1)
+
+=== SPRITE 3717: net.battleMechsMulti.screens.BMScreenBattleOptions | frames=1 | box=(0.02, 0.01, 800.02, 480.0) ===
+  f1 d=1 cid=240 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.02, 0.01, 800.02, 480.0)
+    === SPRITE 240: sprite_240 | frames=1 | box=(0.02, 0.01, 800.02, 480.0) ===
+      f1 d=1 cid=239 pos=(-26.65,-1229.65) scale=(1.6018,10.984) rot=0.0 | box=(16.65, 111.95, 499.45, 43.7)
+  f1 d=3 cid=3705 pos=(75.75,39.75) scale=(1.0,1.0) rot=0.0 | name="mcBackground" box=(0.0, 0.0, 656.2, 401.6)
+    === SPRITE 3705: sprite_3705 | frames=1 | box=(0.0, 0.0, 656.2, 401.6) ===
+      f1 d=1 cid=3704 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 656.2, 401.6)
+  f1 d=5 cid=3708 pos=(90.5,110.0) scale=(1.0,1.0) rot=0.0 | name="mcLines" cls=screenOptions_lines_820 box=(-0.05, -0.05, 628.05, 316.5)
+    === SPRITE 3708: bmmClientCC_fla.screenOptions_lines_820 | frames=2 | box=(-0.05, -0.05, 628.05, 316.5) ===
+      [FrameLabel f1] "regular"
+      f1 d=1 cid=3706 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.05, -0.05, 628.05, 316.5)
+  f1 d=7 cid=3709 pos=(239.0,61.0) scale=(1.0,1.0) rot=0.0 | name="txtTitle" box=(-2.0, -2.0, 330.0, 29.8) TEXT(font="American Captain Eternal\u0000" 20.0px #DDDDDD center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=8 cid=3710 pos=(97.0,227.0) scale=(1.0,1.0) rot=0.0 | name="txtParticleEffectsTitle" box=(-2.0, -2.0, 294.95, 25.9) TEXT(font="American Captain Eternal\u0000" 17.0px #DDDDDD center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=9 cid=3711 pos=(97.0,342.0) scale=(1.0,1.0) rot=0.0 | name="txtMechsBreathingTitle" box=(-2.0, -2.0, 294.95, 25.9) TEXT(font="American Captain Eternal\u0000" 17.0px #DDDDDD center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=10 cid=3712 pos=(409.0,145.0) scale=(1.0,1.0) rot=0.0 | name="txtMusic" box=(-2.0, -2.0, 304.95, 25.9) TEXT(font="American Captain Eternal\u0000" 17.0px #DDDDDD center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=11 cid=3713 pos=(410.0,305.0) scale=(1.0,1.0) rot=0.0 | name="txtSound" box=(-2.0, -2.0, 305.95, 25.9) TEXT(font="American Captain Eternal\u0000" 17.0px #DDDDDD center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=12 cid=3714 pos=(166.0,277.0) scale=(1.0,1.0) rot=0.0 | name="txtParticleEffectsLevel" box=(-2.0, -2.0, 158.0, 25.9) TEXT(font="American Captain Eternal\u0000" 17.0px #DDDDDD center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=13 cid=3715 pos=(97.0,117.0) scale=(1.0,1.0) rot=0.0 | name="txtQualityTitle" box=(-2.0, -2.0, 294.95, 25.9) TEXT(font="American Captain Eternal\u0000" 17.0px #DDDDDD center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=14 cid=3716 pos=(166.0,167.0) scale=(1.0,1.0) rot=0.0 | name="txtQualityLevel" box=(-2.0, -2.0, 158.0, 25.9) TEXT(font="American Captain Eternal\u0000" 17.0px #DDDDDD center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=15 cid=1808 pos=(440.75,188.25) scale=(1.0,1.0) rot=0.0 | name="mcButtonMarker_music" box=(-3.0, -2.75, 123.0, 44.5)
+    === SPRITE 1808: sprite_1808 | frames=1 | box=(-3.0, -2.75, 123.0, 44.5) ===
+      f1 d=1 cid=1807 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-3.0, -2.75, 123.0, 44.5)
+  f1 d=17 cid=1808 pos=(440.75,348.25) scale=(1.0,1.0) rot=0.0 | name="mcButtonMarker_sound" box=(-3.0, -2.75, 123.0, 44.5)
+    === SPRITE 1808: sprite_1808 | frames=1 | box=(-3.0, -2.75, 123.0, 44.5) ===
+      f1 d=1 cid=1807 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-3.0, -2.75, 123.0, 44.5)
+  f1 d=19 cid=1808 pos=(120.75,375.25) scale=(1.0,1.0) rot=0.0 | name="mcButtonMarker_breathing" box=(-3.0, -2.75, 123.0, 44.5)
+    === SPRITE 1808: sprite_1808 | frames=1 | box=(-3.0, -2.75, 123.0, 44.5) ===
+      f1 d=1 cid=1807 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-3.0, -2.75, 123.0, 44.5)
+  f1 d=21 cid=4 pos=(673.5,51.05) scale=(0.46,0.46) rot=0.0 | name="mcSizer_btnBack" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=23 cid=4 pos=(129.75,263.3) scale=(0.5,0.5) rot=0.0 | name="mcSizer_btnParticlesMinus" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=25 cid=4 pos=(250.75,375.3) scale=(1.17,0.39) rot=0.0 | name="mcSizer_btnBreathingOn" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=27 cid=4 pos=(120.75,375.3) scale=(1.1702,0.3901) rot=0.0 | name="mcSizer_btnBreathingOff" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=29 cid=4 pos=(570.75,348.3) scale=(1.17,0.39) rot=0.0 | name="mcSizer_btnSoundOn" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=31 cid=4 pos=(440.75,348.3) scale=(1.17,0.39) rot=0.0 | name="mcSizer_btnSoundOff" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=33 cid=4 pos=(307.75,263.3) scale=(0.5,0.5) rot=0.0 | name="mcSizer_btnParticlesPlus" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=35 cid=4 pos=(129.75,153.3) scale=(0.5,0.5) rot=0.0 | name="mcSizer_btnQualityMinus" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=37 cid=4 pos=(307.75,153.3) scale=(0.5,0.5) rot=0.0 | name="mcSizer_btnQualityPlus" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=39 cid=4 pos=(570.75,188.3) scale=(1.17,0.39) rot=0.0 | name="mcSizer_btnMusicOn" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=41 cid=4 pos=(440.75,188.3) scale=(1.17,0.39) rot=0.0 | name="mcSizer_btnMusicOff" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=43 cid=4 pos=(10.75,53.3) scale=(0.5907,0.1969) rot=0.0 | name="mcSizer_btnPerformanceFrame" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=45 cid=4 pos=(10.75,73.3) scale=(0.5907,0.1969) rot=0.0 | name="mcSizer_btnPerformanceTimer1" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=47 cid=4 pos=(10.75,93.3) scale=(0.5907,0.1969) rot=0.0 | name="mcSizer_btnPerformanceTimer2" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=49 cid=4 pos=(10.75,113.3) scale=(0.5907,0.1969) rot=0.0 | name="mcSizer_btnPerformanceTimer3" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=51 cid=4 pos=(10.75,133.3) scale=(0.5907,0.1969) rot=0.0 | name="mcSizer_btnPerformanceTimer10" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=53 cid=4 pos=(10.75,193.3) scale=(0.5907,0.1969) rot=0.0 | name="mcSizer_btnSlowCPUOn" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=55 cid=4 pos=(10.75,213.3) scale=(0.5907,0.1969) rot=0.0 | name="mcSizer_btnSlowCPUOff" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=57 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcButtonsHolder"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+  f1 d=59 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcIconsHolder"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+
+=== SPRITE 2186: net.battleMechsMulti.screens.BMScreenConfirmation | frames=1 | box=(0.02, 0.01, 800.02, 480.0) ===
+  f1 d=1 cid=240 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.02, 0.01, 800.02, 480.0)
+    === SPRITE 240: sprite_240 | frames=1 | box=(0.02, 0.01, 800.02, 480.0) ===
+      f1 d=1 cid=239 pos=(-26.65,-1229.65) scale=(1.6018,10.984) rot=0.0 | box=(16.65, 111.95, 499.45, 43.7)
+  f1 d=3 cid=2165 pos=(241.65,118.95) scale=(1.0,1.0) rot=0.0 | name="mcBackground" box=(0.0, 0.0, 316.2, 242.6)
+    === SPRITE 2165: sprite_2165 | frames=1 | box=(0.0, 0.0, 316.2, 242.6) ===
+      f1 d=1 cid=2164 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 316.2, 242.6)
+  f1 d=5 cid=4 pos=(486.1,220.55) scale=(1.2255,0.3223) rot=0.0 | name="mcTermsOfUseLinkHitArea1" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=7 cid=4 pos=(232.35,247.85) scale=(1.4551,0.3049) rot=0.0 | name="mcTermsOfUseLinkHitArea2" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=9 cid=2166 pos=(258.5,136.6) scale=(1.0,1.0) rot=0.0 | name="txtNotification" box=(-2.0, -2.0, 285.45, 210.9) TEXT(font="American Captain Eternal\u0000" 18.0px #CCCCCC center init="notification")
+  f1 d=10 cid=2167 pos=(426.5,208.6) scale=(1.0,1.0) rot=0.0 | name="txtGold" box=(-2.0, -2.0, 122.1, 30.45) TEXT(font="American Captain Eternal\u0000" 20.0px #FF9900 left init="gold")
+  f1 d=11 cid=2168 pos=(428.5,208.6) scale=(1.0,1.0) rot=0.0 | name="txtTokens" box=(-2.0, -2.0, 122.1, 30.45) TEXT(font="American Captain Eternal\u0000" 20.0px #CC0000 left init="tokens")
+  f1 d=12 cid=2169 pos=(383.0,156.6) scale=(1.0,1.0) rot=0.0 | name="txtBuySell" box=(-2.0, -2.0, 146.45, 32.4) TEXT(font="American Captain Eternal\u0000" 20.0px #CCCCCC center init="buySell")
+  f1 d=13 cid=2170 pos=(356.5,238.6) scale=(1.0,1.0) rot=0.0 | name="txtGoldReward" box=(-2.0, -2.0, 122.1, 30.45) TEXT(font="American Captain Eternal\u0000" 20.0px #FF9900 left init="###,###")
+  f1 d=14 cid=405 pos=(389.9,205.85) scale=(1.0,1.0) rot=0.0 | name="mcIconGoldBuy" box=(0.0, 0.0, 30.0, 30.0)
+    === SPRITE 405: sprite_405 | frames=1 | box=(0.0, 0.0, 30.0, 30.0) ===
+      f1 d=1 cid=401 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 30.0, 30.0)
+      f1 d=2 cid=404 pos=(15.0,15.0) scale=(0.1005,0.1005) rot=0.0 | cls=localIcon_gold box=(-146.0, -146.0, 292.0, 292.0)
+  f1 d=17 cid=2172 pos=(259.5,135.0) scale=(1.0,1.0) rot=0.0 | name="mcBuySellItemBackground" box=(0.0, 0.0, 281.13, 120.59)
+    === SPRITE 2172: sprite_2172 | frames=1 | box=(0.0, 0.0, 281.13, 120.59) ===
+      f1 d=1 cid=2171 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(116.1, 2.05, 150.0, 113.05)
+      f1 d=2 cid=1557 pos=(0.0,0.0) scale=(2.3379,1.0041) rot=0.0 | cls=Grp_interfaceFrame1 box=(0.0, 0.0, 120.25, 120.1)
+  f1 d=20 cid=2174 pos=(385.9,205.85) scale=(1.0,1.0) rot=0.0 | name="mcIconGoldSell" box=(0.0, 0.0, 34.67, 30.0)
+    === SPRITE 2174: sprite_2174 | frames=1 | box=(0.0, 0.0, 34.67, 30.0) ===
+      f1 d=1 cid=401 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 30.0, 30.0)
+      f1 d=2 cid=404 pos=(20.0,15.0) scale=(0.1005,0.1005) rot=0.0 | cls=localIcon_gold box=(-146.0, -146.0, 292.0, 292.0)
+      f1 d=4 cid=2173 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(1.55, 8.9, 13.4, 12.2)
+  f1 d=25 cid=2176 pos=(401.0,248.8) scale=(0.5,0.4978) rot=0.0 | name="mcIconBullets" box=(-50.0, -50.0, 100.0, 100.0)
+    === SPRITE 2176: sprite_2176 | frames=1 | box=(-50.0, -50.0, 100.0, 100.0) ===
+      f1 d=2 cid=2175 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-50.0, -50.0, 100.0, 100.0)
+  f1 d=28 cid=2178 pos=(401.0,249.0) scale=(0.5,0.4978) rot=0.0 | name="mcIconRockets" box=(-49.5, -49.55, 100.0, 100.0)
+    === SPRITE 2178: sprite_2178 | frames=1 | box=(-49.5, -49.55, 100.0, 100.0) ===
+      f1 d=2 cid=2177 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-49.5, -49.55, 100.0, 100.0)
+  f1 d=31 cid=400 pos=(390.95,206.75) scale=(0.2894,0.2894) rot=0.0 | name="mcIconTokens" cls=localIcon_tokens box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 400: localIcon_tokens | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=2 cid=399 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=34 cid=404 pos=(337.0,252.0) scale=(0.1077,0.1073) rot=0.0 | name="mcIconGoldReward" cls=localIcon_gold box=(-146.0, -146.0, 292.0, 292.0)
+    === SPRITE 404: localIcon_gold | frames=1 | box=(-146.0, -146.0, 292.0, 292.0) ===
+      f1 d=1 cid=403 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-146.0, -146.0, 292.0, 292.0)
+  f1 d=36 cid=1557 pos=(309.5,225.0) scale=(1.5,0.4579) rot=0.0 | name="mcGoldRewardBackground" cls=Grp_interfaceFrame1 box=(0.0, 0.0, 120.25, 120.1)
+    === SPRITE 1557: Grp_interfaceFrame1 | frames=1 | box=(0.0, 0.0, 120.25, 120.1) ===
+      f1 d=1 cid=1556 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 120.25, 120.1)
+  f1 d=38 cid=307 pos=(379.0,144.7) scale=(0.425,0.425) rot=0.0 | name="mcFacebookIcon" cls=icon_facebook box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 307: icon_facebook | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=306 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=40 cid=404 pos=(401.0,250.5) scale=(0.1491,0.1484) rot=0.0 | name="mcIconGoldRewardClan" cls=localIcon_gold box=(-146.0, -146.0, 292.0, 292.0)
+    === SPRITE 404: localIcon_gold | frames=1 | box=(-146.0, -146.0, 292.0, 292.0) ===
+      f1 d=1 cid=403 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-146.0, -146.0, 292.0, 292.0)
+  f1 d=42 cid=2180 pos=(401.0,250.5) scale=(0.4705,0.4684) rot=0.0 | name="mcIconDurability" box=(-50.0, -50.0, 100.0, 100.0)
+    === SPRITE 2180: sprite_2180 | frames=1 | box=(-50.0, -50.0, 100.0, 100.0) ===
+      f1 d=2 cid=2179 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-50.0, -50.0, 100.0, 100.0)
+  f1 d=45 cid=1686 pos=(400.0,202.0) scale=(0.4377,0.4372) rot=0.0 | name="mcSandClock" cls=BMLoadingIcon box=(-69.0, -54.0, 137.0, 108.6)
+    === SPRITE 1686: BMLoadingIcon | frames=1 | box=(-69.0, -54.0, 137.0, 108.6) ===
+      f1 d=1 cid=1682 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-32.0, -31.0, 63.0, 63.0)
+      f1 d=2 cid=1685 pos=(-0.5,0.3) scale=(1.0,1.0) rot=0.0 | name="mcArrows" box=(-68.5, -54.3, 137.0, 108.6)
+  f1 d=48 cid=4 pos=(270.0,145.0) scale=(1.0,1.0) rot=0.0 | name="mcPicture1Sizer" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=50 cid=4 pos=(375.75,223.95) scale=(0.5,0.5) rot=0.0 | name="mcSizer_weight" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=52 cid=4 pos=(326.3,292.1) scale=(1.5,0.5) rot=0.0 | name="mcSizer_btnOKOnly" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=54 cid=4 pos=(376.3,292.1) scale=(0.5,0.5) rot=0.0 | name="mcSizer_btnCancelOnly" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=56 cid=4 pos=(454.5,259.05) scale=(0.861,0.861) rot=0.0 | name="mcSizer_btnConfirm" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=58 cid=4 pos=(259.5,259.05) scale=(0.861,0.861) rot=0.0 | name="mcSizer_btnCancel" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=60 cid=4 pos=(266.3,292.1) scale=(0.5,0.5) rot=0.0 | name="mcSizer_btnCancelSmall" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=62 cid=4 pos=(299.5,270.5) scale=(2.0294,0.6766) rot=0.0 | name="mcSizer_btnHanger" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=64 cid=4 pos=(454.5,259.05) scale=(0.861,0.861) rot=0.0 | name="mcSizer_btnGetCredits" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=66 cid=4 pos=(454.5,259.05) scale=(0.861,0.861) rot=0.0 | name="mcSizer_btnGetTokens" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=68 cid=4 pos=(288.5,268.5) scale=(2.2395,0.7466) rot=0.0 | name="mcSizer_btnSuperMechs" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=70 cid=4 pos=(288.5,268.5) scale=(2.2395,0.7466) rot=0.0 | name="mcSizer_btnAppStore" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=72 cid=4 pos=(404.95,298.6) scale=(1.3484,0.4495) rot=0.0 | name="mcSizer_btnRegister" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=74 cid=4 pos=(260.8,298.6) scale=(1.3484,0.4495) rot=0.0 | name="mcSizer_btnLater" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=76 cid=287 pos=(262.8,190.1) scale=(3.0606,0.4078) rot=0.0 | name="mcInputText1Background" box=(0.0, 0.0, 89.5, 89.5)
+    === SPRITE 287: sprite_287 | frames=1 | box=(0.0, 0.0, 89.5, 89.5) ===
+      f1 d=1 cid=286 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 89.5, 89.5)
+  f1 d=78 cid=287 pos=(262.8,222.6) scale=(3.0606,0.4078) rot=0.0 | name="mcInputText2Background" box=(0.0, 0.0, 89.5, 89.5)
+    === SPRITE 287: sprite_287 | frames=1 | box=(0.0, 0.0, 89.5, 89.5) ===
+      f1 d=1 cid=286 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 89.5, 89.5)
+  f1 d=80 cid=2181 pos=(270.05,195.85) scale=(1.0,1.0) rot=0.0 | name="txtInput1" box=(-2.0, -2.0, 263.95, 29.8) TEXT(font="American Captain Eternal\u0000" 20.0px #DDDDDD center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=81 cid=2182 pos=(270.05,228.35) scale=(1.0,1.0) rot=0.0 | name="txtInput2" box=(-2.0, -2.0, 263.95, 29.8) TEXT(font="American Captain Eternal\u0000" 20.0px #DDDDDD center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=82 cid=2184 pos=(187.95,217.0) scale=(0.9767,1.0) rot=0.0 | name="mcTermsOfUseBackground" box=(-0.05, -0.05, 430.1, 61.1)
+    === SPRITE 2184: sprite_2184 | frames=1 | box=(-0.05, -0.05, 430.1, 61.1) ===
+      f1 d=1 cid=2183 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.05, -0.05, 430.1, 61.1)
+  f1 d=84 cid=351 pos=(190.5,220.5) scale=(1.0,1.0) rot=0.0 | name="mcErrorMarkTermsOfUse" box=(0.0, 0.0, 418.95, 55.0)
+    === SPRITE 351: sprite_351 | frames=1 | box=(0.0, 0.0, 418.95, 55.0) ===
+      f1 d=2 cid=350 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 418.95, 55.0)
+  f1 d=87 cid=287 pos=(196.3,233.0) scale=(0.3351,0.3353) rot=0.0 | name="mcVFrame" box=(0.0, 0.0, 89.5, 89.5)
+    === SPRITE 287: sprite_287 | frames=1 | box=(0.0, 0.0, 89.5, 89.5) ===
+      f1 d=1 cid=286 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 89.5, 89.5)
+  f1 d=89 cid=304 pos=(203.7,238.55) scale=(1.0,1.0) rot=0.0 | name="mcV" box=(-2.5, -2.5, 19.05, 23.4)
+    === SPRITE 304: sprite_304 | frames=1 | box=(-2.5, -2.5, 19.05, 23.4) ===
+      f1 d=1 cid=303 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-2.5, -2.5, 19.05, 23.4)
+  f1 d=91 cid=2185 pos=(442.0,222.6) scale=(1.0,1.0) rot=0.0 | name="txtTermsOfUse" box=(-206.4, -2.0, 368.85, 70.4) TEXT(font="American Captain Eternal\u0000" 18.0px #DDDDDD left init="<p align="left"><font face="American Captain Eternal" siz...")
+  f1 d=92 cid=4 pos=(180.3,217.3) scale=(0.5547,0.6099) rot=0.0 | name="mcVMouseHitArea" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=94 cid=706 pos=(262.4,208.0) scale=(-0.21,-0.21) rot=-0.0001 | name="mcTutorialArrow_inputName" cls=mcGuideArrow box=(0.0, -78.55, 250.45, 157.1)
+    === SPRITE 706: mcGuideArrow | frames=2 | box=(0.0, -78.55, 250.45, 157.1) ===
+      [FrameLabel f1] "animOff"
+      f1 d=1 cid=101 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, -78.55, 250.45, 157.1) alpha=0.0
+  f1 d=96 cid=4 pos=(255.3,131.3) scale=(2.9043,0.8848) rot=0.0 | name="mcSMMouseHitArea" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=98 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcButtonsHolder"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+  f1 d=100 cid=1314 pos=(497.45,342.05) scale=(0.0001,0.0001) rot=0.301 | name="mcTutorialArrow_button" cls=mcGuideArrow_delay80 box=(0.0, -78.55, 250.45, 157.1)
+    === SPRITE 1314: mcGuideArrow_delay80 | frames=2 | box=(0.0, -78.55, 250.45, 157.1) ===
+      [FrameLabel f1] "animOff"
+      f1 d=1 cid=101 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, -78.55, 250.45, 157.1) alpha=0.0
+
+=== SPRITE 4555: net.battleMechsMulti.mobiles.BMMechBattleTooltip | frames=1 | box=(-112.95, -3.5, 199.45, 187.05) ===
+  f1 d=1 cid=4547 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcBackground" cls=mcMechBattleTooltipBackground_443 box=(-112.95, -3.5, 199.45, 43.0)
+    === SPRITE 4547: bmmClientCC_fla.mcMechBattleTooltipBackground_443 | frames=28 | box=(-112.95, -3.5, 199.45, 43.0) ===
+      [FrameLabel f1] "playerAttacker1"
+      f1 d=1 cid=4531 pos=(-190.0,7.75) scale=(1.0,0.1053) rot=0.0 | box=(77.05, 7.0, 36.5, 171.0)
+      f1 d=3 cid=4532 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-86.5, -3.5, 173.0, 43.0)
+  f1 d=5 cid=3744 pos=(65.5,18.1) scale=(1.0,1.0) rot=0.0 | name="mcUses1" cls=mcActionPoint_111 box=(-10.0, -10.1, 19.99, 20.0)
+    === SPRITE 3744: bmmClientCC_fla.mcActionPoint_111 | frames=2 | box=(-10.0, -10.1, 19.99, 20.0) ===
+      [FrameLabel f1] "available"
+      f1 d=1 cid=3741 pos=(0.0,-0.1) scale=(0.1416,0.1417) rot=0.0 | box=(-70.6, -70.55, 141.2, 141.15)
+  f1 d=7 cid=3744 pos=(42.5,18.1) scale=(1.0,1.0) rot=0.0 | name="mcUses2" cls=mcActionPoint_111 box=(-10.0, -10.1, 19.99, 20.0)
+    === SPRITE 3744: bmmClientCC_fla.mcActionPoint_111 | frames=2 | box=(-10.0, -10.1, 19.99, 20.0) ===
+      [FrameLabel f1] "available"
+      f1 d=1 cid=3741 pos=(0.0,-0.1) scale=(0.1416,0.1417) rot=0.0 | box=(-70.6, -70.55, 141.2, 141.15)
+  f1 d=9 cid=3744 pos=(19.5,18.1) scale=(1.0,1.0) rot=0.0 | name="mcUses3" cls=mcActionPoint_111 box=(-10.0, -10.1, 19.99, 20.0)
+    === SPRITE 3744: bmmClientCC_fla.mcActionPoint_111 | frames=2 | box=(-10.0, -10.1, 19.99, 20.0) ===
+      [FrameLabel f1] "available"
+      f1 d=1 cid=3741 pos=(0.0,-0.1) scale=(0.1416,0.1417) rot=0.0 | box=(-70.6, -70.55, 141.2, 141.15)
+  f1 d=11 cid=3744 pos=(-3.5,18.1) scale=(1.0,1.0) rot=0.0 | name="mcUses4" cls=mcActionPoint_111 box=(-10.0, -10.1, 19.99, 20.0)
+    === SPRITE 3744: bmmClientCC_fla.mcActionPoint_111 | frames=2 | box=(-10.0, -10.1, 19.99, 20.0) ===
+      [FrameLabel f1] "available"
+      f1 d=1 cid=3741 pos=(0.0,-0.1) scale=(0.1416,0.1417) rot=0.0 | box=(-70.6, -70.55, 141.2, 141.15)
+  f1 d=13 cid=3744 pos=(-26.5,18.1) scale=(1.0,1.0) rot=0.0 | name="mcUses5" cls=mcActionPoint_111 box=(-10.0, -10.1, 19.99, 20.0)
+    === SPRITE 3744: bmmClientCC_fla.mcActionPoint_111 | frames=2 | box=(-10.0, -10.1, 19.99, 20.0) ===
+      [FrameLabel f1] "available"
+      f1 d=1 cid=3741 pos=(0.0,-0.1) scale=(0.1416,0.1417) rot=0.0 | box=(-70.6, -70.55, 141.2, 141.15)
+  f1 d=15 cid=4 pos=(-75.8,6.25) scale=(0.23,0.23) rot=0.0 | name="mcSizer_icon1" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=17 cid=4 pos=(-75.8,31.0) scale=(0.23,0.23) rot=0.0 | name="mcSizer_icon2" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=19 cid=4 pos=(-75.8,55.75) scale=(0.23,0.23) rot=0.0 | name="mcSizer_icon3" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=21 cid=4 pos=(-75.8,80.5) scale=(0.23,0.23) rot=0.0 | name="mcSizer_icon4" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=23 cid=4 pos=(-75.8,105.25) scale=(0.23,0.23) rot=0.0 | name="mcSizer_icon5" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=25 cid=4 pos=(-75.8,130.25) scale=(0.23,0.23) rot=0.0 | name="mcSizer_icon6" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=27 cid=4 pos=(-75.8,155.25) scale=(0.23,0.23) rot=0.0 | name="mcSizer_icon7" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=29 cid=4548 pos=(-44.0,30.75) scale=(1.0,1.0) rot=0.0 | name="txtRow2" box=(-2.0, -2.0, 120.5, 29.8) TEXT(font="American Captain Eternal\u0000" 20.0px #DDDDDD right init="<p align="right"><font face="American Captain Eternal" si...")
+  f1 d=30 cid=4549 pos=(-44.0,55.75) scale=(1.0,1.0) rot=0.0 | name="txtRow3" box=(-2.0, -2.0, 120.5, 29.8) TEXT(font="American Captain Eternal\u0000" 20.0px #DDDDDD right init="<p align="right"><font face="American Captain Eternal" si...")
+  f1 d=31 cid=4550 pos=(-46.0,80.75) scale=(1.0,1.0) rot=0.0 | name="txtRow4" box=(-2.0, -2.0, 122.5, 29.8) TEXT(font="American Captain Eternal\u0000" 20.0px #DDDDDD right init="<p align="right"><font face="American Captain Eternal" si...")
+  f1 d=32 cid=4551 pos=(-45.0,105.75) scale=(1.0,1.0) rot=0.0 | name="txtRow5" box=(-2.0, -2.0, 121.5, 29.8) TEXT(font="American Captain Eternal\u0000" 20.0px #DDDDDD right init="<p align="right"><font face="American Captain Eternal" si...")
+  f1 d=33 cid=4552 pos=(-45.0,5.75) scale=(1.0,1.0) rot=0.0 | name="txtRow1" box=(-2.0, -2.0, 121.5, 29.8) TEXT(font="American Captain Eternal\u0000" 20.0px #DDDDDD right init="<p align="right"><font face="American Captain Eternal" si...")
+  f1 d=34 cid=4553 pos=(-45.0,130.75) scale=(1.0,1.0) rot=0.0 | name="txtRow6" box=(-2.0, -2.0, 121.5, 29.8) TEXT(font="American Captain Eternal\u0000" 20.0px #DDDDDD right init="<p align="right"><font face="American Captain Eternal" si...")
+  f1 d=35 cid=4554 pos=(-45.0,155.75) scale=(1.0,1.0) rot=0.0 | name="txtRow7" box=(-2.0, -2.0, 121.5, 29.8) TEXT(font="American Captain Eternal\u0000" 20.0px #DDDDDD right init="<p align="right"><font face="American Captain Eternal" si...")
+
+=== SPRITE 4547: bmmClientCC_fla.mcMechBattleTooltipBackground_443 | frames=28 | box=(-112.95, -3.5, 199.45, 43.0) ===
+  [FrameLabel f1] "playerAttacker1"
+  f1 d=1 cid=4531 pos=(-190.0,7.75) scale=(1.0,0.1053) rot=0.0 | box=(77.05, 7.0, 36.5, 171.0)
+  f1 d=3 cid=4532 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-86.5, -3.5, 173.0, 43.0)
+  [FrameLabel f2] "opponentAttacker1"
+  f2 d=1 cid=0 pos=(0.0,7.75) scale=(1.0,0.1053) rot=0.0 | 
+  [FrameLabel f3] "playerAttacker2"
+  f3 d=1 cid=0 pos=(-190.0,5.7) scale=(1.0,0.2602) rot=0.0 | 
+  f3 d=3 cid=4533 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-86.5, -3.5, 173.0, 67.35)
+  [FrameLabel f4] "opponentAttacker2"
+  f4 d=1 cid=0 pos=(0.0,5.7) scale=(1.0,0.2602) rot=0.0 | 
+  [FrameLabel f5] "playerAttacker3"
+  f5 d=1 cid=0 pos=(-190.0,4.65) scale=(1.0,0.4094) rot=0.0 | 
+  f5 d=3 cid=4534 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-86.5, -3.5, 173.0, 92.1)
+  [FrameLabel f6] "opponentAttacker3"
+  f6 d=1 cid=0 pos=(0.0,4.65) scale=(1.0,0.4094) rot=0.0 | 
+  [FrameLabel f7] "playerAttacker4"
+  f7 d=1 cid=0 pos=(-190.0,3.05) scale=(1.0,0.5614) rot=0.0 | 
+  f7 d=3 cid=4535 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-86.5, -3.5, 173.0, 116.85)
+  [FrameLabel f8] "opponentAttacker4"
+  f8 d=1 cid=0 pos=(0.0,3.05) scale=(1.0,0.5614) rot=0.0 | 
+  [FrameLabel f9] "playerAttacker5"
+  f9 d=1 cid=0 pos=(-190.0,2.05) scale=(1.0,0.7076) rot=0.0 | 
+  f9 d=3 cid=4536 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-86.5, -3.5, 173.0, 141.6)
+  [FrameLabel f10] "opponentAttacker5"
+  f10 d=1 cid=0 pos=(0.0,2.05) scale=(1.0,0.7076) rot=0.0 | 
+  [FrameLabel f11] "playerAttacker6"
+  f11 d=1 cid=0 pos=(-190.0,1.0) scale=(1.0,0.8538) rot=0.0 | 
+  f11 d=3 cid=4537 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-86.5, -3.5, 173.0, 166.35)
+  [FrameLabel f12] "opponentAttacker6"
+  f12 d=1 cid=0 pos=(0.0,1.0) scale=(1.0,0.8538) rot=0.0 | 
+  [FrameLabel f13] "playerAttacker7"
+  f13 d=1 cid=0 pos=(-195.0,0.0) scale=(1.0,1.0) rot=0.0 | 
+  f13 d=3 cid=4538 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-86.5, -3.5, 173.0, 191.35)
+  [FrameLabel f14] "opponentAttacker7"
+  f14 d=1 cid=0 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | 
+  [FrameLabel f15] "playerDefender1"
+  f15 d=1 cid=4539 pos=(190.0,8.75) scale=(1.0,0.1053) rot=0.0 | box=(-112.95, 7.0, 36.5, 171.0)
+  f15 d=3 cid=4540 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-86.5, -3.5, 173.0, 43.0)
+  [FrameLabel f16] "opponentDefender1"
+  f16 d=1 cid=0 pos=(0.0,8.75) scale=(1.0,0.1053) rot=0.0 | 
+  [FrameLabel f17] "playerDefender2"
+  f17 d=1 cid=0 pos=(190.0,6.7) scale=(1.0,0.2602) rot=0.0 | 
+  f17 d=3 cid=4541 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-86.5, -3.5, 173.0, 67.35)
+  [FrameLabel f18] "opponentDefender2"
+  f18 d=1 cid=0 pos=(0.0,6.7) scale=(1.0,0.2602) rot=0.0 | 
+  [FrameLabel f19] "playerDefender3"
+  f19 d=1 cid=0 pos=(190.0,4.65) scale=(1.0,0.4094) rot=0.0 | 
+  f19 d=3 cid=4542 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-86.5, -3.5, 173.0, 92.1)
+  [FrameLabel f20] "opponentDefender3"
+  f20 d=1 cid=0 pos=(0.0,4.65) scale=(1.0,0.4094) rot=0.0 | 
+  [FrameLabel f21] "playerDefender4"
+  f21 d=1 cid=0 pos=(190.0,3.05) scale=(1.0,0.5614) rot=0.0 | 
+  f21 d=3 cid=4543 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-86.5, -3.5, 173.0, 116.85)
+  [FrameLabel f22] "opponentDefender4"
+  f22 d=1 cid=0 pos=(0.0,3.05) scale=(1.0,0.5614) rot=0.0 | 
+  [FrameLabel f23] "playerDefender5"
+  f23 d=1 cid=0 pos=(190.0,2.05) scale=(1.0,0.7076) rot=0.0 | 
+  f23 d=3 cid=4544 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-86.5, -3.5, 173.0, 141.6)
+  [FrameLabel f24] "opponentDefender5"
+  f24 d=1 cid=0 pos=(0.0,2.05) scale=(1.0,0.7076) rot=0.0 | 
+  [FrameLabel f25] "playerDefender6"
+  f25 d=1 cid=0 pos=(190.0,1.0) scale=(1.0,0.8538) rot=0.0 | 
+  f25 d=3 cid=4545 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-86.5, -3.5, 173.0, 166.35)
+  [FrameLabel f26] "opponentDefender6"
+  f26 d=1 cid=0 pos=(0.0,1.0) scale=(1.0,0.8538) rot=0.0 | 
+  [FrameLabel f27] "playerDefender7"
+  f27 d=1 cid=0 pos=(193.5,0.0) scale=(1.0,1.0) rot=0.0 | 
+  f27 d=3 cid=4546 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-86.5, -3.5, 173.0, 191.35)
+  [FrameLabel f28] "opponentDefender7"
+  f28 d=1 cid=0 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | 
+
+=== SPRITE 389: net.battleMechsMulti.mobiles.BMBar | frames=1 | box=(0.0, 0.0, 265.62, 26.13) ===
+  f1 d=1 cid=380 pos=(0.0,0.0) scale=(1.0624,0.8706) rot=0.0 | name="mcBackground" box=(0.02, 0.01, 249.98, 30.0)
+    === SPRITE 380: sprite_380 | frames=1 | box=(0.02, 0.01, 249.98, 30.0) ===
+      f1 d=1 cid=379 pos=(253.95,-1.8) scale=(0.8674,0.4027) rot=0.0 | box=(-292.75, 4.5, 288.2, 74.5)
+  f1 d=3 cid=387 pos=(0.0,0.0) scale=(1.7694,0.8663) rot=0.0 | name="mcFill" cls=mcBarFill_19 box=(0.0, 0.0, 150.0, 30.0)
+    === SPRITE 387: bmmClientCC_fla.mcBarFill_19 | frames=7 | box=(0.0, 0.0, 150.0, 30.0) ===
+      f1 d=1 cid=381 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 150.0, 30.0)
+  f1 d=5 cid=388 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(2.75, 5.75, 260.0, 8.0)
+  f1 d=6 cid=4 pos=(0.0,0.0) scale=(2.6562,0.261) rot=0.0 | name="mcFillSizer" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+
+=== SPRITE 1026: BMBar2 | frames=1 | box=(-6.1, -5.6, 277.4, 37.4) ===
+  f1 d=1 cid=380 pos=(0.0,0.0) scale=(1.0624,0.8706) rot=0.0 | name="mcBackground" box=(0.02, 0.01, 249.98, 30.0)
+    === SPRITE 380: sprite_380 | frames=1 | box=(0.02, 0.01, 249.98, 30.0) ===
+      f1 d=1 cid=379 pos=(253.95,-1.8) scale=(0.8674,0.4027) rot=0.0 | box=(-292.75, 4.5, 288.2, 74.5)
+  f1 d=3 cid=1025 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-6.1, -5.6, 277.4, 37.4)
+  f1 d=4 cid=387 pos=(0.0,0.0) scale=(1.7694,0.8663) rot=0.0 | name="mcFill" cls=mcBarFill_19 box=(0.0, 0.0, 150.0, 30.0)
+    === SPRITE 387: bmmClientCC_fla.mcBarFill_19 | frames=7 | box=(0.0, 0.0, 150.0, 30.0) ===
+      f1 d=1 cid=381 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 150.0, 30.0)
+  f1 d=6 cid=388 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(2.75, 5.75, 260.0, 8.0)
+  f1 d=7 cid=4 pos=(0.0,0.0) scale=(2.6562,0.261) rot=0.0 | name="mcFillSizer" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+
+=== SPRITE 1857: net.battleMechsMulti.mobiles.BMBar_small | frames=1 | box=(0.0, 0.0, 111.02, 19.0) ===
+  f1 d=1 cid=380 pos=(0.0,0.0) scale=(0.444,0.6327) rot=0.0 | name="mcBackground" box=(0.02, 0.01, 249.98, 30.0)
+    === SPRITE 380: sprite_380 | frames=1 | box=(0.02, 0.01, 249.98, 30.0) ===
+      f1 d=1 cid=379 pos=(253.95,-1.8) scale=(0.8674,0.4027) rot=0.0 | box=(-292.75, 4.5, 288.2, 74.5)
+  f1 d=3 cid=387 pos=(0.0,0.0) scale=(0.7401,0.6333) rot=0.0 | name="mcFill" cls=mcBarFill_19 box=(0.0, 0.0, 150.0, 30.0)
+    === SPRITE 387: bmmClientCC_fla.mcBarFill_19 | frames=7 | box=(0.0, 0.0, 150.0, 30.0) ===
+      f1 d=1 cid=381 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 150.0, 30.0)
+  f1 d=5 cid=1856 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(2.75, 4.75, 105.05, 8.0)
+  f1 d=6 cid=4 pos=(0.0,0.0) scale=(1.1098,0.1899) rot=0.0 | name="mcFillSizer" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+
+=== SPRITE 3451: BMBarAndText | frames=1 | box=(-40.3, 0.0, 80.65, 24.95) ===
+  f1 d=1 cid=3449 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-40.3, 0.0, 80.65, 23.15)
+  f1 d=2 cid=389 pos=(-35.3,4.35) scale=(0.2661,0.5508) rot=0.0 | name="mcBar" cls=BMBar box=(0.0, 0.0, 265.62, 26.13)
+    === SPRITE 389: net.battleMechsMulti.mobiles.BMBar | frames=1 | box=(0.0, 0.0, 265.62, 26.13) ===
+      f1 d=1 cid=380 pos=(0.0,0.0) scale=(1.0624,0.8706) rot=0.0 | name="mcBackground" box=(0.02, 0.01, 249.98, 30.0)
+      f1 d=3 cid=387 pos=(0.0,0.0) scale=(1.7694,0.8663) rot=0.0 | name="mcFill" cls=mcBarFill_19 box=(0.0, 0.0, 150.0, 30.0)
+      f1 d=5 cid=388 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(2.75, 5.75, 260.0, 8.0)
+      f1 d=6 cid=4 pos=(0.0,0.0) scale=(2.6562,0.261) rot=0.0 | name="mcFillSizer" box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=9 cid=3450 pos=(2.7,2.3) scale=(1.0,1.0) rot=0.0 | name="txtValue" box=(-39.85, -2.0, 74.3, 24.65) TEXT(font="American Captain Eternal\u0000" 14.0px #FFFFFF center init="<p align="center"><font face="American Captain Eternal" s...")
+
+=== SPRITE 387: bmmClientCC_fla.mcBarFill_19 | frames=7 | box=(0.0, 0.0, 150.0, 30.0) ===
+  f1 d=1 cid=381 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 150.0, 30.0)
+  [FrameLabel f2] "red"
+  [FrameLabel f3] "orange"
+  f3 d=1 cid=382 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 150.0, 30.0)
+  [FrameLabel f4] "green"
+  f4 d=1 cid=383 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 150.0, 30.0)
+  [FrameLabel f5] "blue"
+  f5 d=1 cid=384 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 150.0, 30.0)
+  [FrameLabel f6] "yellow"
+  f6 d=1 cid=385 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 150.0, 30.0)
+  [FrameLabel f7] "orange2"
+  f7 d=1 cid=386 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 150.0, 30.0)
+
+=== SPRITE 3548: bmmClientCC_fla.clockNumber_151 | frames=32 | box=(-0.5, -0.5, 111.0, 201.0) ===
+  f1 d=1 cid=3517 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.5, -0.5, 111.0, 201.0)
+  [FrameLabel f2] "green0"
+  [FrameLabel f3] "green1"
+  f3 d=1 cid=3518 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 110.5, 200.0)
+  [FrameLabel f4] "green2"
+  f4 d=1 cid=3519 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.5, -0.5, 111.0, 201.0)
+  [FrameLabel f5] "green3"
+  f5 d=1 cid=3520 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, -0.5, 110.5, 201.0)
+  [FrameLabel f6] "green4"
+  f6 d=1 cid=3521 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.5, 0.0, 111.0, 200.0)
+  [FrameLabel f7] "green5"
+  f7 d=1 cid=3522 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.5, -0.5, 111.0, 201.0)
+  [FrameLabel f8] "green6"
+  f8 d=1 cid=3523 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.5, -0.5, 111.0, 201.0)
+  [FrameLabel f9] "green7"
+  f9 d=1 cid=3524 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, -0.5, 110.5, 200.5)
+  [FrameLabel f10] "green8"
+  f10 d=2 cid=3525 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.5, -0.5, 111.0, 201.0)
+  [FrameLabel f11] "green9"
+  f11 d=1 cid=3526 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.5, -0.5, 111.0, 201.0)
+  [FrameLabel f12] "yellow0"
+  f12 d=1 cid=3527 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.5, -0.5, 111.0, 201.0)
+  [FrameLabel f13] "yellow1"
+  f13 d=1 cid=3528 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 110.5, 200.0)
+  [FrameLabel f14] "yellow2"
+  f14 d=1 cid=3529 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.5, -0.5, 111.0, 201.0)
+  [FrameLabel f15] "yellow3"
+  f15 d=1 cid=3530 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, -0.5, 110.5, 201.0)
+  [FrameLabel f16] "yellow4"
+  f16 d=1 cid=3531 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.5, 0.0, 111.0, 200.0)
+  [FrameLabel f17] "yellow5"
+  f17 d=1 cid=3532 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.5, -0.5, 111.0, 201.0)
+  [FrameLabel f18] "yellow6"
+  f18 d=1 cid=3533 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.5, -0.5, 111.0, 201.0)
+  [FrameLabel f19] "yellow7"
+  f19 d=1 cid=3534 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, -0.5, 110.5, 200.5)
+  [FrameLabel f20] "yellow8"
+  f20 d=1 cid=3535 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.5, -0.5, 111.0, 201.0)
+  [FrameLabel f21] "yellow9"
+  f21 d=1 cid=3536 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.5, -0.5, 111.0, 201.0)
+  [FrameLabel f22] "red0"
+  f22 d=1 cid=3537 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.5, -0.5, 111.0, 201.0)
+  [FrameLabel f23] "red1"
+  f23 d=1 cid=3538 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 110.5, 200.0)
+  [FrameLabel f24] "red2"
+  f24 d=1 cid=3539 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.5, -0.5, 111.0, 201.0)
+  [FrameLabel f25] "red3"
+  f25 d=1 cid=3540 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, -0.5, 110.5, 201.0)
+  [FrameLabel f26] "red4"
+  f26 d=1 cid=3541 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.5, 0.0, 111.0, 200.0)
+  [FrameLabel f27] "red5"
+  f27 d=1 cid=3542 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.5, -0.5, 111.0, 201.0)
+  [FrameLabel f28] "red6"
+  f28 d=1 cid=3543 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.5, -0.5, 111.0, 201.0)
+  [FrameLabel f29] "red7"
+  f29 d=1 cid=3544 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, -0.5, 110.5, 200.5)
+  [FrameLabel f30] "red8"
+  f30 d=1 cid=3545 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.5, -0.5, 111.0, 201.0)
+  [FrameLabel f31] "red9"
+  f31 d=1 cid=3546 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.5, -0.5, 111.0, 201.0)
+  [FrameLabel f32] "gray8"
+  f32 d=1 cid=3547 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 110.0, 200.0)
+
+=== SPRITE 5406: net.battleMechsMulti.mobiles.buttons.BMButton | frames=1 | box=(-0.01, -0.01, 225.01, 75.02) ===
+  f1 d=1 cid=5404 pos=(0.0,0.0) scale=(1.5,1.5) rot=0.0 | name="mcBackground" cls=mcButtonRegularBackgrounds_37 box=(-0.01, -0.01, 149.98, 50.01)
+    === SPRITE 5404: bmmClientCC_fla.mcButtonRegularBackgrounds_37 | frames=8 | box=(-0.01, -0.01, 149.98, 50.01) ===
+      f1 d=1 cid=1206 pos=(-23.65,-14.8) scale=(0.2846,0.1573) rot=0.0 | box=(83.05, 94.05, 527.0, 317.95)
+  f1 d=3 cid=5405 pos=(15.95,15.05) scale=(1.0,1.0) rot=0.0 | name="txtButtonName" box=(-2.0, -2.0, 197.05, 49.0) TEXT(font="American Captain Eternal\u0000" 33.0px #FFFFFF center init="<p align="center"><font face="American Captain Eternal" s...")
+  f1 d=4 cid=5364 pos=(0.0,0.0) scale=(1.5,1.5) rot=0.0 | name="mouseOverEffect" box=(0.0, 0.0, 150.0, 50.0)
+    === SPRITE 5364: sprite_5364 | frames=1 | box=(0.0, 0.0, 150.0, 50.0) ===
+      f1 d=1 cid=5363 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 150.0, 50.0)
+  f1 d=6 cid=5366 pos=(0.0,0.0) scale=(1.5,1.5) rot=0.0 | name="selectedEffect" box=(0.0, 0.0, 150.0, 50.0)
+    === SPRITE 5366: sprite_5366 | frames=1 | box=(0.0, 0.0, 150.0, 50.0) ===
+      f1 d=1 cid=5365 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 150.0, 50.0)
+  f1 d=8 cid=5304 pos=(0.0,0.0) scale=(1.5,1.5) rot=0.0 | name="disabledEffect" box=(0.0, 0.0, 150.0, 50.0)
+    === SPRITE 5304: sprite_5304 | frames=1 | box=(0.0, 0.0, 150.0, 50.0) ===
+      f1 d=1 cid=5303 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 150.0, 50.0)
+  f1 d=10 cid=4 pos=(0.0,0.0) scale=(2.25,0.75) rot=0.0 | name="mouseHitArea" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+
+=== SPRITE 5404: bmmClientCC_fla.mcButtonRegularBackgrounds_37 | frames=8 | box=(-0.01, -0.01, 149.98, 50.01) ===
+  f1 d=1 cid=1206 pos=(-23.65,-14.8) scale=(0.2846,0.1573) rot=0.0 | box=(83.05, 94.05, 527.0, 317.95)
+  [FrameLabel f2] "gray"
+  [FrameLabel f3] "red"
+  f3 d=1 cid=5398 pos=(0.0,0.1) scale=(0.5149,0.5044) rot=0.0 | box=(0.0, 0.0, 291.3, 99.15)
+  [FrameLabel f4] "green"
+  f4 d=1 cid=5400 pos=(0.0,0.1) scale=(0.7724,0.7566) rot=0.0 | box=(0.0, 0.0, 194.2, 66.1)
+  [FrameLabel f5] "purple"
+  f5 d=1 cid=5401 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 150.0, 50.0)
+  [FrameLabel f6] "blue"
+  f6 d=1 cid=5362 pos=(0.0,0.1) scale=(0.5149,0.5044) rot=0.0 | box=(0.0, 0.0, 291.3, 99.15)
+  [FrameLabel f7] "darkGreen"
+  f7 d=1 cid=1766 pos=(0.0,0.0) scale=(0.9671,3.7175) rot=0.0 | box=(0.0, 0.0, 155.1, 13.45)
+  [FrameLabel f8] "orange"
+  f8 d=1 cid=5403 pos=(0.0,0.0) scale=(0.5149,0.5044) rot=0.0 | box=(0.0, 0.0, 291.3, 99.15)
+
+=== SPRITE 5295: net.battleMechsMulti.mobiles.buttons.BMButtonBattle | frames=1 | box=(-0.05, -0.05, 75.1, 75.1) ===
+  f1 d=1 cid=5280 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcBackgroundUp" box=(-0.05, -0.05, 75.1, 75.1)
+    === SPRITE 5280: sprite_5280 | frames=1 | box=(-0.05, -0.05, 75.1, 75.1) ===
+      f1 d=1 cid=5271 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.05, -0.05, 75.1, 75.1)
+  f1 d=3 cid=5281 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcBackgroundDown" box=(-0.05, -0.05, 75.1, 70.1)
+    === SPRITE 5281: sprite_5281 | frames=1 | box=(-0.05, -0.05, 75.1, 70.1) ===
+      f1 d=1 cid=5273 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-0.05, -0.05, 75.1, 70.1)
+  f1 d=5 cid=5 pos=(2.5,0.0) scale=(1.0,1.0) rot=0.0 | name="pictureHolder"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+  f1 d=7 cid=4 pos=(2.5,0.0) scale=(0.7,0.7) rot=0.0 | name="pictureSizer" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=9 cid=5283 pos=(8.5,51.05) scale=(1.0,1.0) rot=0.0 | name="txtButtonNumber" box=(-2.0, -2.0, 28.75, 19.6) TEXT(font="Arial Bold\u0000" 14.0px #00CC00 left init="#")
+  f1 d=10 cid=3744 pos=(60.0,11.3) scale=(0.635,0.635) rot=0.0 | name="mcUses1" cls=mcActionPoint_111 box=(-10.0, -10.1, 19.99, 20.0)
+    === SPRITE 3744: bmmClientCC_fla.mcActionPoint_111 | frames=2 | box=(-10.0, -10.1, 19.99, 20.0) ===
+      [FrameLabel f1] "available"
+      f1 d=1 cid=3741 pos=(0.0,-0.1) scale=(0.1416,0.1417) rot=0.0 | box=(-70.6, -70.55, 141.2, 141.15)
+  f1 d=12 cid=3744 pos=(45.0,11.3) scale=(0.635,0.635) rot=0.0 | name="mcUses2" cls=mcActionPoint_111 box=(-10.0, -10.1, 19.99, 20.0)
+    === SPRITE 3744: bmmClientCC_fla.mcActionPoint_111 | frames=2 | box=(-10.0, -10.1, 19.99, 20.0) ===
+      [FrameLabel f1] "available"
+      f1 d=1 cid=3741 pos=(0.0,-0.1) scale=(0.1416,0.1417) rot=0.0 | box=(-70.6, -70.55, 141.2, 141.15)
+  f1 d=14 cid=3744 pos=(30.0,11.3) scale=(0.635,0.635) rot=0.0 | name="mcUses3" cls=mcActionPoint_111 box=(-10.0, -10.1, 19.99, 20.0)
+    === SPRITE 3744: bmmClientCC_fla.mcActionPoint_111 | frames=2 | box=(-10.0, -10.1, 19.99, 20.0) ===
+      [FrameLabel f1] "available"
+      f1 d=1 cid=3741 pos=(0.0,-0.1) scale=(0.1416,0.1417) rot=0.0 | box=(-70.6, -70.55, 141.2, 141.15)
+  f1 d=16 cid=3744 pos=(15.0,11.3) scale=(0.635,0.635) rot=0.0 | name="mcUses4" cls=mcActionPoint_111 box=(-10.0, -10.1, 19.99, 20.0)
+    === SPRITE 3744: bmmClientCC_fla.mcActionPoint_111 | frames=2 | box=(-10.0, -10.1, 19.99, 20.0) ===
+      [FrameLabel f1] "available"
+      f1 d=1 cid=3741 pos=(0.0,-0.1) scale=(0.1416,0.1417) rot=0.0 | box=(-70.6, -70.55, 141.2, 141.15)
+  f1 d=18 cid=5267 pos=(2.5,0.0) scale=(1.0,1.0) rot=0.0 | name="mouseOverEffect" box=(0.0, 0.0, 70.0, 70.0) alpha=0.5
+    === SPRITE 5267: sprite_5267 | frames=1 | box=(0.0, 0.0, 70.0, 70.0) ===
+      f1 d=1 cid=5266 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 70.0, 70.0)
+  f1 d=20 cid=5267 pos=(2.5,0.0) scale=(1.0,1.0) rot=0.0 | name="selectedEffect" box=(0.0, 0.0, 70.0, 70.0)
+    === SPRITE 5267: sprite_5267 | frames=1 | box=(0.0, 0.0, 70.0, 70.0) ===
+      f1 d=1 cid=5266 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 70.0, 70.0)
+  f1 d=22 cid=5284 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="disabledEffect" box=(5.0, 2.5, 65.0, 65.0)
+    === SPRITE 5284: sprite_5284 | frames=1 | box=(5.0, 2.5, 65.0, 65.0) ===
+      f1 d=1 cid=5277 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(5.0, 2.5, 65.0, 65.0)
+  f1 d=24 cid=5284 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcBlockedBackground" box=(5.0, 2.5, 65.0, 65.0)
+    === SPRITE 5284: sprite_5284 | frames=1 | box=(5.0, 2.5, 65.0, 65.0) ===
+      f1 d=1 cid=5277 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(5.0, 2.5, 65.0, 65.0)
+  f1 d=26 cid=5286 pos=(2.5,0.0) scale=(0.7,0.7) rot=0.0 | name="mcActivate" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 5286: sprite_5286 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=4 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+      f1 d=3 cid=5285 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(57.2, 11.35, 32.1, 40.85)
+  f1 d=30 cid=3761 pos=(17.5,55.0) scale=(0.7,0.7) rot=0.0 | name="mcBlockedIcon" box=(-16.36, -16.36, 32.71, 32.71)
+    === SPRITE 3761: sprite_3761 | frames=1 | box=(-16.36, -16.36, 32.71, 32.71) ===
+      f1 d=1 cid=3760 pos=(0.0,0.0) scale=(0.1695,0.1695) rot=0.0 | box=(-96.5, -96.5, 193.0, 193.0)
+  f1 d=32 cid=5288 pos=(2.5,0.0) scale=(0.7,0.7) rot=0.0 | name="mcDeactivate" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 5288: sprite_5288 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=4 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+      f1 d=3 cid=5287 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(12.8, 44.95, 32.05, 40.85)
+  f1 d=36 cid=5289 pos=(17.5,55.0) scale=(0.7,0.7) rot=0.0 | name="mcBullets" box=(-15.0, -15.15, 30.0, 30.0)
+    === SPRITE 5289: sprite_5289 | frames=1 | box=(-15.0, -15.15, 30.0, 30.0) ===
+      f1 d=1 cid=2176 pos=(0.0,-0.15) scale=(0.3,0.3) rot=0.0 | box=(-50.0, -50.0, 100.0, 100.0)
+      f1 d=4 cid=3755 pos=(0.0,0.0) scale=(0.3862,0.3862) rot=0.0 | box=(-33.65, -33.65, 67.35, 67.35)
+  f1 d=41 cid=5290 pos=(17.5,55.0) scale=(0.7,0.7) rot=0.0 | name="mcEnergy" box=(-14.7, -15.15, 30.0, 30.0)
+    === SPRITE 5290: sprite_5290 | frames=1 | box=(-14.7, -15.15, 30.0, 30.0) ===
+      f1 d=1 cid=568 pos=(0.3,-0.15) scale=(0.3,0.3) rot=0.0 | box=(-50.0, -50.0, 100.0, 100.0)
+      f1 d=4 cid=3755 pos=(0.0,0.0) scale=(0.3858,0.3858) rot=0.0 | box=(-33.65, -33.65, 67.35, 67.35)
+  f1 d=46 cid=5291 pos=(17.5,55.0) scale=(0.7,0.7) rot=0.0 | name="mcRockets" box=(-14.87, -14.88, 30.04, 30.04)
+    === SPRITE 5291: sprite_5291 | frames=1 | box=(-14.87, -14.88, 30.04, 30.04) ===
+      f1 d=1 cid=2178 pos=(0.0,0.0) scale=(0.3004,0.3004) rot=0.0 | box=(-49.5, -49.55, 100.0, 100.0)
+      f1 d=4 cid=3755 pos=(0.0,0.0) scale=(0.3858,0.3858) rot=0.0 | box=(-33.65, -33.65, 67.35, 67.35)
+  f1 d=51 cid=3756 pos=(17.5,55.0) scale=(0.7,0.7) rot=0.0 | name="mcRange" box=(-15.0, -15.0, 30.0, 30.0)
+    === SPRITE 3756: sprite_3756 | frames=1 | box=(-15.0, -15.0, 30.0, 30.0) ===
+      f1 d=2 cid=3753 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-15.0, -15.0, 30.0, 30.0)
+      f1 d=3 cid=3755 pos=(0.0,0.0) scale=(0.3858,0.3858) rot=0.0 | box=(-33.65, -33.65, 67.35, 67.35)
+  f1 d=55 cid=3758 pos=(17.5,55.0) scale=(0.7,0.7) rot=0.0 | name="mcRetreat" box=(-15.0, -15.0, 30.0, 30.0)
+    === SPRITE 3758: sprite_3758 | frames=1 | box=(-15.0, -15.0, 30.0, 30.0) ===
+      f1 d=2 cid=3757 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(-15.0, -15.0, 30.0, 30.0)
+      f1 d=3 cid=3755 pos=(0.0,0.0) scale=(0.3858,0.3858) rot=0.0 | box=(-33.65, -33.65, 67.35, 67.35)
+  f1 d=59 cid=5292 pos=(17.5,55.0) scale=(0.7,0.7) rot=0.0 | name="mcNotEnoughHP" box=(-15.03, -15.0, 30.13, 30.02)
+    === SPRITE 5292: sprite_5292 | frames=1 | box=(-15.03, -15.0, 30.13, 30.02) ===
+      f1 d=1 cid=379 pos=(15.45,-16.8) scale=(0.1041,0.4027) rot=0.0 | box=(-292.75, 4.5, 288.2, 74.5)
+      f1 d=2 cid=31 pos=(0.15,-0.05) scale=(0.2991,0.2991) rot=0.0 | box=(-50.0, -50.0, 100.0, 100.0)
+      f1 d=5 cid=3755 pos=(0.0,0.0) scale=(0.3858,0.3858) rot=0.0 | box=(-33.65, -33.65, 67.35, 67.35)
+  f1 d=65 cid=5294 pos=(2.5,0.0) scale=(0.7,0.7) rot=0.0 | name="mcMechDestroyed" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 5294: sprite_5294 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=4 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+      f1 d=3 cid=5293 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(9.15, 9.2, 81.7, 81.65)
+  f1 d=69 cid=4 pos=(2.5,0.0) scale=(0.7,0.7) rot=0.0 | name="mouseHitArea" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+
+=== SPRITE 5377: net.battleMechsMulti.mobiles.buttons.BMButton_pictureC | frames=1 | box=(0.0, 0.0, 113.7, 113.1) ===
+  f1 d=1 cid=5376 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcBackground" box=(0.0, 0.0, 113.7, 113.1)
+    === SPRITE 5376: sprite_5376 | frames=1 | box=(0.0, 0.0, 113.7, 113.1) ===
+      f1 d=1 cid=5375 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 113.7, 113.1)
+  f1 d=3 cid=4 pos=(19.0,18.5) scale=(0.7501,0.7501) rot=0.0 | name="pictureSizer" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=5 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="pictureHolder"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+  f1 d=7 cid=5330 pos=(0.0,0.0) scale=(1.137,1.131) rot=0.0 | name="mouseOverEffect" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 5330: sprite_5330 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=5329 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=9 cid=5332 pos=(0.0,0.0) scale=(1.137,1.131) rot=0.0 | name="selectedEffect" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 5332: sprite_5332 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=5331 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=11 cid=5334 pos=(0.0,0.0) scale=(1.137,1.131) rot=0.0 | name="disabledEffect" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 5334: sprite_5334 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=5333 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=13 cid=4 pos=(0.0,0.0) scale=(1.137,1.131) rot=0.0 | name="mouseHitArea" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+
+=== SPRITE 5374: net.battleMechsMulti.mobiles.buttons.BMButton_pictureD | frames=1 | box=(0.0, 0.0, 113.7, 113.1) ===
+  f1 d=1 cid=5369 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcBackground" box=(0.0, 0.0, 113.7, 113.1)
+    === SPRITE 5369: sprite_5369 | frames=1 | box=(0.0, 0.0, 113.7, 113.1) ===
+      f1 d=1 cid=5368 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 113.7, 113.1)
+  f1 d=3 cid=4 pos=(18.5,17.5) scale=(0.7599,0.7599) rot=0.0 | name="pictureSizer" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=5 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="pictureHolder"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+  f1 d=7 cid=5330 pos=(0.0,0.0) scale=(1.137,1.131) rot=0.0 | name="mouseOverEffect" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 5330: sprite_5330 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=5329 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=9 cid=5332 pos=(0.0,0.0) scale=(1.137,1.131) rot=0.0 | name="selectedEffect" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 5332: sprite_5332 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=5331 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=11 cid=5334 pos=(0.0,0.0) scale=(1.137,1.131) rot=0.0 | name="disabledEffect" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 5334: sprite_5334 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=5333 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=13 cid=4 pos=(0.0,0.0) scale=(1.137,1.131) rot=0.0 | name="mouseHitArea" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+
+=== SPRITE 5373: net.battleMechsMulti.mobiles.buttons.BMButton_pictureE | frames=1 | box=(0.0, 0.0, 113.7, 113.1) ===
+  f1 d=1 cid=5372 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcBackground" box=(0.0, 0.0, 113.7, 113.1)
+    === SPRITE 5372: sprite_5372 | frames=1 | box=(0.0, 0.0, 113.7, 113.1) ===
+      f1 d=1 cid=5371 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 113.7, 113.1)
+  f1 d=3 cid=4 pos=(15.0,14.5) scale=(0.8355,0.8355) rot=0.0 | name="pictureSizer" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=5 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="pictureHolder"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+  f1 d=7 cid=5330 pos=(0.0,0.0) scale=(1.137,1.131) rot=0.0 | name="mouseOverEffect" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 5330: sprite_5330 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=5329 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=9 cid=5332 pos=(0.0,0.0) scale=(1.137,1.131) rot=0.0 | name="selectedEffect" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 5332: sprite_5332 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=5331 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=11 cid=5334 pos=(0.0,0.0) scale=(1.137,1.131) rot=0.0 | name="disabledEffect" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 5334: sprite_5334 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=5333 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=13 cid=4 pos=(0.0,0.0) scale=(1.137,1.131) rot=0.0 | name="mouseHitArea" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+
+=== SPRITE 5354: net.battleMechsMulti.mobiles.buttons.BMButton_pictureI | frames=1 | box=(0.0, 0.0, 113.7, 113.1) ===
+  f1 d=1 cid=5353 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="mcBackground" box=(0.0, 0.0, 113.7, 113.1)
+    === SPRITE 5353: sprite_5353 | frames=1 | box=(0.0, 0.0, 113.7, 113.1) ===
+      f1 d=1 cid=5352 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 113.7, 113.1)
+  f1 d=3 cid=4 pos=(20.0,19.5) scale=(0.7353,0.7353) rot=0.0 | name="pictureSizer" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=5 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="pictureHolder"
+    === SPRITE 5: sprite_5 | frames=1 | box=None ===
+  f1 d=7 cid=5330 pos=(0.0,0.0) scale=(1.137,1.131) rot=0.0 | name="mouseOverEffect" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 5330: sprite_5330 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=5329 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=9 cid=5332 pos=(0.0,0.0) scale=(1.137,1.131) rot=0.0 | name="selectedEffect" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 5332: sprite_5332 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=5331 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=11 cid=5334 pos=(0.0,0.0) scale=(1.137,1.131) rot=0.0 | name="disabledEffect" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 5334: sprite_5334 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=5333 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+  f1 d=13 cid=4 pos=(0.0,0.0) scale=(1.137,1.131) rot=0.0 | name="mouseHitArea" box=(0.0, 0.0, 100.0, 100.0)
+    === SPRITE 4: sprite_4 | frames=1 | box=(0.0, 0.0, 100.0, 100.0) ===
+      f1 d=1 cid=3 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 100.0, 100.0)
+
+[MISSING SPRITE] mcOverheat (sid=None)
+=== SPRITE 5210: icon_actionPoint | frames=1 | box=(0.0, 0.0, 30.0, 30.0) ===
+  f1 d=1 cid=401 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 30.0, 30.0)
+  f1 d=2 cid=3741 pos=(15.0,15.0) scale=(0.1743,0.1743) rot=0.0 | box=(-70.6, -70.55, 141.2, 141.15)
+
+[MISSING SPRITE] mcActionErrorMessageBackground (sid=None)
+=== SPRITE 3806: BMAutoplayAndGameSpeedPanel2 | frames=1 | box=(0.0, -35.09, 228.34, 93.08) ===
+  f1 d=1 cid=926 pos=(74.5,0.0) scale=(0.804,0.8887) rot=0.0 | name="btnAutopilotOff" cls=BMUserAutopilotOffButton box=(0.0, 0.0, 85.7, 65.25)
+    === SPRITE 926: BMUserAutopilotOffButton | frames=4 | box=(0.0, 0.0, 85.7, 65.25) ===
+      [FrameLabel f1] "up"
+      f1 d=1 cid=905 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 85.7, 65.25)
+      f1 d=2 cid=921 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(3.25, 2.5, 78.95, 60.1)
+      f1 d=3 cid=922 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(30.8, 16.45, 24.15, 33.0)
+      f1 d=4 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="txtPlaceHolder"
+  f1 d=8 cid=928 pos=(0.0,0.0) scale=(0.804,0.8887) rot=0.0 | name="btnX2Speed" cls=BMGameX2SpeedButton box=(0.0, 0.0, 85.7, 65.25)
+    === SPRITE 928: BMGameX2SpeedButton | frames=4 | box=(0.0, 0.0, 85.7, 65.25) ===
+      [FrameLabel f1] "up"
+      f1 d=1 cid=905 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 85.7, 65.25)
+      f1 d=2 cid=921 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(3.25, 2.5, 78.95, 60.1)
+      f1 d=3 cid=927 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(15.1, 17.95, 56.05, 29.35)
+      f1 d=4 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="txtPlaceHolder"
+  f1 d=15 cid=930 pos=(74.5,0.0) scale=(0.804,0.8887) rot=0.0 | name="btnAutopilotOn" cls=BMUserAutopilotOnButton box=(0.0, 0.0, 85.7, 65.25)
+    === SPRITE 930: BMUserAutopilotOnButton | frames=4 | box=(0.0, 0.0, 85.7, 65.25) ===
+      [FrameLabel f1] "up"
+      f1 d=1 cid=905 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 85.7, 65.25)
+      f1 d=2 cid=921 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(3.25, 2.5, 78.95, 60.1)
+      f1 d=3 cid=929 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(30.6, 16.45, 30.4, 32.2)
+      f1 d=4 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="txtPlaceHolder"
+  f1 d=22 cid=932 pos=(0.0,0.0) scale=(0.804,0.8888) rot=0.0 | name="btnX1Speed" cls=BMGameX1SpeedButton box=(0.0, 0.0, 85.7, 65.25)
+    === SPRITE 932: BMGameX1SpeedButton | frames=4 | box=(0.0, 0.0, 85.7, 65.25) ===
+      [FrameLabel f1] "up"
+      f1 d=1 cid=905 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 85.7, 65.25)
+      f1 d=2 cid=921 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(3.25, 2.5, 78.95, 60.1)
+      f1 d=3 cid=931 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(18.6, 18.0, 47.35, 29.3)
+      f1 d=4 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="txtPlaceHolder"
+  f1 d=29 cid=933 pos=(108.65,2.45) scale=(1.0,1.0) rot=0.0 | name="mcUserAutopilotArrow" box=(0.0, -37.54, 119.69, 75.08)
+    === SPRITE 933: sprite_933 | frames=1 | box=(0.0, -37.54, 119.69, 75.08) ===
+      f1 d=1 cid=101 pos=(0.0,0.0) scale=(0.4779,0.4779) rot=0.0 | name="mcArrow" box=(0.0, -78.55, 250.45, 157.1)
+
+=== SPRITE 932: BMGameX1SpeedButton | frames=4 | box=(0.0, 0.0, 85.7, 65.25) ===
+  [FrameLabel f1] "up"
+  f1 d=1 cid=905 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 85.7, 65.25)
+  f1 d=2 cid=921 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(3.25, 2.5, 78.95, 60.1)
+  f1 d=3 cid=931 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(18.6, 18.0, 47.35, 29.3)
+  f1 d=4 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="txtPlaceHolder"
+  [FrameLabel f2] "over"
+  f2 d=2 cid=923 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(3.25, 2.5, 78.95, 60.1)
+  [FrameLabel f3] "hit"
+  f3 d=2 cid=924 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(3.25, 2.5, 78.95, 60.1)
+  [FrameLabel f4] "disabled"
+  f4 d=2 cid=925 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 85.7, 65.25)
+  f4 d=6 cid=911 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(2.25, 2.1, 81.2, 61.05)
+
+=== SPRITE 928: BMGameX2SpeedButton | frames=4 | box=(0.0, 0.0, 85.7, 65.25) ===
+  [FrameLabel f1] "up"
+  f1 d=1 cid=905 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 85.7, 65.25)
+  f1 d=2 cid=921 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(3.25, 2.5, 78.95, 60.1)
+  f1 d=3 cid=927 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(15.1, 17.95, 56.05, 29.35)
+  f1 d=4 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="txtPlaceHolder"
+  [FrameLabel f2] "over"
+  f2 d=2 cid=923 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(3.25, 2.5, 78.95, 60.1)
+  [FrameLabel f3] "hit"
+  f3 d=2 cid=924 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(3.25, 2.5, 78.95, 60.1)
+  [FrameLabel f4] "disabled"
+  f4 d=2 cid=925 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 85.7, 65.25)
+  f4 d=6 cid=911 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(2.25, 2.1, 81.2, 61.05)
+
+=== SPRITE 930: BMUserAutopilotOnButton | frames=4 | box=(0.0, 0.0, 85.7, 65.25) ===
+  [FrameLabel f1] "up"
+  f1 d=1 cid=905 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 85.7, 65.25)
+  f1 d=2 cid=921 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(3.25, 2.5, 78.95, 60.1)
+  f1 d=3 cid=929 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(30.6, 16.45, 30.4, 32.2)
+  f1 d=4 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="txtPlaceHolder"
+  [FrameLabel f2] "over"
+  f2 d=2 cid=923 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(3.25, 2.5, 78.95, 60.1)
+  [FrameLabel f3] "hit"
+  f3 d=2 cid=924 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(3.25, 2.5, 78.95, 60.1)
+  [FrameLabel f4] "disabled"
+  f4 d=2 cid=925 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 85.7, 65.25)
+  f4 d=6 cid=911 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(2.25, 2.1, 81.2, 61.05)
+
+=== SPRITE 926: BMUserAutopilotOffButton | frames=4 | box=(0.0, 0.0, 85.7, 65.25) ===
+  [FrameLabel f1] "up"
+  f1 d=1 cid=905 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 85.7, 65.25)
+  f1 d=2 cid=921 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(3.25, 2.5, 78.95, 60.1)
+  f1 d=3 cid=922 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(30.8, 16.45, 24.15, 33.0)
+  f1 d=4 cid=5 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | name="txtPlaceHolder"
+  [FrameLabel f2] "over"
+  f2 d=2 cid=923 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(3.25, 2.5, 78.95, 60.1)
+  [FrameLabel f3] "hit"
+  f3 d=2 cid=924 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(3.25, 2.5, 78.95, 60.1)
+  [FrameLabel f4] "disabled"
+  f4 d=2 cid=925 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(0.0, 0.0, 85.7, 65.25)
+  f4 d=6 cid=911 pos=(0.0,0.0) scale=(1.0,1.0) rot=0.0 | box=(2.25, 2.1, 81.2, 61.05)
