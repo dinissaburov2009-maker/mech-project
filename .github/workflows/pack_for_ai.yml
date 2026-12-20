@@ -2,6 +2,20 @@ name: Pack AI Context
 
 on:
   workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'index.html'
+      - 'css/**'
+      - 'js/**'
+      - 'data/items.json'
+      - 'sorted/**'
+      - 'sort_assets.py'
+      - '.github/workflows/pack-ai.yml'
+
+concurrency:
+  group: pack-ai-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -12,78 +26,73 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Set up Python
+      - name: Setup Python and Pillow
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Install Pillow for UI contact sheets
-        run: pip install --quiet pillow
+      - name: Install dependencies
+        run: python3 -m pip install --upgrade pip pillow
 
-      - name: Build ai_packs/
+      - name: Generate AI context packs and sprite contact sheets
         run: |
-          python3 - << 'PYEOF'
+          cat << 'PYEOF' > /tmp/pack_ai.py
+          import datetime
+          import glob
+          import json
+          import math
           import os
           import re
-          import json
-          import glob
+          import shutil
+          import subprocess
           from PIL import Image, ImageDraw, ImageFont
 
-          OUT_DIR = "ai_packs"
+          ROOT = os.getcwd()
+          OUT_DIR = os.path.join(ROOT, "ai_packs")
+          SCRIPTS_ROOT = os.path.join(ROOT, "extracted", "bmmClientCC", "script", "scripts")
+
+          shutil.rmtree(OUT_DIR, exist_ok=True)
           os.makedirs(OUT_DIR, exist_ok=True)
 
+          def git_info():
+              try:
+                  sha = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True).strip()
+                  msg = subprocess.check_output(["git", "log", "-1", "--pretty=%s"], text=True).strip()
+                  return f"{sha} ({msg})"
+              except Exception:
+                  return "unknown"
 
-          def find_as_root():
-              for root, dirs, files in os.walk("extracted/bmmClientCC"):
-                  if "BMScreenBattle.as" in files:
-                      return os.path.dirname(os.path.dirname(os.path.dirname(root)))
-              for cand in (
-                  "extracted/bmmClientCC/scripts",
-                  "extracted/bmmClientCC/script/scripts",
-                  "extracted/bmmClientCC",
-              ):
-                  if os.path.isdir(os.path.join(cand, "net")):
-                      return cand
-              return "extracted/bmmClientCC/scripts"
+          NOW_UTC = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+          GIT_HEAD = git_info()
 
+          def read_text(rel_path):
+              full = os.path.join(ROOT, rel_path)
+              if not os.path.isfile(full):
+                  return None
+              with open(full, "r", encoding="utf-8", errors="replace") as f:
+                  return f.read()
 
-          AS_ROOT = find_as_root()
-          print("Detected AS_ROOT:", AS_ROOT)
-
-
-          def write_files_pack(out_name, paths):
-              seen = set()
-              ordered = []
-              for p in paths:
-                  norm = p.replace("\\", "/")
-                  if os.path.isfile(norm) and norm not in seen:
-                      seen.add(norm)
-                      ordered.append(norm)
-
-              out_path = os.path.join(OUT_DIR, out_name)
-              with open(out_path, "w", encoding="utf-8") as out:
-                  out.write(f"# PACK: {out_name} | FILES: {len(ordered)} | AS_ROOT: {AS_ROOT}\n\n")
-                  for p in ordered:
-                      out.write(f"{'=' * 70}\nFILE: {p}\n{'=' * 70}\n")
-                      try:
-                          with open(p, "r", encoding="utf-8", errors="ignore") as f:
-                              out.write(f.read())
-                      except Exception as e:
-                          out.write(f"[READ ERROR: {e}]\n")
-                      out.write("\n\n")
+          def write_pack(filename, header, sections):
+              out_path = os.path.join(OUT_DIR, filename)
+              with open(out_path, "w", encoding="utf-8") as f:
+                  f.write("=" * 80 + "\n")
+                  f.write(f"{header}\n")
+                  f.write(f"Generated: {NOW_UTC} | Commit: {GIT_HEAD}\n")
+                  f.write("=" * 80 + "\n\n")
+                  for title, body in sections:
+                      f.write("\n" + "#" * 80 + "\n")
+                      f.write(f"# FILE: {title}\n")
+                      f.write("#" * 80 + "\n")
+                      f.write(body if body.endswith("\n") else body + "\n")
               size_kb = os.path.getsize(out_path) / 1024.0
-              print(f"Created {out_path} ({len(ordered)} files, {size_kb:.1f} KB)")
+              print(f"Wrote {filename}: {size_kb:.1f} KB")
 
-
-          def collect_globs(patterns):
-              res = []
-              for pat in patterns:
-                  res.extend(sorted(glob.glob(os.path.join(AS_ROOT, pat), recursive=True)))
-              return res
-
-
-          # 1. Project code
+          # ------------------------------------------------------------------
+          # 1. 01_PROJECT_CODE.txt
+          # ------------------------------------------------------------------
           project_files = [
               "index.html",
               "css/style.css",
@@ -100,68 +109,149 @@ jobs:
               "js/main.js",
               "sort_assets.py",
               ".github/workflows/extract-assets.yml",
-              ".github/workflows/sort.yml",
+              ".github/workflows/sort-assets.yml",
+              ".github/workflows/pack-ai.yml",
           ]
-          write_files_pack("01_PROJECT_CODE.txt", project_files)
+          toc_lines = []
+          code_sections = []
+          for rel in project_files:
+              txt = read_text(rel)
+              if txt is None:
+                  toc_lines.append(f"- [MISSING] {rel}")
+                  continue
+              lines = txt.count("\n") + 1
+              toc_lines.append(f"- {rel} ({lines} lines, {len(txt.encode('utf-8'))} bytes)")
+              code_sections.append((rel, txt))
 
-          # 2. Compact sorted catalogs + audio list
-          ui_cat = {}
-          mp_cat = {"images": {}, "sprites": {}}
-          cat_out = os.path.join(OUT_DIR, "02_UI_CATALOGS.txt")
-          with open(cat_out, "w", encoding="utf-8") as out:
-              if os.path.isfile("sorted/ui_catalog.json"):
-                  with open("sorted/ui_catalog.json", "r", encoding="utf-8") as f:
-                      ui_cat = json.load(f)
-                  out.write(f"=== sorted/ui_catalog.json ({len(ui_cat)} entries) ===\n")
-                  for k in sorted(ui_cat.keys()):
-                      v = ui_cat[k]
-                      files = v.get("files") or []
-                      sample = files[0] if files else ""
-                      out.write(
-                          f"{k} | cat={v.get('category','')} | src={v.get('source','')} "
-                          f"| frames={v.get('frames',1)} | sample={sample}\n"
+          write_pack(
+              "01_PROJECT_CODE.txt",
+              "SUPER MECHS WEB — 01 PROJECT CODE (13 CORE FILES + WORKFLOWS)",
+              [("TABLE OF CONTENTS", "\n".join(toc_lines))] + code_sections,
+          )
+
+          # ------------------------------------------------------------------
+          # 2. 02_UI_CATALOGS.txt
+          # ------------------------------------------------------------------
+          cat_sections = []
+
+          for json_rel in [
+              "sorted/ui_catalog.json",
+              "sorted/catalog.json",
+              "sorted/menu_parts_catalog.json",
+          ]:
+              txt = read_text(json_rel)
+              if txt is not None:
+                  cat_sections.append((json_rel, txt))
+              else:
+                  cat_sections.append((json_rel, "[NOT FOUND]"))
+
+          # Inventory of sorted/menu_parts with dimensions
+          menu_parts_lines = []
+          for sub in ["sprites", "images"]:
+              folder = os.path.join(ROOT, "sorted", "menu_parts", sub)
+              if os.path.isdir(folder):
+                  files = sorted(
+                      [x for x in os.listdir(folder) if x.lower().endswith(".png")],
+                      key=lambda n: (int(os.path.splitext(n)[0]) if os.path.splitext(n)[0].isdigit() else 10**9, n),
+                  )
+                  menu_parts_lines.append(f"[sorted/menu_parts/{sub}] total={len(files)}")
+                  for fn in files:
+                      fp = os.path.join(folder, fn)
+                      try:
+                          with Image.open(fp) as im:
+                              w, h = im.size
+                          menu_parts_lines.append(f"  {fn}: {w}x{h}")
+                      except Exception:
+                          menu_parts_lines.append(f"  {fn}: invalid")
+          cat_sections.append(("sorted/menu_parts (dimensions)", "\n".join(menu_parts_lines) or "[EMPTY]"))
+
+          # Directory trees for sorted/backgrounds, sorted/effects, sorted/items, sorted/audio, data/item_images
+          tree_lines = []
+          for rel_dir in [
+              "sorted/backgrounds",
+              "sorted/effects",
+              "sorted/items",
+              "sorted/audio",
+              "data/item_images",
+          ]:
+              full_dir = os.path.join(ROOT, rel_dir)
+              if not os.path.isdir(full_dir):
+                  tree_lines.append(f"[{rel_dir}] NOT FOUND")
+                  continue
+              entries = []
+              for root_d, dirs, files in os.walk(full_dir):
+                  dirs.sort()
+                  files.sort()
+                  rel_sub = os.path.relpath(root_d, ROOT).replace("\\", "/")
+                  if files:
+                      if len(files) > 12 and all(os.path.splitext(f)[0].isdigit() for f in files):
+                          entries.append(f"  {rel_sub}/ -> {len(files)} frames ({files[0]} .. {files[-1]})")
+                      else:
+                          for fn in files:
+                              entries.append(f"  {rel_sub}/{fn}")
+              tree_lines.append(f"[{rel_dir}] entries={len(entries)}")
+              tree_lines.extend(entries)
+          cat_sections.append(("ASSET FOLDERS INVENTORY", "\n".join(tree_lines)))
+
+          # Compact summary of data/items.json
+          items_raw = read_text("data/items.json")
+          if items_raw:
+              try:
+                  items_data = json.loads(items_raw)
+                  items_list = items_data.get("items", items_data if isinstance(items_data, list) else [])
+                  by_type = {}
+                  item_rows = []
+                  for it in items_list:
+                      t = str(it.get("type", "UNKNOWN"))
+                      by_type[t] = by_type.get(t, 0) + 1
+                      item_rows.append(
+                          f"id={it.get('id')} | type={t} | elem={it.get('element', '-')} | "
+                          f"name={it.get('name')} | sprite={it.get('spritesMap', '-')}"
                       )
-                  out.write("\n")
+                  summary = [
+                      f"version={items_data.get('version', '?') if isinstance(items_data, dict) else '?'}",
+                      f"total={len(items_list)}",
+                      "by_type: " + ", ".join(f"{k}={v}" for k, v in sorted(by_type.items())),
+                      "",
+                  ] + item_rows
+                  cat_sections.append(("data/items.json (SUMMARY)", "\n".join(summary)))
+              except Exception as e:
+                  cat_sections.append(("data/items.json (ERROR)", str(e)))
 
-              if os.path.isfile("sorted/menu_parts_catalog.json"):
-                  with open("sorted/menu_parts_catalog.json", "r", encoding="utf-8") as f:
-                      mp_cat = json.load(f)
-                  imgs = mp_cat.get("images") or {}
-                  sprs = mp_cat.get("sprites") or {}
-                  out.write(f"=== sorted/menu_parts_catalog.json (images={len(imgs)}, sprites={len(sprs)}) ===\n")
-                  for k in sorted(imgs.keys()):
-                      v = imgs[k]
-                      out.write(f"IMG {k} | src={v.get('source','')} | file={v.get('file','')}\n")
-                  for k in sorted(sprs.keys()):
-                      v = sprs[k]
-                      files = v.get("files") or []
-                      sample = files[0] if files else ""
-                      out.write(f"SPR {k} | src={v.get('source','')} | frames={v.get('frames',1)} | sample={sample}\n")
-                  out.write("\n")
+          symbols_txt = read_text("extracted/bmmClientCC/symbolClass/symbols.csv")
+          if symbols_txt is not None:
+              cat_sections.append(("extracted/bmmClientCC/symbolClass/symbols.csv", symbols_txt))
 
-              if os.path.isfile("sorted/catalog.json"):
-                  with open("sorted/catalog.json", "r", encoding="utf-8") as f:
-                      sc = json.load(f)
-                  out.write(f"=== sorted/catalog.json ({len(sc)} entries) ===\n")
-                  for k in sorted(sc.keys()):
-                      v = sc[k]
-                      out.write(f"{k} | cat={v.get('category','')} | img={v.get('img','')} | frames={v.get('frames',1)}\n")
-                  out.write("\n")
+          write_pack(
+              "02_UI_CATALOGS.txt",
+              "SUPER MECHS WEB — 02 UI CATALOGS, MENU PARTS, ASSETS & ITEMS SUMMARY",
+              cat_sections,
+          )
 
-              for folder in ("sorted/audio/music", "sorted/audio/sfx"):
-                  if os.path.isdir(folder):
-                      files = sorted(os.listdir(folder))
-                      out.write(f"=== {folder} ({len(files)} files) ===\n")
-                      for fn in files:
-                          out.write(f"{fn}\n")
-                      out.write("\n")
+          # ------------------------------------------------------------------
+          # 3..6 AS3 PACKS
+          # ------------------------------------------------------------------
+          def collect_as3_sections(patterns):
+              found = []
+              seen = set()
+              if not os.path.isdir(SCRIPTS_ROOT):
+                  return [("WARNING", f"Directory not found: {SCRIPTS_ROOT}")]
+              for pat in patterns:
+                  full_pat = os.path.join(SCRIPTS_ROOT, pat)
+                  matches = sorted(glob.glob(full_pat, recursive=True))
+                  for m in matches:
+                      if os.path.isfile(m) and m not in seen:
+                          seen.add(m)
+                          rel = os.path.relpath(m, SCRIPTS_ROOT).replace("\\", "/")
+                          with open(m, "r", encoding="utf-8", errors="replace") as f:
+                              found.append((rel, f.read()))
+              return found
 
-          print(f"Created {cat_out} ({os.path.getsize(cat_out)/1024.0:.1f} KB)")
-
-          # 3-6. AS3 Stage packs
-          stage1_as = collect_globs([
-              "net/battleMechsMulti/screens/BMScreenBattle*.as",
-              "net/battleMechsMulti/screens/battle/*.as",
+          stage1_patterns = [
+              "net/battleMechsMulti/screens/BMScreenBattle.as",
+              "net/battleMechsMulti/screens/BMScreenBattleInterface*.as",
+              "net/battleMechsMulti/screens/BMScreenBattleOptions.as",
+              "net/battleMechsMulti/screens/battle/**/*.as",
               "net/battleMechsMulti/mobiles/BMActionRange.as",
               "net/battleMechsMulti/mobiles/BMBar*.as",
               "net/battleMechsMulti/mobiles/BMFlyingNumber.as",
@@ -169,218 +259,259 @@ jobs:
               "net/battleMechsMulti/mobiles/BMMechBattleData.as",
               "net/battleMechsMulti/mobiles/BMMechBattleTooltip.as",
               "net/battleMechsMulti/mobiles/buttons/*.as",
-              "**/*Autoplay*.as",
-              "**/*GameSpeed*.as",
               "BMBar*.as",
               "BMRoundBar.as",
-              "mcClock*.as",
+              "mcRoundBarFill_*.as",
               "mcAction*.as",
-              "mcBlankBattle*.as",
+              "icon_actionPoint.as",
+              "mcBaseMapEnemyHPBar.as",
+              "mcBlankBattleButton.as",
               "mcMechEquipment*.as",
               "mcMechShadow.as",
-              "mcBaseMap*.as",
-              "mcMapBorder*.as",
-              "mcStepNumberLine*.as",
-              "mcGuideArrowHollow*.as",
-              "mcToolTip*.as",
-              "icon_actionPoint.as",
-              "screenBattleInterfaceTop*.as",
-              "bmmClientCC_fla/mcBarFill*.as",
-              "bmmClientCC_fla/mcMechBattleTooltip*.as",
-              "bmmClientCC_fla/mcButtonRegularBackgrounds*.as",
-              "bmmClientCC_fla/mcActionPoint*.as",
-              "bmmClientCC_fla/mcClock*.as",
-          ])
-          write_files_pack("03_AS3_STAGE1_BATTLE_UI.txt", stage1_as)
+              "screenBattleInterfaceTop_resistanceFlag.as",
+              "BMAutoplay*.as",
+              "BMUserAutopilot*.as",
+              "BMGameX*SpeedButton.as",
+              "clockNumber*.as",
+          ]
+          write_pack(
+              "03_AS3_STAGE1_BATTLE.txt",
+              "SUPER MECHS WEB — 03 AS3 STAGE 1 (BATTLE SCREEN, HUD, BUTTONS, TIMER)",
+              collect_as3_sections(stage1_patterns),
+          )
 
-          stage2_as = collect_globs([
+          stage2_patterns = [
               "net/battleMechsMulti/mobiles/BMMechView.as",
               "net/battleMechsMulti/mobiles/BMMechStructure.as",
               "net/battleMechsMulti/mobiles/BMMechDrone.as",
-              "net/battleMechsMulti/mobiles/mechView/*.as",
+              "net/battleMechsMulti/mobiles/mechView/**/*.as",
               "net/battleMechsMulti/managers/BMEffecstManager.as",
               "net/battleMechsMulti/managers/BMSoundManager.as",
-              "net/battleMechsMulti/mobiles/effects/*.as",
+              "net/battleMechsMulti/mobiles/effects/**/*.as",
               "mcMechHologramEffect.as",
-          ])
-          write_files_pack("04_AS3_STAGE2_MECH_FX_SFX.txt", stage2_as)
+              "defaultDamageDecal*.as",
+          ]
+          write_pack(
+              "04_AS3_STAGE2_MECH_FX_SFX.txt",
+              "SUPER MECHS WEB — 04 AS3 STAGE 2 (MECH VIEW, DECALS, DEATHS, FX, SFX)",
+              collect_as3_sections(stage2_patterns),
+          )
 
-          stage3_as = collect_globs([
-              "net/battleMechsMulti/screens/workshop/*.as",
-              "net/battleMechsMulti/screens/hanger/upgrade/*.as",
-              "net/battleMechsMulti/screens/mechBuilds/*.as",
-              "net/battleMechsMulti/screens/inventory/*.as",
-              "net/battleMechsMulti/screens/itemCards/*.as",
-              "net/battleMechsMulti/mobiles/itemProperties/*.as",
-              "net/battleMechsMulti/mobiles/itemComparison/*.as",
-              "net/battleMechsMulti/mobiles/itemList/*.as",
-              "net/battleMechsMulti/mobiles/dropdownList/*.as",
+          stage3_patterns = [
+              "net/battleMechsMulti/screens/workshop/**/*.as",
+              "net/battleMechsMulti/mobiles/itemProperties/**/*.as",
+              "net/battleMechsMulti/mobiles/itemComparison/**/*.as",
+              "net/battleMechsMulti/mobiles/itemList/**/*.as",
+              "net/battleMechsMulti/mobiles/dropdownList/**/*.as",
               "net/battleMechsMulti/mobiles/BMItemData.as",
               "net/battleMechsMulti/mobiles/BMPlayerItemData*.as",
               "net/battleMechsMulti/managers/BMDraggingManager.as",
-              "net/battleMechsMulti/managers/upgrade/*.as",
+              "net/battleMechsMulti/managers/upgrade/**/*.as",
+              "net/battleMechsMulti/screens/hanger/**/*.as",
+              "net/battleMechsMulti/screens/inventory/**/*.as",
+              "net/battleMechsMulti/screens/itemCards/**/*.as",
+              "net/battleMechsMulti/screens/mechBuilds/**/*.as",
               "BMWorkshop*.as",
               "BMMechBuildBtn.as",
               "btnOpenMechBuilds.as",
               "pickMechButton.as",
-          ])
-          write_files_pack("05_AS3_STAGE3_WORKSHOP.txt", stage3_as)
+          ]
+          write_pack(
+              "05_AS3_STAGE3_WORKSHOP.txt",
+              "SUPER MECHS WEB — 05 AS3 STAGE 3 (WORKSHOP, HANGAR, UPGRADES, INVENTORY)",
+              collect_as3_sections(stage3_patterns),
+          )
 
-          stage456_as = collect_globs([
-              "net/battleMechsMulti/screens/mainMenu/*.as",
-              "net/battleMechsMulti/screens/topBar/*.as",
-              "net/battleMechsMulti/screens/vs/*.as",
-              "net/battleMechsMulti/screens/campaignsMenu/*.as",
-              "net/battleMechsMulti/screens/missionDifficulty/*.as",
-              "net/battleMechsMulti/screens/battleResult/*.as",
-              "net/battleMechsMulti/screens/arenaShop/*.as",
-              "net/battleMechsMulti/screens/screensDirector/*.as",
+          stage456_patterns = [
+              "net/battleMechsMulti/screens/mainMenu/**/*.as",
+              "net/battleMechsMulti/screens/topBar/**/*.as",
+              "net/battleMechsMulti/screens/vs/**/*.as",
+              "net/battleMechsMulti/screens/campaignsMenu/**/*.as",
+              "net/battleMechsMulti/screens/missionDifficulty/**/*.as",
+              "net/battleMechsMulti/screens/battleResult/**/*.as",
+              "net/battleMechsMulti/screens/screensDirector/**/*.as",
               "net/battleMechsMulti/screens/BMScreenSelectBattleMechsPerPlayer.as",
               "net/battleMechsMulti/helpers/BMCampaignMechsHelper.as",
-              "net/battleMechsMulti/managers/skills/*.as",
-              "net/battleMechsMulti/managers/BMDataManager.as",
-              "net/battleMechsMulti/managers/BMClient.as",
-              "net/battleMechsMulti/mobiles/BMPlayerData.as",
-              "BMScreenBattleResult*.as",
+              "BMScreenBattleResultNextMission.as",
               "battleResult*.as",
               "BattleResult*.as",
               "missionDifficulty*.as",
-              "BMScreenTopBar*.as",
-          ])
-          write_files_pack("06_AS3_STAGE4_5_6_MENUS_SHOP_DATA.txt", stage456_as)
+              "BMScreenTopBarClone*.as",
+              "net/battleMechsMulti/screens/arenaShop/**/*.as",
+              "net/battleMechsMulti/managers/skills/**/*.as",
+              "BMBar_skillLevel*.as",
+              "net/battleMechsMulti/managers/BMDataManager.as",
+              "net/battleMechsMulti/mobiles/BMPlayerData.as",
+              "net/battleMechsMulti/managers/BMClient.as",
+          ]
+          write_pack(
+              "06_AS3_STAGE4_5_6_MENUS_SHOP_DATA.txt",
+              "SUPER MECHS WEB — 06 AS3 STAGES 4-6 (MENUS, CAMPAIGN, VS, RESULT, ARENA SHOP, DATA)",
+              collect_as3_sections(stage456_patterns),
+          )
 
-          # 7. Labeled PNG contact sheets for visual sprite-ID identification
-          RESAMPLE = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
+          # ------------------------------------------------------------------
+          # 7. PILLOW CONTACT SHEETS
+          # ------------------------------------------------------------------
+          RESAMPLE = getattr(Image, "Resampling", Image).LANCZOS
           FONT = ImageFont.load_default()
 
+          def draw_checker(img, x0, y0, w, h, step=10):
+              draw = ImageDraw.Draw(img)
+              c1 = (34, 38, 46, 255)
+              c2 = (46, 52, 62, 255)
+              for yy in range(y0, y0 + h, step):
+                  for xx in range(x0, x0 + w, step):
+                      col = c1 if (((xx - x0) // step + (yy - y0) // step) % 2 == 0) else c2
+                      draw.rectangle([xx, yy, min(xx + step, x0 + w) - 1, min(yy + step, y0 + h) - 1], fill=col)
 
-          def render_sheet(out_name, items, cols=8, cell_w=190, cell_h=170):
+          def make_sheet(items, out_name, title, cols=6, cell_w=210, cell_h=145):
+              # items: list of (label, file_path)
               if not items:
                   return
-              rows = (len(items) + cols - 1) // cols
-              sheet = Image.new("RGBA", (cols * cell_w, rows * cell_h), (24, 28, 36, 255))
+              pad = 12
+              header_h = 34
+              label_h = 28
+              rows = math.ceil(len(items) / cols)
+              sheet_w = pad + cols * (cell_w + pad)
+              sheet_h = header_h + pad + rows * (cell_h + pad)
+              sheet = Image.new("RGBA", (sheet_w, sheet_h), (18, 20, 26, 255))
               draw = ImageDraw.Draw(sheet)
-              for idx, (label, path) in enumerate(items):
+              draw.text((pad, 10), f"{title} | count={len(items)} | {NOW_UTC}", fill=(240, 200, 90, 255), font=FONT)
+
+              thumb_box_h = cell_h - label_h - 8
+              thumb_box_w = cell_w - 8
+
+              for idx, (label, fp) in enumerate(items):
                   r = idx // cols
                   c = idx % cols
-                  x0 = c * cell_w
-                  y0 = r * cell_h
-                  draw.rectangle([x0 + 2, y0 + 2, x0 + cell_w - 3, y0 + cell_h - 3], fill=(38, 45, 58, 255), outline=(85, 98, 120, 255))
+                  x = pad + c * (cell_w + pad)
+                  y = header_h + pad + r * (cell_h + pad)
+                  draw.rectangle([x, y, x + cell_w - 1, y + cell_h - 1], outline=(72, 82, 98, 255), fill=(26, 29, 36, 255))
+                  draw_checker(sheet, x + 4, y + 4, thumb_box_w, thumb_box_h, step=10)
+                  dim_str = "err"
                   try:
-                      im = Image.open(path).convert("RGBA")
-                      ow, oh = im.size
-                      max_w = cell_w - 14
-                      max_h = cell_h - 32
-                      scale = min(max_w / max(1, ow), max_h / max(1, oh), 1.0)
-                      nw = max(1, int(ow * scale))
-                      nh = max(1, int(oh * scale))
-                      if scale < 1.0:
-                          im = im.resize((nw, nh), RESAMPLE)
-                      px = x0 + (cell_w - nw) // 2
-                      py = y0 + 6 + (max_h - nh) // 2
-                      sheet.paste(im, (px, py), im)
-                      txt = f"{label} ({ow}x{oh})"
+                      with Image.open(fp) as im:
+                          im = im.convert("RGBA")
+                          ow, oh = im.size
+                          dim_str = f"{ow}x{oh}"
+                          scale = min(thumb_box_w / max(1, ow), thumb_box_h / max(1, oh), 1.0)
+                          nw = max(1, int(round(ow * scale)))
+                          nh = max(1, int(round(oh * scale)))
+                          if nw != ow or nh != oh:
+                              im = im.resize((nw, nh), RESAMPLE)
+                          px = x + 4 + (thumb_box_w - nw) // 2
+                          py = y + 4 + (thumb_box_h - nh) // 2
+                          sheet.paste(im, (px, py), im)
                   except Exception:
-                      txt = f"{label} (ERR)"
-                  draw.rectangle([x0 + 2, y0 + cell_h - 24, x0 + cell_w - 3, y0 + cell_h - 3], fill=(16, 20, 27, 255))
-                  draw.text((x0 + 6, y0 + cell_h - 20), txt[:28], fill=(240, 210, 120, 255), font=FONT)
+                      pass
+                  text_y = y + 4 + thumb_box_h + 4
+                  short_label = label if len(label) <= 28 else label[:25] + "..."
+                  draw.text((x + 6, text_y), short_label, fill=(235, 240, 250, 255), font=FONT)
+                  draw.text((x + 6, text_y + 12), dim_str, fill=(145, 195, 255, 255), font=FONT)
 
               out_path = os.path.join(OUT_DIR, out_name)
-              sheet.save(out_path, optimize=True)
-              print(f"Created {out_path} ({len(items)} items, {os.path.getsize(out_path)/1024.0:.1f} KB)")
+              sheet.save(out_path, "PNG", optimize=True)
+              print(f"Wrote {out_name}: {sheet_w}x{sheet_h}")
 
+          # Gather sorted/menu_parts/sprites and sorted/menu_parts/images
+          def sorted_pngs(folder, prefix_label=""):
+              if not os.path.isdir(folder):
+                  return []
+              files = sorted(
+                  [x for x in os.listdir(folder) if x.lower().endswith(".png")],
+                  key=lambda n: (int(os.path.splitext(n)[0]) if os.path.splitext(n)[0].isdigit() else 10**9, n),
+              )
+              return [(f"{prefix_label}{os.path.splitext(fn)[0]}", os.path.join(folder, fn)) for fn in files]
 
-          def add_ui_frames(target, name, frames=None):
-              entry = ui_cat.get(name)
-              if not entry:
-                  return
-              files = entry.get("files") or []
-              if frames is None:
-                  for i, f in enumerate(files, 1):
-                      if os.path.isfile(f):
-                          lbl = name if len(files) == 1 else f"{name}#{i}"
-                          target.append((lbl, f))
-              else:
-                  for i in frames:
-                      if 1 <= i <= len(files) and os.path.isfile(files[i - 1]):
-                          target.append((f"{name}#{i}", files[i - 1]))
+          menu_sprites = sorted_pngs(os.path.join(ROOT, "sorted", "menu_parts", "sprites"), "sp:")
+          menu_images = sorted_pngs(os.path.join(ROOT, "sorted", "menu_parts", "images"), "im:")
 
+          # Sheet 01: Battle HUD (known battle menu sprites + large panels + HUD UI clips)
+          battle_hud_ids = {
+              "3720", "3736", "3737", "3805", "5272", "5276", "5280", "5284", "5286", "5288",
+              "5289", "5290", "5291", "5292", "5293", "5294", "3756"
+          }
+          hud_items = []
+          for lbl, fp in menu_sprites:
+              sid = lbl.replace("sp:", "")
+              include = sid in battle_hud_ids
+              if not include:
+                  try:
+                      with Image.open(fp) as im:
+                          w, h = im.size
+                      if w >= 120 or h >= 80:
+                          include = True
+                  except Exception:
+                      pass
+              if include:
+                  hud_items.append((lbl, fp))
 
-          def num_id(s):
-              m = re.search(r"(\d+)(?:\.\w+)?$", s)
-              return int(m.group(1)) if m else -1
+          # Add key HUD items from sorted/ui/
+          ui_dir = os.path.join(ROOT, "sorted", "ui")
+          if os.path.isdir(ui_dir):
+              for entry in sorted(os.listdir(ui_dir)):
+                  full_e = os.path.join(ui_dir, entry)
+                  if os.path.isfile(full_e) and entry.lower().endswith(".png"):
+                      if any(k in entry for k in [
+                          "screenBattle", "BMUserAutopilot", "BMGameX", "mcBlankBattle",
+                          "mcBar", "mcMechBattleTooltip", "mcActionRange", "mcGuideArrow",
+                          "mcMechTurnMarker", "icon_energy", "icon_heat", "icon_actionPoint"
+                      ]):
+                          hud_items.append((f"ui:{os.path.splitext(entry)[0]}", full_e))
+                  elif os.path.isdir(full_e):
+                      if any(k in entry for k in [
+                          "screenBattleInterfaceTop_resistanceFlag", "BMUserAutopilot",
+                          "BMGameX", "mcAction", "mcMechTurnMarker", "mcBarFill"
+                      ]):
+                          frames = sorted_pngs(full_e, f"ui:{entry}/")
+                          hud_items.extend(frames[:10])
 
+          make_sheet(hud_items[:72], "sheet_01_battle_hud.png", "SHEET 01: BATTLE HUD & PANELS", cols=6, cell_w=230, cell_h=150)
 
-          def collect_menu_parts_range(lo, hi):
-              out = []
-              for k in sorted((mp_cat.get("sprites") or {}).keys(), key=num_id):
-                  nid = num_id(k)
-                  if lo <= nid <= hi:
-                      files = mp_cat["sprites"][k].get("files") or []
-                      if files and os.path.isfile(files[0]):
-                          short = k.replace("bmmClientCC_sprite_", "spr_")
-                          if len(files) > 1:
-                              short += f"[{len(files)}f]"
-                          out.append((short, files[0]))
-              for k in sorted((mp_cat.get("images") or {}).keys(), key=num_id):
-                  nid = num_id(k)
-                  if lo <= nid <= hi:
-                      f = mp_cat["images"][k].get("file")
-                      if f and os.path.isfile(f):
-                          out.append((k.replace("bmmClientCC_", "img_"), f))
-              return out
+          # Sheet 02: Battle buttons, clockNumber_151, action icons, small block/arrow icons
+          btn_clock_items = []
+          for lbl, fp in menu_sprites:
+              sid = lbl.replace("sp:", "")
+              if sid in battle_hud_ids:
+                  btn_clock_items.append((lbl, fp))
+          if os.path.isdir(ui_dir):
+              clock_dir = os.path.join(ui_dir, "clockNumber_151")
+              if os.path.isdir(clock_dir):
+                  btn_clock_items.extend(sorted_pngs(clock_dir, "clk:"))
+              for entry in sorted(os.listdir(ui_dir)):
+                  full_e = os.path.join(ui_dir, entry)
+                  if os.path.isfile(full_e) and entry.lower().endswith(".png"):
+                      if entry.startswith("action_") or entry.startswith("icon_") or "Blocked" in entry:
+                          btn_clock_items.append((f"ui:{os.path.splitext(entry)[0]}", full_e))
+          make_sheet(btn_clock_items[:96], "sheet_02_battle_buttons_clock.png", "SHEET 02: BATTLE BUTTONS, CLOCK & ICONS", cols=8, cell_w=175, cell_h=130)
 
-
-          # Sheet 1: Battle HUD, Top/Bottom trays, Bars, Resistance flags, Banners (3700..3869)
-          s1 = []
-          for nm in (
-              "BMScreenBattleInterfaceTop",
-              "BMScreenBattleInterfaceBottom",
-              "BMButtonBattle",
-              "BMAutoplayAndGameSpeedPanel2",
-              "mcClock",
-              "mcToolTipBackground",
-              "BMScreenYesNoPopup",
-              "BMScreenYesNoPopup2",
-              "mcActionPoint_111",
-              "mcOverheat_800",
-              "mcTurnOwnerMessageBackground_808",
-              "screenBattleInterfaceTop_resistanceFlag",
-              "mcBarFill_19",
-              "mcButtonRegularBackgrounds_37",
-          ):
-              add_ui_frames(s1, nm)
-          add_ui_frames(s1, "mcActionErrorMessageBackground_805", [1, 4, 8, 12])
-          s1.extend(collect_menu_parts_range(3700, 3869))
-          render_sheet("sheet_01_battle_hud.png", s1)
-
-          # Sheet 2: Battle Buttons, Tooltips, Popups (5200..5450) & Clock 32 digits
-          s2 = []
-          add_ui_frames(s2, "clockNumber_151")
-          add_ui_frames(s2, "mcMechBattleTooltipBackground_443", [1, 7, 8, 14, 15, 21, 22, 28])
-          add_ui_frames(s2, "BMScreenYesNoPopupButton")
-          add_ui_frames(s2, "BMScreenYesNoPopupButton2")
-          add_ui_frames(s2, "screenPopUp_background_1239")
-          s2.extend(collect_menu_parts_range(5200, 5450))
-          render_sheet("sheet_02_battle_buttons_clock.png", s2)
-
-          # Sheet 3+: All other menu_parts (Main Menu, TopBar, Workshop, Campaign, Shop) in 64-item pages
-          menu_rest = []
-          for lo, hi in ((360, 490), (1220, 1620), (2470, 2680), (3550, 3699), (4450, 4620)):
-              menu_rest.extend(collect_menu_parts_range(lo, hi))
-          for page in range(0, len(menu_rest), 64):
-              idx = page // 64 + 1
-              render_sheet(f"sheet_03_menus_{idx}.png", menu_rest[page:page + 64])
+          # Sheet 03..N: All menu_parts sprites + images paginated
+          all_menu = menu_sprites + menu_images
+          per_sheet = 80
+          total_sheets = max(1, math.ceil(len(all_menu) / per_sheet))
+          for si in range(total_sheets):
+              chunk = all_menu[si * per_sheet : (si + 1) * per_sheet]
+              make_sheet(
+                  chunk,
+                  f"sheet_03_menus_{si + 1}.png",
+                  f"SHEET 03 MENUS ({si + 1}/{total_sheets})",
+                  cols=8,
+                  cell_w=175,
+                  cell_h=135,
+              )
           PYEOF
+          python3 /tmp/pack_ai.py
 
-      - name: Commit and push ai_packs/
+      - name: Commit updated AI packs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A ai_packs
-          if ! git diff --cached --quiet; then
-            git commit -m "Build AI context packs & UI contact sheets in ai_packs/"
-            git push
-          else
-            echo "No changes in ai_packs/"
+          if git diff --staged --quiet; then
+            echo "No changes in ai_packs."
+            exit 0
           fi
+          git commit -m "chore: update ai_packs context [skip ci]"
+          git pull --rebase --autostash origin main || true
+          git push
