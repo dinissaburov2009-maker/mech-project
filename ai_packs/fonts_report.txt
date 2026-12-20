@@ -1,0 +1,22 @@
+================================================================================
+ORIGINAL SWF FONTS REPORT (honest glyph & file check)
+================================================================================
+
+[bmmClientCC] exported files: 5
+  - bmmClientCC__1287_Helvetica.ttf (13892 bytes) | family="Helvetica" (Regular) | glyphs=65 | 0-9:False A-Z:True a-z:True RU:False
+    sample: 023 ABCDEFGHIJ
+  - bmmClientCC__14_American_Captain_Eternal.ttf (27092 bytes) | family="American Captain Eternal" (Regular) | glyphs=118 | 0-9:True A-Z:True a-z:True RU:False
+    sample: 0123456789 ABCDEFGHIJ
+  - bmmClientCC__25_Open_Sans_Semibold.ttf (23848 bytes) | family="Open Sans Semibold" (Regular) | glyphs=118 | 0-9:True A-Z:True a-z:True RU:False
+    sample: 0123456789 ABCDEFGHIJ
+  - bmmClientCC__324_Arial.ttf (26956 bytes) | family="Arial" (Regular) | glyphs=119 | 0-9:True A-Z:True a-z:True RU:False
+    sample: 0123456789 ABCDEFGHIJ
+  - bmmClientCC__5282_Arial_Bold.ttf (26068 bytes) | family="Arial Bold" (Regular) | glyphs=118 | 0-9:True A-Z:True a-z:True RU:False
+    sample: 0123456789 ABCDEFGHIJ
+
+[generalLibrary] exported files: 1
+  - generalLibrary__3061_Times_New_Roman.ttf (6952 bytes) | family="Times New Roman" (Regular) | glyphs=14 | 0-9:False A-Z:False a-z:False RU:False
+    sample: LM
+
+[generalLibraryExt] exported files: 0
+  (no font files exported by FFDec)
