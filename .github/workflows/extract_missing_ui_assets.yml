@@ -305,6 +305,22 @@ jobs:
               insert_idx += 1
               return nsid
 
+          # Clean BMButton_picture* backgrounds ONLY (no disabledEffect / mouseOverEffect / selectedEffect)
+          for p_cls, p_out in [
+              ("BMButton_pictureA", "btn_pictureA_clean.png"),
+              ("BMButton_pictureB", "btn_pictureB_clean.png"),
+              ("BMButton_pictureC", "btn_pictureC_clean.png"),
+              ("BMButton_pictureD", "btn_pictureD_clean.png"),
+              ("BMButton_pictureE", "btn_pictureE_clean.png"),
+              ("BMButton_pictureF", "btn_pictureF_clean.png"),
+              ("BMButton_pictureI", "btn_pictureI_clean.png"),
+          ]:
+              psid = short_to_id.get(p_cls)
+              if psid:
+                  ns = clone_sprite_filtered(psid, keep_names=("mcBackground",))
+                  if ns:
+                      mod_specs.append((ns, p_out, sheet1_items, f"{p_cls}({psid}) mcBackground only"))
+
           sid_confirm = short_to_id.get("BMScreenConfirmation", 2186)
           confirm_names = sorted(get_frame1_child_names(sid_confirm))
           report.append(f"[INFO] BMScreenConfirmation({sid_confirm}) child names: {confirm_names}")
@@ -549,6 +565,6 @@ jobs:
             echo "No changes to commit"
             exit 0
           fi
-          git commit -m "Extract missing clean UI, button states & generalLibrary icons [skip ci]"
+          git commit -m "Extract clean BMButton_pictureA..I without disabledEffect [skip ci]"
           git pull --rebase --autostash origin main || true
           git push
