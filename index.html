@@ -120,109 +120,104 @@
     <div id="battle-viewport" class="battle-viewport">
       <canvas id="battle-canvas" width="800" height="480"></canvas>
 
-      <!-- Верхний HUD поверх сцены (BMScreenBattleInterfaceTop) -->
+      <!-- Верхний HUD поверх сцены (BMScreenBattleInterfaceTop: 3736 / 3720 / 3737) -->
       <div id="battle-top" class="battle-top">
-        <!-- Левая сторона: Игрок -->
+        <img id="hud-center-bg" class="hud-center-bg" alt="">
+
+        <!-- Левая сторона: Игрок (spr_3736 353x120) -->
         <div class="hud-mech hud-player" id="hud-player">
-          <div class="hud-head">
-            <div id="hud-player-avatar" class="hud-avatar">
-              <img id="hud-player-avatar-img" alt="">
-            </div>
-            <div class="hud-meta">
-              <div class="hud-name-row">
-                <div class="hud-name" id="hud-player-name">Игрок</div>
-                <div id="hud-player-overheat" class="hud-overheat" hidden></div>
-              </div>
-              <div class="hud-sub-row">
-                <div id="hud-player-ap" class="hud-side-ap" aria-label="AP игрока"></div>
-                <div id="hud-player-resists" class="hud-resists"></div>
-              </div>
-            </div>
+          <img id="hud-player-frame" class="hud-frame-bg" alt="">
+          <div id="hud-player-avatar" class="hud-avatar">
+            <img id="hud-player-avatar-img" alt="">
           </div>
-          <div class="hud-bars">
-            <div class="hud-bar-row">
-              <div class="hud-bar hud-hp" data-hud-tip="player-hp">
-                <div class="hud-bar-fill"></div>
-                <div class="hud-bar-ticks"></div>
-                <span class="hud-bar-text"></span>
-              </div>
-            </div>
-            <div class="hud-bar-row" id="hud-player-energy-row">
-              <img id="hud-player-icon-energy" class="hud-bar-icon" alt="">
+          <div class="hud-name" id="hud-player-name">Игрок</div>
+          <div id="hud-player-ap" class="hud-side-ap" aria-label="AP игрока"></div>
+          <div id="hud-player-overheat" class="hud-overheat" hidden></div>
+
+          <div class="hud-bar hud-hp" data-hud-tip="player-hp">
+            <div class="hud-bar-fill"></div>
+            <div class="hud-bar-ticks"></div>
+            <span class="hud-bar-text"></span>
+          </div>
+
+          <div class="hud-split-bars">
+            <div class="hud-bar-row hud-energy-wrap" id="hud-player-energy-row">
               <div class="hud-bar hud-energy" data-hud-tip="player-energy">
                 <div class="hud-bar-fill"></div>
                 <div class="hud-bar-ticks"></div>
                 <span class="hud-bar-text"></span>
               </div>
+              <img id="hud-player-icon-energy" class="hud-bar-icon" alt="">
             </div>
-            <div class="hud-bar-row">
-              <img id="hud-player-icon-heat" class="hud-bar-icon" alt="">
+            <div class="hud-bar-row hud-heat-wrap">
               <div class="hud-bar hud-heat" data-hud-tip="player-heat">
                 <div class="hud-bar-fill"></div>
                 <div class="hud-bar-ticks"></div>
                 <span class="hud-bar-text"></span>
               </div>
+              <img id="hud-player-icon-heat" class="hud-bar-icon" alt="">
             </div>
           </div>
+
+          <div id="hud-player-resists" class="hud-resists"></div>
         </div>
 
-        <!-- Центр: системные кнопки, таймер (BMBattleTimerDisplay) и индикатор хода -->
+        <!-- Центр: 7-сегментный таймер (clockNumber_151) + Настройки / Выход -->
         <div class="hud-center">
+          <div id="hud-timer" class="hud-timer">
+            <img id="hud-timer-10s" class="hud-timer-digit" alt="">
+            <img id="hud-timer-1s" class="hud-timer-digit" alt="">
+          </div>
           <div class="hud-controls">
-            <button id="btn-zoom-in" class="hud-icon-btn" type="button" title="Приблизить" aria-label="Приблизить"></button>
-            <button id="btn-zoom-out" class="hud-icon-btn" type="button" title="Отдалить" aria-label="Отдалить"></button>
             <button id="btn-battle-options" class="hud-icon-btn" type="button" title="Настройки" aria-label="Настройки"></button>
             <button id="btn-leave-battle" class="hud-icon-btn battle-leave" type="button" title="Выйти из боя" aria-label="Выйти из боя">✕</button>
           </div>
-          <div class="hud-turn-row">
-            <div id="hud-timer" class="hud-timer">30</div>
-            <div id="hud-turn" class="hud-turn">Ход</div>
-          </div>
+          <div id="hud-turn" class="hud-turn" hidden>Ход</div>
         </div>
 
-        <!-- Правая сторона: Противник -->
+        <!-- Правая сторона: Противник (spr_3737 353x120) -->
         <div class="hud-mech hud-enemy" id="hud-enemy">
-          <div class="hud-head">
-            <div class="hud-meta">
-              <div class="hud-name-row">
-                <div id="hud-enemy-overheat" class="hud-overheat" hidden></div>
-                <div class="hud-name" id="hud-enemy-name">Бот</div>
-              </div>
-              <div class="hud-sub-row">
-                <div id="hud-enemy-resists" class="hud-resists"></div>
-                <div id="hud-enemy-ap" class="hud-side-ap" aria-label="AP противника"></div>
-              </div>
-            </div>
-            <div id="hud-enemy-avatar" class="hud-avatar">
-              <img id="hud-enemy-avatar-img" alt="">
-            </div>
+          <img id="hud-enemy-frame" class="hud-frame-bg" alt="">
+          <div id="hud-enemy-avatar" class="hud-avatar">
+            <img id="hud-enemy-avatar-img" alt="">
           </div>
-          <div class="hud-bars">
-            <div class="hud-bar-row">
-              <div class="hud-bar hud-hp" data-hud-tip="enemy-hp">
-                <div class="hud-bar-fill"></div>
-                <div class="hud-bar-ticks"></div>
-                <span class="hud-bar-text"></span>
-              </div>
-            </div>
-            <div class="hud-bar-row" id="hud-enemy-energy-row">
-              <div class="hud-bar hud-energy" data-hud-tip="enemy-energy">
-                <div class="hud-bar-fill"></div>
-                <div class="hud-bar-ticks"></div>
-                <span class="hud-bar-text"></span>
-              </div>
-              <img id="hud-enemy-icon-energy" class="hud-bar-icon" alt="">
-            </div>
-            <div class="hud-bar-row">
+          <div class="hud-name" id="hud-enemy-name">Бот</div>
+          <div id="hud-enemy-ap" class="hud-side-ap" aria-label="AP противника"></div>
+          <div id="hud-enemy-overheat" class="hud-overheat" hidden></div>
+
+          <div class="hud-bar hud-hp" data-hud-tip="enemy-hp">
+            <div class="hud-bar-fill"></div>
+            <div class="hud-bar-ticks"></div>
+            <span class="hud-bar-text"></span>
+          </div>
+
+          <div class="hud-split-bars">
+            <div class="hud-bar-row hud-heat-wrap">
+              <img id="hud-enemy-icon-heat" class="hud-bar-icon" alt="">
               <div class="hud-bar hud-heat" data-hud-tip="enemy-heat">
                 <div class="hud-bar-fill"></div>
                 <div class="hud-bar-ticks"></div>
                 <span class="hud-bar-text"></span>
               </div>
-              <img id="hud-enemy-icon-heat" class="hud-bar-icon" alt="">
+            </div>
+            <div class="hud-bar-row hud-energy-wrap" id="hud-enemy-energy-row">
+              <img id="hud-enemy-icon-energy" class="hud-bar-icon" alt="">
+              <div class="hud-bar hud-energy" data-hud-tip="enemy-energy">
+                <div class="hud-bar-fill"></div>
+                <div class="hud-bar-ticks"></div>
+                <span class="hud-bar-text"></span>
+              </div>
             </div>
           </div>
+
+          <div id="hud-enemy-resists" class="hud-resists"></div>
         </div>
+      </div>
+
+      <!-- Кнопка зума в правом нижнем углу над панелью (как в BMScreenBattleInterfaceTop) -->
+      <div class="battle-zoom-corner">
+        <button id="btn-zoom-out" class="hud-icon-btn" type="button" title="Отдалить" aria-label="Отдалить"></button>
+        <button id="btn-zoom-in" class="hud-icon-btn" type="button" title="Приблизить" aria-label="Приблизить" hidden></button>
       </div>
 
       <!-- Баннеры центра сцены (mcTurnOwnerMessage, mcBattleAnnouncer, mcActionErrorMessage) -->
@@ -237,10 +232,10 @@
       <!-- Всплывающая подсказка по полосам / резистам верхнего HUD -->
       <div id="battle-tooltip" class="battle-tooltip" hidden></div>
 
-      <!-- Нижняя панель боя (BMScreenBattleInterfaceBottom: 8/10 кнопок 76x76 + Autoplay/1x2x + mcInfoText) -->
+      <!-- Нижняя панель боя (BMScreenBattleInterfaceBottom: spr_3805 + 8/10 кнопок 76x76 + Autoplay/1x2x) -->
       <div id="battle-bottom" class="battle-bottom">
         <div id="battle-info-text" class="battle-info-text" hidden></div>
-        <div class="battle-bottom-row">
+        <div class="battle-bottom-row" id="battle-bottom-row">
           <div id="battle-buttons" class="battle-buttons"></div>
           <div id="battle-autoplay-panel" class="battle-autoplay-panel">
             <button id="btn-battle-autoplay" class="b-side-ctrl" type="button" title="Автобой">AUTO<br><span>OFF</span></button>
