@@ -1,6 +1,6 @@
 ================================================================================
 SUPER MECHS WEB — 01 PROJECT CODE (13 CORE FILES + WORKFLOWS)
-Generated: 2026-12-20 13:58:29 UTC | Commit: d2c2096d (Update battle.js)
+Generated: 2026-12-20 14:37:25 UTC | Commit: 554527e8 (Update config.js)
 ================================================================================
 
 
@@ -9,7 +9,7 @@ Generated: 2026-12-20 13:58:29 UTC | Commit: d2c2096d (Update battle.js)
 ################################################################################
 - index.html (627 lines, 26841 bytes)
 - css/style.css (1492 lines, 40645 bytes)
-- js/config.js (618 lines, 23789 bytes)
+- js/config.js (616 lines, 23485 bytes)
 - js/audio.js (434 lines, 11054 bytes)
 - js/assets.js (373 lines, 10350 bytes)
 - js/items.js (524 lines, 15648 bytes)
@@ -26,12 +26,13 @@ Generated: 2026-12-20 13:58:29 UTC | Commit: d2c2096d (Update battle.js)
 - .github/workflows/extract_all_original_ui.yml (557 lines, 28622 bytes)
 - .github/workflows/extract_deep_layouts_all.yml (511 lines, 24916 bytes)
 - .github/workflows/extract_fonts.yml (189 lines, 7697 bytes)
-- .github/workflows/extract_missing_ui_assets.yml (555 lines, 27145 bytes)
+- .github/workflows/extract_missing_ui_assets.yml (571 lines, 28012 bytes)
 - .github/workflows/extract_ui_effects.yml (212 lines, 8654 bytes)
 - .github/workflows/get_sprites.yml (35 lines, 1304 bytes)
 - .github/workflows/pack_for_ai.yml (631 lines, 30357 bytes)
 - .github/workflows/setup.yml (85 lines, 3429 bytes)
 - .github/workflows/sort.yml (35 lines, 801 bytes)
+- .github/workflows/verify_project.yml (382 lines, 17760 bytes)
 
 ################################################################################
 # FILE: index.html
@@ -2161,12 +2162,8 @@ body.is-touch .b-btn-num { display: none !important; }
 ################################################################################
 # FILE: js/config.js
 ################################################################################
-// ============ Super Mechs Web — js/config.js (v5.0, Stage 1 Exact SWF Assets & Coords) ============
+// ============ Super Mechs Web — js/config.js (v5.1, Stage 1 Clean Buttons Without disabledEffect) ============
 // Все настройки, пути к файлам и правила игры в одном месте.
-// Источники: BMDataManager.as, BMScreenBattle.as, BMScreenBattleInterfaceTop.as,
-// BMScreenBattleInterfaceBottom.as, BMScreenBattleOptions.as, BMScreenConfirmation.as,
-// BMButtonBattle.as, BMAutoplayAndGameSpeedPanel.as, BMMechDrone.as, BMBattleTimerDisplay.as,
-// deep_stage1_battle.txt, deep_stage2_mech_fx_bg.txt, ui_v2_extract_report.txt, fonts_report.txt.
 
 // ---------- Paths ----------
 export const PATHS = {
@@ -2248,7 +2245,7 @@ export const ARENA = {
   ACTION_RANGE_ALPHA_PER_FRAME: 0.25,
   ACTION_RANGE_Y_OFFSET: -9,
   STEP_NUMBER_OFFSET_Y: 14,
-  DISPLAY_STEP_NUMBERS: false,               // В оригинале (скрин 6) пол без вертикальных линий и цифр
+  DISPLAY_STEP_NUMBERS: false,               // Пол без вертикальных линий и цифр
 };
 
 // ---------- Battle rules & UI metrics ----------
@@ -2679,7 +2676,7 @@ export const CLEAN_UI = {
   confirmationPopup: 'sorted/ui_clean/confirmation_popup_clean.png',
 };
 
-// ---------- Exact V2 Clean Assets & generalLibrary Icons (verified on sheet_06 & ui_v2_extract_report.txt) ----------
+// ---------- Exact V2 Clean Assets & generalLibrary Icons (verified on sheet_06) ----------
 export const CLEAN_UI_V2 = {
   confirmationBg: 'sorted/ui_clean/v2/confirmation_bg_clean.png',
   battleOptionsBgOnly: 'sorted/ui_clean/v2/battle_options_bg_only.png',
@@ -2695,13 +2692,13 @@ export const CLEAN_UI_V2 = {
   btnRegularBlue: 'sorted/ui_clean/v2/btn_regular_all/06_blue.png',
   btnRegularDarkGreen: 'sorted/ui_clean/v2/btn_regular_all/07_darkGreen.png',
   btnRegularOrange: 'sorted/ui_clean/v2/btn_regular_all/08_orange.png',
-  btnPictureA: 'sorted/ui_clean/v2/btn_pictureA/01.png',
-  btnPictureB: 'sorted/ui_clean/v2/btn_pictureB/01.png',
-  btnPictureC: 'sorted/ui_clean/v2/btn_pictureC/01.png',
-  btnPictureD: 'sorted/ui_clean/v2/btn_pictureD/01.png',
-  btnPictureE: 'sorted/ui_clean/v2/btn_pictureE/01.png',
-  btnPictureF: 'sorted/ui_clean/v2/btn_pictureF/01.png',
-  btnPictureI: 'sorted/ui_clean/v2/btn_pictureI/01.png',
+  btnPictureA: 'sorted/ui_clean/v2/btn_pictureA_clean.png',
+  btnPictureB: 'sorted/ui_clean/v2/btn_pictureB_clean.png',
+  btnPictureC: 'sorted/ui_clean/v2/btn_pictureC_clean.png',
+  btnPictureD: 'sorted/ui_clean/v2/btn_pictureD_clean.png',
+  btnPictureE: 'sorted/ui_clean/v2/btn_pictureE_clean.png',
+  btnPictureF: 'sorted/ui_clean/v2/btn_pictureF_clean.png',
+  btnPictureI: 'sorted/ui_clean/v2/btn_pictureI_clean.png',
   iconCheck: 'sorted/ui_clean/v2/general_icons/interface_V.png',
   iconCancel: 'sorted/ui_clean/v2/general_icons/interface_cancel.png',
   iconMinus: 'sorted/ui_clean/v2/general_icons/interface_minus.png',
@@ -2718,6 +2715,8 @@ export const CLEAN_UI_V2 = {
   barFillOrange2: 'sorted/ui_clean/v2/battle_hud_bar_fill/07_orange2.png',
   barFrame: 'sorted/ui_clean/v2/battle_hud_bar_frame/01.png',
   apDot: 'sorted/ui_clean/v2/battle_ap_dot/01.png',
+  apDotAvail: 'sorted/ui/mcActionPoint_111/1.png',
+  apDotUsed: 'sorted/ui/mcActionPoint_111/2.png',
   clockGray8: 'sorted/ui/clockNumber_151/32.png',
 };
 
@@ -13030,6 +13029,22 @@ jobs:
               insert_idx += 1
               return nsid
 
+          # Clean BMButton_picture* backgrounds ONLY (no disabledEffect / mouseOverEffect / selectedEffect)
+          for p_cls, p_out in [
+              ("BMButton_pictureA", "btn_pictureA_clean.png"),
+              ("BMButton_pictureB", "btn_pictureB_clean.png"),
+              ("BMButton_pictureC", "btn_pictureC_clean.png"),
+              ("BMButton_pictureD", "btn_pictureD_clean.png"),
+              ("BMButton_pictureE", "btn_pictureE_clean.png"),
+              ("BMButton_pictureF", "btn_pictureF_clean.png"),
+              ("BMButton_pictureI", "btn_pictureI_clean.png"),
+          ]:
+              psid = short_to_id.get(p_cls)
+              if psid:
+                  ns = clone_sprite_filtered(psid, keep_names=("mcBackground",))
+                  if ns:
+                      mod_specs.append((ns, p_out, sheet1_items, f"{p_cls}({psid}) mcBackground only"))
+
           sid_confirm = short_to_id.get("BMScreenConfirmation", 2186)
           confirm_names = sorted(get_frame1_child_names(sid_confirm))
           report.append(f"[INFO] BMScreenConfirmation({sid_confirm}) child names: {confirm_names}")
@@ -13274,7 +13289,7 @@ jobs:
             echo "No changes to commit"
             exit 0
           fi
-          git commit -m "Extract missing clean UI, button states & generalLibrary icons [skip ci]"
+          git commit -m "Extract clean BMButton_pictureA..I without disabledEffect [skip ci]"
           git pull --rebase --autostash origin main || true
           git push
 
@@ -14290,3 +14305,388 @@ jobs:
           else
             echo "No changes in sorted/"
           fi
+
+################################################################################
+# FILE: .github/workflows/verify_project.yml
+################################################################################
+name: Verify Project & Stage 1 Health Check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js and Python
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install acorn parser in /tmp
+        run: |
+          mkdir -p /tmp/chk
+          npm --prefix /tmp/chk install --no-save acorn >/dev/null 2>&1
+
+      - name: Verify Python scripts
+        run: |
+          python3 -m py_compile sort_assets.py
+          echo "OK: sort_assets.py syntax valid"
+
+      - name: Run full project health check
+        run: |
+          cat << 'JSEOF' > /tmp/chk/verify.mjs
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import { createRequire } from 'node:module';
+
+          const require = createRequire('/tmp/chk/package.json');
+          const acorn = require('acorn');
+
+          const ROOT = process.cwd();
+          const fails = [];
+          const warns = [];
+          const passes = [];
+
+          function pass(msg) { passes.push(msg); console.log(`[OK]   ${msg}`); }
+          function warn(msg) { warns.push(msg); console.log(`[WARN] ${msg}`); }
+          function fail(msg) { fails.push(msg); console.log(`[FAIL] ${msg}`); }
+
+          function existsExact(relPath) {
+            if (!relPath || typeof relPath !== 'string') return false;
+            const clean = relPath.split('?')[0].split('#')[0].replace(/^\/+/, '');
+            const full = path.join(ROOT, clean);
+            if (!fs.existsSync(full)) return false;
+            // Verify exact case segment by segment
+            const parts = clean.split('/').filter(Boolean);
+            let cur = ROOT;
+            for (const part of parts) {
+              const entries = fs.readdirSync(cur);
+              if (!entries.includes(part)) return false;
+              cur = path.join(cur, part);
+            }
+            return true;
+          }
+
+          function readPngDims(relPath) {
+            const full = path.join(ROOT, relPath);
+            const buf = fs.readFileSync(full);
+            if (buf.length < 24 || buf.toString('ascii', 1, 4) !== 'PNG') return null;
+            return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20), bytes: buf.length };
+          }
+
+          // ------------------------------------------------------------------
+          // 1. JS SYNTAX & ES MODULE EXPORTS/IMPORTS CHECK
+          // ------------------------------------------------------------------
+          const jsFiles = [
+            'js/config.js', 'js/audio.js', 'js/assets.js', 'js/items.js',
+            'js/mech.js', 'js/render.js', 'js/battle.js', 'js/ai.js',
+            'js/hangar.js', 'js/campaign.js', 'js/main.js',
+          ];
+
+          const exportsMap = new Map();
+          const importsList = [];
+
+          for (const rel of jsFiles) {
+            const full = path.join(ROOT, rel);
+            if (!fs.existsSync(full)) {
+              fail(`Отсутствует файл: ${rel}`);
+              continue;
+            }
+            const code = fs.readFileSync(full, 'utf8');
+            let ast;
+            try {
+              ast = acorn.parse(code, { ecmaVersion: 'latest', sourceType: 'module' });
+              pass(`JS синтаксис OK: ${rel}`);
+            } catch (err) {
+              fail(`JS синтаксическая ошибка в ${rel} (строка ${err.loc?.line || '?'}): ${err.message}`);
+              continue;
+            }
+
+            const exps = new Set();
+            for (const node of ast.body) {
+              if (node.type === 'ExportNamedDeclaration') {
+                if (node.declaration) {
+                  if (node.declaration.id) exps.add(node.declaration.id.name);
+                  if (node.declaration.declarations) {
+                    for (const d of node.declaration.declarations) {
+                      if (d.id?.name) exps.add(d.id.name);
+                    }
+                  }
+                }
+                for (const sp of node.specifiers || []) {
+                  exps.add(sp.exported.name);
+                }
+              } else if (node.type === 'ExportDefaultDeclaration') {
+                exps.add('default');
+              } else if (node.type === 'ImportDeclaration') {
+                const target = path.posix.normalize(path.posix.join(path.posix.dirname(rel), node.source.value));
+                for (const sp of node.specifiers || []) {
+                  if (sp.type === 'ImportSpecifier') {
+                    importsList.push({ fromFile: rel, targetFile: target, symbol: sp.imported.name });
+                  } else if (sp.type === 'ImportDefaultSpecifier') {
+                    importsList.push({ fromFile: rel, targetFile: target, symbol: 'default' });
+                  } else if (sp.type === 'ImportNamespaceSpecifier') {
+                    importsList.push({ fromFile: rel, targetFile: target, symbol: '*' });
+                  }
+                }
+              }
+            }
+            exportsMap.set(rel, exps);
+          }
+
+          for (const imp of importsList) {
+            const targetExps = exportsMap.get(imp.targetFile);
+            if (!targetExps) {
+              fail(`${imp.fromFile} импортирует несуществующий модуль ${imp.targetFile}`);
+            } else if (imp.symbol !== '*' && !targetExps.has(imp.symbol)) {
+              fail(`${imp.fromFile} импортирует '${imp.symbol}' из ${imp.targetFile}, но такого export нет`);
+            }
+          }
+          if (!fails.some((x) => x.includes('импортирует'))) {
+            pass(`Все межмодульные import/export (${importsList.length} связей) совпали`);
+          }
+
+          // ------------------------------------------------------------------
+          // 2. LOAD config.js & VERIFY ALL ASSET PATHS ON DISK (CASE-SENSITIVE)
+          // ------------------------------------------------------------------
+          const cfgCopy = '/tmp/chk/config.mjs';
+          fs.copyFileSync(path.join(ROOT, 'js/config.js'), cfgCopy);
+          const CFG = await import(cfgCopy);
+
+          // Check FONTS
+          for (const [k, fp] of Object.entries(CFG.FONTS || {})) {
+            if (!existsExact(fp)) {
+              fail(`Шрифт FONTS.${k} не найден: ${fp}`);
+            } else {
+              const sz = fs.statSync(path.join(ROOT, fp)).size;
+              if (sz < 1000) fail(`Шрифт FONTS.${k} слишком маленький (${sz} B): ${fp}`);
+              else pass(`Шрифт FONTS.${k} (${Math.round(sz / 1024)} KB)`);
+            }
+          }
+
+          // Check CLEAN_UI_V2 & BATTLE_MENU_SPRITES & CLEAN_UI
+          for (const [groupName, obj, critical] of [
+            ['CLEAN_UI_V2', CFG.CLEAN_UI_V2 || {}, true],
+            ['BATTLE_MENU_SPRITES', CFG.BATTLE_MENU_SPRITES || {}, true],
+            ['CLEAN_UI', CFG.CLEAN_UI || {}, false],
+          ]) {
+            let groupErr = 0;
+            for (const [k, fp] of Object.entries(obj)) {
+              if (!fp) continue;
+              if (!existsExact(fp)) {
+                groupErr++;
+                (critical ? fail : warn)(`${groupName}.${k} отсутствует: ${fp}`);
+              } else if (fp.endsWith('.png')) {
+                const dims = readPngDims(fp);
+                if (!dims || dims.w <= 1 || dims.h <= 1) {
+                  groupErr++;
+                  (critical ? fail : warn)(`${groupName}.${k} битый/1x1 PNG: ${fp}`);
+                }
+              }
+            }
+            if (groupErr === 0) {
+              pass(`${groupName}: все ${Object.keys(obj).length} файлов найдены и валидны`);
+            }
+          }
+
+          // Check ARENAS & Shadow
+          let bgMissing = 0;
+          for (const a of CFG.ARENAS || []) {
+            for (const name of [a.background, a.floor]) {
+              const rel = `${CFG.PATHS.backgrounds}${name}.png`;
+              if (!existsExact(rel)) { bgMissing++; fail(`Арена ${a.id}: отсутствует ${rel}`); }
+            }
+          }
+          if (!existsExact(`${CFG.PATHS.backgrounds}${CFG.MECH_SHADOW}.png`)) {
+            bgMissing++;
+            fail(`Отсутствует тень меха: ${CFG.PATHS.backgrounds}${CFG.MECH_SHADOW}.png`);
+          }
+          if (bgMissing === 0) pass(`Фоны и полы всех ${(CFG.ARENAS || []).length} арен + тень на месте`);
+
+          // Check Audio (MUSIC & SFX)
+          let audMissing = 0;
+          for (const list of Object.values(CFG.MUSIC || {})) {
+            if (!Array.isArray(list)) continue;
+            for (const item of list) {
+              const files = typeof item === 'string' ? [item] : [item.base, item.loop];
+              for (const fn of files) {
+                if (fn && !existsExact(`${CFG.PATHS.music}${fn}`)) {
+                  audMissing++;
+                  warn(`Музыка не найдена: ${CFG.PATHS.music}${fn}`);
+                }
+              }
+            }
+          }
+          const collectSfx = (v) => {
+            if (typeof v === 'string') return [v];
+            if (Array.isArray(v)) return v.flatMap(collectSfx);
+            if (v && typeof v === 'object') return Object.values(v).flatMap(collectSfx);
+            return [];
+          };
+          for (const fn of collectSfx(CFG.SFX)) {
+            if (!existsExact(`${CFG.PATHS.sfx}${fn}`)) {
+              audMissing++;
+              warn(`SFX не найден: ${CFG.PATHS.sfx}${fn}`);
+            }
+          }
+          if (audMissing === 0) pass('Вся музыка и SFX файлы найдены');
+
+          // ------------------------------------------------------------------
+          // 3. CSS @font-face & url() PATHS
+          // ------------------------------------------------------------------
+          const cssText = fs.readFileSync(path.join(ROOT, 'css/style.css'), 'utf8');
+          const cssUrls = [...cssText.matchAll(/url\(['"]?([^'")]+)['"]?\)/g)].map((m) => m[1]);
+          let cssErr = 0;
+          for (const u of cssUrls) {
+            if (u.startsWith('data:') || u.startsWith('http')) continue;
+            const resolved = path.posix.normalize(path.posix.join('css', u));
+            if (!existsExact(resolved)) {
+              cssErr++;
+              fail(`css/style.css битая ссылка url(${u}) -> ${resolved}`);
+            }
+          }
+          if (cssErr === 0) pass(`css/style.css: все ${cssUrls.length} локальных ссылок url() валидны`);
+
+          // ------------------------------------------------------------------
+          // 4. HTML DOM IDs vs JS REFERENCES
+          // ------------------------------------------------------------------
+          const htmlText = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+          const htmlIds = new Set([...htmlText.matchAll(/\sid=["']([^"']+)["']/g)].map((m) => m[1]));
+
+          const requiredStage1Ids = [
+            'battle-viewport', 'battle-canvas', 'battle-top', 'hud-player', 'hud-enemy',
+            'hud-player-frame', 'hud-enemy-frame', 'hud-clock-housing', 'hud-timer',
+            'hud-timer-10s', 'hud-timer-1s', 'btn-battle-options', 'btn-leave-battle',
+            'btn-zoom-in', 'btn-zoom-out', 'battle-bottom', 'battle-bottom-row',
+            'battle-buttons', 'battle-autoplay-panel', 'btn-battle-speed', 'btn-battle-autoplay',
+            'battle-options-modal', 'battle-options-bg', 'battle-options-lines',
+            'battle-options-close', 'opt-quality-label', 'opt-particles-minus',
+            'opt-particles-label', 'opt-particles-plus', 'opt-breathing-toggle',
+            'opt-music-toggle', 'opt-sfx-toggle', 'battle-quit-modal', 'battle-quit-bg',
+            'quit-cancel', 'quit-confirm', 'result-modal', 'result-again', 'result-menu',
+          ];
+          const missingReq = requiredStage1Ids.filter((id) => !htmlIds.has(id));
+          if (missingReq.length) {
+            fail(`В index.html отсутствуют обязательные Stage 1 ID: ${missingReq.join(', ')}`);
+          } else {
+            pass(`index.html: все ${requiredStage1Ids.length} обязательных Stage 1 DOM-id на месте`);
+          }
+
+          const optionalLegacyIds = new Set(['opt-speed-toggle', 'opt-fullscreen-toggle', 'opt-surrender']);
+          for (const rel of ['js/battle.js', 'js/hangar.js', 'js/campaign.js', 'js/main.js']) {
+            const txt = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+            const refs = new Set([
+              ...[...txt.matchAll(/document\.getElementById\(\s*['"]([^'"]+)['"]\s*\)/g)].map((m) => m[1]),
+              ...[...txt.matchAll(/\bq\(\s*['"]([^'"]+)['"]\s*\)/g)].map((m) => m[1]),
+            ]);
+            for (const id of refs) {
+              if (!htmlIds.has(id) && !optionalLegacyIds.has(id)) {
+                warn(`${rel} ищет id="${id}", которого нет в index.html`);
+              }
+            }
+          }
+
+          // ------------------------------------------------------------------
+          // 5. ui_catalog.json & items.json
+          // ------------------------------------------------------------------
+          try {
+            const uiCat = JSON.parse(fs.readFileSync(path.join(ROOT, CFG.PATHS.uiCatalog), 'utf8'));
+            const clockEntry = uiCat['clockNumber_151'] || uiCat['ui/clockNumber_151'];
+            if (!clockEntry) {
+              warn('clockNumber_151 не найден в sorted/ui_catalog.json (работает fallback directUiFrameUrl)');
+            } else {
+              pass(`ui_catalog.json: clockNumber_151 (${clockEntry.frames} frames)`);
+            }
+            const missingClockPngs = [];
+            for (let f = 1; f <= 32; f++) {
+              if (!existsExact(`sorted/ui/clockNumber_151/${f}.png`)) missingClockPngs.push(f);
+            }
+            if (missingClockPngs.length) {
+              fail(`Отсутствуют кадры таймера clockNumber_151: ${missingClockPngs.join(', ')}`);
+            } else {
+              pass('clockNumber_151: все 32 кадра (вкл. 32.png gray8) на диске');
+            }
+          } catch (e) {
+            fail(`Ошибка чтения ui_catalog.json: ${e.message}`);
+          }
+
+          try {
+            const rawItems = JSON.parse(fs.readFileSync(path.join(ROOT, CFG.PATHS.itemsJson), 'utf8'));
+            const list = Array.isArray(rawItems) ? rawItems : (rawItems.items || []);
+            if (list.length !== 214) {
+              warn(`data/items.json: предметов ${list.length} (ожидалось 214)`);
+            } else {
+              pass('data/items.json: ровно 214 предметов');
+            }
+            let missingImgs = 0;
+            for (const it of list) {
+              if (Object.prototype.hasOwnProperty.call(CFG.IMAGE_ALIASES, it.name)) {
+                const alias = CFG.IMAGE_ALIASES[it.name];
+                if (alias && !existsExact(`${CFG.PATHS.itemImages}${alias}`)) {
+                  missingImgs++;
+                  fail(`Отсутствует alias-картинка: ${CFG.PATHS.itemImages}${alias}`);
+                }
+                continue;
+              }
+              const spr = it.spritesMap;
+              if (spr && !existsExact(`${CFG.PATHS.itemImages}${spr}.png`)) {
+                // ignore if direct item image matches name
+                if (!existsExact(`${CFG.PATHS.itemImages}${it.name}.png`)) {
+                  missingImgs++;
+                }
+              }
+            }
+            if (missingImgs === 0) pass('data/item_images/: все картинки предметов проверены');
+            else warn(`data/item_images/: не найдено картинок по spritesMap: ${missingImgs}`);
+          } catch (e) {
+            fail(`Ошибка чтения data/items.json: ${e.message}`);
+          }
+
+          // ------------------------------------------------------------------
+          // 6. WRITE GITHUB ACTIONS STEP SUMMARY
+          // ------------------------------------------------------------------
+          const summaryLines = [
+            `# Super Mechs Web — Отчёт проверки проекта`,
+            ``,
+            `- **Пройдено:** ${passes.length}`,
+            `- **Предупреждения:** ${warns.length}`,
+            `- **Критические ошибки:** ${fails.length}`,
+            ``,
+          ];
+          if (fails.length) {
+            summaryLines.push(`## Критические ошибки (нужно исправить)`);
+            for (const f of fails) summaryLines.push(`- ❌ ${f}`);
+            summaryLines.push(``);
+          }
+          if (warns.length) {
+            summaryLines.push(`## Предупреждения`);
+            for (const w of warns) summaryLines.push(`- ⚠️ ${w}`);
+            summaryLines.push(``);
+          }
+          summaryLines.push(`## Успешные проверки`);
+          for (const p of passes) summaryLines.push(`- ✅ ${p}`);
+
+          const sumPath = process.env.GITHUB_STEP_SUMMARY;
+          if (sumPath) {
+            fs.appendFileSync(sumPath, summaryLines.join('\n') + '\n');
+          }
+
+          console.log(`\nSUMMARY: ${passes.length} OK | ${warns.length} WARN | ${fails.length} FAIL`);
+          if (fails.length > 0) {
+            process.exit(1);
+          }
+          JSEOF
+          node /tmp/chk/verify.mjs
