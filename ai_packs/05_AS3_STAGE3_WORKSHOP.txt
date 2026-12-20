@@ -1,6 +1,6 @@
 ================================================================================
 SUPER MECHS WEB — 05 AS3 STAGE 3 (SCRIPTS_ROOT=/home/runner/work/mech-project/mech-project/extracted/bmmClientCC/scripts)
-Generated: 2026-12-20 17:08:01 UTC | Commit: 3269a27b (Stage 1: AP врага до хода, Energy/Heat без разделителя тысяч, красное отрицательное HP, иконка блокировки шага (sp3756), убраны самодельные тексты ошибок и подсказок)
+Generated: 2026-12-20 17:45:10 UTC | Commit: b3736e21 (css/style.css v5.4: Flash GlowFilter/DropShadow для текстов Stage 1 (HP/Energy/Heat, имя, резисты, кнопки, баннеры, тултип, Настройки, Выход) по stage1_extras_filters_text.txt)
 ================================================================================
 
 

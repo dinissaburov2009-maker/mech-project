@@ -1,6 +1,6 @@
 ================================================================================
 SUPER MECHS WEB — 01 PROJECT CODE (13 CORE FILES + WORKFLOWS)
-Generated: 2026-12-20 17:08:01 UTC | Commit: 3269a27b (Stage 1: AP врага до хода, Energy/Heat без разделителя тысяч, красное отрицательное HP, иконка блокировки шага (sp3756), убраны самодельные тексты ошибок и подсказок)
+Generated: 2026-12-20 17:45:10 UTC | Commit: b3736e21 (css/style.css v5.4: Flash GlowFilter/DropShadow для текстов Stage 1 (HP/Energy/Heat, имя, резисты, кнопки, баннеры, тултип, Настройки, Выход) по stage1_extras_filters_text.txt)
 ================================================================================
 
 
@@ -8,7 +8,7 @@ Generated: 2026-12-20 17:08:01 UTC | Commit: 3269a27b (Stage 1: AP врага д
 # FILE: TABLE OF CONTENTS
 ################################################################################
 - index.html (627 lines, 26841 bytes)
-- css/style.css (1556 lines, 42336 bytes)
+- css/style.css (1589 lines, 45715 bytes)
 - js/config.js (616 lines, 23485 bytes)
 - js/audio.js (434 lines, 11054 bytes)
 - js/assets.js (373 lines, 10350 bytes)
@@ -27,6 +27,7 @@ Generated: 2026-12-20 17:08:01 UTC | Commit: 3269a27b (Stage 1: AP врага д
 - .github/workflows/extract_deep_layouts_all.yml (511 lines, 24916 bytes)
 - .github/workflows/extract_fonts.yml (189 lines, 7697 bytes)
 - .github/workflows/extract_missing_ui_assets.yml (571 lines, 28012 bytes)
+- .github/workflows/extract_stage1_extras.yml (58 lines, 2281 bytes)
 - .github/workflows/extract_ui_effects.yml (212 lines, 8654 bytes)
 - .github/workflows/get_sprites.yml (35 lines, 1304 bytes)
 - .github/workflows/pack_for_ai.yml (631 lines, 30357 bytes)
@@ -667,7 +668,7 @@ prepare();
 ################################################################################
 # FILE: css/style.css
 ################################################################################
-/* ============ Super Mechs Web — css/style.css (v5.3, Stage 1: bottom-bar pitch 79.5, hide offset 90px, AP order) ============ */
+/* ============ Super Mechs Web — css/style.css (v5.4, Stage 1: Flash GlowFilter/DropShadow text FX from stage1_extras_filters_text.txt) ============ */
 
 @font-face {
   font-family: 'American Captain Eternal';
@@ -728,6 +729,28 @@ prepare();
     calc((100dvh - var(--safe-top) - var(--safe-bottom)) * 800 / 480)
   );
   --stage-font: calc(var(--stage-w) * 0.0272);
+
+  /* 1 "родной" пиксель Flash-сцены 800x480 в CSS-пикселях */
+  --u: calc(var(--stage-w) / 800);
+
+  /* Flash-фильтры текста (stage1_extras_filters_text.txt, все цвета #000000, alpha 255, passes=1).
+     GlowFilter strength N => N слоёв чёрного ореола (приближение: у Flash альфа ореола умножается на strength).
+     DropShadowFilter angle=45deg distance=3 blur=0 strength=0.797 => смещение 2.12px, альфа 0.797.
+     blur 2 / strength 3   : txtRow1..7 (BMMechBattleTooltip), txtTitle/txtParticleEffectsTitle/... (Options), txtNotification (Confirmation), txtInfo, txtError, txtOwner, txtButtonName
+     blur 2 / strength 3.5 : textField щитов резистов (resistanceFlag)
+     blur 4 / strength 4.09: txtButtonNumber (BMButtonBattle)
+     blur 4 / strength 6   : txtPlayerNLevel, txtReplayProgress
+     blur 5 / strength 4.25: txtFinishMove
+     blur 5 / strength 7   : txtPlayerNHP/Energy/Heat/Rockets/Bullets, txtPlayerNName
+     blur 5 / strength 8   : txtMessage (баннер) */
+  --fx-glow-s3: 0 0 calc(var(--u) * 1.4) #000, 0 0 calc(var(--u) * 1.4) #000, 0 0 calc(var(--u) * 1.4) #000;
+  --fx-glow-s35: 0 0 calc(var(--u) * 1.4) #000, 0 0 calc(var(--u) * 1.4) #000, 0 0 calc(var(--u) * 1.4) #000, 0 0 calc(var(--u) * 1.2) #000;
+  --fx-glow-b4s4: 0 0 calc(var(--u) * 2) #000, 0 0 calc(var(--u) * 2) #000, 0 0 calc(var(--u) * 2) #000, 0 0 calc(var(--u) * 1.5) #000;
+  --fx-glow-b4s6: 0 0 calc(var(--u) * 2) #000, 0 0 calc(var(--u) * 2) #000, 0 0 calc(var(--u) * 2) #000, 0 0 calc(var(--u) * 1.5) #000, 0 0 calc(var(--u) * 1.5) #000, 0 0 calc(var(--u) * 1.5) #000;
+  --fx-glow-b5s425: 0 0 calc(var(--u) * 2.5) #000, 0 0 calc(var(--u) * 2.5) #000, 0 0 calc(var(--u) * 2.5) #000, 0 0 calc(var(--u) * 2) #000, 0 0 calc(var(--u) * 2) #000;
+  --fx-glow-b5s7: 0 0 calc(var(--u) * 2.5) #000, 0 0 calc(var(--u) * 2.5) #000, 0 0 calc(var(--u) * 2.5) #000, 0 0 calc(var(--u) * 2.5) #000, 0 0 calc(var(--u) * 2) #000, 0 0 calc(var(--u) * 2) #000, 0 0 calc(var(--u) * 1.5) #000;
+  --fx-glow-b5s8: 0 0 calc(var(--u) * 2.5) #000, 0 0 calc(var(--u) * 2.5) #000, 0 0 calc(var(--u) * 2.5) #000, 0 0 calc(var(--u) * 2.5) #000, 0 0 calc(var(--u) * 2) #000, 0 0 calc(var(--u) * 2) #000, 0 0 calc(var(--u) * 1.5) #000, 0 0 calc(var(--u) * 1.5) #000;
+  --fx-dshadow: calc(var(--u) * 2.12) calc(var(--u) * 2.12) 0 rgba(0, 0, 0, 0.797);
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -1121,7 +1144,7 @@ button, select, input { font: inherit; color: inherit; }
 .hud-avatar img { width: 96%; height: 96%; object-fit: contain; display: block; }
 .hud-enemy .hud-avatar img { transform: scaleX(-1); }
 
-/* txtPlayerXName: Open Sans Semibold (кириллица), 14px оригинала => 0.65em */
+/* txtPlayerXName: Open Sans Semibold (кириллица), 14px оригинала => 0.65em; GlowFilter blur5/strength7 */
 .hud-name {
   position: absolute;
   top: 2.2%;
@@ -1132,7 +1155,7 @@ button, select, input { font: inherit; color: inherit; }
   line-height: 1.3;
   letter-spacing: 0.01em;
   color: #dddddd;
-  text-shadow: 0 1px 2px #000;
+  text-shadow: var(--fx-glow-b5s7);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1224,6 +1247,7 @@ button, select, input { font: inherit; color: inherit; }
 /* Толстые CSS-деления скрыты: в оригинале разделители рисуются спрайтом BMBar.addSeparateorLines */
 .hud-bar-ticks { display: none; }
 
+/* txtPlayerNHP / txtPlayerNEnergy / txtPlayerNHeat: GlowFilter blur5/strength7, чёрный */
 .hud-bar-text {
   position: relative;
   z-index: 2;
@@ -1236,7 +1260,7 @@ button, select, input { font: inherit; color: inherit; }
   line-height: 1;
   letter-spacing: 0.02em;
   color: #eeeeee;
-  text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 1px 2px #000;
+  text-shadow: var(--fx-glow-b5s7);
   white-space: nowrap;
 }
 
@@ -1277,6 +1301,7 @@ button, select, input { font: inherit; color: inherit; }
 .hud-player .hud-resists { left: 28.07%; }
 .hud-enemy .hud-resists { right: 28.07%; flex-direction: row-reverse; }
 
+/* screenBattleInterfaceTop_resistanceFlag.textField: GlowFilter blur2/strength3.5, чёрный */
 .hud-res-flag {
   position: relative;
   height: 100%;
@@ -1288,7 +1313,7 @@ button, select, input { font: inherit; color: inherit; }
   font-size: 0.78em;
   font-weight: 400;
   color: #dcdcdc;
-  text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 1px 2px #000;
+  text-shadow: var(--fx-glow-s35);
   cursor: help;
 }
 .hud-res-flag.is-empty {
@@ -1459,6 +1484,7 @@ button, select, input { font: inherit; color: inherit; }
   z-index: 15;
   white-space: nowrap;
 }
+/* txtMessage (баннер): GlowFilter blur5/strength8 */
 .battle-banner {
   top: 33%;
   padding: 0.45em 1.4em;
@@ -1472,13 +1498,14 @@ button, select, input { font: inherit; color: inherit; }
   letter-spacing: 0.5px;
   text-transform: uppercase;
   color: #fff;
-  text-shadow: 0 2px 4px #000;
+  text-shadow: var(--fx-glow-b5s8);
 }
 .battle-banner.danger {
   border-color: #ff4d42;
   color: #ff9e96;
   background: linear-gradient(180deg, rgba(64, 16, 16, 0.95), rgba(26, 8, 8, 0.95));
 }
+/* txtFinishMove: GlowFilter blur5/strength4.25 */
 .battle-announcer {
   top: 26%;
   padding: 0.25em 1em;
@@ -1490,8 +1517,9 @@ button, select, input { font: inherit; color: inherit; }
   font-weight: 600;
   text-transform: uppercase;
   color: #ffd37a;
-  text-shadow: 0 1px 3px #000;
+  text-shadow: var(--fx-glow-b5s425);
 }
+/* txtError: GlowFilter blur2/strength3 + DropShadow dist3 */
 .battle-error {
   top: 44%;
   padding: 0.35em 1em;
@@ -1502,7 +1530,7 @@ button, select, input { font: inherit; color: inherit; }
   font-size: 0.9em;
   font-weight: 600;
   color: #fff;
-  text-shadow: 0 1px 2px #000;
+  text-shadow: var(--fx-glow-s3), var(--fx-dshadow);
 }
 
 .battle-tooltip {
@@ -1524,6 +1552,7 @@ button, select, input { font: inherit; color: inherit; }
   text-align: center;
 }
 
+/* txtRow1..7: GlowFilter blur2/strength3 + DropShadow dist3 (наследуется строками) */
 .battle-mech-tooltip {
   position: absolute;
   top: 27%;
@@ -1536,6 +1565,7 @@ button, select, input { font: inherit; color: inherit; }
   font-family: var(--ui-font);
   font-size: 0.78em;
   color: #e8edf5;
+  text-shadow: var(--fx-glow-s3), var(--fx-dshadow);
   pointer-events: none;
   z-index: 16;
   display: flex;
@@ -1587,6 +1617,7 @@ button, select, input { font: inherit; color: inherit; }
 /* mcAutoplayAndGameSpeedPanel.y = origY - interface.y: панель X1/Play остаётся на месте */
 .battle-bottom.is-hidden .battle-autoplay-panel { transform: translateY(-11.25cqw); }
 
+/* txtInfo: GlowFilter blur2/strength3 */
 .battle-info-text {
   position: absolute;
   bottom: 100%;
@@ -1600,7 +1631,7 @@ button, select, input { font: inherit; color: inherit; }
   font-size: 0.85em;
   font-weight: 600;
   color: #dddddd;
-  text-shadow: 0 1px 2px #000;
+  text-shadow: var(--fx-glow-s3);
   white-space: nowrap;
   max-width: 92%;
   overflow: hidden;
@@ -1709,6 +1740,7 @@ button, select, input { font: inherit; color: inherit; }
 /* Подпись состояния (ON/OFF) на кнопке дрона в оригинале отсутствует: рисуется стрелкой mcActivate/mcDeactivate */
 .b-btn-state { display: none; }
 
+/* txtButtonNumber: GlowFilter blur4/strength4.09, чёрный */
 .b-btn-num {
   position: absolute;
   left: 11.3%;
@@ -1717,7 +1749,7 @@ button, select, input { font: inherit; color: inherit; }
   font-size: 0.62em;
   font-weight: 700;
   color: #00cc00;
-  text-shadow: 0 1px 2px #000;
+  text-shadow: var(--fx-glow-b4s4);
   pointer-events: none;
   z-index: 3;
 }
@@ -1872,6 +1904,7 @@ body.is-touch .b-btn-num { display: none !important; }
 
 /* ============================================================================
    BATTLE OPTIONS MODAL (BMScreenBattleOptions 800x480 1-to-1)
+   Тексты окна (txtTitle, txtQualityTitle, ... txtSound, txtButtonName): GlowFilter blur2/strength3 + DropShadow dist3
    ============================================================================ */
 .modal-battle-options { padding: 0; }
 .battle-options-stage {
@@ -1922,7 +1955,7 @@ body.is-touch .b-btn-num { display: none !important; }
   font-size: 1.05em;
   font-weight: 600;
   color: #dddddd;
-  text-shadow: 0 2px 3px #000;
+  text-shadow: var(--fx-glow-s3), var(--fx-dshadow);
   z-index: 2;
 }
 
@@ -1961,7 +1994,7 @@ body.is-touch .b-btn-num { display: none !important; }
   font-size: 0.85em;
   font-weight: 600;
   color: #dddddd;
-  text-shadow: 0 1px 2px #000;
+  text-shadow: var(--fx-glow-s3), var(--fx-dshadow);
   z-index: 2;
   pointer-events: none;
 }
@@ -1981,7 +2014,7 @@ body.is-touch .b-btn-num { display: none !important; }
   font-size: 0.86em;
   font-weight: 600;
   color: #dddddd;
-  text-shadow: 0 1px 2px #000;
+  text-shadow: var(--fx-glow-s3), var(--fx-dshadow);
   z-index: 2;
 }
 
@@ -2026,7 +2059,7 @@ body.is-touch .b-btn-num { display: none !important; }
   font-size: 0.86em;
   font-weight: 600;
   color: #dddddd;
-  text-shadow: 0 1px 2px #000;
+  text-shadow: var(--fx-glow-s3), var(--fx-dshadow);
   z-index: 2;
 }
 
@@ -2054,7 +2087,7 @@ body.is-touch .b-btn-num { display: none !important; }
   font-family: var(--ui-font);
   font-size: 0.78em;
   font-weight: 600;
-  text-shadow: 0 1px 2px #000;
+  text-shadow: var(--fx-dshadow), var(--fx-glow-s3);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -2118,6 +2151,7 @@ body.is-touch .b-btn-num { display: none !important; }
   border-radius: 10px;
 }
 
+/* txtNotification: GlowFilter blur2/strength3 + DropShadow dist3 */
 .bquit-title {
   position: absolute;
   left: 32.31%;
@@ -2129,7 +2163,7 @@ body.is-touch .b-btn-num { display: none !important; }
   font-weight: 600;
   line-height: 1.18;
   color: #dddddd;
-  text-shadow: 0 1px 2px #000;
+  text-shadow: var(--fx-glow-s3), var(--fx-dshadow);
   z-index: 2;
 }
 
@@ -13412,6 +13446,67 @@ jobs:
             exit 0
           fi
           git commit -m "Extract clean BMButton_pictureA..I without disabledEffect [skip ci]"
+          git pull --rebase --autostash origin main || true
+          git push
+
+################################################################################
+# FILE: .github/workflows/extract_stage1_extras.yml
+################################################################################
+name: Extract Stage 1 Extras (filters, text params, missing sprites)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-stage1-extras:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Python & Java
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-17-jre-headless wget unzip
+          python3 -m pip install --upgrade pip pillow
+
+      - name: Download FFDec 21.0.2
+        run: |
+          wget -q https://github.com/jindrapetrik/jpexs-decompiler/releases/download/version21.0.2/ffdec_21.0.2.zip -O ffdec.zip
+          unzip -q ffdec.zip -d ffdec_tool
+
+      - name: Export XML, sprites and shapes from bmmClientCC.swf
+        run: |
+          rm -rf /tmp/xml_bmm /tmp/bmm_sprites /tmp/bmm_shapes
+          mkdir -p /tmp/xml_bmm /tmp/bmm_sprites /tmp/bmm_shapes
+          java -Xmx3g -jar ffdec_tool/ffdec.jar -swf2xml raw_assets/bmmClientCC.swf /tmp/xml_bmm/bmmClientCC.xml
+          java -Xmx3g -jar ffdec_tool/ffdec.jar -export sprite /tmp/bmm_sprites raw_assets/bmmClientCC.swf || true
+          java -Xmx3g -jar ffdec_tool/ffdec.jar -export shape /tmp/bmm_shapes raw_assets/bmmClientCC.swf || true
+
+      - name: Dump filters / colorTransform / blend / text params and export missing sprites
+        run: python3 .github/scripts/extract_stage1_extras.py
+
+      - name: Commit extras (only new paths, nothing is deleted)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add sorted/ui_clean/v3_extras sorted/layouts/stage1_extras_filters_text.txt ai_packs/stage1_extras_filters_text.txt ai_packs/stage1_extras_report.txt ai_packs/sheet_08_stage1_extras.png
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "Extract Stage 1 extras: filters, text params, missing sprites [skip ci]"
           git pull --rebase --autostash origin main || true
           git push
 
