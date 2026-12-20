@@ -11,7 +11,7 @@ on:
       - 'data/items.json'
       - 'sorted/**'
       - 'sort_assets.py'
-      - '.github/workflows/pack-ai.yml'
+      - '.github/workflows/pack_for_ai.yml'
 
 concurrency:
   group: pack-ai-${{ github.ref }}
@@ -51,11 +51,35 @@ jobs:
 
           ROOT = os.getcwd()
           OUT_DIR = os.path.join(ROOT, "ai_packs")
-          SCRIPTS_ROOT = os.path.join(ROOT, "extracted", "bmmClientCC", "script", "scripts")
 
           if os.path.exists(OUT_DIR):
               shutil.rmtree(OUT_DIR)
           os.makedirs(OUT_DIR, exist_ok=True)
+
+          def find_scripts_root():
+              candidates = [
+                  os.path.join(ROOT, "extracted", "bmmClientCC", "script", "scripts"),
+                  os.path.join(ROOT, "extracted", "bmmClientCC", "scripts"),
+                  os.path.join(ROOT, "extracted", "bmmClientCC", "script"),
+                  os.path.join(ROOT, "extracted", "bmmClientCC"),
+              ]
+              for cand in candidates:
+                  if os.path.isfile(os.path.join(cand, "net", "battleMechsMulti", "screens", "BMScreenBattle.as")):
+                      return cand
+              bmm_dir = os.path.join(ROOT, "extracted", "bmmClientCC")
+              if os.path.isdir(bmm_dir):
+                  for root_d, dirs, files in os.walk(bmm_dir):
+                      if "BMScreenBattle.as" in files:
+                          norm = root_d.replace("\\", "/")
+                          marker = "/net/battleMechsMulti"
+                          idx = norm.find(marker)
+                          if idx != -1:
+                              return norm[:idx]
+                          return root_d
+              return None
+
+          SCRIPTS_ROOT = find_scripts_root()
+          print("Detected SCRIPTS_ROOT:", SCRIPTS_ROOT)
 
           def git_info():
               try:
@@ -93,6 +117,9 @@ jobs:
           # ------------------------------------------------------------------
           # 1. 01_PROJECT_CODE.txt
           # ------------------------------------------------------------------
+          workflow_files = sorted(
+              [os.path.relpath(p, ROOT).replace("\\", "/") for p in glob.glob(os.path.join(ROOT, ".github", "workflows", "*.y*ml"))]
+          )
           project_files = [
               "index.html",
               "css/style.css",
@@ -108,10 +135,8 @@ jobs:
               "js/campaign.js",
               "js/main.js",
               "sort_assets.py",
-              ".github/workflows/extract-assets.yml",
-              ".github/workflows/sort-assets.yml",
-              ".github/workflows/pack-ai.yml",
-          ]
+          ] + workflow_files
+
           toc_lines = []
           code_sections = []
           for rel in project_files:
@@ -149,19 +174,32 @@ jobs:
           for sub in ["sprites", "images"]:
               folder = os.path.join(ROOT, "sorted", "menu_parts", sub)
               if os.path.isdir(folder):
+                  items_raw_dir = os.listdir(folder)
                   files = sorted(
-                      [x for x in os.listdir(folder) if x.lower().endswith(".png")],
-                      key=lambda n: (int(os.path.splitext(n)[0]) if os.path.splitext(n)[0].isdigit() else 10**9, n),
+                      [x for x in items_raw_dir if x.lower().endswith(".png") or os.path.isdir(os.path.join(folder, x))],
+                      key=lambda n: (int("".join(ch for ch in os.path.splitext(n)[0] if ch.isdigit()) or 10**9), n),
                   )
                   menu_parts_lines.append(f"[sorted/menu_parts/{sub}] total={len(files)}")
                   for fn in files:
                       fp = os.path.join(folder, fn)
-                      try:
-                          with Image.open(fp) as im:
-                              w, h = im.size
-                          menu_parts_lines.append(f"  {fn}: {w}x{h}")
-                      except Exception:
-                          menu_parts_lines.append(f"  {fn}: invalid")
+                      if os.path.isdir(fp):
+                          sub_pngs = sorted([x for x in os.listdir(fp) if x.lower().endswith(".png")])
+                          first_fp = os.path.join(fp, sub_pngs[0]) if sub_pngs else None
+                          dims = "empty"
+                          if first_fp:
+                              try:
+                                  with Image.open(first_fp) as im:
+                                      dims = f"{im.size[0]}x{im.size[1]}"
+                              except Exception:
+                                  dims = "invalid"
+                          menu_parts_lines.append(f"  {fn}/ ({len(sub_pngs)} frames): {dims}")
+                      else:
+                          try:
+                              with Image.open(fp) as im:
+                                  w, h = im.size
+                              menu_parts_lines.append(f"  {fn}: {w}x{h}")
+                          except Exception:
+                              menu_parts_lines.append(f"  {fn}: invalid")
           cat_sections.append(("sorted/menu_parts (dimensions)", "\n".join(menu_parts_lines) or "[EMPTY]"))
 
           tree_lines = []
@@ -237,10 +275,14 @@ jobs:
           # 3..6 AS3 PACKS
           # ------------------------------------------------------------------
           def collect_as3_sections(patterns):
+              if not SCRIPTS_ROOT or not os.path.isdir(SCRIPTS_ROOT):
+                  bmm_dir = os.path.join(ROOT, "extracted", "bmmClientCC")
+                  diag = [f"SCRIPTS_ROOT not found. checked extracted/bmmClientCC={os.path.isdir(bmm_dir)}"]
+                  if os.path.isdir(bmm_dir):
+                      diag.append("Top entries: " + ", ".join(sorted(os.listdir(bmm_dir))))
+                  return [("WARNING", "\n".join(diag))]
               found = []
               seen = set()
-              if not os.path.isdir(SCRIPTS_ROOT):
-                  return [("WARNING", f"Directory not found: {SCRIPTS_ROOT}")]
               for pat in patterns:
                   full_pat = os.path.join(SCRIPTS_ROOT, pat)
                   matches = sorted(glob.glob(full_pat, recursive=True))
@@ -250,12 +292,12 @@ jobs:
                           rel = os.path.relpath(m, SCRIPTS_ROOT).replace("\\", "/")
                           with open(m, "r", encoding="utf-8", errors="replace") as f:
                               found.append((rel, f.read()))
+              if not found:
+                  return [("WARNING", f"No AS3 files matched inside {SCRIPTS_ROOT}")]
               return found
 
           stage1_patterns = [
-              "net/battleMechsMulti/screens/BMScreenBattle.as",
-              "net/battleMechsMulti/screens/BMScreenBattleInterface*.as",
-              "net/battleMechsMulti/screens/BMScreenBattleOptions.as",
+              "net/battleMechsMulti/screens/BMScreenBattle*.as",
               "net/battleMechsMulti/screens/battle/**/*.as",
               "net/battleMechsMulti/mobiles/BMActionRange.as",
               "net/battleMechsMulti/mobiles/BMBar*.as",
@@ -278,10 +320,13 @@ jobs:
               "BMUserAutopilot*.as",
               "BMGameX*SpeedButton.as",
               "clockNumber*.as",
+              "bmmClientCC_fla/*clock*.as",
+              "bmmClientCC_fla/*Battle*.as",
+              "bmmClientCC_fla/*resistance*.as",
           ]
           write_pack(
               "03_AS3_STAGE1_BATTLE.txt",
-              "SUPER MECHS WEB — 03 AS3 STAGE 1 (BATTLE SCREEN, HUD, BUTTONS, TIMER)",
+              f"SUPER MECHS WEB — 03 AS3 STAGE 1 (SCRIPTS_ROOT={SCRIPTS_ROOT})",
               collect_as3_sections(stage1_patterns),
           )
 
@@ -298,7 +343,7 @@ jobs:
           ]
           write_pack(
               "04_AS3_STAGE2_MECH_FX_SFX.txt",
-              "SUPER MECHS WEB — 04 AS3 STAGE 2 (MECH VIEW, DECALS, DEATHS, FX, SFX)",
+              f"SUPER MECHS WEB — 04 AS3 STAGE 2 (SCRIPTS_ROOT={SCRIPTS_ROOT})",
               collect_as3_sections(stage2_patterns),
           )
 
@@ -323,7 +368,7 @@ jobs:
           ]
           write_pack(
               "05_AS3_STAGE3_WORKSHOP.txt",
-              "SUPER MECHS WEB — 05 AS3 STAGE 3 (WORKSHOP, HANGAR, UPGRADES, INVENTORY)",
+              f"SUPER MECHS WEB — 05 AS3 STAGE 3 (SCRIPTS_ROOT={SCRIPTS_ROOT})",
               collect_as3_sections(stage3_patterns),
           )
 
@@ -351,7 +396,7 @@ jobs:
           ]
           write_pack(
               "06_AS3_STAGE4_5_6_MENUS_SHOP_DATA.txt",
-              "SUPER MECHS WEB — 06 AS3 STAGES 4-6 (MENUS, CAMPAIGN, VS, RESULT, ARENA SHOP, DATA)",
+              f"SUPER MECHS WEB — 06 AS3 STAGES 4-6 (SCRIPTS_ROOT={SCRIPTS_ROOT})",
               collect_as3_sections(stage456_patterns),
           )
 
@@ -417,26 +462,52 @@ jobs:
               sheet.save(out_path, "PNG", optimize=True)
               print(f"Wrote {out_name}: {sheet_w}x{sheet_h}")
 
-          def sorted_pngs(folder, prefix_label=""):
+          def num_key(name):
+              stem = os.path.splitext(name)[0]
+              digits = "".join(ch for ch in stem if ch.isdigit())
+              return (int(digits) if digits else 10**9, name)
+
+          def sorted_entries(folder, prefix_label=""):
               if not os.path.isdir(folder):
                   return []
-              files = sorted(
-                  [x for x in os.listdir(folder) if x.lower().endswith(".png")],
-                  key=lambda n: (int(os.path.splitext(n)[0]) if os.path.splitext(n)[0].isdigit() else 10**9, n),
-              )
-              return [(f"{prefix_label}{os.path.splitext(fn)[0]}", os.path.join(folder, fn)) for fn in files]
+              out = []
+              for fn in sorted(os.listdir(folder), key=num_key):
+                  fp = os.path.join(folder, fn)
+                  if os.path.isfile(fp) and fn.lower().endswith(".png"):
+                      out.append((f"{prefix_label}{os.path.splitext(fn)[0]}", fp))
+                  elif os.path.isdir(fp):
+                      frames = sorted([x for x in os.listdir(fp) if x.lower().endswith(".png")], key=num_key)
+                      if frames:
+                          out.append((f"{prefix_label}{fn}[{len(frames)}f]", os.path.join(fp, frames[0])))
+              return out
 
-          menu_sprites = sorted_pngs(os.path.join(ROOT, "sorted", "menu_parts", "sprites"), "sp:")
-          menu_images = sorted_pngs(os.path.join(ROOT, "sorted", "menu_parts", "images"), "im:")
+          menu_sprites = sorted_entries(os.path.join(ROOT, "sorted", "menu_parts", "sprites"), "sp:")
+          menu_images = sorted_entries(os.path.join(ROOT, "sorted", "menu_parts", "images"), "im:")
 
-          battle_hud_ids = {
-              "3720", "3736", "3737", "3805", "5272", "5276", "5280", "5284", "5286", "5288",
-              "5289", "5290", "5291", "5292", "5293", "5294", "3756"
+          # Sheet 01: Dedicated exact Battle HUD, Trays, Buttons, Shields, Borders & Tooltips
+          battle_sprite_ids = {
+              "3720", "3723", "3726", "3736", "3737", "3739", "3741", "3743", "3748", "3749", "3750",
+              "3755", "3756", "3758", "3760", "3761", "3764", "3769", "3787", "3789", "3792", "3796",
+              "3797", "3805", "3807", "3811", "3812", "5267", "5269", "5272", "5274", "5276", "5278",
+              "5280", "5281", "5284", "5286", "5288", "5289", "5290", "5291", "5292", "5294"
           }
+          battle_image_ids = {
+              "3721", "3724", "3727", "3731", "3733", "3794",
+              "3822", "3825", "3828", "3835", "3838", "3841", "3846", "3849", "3852",
+              "5419", "5421", "5424", "5426", "5430", "5433", "5439"
+          }
+
           hud_items = []
           for lbl, fp in menu_sprites:
-              if lbl.replace("sp:", "") in battle_hud_ids:
-                  hud_items.append((lbl, fp))
+              stem = lbl.replace("sp:", "").split("[")[0]
+              sid = stem.replace("bmmClientCC_sprite_", "")
+              if sid in battle_sprite_ids:
+                  hud_items.append((f"sp:{sid}", fp))
+          for lbl, fp in menu_images:
+              stem = lbl.replace("im:", "").split("[")[0]
+              iid = stem.replace("bmmClientCC_", "")
+              if iid in battle_image_ids:
+                  hud_items.append((f"im:{iid}", fp))
 
           ui_dir = os.path.join(ROOT, "sorted", "ui")
           if os.path.isdir(ui_dir):
@@ -444,49 +515,50 @@ jobs:
                   full_e = os.path.join(ui_dir, entry)
                   if os.path.isfile(full_e) and entry.lower().endswith(".png"):
                       if any(k in entry for k in [
-                          "screenBattle", "BMUserAutopilot", "BMGameX", "mcBlankBattle",
-                          "mcBar", "mcMechBattleTooltip", "mcActionRange", "mcGuideArrow",
-                          "mcMechTurnMarker", "icon_energy", "icon_heat", "icon_actionPoint"
+                          "BMScreenBattle", "BMButtonBattle", "BMButton_picture",
+                          "BMAutoplayAndGameSpeed", "BMUserAutopilot", "BMGameX",
+                          "mcBlankBattle", "BMBar", "mcBarFill", "BMMechBattleTooltip",
+                          "mcActionRange", "mcGuideArrow", "mcMechTurnMarker",
+                          "mcMapBorder", "mcStepNumberLine", "mcClock",
+                          "mcMechEquipment", "mcToolTipBackground", "interface_zoom",
+                          "interface_options", "interface_quit", "interface_pause", "interface_play"
                       ]):
                           hud_items.append((f"ui:{os.path.splitext(entry)[0]}", full_e))
                   elif os.path.isdir(full_e):
                       if any(k in entry for k in [
                           "screenBattleInterfaceTop_resistanceFlag", "BMUserAutopilot",
-                          "BMGameX", "mcAction", "mcMechTurnMarker", "mcBarFill"
+                          "BMGameX", "mcAction", "mcMechTurnMarker", "mcBarFill",
+                          "mcMechEquipmentNotEnoughAmmo"
                       ]):
-                          hud_items.extend(sorted_pngs(full_e, f"ui:{entry}/")[:10])
+                          for fn in sorted([x for x in os.listdir(full_e) if x.lower().endswith(".png")], key=num_key):
+                              hud_items.append((f"ui:{entry}/{os.path.splitext(fn)[0]}", os.path.join(full_e, fn)))
+                      elif "mcMechBattleTooltipBackground" in entry:
+                          hud_items.append((f"ui:{entry}/1", os.path.join(full_e, "1.png")))
 
-          for lbl, fp in menu_sprites:
-              sid = lbl.replace("sp:", "")
-              if sid in battle_hud_ids:
-                  continue
-              try:
-                  with Image.open(fp) as im:
-                      w, h = im.size
-                  if w >= 120 or h >= 80:
-                      hud_items.append((lbl, fp))
-              except Exception:
-                  pass
+          make_sheet(hud_items, "sheet_01_battle_hud.png", "SHEET 01: BATTLE HUD, PANELS & SUB-SPRITES", cols=6, cell_w=230, cell_h=150)
 
-          make_sheet(hud_items[:72], "sheet_01_battle_hud.png", "SHEET 01: BATTLE HUD & PANELS", cols=6, cell_w=230, cell_h=150)
-
+          # Sheet 02: Clock digits (1..32), all action_*, icon_*, emptyItem_*, banners
           btn_clock_items = []
-          for lbl, fp in menu_sprites:
-              if lbl.replace("sp:", "") in battle_hud_ids:
-                  btn_clock_items.append((lbl, fp))
           if os.path.isdir(ui_dir):
               clock_dir = os.path.join(ui_dir, "clockNumber_151")
               if os.path.isdir(clock_dir):
-                  btn_clock_items.extend(sorted_pngs(clock_dir, "clk:"))
+                  for fn in sorted([x for x in os.listdir(clock_dir) if x.lower().endswith(".png")], key=num_key):
+                      btn_clock_items.append((f"clk:{os.path.splitext(fn)[0]}", os.path.join(clock_dir, fn)))
               for entry in sorted(os.listdir(ui_dir)):
                   full_e = os.path.join(ui_dir, entry)
                   if os.path.isfile(full_e) and entry.lower().endswith(".png"):
-                      if entry.startswith("action_") or entry.startswith("icon_") or "Blocked" in entry:
+                      if entry.startswith(("action_", "icon_", "emptyItem_")) or "Blocked" in entry:
                           btn_clock_items.append((f"ui:{os.path.splitext(entry)[0]}", full_e))
-          make_sheet(btn_clock_items[:120], "sheet_02_battle_buttons_clock.png", "SHEET 02: BATTLE BUTTONS, CLOCK & ICONS", cols=8, cell_w=175, cell_h=130)
+                  elif os.path.isdir(full_e):
+                      if any(k in entry for k in ["mcTurnOwnerMessageBackground", "mcActionErrorMessageBackground"]):
+                          for fn in sorted([x for x in os.listdir(full_e) if x.lower().endswith(".png")], key=num_key)[:6]:
+                              btn_clock_items.append((f"ui:{entry}/{os.path.splitext(fn)[0]}", os.path.join(full_e, fn)))
 
+          make_sheet(btn_clock_items, "sheet_02_battle_buttons_clock.png", "SHEET 02: CLOCK, ACTIONS & STAT ICONS", cols=8, cell_w=175, cell_h=130)
+
+          # Sheet 03..N: All menu_parts sprites + images paginated
           all_menu = menu_sprites + menu_images
-          per_sheet = 80
+          per_sheet = 104
           total_sheets = max(1, math.ceil(len(all_menu) / per_sheet))
           for si in range(total_sheets):
               chunk = all_menu[si * per_sheet : (si + 1) * per_sheet]
@@ -498,6 +570,29 @@ jobs:
                   cell_w=175,
                   cell_h=135,
               )
+
+          # Sheet 04: Effects, Decals, Debris & Shadow (Stage 2 reference)
+          fx_items = []
+          shadow_fp = os.path.join(ROOT, "sorted", "backgrounds", "mcMechShadow.png")
+          if os.path.isfile(shadow_fp):
+              fx_items.append(("bg:mcMechShadow", shadow_fp))
+          fx_dir = os.path.join(ROOT, "sorted", "effects")
+          if os.path.isdir(fx_dir):
+              for entry in sorted(os.listdir(fx_dir)):
+                  full_e = os.path.join(fx_dir, entry)
+                  if os.path.isfile(full_e) and entry.lower().endswith(".png"):
+                      if any(k in entry for k in [
+                          "defaultDamageDecal", "debrie_", "megaExplosion", "energyExplosion",
+                          "orbExplosion", "shutDown", "jumpJet", "Hologram", "spark",
+                          "explosion_", "electricity", "stomp", "teleport", "flame", "rocket", "bullet"
+                      ]):
+                          fx_items.append((f"fx:{os.path.splitext(entry)[0]}", full_e))
+                  elif os.path.isdir(full_e):
+                      frames = sorted([x for x in os.listdir(full_e) if x.lower().endswith(".png")], key=num_key)
+                      if frames:
+                          mid = frames[min(len(frames) - 1, len(frames) // 2)]
+                          fx_items.append((f"fx:{entry}[{len(frames)}f]", os.path.join(full_e, mid)))
+          make_sheet(fx_items[:120], "sheet_04_effects_decals.png", "SHEET 04: EFFECTS, DECALS, DEBRIS & SHADOW", cols=8, cell_w=175, cell_h=135)
           PYEOF
           python3 /tmp/pack_ai.py
 
