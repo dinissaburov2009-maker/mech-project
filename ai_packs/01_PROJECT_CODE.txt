@@ -1,13 +1,13 @@
 ================================================================================
 SUPER MECHS WEB — 01 PROJECT CODE (13 CORE FILES + WORKFLOWS)
-Generated: 2026-12-20 10:59:15 UTC | Commit: f9950297 (Update config.js)
+Generated: 2026-12-20 11:01:29 UTC | Commit: 56d61dc2 (Update index.html)
 ================================================================================
 
 
 ################################################################################
 # FILE: TABLE OF CONTENTS
 ################################################################################
-- index.html (533 lines, 22442 bytes)
+- index.html (533 lines, 22448 bytes)
 - css/style.css (1156 lines, 30957 bytes)
 - js/config.js (546 lines, 19548 bytes)
 - js/audio.js (434 lines, 11054 bytes)
@@ -269,14 +269,14 @@ Generated: 2026-12-20 10:59:15 UTC | Commit: f9950297 (Update config.js)
       <!-- Всплывающая подсказка по полосам / резистам верхнего HUD -->
       <div id="battle-tooltip" class="battle-tooltip" hidden></div>
 
-      <!-- Нижняя панель боя (BMScreenBattleInterfaceBottom: spr_3805 + 8/10 кнопок 76x76 + Autoplay/1x2x) -->
+      <!-- Нижняя панель боя (BMScreenBattleInterfaceBottom: spr_3805 + 8/10 кнопок 76x76 + [X1/X2][▶/❚❚]) -->
       <div id="battle-bottom" class="battle-bottom">
         <div id="battle-info-text" class="battle-info-text" hidden></div>
         <div class="battle-bottom-row" id="battle-bottom-row">
           <div id="battle-buttons" class="battle-buttons"></div>
           <div id="battle-autoplay-panel" class="battle-autoplay-panel">
-            <button id="btn-battle-autoplay" class="b-side-ctrl" type="button" title="Автобой">AUTO<br><span>OFF</span></button>
             <button id="btn-battle-speed" class="b-side-ctrl" type="button" title="Скорость боя">SPEED<br><span>1x</span></button>
+            <button id="btn-battle-autoplay" class="b-side-ctrl" type="button" title="Автобой">AUTO<br><span>OFF</span></button>
           </div>
         </div>
         <!-- Совместимость со старыми DOM-id -->
