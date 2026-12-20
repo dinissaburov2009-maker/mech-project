@@ -1,4 +1,4 @@
-// ============ Super Mechs Web — js/battle.js (Stage 0 + Stage 1 Complete Sync) ============
+// ============ Super Mechs Web — js/battle.js (Stage 1: Exact 1:1 Original Skins) ============
 // Пошаговый бой по BMScreenBattle.as, BMBattleManager.as, BMScreenBattleInterfaceTop.as,
 // BMScreenBattleInterfaceBottom.as, BMScreenBattleOptions.as, BMBattleTimerDisplay.as,
 // BMAutoplayAndGameSpeedPanel.as, BMButtonBattle.as, BMMechBattleTooltip.as (800x480 @ 30 FPS).
@@ -11,6 +11,7 @@ import {
   ANIM,
   ARENA,
   BATTLE,
+  BATTLE_MENU_SPRITES,
   BATTLE_UI,
   SFX,
   STAT_ICONS,
@@ -301,8 +302,11 @@ export class Battle {
     const q = (id) => document.getElementById(id);
     return {
       canvas: q('battle-canvas'),
+      hudCenterBg: q('hud-center-bg'),
       hudPlayer: q('hud-player'),
       hudEnemy: q('hud-enemy'),
+      pFrame: q('hud-player-frame'),
+      eFrame: q('hud-enemy-frame'),
       pName: q('hud-player-name'),
       eName: q('hud-enemy-name'),
       pAvatar: q('hud-player-avatar-img'),
@@ -321,6 +325,8 @@ export class Battle {
       eIconHeat: q('hud-enemy-icon-heat'),
       turnLabel: q('hud-turn'),
       timer: q('hud-timer'),
+      timer10s: q('hud-timer-10s'),
+      timer1s: q('hud-timer-1s'),
       btnZoomIn: q('btn-zoom-in'),
       btnZoomOut: q('btn-zoom-out'),
       btnOptions: q('btn-battle-options'),
@@ -332,6 +338,7 @@ export class Battle {
       tooltipLeft: q('battle-tooltip-left'),
       tooltipRight: q('battle-tooltip-right'),
       bottom: q('battle-bottom'),
+      bottomRow: q('battle-bottom-row'),
       infoText: q('battle-info-text'),
       buttons: q('battle-buttons'),
       autoplayPanel: q('battle-autoplay-panel'),
@@ -546,6 +553,7 @@ export class Battle {
     this.bindEvents();
     this.syncOptionsModal();
     this.syncAutoplayPanel();
+    this.syncZoomButtons();
 
     if (this.renderer) {
       this.renderer.setArena(this.arenaId);
@@ -564,6 +572,20 @@ export class Battle {
   }
 
   setupStaticIcons() {
+    if (this.dom.pFrame && BATTLE_MENU_SPRITES.topHudLeft) {
+      this.dom.pFrame.src = BATTLE_MENU_SPRITES.topHudLeft;
+    }
+    if (this.dom.eFrame && BATTLE_MENU_SPRITES.topHudRight) {
+      this.dom.eFrame.src = BATTLE_MENU_SPRITES.topHudRight;
+    }
+    if (this.dom.hudCenterBg && BATTLE_MENU_SPRITES.topCenterBezel) {
+      this.dom.hudCenterBg.src = BATTLE_MENU_SPRITES.topCenterBezel;
+    }
+    if (this.dom.bottomRow && BATTLE_MENU_SPRITES.bottomTray) {
+      this.dom.bottomRow.classList.add('has-skin');
+      this.dom.bottomRow.style.backgroundImage = `url("${BATTLE_MENU_SPRITES.bottomTray}")`;
+    }
+
     const setBtnIcon = (btn, bgSkinName, iconName, fallbackTxt) => {
       if (!btn) { return; }
       const bgUrl = uiUrl(bgSkinName, 1);
@@ -590,7 +612,6 @@ export class Battle {
     const ohUrl = uiUrl(BATTLE_UI.overheat, 1);
     for (const el of [this.dom.pOverheat, this.dom.eOverheat]) {
       if (el && ohUrl) {
-        el.classList.add('has-skin');
         el.style.backgroundImage = `url("${ohUrl}")`;
       }
     }
@@ -603,6 +624,13 @@ export class Battle {
     for (const img of [this.dom.pIconHeat, this.dom.eIconHeat]) {
       if (img && hIconUrl) { img.src = hIconUrl; }
     }
+  }
+
+  syncZoomButtons() {
+    const mode = this.renderer ? this.renderer.getZoomMode() : 'auto';
+    const isOut = mode === 'out';
+    if (this.dom.btnZoomOut) { this.dom.btnZoomOut.hidden = isOut; }
+    if (this.dom.btnZoomIn) { this.dom.btnZoomIn.hidden = !isOut; }
   }
 
   bindSideCtrlSkin(btn, getSkinName, fallbackHtml) {
@@ -647,10 +675,12 @@ export class Battle {
     on(this.dom.btnZoomIn, 'click', () => {
       playSfxSafe(SFX.click);
       this.renderer?.zoomIn();
+      this.syncZoomButtons();
     });
     on(this.dom.btnZoomOut, 'click', () => {
       playSfxSafe(SFX.click);
       this.renderer?.zoomOut();
+      this.syncZoomButtons();
     });
     on(this.dom.btnOptions, 'click', () => {
       playSfxSafe(SFX.click);
@@ -837,7 +867,7 @@ export class Battle {
     }
   }
 
-  // ---------- Turn Flow & Timer ----------
+  // ---------- Turn Flow & 7-Segment Clock (clockNumber_151) ----------
   startTurnTimer() {
     this.stopTurnTimer();
     this.turnSecondsLeft = BATTLE.TURN_TIMER_SECONDS;
@@ -867,16 +897,37 @@ export class Battle {
 
   updateTimerDom() {
     const el = this.dom.timer;
+    const d10El = this.dom.timer10s;
+    const d1El = this.dom.timer1s;
     if (!el) { return; }
-    if (this.state.turn !== 'player' || this.state.over) {
-      el.textContent = '--';
+
+    const isOff = this.state.turn !== 'player' || this.state.over;
+    if (isOff) {
       el.className = 'hud-timer off';
+      const grayUrl = uiUrl(BATTLE_UI.clockNumber, 1);
+      if (d10El && grayUrl) { d10El.src = grayUrl; }
+      if (d1El && grayUrl) { d1El.src = grayUrl; }
       return;
     }
-    const sec = this.turnSecondsLeft;
-    el.textContent = String(sec);
-    el.className = 'hud-timer'
-      + (sec <= 0 ? ' alert' : sec <= 7 ? ' danger' : sec <= 15 ? ' warn' : '');
+
+    const sec = clamp(this.turnSecondsLeft, 0, 99);
+    const maxSec = BATTLE.TURN_TIMER_SECONDS;
+    // clockNumber_151 frames: 1=gray8, 2..11=green 0..9, 12..21=yellow 0..9, 22..31=red 0..9
+    let baseFrame = 2;
+    let stateCls = '';
+    if (sec <= maxSec * 0.25) {
+      baseFrame = 22;
+      stateCls = sec <= 0 ? ' alert' : ' danger';
+    } else if (sec <= maxSec * 0.5) {
+      baseFrame = 12;
+      stateCls = ' warn';
+    }
+
+    el.className = 'hud-timer' + stateCls;
+    const u10 = uiUrl(BATTLE_UI.clockNumber, baseFrame + Math.floor(sec / 10));
+    const u1 = uiUrl(BATTLE_UI.clockNumber, baseFrame + (sec % 10));
+    if (d10El && u10) { d10El.src = u10; }
+    if (d1El && u1) { d1El.src = u1; }
   }
 
   showBanner(text, danger = false, frames = 26) {
@@ -1496,19 +1547,29 @@ export class Battle {
       const fill = bar.querySelector('.hud-bar-fill');
       const txt = bar.querySelector('.hud-bar-text');
       const pct = max > 0 ? clamp((val / max) * 100, 0, 100) : 0;
-      if (fill) { fill.style.width = `${pct}%`; }
-      if (txt) { txt.textContent = `${fmtNum(val)} / ${fmtNum(max)}`; }
+      if (fill) {
+        fill.style.width = `${pct}%`;
+        if (opts.fillFrame) {
+          const fu = uiUrl(BATTLE_UI.barFill, opts.fillFrame);
+          if (fu) { fill.style.backgroundImage = `url("${fu}")`; }
+        }
+      }
+      if (txt) {
+        txt.textContent = opts.compact ? `${fmtNum(val)} / ${fmtNum(max)}` : `${fmtNum(val)} / ${fmtNum(max)}`;
+      }
       bar.classList.toggle('low', Boolean(opts.low));
       bar.classList.toggle('over', Boolean(opts.over));
       bar.classList.toggle('neg', Boolean(opts.allowNeg && val < 0));
     };
 
-    setBar('.hud-hp', m.hp, m.hpMax, { low: m.hpMax > 0 && m.hp / m.hpMax <= 0.25, allowNeg: true });
+    const isLowHp = m.hpMax > 0 && m.hp / m.hpMax <= 0.25;
+    setBar('.hud-hp', m.hp, m.hpMax, { low: isLowHp, allowNeg: true, fillFrame: isLowHp ? 1 : 6 });
     if (energyRow) { energyRow.hidden = m.energyMax <= 0; }
     if (m.energyMax > 0) {
-      setBar('.hud-energy', m.energy, m.energyMax);
+      setBar('.hud-energy', m.energy, m.energyMax, { compact: true, fillFrame: 5 });
     }
-    setBar('.hud-heat', m.heat, m.heatMax, { over: m.heat > m.heatMax });
+    const isOverHeat = m.heat > m.heatMax;
+    setBar('.hud-heat', m.heat, m.heatMax, { compact: true, over: isOverHeat, fillFrame: isOverHeat ? 1 : 7 });
 
     if (ohEl) {
       const ratio = m.heatMax > 0 ? m.heat / m.heatMax : 0;
@@ -1547,17 +1608,24 @@ export class Battle {
 
     if (resEl) {
       resEl.innerHTML = '';
+      // screenBattleInterfaceTop_resistanceFlag: #1=empty, #2=phy, #3=exp, #4=ele
       const list = [
-        { val: m.phyRes, icon: STAT_ICONS.phyRes, title: 'Физ. защита' },
-        { val: m.expRes, icon: STAT_ICONS.expRes, title: 'Взрыв. защита' },
-        { val: m.eleRes, icon: STAT_ICONS.eleRes, title: 'Электр. защита' },
+        { val: m.phyRes, frame: 2, icon: STAT_ICONS.phyRes, title: 'Физ. защита' },
+        { val: m.expRes, frame: 3, icon: STAT_ICONS.expRes, title: 'Взрыв. защита' },
+        { val: m.eleRes, frame: 4, icon: STAT_ICONS.eleRes, title: 'Электр. защита' },
       ];
       for (const r of list) {
         const flag = document.createElement('span');
-        flag.className = 'hud-res-flag' + (r.val < 0 ? ' neg' : '');
+        const shieldUrl = uiUrl(BATTLE_UI.resistanceFlag, r.val === 0 ? 1 : r.frame);
+        flag.className = 'hud-res-flag' + (shieldUrl ? ' has-skin' : '') + (r.val < 0 ? ' neg' : '');
         flag.title = r.title;
-        const u = uiUrl(r.icon, 1);
-        flag.innerHTML = (u ? `<img src="${u}" alt="">` : '') + `<span>${r.val}</span>`;
+        if (shieldUrl) {
+          flag.style.backgroundImage = `url("${shieldUrl}")`;
+          flag.innerHTML = `<span>${r.val}</span>`;
+        } else {
+          const u = uiUrl(r.icon, 1);
+          flag.innerHTML = (u ? `<img src="${u}" alt="">` : '') + `<span>${r.val}</span>`;
+        }
         resEl.appendChild(flag);
       }
     }
@@ -2118,11 +2186,19 @@ export class Battle {
         return;
       }
 
+      const upBg = BATTLE_MENU_SPRITES.btnUp;
+      const downBg = BATTLE_MENU_SPRITES.btnDown;
+      const hasSkin = Boolean(upBg && downBg);
+
       btn.className = 'b-btn'
+        + (hasSkin ? ' has-skin' : '')
         + (b.disabled ? ' is-disabled' : '')
         + (b.isBack ? ' is-back' : '')
         + (b.isCancel ? ' is-cancel' : '');
       btn.title = b.label || '';
+      if (hasSkin) {
+        btn.style.backgroundImage = `url("${b.disabled ? downBg : upBg}")`;
+      }
 
       const primarySrc = b.item ? itemUrl(b.item) : uiUrl(b.icon, 1);
       const fallbackSrc = b.fallbackIcon ? uiUrl(b.fallbackIcon, 1) : (b.icon ? uiUrl(b.icon, 1) : null);
@@ -2163,6 +2239,16 @@ export class Battle {
       }
 
       if (b.droneState) {
+        const arrowSrc = b.droneState === 'on'
+          ? BATTLE_MENU_SPRITES.btnDeactivateArrow
+          : BATTLE_MENU_SPRITES.btnActivateArrow;
+        if (arrowSrc) {
+          const ar = document.createElement('img');
+          ar.className = 'b-btn-drone-arrow';
+          ar.src = arrowSrc;
+          ar.alt = '';
+          btn.appendChild(ar);
+        }
         const st = document.createElement('span');
         st.className = `b-btn-state ${b.droneState}`;
         st.textContent = b.droneState === 'on' ? 'ON' : 'OFF';
@@ -2173,16 +2259,25 @@ export class Battle {
         if (b.blockReason === 'usesDepleted' || b.blockReason === 'alreadyFired') {
           const ov = document.createElement('div');
           ov.className = 'b-btn-block-overlay';
-          ov.innerHTML = `<span class="b-btn-block-mark">${b.blockReason === 'usesDepleted' ? '0' : '✓'}</span>`;
+          if (BATTLE_MENU_SPRITES.btnBlockCross) {
+            ov.innerHTML = `<img class="b-btn-block-cross" src="${BATTLE_MENU_SPRITES.btnBlockCross}" alt="">`;
+          } else {
+            ov.innerHTML = `<span class="b-btn-block-mark">${b.blockReason === 'usesDepleted' ? '0' : '✓'}</span>`;
+          }
           btn.appendChild(ov);
         } else {
-          const iconMap = {
+          const directSpriteMap = {
+            outOfRange: BATTLE_MENU_SPRITES.btnBlockRange,
+            notEnoughEnergy: BATTLE_MENU_SPRITES.btnBlockEnergy,
+            notEnoughHP: BATTLE_MENU_SPRITES.btnBlockHp,
+          };
+          const fallbackIconMap = {
             outOfRange: STAT_ICONS.range,
             notEnoughEnergy: STAT_ICONS.energy,
             notEnoughHP: STAT_ICONS.backfire,
             blockedMove: STAT_ICONS.walk,
           };
-          const lockUrl = uiUrl(iconMap[b.blockReason], 1);
+          const lockUrl = directSpriteMap[b.blockReason] || uiUrl(fallbackIconMap[b.blockReason], 1);
           if (lockUrl) {
             const locks = document.createElement('div');
             locks.className = 'b-btn-locks';
@@ -2203,10 +2298,12 @@ export class Battle {
       });
 
       btn.addEventListener('pointerleave', () => {
+        if (hasSkin && !b.disabled) { btn.style.backgroundImage = `url("${upBg}")`; }
         this.clearPreviews();
       });
 
       btn.addEventListener('pointerdown', (e) => {
+        if (hasSkin && !b.disabled) { btn.style.backgroundImage = `url("${downBg}")`; }
         if (e.pointerType !== 'touch') { return; }
         clearTimeout(this.holdTimer);
         this.holdTriggered = false;
@@ -2218,6 +2315,7 @@ export class Battle {
       });
 
       const cancelHold = () => {
+        if (hasSkin && !b.disabled) { btn.style.backgroundImage = `url("${upBg}")`; }
         clearTimeout(this.holdTimer);
       };
       btn.addEventListener('pointerup', cancelHold);
