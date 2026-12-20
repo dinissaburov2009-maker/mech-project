@@ -1,4 +1,4 @@
-/* ============ Super Mechs Web — css/style.css (v5.1, Stage 1 Pixel-Perfect Clean UI) ============ */
+/* ============ Super Mechs Web — css/style.css (v5.2, Stage 1 Pixel-Perfect Clean UI) ============ */
 
 @font-face {
   font-family: 'American Captain Eternal';
@@ -51,6 +51,14 @@
   --radius: 10px;
   --game-font: 'American Captain Eternal', 'Open Sans Semibold', 'Arial Narrow', 'Roboto Condensed', Arial, sans-serif;
   --ui-font: 'Open Sans Semibold', 'Arial Narrow', 'Roboto Condensed', Arial, sans-serif;
+
+  /* Ширина сцены 800x480 в CSS-пикселях: единая база для размеров, шрифтов и модалок боя.
+     Шрифт сцены = stage-w * 0.0272 (1em ≈ 21.76 "родных" пикселей оригинала). */
+  --stage-w: min(
+    calc(100vw - var(--safe-left) - var(--safe-right)),
+    calc((100dvh - var(--safe-top) - var(--safe-bottom)) * 800 / 480)
+  );
+  --stage-font: calc(var(--stage-w) * 0.0272);
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -346,10 +354,7 @@ button, select, input { font: inherit; color: inherit; }
 
 .battle-viewport {
   position: relative;
-  width: min(
-    calc(100vw - var(--safe-left) - var(--safe-right)),
-    calc((100dvh - var(--safe-top) - var(--safe-bottom)) * 800 / 480)
-  );
+  width: var(--stage-w);
   aspect-ratio: 800 / 480;
   max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
   background: #0b0f17;
@@ -360,7 +365,7 @@ button, select, input { font: inherit; color: inherit; }
   box-shadow: 0 0 36px rgba(0, 0, 0, 0.9);
   container-type: inline-size;
   font-family: var(--game-font);
-  font-size: clamp(7px, 2cqw, 30px);
+  font-size: var(--stage-font);
 }
 
 #battle-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -447,14 +452,16 @@ button, select, input { font: inherit; color: inherit; }
 .hud-avatar img { width: 96%; height: 96%; object-fit: contain; display: block; }
 .hud-enemy .hud-avatar img { transform: scaleX(-1); }
 
+/* txtPlayerXName: Open Sans Semibold (кириллица), 14px оригинала => 0.65em */
 .hud-name {
   position: absolute;
   top: 2.2%;
   width: 52.2%;
+  font-family: var(--ui-font);
   font-weight: 600;
-  font-size: 0.875em;
-  line-height: 1.15;
-  letter-spacing: 0.02em;
+  font-size: 0.65em;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
   color: #dddddd;
   text-shadow: 0 1px 2px #000;
   white-space: nowrap;
@@ -470,7 +477,7 @@ button, select, input { font: inherit; color: inherit; }
   top: 3.8%;
   display: flex;
   align-items: center;
-  gap: 0.14em;
+  gap: 0.1em;
   cursor: help;
   z-index: 3;
 }
@@ -543,30 +550,8 @@ button, select, input { font: inherit; color: inherit; }
 .hud-heat .hud-bar-fill { background-color: #f26419; }
 .hud-heat.over .hud-bar-fill { background-color: #dc2626; }
 
-.hud-bar-ticks {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-}
-.hud-hp .hud-bar-ticks {
-  background-image: linear-gradient(
-    90deg,
-    transparent calc(20% - 0.5px), rgba(0, 0, 0, 0.45) calc(20% - 0.5px), rgba(0, 0, 0, 0.45) calc(20% + 0.5px), transparent calc(20% + 0.5px),
-    transparent calc(40% - 0.5px), rgba(0, 0, 0, 0.45) calc(40% - 0.5px), rgba(0, 0, 0, 0.45) calc(40% + 0.5px), transparent calc(40% + 0.5px),
-    transparent calc(60% - 0.5px), rgba(0, 0, 0, 0.45) calc(60% - 0.5px), rgba(0, 0, 0, 0.45) calc(60% + 0.5px), transparent calc(60% + 0.5px),
-    transparent calc(80% - 0.5px), rgba(0, 0, 0, 0.45) calc(80% - 0.5px), rgba(0, 0, 0, 0.45) calc(80% + 0.5px), transparent calc(80% + 0.5px)
-  );
-}
-.hud-energy .hud-bar-ticks,
-.hud-heat .hud-bar-ticks {
-  background-image: linear-gradient(
-    90deg,
-    transparent calc(25% - 0.5px), rgba(0, 0, 0, 0.45) calc(25% - 0.5px), rgba(0, 0, 0, 0.45) calc(25% + 0.5px), transparent calc(25% + 0.5px),
-    transparent calc(50% - 0.5px), rgba(0, 0, 0, 0.45) calc(50% - 0.5px), rgba(0, 0, 0, 0.45) calc(50% + 0.5px), transparent calc(50% + 0.5px),
-    transparent calc(75% - 0.5px), rgba(0, 0, 0, 0.45) calc(75% - 0.5px), rgba(0, 0, 0, 0.45) calc(75% + 0.5px), transparent calc(75% + 0.5px)
-  );
-}
+/* Толстые CSS-деления скрыты: в оригинале разделители рисуются спрайтом BMBar.addSeparateorLines */
+.hud-bar-ticks { display: none; }
 
 .hud-bar-text {
   position: relative;
@@ -783,12 +768,13 @@ button, select, input { font: inherit; color: inherit; }
   color: #f3f6fb;
 }
 
+/* player1AP1..3: mcActionPoint_111 scale 0.9028 => 18.05px native = 0.83em */
 .ap-pip {
-  width: 1.125em;
-  height: 1.125em;
+  width: 0.83em;
+  height: 0.83em;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #ffe678, #f0a030 70%, #945908) center / contain no-repeat;
-  border: 1.5px solid #fff2b2;
+  border: 1px solid #fff2b2;
 }
 .ap-pip.used { background-color: #141923; border-color: #465369; opacity: 0.65; }
 .ap-pip.has-img { background-color: transparent; border: none; border-radius: 0; }
@@ -1032,6 +1018,8 @@ button, select, input { font: inherit; color: inherit; }
 .b-btn.is-blank { background: linear-gradient(180deg, #1d232e, #12161e); border-color: #354052; cursor: default; opacity: 0.75; }
 .b-btn.is-blank.has-skin { background: transparent; border: none; opacity: 1; }
 .b-btn.is-blank img { width: 100%; height: 100%; object-fit: contain; display: block; }
+/* Хвостовые пустые слоты в оригинале не рисуются: скрываем пустые кнопки, после которых нет рабочих */
+.b-btn.is-blank:not(:has(~ .b-btn:not(.is-blank))) { visibility: hidden; }
 
 .b-btn-icon {
   position: relative;
@@ -1043,6 +1031,9 @@ button, select, input { font: inherit; color: inherit; }
   display: block;
 }
 .b-btn-icon.is-mirrored { transform: scaleX(-1); }
+
+/* Подпись состояния (ON/OFF) на кнопке дрона в оригинале отсутствует: рисуется стрелкой mcActivate/mcDeactivate */
+.b-btn-state { display: none; }
 
 .b-btn-num {
   position: absolute;
@@ -1061,7 +1052,7 @@ button, select, input { font: inherit; color: inherit; }
 }
 body.is-touch .b-btn-num { display: none !important; }
 
-/* mcUses1..4: mcActionPoint_111 12.7x12.7px на y=11.3px */
+/* mcUses1..4: mcActionPoint_111 scale 0.635 => 12.7px native = 0.58em, y=11.3px */
 .b-btn-uses {
   position: absolute;
   top: 6.6%;
@@ -1074,14 +1065,14 @@ body.is-touch .b-btn-num { display: none !important; }
   z-index: 3;
 }
 .b-use-pip-img {
-  width: 0.8em;
-  height: 0.8em;
+  width: 0.58em;
+  height: 0.58em;
   object-fit: contain;
   display: block;
 }
 .b-use-pip {
-  width: 0.65em;
-  height: 0.65em;
+  width: 0.58em;
+  height: 0.58em;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #9effb8, #28d955 70%, #0e6b24);
   border: 1px solid #0e3819;
@@ -1089,7 +1080,7 @@ body.is-touch .b-btn-num { display: none !important; }
 }
 .b-use-pip.used { background: #1d222b; border-color: #3a4456; box-shadow: none; }
 
-/* BMButtonBattle.as: showBlockSub -> x = 57 - 24*i, y = 55, размер 21x21px (28%) */
+/* BMButtonBattle.as: mcBlockedIcon (scale 0.7 * 32.71px = 22.9px native = 1.05em), x = 57 - 24*i, y = 55 */
 .b-btn-locks {
   position: absolute;
   right: 10%;
@@ -1101,8 +1092,8 @@ body.is-touch .b-btn-num { display: none !important; }
   z-index: 4;
 }
 .b-lock-ico {
-  width: 1.32em;
-  height: 1.32em;
+  width: 1.05em;
+  height: 1.05em;
   object-fit: contain;
   filter: drop-shadow(0 1px 2px #000);
 }
@@ -1210,15 +1201,12 @@ body.is-touch .b-btn-num { display: none !important; }
 .modal-battle-options { padding: 0; }
 .battle-options-stage {
   position: relative;
-  width: min(
-    calc(100vw - var(--safe-left) - var(--safe-right)),
-    calc((100dvh - var(--safe-top) - var(--safe-bottom)) * 800 / 480)
-  );
+  width: var(--stage-w);
   aspect-ratio: 800 / 480;
   max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
   container-type: inline-size;
   font-family: var(--ui-font);
-  font-size: clamp(7px, 2cqw, 30px);
+  font-size: var(--stage-font);
   z-index: 1;
 }
 
@@ -1256,7 +1244,7 @@ body.is-touch .b-btn-num { display: none !important; }
   width: 41.25%;
   margin: 0;
   text-align: center;
-  font-size: 1.25em;
+  font-size: 1.05em;
   font-weight: 600;
   color: #dddddd;
   text-shadow: 0 2px 3px #000;
@@ -1283,8 +1271,8 @@ body.is-touch .b-btn-num { display: none !important; }
 }
 .bopt-close.has-skin { background-color: transparent; border: none; }
 .bopt-close img {
-  width: 46%;
-  height: 46%;
+  width: 63%;
+  height: 63%;
   object-fit: contain;
   display: block;
   pointer-events: none;
@@ -1295,7 +1283,7 @@ body.is-touch .b-btn-num { display: none !important; }
   position: absolute;
   margin: 0;
   text-align: center;
-  font-size: 1.0625em;
+  font-size: 0.85em;
   font-weight: 600;
   color: #dddddd;
   text-shadow: 0 1px 2px #000;
@@ -1315,7 +1303,7 @@ body.is-touch .b-btn-num { display: none !important; }
   top: 34.79%;
   width: 19.75%;
   text-align: center;
-  font-size: 1.0625em;
+  font-size: 0.86em;
   font-weight: 600;
   color: #dddddd;
   text-shadow: 0 1px 2px #000;
@@ -1341,13 +1329,14 @@ body.is-touch .b-btn-num { display: none !important; }
 }
 .bopt-sq-btn.has-skin { background-color: transparent; border: none; }
 .bopt-sq-btn img {
-  width: 46%;
-  height: 46%;
+  width: 72%;
+  height: 72%;
   object-fit: contain;
   display: block;
   pointer-events: none;
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.85));
 }
+/* Неактивные −/+ на пределе приглушены */
 .bopt-sq-btn.is-limit img { opacity: 0.42; }
 .bopt-sq-btn:active:not(.is-limit) { transform: scale(0.95); }
 .bopt-p-minus { left: 16.22%; }
@@ -1359,7 +1348,7 @@ body.is-touch .b-btn-num { display: none !important; }
   top: 57.71%;
   width: 19.75%;
   text-align: center;
-  font-size: 1.0625em;
+  font-size: 0.86em;
   font-weight: 600;
   color: #dddddd;
   text-shadow: 0 1px 2px #000;
@@ -1388,7 +1377,7 @@ body.is-touch .b-btn-num { display: none !important; }
   border: none;
   color: #ffffff;
   font-family: var(--ui-font);
-  font-size: 0.92em;
+  font-size: 0.78em;
   font-weight: 600;
   text-shadow: 0 1px 2px #000;
   cursor: pointer;
@@ -1399,6 +1388,7 @@ body.is-touch .b-btn-num { display: none !important; }
   touch-action: manipulation;
 }
 .bopt-choice-btn:active { transform: scale(0.96); }
+/* Оранжевый маркер выбранного — ПОД синей кнопкой (z 0 < 1) */
 .bopt-choice-btn .bopt-marker {
   position: absolute;
   inset: -7.05% -2.56%;
@@ -1429,15 +1419,12 @@ body.is-touch .b-btn-num { display: none !important; }
 .modal-battle-quit { padding: 0; }
 .battle-quit-stage {
   position: relative;
-  width: min(
-    calc(100vw - var(--safe-left) - var(--safe-right)),
-    calc((100dvh - var(--safe-top) - var(--safe-bottom)) * 800 / 480)
-  );
+  width: var(--stage-w);
   aspect-ratio: 800 / 480;
   max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
   container-type: inline-size;
   font-family: var(--ui-font);
-  font-size: clamp(7px, 2cqw, 30px);
+  font-size: var(--stage-font);
   z-index: 2;
 }
 .battle-quit-bg {
@@ -1459,13 +1446,13 @@ body.is-touch .b-btn-num { display: none !important; }
 .bquit-title {
   position: absolute;
   left: 32.31%;
-  top: 29.5%;
+  top: 27.6%;
   width: 35.68%;
   margin: 0;
   text-align: center;
-  font-size: 1.08em;
+  font-size: 0.95em;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.18;
   color: #dddddd;
   text-shadow: 0 1px 2px #000;
   z-index: 2;
@@ -1497,8 +1484,8 @@ body.is-touch .b-btn-num { display: none !important; }
 }
 .bquit-btn:active { transform: scale(0.95); }
 .bquit-btn img {
-  width: 54%;
-  height: 54%;
+  width: 66%;
+  height: 66%;
   object-fit: contain;
   display: block;
   pointer-events: none;
