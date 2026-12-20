@@ -1,9 +1,5 @@
-// ============ Super Mechs Web — js/config.js (v5.0, Stage 1 Exact SWF Assets & Coords) ============
+// ============ Super Mechs Web — js/config.js (v5.1, Stage 1 Clean Buttons Without disabledEffect) ============
 // Все настройки, пути к файлам и правила игры в одном месте.
-// Источники: BMDataManager.as, BMScreenBattle.as, BMScreenBattleInterfaceTop.as,
-// BMScreenBattleInterfaceBottom.as, BMScreenBattleOptions.as, BMScreenConfirmation.as,
-// BMButtonBattle.as, BMAutoplayAndGameSpeedPanel.as, BMMechDrone.as, BMBattleTimerDisplay.as,
-// deep_stage1_battle.txt, deep_stage2_mech_fx_bg.txt, ui_v2_extract_report.txt, fonts_report.txt.
 
 // ---------- Paths ----------
 export const PATHS = {
@@ -85,7 +81,7 @@ export const ARENA = {
   ACTION_RANGE_ALPHA_PER_FRAME: 0.25,
   ACTION_RANGE_Y_OFFSET: -9,
   STEP_NUMBER_OFFSET_Y: 14,
-  DISPLAY_STEP_NUMBERS: false,               // В оригинале (скрин 6) пол без вертикальных линий и цифр
+  DISPLAY_STEP_NUMBERS: false,               // Пол без вертикальных линий и цифр
 };
 
 // ---------- Battle rules & UI metrics ----------
@@ -516,7 +512,7 @@ export const CLEAN_UI = {
   confirmationPopup: 'sorted/ui_clean/confirmation_popup_clean.png',
 };
 
-// ---------- Exact V2 Clean Assets & generalLibrary Icons (verified on sheet_06 & ui_v2_extract_report.txt) ----------
+// ---------- Exact V2 Clean Assets & generalLibrary Icons (verified on sheet_06) ----------
 export const CLEAN_UI_V2 = {
   confirmationBg: 'sorted/ui_clean/v2/confirmation_bg_clean.png',
   battleOptionsBgOnly: 'sorted/ui_clean/v2/battle_options_bg_only.png',
@@ -532,13 +528,13 @@ export const CLEAN_UI_V2 = {
   btnRegularBlue: 'sorted/ui_clean/v2/btn_regular_all/06_blue.png',
   btnRegularDarkGreen: 'sorted/ui_clean/v2/btn_regular_all/07_darkGreen.png',
   btnRegularOrange: 'sorted/ui_clean/v2/btn_regular_all/08_orange.png',
-  btnPictureA: 'sorted/ui_clean/v2/btn_pictureA/01.png',
-  btnPictureB: 'sorted/ui_clean/v2/btn_pictureB/01.png',
-  btnPictureC: 'sorted/ui_clean/v2/btn_pictureC/01.png',
-  btnPictureD: 'sorted/ui_clean/v2/btn_pictureD/01.png',
-  btnPictureE: 'sorted/ui_clean/v2/btn_pictureE/01.png',
-  btnPictureF: 'sorted/ui_clean/v2/btn_pictureF/01.png',
-  btnPictureI: 'sorted/ui_clean/v2/btn_pictureI/01.png',
+  btnPictureA: 'sorted/ui_clean/v2/btn_pictureA_clean.png',
+  btnPictureB: 'sorted/ui_clean/v2/btn_pictureB_clean.png',
+  btnPictureC: 'sorted/ui_clean/v2/btn_pictureC_clean.png',
+  btnPictureD: 'sorted/ui_clean/v2/btn_pictureD_clean.png',
+  btnPictureE: 'sorted/ui_clean/v2/btn_pictureE_clean.png',
+  btnPictureF: 'sorted/ui_clean/v2/btn_pictureF_clean.png',
+  btnPictureI: 'sorted/ui_clean/v2/btn_pictureI_clean.png',
   iconCheck: 'sorted/ui_clean/v2/general_icons/interface_V.png',
   iconCancel: 'sorted/ui_clean/v2/general_icons/interface_cancel.png',
   iconMinus: 'sorted/ui_clean/v2/general_icons/interface_minus.png',
@@ -555,6 +551,8 @@ export const CLEAN_UI_V2 = {
   barFillOrange2: 'sorted/ui_clean/v2/battle_hud_bar_fill/07_orange2.png',
   barFrame: 'sorted/ui_clean/v2/battle_hud_bar_frame/01.png',
   apDot: 'sorted/ui_clean/v2/battle_ap_dot/01.png',
+  apDotAvail: 'sorted/ui/mcActionPoint_111/1.png',
+  apDotUsed: 'sorted/ui/mcActionPoint_111/2.png',
   clockGray8: 'sorted/ui/clockNumber_151/32.png',
 };
 
