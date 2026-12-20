@@ -1,0 +1,188 @@
+name: Extract Original Fonts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-fonts:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Python & Java
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install tools and fontTools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-17-jre-headless wget unzip
+          python3 -m pip install --upgrade pip fonttools brotli
+
+      - name: Download FFDec 21.0.2
+        run: |
+          wget -q https://github.com/jindrapetrik/jpexs-decompiler/releases/download/version21.0.2/ffdec_21.0.2.zip -O ffdec.zip
+          unzip -q ffdec.zip -d ffdec_tool
+
+      - name: Export fonts from SWF files
+        run: |
+          rm -rf /tmp/raw_fonts sorted/fonts
+          mkdir -p /tmp/raw_fonts sorted/fonts
+
+          for swf in raw_assets/bmmClientCC.swf raw_assets/generalLibrary.swf raw_assets/generalLibraryExt.swf; do
+            [ -f "$swf" ] || continue
+            name=$(basename "$swf" .swf)
+            out="/tmp/raw_fonts/$name"
+            mkdir -p "$out"
+            echo "=== Exporting fonts from $name ==="
+            java -Xmx3g -jar ffdec_tool/ffdec.jar -format font:ttf -export font "$out" "$swf" || true
+          done
+
+          find /tmp/raw_fonts -type f | sort
+
+      - name: Inspect font glyphs & build manifest
+        run: |
+          cat << 'PYEOF' > /tmp/process_fonts.py
+          import json
+          import os
+          import shutil
+          from fontTools.ttLib import TTFont
+
+          raw_root = "/tmp/raw_fonts"
+          out_dir = "sorted/fonts"
+          os.makedirs(out_dir, exist_ok=True)
+
+          report_lines = [
+              "================================================================================",
+              "ORIGINAL SWF FONTS REPORT (honest glyph & file check)",
+              "================================================================================",
+              "",
+          ]
+          manifest = []
+
+          for swf_name in sorted(os.listdir(raw_root)):
+              swf_dir = os.path.join(raw_root, swf_name)
+              if not os.path.isdir(swf_dir):
+                  continue
+              font_files = []
+              for r, _, files in os.walk(swf_dir):
+                  for fn in sorted(files):
+                      if fn.lower().endswith((".ttf", ".otf", ".woff", ".woff2")):
+                          font_files.append(os.path.join(r, fn))
+
+              report_lines.append(f"[{swf_name}] exported files: {len(font_files)}")
+              if not font_files:
+                  report_lines.append("  (no font files exported by FFDec)")
+                  report_lines.append("")
+                  continue
+
+              for src in font_files:
+                  rel = os.path.relpath(src, swf_dir)
+                  size_bytes = os.path.getsize(src)
+                  base_name = os.path.basename(src)
+                  safe_name = f"{swf_name}__{base_name}".replace(" ", "_")
+                  dst_ttf = os.path.join(out_dir, safe_name)
+                  shutil.copy2(src, dst_ttf)
+
+                  info = {
+                      "swf": swf_name,
+                      "sourceRel": rel,
+                      "file": f"sorted/fonts/{safe_name}",
+                      "sizeBytes": size_bytes,
+                      "family": "",
+                      "subfamily": "",
+                      "glyphCount": 0,
+                      "hasDigits": False,
+                      "hasLatinUpper": False,
+                      "hasLatinLower": False,
+                      "hasCyrillic": False,
+                      "sampleChars": "",
+                      "woff2": "",
+                      "error": "",
+                  }
+
+                  try:
+                      tt = TTFont(src)
+                      info["glyphCount"] = len(tt.getGlyphOrder())
+                      for rec in tt["name"].names:
+                          try:
+                              val = rec.toUnicode().strip()
+                          except Exception:
+                              val = ""
+                          if rec.nameID == 1 and val and not info["family"]:
+                              info["family"] = val
+                          elif rec.nameID == 2 and val and not info["subfamily"]:
+                              info["subfamily"] = val
+
+                      cmap = tt.getBestCmap() or {}
+                      codes = set(cmap.keys())
+                      digits = [chr(c) for c in range(ord("0"), ord("9") + 1) if c in codes]
+                      lat_up = [chr(c) for c in range(ord("A"), ord("Z") + 1) if c in codes]
+                      lat_lo = [chr(c) for c in range(ord("a"), ord("z") + 1) if c in codes]
+                      cyr = [chr(c) for c in range(0x0410, 0x0450) if c in codes]
+
+                      info["hasDigits"] = len(digits) == 10
+                      info["hasLatinUpper"] = len(lat_up) >= 20
+                      info["hasLatinLower"] = len(lat_lo) >= 20
+                      info["hasCyrillic"] = len(cyr) >= 20
+                      sample = "".join(digits[:10]) + " " + "".join(lat_up[:10]) + " " + "".join(cyr[:10])
+                      info["sampleChars"] = sample.strip()
+
+                      woff2_name = os.path.splitext(safe_name)[0] + ".woff2"
+                      woff2_path = os.path.join(out_dir, woff2_name)
+                      try:
+                          tt.flavor = "woff2"
+                          tt.save(woff2_path)
+                          info["woff2"] = f"sorted/fonts/{woff2_name}"
+                      except Exception as we:
+                          info["error"] = f"woff2 skipped: {we}"
+                  except Exception as e:
+                      info["error"] = str(e)
+
+                  manifest.append(info)
+                  report_lines.append(
+                      f"  - {safe_name} ({size_bytes} bytes) | family=\"{info['family']}\" ({info['subfamily']}) "
+                      f"| glyphs={info['glyphCount']} | 0-9:{info['hasDigits']} A-Z:{info['hasLatinUpper']} "
+                      f"a-z:{info['hasLatinLower']} RU:{info['hasCyrillic']}"
+                  )
+                  if info["sampleChars"]:
+                      report_lines.append(f"    sample: {info['sampleChars']}")
+                  if info["error"]:
+                      report_lines.append(f"    note: {info['error']}")
+              report_lines.append("")
+
+          with open(os.path.join(out_dir, "fonts_manifest.json"), "w", encoding="utf-8") as f:
+              json.dump(manifest, f, indent=2, ensure_ascii=False)
+
+          report_txt = "\n".join(report_lines)
+          with open(os.path.join(out_dir, "fonts_report.txt"), "w", encoding="utf-8") as f:
+              f.write(report_txt)
+
+          os.makedirs("ai_packs", exist_ok=True)
+          with open("ai_packs/fonts_report.txt", "w", encoding="utf-8") as f:
+              f.write(report_txt)
+
+          print(report_txt)
+          PYEOF
+          python3 /tmp/process_fonts.py
+
+      - name: Commit exported fonts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add sorted/fonts ai_packs/fonts_report.txt
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "Extract original SWF fonts and glyph report [skip ci]"
+          git pull --rebase --autostash origin main || true
+          git push
