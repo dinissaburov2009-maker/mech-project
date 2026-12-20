@@ -1,4 +1,4 @@
-/* ============ Super Mechs Web — css/style.css (v5.0, Stage 1 Exact SWF Fonts, Clean UI v2 & Coords) ============ */
+/* ============ Super Mechs Web — css/style.css (v5.1, Stage 1 Pixel-Perfect Clean UI) ============ */
 
 @font-face {
   font-family: 'American Captain Eternal';
@@ -8,6 +8,7 @@
   font-weight: 400 900;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0030-0039, U+0041-005A, U+0061-007A, U+002B-002F, U+002C;
 }
 
 @font-face {
@@ -49,6 +50,7 @@
   --safe-right: env(safe-area-inset-right, 0px);
   --radius: 10px;
   --game-font: 'American Captain Eternal', 'Open Sans Semibold', 'Arial Narrow', 'Roboto Condensed', Arial, sans-serif;
+  --ui-font: 'Open Sans Semibold', 'Arial Narrow', 'Roboto Condensed', Arial, sans-serif;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -374,6 +376,17 @@ button, select, input { font: inherit; color: inherit; }
   z-index: 10;
 }
 
+.battle-top::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 43.2%;
+  width: 13.6%;
+  height: 58%;
+  background: linear-gradient(180deg, #1b2028 0%, #0e1218 100%);
+  z-index: 0;
+}
+
 .hud-center-bg { display: none; }
 
 .hud-mech {
@@ -387,7 +400,6 @@ button, select, input { font: inherit; color: inherit; }
 .hud-player { left: 0; }
 .hud-enemy { right: 0; }
 
-/* Непрозрачный фон строго под металлическим корпусом HUD */
 .hud-mech::before {
   content: "";
   position: absolute;
@@ -439,7 +451,7 @@ button, select, input { font: inherit; color: inherit; }
   position: absolute;
   top: 2.2%;
   width: 52.2%;
-  font-weight: 400;
+  font-weight: 600;
   font-size: 0.875em;
   line-height: 1.15;
   letter-spacing: 0.02em;
@@ -493,7 +505,7 @@ button, select, input { font: inherit; color: inherit; }
 }
 .hud-bar-icon {
   flex: 0 0 auto;
-  height: 94%;
+  height: 92%;
   width: auto;
   aspect-ratio: 1;
   object-fit: contain;
@@ -537,7 +549,6 @@ button, select, input { font: inherit; color: inherit; }
   pointer-events: none;
   z-index: 1;
 }
-/* BMScreenBattleInterfaceTop.as: 4 разделителя у HP, 3 разделителя у Energy/Heat */
 .hud-hp .hud-bar-ticks {
   background-image: linear-gradient(
     90deg,
@@ -564,10 +575,11 @@ button, select, input { font: inherit; color: inherit; }
   align-items: center;
   justify-content: center;
   height: 100%;
-  font-size: 0.875em;
+  font-size: 0.72em;
   font-weight: 400;
+  line-height: 1;
   letter-spacing: 0.02em;
-  color: #dddddd;
+  color: #eeeeee;
   text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 1px 2px #000;
   white-space: nowrap;
 }
@@ -582,7 +594,7 @@ button, select, input { font: inherit; color: inherit; }
 }
 .hud-player .hud-hp { left: 27.22%; right: 3.19%; }
 .hud-enemy .hud-hp { left: 3.19%; right: 27.22%; }
-.hud-mech .hud-hp .hud-bar-text { font-size: 1.125em; }
+.hud-mech .hud-hp .hud-bar-text { font-size: 0.94em; line-height: 1; }
 
 .hud-mech .hud-split-bars {
   position: absolute;
@@ -595,7 +607,7 @@ button, select, input { font: inherit; color: inherit; }
 }
 .hud-player .hud-split-bars { left: 27.53%; right: 3.19%; }
 .hud-enemy .hud-split-bars { left: 3.19%; right: 27.53%; }
-.hud-mech .hud-split-bars .hud-bar-text { font-size: 0.875em; }
+.hud-mech .hud-split-bars .hud-bar-text { font-size: 0.66em; line-height: 1; }
 
 /* ---------- Resistance Shields (pos 99.1, 82.0 -> 28.07%, 73.2% inside 353x112) ---------- */
 .hud-resists {
@@ -618,7 +630,7 @@ button, select, input { font: inherit; color: inherit; }
   align-items: center;
   justify-content: center;
   background: center / contain no-repeat;
-  font-size: 0.8125em;
+  font-size: 0.78em;
   font-weight: 400;
   color: #dcdcdc;
   text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 1px 2px #000;
@@ -678,7 +690,7 @@ button, select, input { font: inherit; color: inherit; }
 }
 .hud-timer-10s { left: 16.23%; }
 .hud-timer-1s { left: 54.33%; }
-.hud-timer.off .hud-timer-digit { filter: brightness(1.38); }
+.hud-timer.off .hud-timer-digit { filter: brightness(1.42); }
 
 .hud-timer.alert {
   filter: drop-shadow(0 0 8px rgba(255, 45, 45, 0.9));
@@ -727,8 +739,16 @@ button, select, input { font: inherit; color: inherit; }
   box-shadow: none;
 }
 .hud-icon-btn:active { transform: translateY(1px) scale(0.95); }
-.hud-icon-btn img { width: 64%; height: 64%; object-fit: contain; display: block; pointer-events: none; }
+.hud-icon-btn img {
+  width: 50%;
+  height: 50%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.85));
+}
 .hud-icon-btn:not(.has-skin) img { width: 100%; height: 100%; }
+#btn-battle-options img { opacity: 0.84; }
 
 /* Bottom-right single Zoom button above bottom tray (pos 759.45, 331.95, 39.77x39.77) */
 .battle-zoom-corner {
@@ -745,6 +765,11 @@ button, select, input { font: inherit; color: inherit; }
 .battle-zoom-corner .hud-icon-btn {
   width: 100%;
   height: 100%;
+}
+.battle-zoom-corner .hud-icon-btn img {
+  width: 48%;
+  height: 48%;
+  opacity: 0.86;
 }
 
 .hud-turn {
@@ -785,9 +810,10 @@ button, select, input { font: inherit; color: inherit; }
   border-top: 2px solid #f0a030;
   border-bottom: 2px solid #f0a030;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.8);
-  font-size: 1.35em;
-  font-weight: 400;
-  letter-spacing: 1px;
+  font-family: var(--ui-font);
+  font-size: 1.25em;
+  font-weight: 600;
+  letter-spacing: 0.5px;
   text-transform: uppercase;
   color: #fff;
   text-shadow: 0 2px 4px #000;
@@ -803,8 +829,9 @@ button, select, input { font: inherit; color: inherit; }
   background: rgba(12, 16, 24, 0.86);
   border: 1px solid #f0a030;
   border-radius: 4px;
-  font-size: 1em;
-  font-weight: 400;
+  font-family: var(--ui-font);
+  font-size: 0.95em;
+  font-weight: 600;
   text-transform: uppercase;
   color: #ffd37a;
   text-shadow: 0 1px 3px #000;
@@ -815,8 +842,9 @@ button, select, input { font: inherit; color: inherit; }
   background: rgba(110, 18, 18, 0.92);
   border: 1.5px solid #ff6a60;
   border-radius: 6px;
-  font-size: 0.95em;
-  font-weight: 400;
+  font-family: var(--ui-font);
+  font-size: 0.9em;
+  font-weight: 600;
   color: #fff;
   text-shadow: 0 1px 2px #000;
 }
@@ -831,6 +859,7 @@ button, select, input { font: inherit; color: inherit; }
   background: rgba(12, 16, 24, 0.95);
   border: 1.5px solid #637591;
   border-radius: 6px;
+  font-family: var(--ui-font);
   font-size: 0.82em;
   color: #e8edf5;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.85);
@@ -848,7 +877,8 @@ button, select, input { font: inherit; color: inherit; }
   border: 1.5px solid #6c7f9c;
   border-radius: 5px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.85);
-  font-size: 0.8em;
+  font-family: var(--ui-font);
+  font-size: 0.78em;
   color: #e8edf5;
   pointer-events: none;
   z-index: 16;
@@ -859,8 +889,8 @@ button, select, input { font: inherit; color: inherit; }
 .battle-mech-tooltip-left { left: 1.5%; border-color: #25b34b; }
 .battle-mech-tooltip-right { right: 1.5%; border-color: #cf2d24; }
 .bmt-title {
-  font-weight: 400;
-  font-size: 1.1em;
+  font-weight: 600;
+  font-size: 1.05em;
   color: #ffd37a;
   border-bottom: 1px solid rgba(110, 128, 155, 0.35);
   padding-bottom: 0.15em;
@@ -873,15 +903,15 @@ button, select, input { font: inherit; color: inherit; }
 .bmt-row { display: flex; justify-content: space-between; align-items: center; gap: 0.35em; line-height: 1.25; }
 .bmt-k { color: #9fb0c7; display: inline-flex; align-items: center; gap: 0.28em; min-width: 0; }
 .bmt-ico { width: 1.2em; height: 1.2em; object-fit: contain; flex: 0 0 auto; }
-.bmt-v { font-weight: 400; color: #fff; white-space: nowrap; }
+.bmt-v { font-family: var(--game-font); font-weight: 400; color: #fff; white-space: nowrap; }
 .bmt-v.dmg { color: #ff7a70; }
 .bmt-v.ene { color: #5eb8ff; }
 .bmt-v.hea { color: #ff9447; }
 .bmt-v.ok { color: #67e68d; }
 .bmt-uses { display: inline-flex; gap: 3px; align-items: center; }
-.bmt-warn { color: #ff6b60; font-weight: 400; font-size: 0.94em; margin-top: 0.1em; }
+.bmt-warn { color: #ff6b60; font-weight: 600; font-size: 0.94em; margin-top: 0.1em; }
 
-/* ---------- Bottom Hex Tray (y=369.8..480) & 76x76 Buttons + [X1][▶] ---------- */
+/* ---------- Bottom Hex Tray (y=369.8..480) & 76x76 Buttons at x=6+i*76, y=398 ---------- */
 .battle-bottom {
   position: absolute;
   left: 0;
@@ -907,8 +937,9 @@ button, select, input { font: inherit; color: inherit; }
   background: rgba(9, 12, 18, 0.92);
   border: 1px solid #4e5d75;
   border-radius: 4px;
-  font-size: 0.875em;
-  font-weight: 400;
+  font-family: var(--ui-font);
+  font-size: 0.85em;
+  font-weight: 600;
   color: #dddddd;
   text-shadow: 0 1px 2px #000;
   white-space: nowrap;
@@ -921,12 +952,9 @@ button, select, input { font: inherit; color: inherit; }
   position: relative;
   width: 100%;
   height: 100%;
-  padding: 3.1% 0.75% 0.75%;
+  padding: 0;
   background: linear-gradient(180deg, rgba(24, 34, 28, 0.96), rgba(10, 15, 13, 0.99)) top / 100% 105.5% no-repeat;
   border-top: 2px solid #4a5968;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   pointer-events: auto;
 }
 .battle-bottom-row.has-skin {
@@ -937,14 +965,20 @@ button, select, input { font: inherit; color: inherit; }
   border-top: none;
 }
 
+/* Точная раскладка BMScreenBattleInterfaceBottom.as: x = 6 + i*76, y = 398 (top 25.59% от 369.8, height 68.965% = 76px) */
 .battle-buttons {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
+  position: absolute;
+  left: 0.75%;
+  top: 25.59%;
+  height: 68.965%;
+  width: 76%;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: flex-start;
-  gap: 0.54%;
+  gap: 0;
+}
+.battle-buttons.is-ten {
+  width: 95%;
 }
 
 .b-btn {
@@ -975,27 +1009,45 @@ button, select, input { font: inherit; color: inherit; }
 }
 .b-btn:active:not(.is-disabled):not(.is-blank) { transform: translateY(4%) scale(0.97); filter: brightness(1.08); }
 .b-btn.is-disabled {
-  transform: translateY(9.2%);
+  transform: translateY(9.21%);
   cursor: not-allowed;
 }
 .b-btn.is-disabled:not(.has-skin) {
   background: linear-gradient(180deg, #1b202a, #10131a);
   border-color: #394252;
 }
-/* В оригинале (Изобр. 4) иконки на недоступных кнопках не перетемняются */
-.b-btn.is-disabled .b-btn-icon { opacity: 0.9; filter: brightness(0.9); }
+/* В оригинальном BMButtonBattle.as иконка не темнеет — накладывается mcBlockedBackground (sp5284) */
+.b-btn.is-disabled .b-btn-icon { opacity: 0.96; filter: none; }
+.b-btn-blocked-bg {
+  position: absolute;
+  left: 6.67%;
+  top: 3.33%;
+  width: 86.67%;
+  height: 86.67%;
+  object-fit: fill;
+  pointer-events: none;
+  z-index: 2;
+}
 .b-btn.is-selected { filter: drop-shadow(0 0 6px rgba(240, 160, 48, 0.9)); }
 .b-btn.is-blank { background: linear-gradient(180deg, #1d232e, #12161e); border-color: #354052; cursor: default; opacity: 0.75; }
 .b-btn.is-blank.has-skin { background: transparent; border: none; opacity: 1; }
 .b-btn.is-blank img { width: 100%; height: 100%; object-fit: contain; display: block; }
 
-.b-btn-icon { width: 73.7%; height: 73.7%; object-fit: contain; pointer-events: none; display: block; }
+.b-btn-icon {
+  position: relative;
+  z-index: 1;
+  width: 73.7%;
+  height: 73.7%;
+  object-fit: contain;
+  pointer-events: none;
+  display: block;
+}
 .b-btn-icon.is-mirrored { transform: scaleX(-1); }
 
 .b-btn-num {
   position: absolute;
-  left: 6%;
-  bottom: 5%;
+  left: 11.3%;
+  top: 68%;
   font-family: 'Arial Bold SWF', Arial, sans-serif;
   font-size: 0.62em;
   font-weight: 700;
@@ -1009,21 +1061,27 @@ button, select, input { font: inherit; color: inherit; }
 }
 body.is-touch .b-btn-num { display: none !important; }
 
+/* mcUses1..4: mcActionPoint_111 12.7x12.7px на y=11.3px */
 .b-btn-uses {
   position: absolute;
-  left: 10%;
-  right: 10%;
-  top: 7%;
+  top: 6.6%;
+  right: 11.5%;
   display: flex;
-  justify-content: center;
-  gap: 3px;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 0.14em;
   pointer-events: none;
   z-index: 3;
 }
+.b-use-pip-img {
+  width: 0.8em;
+  height: 0.8em;
+  object-fit: contain;
+  display: block;
+}
 .b-use-pip {
-  width: 14%;
-  max-width: 8px;
-  aspect-ratio: 1;
+  width: 0.65em;
+  height: 0.65em;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #9effb8, #28d955 70%, #0e6b24);
   border: 1px solid #0e3819;
@@ -1031,29 +1089,27 @@ body.is-touch .b-btn-num { display: none !important; }
 }
 .b-use-pip.used { background: #1d222b; border-color: #3a4456; box-shadow: none; }
 
+/* BMButtonBattle.as: showBlockSub -> x = 57 - 24*i, y = 55, размер 21x21px (28%) */
 .b-btn-locks {
   position: absolute;
-  right: 5%;
-  bottom: 5%;
+  right: 10%;
+  bottom: 12.6%;
   display: flex;
   flex-direction: row-reverse;
-  gap: 2px;
+  gap: 0.18em;
   pointer-events: none;
   z-index: 4;
 }
 .b-lock-ico {
-  width: 1.45em;
-  height: 1.45em;
+  width: 1.32em;
+  height: 1.32em;
   object-fit: contain;
   filter: drop-shadow(0 1px 2px #000);
 }
 
 .b-btn-block-overlay {
   position: absolute;
-  right: 5%;
-  bottom: 5%;
-  width: 34%;
-  height: 34%;
+  inset: 10%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1061,14 +1117,14 @@ body.is-touch .b-btn-num { display: none !important; }
   z-index: 4;
 }
 .b-btn-block-cross {
-  width: 100%;
-  height: 100%;
+  width: 82%;
+  height: 82%;
   object-fit: contain;
   display: block;
 }
 .b-btn-block-mark {
-  width: 100%;
-  height: 100%;
+  width: 36%;
+  height: 36%;
   border-radius: 50%;
   background: rgba(180, 32, 28, 0.92);
   border: 1.5px solid #ff9c94;
@@ -1081,30 +1137,17 @@ body.is-touch .b-btn-num { display: none !important; }
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
 }
 
+/* BMButtonBattle: mcActivate / mcDeactivate (70x70 на pos 2.5, 0 внутри 75x75) */
 .b-btn-drone-arrow {
   position: absolute;
-  right: 5%;
-  top: 5%;
-  width: 36%;
-  height: 36%;
+  left: 3.33%;
+  top: 0;
+  width: 93.33%;
+  height: 93.33%;
   object-fit: contain;
-  pointer-events: none;
-  z-index: 4;
-}
-
-.b-btn-state {
-  position: absolute;
-  left: 6%;
-  top: 6%;
-  padding: 0.06em 0.3em;
-  border-radius: 3px;
-  font-size: 0.56em;
-  font-weight: 400;
   pointer-events: none;
   z-index: 3;
 }
-.b-btn-state.on { background: #1e7d43; color: #eafff1; border: 1px solid #59e38d; }
-.b-btn-state.off { background: #374152; color: #cfd8e6; border: 1px solid #6b7b94; }
 
 /* ---------- Autoplay & 1x/2x panel (pos 650.05, 409.35 | кнопки 68.9x58px) ---------- */
 .battle-autoplay-panel {
@@ -1162,7 +1205,7 @@ body.is-touch .b-btn-num { display: none !important; }
 .action-btn.disabled, .weapon-btn.disabled { opacity: 0.4; cursor: not-allowed; }
 
 /* ============================================================================
-   BATTLE OPTIONS MODAL (BMScreenBattleOptions 800x480 1-to-1 deep_stage1_battle)
+   BATTLE OPTIONS MODAL (BMScreenBattleOptions 800x480 1-to-1)
    ============================================================================ */
 .modal-battle-options { padding: 0; }
 .battle-options-stage {
@@ -1174,7 +1217,7 @@ body.is-touch .b-btn-num { display: none !important; }
   aspect-ratio: 800 / 480;
   max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
   container-type: inline-size;
-  font-family: var(--game-font);
+  font-family: var(--ui-font);
   font-size: clamp(7px, 2cqw, 30px);
   z-index: 1;
 }
@@ -1190,7 +1233,7 @@ body.is-touch .b-btn-num { display: none !important; }
   z-index: 0;
 }
 .battle-options-bg[src=""], .battle-options-bg:not([src]) {
-  background: rgba(6, 20, 32, 0.94);
+  background: rgba(6, 20, 32, 0.96);
   border: 3px solid #1676c4;
   border-radius: 10px;
 }
@@ -1214,7 +1257,7 @@ body.is-touch .b-btn-num { display: none !important; }
   margin: 0;
   text-align: center;
   font-size: 1.25em;
-  font-weight: 400;
+  font-weight: 600;
   color: #dddddd;
   text-shadow: 0 2px 3px #000;
   z-index: 2;
@@ -1231,7 +1274,7 @@ body.is-touch .b-btn-num { display: none !important; }
   border: 2px solid #228be6;
   border-radius: 6px;
   color: #fff;
-  font-weight: 400;
+  font-weight: 600;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -1239,14 +1282,21 @@ body.is-touch .b-btn-num { display: none !important; }
   z-index: 3;
 }
 .bopt-close.has-skin { background-color: transparent; border: none; }
-.bopt-close img { width: 58%; height: 58%; object-fit: contain; display: block; pointer-events: none; }
+.bopt-close img {
+  width: 46%;
+  height: 46%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.85));
+}
 
 .bopt-lbl {
   position: absolute;
   margin: 0;
   text-align: center;
   font-size: 1.0625em;
-  font-weight: 400;
+  font-weight: 600;
   color: #dddddd;
   text-shadow: 0 1px 2px #000;
   z-index: 2;
@@ -1266,7 +1316,7 @@ body.is-touch .b-btn-num { display: none !important; }
   width: 19.75%;
   text-align: center;
   font-size: 1.0625em;
-  font-weight: 400;
+  font-weight: 600;
   color: #dddddd;
   text-shadow: 0 1px 2px #000;
   z-index: 2;
@@ -1282,7 +1332,7 @@ body.is-touch .b-btn-num { display: none !important; }
   border: 2px solid #228be6;
   border-radius: 6px;
   color: #fff;
-  font-weight: 400;
+  font-weight: 600;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -1290,8 +1340,16 @@ body.is-touch .b-btn-num { display: none !important; }
   z-index: 2;
 }
 .bopt-sq-btn.has-skin { background-color: transparent; border: none; }
-.bopt-sq-btn img { width: 58%; height: 58%; object-fit: contain; display: block; pointer-events: none; }
-.bopt-sq-btn:active { transform: scale(0.95); }
+.bopt-sq-btn img {
+  width: 46%;
+  height: 46%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.85));
+}
+.bopt-sq-btn.is-limit img { opacity: 0.42; }
+.bopt-sq-btn:active:not(.is-limit) { transform: scale(0.95); }
 .bopt-p-minus { left: 16.22%; }
 .bopt-p-plus { left: 38.47%; }
 
@@ -1302,7 +1360,7 @@ body.is-touch .b-btn-num { display: none !important; }
   width: 19.75%;
   text-align: center;
   font-size: 1.0625em;
-  font-weight: 400;
+  font-weight: 600;
   color: #dddddd;
   text-shadow: 0 1px 2px #000;
   z-index: 2;
@@ -1326,12 +1384,12 @@ body.is-touch .b-btn-num { display: none !important; }
   width: 47.37%;
   height: 100%;
   padding: 0 0.25em;
-  background: linear-gradient(180deg, #0b4e8c 0%, #07335e 52%, #052240 100%) center / 100% 100% no-repeat;
-  border: 2px solid #1f7bc7;
-  border-radius: 5px;
+  background: transparent;
+  border: none;
   color: #ffffff;
-  font-size: 0.94em;
-  font-weight: 400;
+  font-family: var(--ui-font);
+  font-size: 0.92em;
+  font-weight: 600;
   text-shadow: 0 1px 2px #000;
   cursor: pointer;
   display: flex;
@@ -1339,11 +1397,6 @@ body.is-touch .b-btn-num { display: none !important; }
   justify-content: center;
   overflow: visible;
   touch-action: manipulation;
-}
-.bopt-choice-btn.has-skin {
-  background-color: transparent;
-  border: none;
-  box-shadow: none;
 }
 .bopt-choice-btn:active { transform: scale(0.96); }
 .bopt-choice-btn .bopt-marker {
@@ -1353,10 +1406,21 @@ body.is-touch .b-btn-num { display: none !important; }
   height: 114.1%;
   object-fit: fill;
   pointer-events: none;
-  z-index: 2;
+  z-index: 0;
 }
-.bopt-choice-btn.is-active:not(.has-marker) {
-  box-shadow: 0 0 0 2px #f59e0b;
+.bopt-choice-btn .bopt-choice-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  z-index: 1;
+}
+.bopt-choice-btn .bopt-choice-txt {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
 }
 
 /* ============================================================================
@@ -1372,7 +1436,7 @@ body.is-touch .b-btn-num { display: none !important; }
   aspect-ratio: 800 / 480;
   max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
   container-type: inline-size;
-  font-family: var(--game-font);
+  font-family: var(--ui-font);
   font-size: clamp(7px, 2cqw, 30px);
   z-index: 2;
 }
@@ -1395,14 +1459,14 @@ body.is-touch .b-btn-num { display: none !important; }
 .bquit-title {
   position: absolute;
   left: 32.31%;
-  top: 28.46%;
+  top: 29.5%;
   width: 35.68%;
   margin: 0;
   text-align: center;
-  font-size: 1.125em;
-  font-weight: 400;
+  font-size: 1.08em;
+  font-weight: 600;
   line-height: 1.3;
-  color: #cccccc;
+  color: #dddddd;
   text-shadow: 0 1px 2px #000;
   z-index: 2;
 }
@@ -1416,7 +1480,7 @@ body.is-touch .b-btn-num { display: none !important; }
   border: 3px solid #444;
   border-radius: 8px;
   font-size: 2.2em;
-  font-weight: 400;
+  font-weight: 600;
   color: #fff;
   cursor: pointer;
   display: flex;
@@ -1432,7 +1496,14 @@ body.is-touch .b-btn-num { display: none !important; }
   border: none;
 }
 .bquit-btn:active { transform: scale(0.95); }
-.bquit-btn img { width: 64%; height: 64%; object-fit: contain; display: block; pointer-events: none; }
+.bquit-btn img {
+  width: 54%;
+  height: 54%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
+}
 .bquit-no { left: 32.4375%; background-color: #a81212; border-color: #ff4242; }
 .bquit-yes { left: 56.8125%; background-color: #129c20; border-color: #4ef05e; }
 
@@ -1446,7 +1517,7 @@ body.is-touch .b-btn-num { display: none !important; }
   justify-content: center;
   padding: 16px;
 }
-.modal-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.72); }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.84); }
 .modal-card {
   position: relative;
   width: min(440px, 100%);
