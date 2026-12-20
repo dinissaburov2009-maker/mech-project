@@ -1,6 +1,6 @@
 ================================================================================
 SUPER MECHS WEB — 04 AS3 STAGE 2 (SCRIPTS_ROOT=/home/runner/work/mech-project/mech-project/extracted/bmmClientCC/scripts)
-Generated: 2026-12-20 16:09:35 UTC | Commit: c151a378 (Stage 1: css/style.css v5.2 (stage-relative font base, HUD/options/quit sizes))
+Generated: 2026-12-20 17:04:31 UTC | Commit: 039b6110 (Stage 1: нижняя панель по BMScreenBattleInterfaceBottom.as (зазор 3.5, скрытие на 90px, панель X1/Play неподвижна), порядок AP-точек по скриншоту)
 ================================================================================
 
 
