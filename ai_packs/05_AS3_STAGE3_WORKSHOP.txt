@@ -1,6 +1,6 @@
 ================================================================================
 SUPER MECHS WEB — 05 AS3 STAGE 3 (SCRIPTS_ROOT=/home/runner/work/mech-project/mech-project/extracted/bmmClientCC/scripts)
-Generated: 2026-12-20 13:45:23 UTC | Commit: 63672ba7 (Update config.js)
+Generated: 2026-12-20 13:47:46 UTC | Commit: 8a19268e (Update HUD and battle options in index.html)
 ================================================================================
 
 
