@@ -1,6 +1,6 @@
 ================================================================================
 SUPER MECHS WEB — 01 PROJECT CODE (13 CORE FILES + WORKFLOWS)
-Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
+Generated: 2026-12-20 10:25:27 UTC | Commit: 33edd499 (Update pack_for_ai.yml)
 ================================================================================
 
 
@@ -22,8 +22,12 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
 - js/main.js (481 lines, 19010 bytes)
 - sort_assets.py (390 lines, 12711 bytes)
 - .github/workflows/extract-assets.yml (81 lines, 2385 bytes)
-- [MISSING] .github/workflows/sort-assets.yml
-- [MISSING] .github/workflows/pack-ai.yml
+- .github/workflows/extract.yml (76 lines, 2547 bytes)
+- .github/workflows/extract_ui_effects.yml (212 lines, 8654 bytes)
+- .github/workflows/get_sprites.yml (35 lines, 1304 bytes)
+- .github/workflows/pack_for_ai.yml (611 lines, 29216 bytes)
+- .github/workflows/setup.yml (85 lines, 3429 bytes)
+- .github/workflows/sort.yml (35 lines, 801 bytes)
 
 ################################################################################
 # FILE: index.html
@@ -10709,4 +10713,1076 @@ jobs:
           else
             git commit -m "Extract SWF assets (with bmmClientCC sprites)"
             git push
+          fi
+
+################################################################################
+# FILE: .github/workflows/extract.yml
+################################################################################
+name: Extract SWF Assets
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/extract.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb unzip wget
+
+      - name: Download FFDec
+        run: |
+          wget -q https://github.com/jindrapetrik/jpexs-decompiler/releases/download/version26.5.0/ffdec_26.5.0.zip -O ffdec.zip
+          mkdir -p /tmp/ffdec
+          unzip -q ffdec.zip -d /tmp/ffdec
+
+      - name: Clean old and extract clean SWF files
+        run: |
+          FFDEC_JAR=$(find /tmp/ffdec -name "ffdec.jar" | head -n 1)
+          rm -rf extracted
+          mkdir -p extracted
+          for swf in raw_assets/*.swf; do
+            name=$(basename "$swf" .swf)
+            echo "=== Extracting $name ==="
+            for type in script image sound symbolClass; do
+              mkdir -p "extracted/$name/$type"
+              xvfb-run -a java -Xmx4g -jar "$FFDEC_JAR" -export "$type" "extracted/$name/$type" "$swf" >/tmp/ffdec.log 2>&1 || {
+                echo "  WARN: $name ($type) failed:"
+                tail -n 15 /tmp/ffdec.log
+              }
+              find "extracted/$name/$type" -type d -empty -delete || true
+            done
+            if [[ "$name" == itemsLibrary* ]]; then
+              mkdir -p "extracted/$name/sprite"
+              xvfb-run -a java -Xmx4g -jar "$FFDEC_JAR" -format sprite:png -export sprite "extracted/$name/sprite" "$swf" >/tmp/ffdec.log 2>&1 || {
+                echo "  WARN: $name (sprite) failed:"
+                tail -n 15 /tmp/ffdec.log
+              }
+              find "extracted/$name/sprite" -type d -empty -delete || true
+            fi
+          done
+          echo "=== Summary ==="
+          du -sh extracted/* || true
+          find extracted -type f | wc -l
+
+      - name: Commit and push extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A extracted/
+          if git diff --staged --quiet; then
+            echo "Nothing to commit"
+          else
+            git commit -m "Clean and organize extracted SWF assets [skip ci]"
+            git push
+          fi
+
+################################################################################
+# FILE: .github/workflows/extract_ui_effects.yml
+################################################################################
+name: Extract UI, Backgrounds & Effects
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/extract_ui_effects.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  extract_ui:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install tools and FFDec
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb unzip wget
+          wget -q https://github.com/jindrapetrik/jpexs-decompiler/releases/download/version26.5.0/ffdec_26.5.0.zip -O /tmp/ffdec.zip
+          mkdir -p /tmp/ffdec
+          unzip -q /tmp/ffdec.zip -d /tmp/ffdec
+
+      - name: Export and sort UI, backgrounds and effects
+        run: |
+          FFDEC_JAR=$(find /tmp/ffdec -name "ffdec.jar" | head -n 1)
+          rm -rf /tmp/swf_sprites
+          mkdir -p /tmp/swf_sprites
+
+          for name in generalLibrary generalLibraryExt bmmClientCC; do
+            swf="raw_assets/${name}.swf"
+            if [ -f "$swf" ]; then
+              echo "=== Exporting sprites from $name ==="
+              mkdir -p "/tmp/swf_sprites/$name"
+              xvfb-run -a java -Xmx4g -jar "$FFDEC_JAR" -format sprite:png -export sprite "/tmp/swf_sprites/$name" "$swf" >/tmp/ffdec_ui.log 2>&1 || {
+                echo "WARN: $name sprite export issue:"
+                tail -n 15 /tmp/ffdec_ui.log
+              }
+            fi
+          done
+
+          python3 - << 'PYEOF'
+          import json
+          import pathlib
+          import re
+          import shutil
+
+          ROOT = pathlib.Path(".")
+          TMP_SPRITES = pathlib.Path("/tmp/swf_sprites")
+
+          for d in ("sorted/backgrounds", "sorted/ui", "sorted/effects"):
+              shutil.rmtree(ROOT / d, ignore_errors=True)
+              (ROOT / d).mkdir(parents=True, exist_ok=True)
+
+          BG_PREFIXES = (
+              "grp_background_", "grp_floor_", "grp_missionfloor",
+              "map_floor", "mcfloorbuff", "mcmechshadow", "screenmainmenuplatform"
+          )
+          EFFECT_PREFIXES = (
+              "effect_", "explosion", "megaexplosion", "smallexplosion",
+              "energyexplosion", "laser", "flame", "heat", "electricity",
+              "grp_energy", "bullet", "mcbullet", "rocket", "grenade",
+              "orb", "shockwave", "grpbeam", "machinegunfire", "shotgunfire",
+              "stomp", "shutdownanim", "teleport", "chargeengine", "jumpjet",
+              "repair", "shieldabsorb", "mcshield", "mcmechhologram", "spark",
+              "skullfire", "gloworange", "debrie_", "dirt", "defaultdamagedecal",
+              "mcshutdown", "mcoverheat", "snow_bullet", "chicken"
+          )
+          UI_PREFIXES = (
+              "action_", "icon_", "localicon_", "emptyitem_", "occupieditem",
+              "grpitemcard", "mcitemcard", "grpitembox", "mcitembox",
+              "mcactionpoint", "mcactionrange", "mcactionmovearrow",
+              "mcactionteleportarrow", "mcactionerrormessage", "mcfly",
+              "mcturnownermessage", "mcmechbattletip", "mcmechbattletooltip",
+              "mcmechturnmarker", "mcmechequipment", "mcequipmentslotsocket",
+              "mcbarfill", "bmbar", "bmbutton", "bmbasicbutton", "bmbackbtn",
+              "bmclosebtn", "bmworkshop", "mbworkshop", "workshopiteminfo",
+              "workshopweight", "screenbattleinterface", "battlebonusicon",
+              "battlecreditsicon", "grp_interfaceframe", "grp_rank", "grpcardpower",
+              "listitem", "subtype_", "interface_", "mcstar", "mcemptyitembox",
+              "mcunknownitem", "mcbattlean", "mcfinishmove", "mcmarker_green",
+              "mchealth", "bmmultipl", "bmarenashop", "arenashop", "screenmainmenu",
+              "animationpicture_"
+          )
+
+          def classify(name: str):
+              low = name.lower()
+              if any(low.startswith(p) for p in BG_PREFIXES):
+                  return "backgrounds"
+              if any(low.startswith(p) for p in EFFECT_PREFIXES):
+                  return "effects"
+              if any(low.startswith(p) for p in UI_PREFIXES):
+                  return "ui"
+              if "battle" in low and ("button" in low or "bar" in low or "interface" in low or "bg" in low or "background" in low):
+                  return "ui"
+              return None
+
+          def frame_num(fn: str) -> int:
+              m = re.findall(r"\d+", fn)
+              return int(m[0]) if m else 0
+
+          catalog = {}
+          counts = {"backgrounds": 0, "ui": 0, "effects": 0}
+
+          for lib in ("generalLibrary", "generalLibraryExt", "bmmClientCC"):
+              sp_dir = TMP_SPRITES / lib
+              csv_file = ROOT / "extracted" / lib / "symbolClass" / "symbols.csv"
+              if not sp_dir.is_dir() or not csv_file.is_file():
+                  continue
+
+              id_to_dir = {}
+              for d in sp_dir.iterdir():
+                  if not d.is_dir():
+                      continue
+                  m = re.match(r"^DefineSprite_(\d+)(?:_|$)", d.name)
+                  if m:
+                      id_to_dir[m.group(1)] = d
+
+              for line in csv_file.read_text("utf-8-sig", errors="ignore").splitlines():
+                  if ";" not in line:
+                      continue
+                  sid, cls = line.strip().split(";", 1)
+                  sid = sid.strip()
+                  raw_name = cls.strip().strip('"').split(".")[-1]
+                  if not raw_name or sid not in id_to_dir:
+                      continue
+
+                  cat = classify(raw_name)
+                  if not cat:
+                      continue
+
+                  src_folder = id_to_dir[sid]
+                  pngs = sorted(
+                      (p for p in src_folder.iterdir() if p.is_file() and p.suffix.lower() == ".png"),
+                      key=lambda p: frame_num(p.name)
+                  )
+                  if not pngs:
+                      continue
+
+                  # Cap extreme accidental loops
+                  pngs = pngs[:60]
+
+                  key = raw_name if raw_name not in catalog else f"{lib}_{raw_name}"
+                  out_root = ROOT / "sorted" / cat
+
+                  if len(pngs) == 1:
+                      dst = out_root / f"{key}.png"
+                      shutil.copy2(pngs[0], dst)
+                      files = [dst.relative_to(ROOT).as_posix()]
+                  else:
+                      frame_dir = out_root / key
+                      frame_dir.mkdir(parents=True, exist_ok=True)
+                      files = []
+                      for idx, src_png in enumerate(pngs, start=1):
+                          dst = frame_dir / f"{idx}.png"
+                          shutil.copy2(src_png, dst)
+                          files.append(dst.relative_to(ROOT).as_posix())
+
+                  catalog[key] = {
+                      "category": cat,
+                      "source": lib,
+                      "frames": len(files),
+                      "files": files
+                  }
+                  counts[cat] += 1
+
+          (ROOT / "sorted" / "ui_catalog.json").write_text(
+              json.dumps(catalog, ensure_ascii=False, indent=2), encoding="utf-8"
+          )
+
+          lines = [
+              "=== EXTRACTED ORIGINAL UI, BACKGROUNDS & EFFECTS ===",
+              f"Backgrounds: {counts['backgrounds']} | UI: {counts['ui']} | Effects: {counts['effects']}",
+              ""
+          ]
+          for cat in ("backgrounds", "ui", "effects"):
+              lines.append(f"--- {cat.upper()} ({counts[cat]}) ---")
+              for k, v in sorted(catalog.items()):
+                  if v["category"] == cat:
+                      sample = v["files"][0]
+                      lines.append(f"{k} | frames={v['frames']} | {sample}")
+              lines.append("")
+
+          (ROOT / "AI_UI_ASSETS_LIST.txt").write_text("\n".join(lines), encoding="utf-8")
+          print("Done!", counts)
+          PYEOF
+
+          du -sh sorted/* || true
+
+      - name: Commit extracted UI, backgrounds and effects
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sorted/backgrounds sorted/ui sorted/effects sorted/ui_catalog.json AI_UI_ASSETS_LIST.txt
+          if [ -n "$(git status --porcelain)" ]; then
+            git commit -m "feat: extract original backgrounds, UI and effects [skip ci]"
+            git push
+          else
+            echo "No changes to commit."
+          fi
+
+################################################################################
+# FILE: .github/workflows/get_sprites.yml
+################################################################################
+name: Get sprites sheet
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy item images
+        run: |
+          git clone --depth 1 https://github.com/ctrlraul/supermechs-item-images.git /tmp/imgs
+          mkdir -p data/item_images
+          cp /tmp/imgs/reloaded/png/*.png data/item_images/
+          ls data/item_images | wc -l
+      - name: Check coverage
+        run: |
+          python3 - <<'EOF'
+          import json, os, re
+          n = lambda s: re.sub(r'[^a-z0-9]', '', s.lower())
+          files = {n(f[:-4]): f for f in os.listdir('data/item_images') if f.endswith('.png')}
+          items = json.load(open('data/items.json'))['items']
+          missing = [i['name'] for i in items if n(i['name']) not in files]
+          out = f"items: {len(items)}\nmissing: {len(missing)}\n" + "\n".join(missing)
+          open('data/item_images_report.txt', 'w').write(out)
+          print(out)
+          EOF
+      - name: Commit
+        run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/item_images data/item_images_report.txt
+          git commit -m "add item images" || echo "nothing to commit"
+          git push
+
+################################################################################
+# FILE: .github/workflows/pack_for_ai.yml
+################################################################################
+name: Pack AI Context
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'index.html'
+      - 'css/**'
+      - 'js/**'
+      - 'data/items.json'
+      - 'sorted/**'
+      - 'sort_assets.py'
+      - '.github/workflows/pack_for_ai.yml'
+
+concurrency:
+  group: pack-ai-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Python and Pillow
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: python3 -m pip install --upgrade pip pillow
+
+      - name: Generate AI context packs and sprite contact sheets
+        run: |
+          cat << 'PYEOF' > /tmp/pack_ai.py
+          import datetime
+          import glob
+          import json
+          import math
+          import os
+          import shutil
+          import subprocess
+          from PIL import Image, ImageDraw, ImageFont
+
+          ROOT = os.getcwd()
+          OUT_DIR = os.path.join(ROOT, "ai_packs")
+
+          if os.path.exists(OUT_DIR):
+              shutil.rmtree(OUT_DIR)
+          os.makedirs(OUT_DIR, exist_ok=True)
+
+          def find_scripts_root():
+              candidates = [
+                  os.path.join(ROOT, "extracted", "bmmClientCC", "script", "scripts"),
+                  os.path.join(ROOT, "extracted", "bmmClientCC", "scripts"),
+                  os.path.join(ROOT, "extracted", "bmmClientCC", "script"),
+                  os.path.join(ROOT, "extracted", "bmmClientCC"),
+              ]
+              for cand in candidates:
+                  if os.path.isfile(os.path.join(cand, "net", "battleMechsMulti", "screens", "BMScreenBattle.as")):
+                      return cand
+              bmm_dir = os.path.join(ROOT, "extracted", "bmmClientCC")
+              if os.path.isdir(bmm_dir):
+                  for root_d, dirs, files in os.walk(bmm_dir):
+                      if "BMScreenBattle.as" in files:
+                          norm = root_d.replace("\\", "/")
+                          marker = "/net/battleMechsMulti"
+                          idx = norm.find(marker)
+                          if idx != -1:
+                              return norm[:idx]
+                          return root_d
+              return None
+
+          SCRIPTS_ROOT = find_scripts_root()
+          print("Detected SCRIPTS_ROOT:", SCRIPTS_ROOT)
+
+          def git_info():
+              try:
+                  sha = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True).strip()
+                  msg = subprocess.check_output(["git", "log", "-1", "--pretty=%s"], text=True).strip()
+                  return f"{sha} ({msg})"
+              except Exception:
+                  return "unknown"
+
+          NOW_UTC = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+          GIT_HEAD = git_info()
+
+          def read_text(rel_path):
+              full = os.path.join(ROOT, rel_path)
+              if not os.path.isfile(full):
+                  return None
+              with open(full, "r", encoding="utf-8", errors="replace") as f:
+                  return f.read()
+
+          def write_pack(filename, header, sections):
+              out_path = os.path.join(OUT_DIR, filename)
+              with open(out_path, "w", encoding="utf-8") as f:
+                  f.write("=" * 80 + "\n")
+                  f.write(f"{header}\n")
+                  f.write(f"Generated: {NOW_UTC} | Commit: {GIT_HEAD}\n")
+                  f.write("=" * 80 + "\n\n")
+                  for title, body in sections:
+                      f.write("\n" + "#" * 80 + "\n")
+                      f.write(f"# FILE: {title}\n")
+                      f.write("#" * 80 + "\n")
+                      f.write(body if body.endswith("\n") else body + "\n")
+              size_kb = os.path.getsize(out_path) / 1024.0
+              print(f"Wrote {filename}: {size_kb:.1f} KB")
+
+          # ------------------------------------------------------------------
+          # 1. 01_PROJECT_CODE.txt
+          # ------------------------------------------------------------------
+          workflow_files = sorted(
+              [os.path.relpath(p, ROOT).replace("\\", "/") for p in glob.glob(os.path.join(ROOT, ".github", "workflows", "*.y*ml"))]
+          )
+          project_files = [
+              "index.html",
+              "css/style.css",
+              "js/config.js",
+              "js/audio.js",
+              "js/assets.js",
+              "js/items.js",
+              "js/mech.js",
+              "js/render.js",
+              "js/battle.js",
+              "js/ai.js",
+              "js/hangar.js",
+              "js/campaign.js",
+              "js/main.js",
+              "sort_assets.py",
+          ] + workflow_files
+
+          toc_lines = []
+          code_sections = []
+          for rel in project_files:
+              txt = read_text(rel)
+              if txt is None:
+                  toc_lines.append(f"- [MISSING] {rel}")
+                  continue
+              lines = txt.count("\n") + 1
+              toc_lines.append(f"- {rel} ({lines} lines, {len(txt.encode('utf-8'))} bytes)")
+              code_sections.append((rel, txt))
+
+          write_pack(
+              "01_PROJECT_CODE.txt",
+              "SUPER MECHS WEB — 01 PROJECT CODE (13 CORE FILES + WORKFLOWS)",
+              [("TABLE OF CONTENTS", "\n".join(toc_lines))] + code_sections,
+          )
+
+          # ------------------------------------------------------------------
+          # 2. 02_UI_CATALOGS.txt
+          # ------------------------------------------------------------------
+          cat_sections = []
+
+          for json_rel in [
+              "sorted/ui_catalog.json",
+              "sorted/catalog.json",
+              "sorted/menu_parts_catalog.json",
+          ]:
+              txt = read_text(json_rel)
+              if txt is not None:
+                  cat_sections.append((json_rel, txt))
+              else:
+                  cat_sections.append((json_rel, "[NOT FOUND]"))
+
+          menu_parts_lines = []
+          for sub in ["sprites", "images"]:
+              folder = os.path.join(ROOT, "sorted", "menu_parts", sub)
+              if os.path.isdir(folder):
+                  items_raw_dir = os.listdir(folder)
+                  files = sorted(
+                      [x for x in items_raw_dir if x.lower().endswith(".png") or os.path.isdir(os.path.join(folder, x))],
+                      key=lambda n: (int("".join(ch for ch in os.path.splitext(n)[0] if ch.isdigit()) or 10**9), n),
+                  )
+                  menu_parts_lines.append(f"[sorted/menu_parts/{sub}] total={len(files)}")
+                  for fn in files:
+                      fp = os.path.join(folder, fn)
+                      if os.path.isdir(fp):
+                          sub_pngs = sorted([x for x in os.listdir(fp) if x.lower().endswith(".png")])
+                          first_fp = os.path.join(fp, sub_pngs[0]) if sub_pngs else None
+                          dims = "empty"
+                          if first_fp:
+                              try:
+                                  with Image.open(first_fp) as im:
+                                      dims = f"{im.size[0]}x{im.size[1]}"
+                              except Exception:
+                                  dims = "invalid"
+                          menu_parts_lines.append(f"  {fn}/ ({len(sub_pngs)} frames): {dims}")
+                      else:
+                          try:
+                              with Image.open(fp) as im:
+                                  w, h = im.size
+                              menu_parts_lines.append(f"  {fn}: {w}x{h}")
+                          except Exception:
+                              menu_parts_lines.append(f"  {fn}: invalid")
+          cat_sections.append(("sorted/menu_parts (dimensions)", "\n".join(menu_parts_lines) or "[EMPTY]"))
+
+          tree_lines = []
+          for rel_dir in [
+              "sorted/backgrounds",
+              "sorted/effects",
+              "sorted/items",
+              "sorted/audio",
+              "data/item_images",
+          ]:
+              full_dir = os.path.join(ROOT, rel_dir)
+              if not os.path.isdir(full_dir):
+                  tree_lines.append(f"[{rel_dir}] NOT FOUND")
+                  continue
+              entries = []
+              for root_d, dirs, files in os.walk(full_dir):
+                  dirs.sort()
+                  files.sort()
+                  rel_sub = os.path.relpath(root_d, ROOT).replace("\\", "/")
+                  if files:
+                      if len(files) > 12 and all(os.path.splitext(f)[0].isdigit() for f in files):
+                          entries.append(f"  {rel_sub}/ -> {len(files)} frames ({files[0]} .. {files[-1]})")
+                      else:
+                          for fn in files:
+                              entries.append(f"  {rel_sub}/{fn}")
+              tree_lines.append(f"[{rel_dir}] entries={len(entries)}")
+              tree_lines.extend(entries)
+          cat_sections.append(("ASSET FOLDERS INVENTORY", "\n".join(tree_lines)))
+
+          items_raw = read_text("data/items.json")
+          if items_raw:
+              try:
+                  items_data = json.loads(items_raw)
+                  if isinstance(items_data, dict):
+                      items_list = items_data.get("items", [])
+                      items_ver = items_data.get("version", "?")
+                  elif isinstance(items_data, list):
+                      items_list = items_data
+                      items_ver = "?"
+                  else:
+                      items_list = []
+                      items_ver = "?"
+                  by_type = {}
+                  item_rows = []
+                  for it in items_list:
+                      t = str(it.get("type", "UNKNOWN"))
+                      by_type[t] = by_type.get(t, 0) + 1
+                      item_rows.append(
+                          f"id={it.get('id')} | type={t} | elem={it.get('element', '-')} | "
+                          f"name={it.get('name')} | sprite={it.get('spritesMap', '-')}"
+                      )
+                  summary = [
+                      f"version={items_ver}",
+                      f"total={len(items_list)}",
+                      "by_type: " + ", ".join(f"{k}={v}" for k, v in sorted(by_type.items())),
+                      "",
+                  ] + item_rows
+                  cat_sections.append(("data/items.json (SUMMARY)", "\n".join(summary)))
+              except Exception as e:
+                  cat_sections.append(("data/items.json (ERROR)", str(e)))
+
+          symbols_txt = read_text("extracted/bmmClientCC/symbolClass/symbols.csv")
+          if symbols_txt is not None:
+              cat_sections.append(("extracted/bmmClientCC/symbolClass/symbols.csv", symbols_txt))
+
+          write_pack(
+              "02_UI_CATALOGS.txt",
+              "SUPER MECHS WEB — 02 UI CATALOGS, MENU PARTS, ASSETS & ITEMS SUMMARY",
+              cat_sections,
+          )
+
+          # ------------------------------------------------------------------
+          # 3..6 AS3 PACKS
+          # ------------------------------------------------------------------
+          def collect_as3_sections(patterns):
+              if not SCRIPTS_ROOT or not os.path.isdir(SCRIPTS_ROOT):
+                  bmm_dir = os.path.join(ROOT, "extracted", "bmmClientCC")
+                  diag = [f"SCRIPTS_ROOT not found. checked extracted/bmmClientCC={os.path.isdir(bmm_dir)}"]
+                  if os.path.isdir(bmm_dir):
+                      diag.append("Top entries: " + ", ".join(sorted(os.listdir(bmm_dir))))
+                  return [("WARNING", "\n".join(diag))]
+              found = []
+              seen = set()
+              for pat in patterns:
+                  full_pat = os.path.join(SCRIPTS_ROOT, pat)
+                  matches = sorted(glob.glob(full_pat, recursive=True))
+                  for m in matches:
+                      if os.path.isfile(m) and m not in seen:
+                          seen.add(m)
+                          rel = os.path.relpath(m, SCRIPTS_ROOT).replace("\\", "/")
+                          with open(m, "r", encoding="utf-8", errors="replace") as f:
+                              found.append((rel, f.read()))
+              if not found:
+                  return [("WARNING", f"No AS3 files matched inside {SCRIPTS_ROOT}")]
+              return found
+
+          stage1_patterns = [
+              "net/battleMechsMulti/screens/BMScreenBattle*.as",
+              "net/battleMechsMulti/screens/battle/**/*.as",
+              "net/battleMechsMulti/mobiles/BMActionRange.as",
+              "net/battleMechsMulti/mobiles/BMBar*.as",
+              "net/battleMechsMulti/mobiles/BMFlyingNumber.as",
+              "net/battleMechsMulti/mobiles/BMBattleTurnData.as",
+              "net/battleMechsMulti/mobiles/BMMechBattleData.as",
+              "net/battleMechsMulti/mobiles/BMMechBattleTooltip.as",
+              "net/battleMechsMulti/mobiles/buttons/*.as",
+              "BMBar*.as",
+              "BMRoundBar.as",
+              "mcRoundBarFill_*.as",
+              "mcAction*.as",
+              "icon_actionPoint.as",
+              "mcBaseMapEnemyHPBar.as",
+              "mcBlankBattleButton.as",
+              "mcMechEquipment*.as",
+              "mcMechShadow.as",
+              "screenBattleInterfaceTop_resistanceFlag.as",
+              "BMAutoplay*.as",
+              "BMUserAutopilot*.as",
+              "BMGameX*SpeedButton.as",
+              "clockNumber*.as",
+              "bmmClientCC_fla/*clock*.as",
+              "bmmClientCC_fla/*Battle*.as",
+              "bmmClientCC_fla/*resistance*.as",
+          ]
+          write_pack(
+              "03_AS3_STAGE1_BATTLE.txt",
+              f"SUPER MECHS WEB — 03 AS3 STAGE 1 (SCRIPTS_ROOT={SCRIPTS_ROOT})",
+              collect_as3_sections(stage1_patterns),
+          )
+
+          stage2_patterns = [
+              "net/battleMechsMulti/mobiles/BMMechView.as",
+              "net/battleMechsMulti/mobiles/BMMechStructure.as",
+              "net/battleMechsMulti/mobiles/BMMechDrone.as",
+              "net/battleMechsMulti/mobiles/mechView/**/*.as",
+              "net/battleMechsMulti/managers/BMEffecstManager.as",
+              "net/battleMechsMulti/managers/BMSoundManager.as",
+              "net/battleMechsMulti/mobiles/effects/**/*.as",
+              "mcMechHologramEffect.as",
+              "defaultDamageDecal*.as",
+          ]
+          write_pack(
+              "04_AS3_STAGE2_MECH_FX_SFX.txt",
+              f"SUPER MECHS WEB — 04 AS3 STAGE 2 (SCRIPTS_ROOT={SCRIPTS_ROOT})",
+              collect_as3_sections(stage2_patterns),
+          )
+
+          stage3_patterns = [
+              "net/battleMechsMulti/screens/workshop/**/*.as",
+              "net/battleMechsMulti/mobiles/itemProperties/**/*.as",
+              "net/battleMechsMulti/mobiles/itemComparison/**/*.as",
+              "net/battleMechsMulti/mobiles/itemList/**/*.as",
+              "net/battleMechsMulti/mobiles/dropdownList/**/*.as",
+              "net/battleMechsMulti/mobiles/BMItemData.as",
+              "net/battleMechsMulti/mobiles/BMPlayerItemData*.as",
+              "net/battleMechsMulti/managers/BMDraggingManager.as",
+              "net/battleMechsMulti/managers/upgrade/**/*.as",
+              "net/battleMechsMulti/screens/hanger/**/*.as",
+              "net/battleMechsMulti/screens/inventory/**/*.as",
+              "net/battleMechsMulti/screens/itemCards/**/*.as",
+              "net/battleMechsMulti/screens/mechBuilds/**/*.as",
+              "BMWorkshop*.as",
+              "BMMechBuildBtn.as",
+              "btnOpenMechBuilds.as",
+              "pickMechButton.as",
+          ]
+          write_pack(
+              "05_AS3_STAGE3_WORKSHOP.txt",
+              f"SUPER MECHS WEB — 05 AS3 STAGE 3 (SCRIPTS_ROOT={SCRIPTS_ROOT})",
+              collect_as3_sections(stage3_patterns),
+          )
+
+          stage456_patterns = [
+              "net/battleMechsMulti/screens/mainMenu/**/*.as",
+              "net/battleMechsMulti/screens/topBar/**/*.as",
+              "net/battleMechsMulti/screens/vs/**/*.as",
+              "net/battleMechsMulti/screens/campaignsMenu/**/*.as",
+              "net/battleMechsMulti/screens/missionDifficulty/**/*.as",
+              "net/battleMechsMulti/screens/battleResult/**/*.as",
+              "net/battleMechsMulti/screens/screensDirector/**/*.as",
+              "net/battleMechsMulti/screens/BMScreenSelectBattleMechsPerPlayer.as",
+              "net/battleMechsMulti/helpers/BMCampaignMechsHelper.as",
+              "BMScreenBattleResultNextMission.as",
+              "battleResult*.as",
+              "BattleResult*.as",
+              "missionDifficulty*.as",
+              "BMScreenTopBarClone*.as",
+              "net/battleMechsMulti/screens/arenaShop/**/*.as",
+              "net/battleMechsMulti/managers/skills/**/*.as",
+              "BMBar_skillLevel*.as",
+              "net/battleMechsMulti/managers/BMDataManager.as",
+              "net/battleMechsMulti/mobiles/BMPlayerData.as",
+              "net/battleMechsMulti/managers/BMClient.as",
+          ]
+          write_pack(
+              "06_AS3_STAGE4_5_6_MENUS_SHOP_DATA.txt",
+              f"SUPER MECHS WEB — 06 AS3 STAGES 4-6 (SCRIPTS_ROOT={SCRIPTS_ROOT})",
+              collect_as3_sections(stage456_patterns),
+          )
+
+          # ------------------------------------------------------------------
+          # 7. PILLOW CONTACT SHEETS
+          # ------------------------------------------------------------------
+          RESAMPLE = getattr(Image, "Resampling", Image).LANCZOS
+          FONT = ImageFont.load_default()
+
+          def draw_checker(draw, x0, y0, w, h, step=10):
+              c1 = (34, 38, 46, 255)
+              c2 = (46, 52, 62, 255)
+              for yy in range(y0, y0 + h, step):
+                  for xx in range(x0, x0 + w, step):
+                      col = c1 if (((xx - x0) // step + (yy - y0) // step) % 2 == 0) else c2
+                      draw.rectangle([xx, yy, min(xx + step, x0 + w) - 1, min(yy + step, y0 + h) - 1], fill=col)
+
+          def make_sheet(items, out_name, title, cols=6, cell_w=210, cell_h=145):
+              if not items:
+                  return
+              pad = 12
+              header_h = 34
+              label_h = 28
+              rows = math.ceil(len(items) / cols)
+              sheet_w = pad + cols * (cell_w + pad)
+              sheet_h = header_h + pad + rows * (cell_h + pad)
+              sheet = Image.new("RGBA", (sheet_w, sheet_h), (18, 20, 26, 255))
+              draw = ImageDraw.Draw(sheet)
+              draw.text((pad, 10), f"{title} | count={len(items)} | {NOW_UTC}", fill=(240, 200, 90, 255), font=FONT)
+
+              thumb_box_h = cell_h - label_h - 8
+              thumb_box_w = cell_w - 8
+
+              for idx, (label, fp) in enumerate(items):
+                  r = idx // cols
+                  c = idx % cols
+                  x = pad + c * (cell_w + pad)
+                  y = header_h + pad + r * (cell_h + pad)
+                  draw.rectangle([x, y, x + cell_w - 1, y + cell_h - 1], outline=(72, 82, 98, 255), fill=(26, 29, 36, 255))
+                  draw_checker(draw, x + 4, y + 4, thumb_box_w, thumb_box_h, step=10)
+                  dim_str = "err"
+                  try:
+                      with Image.open(fp) as im:
+                          im = im.convert("RGBA")
+                          ow, oh = im.size
+                          dim_str = f"{ow}x{oh}"
+                          scale = min(thumb_box_w / max(1, ow), thumb_box_h / max(1, oh), 1.0)
+                          nw = max(1, int(round(ow * scale)))
+                          nh = max(1, int(round(oh * scale)))
+                          if nw != ow or nh != oh:
+                              im = im.resize((nw, nh), RESAMPLE)
+                          px = x + 4 + (thumb_box_w - nw) // 2
+                          py = y + 4 + (thumb_box_h - nh) // 2
+                          sheet.paste(im, (px, py), im)
+                  except Exception:
+                      pass
+                  text_y = y + 4 + thumb_box_h + 4
+                  short_label = label if len(label) <= 28 else label[:25] + "..."
+                  draw.text((x + 6, text_y), short_label, fill=(235, 240, 250, 255), font=FONT)
+                  draw.text((x + 6, text_y + 12), dim_str, fill=(145, 195, 255, 255), font=FONT)
+
+              out_path = os.path.join(OUT_DIR, out_name)
+              sheet.save(out_path, "PNG", optimize=True)
+              print(f"Wrote {out_name}: {sheet_w}x{sheet_h}")
+
+          def num_key(name):
+              stem = os.path.splitext(name)[0]
+              digits = "".join(ch for ch in stem if ch.isdigit())
+              return (int(digits) if digits else 10**9, name)
+
+          def sorted_entries(folder, prefix_label=""):
+              if not os.path.isdir(folder):
+                  return []
+              out = []
+              for fn in sorted(os.listdir(folder), key=num_key):
+                  fp = os.path.join(folder, fn)
+                  if os.path.isfile(fp) and fn.lower().endswith(".png"):
+                      out.append((f"{prefix_label}{os.path.splitext(fn)[0]}", fp))
+                  elif os.path.isdir(fp):
+                      frames = sorted([x for x in os.listdir(fp) if x.lower().endswith(".png")], key=num_key)
+                      if frames:
+                          out.append((f"{prefix_label}{fn}[{len(frames)}f]", os.path.join(fp, frames[0])))
+              return out
+
+          menu_sprites = sorted_entries(os.path.join(ROOT, "sorted", "menu_parts", "sprites"), "sp:")
+          menu_images = sorted_entries(os.path.join(ROOT, "sorted", "menu_parts", "images"), "im:")
+
+          # Sheet 01: Dedicated exact Battle HUD, Trays, Buttons, Shields, Borders & Tooltips
+          battle_sprite_ids = {
+              "3720", "3723", "3726", "3736", "3737", "3739", "3741", "3743", "3748", "3749", "3750",
+              "3755", "3756", "3758", "3760", "3761", "3764", "3769", "3787", "3789", "3792", "3796",
+              "3797", "3805", "3807", "3811", "3812", "5267", "5269", "5272", "5274", "5276", "5278",
+              "5280", "5281", "5284", "5286", "5288", "5289", "5290", "5291", "5292", "5294"
+          }
+          battle_image_ids = {
+              "3721", "3724", "3727", "3731", "3733", "3794",
+              "3822", "3825", "3828", "3835", "3838", "3841", "3846", "3849", "3852",
+              "5419", "5421", "5424", "5426", "5430", "5433", "5439"
+          }
+
+          hud_items = []
+          for lbl, fp in menu_sprites:
+              stem = lbl.replace("sp:", "").split("[")[0]
+              sid = stem.replace("bmmClientCC_sprite_", "")
+              if sid in battle_sprite_ids:
+                  hud_items.append((f"sp:{sid}", fp))
+          for lbl, fp in menu_images:
+              stem = lbl.replace("im:", "").split("[")[0]
+              iid = stem.replace("bmmClientCC_", "")
+              if iid in battle_image_ids:
+                  hud_items.append((f"im:{iid}", fp))
+
+          ui_dir = os.path.join(ROOT, "sorted", "ui")
+          if os.path.isdir(ui_dir):
+              for entry in sorted(os.listdir(ui_dir)):
+                  full_e = os.path.join(ui_dir, entry)
+                  if os.path.isfile(full_e) and entry.lower().endswith(".png"):
+                      if any(k in entry for k in [
+                          "BMScreenBattle", "BMButtonBattle", "BMButton_picture",
+                          "BMAutoplayAndGameSpeed", "BMUserAutopilot", "BMGameX",
+                          "mcBlankBattle", "BMBar", "mcBarFill", "BMMechBattleTooltip",
+                          "mcActionRange", "mcGuideArrow", "mcMechTurnMarker",
+                          "mcMapBorder", "mcStepNumberLine", "mcClock",
+                          "mcMechEquipment", "mcToolTipBackground", "interface_zoom",
+                          "interface_options", "interface_quit", "interface_pause", "interface_play"
+                      ]):
+                          hud_items.append((f"ui:{os.path.splitext(entry)[0]}", full_e))
+                  elif os.path.isdir(full_e):
+                      if any(k in entry for k in [
+                          "screenBattleInterfaceTop_resistanceFlag", "BMUserAutopilot",
+                          "BMGameX", "mcAction", "mcMechTurnMarker", "mcBarFill",
+                          "mcMechEquipmentNotEnoughAmmo"
+                      ]):
+                          for fn in sorted([x for x in os.listdir(full_e) if x.lower().endswith(".png")], key=num_key):
+                              hud_items.append((f"ui:{entry}/{os.path.splitext(fn)[0]}", os.path.join(full_e, fn)))
+                      elif "mcMechBattleTooltipBackground" in entry:
+                          hud_items.append((f"ui:{entry}/1", os.path.join(full_e, "1.png")))
+
+          make_sheet(hud_items, "sheet_01_battle_hud.png", "SHEET 01: BATTLE HUD, PANELS & SUB-SPRITES", cols=6, cell_w=230, cell_h=150)
+
+          # Sheet 02: Clock digits (1..32), all action_*, icon_*, emptyItem_*, banners
+          btn_clock_items = []
+          if os.path.isdir(ui_dir):
+              clock_dir = os.path.join(ui_dir, "clockNumber_151")
+              if os.path.isdir(clock_dir):
+                  for fn in sorted([x for x in os.listdir(clock_dir) if x.lower().endswith(".png")], key=num_key):
+                      btn_clock_items.append((f"clk:{os.path.splitext(fn)[0]}", os.path.join(clock_dir, fn)))
+              for entry in sorted(os.listdir(ui_dir)):
+                  full_e = os.path.join(ui_dir, entry)
+                  if os.path.isfile(full_e) and entry.lower().endswith(".png"):
+                      if entry.startswith(("action_", "icon_", "emptyItem_")) or "Blocked" in entry:
+                          btn_clock_items.append((f"ui:{os.path.splitext(entry)[0]}", full_e))
+                  elif os.path.isdir(full_e):
+                      if any(k in entry for k in ["mcTurnOwnerMessageBackground", "mcActionErrorMessageBackground"]):
+                          for fn in sorted([x for x in os.listdir(full_e) if x.lower().endswith(".png")], key=num_key)[:6]:
+                              btn_clock_items.append((f"ui:{entry}/{os.path.splitext(fn)[0]}", os.path.join(full_e, fn)))
+
+          make_sheet(btn_clock_items, "sheet_02_battle_buttons_clock.png", "SHEET 02: CLOCK, ACTIONS & STAT ICONS", cols=8, cell_w=175, cell_h=130)
+
+          # Sheet 03..N: All menu_parts sprites + images paginated
+          all_menu = menu_sprites + menu_images
+          per_sheet = 104
+          total_sheets = max(1, math.ceil(len(all_menu) / per_sheet))
+          for si in range(total_sheets):
+              chunk = all_menu[si * per_sheet : (si + 1) * per_sheet]
+              make_sheet(
+                  chunk,
+                  f"sheet_03_menus_{si + 1}.png",
+                  f"SHEET 03 MENUS ({si + 1}/{total_sheets})",
+                  cols=8,
+                  cell_w=175,
+                  cell_h=135,
+              )
+
+          # Sheet 04: Effects, Decals, Debris & Shadow (Stage 2 reference)
+          fx_items = []
+          shadow_fp = os.path.join(ROOT, "sorted", "backgrounds", "mcMechShadow.png")
+          if os.path.isfile(shadow_fp):
+              fx_items.append(("bg:mcMechShadow", shadow_fp))
+          fx_dir = os.path.join(ROOT, "sorted", "effects")
+          if os.path.isdir(fx_dir):
+              for entry in sorted(os.listdir(fx_dir)):
+                  full_e = os.path.join(fx_dir, entry)
+                  if os.path.isfile(full_e) and entry.lower().endswith(".png"):
+                      if any(k in entry for k in [
+                          "defaultDamageDecal", "debrie_", "megaExplosion", "energyExplosion",
+                          "orbExplosion", "shutDown", "jumpJet", "Hologram", "spark",
+                          "explosion_", "electricity", "stomp", "teleport", "flame", "rocket", "bullet"
+                      ]):
+                          fx_items.append((f"fx:{os.path.splitext(entry)[0]}", full_e))
+                  elif os.path.isdir(full_e):
+                      frames = sorted([x for x in os.listdir(full_e) if x.lower().endswith(".png")], key=num_key)
+                      if frames:
+                          mid = frames[min(len(frames) - 1, len(frames) // 2)]
+                          fx_items.append((f"fx:{entry}[{len(frames)}f]", os.path.join(full_e, mid)))
+          make_sheet(fx_items[:120], "sheet_04_effects_decals.png", "SHEET 04: EFFECTS, DECALS, DEBRIS & SHADOW", cols=8, cell_w=175, cell_h=135)
+          PYEOF
+          python3 /tmp/pack_ai.py
+
+      - name: Commit updated AI packs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A ai_packs
+          if git diff --staged --quiet; then
+            echo "No changes in ai_packs."
+            exit 0
+          fi
+          git commit -m "chore: update ai_packs context [skip ci]"
+          git pull --rebase --autostash origin main || true
+          git push
+
+################################################################################
+# FILE: .github/workflows/setup.yml
+################################################################################
+name: Setup Site
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/setup.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build map and starter page
+        run: |
+          touch .nojekyll
+
+          python3 - << 'EOF'
+          import os, re, json
+
+          items = {}
+          for lib in ['itemsLibrary1', 'itemsLibrary2', 'itemsLibrary3']:
+              sp_dir = f'extracted/{lib}/sprite'
+              csv_file = f'extracted/{lib}/symbolClass/symbols.csv'
+              if not os.path.isdir(sp_dir) or not os.path.isfile(csv_file):
+                  continue
+              id_map = {}
+              for d in os.listdir(sp_dir):
+                  m = re.match(r'^DefineSprite_(\d+)(?:_|$)', d)
+                  if m and os.path.isdir(f'{sp_dir}/{d}'):
+                      pngs = [f for f in os.listdir(f'{sp_dir}/{d}') if f.endswith('.png')]
+                      if pngs:
+                          first = '1.png' if '1.png' in pngs else sorted(pngs)[0]
+                          id_map[m.group(1)] = f'{sp_dir}/{d}/{first}'
+              with open(csv_file, encoding='utf-8-sig', errors='ignore') as f:
+                  for line in f:
+                      if ';' in line:
+                          sid, cls = line.strip().split(';', 1)
+                          name = cls.strip().strip('"').split('.')[-1]
+                          if sid.strip() in id_map:
+                              key = name if name not in items else f'{lib}_{name}'
+                              items[key] = id_map[sid.strip()]
+
+          with open('assets_map.json', 'w', encoding='utf-8') as f:
+              json.dump(items, f, ensure_ascii=False, indent=2)
+
+          scripts = []
+          for root, _, files in os.walk('extracted/bmmClientCC/script/scripts'):
+              for fn in sorted(files):
+                  if fn.endswith('.as'):
+                      scripts.append(os.path.join(root, fn).replace('\\', '/'))
+          with open('scripts_list.txt', 'w', encoding='utf-8') as f:
+              f.write('\n'.join(sorted(scripts)))
+          EOF
+
+          if [ ! -f index.html ]; then
+          cat << 'EOF' > index.html
+          <!DOCTYPE html>
+          <html lang="ru">
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Mech Project</title>
+          </head>
+          <body style="background:#11151c;color:#fff;font-family:sans-serif;text-align:center;padding:30px">
+            <h2>Сайт работает!</h2>
+            <img src="extracted/itemsLibrary1/sprite/DefineSprite_10/1.png" style="max-width:180px;display:block;margin:20px auto">
+            <button onclick="document.getElementById('m').play()" style="padding:12px 24px;font-size:16px;background:#e67e22;color:#fff;border:0;border-radius:8px">Музыка</button>
+            <audio id="m" src="raw_assets/music2.mp3" loop></audio>
+          </body>
+          </html>
+          EOF
+          fi
+
+      - name: Save to GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .nojekyll assets_map.json scripts_list.txt index.html
+          git diff --staged --quiet || (git commit -m "Setup site [skip ci]" && git push)
+
+################################################################################
+# FILE: .github/workflows/sort.yml
+################################################################################
+name: Sort Assets
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sort:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run sort_assets.py
+        run: python3 sort_assets.py
+
+      - name: Commit and push sorted assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A sorted
+          if ! git diff --cached --quiet; then
+            git commit -m "Sort extracted assets into sorted/"
+            git push
+          else
+            echo "No changes in sorted/"
           fi

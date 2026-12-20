@@ -1,6 +1,6 @@
 ================================================================================
 SUPER MECHS WEB — 02 UI CATALOGS, MENU PARTS, ASSETS & ITEMS SUMMARY
-Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
+Generated: 2026-12-20 10:25:27 UTC | Commit: 33edd499 (Update pack_for_ai.yml)
 ================================================================================
 
 
@@ -55402,18 +55402,133 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
 ################################################################################
 # FILE: sorted/menu_parts (dimensions)
 ################################################################################
-[sorted/menu_parts/sprites] total=571
+[sorted/menu_parts/sprites] total=590
+  bmmClientCC_sprite_4.png: 100x100
+  bmmClientCC_sprite_5.png: 1x1
+  bmmClientCC_sprite_31.png: 100x100
+  bmmClientCC_sprite_37.png: 23x22
+  bmmClientCC_sprite_52.png: 70x70
+  bmmClientCC_sprite_91.png: 54x31
+  bmmClientCC_sprite_101.png: 250x157
+  bmmClientCC_sprite_104.png: 61x81
+  bmmClientCC_sprite_137.png: 74x74
+  bmmClientCC_sprite_143.png: 247x25
+  bmmClientCC_sprite_224.png: 280x115
+  bmmClientCC_sprite_240.png: 800x480
+  bmmClientCC_sprite_277.png: 59x43
+  bmmClientCC_sprite_287.png: 89x89
+  bmmClientCC_sprite_289.png: 161x3
+  bmmClientCC_sprite_291.png: 36x36
+  bmmClientCC_sprite_293.png: 182x31
+  bmmClientCC_sprite_304.png: 19x23
+  bmmClientCC_sprite_313.png: 282x121
+  bmmClientCC_sprite_316.png: 56x46
+  bmmClientCC_sprite_317.png: 101x138
+  bmmClientCC_sprite_321.png: 72x46
+  bmmClientCC_sprite_322/ (84 frames): 172x180
+  bmmClientCC_sprite_332.png: 267x90
+  bmmClientCC_sprite_333.png: 267x90
+  bmmClientCC_sprite_336.png: 267x90
+  bmmClientCC_sprite_344.png: 349x148
+  bmmClientCC_sprite_349.png: 464x471
+  bmmClientCC_sprite_351.png: 418x55
+  bmmClientCC_sprite_366.png: 434x391
+  bmmClientCC_sprite_380.png: 250x30
+  bmmClientCC_sprite_392.png: 267x33
+  bmmClientCC_sprite_396.png: 146x33
+  bmmClientCC_sprite_405.png: 30x30
+  bmmClientCC_sprite_408.png: 100x100
+  bmmClientCC_sprite_410.png: 50x50
+  bmmClientCC_sprite_412.png: 61x61
+  bmmClientCC_sprite_419.png: 100x100
+  bmmClientCC_sprite_420.png: 139x33
+  bmmClientCC_sprite_426.png: 224x33
+  bmmClientCC_sprite_438.png: 29x29
+  bmmClientCC_sprite_441.png: 800x42
+  bmmClientCC_sprite_443.png: 50x502
+  bmmClientCC_sprite_450.png: 331x33
+  bmmClientCC_sprite_453.png: 23x23
+  bmmClientCC_sprite_457.png: 179x40
+  bmmClientCC_sprite_470.png: 181x61
+  bmmClientCC_sprite_480.png: 150x150
+  bmmClientCC_sprite_502.png: 136x179
+  bmmClientCC_sprite_508.png: 85x116
+  bmmClientCC_sprite_531.png: 323x80
+  bmmClientCC_sprite_532.png: 215x108
+  bmmClientCC_sprite_549.png: 140x78
+  bmmClientCC_sprite_566.png: 100x100
+  bmmClientCC_sprite_568.png: 100x100
+  bmmClientCC_sprite_570.png: 100x100
+  bmmClientCC_sprite_571.png: 207x37
+  bmmClientCC_sprite_588.png: 223x96
+  bmmClientCC_sprite_591.png: 323x61
+  bmmClientCC_sprite_595.png: 215x92
+  bmmClientCC_sprite_596.png: 223x96
+  bmmClientCC_sprite_597.png: 223x108
+  bmmClientCC_sprite_606.png: 22x22
+  bmmClientCC_sprite_617.png: 336x230
+  bmmClientCC_sprite_620.png: 363x363
+  bmmClientCC_sprite_622.png: 387x72
+  bmmClientCC_sprite_625.png: 258x109
+  bmmClientCC_sprite_626.png: 266x114
+  bmmClientCC_sprite_629.png: 324x61
+  bmmClientCC_sprite_633.png: 216x92
+  bmmClientCC_sprite_634.png: 223x96
+  bmmClientCC_sprite_644.png: 323x80
+  bmmClientCC_sprite_662.png: 143x145
+  bmmClientCC_sprite_673.png: 284x213
+  bmmClientCC_sprite_688.png: 394x73
+  bmmClientCC_sprite_691.png: 35x35
+  bmmClientCC_sprite_692.png: 284x138
+  bmmClientCC_sprite_697.png: 199x123
+  bmmClientCC_sprite_705/ (11 frames): 340x157
+  bmmClientCC_sprite_736.png: 56x43
+  bmmClientCC_sprite_748.png: 660x30
+  bmmClientCC_sprite_767.png: 296x65
+  bmmClientCC_sprite_773.png: 296x65
+  bmmClientCC_sprite_779.png: 296x65
+  bmmClientCC_sprite_780.png: 296x65
+  bmmClientCC_sprite_832.png: 110x48
+  bmmClientCC_sprite_856.png: 243x34
+  bmmClientCC_sprite_860.png: 243x34
+  bmmClientCC_sprite_861.png: 256x34
+  bmmClientCC_sprite_866.png: 243x34
+  bmmClientCC_sprite_871.png: 243x34
+  bmmClientCC_sprite_876.png: 243x34
+  bmmClientCC_sprite_877.png: 251x34
+  bmmClientCC_sprite_879.png: 262x131
+  bmmClientCC_sprite_882.png: 262x96
+  bmmClientCC_sprite_892.png: 262x130
+  bmmClientCC_sprite_894.png: 31x28
+  bmmClientCC_sprite_896.png: 31x28
+  bmmClientCC_sprite_898.png: 31x29
+  bmmClientCC_sprite_900.png: 31x29
+  bmmClientCC_sprite_901/ (18 frames): 92x75
+  bmmClientCC_sprite_903/ (11 frames): 131x61
+  bmmClientCC_sprite_933.png: 119x75
+  bmmClientCC_sprite_939.png: 182x55
+  bmmClientCC_sprite_941.png: 471x82
+  bmmClientCC_sprite_943.png: 472x85
+  bmmClientCC_sprite_945.png: 261x51
+  bmmClientCC_sprite_947.png: 25x36
+  bmmClientCC_sprite_960.png: 289x21
+  bmmClientCC_sprite_963.png: 44x52
+  bmmClientCC_sprite_975.png: 460x390
+  bmmClientCC_sprite_977.png: 430x131
+  bmmClientCC_sprite_979.png: 195x75
+  bmmClientCC_sprite_991.png: 266x98
+  bmmClientCC_sprite_992.png: 223x82
+  bmmClientCC_sprite_996.png: 266x112
+  bmmClientCC_sprite_997.png: 223x94
   bmmClientCC_sprite_1001.png: 276x116
   bmmClientCC_sprite_1002.png: 216x91
   bmmClientCC_sprite_1006.png: 297x130
   bmmClientCC_sprite_1007.png: 217x95
-  bmmClientCC_sprite_101.png: 250x157
   bmmClientCC_sprite_1011.png: 298x147
   bmmClientCC_sprite_1012.png: 230x113
   bmmClientCC_sprite_1016.png: 298x147
   bmmClientCC_sprite_1017.png: 228x112
   bmmClientCC_sprite_1030.png: 409x116
-  bmmClientCC_sprite_104.png: 61x81
   bmmClientCC_sprite_1044.png: 622x451
   bmmClientCC_sprite_1053.png: 778x24
   bmmClientCC_sprite_1068.png: 301x237
@@ -55437,9 +55552,9 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_1303.png: 412x94
   bmmClientCC_sprite_1305.png: 414x23
   bmmClientCC_sprite_1308.png: 250x150
+  bmmClientCC_sprite_1309/ (50 frames): 250x150
   bmmClientCC_sprite_1340.png: 810x491
   bmmClientCC_sprite_1363.png: 160x147
-  bmmClientCC_sprite_137.png: 74x74
   bmmClientCC_sprite_1373.png: 784x429
   bmmClientCC_sprite_1383.png: 784x429
   bmmClientCC_sprite_1394.png: 49x49
@@ -55447,7 +55562,6 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_1410.png: 520x451
   bmmClientCC_sprite_1411.png: 520x451
   bmmClientCC_sprite_1419.png: 150x230
-  bmmClientCC_sprite_143.png: 247x25
   bmmClientCC_sprite_1443.png: 520x451
   bmmClientCC_sprite_1444.png: 520x437
   bmmClientCC_sprite_1446.png: 520x437
@@ -55499,6 +55613,7 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_1855.png: 469x268
   bmmClientCC_sprite_1859.png: 1595x378
   bmmClientCC_sprite_1881.png: 105x27
+  bmmClientCC_sprite_1882/ (26 frames): 105x27
   bmmClientCC_sprite_1884.png: 466x110
   bmmClientCC_sprite_1886.png: 1158x378
   bmmClientCC_sprite_1895.png: 338x110
@@ -55513,6 +55628,7 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_2022.png: 259x162
   bmmClientCC_sprite_2025.png: 260x181
   bmmClientCC_sprite_2030.png: 258x77
+  bmmClientCC_sprite_2061/ (40 frames): 74x60
   bmmClientCC_sprite_2066.png: 423x242
   bmmClientCC_sprite_2067.png: 435x258
   bmmClientCC_sprite_2075.png: 173x94
@@ -55522,6 +55638,7 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_2109.png: 152x49
   bmmClientCC_sprite_2123.png: 800x480
   bmmClientCC_sprite_2158.png: 94x110
+  bmmClientCC_sprite_2159/ (20 frames): 94x110
   bmmClientCC_sprite_2165.png: 316x242
   bmmClientCC_sprite_2172.png: 281x120
   bmmClientCC_sprite_2174.png: 34x30
@@ -55531,7 +55648,6 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_2184.png: 430x61
   bmmClientCC_sprite_2224.png: 760x327
   bmmClientCC_sprite_2226.png: 77x77
-  bmmClientCC_sprite_224.png: 280x115
   bmmClientCC_sprite_2246.png: 82x50
   bmmClientCC_sprite_2253.png: 300x338
   bmmClientCC_sprite_2256.png: 300x338
@@ -55544,7 +55660,6 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_2380.png: 74x33
   bmmClientCC_sprite_2393.png: 359x153
   bmmClientCC_sprite_2398.png: 78x74
-  bmmClientCC_sprite_240.png: 800x480
   bmmClientCC_sprite_2405.png: 459x324
   bmmClientCC_sprite_2415.png: 216x42
   bmmClientCC_sprite_2472.png: 802x378
@@ -55575,7 +55690,6 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_2725.png: 174x305
   bmmClientCC_sprite_2728.png: 115x115
   bmmClientCC_sprite_2730.png: 126x232
-  bmmClientCC_sprite_277.png: 59x43
   bmmClientCC_sprite_2770.png: 231x40
   bmmClientCC_sprite_2773.png: 47x44
   bmmClientCC_sprite_2801.png: 239x93
@@ -55586,18 +55700,14 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_2847.png: 538x218
   bmmClientCC_sprite_2853.png: 300x60
   bmmClientCC_sprite_2866.png: 356x167
-  bmmClientCC_sprite_287.png: 89x89
   bmmClientCC_sprite_2877.png: 1914x518
-  bmmClientCC_sprite_289.png: 161x3
   bmmClientCC_sprite_2908.png: 800x479
-  bmmClientCC_sprite_291.png: 36x36
   bmmClientCC_sprite_2910.png: 802x477
   bmmClientCC_sprite_2912.png: 142x142
   bmmClientCC_sprite_2914.png: 225x128
   bmmClientCC_sprite_2916.png: 154x154
   bmmClientCC_sprite_2918.png: 142x142
   bmmClientCC_sprite_2922.png: 312x74
-  bmmClientCC_sprite_293.png: 182x31
   bmmClientCC_sprite_2934.png: 322x58
   bmmClientCC_sprite_2936.png: 316x33
   bmmClientCC_sprite_2941.png: 381x90
@@ -55608,16 +55718,11 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_2978.png: 474x356
   bmmClientCC_sprite_2995.png: 69x21
   bmmClientCC_sprite_3000.png: 46x12
-  bmmClientCC_sprite_304.png: 19x23
   bmmClientCC_sprite_3091.png: 809x404
-  bmmClientCC_sprite_31.png: 100x100
   bmmClientCC_sprite_3102.png: 759x207
   bmmClientCC_sprite_3128.png: 809x245
-  bmmClientCC_sprite_313.png: 282x121
   bmmClientCC_sprite_3131.png: 809x247
-  bmmClientCC_sprite_316.png: 56x46
   bmmClientCC_sprite_3167.png: 759x217
-  bmmClientCC_sprite_317.png: 101x138
   bmmClientCC_sprite_3191.png: 36x61
   bmmClientCC_sprite_3194.png: 370x269
   bmmClientCC_sprite_3197.png: 280x210
@@ -55625,17 +55730,13 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_3203.png: 315x218
   bmmClientCC_sprite_3206.png: 349x254
   bmmClientCC_sprite_3209.png: 370x269
-  bmmClientCC_sprite_321.png: 72x46
   bmmClientCC_sprite_3229.png: 274x39
   bmmClientCC_sprite_3231.png: 635x259
   bmmClientCC_sprite_3254.png: 212x57
   bmmClientCC_sprite_3277.png: 323x25
   bmmClientCC_sprite_3309.png: 460x283
-  bmmClientCC_sprite_332.png: 267x90
-  bmmClientCC_sprite_333.png: 267x90
   bmmClientCC_sprite_3350.png: 773x40
   bmmClientCC_sprite_3356.png: 773x40
-  bmmClientCC_sprite_336.png: 267x90
   bmmClientCC_sprite_3362.png: 773x40
   bmmClientCC_sprite_3368.png: 773x40
   bmmClientCC_sprite_3369.png: 773x40
@@ -55645,14 +55746,11 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_3397.png: 773x40
   bmmClientCC_sprite_3404.png: 773x40
   bmmClientCC_sprite_3405.png: 773x40
-  bmmClientCC_sprite_344.png: 349x148
   bmmClientCC_sprite_3440.png: 759x134
   bmmClientCC_sprite_3442.png: 143x145
   bmmClientCC_sprite_3476.png: 564x443
   bmmClientCC_sprite_3479.png: 535x452
-  bmmClientCC_sprite_349.png: 464x471
   bmmClientCC_sprite_3508.png: 826x63
-  bmmClientCC_sprite_351.png: 418x55
   bmmClientCC_sprite_3512.png: 64x30
   bmmClientCC_sprite_3513.png: 813x58
   bmmClientCC_sprite_3550.png: 70x45
@@ -55668,13 +55766,11 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_3653.png: 204x205
   bmmClientCC_sprite_3656.png: 583x474
   bmmClientCC_sprite_3659.png: 107x180
-  bmmClientCC_sprite_366.png: 434x391
   bmmClientCC_sprite_3661.png: 107x180
   bmmClientCC_sprite_3664.png: 121x88
   bmmClientCC_sprite_3669.png: 409x70
   bmmClientCC_sprite_3675.png: 610x74
   bmmClientCC_sprite_3691.png: 347x124
-  bmmClientCC_sprite_37.png: 23x22
   bmmClientCC_sprite_3705.png: 656x401
   bmmClientCC_sprite_3720.png: 297x90
   bmmClientCC_sprite_3723.png: 263x34
@@ -55685,6 +55781,8 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_3741.png: 141x141
   bmmClientCC_sprite_3743.png: 141x141
   bmmClientCC_sprite_3748.png: 76x17
+  bmmClientCC_sprite_3749/ (47 frames): 76x17
+  bmmClientCC_sprite_3750/ (11 frames): 76x17
   bmmClientCC_sprite_3755.png: 67x67
   bmmClientCC_sprite_3756.png: 30x30
   bmmClientCC_sprite_3758.png: 30x30
@@ -55697,7 +55795,6 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_3792.png: 703x60
   bmmClientCC_sprite_3796.png: 313x47
   bmmClientCC_sprite_3797.png: 313x47
-  bmmClientCC_sprite_380.png: 250x30
   bmmClientCC_sprite_3805.png: 800x116
   bmmClientCC_sprite_3807.png: 256x30
   bmmClientCC_sprite_3811.png: 10x22
@@ -55715,18 +55812,14 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_3863.png: 55x48
   bmmClientCC_sprite_3894.png: 800x480
   bmmClientCC_sprite_3897.png: 164x146
-  bmmClientCC_sprite_392.png: 267x33
   bmmClientCC_sprite_3957.png: 245x171
-  bmmClientCC_sprite_396.png: 146x33
   bmmClientCC_sprite_3969.png: 214x346
-  bmmClientCC_sprite_4.png: 100x100
   bmmClientCC_sprite_4020.png: 126x88
   bmmClientCC_sprite_4030.png: 249x115
   bmmClientCC_sprite_4038.png: 208x180
   bmmClientCC_sprite_4041.png: 90x143
   bmmClientCC_sprite_4042.png: 636x237
   bmmClientCC_sprite_4046.png: 307x134
-  bmmClientCC_sprite_405.png: 30x30
   bmmClientCC_sprite_4050.png: 50x71
   bmmClientCC_sprite_4053.png: 64x89
   bmmClientCC_sprite_4056.png: 71x99
@@ -55738,7 +55831,6 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_4071.png: 363x363
   bmmClientCC_sprite_4074.png: 103x103
   bmmClientCC_sprite_4077.png: 6x6
-  bmmClientCC_sprite_408.png: 100x100
   bmmClientCC_sprite_4080.png: 196x106
   bmmClientCC_sprite_4082.png: 655x283
   bmmClientCC_sprite_4088.png: 539x280
@@ -55746,13 +55838,11 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_4092.png: 665x435
   bmmClientCC_sprite_4096.png: 301x26
   bmmClientCC_sprite_4098.png: 440x216
-  bmmClientCC_sprite_410.png: 50x50
   bmmClientCC_sprite_4102.png: 440x216
   bmmClientCC_sprite_4106.png: 301x26
   bmmClientCC_sprite_4108.png: 217x441
   bmmClientCC_sprite_4112.png: 675x445
   bmmClientCC_sprite_4117.png: 534x494
-  bmmClientCC_sprite_412.png: 61x61
   bmmClientCC_sprite_4130.png: 534x494
   bmmClientCC_sprite_4133.png: 767x243
   bmmClientCC_sprite_4136.png: 776x285
@@ -55761,13 +55851,16 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_4151.png: 1x1
   bmmClientCC_sprite_4154.png: 343x32
   bmmClientCC_sprite_4163.png: 748x389
-  bmmClientCC_sprite_419.png: 100x100
-  bmmClientCC_sprite_420.png: 139x33
   bmmClientCC_sprite_4208.png: 304x124
   bmmClientCC_sprite_4223.png: 19x19
+  bmmClientCC_sprite_4224/ (20 frames): 57x57
   bmmClientCC_sprite_4226.png: 19x19
+  bmmClientCC_sprite_4227/ (20 frames): 57x57
   bmmClientCC_sprite_4229.png: 19x19
-  bmmClientCC_sprite_426.png: 224x33
+  bmmClientCC_sprite_4230/ (20 frames): 57x57
+  bmmClientCC_sprite_4245/ (24 frames): 83x92
+  bmmClientCC_sprite_4257/ (24 frames): 83x92
+  bmmClientCC_sprite_4269/ (24 frames): 83x92
   bmmClientCC_sprite_4282.png: 324x61
   bmmClientCC_sprite_4286.png: 216x92
   bmmClientCC_sprite_4287.png: 223x96
@@ -55779,7 +55872,6 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_4366.png: 204x85
   bmmClientCC_sprite_4371.png: 233x211
   bmmClientCC_sprite_4377.png: 223x107
-  bmmClientCC_sprite_438.png: 29x29
   bmmClientCC_sprite_4382.png: 272x268
   bmmClientCC_sprite_4384.png: 235x106
   bmmClientCC_sprite_4387.png: 269x264
@@ -55789,11 +55881,9 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_4397.png: 233x211
   bmmClientCC_sprite_4403.png: 198x82
   bmmClientCC_sprite_4408.png: 206x204
-  bmmClientCC_sprite_441.png: 800x42
   bmmClientCC_sprite_4414.png: 197x72
   bmmClientCC_sprite_4419.png: 205x193
   bmmClientCC_sprite_4428.png: 267x197
-  bmmClientCC_sprite_443.png: 50x502
   bmmClientCC_sprite_4435.png: 255x90
   bmmClientCC_sprite_4459.png: 29x25
   bmmClientCC_sprite_4462.png: 45x52
@@ -55803,31 +55893,24 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_4474.png: 61x61
   bmmClientCC_sprite_4476.png: 323x54
   bmmClientCC_sprite_4483.png: 44x44
-  bmmClientCC_sprite_450.png: 331x33
-  bmmClientCC_sprite_453.png: 23x23
-  bmmClientCC_sprite_457.png: 179x40
   bmmClientCC_sprite_4598.png: 22x22
+  bmmClientCC_sprite_4599/ (68 frames): 22x22
   bmmClientCC_sprite_4635.png: 229x60
   bmmClientCC_sprite_4660.png: 32x31
-  bmmClientCC_sprite_470.png: 181x61
   bmmClientCC_sprite_4726.png: 48x31
   bmmClientCC_sprite_4728.png: 48x31
   bmmClientCC_sprite_4732.png: 39x67
-  bmmClientCC_sprite_480.png: 150x150
   bmmClientCC_sprite_4910.png: 197x110
   bmmClientCC_sprite_4921.png: 210x123
   bmmClientCC_sprite_4931.png: 106x96
   bmmClientCC_sprite_4992.png: 330x61
   bmmClientCC_sprite_4995.png: 309x26
   bmmClientCC_sprite_4997.png: 27x28
-  bmmClientCC_sprite_5.png: 1x1
-  bmmClientCC_sprite_502.png: 136x179
   bmmClientCC_sprite_5066.png: 140x840
   bmmClientCC_sprite_5069.png: 192x364
   bmmClientCC_sprite_5072.png: 101x610
   bmmClientCC_sprite_5076.png: 163x731
   bmmClientCC_sprite_5079.png: 192x364
-  bmmClientCC_sprite_508.png: 85x116
   bmmClientCC_sprite_5081.png: 141x525
   bmmClientCC_sprite_5085.png: 216x840
   bmmClientCC_sprite_5088.png: 192x364
@@ -55845,7 +55928,6 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_5179.png: 50x50
   bmmClientCC_sprite_5180.png: 384x180
   bmmClientCC_sprite_5183.png: 150x109
-  bmmClientCC_sprite_52.png: 70x70
   bmmClientCC_sprite_5203.png: 150x230
   bmmClientCC_sprite_5233.png: 54x42
   bmmClientCC_sprite_5235.png: 199x42
@@ -55872,11 +55954,9 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_5302.png: 286x66
   bmmClientCC_sprite_5304.png: 150x50
   bmmClientCC_sprite_5307.png: 430x99
-  bmmClientCC_sprite_531.png: 323x80
   bmmClientCC_sprite_5311.png: 104x66
   bmmClientCC_sprite_5314.png: 104x66
   bmmClientCC_sprite_5316.png: 104x66
-  bmmClientCC_sprite_532.png: 215x108
   bmmClientCC_sprite_5328.png: 113x113
   bmmClientCC_sprite_5330.png: 100x100
   bmmClientCC_sprite_5332.png: 100x100
@@ -55908,105 +55988,175 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_sprite_5400.png: 194x66
   bmmClientCC_sprite_5403.png: 291x99
   bmmClientCC_sprite_5412.png: 48x72
+  bmmClientCC_sprite_5413/ (26 frames): 48x117
   bmmClientCC_sprite_5416.png: 48x72
+  bmmClientCC_sprite_5417/ (26 frames): 48x117
   bmmClientCC_sprite_5437.png: 812x521
   bmmClientCC_sprite_5441.png: 953x632
-  bmmClientCC_sprite_549.png: 140x78
-  bmmClientCC_sprite_566.png: 100x100
-  bmmClientCC_sprite_568.png: 100x100
-  bmmClientCC_sprite_570.png: 100x100
-  bmmClientCC_sprite_571.png: 207x37
-  bmmClientCC_sprite_588.png: 223x96
-  bmmClientCC_sprite_591.png: 323x61
-  bmmClientCC_sprite_595.png: 215x92
-  bmmClientCC_sprite_596.png: 223x96
-  bmmClientCC_sprite_597.png: 223x108
-  bmmClientCC_sprite_606.png: 22x22
-  bmmClientCC_sprite_617.png: 336x230
-  bmmClientCC_sprite_620.png: 363x363
-  bmmClientCC_sprite_622.png: 387x72
-  bmmClientCC_sprite_625.png: 258x109
-  bmmClientCC_sprite_626.png: 266x114
-  bmmClientCC_sprite_629.png: 324x61
-  bmmClientCC_sprite_633.png: 216x92
-  bmmClientCC_sprite_634.png: 223x96
-  bmmClientCC_sprite_644.png: 323x80
-  bmmClientCC_sprite_662.png: 143x145
-  bmmClientCC_sprite_673.png: 284x213
-  bmmClientCC_sprite_688.png: 394x73
-  bmmClientCC_sprite_691.png: 35x35
-  bmmClientCC_sprite_692.png: 284x138
-  bmmClientCC_sprite_697.png: 199x123
-  bmmClientCC_sprite_736.png: 56x43
-  bmmClientCC_sprite_748.png: 660x30
-  bmmClientCC_sprite_767.png: 296x65
-  bmmClientCC_sprite_773.png: 296x65
-  bmmClientCC_sprite_779.png: 296x65
-  bmmClientCC_sprite_780.png: 296x65
-  bmmClientCC_sprite_832.png: 110x48
-  bmmClientCC_sprite_856.png: 243x34
-  bmmClientCC_sprite_860.png: 243x34
-  bmmClientCC_sprite_861.png: 256x34
-  bmmClientCC_sprite_866.png: 243x34
-  bmmClientCC_sprite_871.png: 243x34
-  bmmClientCC_sprite_876.png: 243x34
-  bmmClientCC_sprite_877.png: 251x34
-  bmmClientCC_sprite_879.png: 262x131
-  bmmClientCC_sprite_882.png: 262x96
-  bmmClientCC_sprite_892.png: 262x130
-  bmmClientCC_sprite_894.png: 31x28
-  bmmClientCC_sprite_896.png: 31x28
-  bmmClientCC_sprite_898.png: 31x29
-  bmmClientCC_sprite_900.png: 31x29
-  bmmClientCC_sprite_91.png: 54x31
-  bmmClientCC_sprite_933.png: 119x75
-  bmmClientCC_sprite_939.png: 182x55
-  bmmClientCC_sprite_941.png: 471x82
-  bmmClientCC_sprite_943.png: 472x85
-  bmmClientCC_sprite_945.png: 261x51
-  bmmClientCC_sprite_947.png: 25x36
-  bmmClientCC_sprite_960.png: 289x21
-  bmmClientCC_sprite_963.png: 44x52
-  bmmClientCC_sprite_975.png: 460x390
-  bmmClientCC_sprite_977.png: 430x131
-  bmmClientCC_sprite_979.png: 195x75
-  bmmClientCC_sprite_991.png: 266x98
-  bmmClientCC_sprite_992.png: 223x82
-  bmmClientCC_sprite_996.png: 266x112
-  bmmClientCC_sprite_997.png: 223x94
 [sorted/menu_parts/images] total=492
+  bmmClientCC_17.png: 575x298
+  bmmClientCC_33.png: 38x45
+  bmmClientCC_39.png: 111x181
+  bmmClientCC_41.png: 111x181
+  bmmClientCC_43.png: 111x181
+  bmmClientCC_45.png: 111x181
+  bmmClientCC_48.png: 117x118
+  bmmClientCC_50.png: 117x118
+  bmmClientCC_53.png: 117x118
+  bmmClientCC_56.png: 47x63
+  bmmClientCC_58.png: 47x63
+  bmmClientCC_60.png: 47x63
+  bmmClientCC_63.png: 84x84
+  bmmClientCC_65.png: 84x84
+  bmmClientCC_67.png: 84x84
+  bmmClientCC_69.png: 84x84
+  bmmClientCC_72.png: 67x80
+  bmmClientCC_74.png: 67x80
+  bmmClientCC_76.png: 67x80
+  bmmClientCC_79.png: 174x92
+  bmmClientCC_82.png: 174x92
+  bmmClientCC_84.png: 174x92
+  bmmClientCC_87.png: 135x130
+  bmmClientCC_89.png: 99x67
+  bmmClientCC_93.png: 135x130
+  bmmClientCC_95.png: 135x130
+  bmmClientCC_109.png: 175x175
+  bmmClientCC_111.png: 89x117
+  bmmClientCC_114.png: 175x175
+  bmmClientCC_116.png: 175x175
+  bmmClientCC_120.png: 568x72
+  bmmClientCC_122.png: 56x55
+  bmmClientCC_127.png: 33x35
+  bmmClientCC_129.png: 33x35
+  bmmClientCC_133.png: 90x90
+  bmmClientCC_135.png: 120x120
+  bmmClientCC_203.png: 53x43
+  bmmClientCC_205.png: 53x43
+  bmmClientCC_209.png: 52x67
+  bmmClientCC_217.png: 51x51
+  bmmClientCC_221.png: 800x421
+  bmmClientCC_242.png: 357x84
+  bmmClientCC_245.png: 357x84
+  bmmClientCC_247.png: 357x84
+  bmmClientCC_253.png: 478x99
+  bmmClientCC_256.png: 64x64
+  bmmClientCC_258.png: 478x99
+  bmmClientCC_260.png: 478x99
+  bmmClientCC_262.png: 478x99
+  bmmClientCC_267.png: 47x60
+  bmmClientCC_271.png: 47x60
+  bmmClientCC_275.png: 129x94
+  bmmClientCC_305.png: 100x100
+  bmmClientCC_329.png: 267x90
+  bmmClientCC_334.png: 252x87
+  bmmClientCC_402.png: 172x172
+  bmmClientCC_417.png: 79x79
+  bmmClientCC_430.png: 63x62
+  bmmClientCC_433.png: 63x62
+  bmmClientCC_436.png: 30x30
+  bmmClientCC_478.png: 500x500
+  bmmClientCC_481.png: 174x92
+  bmmClientCC_483.png: 232x79
+  bmmClientCC_487.png: 234x130
+  bmmClientCC_489.png: 254x132
+  bmmClientCC_492.png: 146x113
+  bmmClientCC_494.png: 184x79
+  bmmClientCC_497.png: 174x168
+  bmmClientCC_499.png: 192x179
+  bmmClientCC_504.png: 94x88
+  bmmClientCC_506.png: 117x161
+  bmmClientCC_509.png: 174x152
+  bmmClientCC_511.png: 192x163
+  bmmClientCC_513.png: 134x134
+  bmmClientCC_516.png: 91x81
+  bmmClientCC_518.png: 178x92
+  bmmClientCC_520.png: 178x174
+  bmmClientCC_522.png: 43x62
+  bmmClientCC_523.png: 120x120
+  bmmClientCC_526.png: 350x128
+  bmmClientCC_529.png: 350x87
+  bmmClientCC_546.png: 112x112
+  bmmClientCC_547.png: 183x198
+  bmmClientCC_589.png: 486x92
+  bmmClientCC_592.png: 486x134
+  bmmClientCC_613.png: 827x580
+  bmmClientCC_615.png: 336x230
+  bmmClientCC_618.png: 220x220
+  bmmClientCC_627.png: 487x92
+  bmmClientCC_630.png: 486x134
+  bmmClientCC_645.png: 242x121
+  bmmClientCC_647.png: 242x121
+  bmmClientCC_649.png: 242x121
+  bmmClientCC_651.png: 242x121
+  bmmClientCC_660.png: 143x145
+  bmmClientCC_666.png: 296x298
+  bmmClientCC_668.png: 444x333
+  bmmClientCC_676.png: 354x106
+  bmmClientCC_678.png: 354x106
+  bmmClientCC_680.png: 354x106
+  bmmClientCC_689.png: 77x77
+  bmmClientCC_693.png: 154x156
+  bmmClientCC_698.png: 345x354
+  bmmClientCC_714.png: 179x161
+  bmmClientCC_716.png: 181x168
+  bmmClientCC_718.png: 174x155
+  bmmClientCC_720.png: 180x166
+  bmmClientCC_722.png: 177x169
+  bmmClientCC_724.png: 178x160
+  bmmClientCC_726.png: 181x160
+  bmmClientCC_728.png: 175x156
+  bmmClientCC_730.png: 185x162
+  bmmClientCC_740.png: 51x49
+  bmmClientCC_760.png: 486x610
+  bmmClientCC_762.png: 487x107
+  bmmClientCC_768.png: 487x107
+  bmmClientCC_774.png: 487x107
+  bmmClientCC_784.png: 269x82
+  bmmClientCC_789.png: 269x82
+  bmmClientCC_791.png: 269x82
+  bmmClientCC_793.png: 269x82
+  bmmClientCC_796.png: 519x88
+  bmmClientCC_799.png: 519x88
+  bmmClientCC_801.png: 519x88
+  bmmClientCC_803.png: 519x88
+  bmmClientCC_816.png: 519x88
+  bmmClientCC_819.png: 519x88
+  bmmClientCC_821.png: 519x88
+  bmmClientCC_824.png: 28x37
+  bmmClientCC_835.png: 203x60
+  bmmClientCC_840.png: 802x482
+  bmmClientCC_888.png: 100x95
+  bmmClientCC_951.png: 816x714
+  bmmClientCC_956.png: 535x56
+  bmmClientCC_958.png: 517x39
+  bmmClientCC_961.png: 77x91
+  bmmClientCC_971.png: 650x105
+  bmmClientCC_972.png: 814x575
+  bmmClientCC_980.png: 255x138
+  bmmClientCC_985.png: 350x59
+  bmmClientCC_986.png: 350x129
   bmmClientCC_1018.png: 486x134
   bmmClientCC_1019.png: 486x92
   bmmClientCC_1035.png: 132x450
   bmmClientCC_1050.png: 45x44
   bmmClientCC_1071.png: 31x32
   bmmClientCC_1073.png: 31x32
-  bmmClientCC_109.png: 175x175
   bmmClientCC_1099.png: 413x76
   bmmClientCC_1103.png: 722x128
-  bmmClientCC_111.png: 89x117
-  bmmClientCC_114.png: 175x175
   bmmClientCC_1145.png: 600x452
-  bmmClientCC_116.png: 175x175
   bmmClientCC_1199.png: 141x148
-  bmmClientCC_120.png: 568x72
-  bmmClientCC_122.png: 56x55
   bmmClientCC_1234.png: 391x51
   bmmClientCC_1237.png: 167x167
   bmmClientCC_1238.png: 200x100
-  bmmClientCC_127.png: 33x35
   bmmClientCC_1270.png: 229x350
   bmmClientCC_1274.png: 229x350
   bmmClientCC_1277.png: 229x350
   bmmClientCC_1280.png: 229x350
   bmmClientCC_1283.png: 229x350
-  bmmClientCC_129.png: 33x35
   bmmClientCC_1290.png: 800x480
   bmmClientCC_1301.png: 412x94
   bmmClientCC_1321.png: 1301x561
   bmmClientCC_1327.png: 876x424
-  bmmClientCC_133.png: 90x90
-  bmmClientCC_135.png: 120x120
   bmmClientCC_1357.png: 228x238
   bmmClientCC_1417.png: 229x350
   bmmClientCC_1477.png: 91x92
@@ -56024,7 +56174,6 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_1675.png: 1822x158
   bmmClientCC_1681.png: 147x147
   bmmClientCC_1683.png: 309x245
-  bmmClientCC_17.png: 575x298
   bmmClientCC_1701.png: 481x730
   bmmClientCC_1722.png: 481x698
   bmmClientCC_1724.png: 517x736
@@ -56045,15 +56194,12 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_2004.png: 845x278
   bmmClientCC_2020.png: 457x286
   bmmClientCC_2023.png: 459x320
-  bmmClientCC_203.png: 53x43
-  bmmClientCC_205.png: 53x43
   bmmClientCC_2081.png: 1326x588
   bmmClientCC_2082.png: 1396x838
   bmmClientCC_2084.png: 215x98
   bmmClientCC_2085.png: 89x88
   bmmClientCC_2086.png: 402x68
   bmmClientCC_2087.png: 89x88
-  bmmClientCC_209.png: 52x67
   bmmClientCC_2105.png: 51x49
   bmmClientCC_2107.png: 229x14
   bmmClientCC_2110.png: 225x93
@@ -56061,9 +56207,7 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_2115.png: 245x93
   bmmClientCC_2117.png: 245x93
   bmmClientCC_2134.png: 1043x552
-  bmmClientCC_217.png: 51x51
   bmmClientCC_2187.png: 353x20
-  bmmClientCC_221.png: 800x421
   bmmClientCC_2242.png: 108x106
   bmmClientCC_2244.png: 208x89
   bmmClientCC_2251.png: 300x338
@@ -56092,14 +56236,11 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_2378.png: 118x53
   bmmClientCC_2406.png: 261x109
   bmmClientCC_2408.png: 96x97
-  bmmClientCC_242.png: 357x84
   bmmClientCC_2439.png: 53x65
-  bmmClientCC_245.png: 357x84
   bmmClientCC_2458.png: 267x55
   bmmClientCC_2460.png: 267x55
   bmmClientCC_2462.png: 267x55
   bmmClientCC_2467.png: 346x87
-  bmmClientCC_247.png: 357x84
   bmmClientCC_2476.png: 1069x133
   bmmClientCC_2477.png: 64x282
   bmmClientCC_2478.png: 63x282
@@ -56114,7 +56255,6 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_2522.png: 199x127
   bmmClientCC_2525.png: 199x127
   bmmClientCC_2529.png: 198x127
-  bmmClientCC_253.png: 478x99
   bmmClientCC_2533.png: 198x127
   bmmClientCC_2536.png: 198x127
   bmmClientCC_2542.png: 113x64
@@ -56122,17 +56262,13 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_2552.png: 39x43
   bmmClientCC_2554.png: 189x86
   bmmClientCC_2557.png: 189x86
-  bmmClientCC_256.png: 64x64
-  bmmClientCC_258.png: 478x99
   bmmClientCC_2596.png: 44x48
   bmmClientCC_2599.png: 76x52
-  bmmClientCC_260.png: 478x99
   bmmClientCC_2602.png: 76x52
   bmmClientCC_2605.png: 76x52
   bmmClientCC_2608.png: 76x52
   bmmClientCC_2611.png: 300x245
   bmmClientCC_2618.png: 300x245
-  bmmClientCC_262.png: 478x99
   bmmClientCC_2625.png: 58x25
   bmmClientCC_2630.png: 22x12
   bmmClientCC_2633.png: 108x142
@@ -56146,9 +56282,7 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_2660.png: 73x153
   bmmClientCC_2665.png: 474x64
   bmmClientCC_2668.png: 65x86
-  bmmClientCC_267.png: 47x60
   bmmClientCC_2671.png: 65x86
-  bmmClientCC_271.png: 47x60
   bmmClientCC_2721.png: 174x331
   bmmClientCC_2726.png: 239x239
   bmmClientCC_2731.png: 112x112
@@ -56156,7 +56290,6 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_2737.png: 257x95
   bmmClientCC_2740.png: 257x95
   bmmClientCC_2742.png: 257x95
-  bmmClientCC_275.png: 129x94
   bmmClientCC_2779.png: 235x74
   bmmClientCC_2781.png: 235x74
   bmmClientCC_2783.png: 235x74
@@ -56182,12 +56315,8 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_3033.png: 98x98
   bmmClientCC_3037.png: 76x95
   bmmClientCC_3049.png: 195x43
-  bmmClientCC_305.png: 100x100
   bmmClientCC_3053.png: 108x100
   bmmClientCC_3106.png: 160x160
-  bmmClientCC_329.png: 267x90
-  bmmClientCC_33.png: 38x45
-  bmmClientCC_334.png: 252x87
   bmmClientCC_3453.png: 165x39
   bmmClientCC_3456.png: 290x129
   bmmClientCC_3460.png: 290x129
@@ -56247,9 +56376,7 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_3846.png: 474x85
   bmmClientCC_3849.png: 65x117
   bmmClientCC_3852.png: 65x117
-  bmmClientCC_39.png: 111x181
   bmmClientCC_3967.png: 488x734
-  bmmClientCC_402.png: 172x172
   bmmClientCC_4027.png: 837x220
   bmmClientCC_4033.png: 260x152
   bmmClientCC_4035.png: 200x216
@@ -56271,7 +56398,6 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_4089.png: 977x216
   bmmClientCC_4093.png: 800x394
   bmmClientCC_4099.png: 800x394
-  bmmClientCC_41.png: 111x181
   bmmClientCC_4103.png: 494x1000
   bmmClientCC_4109.png: 1100x725
   bmmClientCC_4115.png: 420x388
@@ -56285,22 +56411,17 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_4140.png: 1100x449
   bmmClientCC_4145.png: 5x5
   bmmClientCC_4148.png: 7x7
-  bmmClientCC_417.png: 79x79
   bmmClientCC_4215.png: 111x106
   bmmClientCC_4218.png: 111x106
   bmmClientCC_4280.png: 487x92
   bmmClientCC_4283.png: 486x134
   bmmClientCC_4291.png: 97x154
-  bmmClientCC_43.png: 111x181
-  bmmClientCC_430.png: 63x62
   bmmClientCC_4316.png: 255x62
   bmmClientCC_4319.png: 255x90
-  bmmClientCC_433.png: 63x62
   bmmClientCC_4341.png: 364x266
   bmmClientCC_4343.png: 319x144
   bmmClientCC_4352.png: 344x253
   bmmClientCC_4354.png: 302x134
-  bmmClientCC_436.png: 30x30
   bmmClientCC_4362.png: 317x216
   bmmClientCC_4364.png: 277x116
   bmmClientCC_4373.png: 369x270
@@ -56320,7 +56441,6 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_4486.png: 57x51
   bmmClientCC_4488.png: 66x58
   bmmClientCC_4490.png: 65x64
-  bmmClientCC_45.png: 111x181
   bmmClientCC_4508.png: 125x38
   bmmClientCC_4603.png: 174x174
   bmmClientCC_4605.png: 198x177
@@ -56328,32 +56448,19 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_4609.png: 261x324
   bmmClientCC_4611.png: 261x324
   bmmClientCC_4615.png: 150x114
-  bmmClientCC_478.png: 500x500
-  bmmClientCC_48.png: 117x118
-  bmmClientCC_481.png: 174x92
-  bmmClientCC_483.png: 232x79
   bmmClientCC_4856.png: 33x30
   bmmClientCC_4862.png: 70x33
-  bmmClientCC_487.png: 234x130
   bmmClientCC_4874.png: 86x86
   bmmClientCC_4876.png: 86x86
   bmmClientCC_4878.png: 86x86
   bmmClientCC_4880.png: 86x86
-  bmmClientCC_489.png: 254x132
-  bmmClientCC_492.png: 146x113
   bmmClientCC_4922.png: 259x278
   bmmClientCC_4924.png: 259x278
   bmmClientCC_4926.png: 259x278
   bmmClientCC_4929.png: 153x158
   bmmClientCC_4933.png: 260x394
-  bmmClientCC_494.png: 184x79
-  bmmClientCC_497.png: 174x168
-  bmmClientCC_499.png: 192x179
-  bmmClientCC_50.png: 117x118
-  bmmClientCC_504.png: 94x88
   bmmClientCC_5044.png: 16x11
   bmmClientCC_5059.png: 112x65
-  bmmClientCC_506.png: 117x161
   bmmClientCC_5064.png: 35x210
   bmmClientCC_5067.png: 48x91
   bmmClientCC_5070.png: 22x132
@@ -56361,28 +56468,17 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_5077.png: 48x91
   bmmClientCC_5083.png: 35x210
   bmmClientCC_5086.png: 48x91
-  bmmClientCC_509.png: 174x152
   bmmClientCC_5092.png: 35x210
   bmmClientCC_5095.png: 48x91
   bmmClientCC_5101.png: 155x236
   bmmClientCC_5106.png: 229x350
-  bmmClientCC_511.png: 192x163
   bmmClientCC_5116.png: 155x236
   bmmClientCC_5123.png: 229x350
   bmmClientCC_5128.png: 229x350
-  bmmClientCC_513.png: 134x134
-  bmmClientCC_516.png: 91x81
   bmmClientCC_5177.png: 87x87
-  bmmClientCC_518.png: 178x92
   bmmClientCC_5185.png: 86x90
-  bmmClientCC_520.png: 178x174
-  bmmClientCC_522.png: 43x62
   bmmClientCC_5222.png: 269x64
-  bmmClientCC_523.png: 120x120
   bmmClientCC_5237.png: 229x350
-  bmmClientCC_526.png: 350x128
-  bmmClientCC_529.png: 350x87
-  bmmClientCC_53.png: 117x118
   bmmClientCC_5419.png: 62x168
   bmmClientCC_5421.png: 62x167
   bmmClientCC_5424.png: 20x186
@@ -56390,83 +56486,6 @@ Generated: 2026-12-20 10:08:20 UTC | Commit: e77b8526 (Update pack_for_ai.yml)
   bmmClientCC_5430.png: 1040x413
   bmmClientCC_5433.png: 1040x273
   bmmClientCC_5439.png: 986x81
-  bmmClientCC_546.png: 112x112
-  bmmClientCC_547.png: 183x198
-  bmmClientCC_56.png: 47x63
-  bmmClientCC_58.png: 47x63
-  bmmClientCC_589.png: 486x92
-  bmmClientCC_592.png: 486x134
-  bmmClientCC_60.png: 47x63
-  bmmClientCC_613.png: 827x580
-  bmmClientCC_615.png: 336x230
-  bmmClientCC_618.png: 220x220
-  bmmClientCC_627.png: 487x92
-  bmmClientCC_63.png: 84x84
-  bmmClientCC_630.png: 486x134
-  bmmClientCC_645.png: 242x121
-  bmmClientCC_647.png: 242x121
-  bmmClientCC_649.png: 242x121
-  bmmClientCC_65.png: 84x84
-  bmmClientCC_651.png: 242x121
-  bmmClientCC_660.png: 143x145
-  bmmClientCC_666.png: 296x298
-  bmmClientCC_668.png: 444x333
-  bmmClientCC_67.png: 84x84
-  bmmClientCC_676.png: 354x106
-  bmmClientCC_678.png: 354x106
-  bmmClientCC_680.png: 354x106
-  bmmClientCC_689.png: 77x77
-  bmmClientCC_69.png: 84x84
-  bmmClientCC_693.png: 154x156
-  bmmClientCC_698.png: 345x354
-  bmmClientCC_714.png: 179x161
-  bmmClientCC_716.png: 181x168
-  bmmClientCC_718.png: 174x155
-  bmmClientCC_72.png: 67x80
-  bmmClientCC_720.png: 180x166
-  bmmClientCC_722.png: 177x169
-  bmmClientCC_724.png: 178x160
-  bmmClientCC_726.png: 181x160
-  bmmClientCC_728.png: 175x156
-  bmmClientCC_730.png: 185x162
-  bmmClientCC_74.png: 67x80
-  bmmClientCC_740.png: 51x49
-  bmmClientCC_76.png: 67x80
-  bmmClientCC_760.png: 486x610
-  bmmClientCC_762.png: 487x107
-  bmmClientCC_768.png: 487x107
-  bmmClientCC_774.png: 487x107
-  bmmClientCC_784.png: 269x82
-  bmmClientCC_789.png: 269x82
-  bmmClientCC_79.png: 174x92
-  bmmClientCC_791.png: 269x82
-  bmmClientCC_793.png: 269x82
-  bmmClientCC_796.png: 519x88
-  bmmClientCC_799.png: 519x88
-  bmmClientCC_801.png: 519x88
-  bmmClientCC_803.png: 519x88
-  bmmClientCC_816.png: 519x88
-  bmmClientCC_819.png: 519x88
-  bmmClientCC_82.png: 174x92
-  bmmClientCC_821.png: 519x88
-  bmmClientCC_824.png: 28x37
-  bmmClientCC_835.png: 203x60
-  bmmClientCC_84.png: 174x92
-  bmmClientCC_840.png: 802x482
-  bmmClientCC_87.png: 135x130
-  bmmClientCC_888.png: 100x95
-  bmmClientCC_89.png: 99x67
-  bmmClientCC_93.png: 135x130
-  bmmClientCC_95.png: 135x130
-  bmmClientCC_951.png: 816x714
-  bmmClientCC_956.png: 535x56
-  bmmClientCC_958.png: 517x39
-  bmmClientCC_961.png: 77x91
-  bmmClientCC_971.png: 650x105
-  bmmClientCC_972.png: 814x575
-  bmmClientCC_980.png: 255x138
-  bmmClientCC_985.png: 350x59
-  bmmClientCC_986.png: 350x129
 
 ################################################################################
 # FILE: ASSET FOLDERS INVENTORY
