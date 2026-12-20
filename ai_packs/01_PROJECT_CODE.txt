@@ -1,6 +1,6 @@
 ================================================================================
 SUPER MECHS WEB — 01 PROJECT CODE (13 CORE FILES + WORKFLOWS)
-Generated: 2026-12-20 12:36:45 UTC | Commit: d53d7205 (Update index.html)
+Generated: 2026-12-20 13:45:23 UTC | Commit: 63672ba7 (Update config.js)
 ================================================================================
 
 
@@ -9,7 +9,7 @@ Generated: 2026-12-20 12:36:45 UTC | Commit: d53d7205 (Update index.html)
 ################################################################################
 - index.html (621 lines, 26518 bytes)
 - css/style.css (1452 lines, 38335 bytes)
-- js/config.js (566 lines, 20672 bytes)
+- js/config.js (618 lines, 23789 bytes)
 - js/audio.js (434 lines, 11054 bytes)
 - js/assets.js (373 lines, 10350 bytes)
 - js/items.js (524 lines, 15648 bytes)
@@ -24,6 +24,9 @@ Generated: 2026-12-20 12:36:45 UTC | Commit: d53d7205 (Update index.html)
 - .github/workflows/extract-assets.yml (81 lines, 2385 bytes)
 - .github/workflows/extract.yml (76 lines, 2547 bytes)
 - .github/workflows/extract_all_original_ui.yml (557 lines, 28622 bytes)
+- .github/workflows/extract_deep_layouts_all.yml (511 lines, 24916 bytes)
+- .github/workflows/extract_fonts.yml (189 lines, 7697 bytes)
+- .github/workflows/extract_missing_ui_assets.yml (555 lines, 27145 bytes)
 - .github/workflows/extract_ui_effects.yml (212 lines, 8654 bytes)
 - .github/workflows/get_sprites.yml (35 lines, 1304 bytes)
 - .github/workflows/pack_for_ai.yml (631 lines, 30357 bytes)
@@ -2112,13 +2115,12 @@ body.is-touch .b-btn-num { display: none !important; }
 ################################################################################
 # FILE: js/config.js
 ################################################################################
-// ============ Super Mechs Web — js/config.js (v4.0, Stage 1 Pixel-Perfect Clean UI) ============
+// ============ Super Mechs Web — js/config.js (v5.0, Stage 1 Exact SWF Assets & Coords) ============
 // Все настройки, пути к файлам и правила игры в одном месте.
 // Источники: BMDataManager.as, BMScreenBattle.as, BMScreenBattleInterfaceTop.as,
-// BMScreenBattleInterfaceBottom.as, BMScreenBattleOptions.as, BMButtonBattle.as,
-// BMAutoplayAndGameSpeedPanel.as, BMBasicButton.as, BMActionRange.as, BMBar.as,
-// BMFlyingNumber.as, BMBattleTimerDisplay.as, BMMechBattleTooltip.as, BMMechView.as,
-// sorted/layouts/stage1_battle_layout.txt, sorted/ui_clean/catalog.json.
+// BMScreenBattleInterfaceBottom.as, BMScreenBattleOptions.as, BMScreenConfirmation.as,
+// BMButtonBattle.as, BMAutoplayAndGameSpeedPanel.as, BMMechDrone.as, BMBattleTimerDisplay.as,
+// deep_stage1_battle.txt, deep_stage2_mech_fx_bg.txt, ui_v2_extract_report.txt, fonts_report.txt.
 
 // ---------- Paths ----------
 export const PATHS = {
@@ -2130,12 +2132,22 @@ export const PATHS = {
   backgrounds: 'sorted/backgrounds/',
   ui: 'sorted/ui/',
   uiClean: 'sorted/ui_clean/',
+  uiCleanV2: 'sorted/ui_clean/v2/',
+  fonts: 'sorted/fonts/',
   menuSprites: 'sorted/menu_parts/sprites/',
   menuImages: 'sorted/menu_parts/images/',
   effects: 'sorted/effects/',
   music: 'sorted/audio/music/',
   sfx: 'sorted/audio/sfx/',
   unknownItemIcon: 'sorted/ui/icon_unknownItem.png',
+};
+
+// ---------- Extracted Original SWF Fonts (sorted/fonts/) ----------
+export const FONTS = {
+  amcapWoff2: 'sorted/fonts/bmmClientCC__14_American_Captain_Eternal.woff2',
+  amcapTtf: 'sorted/fonts/bmmClientCC__14_American_Captain_Eternal.ttf',
+  openSansWoff2: 'sorted/fonts/bmmClientCC__25_Open_Sans_Semibold.woff2',
+  arialBoldWoff2: 'sorted/fonts/bmmClientCC__5282_Arial_Bold.woff2',
 };
 
 // ---------- localStorage keys ----------
@@ -2167,11 +2179,12 @@ export const BUILD = {
 
 export const MAX_ALLOWED_WEIGHT = BUILD.MAX_WEIGHT + BUILD.OVERLOAD; // 1010
 
-// ---------- Arena & Camera (BMDataManager.as, BMScreenBattle.as, BMActionRange.as) ----------
+// ---------- Arena & Camera (BMScreenBattle.as & deep_stage1_battle.txt) ----------
 export const ARENA = {
   STAGE_WIDTH: 800,
   STAGE_HEIGHT: 480,
-  GROUND_Y: 344,                             // Поднято над нижней панелью (370..480)
+  GROUND_Y: 355,                             // deep_stage1_battle.txt: holder_main pos=(0, 355.0)
+  BACKGROUNDS_Y: 349.45,                     // deep_stage1_battle.txt: holder_backgrounds pos=(0, 349.45)
   SIZE: 10,                                  // клетки 0..9
   CELL_COUNT: 10,
   CELL_PX: 200,                              // BMScreenBattle.FLOOR_STEP_SIZE
@@ -2189,7 +2202,7 @@ export const ARENA = {
   ACTION_RANGE_ALPHA_PER_FRAME: 0.25,
   ACTION_RANGE_Y_OFFSET: -9,
   STEP_NUMBER_OFFSET_Y: 14,
-  DISPLAY_STEP_NUMBERS: false,               // В оригинале (BMScreenBattle.as) скрыто на релизе
+  DISPLAY_STEP_NUMBERS: false,               // В оригинале (скрин 6) пол без вертикальных линий и цифр
 };
 
 // ---------- Battle rules & UI metrics ----------
@@ -2213,8 +2226,8 @@ export const BATTLE = {
   BAR_CUBIC_NORMAL: 3,
   BAR_CUBIC_SLOW: 12,
   SFX_VOLUME_RATIO: 0.4,
-  MOBILE_TOOLTIP_HOLD_FRAMES: 5,             // ~167мс удержания на тач-экранах
-  TOOLTIP_X_POS: 90,                         // BMMechBattleTooltip X от края
+  MOBILE_TOOLTIP_HOLD_FRAMES: 5,
+  TOOLTIP_X_POS: 90,
   HEAT_CRITICAL_ALERT_FRAMES: 65,
   SHUTTING_DOWN_ALERT_FRAMES: 65,
   ZOOM_OUT_BORDER_PX: 35,
@@ -2229,7 +2242,7 @@ export const ANIM = {
   LIMP_HP_RATIO: 0.25,
   LIMP_SPEED_MULT: 0.5,
   FPS: 30,
-  DRONE_OFFSET: { x: -80, y: -90 },
+  DRONE_OFFSET: { x: -80, y: -90 },          // BMMechDrone.as: от центра торса (mcCenter)
   DELAY_DEFAULT_FRAMES: 10,
   DELAY_FIRE_FRAMES: 35,
   DELAY_DRONE_FRAMES: 40,
@@ -2602,7 +2615,7 @@ export const BATTLE_MENU_SPRITES = {
   btnBlockRange: 'sorted/menu_parts/sprites/bmmClientCC_sprite_3756.png',
 };
 
-// ---------- Clean stripped UI frames from sorted/ui_clean/ (verified on sheet_05 & catalog.json) ----------
+// ---------- Clean stripped UI frames from sorted/ui_clean/ ----------
 export const CLEAN_UI = {
   battleTopHud: 'sorted/ui_clean/battle_top_hud_clean.png',
   battleHudLeft: 'sorted/ui_clean/battle_hud_left_clean.png',
@@ -2618,6 +2631,48 @@ export const CLEAN_UI = {
   btnPictureC: 'sorted/ui_clean/btn_pictureC_states.png',
   btnPictureI: 'sorted/ui_clean/btn_pictureI_states.png',
   confirmationPopup: 'sorted/ui_clean/confirmation_popup_clean.png',
+};
+
+// ---------- Exact V2 Clean Assets & generalLibrary Icons (verified on sheet_06 & ui_v2_extract_report.txt) ----------
+export const CLEAN_UI_V2 = {
+  confirmationBg: 'sorted/ui_clean/v2/confirmation_bg_clean.png',
+  battleOptionsBgOnly: 'sorted/ui_clean/v2/battle_options_bg_only.png',
+  battleOptionsLines: 'sorted/ui_clean/v2/battle_options_lines_v2.png',
+  battleOptionsMarker: 'sorted/ui_clean/v2/battle_options_marker.png',
+  battleBottomTray: 'sorted/ui_clean/v2/battle_bottom_tray_clean.png',
+  battleTopBackBridges: 'sorted/ui_clean/v2/battle_top_back_bridges.png',
+  battleTopFrontFrames: 'sorted/ui_clean/v2/battle_top_front_frames.png',
+  btnRegularGray: 'sorted/ui_clean/v2/btn_regular_all/02_gray.png',
+  btnRegularRed: 'sorted/ui_clean/v2/btn_regular_all/03_red.png',
+  btnRegularGreen: 'sorted/ui_clean/v2/btn_regular_all/04_green.png',
+  btnRegularPurple: 'sorted/ui_clean/v2/btn_regular_all/05_purple.png',
+  btnRegularBlue: 'sorted/ui_clean/v2/btn_regular_all/06_blue.png',
+  btnRegularDarkGreen: 'sorted/ui_clean/v2/btn_regular_all/07_darkGreen.png',
+  btnRegularOrange: 'sorted/ui_clean/v2/btn_regular_all/08_orange.png',
+  btnPictureA: 'sorted/ui_clean/v2/btn_pictureA/01.png',
+  btnPictureB: 'sorted/ui_clean/v2/btn_pictureB/01.png',
+  btnPictureC: 'sorted/ui_clean/v2/btn_pictureC/01.png',
+  btnPictureD: 'sorted/ui_clean/v2/btn_pictureD/01.png',
+  btnPictureE: 'sorted/ui_clean/v2/btn_pictureE/01.png',
+  btnPictureF: 'sorted/ui_clean/v2/btn_pictureF/01.png',
+  btnPictureI: 'sorted/ui_clean/v2/btn_pictureI/01.png',
+  iconCheck: 'sorted/ui_clean/v2/general_icons/interface_V.png',
+  iconCancel: 'sorted/ui_clean/v2/general_icons/interface_cancel.png',
+  iconMinus: 'sorted/ui_clean/v2/general_icons/interface_minus.png',
+  iconPlus: 'sorted/ui_clean/v2/general_icons/interface_plus.png',
+  iconOptions: 'sorted/ui_clean/v2/general_icons/interface_options.png',
+  iconQuit: 'sorted/ui_clean/v2/general_icons/interface_quit.png',
+  iconZoomIn: 'sorted/ui_clean/v2/general_icons/interface_zoomIn.png',
+  iconZoomOut: 'sorted/ui_clean/v2/general_icons/interface_zoomOut.png',
+  barFillRed: 'sorted/ui_clean/v2/battle_hud_bar_fill/02_red.png',
+  barFillOrange: 'sorted/ui_clean/v2/battle_hud_bar_fill/03_orange.png',
+  barFillGreen: 'sorted/ui_clean/v2/battle_hud_bar_fill/04_green.png',
+  barFillBlue: 'sorted/ui_clean/v2/battle_hud_bar_fill/05_blue.png',
+  barFillYellow: 'sorted/ui_clean/v2/battle_hud_bar_fill/06_yellow.png',
+  barFillOrange2: 'sorted/ui_clean/v2/battle_hud_bar_fill/07_orange2.png',
+  barFrame: 'sorted/ui_clean/v2/battle_hud_bar_frame/01.png',
+  apDot: 'sorted/ui_clean/v2/battle_ap_dot/01.png',
+  clockGray8: 'sorted/ui/clockNumber_151/32.png',
 };
 
 // ---------- Empty slot icons (sorted/ui/) ----------
@@ -11812,6 +11867,1270 @@ jobs:
             exit 0
           fi
           git commit -m "Extract clean UI & exact Flash coords for Stages 1-6 [skip ci]"
+          git pull --rebase --autostash origin main || true
+          git push
+
+################################################################################
+# FILE: .github/workflows/extract_deep_layouts_all.yml
+################################################################################
+name: Extract Deep Layouts & Asset Audit (All Stages)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-deep-layouts:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Python & Java
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-17-jre-headless wget unzip
+          python3 -m pip install --upgrade pip pillow
+
+      - name: Download FFDec 21.0.2
+        run: |
+          wget -q https://github.com/jindrapetrik/jpexs-decompiler/releases/download/version21.0.2/ffdec_21.0.2.zip -O ffdec.zip
+          unzip -q ffdec.zip -d ffdec_tool
+
+      - name: Export XML from SWFs
+        run: |
+          rm -rf /tmp/xml_bmm /tmp/xml_gen /tmp/xml_gen_ext
+          mkdir -p /tmp/xml_bmm /tmp/xml_gen /tmp/xml_gen_ext
+
+          java -Xmx3g -jar ffdec_tool/ffdec.jar -swf2xml raw_assets/bmmClientCC.swf /tmp/xml_bmm/bmmClientCC.xml
+          if [ -f raw_assets/generalLibrary.swf ]; then
+            java -Xmx3g -jar ffdec_tool/ffdec.jar -swf2xml raw_assets/generalLibrary.swf /tmp/xml_gen/generalLibrary.xml || true
+          fi
+          if [ -f raw_assets/generalLibraryExt.swf ]; then
+            java -Xmx3g -jar ffdec_tool/ffdec.jar -swf2xml raw_assets/generalLibraryExt.swf /tmp/xml_gen_ext/generalLibraryExt.xml || true
+          fi
+
+      - name: Parse deep layouts, text styles, frame labels & audit sorted assets
+        run: |
+          cat << 'PYEOF' > /tmp/deep_layouts.py
+          import glob
+          import os
+          import xml.etree.ElementTree as ET
+          from PIL import Image
+
+          ROOT = os.getcwd()
+          LAYOUT_DIR = os.path.join(ROOT, "sorted", "layouts")
+          AI_DIR = os.path.join(ROOT, "ai_packs")
+          os.makedirs(LAYOUT_DIR, exist_ok=True)
+          os.makedirs(AI_DIR, exist_ok=True)
+
+          # ------------------------------------------------------------------
+          # 1. LOAD symbols.csv & XML for bmmClientCC.swf
+          # ------------------------------------------------------------------
+          id_to_class = {}
+          short_to_id = {}
+          sym_csv = os.path.join(ROOT, "extracted", "bmmClientCC", "symbolClass", "symbols.csv")
+          if os.path.isfile(sym_csv):
+              with open(sym_csv, "r", encoding="utf-8", errors="replace") as f:
+                  for line in f:
+                      line = line.strip()
+                      if not line or ";" not in line:
+                          continue
+                      cid, cls = line.split(";", 1)
+                      cid = cid.strip()
+                      cls = cls.strip()
+                      if cid.isdigit():
+                          sid = int(cid)
+                          id_to_class[sid] = cls
+                          short_to_id[cls.split(".")[-1]] = sid
+
+          bmm_xml_files = sorted(glob.glob("/tmp/xml_bmm/**/*.xml", recursive=True))
+          if not bmm_xml_files:
+              raise RuntimeError("No bmmClientCC XML found")
+          tree = ET.parse(bmm_xml_files[0])
+          tags_el = tree.getroot().find("tags")
+          if tags_el is None:
+              raise RuntimeError("No <tags> in bmmClientCC XML")
+
+          fonts = {}          # fontId -> name
+          shapes_bounds = {}  # cid -> (x, y, w, h)
+          edit_texts = {}     # cid -> dict
+          static_texts = {}   # cid -> dict
+          sprites = {}        # spriteId -> Element
+
+          def rect_px(rect_el):
+              if rect_el is None:
+                  return None
+              try:
+                  xmin = float(rect_el.attrib.get("Xmin", 0)) / 20.0
+                  xmax = float(rect_el.attrib.get("Xmax", 0)) / 20.0
+                  ymin = float(rect_el.attrib.get("Ymin", 0)) / 20.0
+                  ymax = float(rect_el.attrib.get("Ymax", 0)) / 20.0
+                  return (round(xmin, 2), round(ymin, 2), round(xmax - xmin, 2), round(ymax - ymin, 2))
+              except Exception:
+                  return None
+
+          def rgba_hex(col_el):
+              if col_el is None:
+                  return None
+              try:
+                  r = int(col_el.attrib.get("red", 255))
+                  g = int(col_el.attrib.get("green", 255))
+                  b = int(col_el.attrib.get("blue", 255))
+                  a = int(col_el.attrib.get("alpha", 255))
+                  return f"#{r:02X}{g:02X}{b:02X}" + (f"@{round(a/255.0, 2)}" if a < 255 else "")
+              except Exception:
+                  return None
+
+          def parse_matrix(mat_el):
+              if mat_el is None:
+                  return (0.0, 0.0, 1.0, 1.0, 0.0)
+              tx = float(mat_el.attrib.get("translateX", 0)) / 20.0
+              ty = float(mat_el.attrib.get("translateY", 0)) / 20.0
+              has_scale = mat_el.attrib.get("hasScale", "false").lower() == "true"
+              sx, sy = 1.0, 1.0
+              if has_scale:
+                  sx_s = mat_el.attrib.get("scaleX", "65536")
+                  sy_s = mat_el.attrib.get("scaleY", "65536")
+                  sx = float(sx_s) if "." in sx_s else float(sx_s) / 65536.0
+                  sy = float(sy_s) if "." in sy_s else float(sy_s) / 65536.0
+              has_rot = mat_el.attrib.get("hasRotate", "false").lower() == "true"
+              r0 = 0.0
+              if has_rot:
+                  r0_s = mat_el.attrib.get("rotateSkew0", "0")
+                  r0 = float(r0_s) if "." in r0_s else float(r0_s) / 65536.0
+              return (round(tx, 2), round(ty, 2), round(sx, 4), round(sy, 4), round(r0, 4))
+
+          def parse_alpha(cx_el):
+              if cx_el is None:
+                  return None
+              has_mult = cx_el.attrib.get("hasMultTerms", "false").lower() == "true"
+              if not has_mult:
+                  return None
+              try:
+                  am = float(cx_el.attrib.get("alphaMultTerm", 256))
+                  return round(am / 256.0, 3)
+              except Exception:
+                  return None
+
+          for el in tags_el:
+              t = el.attrib.get("type", "")
+              if t in ("DefineFontTag", "DefineFont2Tag", "DefineFont3Tag", "DefineFont4Tag"):
+                  fid = el.attrib.get("fontID") or el.attrib.get("fontId")
+                  fname = el.attrib.get("fontName") or el.attrib.get("name") or ""
+                  if not fname:
+                      fn_el = el.find("fontName")
+                      if fn_el is not None and fn_el.text:
+                          fname = fn_el.text.strip()
+                  if fid and fid.isdigit():
+                      fonts[int(fid)] = fname
+              elif t in ("DefineShapeTag", "DefineShape2Tag", "DefineShape3Tag", "DefineShape4Tag"):
+                  cid = el.attrib.get("shapeId") or el.attrib.get("characterID") or el.attrib.get("characterId")
+                  if cid and cid.isdigit():
+                      b = rect_px(el.find("shapeBounds"))
+                      if b:
+                          shapes_bounds[int(cid)] = b
+              elif t == "DefineEditTextTag":
+                  cid = el.attrib.get("characterID") or el.attrib.get("characterId")
+                  if cid and cid.isdigit():
+                      fid_s = el.attrib.get("fontId") or el.attrib.get("fontID") or ""
+                      fid = int(fid_s) if fid_s.isdigit() else None
+                      fh_s = el.attrib.get("fontHeight", "0")
+                      fpx = round(float(fh_s) / 20.0, 2) if fh_s else 0.0
+                      align_map = {"0": "left", "1": "right", "2": "center", "3": "justify"}
+                      al = align_map.get(el.attrib.get("align", "0"), el.attrib.get("align", "0"))
+                      txt = el.attrib.get("initialText", "")
+                      if len(txt) > 60:
+                          txt = txt[:57] + "..."
+                      edit_texts[int(cid)] = {
+                          "bounds": rect_px(el.find("bounds")),
+                          "fontId": fid,
+                          "fontName": fonts.get(fid, "?"),
+                          "fontPx": fpx,
+                          "color": rgba_hex(el.find("textColor")),
+                          "align": al,
+                          "text": txt,
+                      }
+              elif t in ("DefineTextTag", "DefineText2Tag"):
+                  cid = el.attrib.get("characterID") or el.attrib.get("characterId")
+                  if cid and cid.isdigit():
+                      static_texts[int(cid)] = {
+                          "bounds": rect_px(el.find("textBounds")),
+                      }
+              elif t == "DefineSpriteTag":
+                  sid = el.attrib.get("spriteId")
+                  if sid and sid.isdigit():
+                      sprites[int(sid)] = el
+
+          sprite_bounds_cache = {}
+          def get_cid_bounds(cid, seen=None):
+              if cid in shapes_bounds:
+                  return shapes_bounds[cid]
+              if cid in edit_texts and edit_texts[cid]["bounds"]:
+                  return edit_texts[cid]["bounds"]
+              if cid in static_texts and static_texts[cid]["bounds"]:
+                  return static_texts[cid]["bounds"]
+              if cid in sprite_bounds_cache:
+                  return sprite_bounds_cache[cid]
+              if cid not in sprites:
+                  return None
+              if seen is None:
+                  seen = set()
+              if cid in seen:
+                  return None
+              seen.add(cid)
+              sp = sprites[cid]
+              sub = sp.find("subTags")
+              if sub is None:
+                  return None
+              minx, miny, maxx, maxy = 1e9, 1e9, -1e9, -1e9
+              found = False
+              for ch in sub:
+                  ct = ch.attrib.get("type", "")
+                  if ct == "ShowFrameTag":
+                      break
+                  if ct in ("PlaceObjectTag", "PlaceObject2Tag", "PlaceObject3Tag", "PlaceObject4Tag"):
+                      ccid_s = ch.attrib.get("characterId", "")
+                      if not ccid_s.isdigit():
+                          continue
+                      cb = get_cid_bounds(int(ccid_s), set(seen))
+                      if not cb:
+                          continue
+                      tx, ty, sx, sy, _ = parse_matrix(ch.find("matrix"))
+                      x0 = tx + cb[0] * sx
+                      y0 = ty + cb[1] * sy
+                      x1 = tx + (cb[0] + cb[2]) * sx
+                      y1 = ty + (cb[1] + cb[3]) * sy
+                      minx = min(minx, x0, x1)
+                      miny = min(miny, y0, y1)
+                      maxx = max(maxx, x0, x1)
+                      maxy = max(maxy, y0, y1)
+                      found = True
+              res = (round(minx, 2), round(miny, 2), round(maxx - minx, 2), round(maxy - miny, 2)) if found else None
+              sprite_bounds_cache[cid] = res
+              return res
+
+          def dump_sprite(sid, title_prefix="", all_frames=False, max_depth=2):
+              lines = []
+              if not sid or sid not in sprites:
+                  return [f"[MISSING SPRITE] {title_prefix} (sid={sid})"]
+
+              def walk(cur_sid, indent, depth_lvl, show_all_f):
+                  sp = sprites.get(cur_sid)
+                  if sp is None:
+                      return
+                  cls = id_to_class.get(cur_sid, f"sprite_{cur_sid}")
+                  b = get_cid_bounds(cur_sid)
+                  sub = sp.find("subTags")
+                  fc = sp.attrib.get("frameCount", "?")
+                  lines.append(f"{indent}=== SPRITE {cur_sid}: {cls} | frames={fc} | box={b} ===")
+                  if sub is None:
+                      return
+                  frame = 1
+                  for ch in sub:
+                      ct = ch.attrib.get("type", "")
+                      if ct == "ShowFrameTag":
+                          frame += 1
+                          if not show_all_f and frame > 1:
+                              break
+                          continue
+                      if ct == "FrameLabelTag":
+                          lbl = ch.attrib.get("name", "")
+                          lines.append(f"{indent}  [FrameLabel f{frame}] \"{lbl}\"")
+                          continue
+                      if ct in ("PlaceObjectTag", "PlaceObject2Tag", "PlaceObject3Tag", "PlaceObject4Tag"):
+                          cid_s = ch.attrib.get("characterId", "")
+                          cid = int(cid_s) if cid_s.isdigit() else None
+                          nm = ch.attrib.get("name", "")
+                          dp = ch.attrib.get("depth", "?")
+                          tx, ty, sx, sy, rot = parse_matrix(ch.find("matrix"))
+                          al = parse_alpha(ch.find("colorTransform"))
+                          bm = ch.attrib.get("blendMode", "")
+                          ccls = id_to_class.get(cid, "") if cid else ""
+                          cb = get_cid_bounds(cid) if cid else None
+                          extra = []
+                          if nm:
+                              extra.append(f"name=\"{nm}\"")
+                          if ccls:
+                              extra.append(f"cls={ccls.split('.')[-1]}")
+                          if cb:
+                              extra.append(f"box={cb}")
+                          if al is not None:
+                              extra.append(f"alpha={al}")
+                          if bm and bm != "0":
+                              extra.append(f"blend={bm}")
+                          if cid in edit_texts:
+                              et = edit_texts[cid]
+                              extra.append(
+                                  f"TEXT(font=\"{et['fontName']}\" {et['fontPx']}px {et['color']} {et['align']} init=\"{et['text']}\")"
+                              )
+                          lines.append(
+                              f"{indent}  f{frame} d={dp} cid={cid} pos=({tx},{ty}) scale=({sx},{sy}) rot={rot} | "
+                              + " ".join(extra)
+                          )
+                          if depth_lvl < max_depth and cid in sprites and frame == 1:
+                              walk(cid, indent + "    ", depth_lvl + 1, False)
+
+              walk(sid, "", 1, all_frames)
+              lines.append("")
+              return lines
+
+          def write_dual(filename, content_lines):
+              txt = "\n".join(content_lines)
+              for d in (LAYOUT_DIR, AI_DIR):
+                  fp = os.path.join(d, filename)
+                  with open(fp, "w", encoding="utf-8") as f:
+                      f.write(txt)
+              print(f"Wrote {filename}: {len(txt.encode('utf-8'))} bytes")
+
+          # ------------------------------------------------------------------
+          # 2. DEEP STAGE 1: BATTLE, HUD, OPTIONS, CONFIRMATION, BUTTONS, CLOCK
+          # ------------------------------------------------------------------
+          s1 = [
+              "================================================================================",
+              "DEEP STAGE 1 LAYOUT: BATTLE, HUD, OPTIONS, CONFIRMATION, CLOCK, BARS, BUTTONS",
+              "================================================================================",
+              "FONTS IN bmmClientCC.swf: " + ", ".join(f"{k}:{v}" for k, v in sorted(fonts.items())),
+              "",
+          ]
+          stage1_classes = [
+              ("BMScreenBattle", False, 2),
+              ("BMScreenBattleInterfaceTop", False, 3),
+              ("BMScreenBattleInterfaceBottom", False, 3),
+              ("BMScreenBattleOptions", False, 2),
+              ("BMScreenConfirmation", False, 2),
+              ("BMMechBattleTooltip", True, 2),
+              ("mcMechBattleTooltipBackground_443", True, 1),
+              ("BMBar", True, 2),
+              ("BMBar2", False, 2),
+              ("BMBar_small", False, 2),
+              ("BMBarAndText", False, 2),
+              ("mcBarFill_19", True, 1),
+              ("clockNumber_151", True, 1),
+              ("BMButton", True, 2),
+              ("mcButtonRegularBackgrounds_37", True, 1),
+              ("BMButtonBattle", True, 2),
+              ("BMButton_pictureC", True, 2),
+              ("BMButton_pictureD", True, 2),
+              ("BMButton_pictureE", True, 2),
+              ("BMButton_pictureI", True, 2),
+              ("mcOverheat", True, 1),
+              ("icon_actionPoint", True, 1),
+              ("mcActionErrorMessageBackground", True, 1),
+              ("BMAutoplayAndGameSpeedPanel2", False, 2),
+              ("BMGameX1SpeedButton", True, 1),
+              ("BMGameX2SpeedButton", True, 1),
+              ("BMUserAutopilotOnButton", True, 1),
+              ("BMUserAutopilotOffButton", True, 1),
+          ]
+          for cls_name, af, md in stage1_classes:
+              sid = short_to_id.get(cls_name)
+              s1.extend(dump_sprite(sid, cls_name, all_frames=af, max_depth=md))
+          write_dual("deep_stage1_battle.txt", s1)
+
+          # ------------------------------------------------------------------
+          # 3. DEEP STAGE 2: MECH LAYERS, FX, DECALS, BACKGROUNDS & DISK AUDIT
+          # ------------------------------------------------------------------
+          s2 = [
+              "================================================================================",
+              "DEEP STAGE 2 LAYOUT & ASSET AUDIT: BACKGROUNDS, CLOCK, FX, DECALS, GENERAL LIB",
+              "================================================================================",
+              "",
+              "--- 1. SORTED/BACKGROUNDS DIMENSIONS ---",
+          ]
+          bg_dir = os.path.join(ROOT, "sorted", "backgrounds")
+          if os.path.isdir(bg_dir):
+              for fn in sorted(os.listdir(bg_dir)):
+                  fp = os.path.join(bg_dir, fn)
+                  if os.path.isfile(fp) and fn.lower().endswith(".png"):
+                      try:
+                          with Image.open(fp) as im:
+                              s2.append(f"  {fn}: {im.size[0]}x{im.size[1]}")
+                      except Exception as e:
+                          s2.append(f"  {fn}: ERROR {e}")
+          s2.append("")
+
+          s2.append("--- 2. SORTED/UI/clockNumber_151 & mcBarFill_19 & key UI frame audit ---")
+          for sub_rel in ("sorted/ui/clockNumber_151", "sorted/ui/mcBarFill_19", "sorted/ui/mcMechTurnMarker1", "sorted/ui/mcMechTurnMarker2", "sorted/ui/mcActionMoveArrow", "sorted/ui/mcActionTeleportArrow"):
+              full = os.path.join(ROOT, sub_rel)
+              if not os.path.isdir(full):
+                  s2.append(f"  [MISSING DIR] {sub_rel}")
+                  continue
+              pngs = sorted([x for x in os.listdir(full) if x.lower().endswith(".png")], key=lambda n: (int("".join(c for c in n if c.isdigit()) or 0), n))
+              s2.append(f"  {sub_rel}: {len(pngs)} frames")
+              for fn in pngs:
+                  fp = os.path.join(full, fn)
+                  try:
+                      with Image.open(fp) as im:
+                          im_rgba = im.convert("RGBA")
+                          bbox = im_rgba.getbbox()
+                          s2.append(f"    {fn}: {im.size[0]}x{im.size[1]} | nonTransparentBox={bbox}")
+                  except Exception as e:
+                      s2.append(f"    {fn}: ERR {e}")
+          s2.append("")
+
+          s2.append("--- 3. SORTED/EFFECTS AUDIT (frame counts & empty checks) ---")
+          fx_dir = os.path.join(ROOT, "sorted", "effects")
+          if os.path.isdir(fx_dir):
+              for entry in sorted(os.listdir(fx_dir)):
+                  fp = os.path.join(fx_dir, entry)
+                  if os.path.isfile(fp) and entry.lower().endswith(".png"):
+                      try:
+                          with Image.open(fp) as im:
+                              s2.append(f"  file {entry}: {im.size[0]}x{im.size[1]}")
+                      except Exception:
+                          pass
+                  elif os.path.isdir(fp):
+                      frames = sorted([x for x in os.listdir(fp) if x.lower().endswith(".png")])
+                      s2.append(f"  dir  {entry}/: {len(frames)} frames")
+          s2.append("")
+
+          s2.append("--- 4. KEY STAGE 2 SPRITES IN bmmClientCC.swf ---")
+          for cls_name in ("mcMechShadow", "mcMechHologramEffect", "mcMechTurnMarker1", "mcMechTurnMarker2", "mcMapBorder", "mcStepNumberLine"):
+              s2.extend(dump_sprite(short_to_id.get(cls_name), cls_name, all_frames=True, max_depth=1))
+
+          for label, xml_glob in (("generalLibrary.swf", "/tmp/xml_gen/**/*.xml"), ("generalLibraryExt.swf", "/tmp/xml_gen_ext/**/*.xml")):
+              xfiles = sorted(glob.glob(xml_glob, recursive=True))
+              if not xfiles:
+                  continue
+              s2.append(f"--- 5. SYMBOLS IN {label} ---")
+              gt = ET.parse(xfiles[0]).getroot().find("tags")
+              syms = []
+              if gt is not None:
+                  for el in gt:
+                      if el.attrib.get("type") == "SymbolClassTag":
+                          t_el = el.find("tags")
+                          n_el = el.find("names")
+                          if t_el is not None and n_el is not None:
+                              for tid, nm in zip([x.text for x in t_el.findall("item")], [x.text for x in n_el.findall("item")]):
+                                  syms.append((tid, nm))
+              s2.append(f"  total exported symbols: {len(syms)}")
+              for tid, nm in sorted(syms, key=lambda x: x[1] or ""):
+                  s2.append(f"  {tid}: {nm}")
+              s2.append("")
+
+          write_dual("deep_stage2_mech_fx_bg.txt", s2)
+
+          # ------------------------------------------------------------------
+          # 4. DEEP STAGE 3: WORKSHOP / HANGAR / UPGRADE / BUILDS
+          # ------------------------------------------------------------------
+          s3 = [
+              "================================================================================",
+              "DEEP STAGE 3 LAYOUT: WORKSHOP, PROPERTIES, COMPARISON, UPGRADE, BUILDS",
+              "================================================================================",
+              "",
+          ]
+          for cls_name, af, md in [
+              ("BMScreenWorkshop", False, 2),
+              ("BMItemPropertiesPanel", False, 2),
+              ("BMItemComparisonPanel", False, 2),
+              ("BMScreenHangerUpgrade", False, 2),
+              ("BMScreenMechBuilds", False, 2),
+              ("BMWorkshopCategory", True, 1),
+              ("BMWorkshopInventorySizeTile", True, 1),
+              ("BMWorkshopItemProperty", True, 1),
+              ("BMMechBuildBtn", True, 1),
+              ("pickMechButton", True, 1),
+          ]:
+              s3.extend(dump_sprite(short_to_id.get(cls_name), cls_name, all_frames=af, max_depth=md))
+          write_dual("deep_stage3_workshop.txt", s3)
+
+          # ------------------------------------------------------------------
+          # 5. DEEP STAGES 4-5: TOPBAR, MAIN MENU, VS, CAMPAIGN, RESULT, ARENA SHOP
+          # ------------------------------------------------------------------
+          s45 = [
+              "================================================================================",
+              "DEEP STAGES 4-5 LAYOUT: TOPBAR, MAIN MENU, VS, CAMPAIGN, RESULT, ARENA SHOP, POPUPS",
+              "================================================================================",
+              "",
+          ]
+          for cls_name, af, md in [
+              ("BMScreenTopBar", False, 2),
+              ("BMScreenMainMenu", False, 2),
+              ("BMScreenVS", False, 2),
+              ("BMScreenCampaignsMenu", False, 2),
+              ("BMScreenMissionDifficulty", False, 2),
+              ("BMScreenBattleResult", False, 2),
+              ("BMScreenArenaShop", False, 2),
+              ("BMArenaShopSkillPanel", False, 2),
+              ("BMScreenPopUp", False, 2),
+              ("BMScreenYesNoPopup", False, 2),
+          ]:
+              s45.extend(dump_sprite(short_to_id.get(cls_name), cls_name, all_frames=af, max_depth=md))
+          write_dual("deep_stage4_5_menus_shop.txt", s45)
+          PYEOF
+          python3 /tmp/deep_layouts.py
+
+      - name: Commit deep layout dumps
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add sorted/layouts/deep_*.txt ai_packs/deep_*.txt
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "Extract deep layouts, text styles, frame labels & asset audit [skip ci]"
+          git pull --rebase --autostash origin main || true
+          git push
+
+################################################################################
+# FILE: .github/workflows/extract_fonts.yml
+################################################################################
+name: Extract Original Fonts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-fonts:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Python & Java
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install tools and fontTools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-17-jre-headless wget unzip
+          python3 -m pip install --upgrade pip fonttools brotli
+
+      - name: Download FFDec 21.0.2
+        run: |
+          wget -q https://github.com/jindrapetrik/jpexs-decompiler/releases/download/version21.0.2/ffdec_21.0.2.zip -O ffdec.zip
+          unzip -q ffdec.zip -d ffdec_tool
+
+      - name: Export fonts from SWF files
+        run: |
+          rm -rf /tmp/raw_fonts sorted/fonts
+          mkdir -p /tmp/raw_fonts sorted/fonts
+
+          for swf in raw_assets/bmmClientCC.swf raw_assets/generalLibrary.swf raw_assets/generalLibraryExt.swf; do
+            [ -f "$swf" ] || continue
+            name=$(basename "$swf" .swf)
+            out="/tmp/raw_fonts/$name"
+            mkdir -p "$out"
+            echo "=== Exporting fonts from $name ==="
+            java -Xmx3g -jar ffdec_tool/ffdec.jar -format font:ttf -export font "$out" "$swf" || true
+          done
+
+          find /tmp/raw_fonts -type f | sort
+
+      - name: Inspect font glyphs & build manifest
+        run: |
+          cat << 'PYEOF' > /tmp/process_fonts.py
+          import json
+          import os
+          import shutil
+          from fontTools.ttLib import TTFont
+
+          raw_root = "/tmp/raw_fonts"
+          out_dir = "sorted/fonts"
+          os.makedirs(out_dir, exist_ok=True)
+
+          report_lines = [
+              "================================================================================",
+              "ORIGINAL SWF FONTS REPORT (honest glyph & file check)",
+              "================================================================================",
+              "",
+          ]
+          manifest = []
+
+          for swf_name in sorted(os.listdir(raw_root)):
+              swf_dir = os.path.join(raw_root, swf_name)
+              if not os.path.isdir(swf_dir):
+                  continue
+              font_files = []
+              for r, _, files in os.walk(swf_dir):
+                  for fn in sorted(files):
+                      if fn.lower().endswith((".ttf", ".otf", ".woff", ".woff2")):
+                          font_files.append(os.path.join(r, fn))
+
+              report_lines.append(f"[{swf_name}] exported files: {len(font_files)}")
+              if not font_files:
+                  report_lines.append("  (no font files exported by FFDec)")
+                  report_lines.append("")
+                  continue
+
+              for src in font_files:
+                  rel = os.path.relpath(src, swf_dir)
+                  size_bytes = os.path.getsize(src)
+                  base_name = os.path.basename(src)
+                  safe_name = f"{swf_name}__{base_name}".replace(" ", "_")
+                  dst_ttf = os.path.join(out_dir, safe_name)
+                  shutil.copy2(src, dst_ttf)
+
+                  info = {
+                      "swf": swf_name,
+                      "sourceRel": rel,
+                      "file": f"sorted/fonts/{safe_name}",
+                      "sizeBytes": size_bytes,
+                      "family": "",
+                      "subfamily": "",
+                      "glyphCount": 0,
+                      "hasDigits": False,
+                      "hasLatinUpper": False,
+                      "hasLatinLower": False,
+                      "hasCyrillic": False,
+                      "sampleChars": "",
+                      "woff2": "",
+                      "error": "",
+                  }
+
+                  try:
+                      tt = TTFont(src)
+                      info["glyphCount"] = len(tt.getGlyphOrder())
+                      for rec in tt["name"].names:
+                          try:
+                              val = rec.toUnicode().strip()
+                          except Exception:
+                              val = ""
+                          if rec.nameID == 1 and val and not info["family"]:
+                              info["family"] = val
+                          elif rec.nameID == 2 and val and not info["subfamily"]:
+                              info["subfamily"] = val
+
+                      cmap = tt.getBestCmap() or {}
+                      codes = set(cmap.keys())
+                      digits = [chr(c) for c in range(ord("0"), ord("9") + 1) if c in codes]
+                      lat_up = [chr(c) for c in range(ord("A"), ord("Z") + 1) if c in codes]
+                      lat_lo = [chr(c) for c in range(ord("a"), ord("z") + 1) if c in codes]
+                      cyr = [chr(c) for c in range(0x0410, 0x0450) if c in codes]
+
+                      info["hasDigits"] = len(digits) == 10
+                      info["hasLatinUpper"] = len(lat_up) >= 20
+                      info["hasLatinLower"] = len(lat_lo) >= 20
+                      info["hasCyrillic"] = len(cyr) >= 20
+                      sample = "".join(digits[:10]) + " " + "".join(lat_up[:10]) + " " + "".join(cyr[:10])
+                      info["sampleChars"] = sample.strip()
+
+                      woff2_name = os.path.splitext(safe_name)[0] + ".woff2"
+                      woff2_path = os.path.join(out_dir, woff2_name)
+                      try:
+                          tt.flavor = "woff2"
+                          tt.save(woff2_path)
+                          info["woff2"] = f"sorted/fonts/{woff2_name}"
+                      except Exception as we:
+                          info["error"] = f"woff2 skipped: {we}"
+                  except Exception as e:
+                      info["error"] = str(e)
+
+                  manifest.append(info)
+                  report_lines.append(
+                      f"  - {safe_name} ({size_bytes} bytes) | family=\"{info['family']}\" ({info['subfamily']}) "
+                      f"| glyphs={info['glyphCount']} | 0-9:{info['hasDigits']} A-Z:{info['hasLatinUpper']} "
+                      f"a-z:{info['hasLatinLower']} RU:{info['hasCyrillic']}"
+                  )
+                  if info["sampleChars"]:
+                      report_lines.append(f"    sample: {info['sampleChars']}")
+                  if info["error"]:
+                      report_lines.append(f"    note: {info['error']}")
+              report_lines.append("")
+
+          with open(os.path.join(out_dir, "fonts_manifest.json"), "w", encoding="utf-8") as f:
+              json.dump(manifest, f, indent=2, ensure_ascii=False)
+
+          report_txt = "\n".join(report_lines)
+          with open(os.path.join(out_dir, "fonts_report.txt"), "w", encoding="utf-8") as f:
+              f.write(report_txt)
+
+          os.makedirs("ai_packs", exist_ok=True)
+          with open("ai_packs/fonts_report.txt", "w", encoding="utf-8") as f:
+              f.write(report_txt)
+
+          print(report_txt)
+          PYEOF
+          python3 /tmp/process_fonts.py
+
+      - name: Commit exported fonts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add sorted/fonts ai_packs/fonts_report.txt
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "Extract original SWF fonts and glyph report [skip ci]"
+          git pull --rebase --autostash origin main || true
+          git push
+
+################################################################################
+# FILE: .github/workflows/extract_missing_ui_assets.yml
+################################################################################
+name: Extract Missing UI & Popups (All Stages)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-ui:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Python & Java
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-17-jre-headless wget unzip
+          python3 -m pip install --upgrade pip pillow
+
+      - name: Download FFDec 21.0.2
+        run: |
+          wget -q https://github.com/jindrapetrik/jpexs-decompiler/releases/download/version21.0.2/ffdec_21.0.2.zip -O ffdec.zip
+          unzip -q ffdec.zip -d ffdec_tool
+
+      - name: Export XML and sprites from bmmClientCC.swf and generalLibrary.swf
+        run: |
+          rm -rf /tmp/bmm_xml /tmp/bmm_sprites /tmp/gen_xml /tmp/gen_sprites /tmp/gen_shapes
+          mkdir -p /tmp/bmm_xml /tmp/bmm_sprites /tmp/gen_xml /tmp/gen_sprites /tmp/gen_shapes
+
+          java -Xmx3g -jar ffdec_tool/ffdec.jar -swf2xml raw_assets/bmmClientCC.swf /tmp/bmm_xml/bmmClientCC.xml
+          java -Xmx3g -jar ffdec_tool/ffdec.jar -export sprite /tmp/bmm_sprites raw_assets/bmmClientCC.swf || true
+
+          if [ -f raw_assets/generalLibrary.swf ]; then
+            java -Xmx3g -jar ffdec_tool/ffdec.jar -swf2xml raw_assets/generalLibrary.swf /tmp/gen_xml/generalLibrary.xml || true
+            java -Xmx3g -jar ffdec_tool/ffdec.jar -export sprite /tmp/gen_sprites raw_assets/generalLibrary.swf || true
+            java -Xmx3g -jar ffdec_tool/ffdec.jar -export shape /tmp/gen_shapes raw_assets/generalLibrary.swf || true
+          fi
+
+      - name: Extract clean UI parts, button states, icons & contact sheets
+        run: |
+          cat << 'PYEOF' > /tmp/extract_ui_v2.py
+          import copy
+          import glob
+          import math
+          import os
+          import re
+          import shutil
+          import subprocess
+          import xml.etree.ElementTree as ET
+          from PIL import Image, ImageDraw, ImageFont
+
+          ROOT = os.getcwd()
+          OUT_DIR = os.path.join(ROOT, "sorted", "ui_clean", "v2")
+          if os.path.exists(OUT_DIR):
+              shutil.rmtree(OUT_DIR)
+          os.makedirs(OUT_DIR, exist_ok=True)
+          os.makedirs(os.path.join(ROOT, "ai_packs"), exist_ok=True)
+
+          report = [
+              "================================================================================",
+              "EXTRACT MISSING UI & POPUPS V2 REPORT (HONEST AUDIT)",
+              "================================================================================",
+              "",
+          ]
+
+          # ------------------------------------------------------------------
+          # 1. LOAD symbols.csv & bmmClientCC XML
+          # ------------------------------------------------------------------
+          class_to_id = {}
+          short_to_id = {}
+          sym_csv = os.path.join(ROOT, "extracted", "bmmClientCC", "symbolClass", "symbols.csv")
+          if os.path.isfile(sym_csv):
+              with open(sym_csv, "r", encoding="utf-8", errors="replace") as f:
+                  for line in f:
+                      line = line.strip()
+                      if not line or ";" not in line:
+                          continue
+                      cid, cls = line.split(";", 1)
+                      cid = cid.strip()
+                      cls = cls.strip()
+                      if cid.isdigit():
+                          sid = int(cid)
+                          class_to_id[cls] = sid
+                          short_to_id[cls.split(".")[-1]] = sid
+
+          bmm_xml_files = sorted(glob.glob("/tmp/bmm_xml/**/*.xml", recursive=True))
+          if not bmm_xml_files:
+              raise RuntimeError("No XML exported from bmmClientCC.swf")
+          tree = ET.parse(bmm_xml_files[0])
+          xml_root = tree.getroot()
+          tags_el = xml_root.find("tags")
+          if tags_el is None:
+              raise RuntimeError("No <tags> element in bmmClientCC XML")
+
+          sprite_map = {}
+          text_cids = set()
+          button_cids = set()
+
+          for el in tags_el:
+              t = el.attrib.get("type", "")
+              if t == "DefineSpriteTag":
+                  sid = int(el.attrib["spriteId"])
+                  sprite_map[sid] = el
+              elif t in ("DefineEditTextTag", "DefineTextTag", "DefineText2Tag"):
+                  cid_str = el.attrib.get("characterID") or el.attrib.get("characterId")
+                  if cid_str and cid_str.isdigit():
+                      text_cids.add(int(cid_str))
+              elif t in ("DefineButtonTag", "DefineButton2Tag"):
+                  cid_str = el.attrib.get("buttonId") or el.attrib.get("characterId")
+                  if cid_str and cid_str.isdigit():
+                      button_cids.add(int(cid_str))
+
+          for cls, sid in class_to_id.items():
+              if (
+                  ".buttons." in cls
+                  or "Button" in cls
+                  or cls.endswith("Btn")
+                  or "Btn" in cls.split(".")[-1]
+                  or cls.startswith("battleResult")
+                  or cls.startswith("missionDifficulty")
+              ):
+                  button_cids.add(sid)
+
+          insert_idx = len(tags_el)
+          for idx, child in enumerate(list(tags_el)):
+              if child.attrib.get("type") in ("ShowFrameTag", "EndTag"):
+                  insert_idx = idx
+                  break
+
+          def get_frame_labels(sprite_id):
+              sp = sprite_map.get(sprite_id)
+              if sp is None:
+                  return {}
+              sub = sp.find("subTags")
+              if sub is None:
+                  return {}
+              labels = {}
+              frame = 1
+              for ch in sub:
+                  ct = ch.attrib.get("type", "")
+                  if ct == "FrameLabelTag":
+                      nm = ch.attrib.get("name", "").strip()
+                      if nm:
+                          labels[frame] = nm
+                  elif ct == "ShowFrameTag":
+                      frame += 1
+              return labels
+
+          def get_frame1_child_names(sprite_id):
+              sp = sprite_map.get(sprite_id)
+              if sp is None:
+                  return set()
+              sub = sp.find("subTags")
+              if sub is None:
+                  return set()
+              names = set()
+              for ch in sub:
+                  ct = ch.attrib.get("type", "")
+                  if ct == "ShowFrameTag":
+                      break
+                  if ct in ("PlaceObjectTag", "PlaceObject2Tag", "PlaceObject3Tag", "PlaceObject4Tag"):
+                      nm = ch.attrib.get("name", "")
+                      if nm:
+                          names.add(nm)
+              return names
+
+          def find_bmm_sprite_dir(sid):
+              for p in (f"/tmp/bmm_sprites/DefineSprite_{sid}", f"/tmp/bmm_sprites/DefineSprite_{sid}_*"):
+                  for m in sorted(glob.glob(p)):
+                      if os.path.isdir(m):
+                          return m
+              return None
+
+          def list_pngs_num(folder):
+              if not folder or not os.path.isdir(folder):
+                  return []
+              pngs = [fn for fn in os.listdir(folder) if fn.lower().endswith(".png")]
+              def nk(n):
+                  d = "".join(c for c in os.path.splitext(n)[0] if c.isdigit())
+                  return (int(d) if d else 10**9, n)
+              return [os.path.join(folder, fn) for fn in sorted(pngs, key=nk)]
+
+          def safe_label(s):
+              return re.sub(r"[^A-Za-z0-9_.-]+", "_", s).strip("_")
+
+          # ------------------------------------------------------------------
+          # 2. EXPORT ALL RAW FRAMES OF KEY MULTI-STATE SPRITES WITH LABELS
+          # ------------------------------------------------------------------
+          sheet1_items = []
+          sheet2_items = []
+
+          multi_targets = [
+              ("btn_regular_all", short_to_id.get("mcButtonRegularBackgrounds_37"), sheet1_items),
+              ("btn_regular_bmbutton", short_to_id.get("BMButton"), sheet1_items),
+              ("btn_pictureA", short_to_id.get("BMButton_pictureA"), sheet1_items),
+              ("btn_pictureB", short_to_id.get("BMButton_pictureB"), sheet1_items),
+              ("btn_pictureC", short_to_id.get("BMButton_pictureC"), sheet1_items),
+              ("btn_pictureD", short_to_id.get("BMButton_pictureD"), sheet1_items),
+              ("btn_pictureE", short_to_id.get("BMButton_pictureE"), sheet1_items),
+              ("btn_pictureF", short_to_id.get("BMButton_pictureF"), sheet1_items),
+              ("btn_pictureI", short_to_id.get("BMButton_pictureI"), sheet1_items),
+              ("battle_hud_bar_fill", short_to_id.get("mcBarFill_19"), sheet1_items),
+              ("battle_hud_bar_frame", short_to_id.get("BMBar"), sheet1_items),
+              ("battle_overheat_badge", short_to_id.get("mcOverheat"), sheet1_items),
+              ("battle_ap_dot", short_to_id.get("icon_actionPoint"), sheet1_items),
+              ("battle_tooltip_bg_all", short_to_id.get("mcMechBattleTooltipBackground_443"), sheet1_items),
+          ]
+
+          for folder_name, sid, target_sheet in multi_targets:
+              if not sid:
+                  report.append(f"[WARN] Sprite not found in symbols.csv: {folder_name}")
+                  continue
+              sdir = find_bmm_sprite_dir(sid)
+              pngs = list_pngs_num(sdir)
+              labels = get_frame_labels(sid)
+              dst_sub = os.path.join(OUT_DIR, folder_name)
+              os.makedirs(dst_sub, exist_ok=True)
+              if not pngs:
+                  report.append(f"[WARN] No PNG frames exported for {folder_name} (sid={sid})")
+                  continue
+              for idx, fp in enumerate(pngs, start=1):
+                  lbl = labels.get(idx, "")
+                  fname = f"{idx:02d}_{safe_label(lbl)}.png" if lbl else f"{idx:02d}.png"
+                  dst_fp = os.path.join(dst_sub, fname)
+                  shutil.copy2(fp, dst_fp)
+                  target_sheet.append((f"{folder_name}/{fname}", dst_fp))
+              report.append(f"[OK] {folder_name} (sid={sid}): {len(pngs)} frames | labels={labels}")
+
+          for raw_name, sid, out_fn in [
+              ("battle_bottom_tray_clean", 3805, "battle_bottom_tray_clean.png"),
+              ("battle_hud_left_raw", 3736, "battle_hud_left_raw.png"),
+              ("battle_hud_right_raw", 3737, "battle_hud_right_raw.png"),
+              ("battle_hud_center_raw", 3720, "battle_hud_center_raw.png"),
+              ("battle_clock_housing_raw", 3746, "battle_clock_housing_raw.png"),
+          ]:
+              sdir = find_bmm_sprite_dir(sid)
+              pngs = list_pngs_num(sdir)
+              if pngs:
+                  dst = os.path.join(OUT_DIR, out_fn)
+                  shutil.copy2(pngs[0], dst)
+                  with Image.open(dst) as im:
+                      w, h = im.size
+                  sheet1_items.append((out_fn, dst))
+                  report.append(f"[OK] {out_fn} (sid={sid}): {w}x{h}")
+              else:
+                  report.append(f"[WARN] Missing sprite {sid} for {out_fn}")
+
+          # ------------------------------------------------------------------
+          # 3. CLEAN FILTERED SPRITES VIA MODIFIED XML -> XML2SWF -> FFDEC
+          # ------------------------------------------------------------------
+          new_sid_counter = max(sprite_map.keys()) + 500
+          mod_specs = []
+
+          def clone_sprite_filtered(src_sid, keep_names=None, drop_names=(), drop_cids=(), drop_text=True, drop_buttons=True):
+              global new_sid_counter, insert_idx
+              orig = sprite_map.get(src_sid)
+              if orig is None:
+                  return None
+              f1_names = get_frame1_child_names(src_sid)
+              use_keep = keep_names if (keep_names and any(n in f1_names for n in keep_names)) else None
+              new_sid_counter += 1
+              nsid = new_sid_counter
+              cloned = copy.deepcopy(orig)
+              cloned.attrib["spriteId"] = str(nsid)
+              cloned.attrib["frameCount"] = "1"
+              sub = cloned.find("subTags")
+              if sub is not None:
+                  new_items = []
+                  for ch in list(sub):
+                      ct = ch.attrib.get("type", "")
+                      if ct == "ShowFrameTag":
+                          new_items.append(ch)
+                          break
+                      if ct in ("PlaceObjectTag", "PlaceObject2Tag", "PlaceObject3Tag", "PlaceObject4Tag"):
+                          nm = ch.attrib.get("name", "")
+                          cid_s = ch.attrib.get("characterId", "")
+                          cid = int(cid_s) if cid_s.isdigit() else -1
+                          if use_keep is not None:
+                              if nm in use_keep:
+                                  new_items.append(ch)
+                              continue
+                          if nm and nm in drop_names:
+                              continue
+                          if cid in drop_cids:
+                              continue
+                          if drop_text and cid in text_cids:
+                              continue
+                          if drop_buttons and cid in button_cids:
+                              continue
+                          new_items.append(ch)
+                      elif ct not in ("RemoveObjectTag", "RemoveObject2Tag"):
+                          new_items.append(ch)
+                  sub[:] = new_items
+              tags_el.insert(insert_idx, cloned)
+              insert_idx += 1
+              return nsid
+
+          sid_confirm = short_to_id.get("BMScreenConfirmation", 2186)
+          confirm_names = sorted(get_frame1_child_names(sid_confirm))
+          report.append(f"[INFO] BMScreenConfirmation({sid_confirm}) child names: {confirm_names}")
+          confirm_drop = tuple(n for n in confirm_names if n not in ("mcBackground", "mcFrame", "background", "bg"))
+          ns = clone_sprite_filtered(
+              sid_confirm,
+              keep_names=("mcBackground", "background", "bg"),
+              drop_names=confirm_drop,
+          )
+          if ns:
+              mod_specs.append((ns, "confirmation_bg_clean.png", sheet1_items, f"BMScreenConfirmation({sid_confirm})"))
+
+          sid_opts = short_to_id.get("BMScreenBattleOptions", 3717)
+          opts_names = sorted(get_frame1_child_names(sid_opts))
+          report.append(f"[INFO] BMScreenBattleOptions({sid_opts}) child names: {opts_names}")
+          ns = clone_sprite_filtered(sid_opts, keep_names=("mcBackground",))
+          if ns:
+              mod_specs.append((ns, "battle_options_bg_only.png", sheet1_items, f"BMScreenBattleOptions({sid_opts}) mcBackground"))
+          ns = clone_sprite_filtered(sid_opts, keep_names=("mcButtonMarker_music",))
+          if ns:
+              mod_specs.append((ns, "battle_options_marker.png", sheet1_items, f"BMScreenBattleOptions({sid_opts}) orange active marker"))
+          ns = clone_sprite_filtered(
+              sid_opts,
+              drop_names=("mcBackground", "mcButtonMarker_music", "mcButtonMarker_sound", "mcButtonMarker_breathing", "mcSizer_close"),
+              drop_text=True,
+              drop_buttons=True,
+          )
+          if ns:
+              mod_specs.append((ns, "battle_options_lines_v2.png", sheet1_items, f"BMScreenBattleOptions({sid_opts}) divider lines"))
+
+          sid_top = short_to_id.get("BMScreenBattleInterfaceTop", 3799)
+          ns = clone_sprite_filtered(
+              sid_top,
+              keep_names=("mcPlayer1InterfaceBackroundBack", "mcPlayer2InterfaceBackroundBack"),
+          )
+          if ns:
+              mod_specs.append((ns, "battle_top_back_bridges.png", sheet1_items, f"Top HUD({sid_top}) back bridges"))
+          ns = clone_sprite_filtered(
+              sid_top,
+              keep_names=("mcPlayer1InterfaceBackroundFront", "mcPlayer2InterfaceBackroundFront"),
+          )
+          if ns:
+              mod_specs.append((ns, "battle_top_front_frames.png", sheet1_items, f"Top HUD({sid_top}) front frames"))
+
+          stage_bg_specs = [
+              ("BMScreenWorkshop", "workshop_bg_v2.png", None, ("mcBackground",)),
+              ("BMItemPropertiesPanel", "workshop_item_props_v2.png", ("mcBackground", "mcFrame"), ()),
+              ("BMItemComparisonPanel", "workshop_item_compare_v2.png", None, ("mcBackground",)),
+              ("BMScreenMechBuilds", "workshop_builds_v2.png", ("mcBackground", "mcFrame"), ("mcBackground", "mcFrame")),
+              ("BMScreenHangerUpgrade", "workshop_upgrade_v2.png", ("mcBackground", "mcFrame"), ("mcBackground", "mcFrame")),
+              ("BMScreenTopBar", "topbar_bg_v2.png", None, ()),
+              ("BMScreenMainMenu", "main_menu_bg_v2.png", None, ()),
+              ("BMScreenVS", "vs_screen_bg_v2.png", None, ()),
+              ("BMScreenCampaignsMenu", "campaign_menu_bg_v2.png", None, ("mcBackground",)),
+              ("BMScreenMissionDifficulty", "mission_difficulty_bg_v2.png", None, ("mcBackground",)),
+              ("BMScreenBattleResult", "battle_result_bg_v2.png", None, ("mcBackground",)),
+              ("BMScreenArenaShop", "arena_shop_bg_v2.png", None, ("mcBackground",)),
+              ("BMArenaShopSkillPanel", "arena_shop_skill_panel_v2.png", None, ("mcBackground",)),
+              ("BMScreenPopUp", "popup_bg_v2.png", ("mcBackground",), ()),
+              ("BMScreenYesNoPopup", "yesno_popup_bg_v2.png", ("mcBackground",), ()),
+          ]
+
+          for cls_short, out_png, keep_n, drop_n in stage_bg_specs:
+              sid = short_to_id.get(cls_short)
+              if not sid:
+                  report.append(f"[WARN] Class not found in symbols.csv: {cls_short}")
+                  continue
+              ns = clone_sprite_filtered(sid, keep_names=keep_n, drop_names=drop_n or (), drop_text=True, drop_buttons=True)
+              if ns:
+                  mod_specs.append((ns, out_png, sheet2_items, f"{cls_short}({sid})"))
+
+          mod_xml = "/tmp/bmm_clean_v2.xml"
+          mod_swf = "/tmp/bmm_clean_v2.swf"
+          mod_out = "/tmp/bmm_clean_v2_sprites"
+          os.makedirs(mod_out, exist_ok=True)
+          tree.write(mod_xml, encoding="utf-8", xml_declaration=True)
+          subprocess.run(["java", "-Xmx3g", "-jar", "ffdec_tool/ffdec.jar", "-xml2swf", mod_xml, mod_swf], check=True)
+          subprocess.run(["java", "-Xmx3g", "-jar", "ffdec_tool/ffdec.jar", "-export", "sprite", mod_out, mod_swf], check=True)
+
+          for nsid, out_png, target_sheet, desc in mod_specs:
+              matches = sorted(glob.glob(f"{mod_out}/DefineSprite_{nsid}*"))
+              pngs = list_pngs_num(matches[0]) if matches else []
+              if not pngs:
+                  report.append(f"[WARN] Empty export for {out_png} ({desc})")
+                  continue
+              dst = os.path.join(OUT_DIR, out_png)
+              shutil.copy2(pngs[0], dst)
+              with Image.open(dst) as im:
+                  w, h = im.size
+              flag = "[WARN 1x1]" if (w <= 2 or h <= 2) else "[OK]"
+              report.append(f"{flag} {out_png} ({desc}): {w}x{h}")
+              target_sheet.append((out_png, dst))
+
+          # ------------------------------------------------------------------
+          # 4. EXTRACT UI ICONS & ASSETS FROM generalLibrary.swf
+          # ------------------------------------------------------------------
+          gen_icon_dir = os.path.join(OUT_DIR, "general_icons")
+          os.makedirs(gen_icon_dir, exist_ok=True)
+          gen_xml_files = sorted(glob.glob("/tmp/gen_xml/**/*.xml", recursive=True))
+          gen_sym_map = {}
+
+          if gen_xml_files:
+              gtree = ET.parse(gen_xml_files[0])
+              groot = gtree.getroot()
+              gtags = groot.find("tags")
+              if gtags is not None:
+                  for el in gtags:
+                      if el.attrib.get("type") == "SymbolClassTag":
+                          t_el = el.find("tags")
+                          n_el = el.find("names")
+                          if t_el is not None and n_el is not None:
+                              t_list = [x.text for x in t_el.findall("item")]
+                              n_list = [x.text for x in n_el.findall("item")]
+                              for tid, nm in zip(t_list, n_list):
+                                  if tid and tid.isdigit() and nm:
+                                      gen_sym_map[nm] = int(tid)
+
+          ui_prefixes = (
+              "interface_", "icon_", "btn", "campaign", "arena", "shop",
+              "rank", "tier", "star", "medal", "trophy", "loot", "box",
+              "upgrade", "boost", "transform", "enhance", "workshop", "flag",
+              "arrow", "scroll", "lock", "check", "tick", "cross", "close",
+          )
+          exported_gen = 0
+          for sym_name, cid in sorted(gen_sym_map.items()):
+              short_sym = sym_name.split(".")[-1]
+              if not short_sym.lower().startswith(ui_prefixes):
+                  continue
+              sp_dirs = sorted(glob.glob(f"/tmp/gen_sprites/DefineSprite_{cid}*"))
+              pngs = list_pngs_num(sp_dirs[0]) if sp_dirs else []
+              if not pngs:
+                  sh_files = sorted(glob.glob(f"/tmp/gen_shapes/{cid}.png") + glob.glob(f"/tmp/gen_shapes/shape_{cid}*.png"))
+                  pngs = sh_files
+              if not pngs:
+                  continue
+              safe_sym = safe_label(short_sym)
+              if len(pngs) == 1:
+                  dst = os.path.join(gen_icon_dir, f"{safe_sym}.png")
+                  shutil.copy2(pngs[0], dst)
+              else:
+                  sub_d = os.path.join(gen_icon_dir, safe_sym)
+                  os.makedirs(sub_d, exist_ok=True)
+                  for idx, fp in enumerate(pngs, start=1):
+                      shutil.copy2(fp, os.path.join(sub_d, f"{idx}.png"))
+                  dst = os.path.join(sub_d, "1.png")
+              exported_gen += 1
+              target_s = sheet1_items if short_sym.startswith("interface_") else sheet2_items
+              target_s.append((f"gen:{safe_sym}", dst))
+
+          report.append(f"[OK] generalLibrary UI icons/symbols exported: {exported_gen}")
+
+          # ------------------------------------------------------------------
+          # 5. BUILD CONTACT SHEETS sheet_06 & sheet_07
+          # ------------------------------------------------------------------
+          RESAMPLE = getattr(Image, "Resampling", Image).LANCZOS
+          FONT = ImageFont.load_default()
+
+          def draw_checker(draw, x0, y0, w, h, step=10):
+              c1 = (34, 38, 46, 255)
+              c2 = (46, 52, 62, 255)
+              for yy in range(y0, y0 + h, step):
+                  for xx in range(x0, x0 + w, step):
+                      col = c1 if (((xx - x0) // step + (yy - y0) // step) % 2 == 0) else c2
+                      draw.rectangle([xx, yy, min(xx + step, x0 + w) - 1, min(yy + step, y0 + h) - 1], fill=col)
+
+          def make_sheet(items, out_fp, title, cols=6, cell_w=230, cell_h=155):
+              if not items:
+                  return
+              pad = 12
+              header_h = 34
+              label_h = 28
+              rows = math.ceil(len(items) / cols)
+              sheet_w = pad + cols * (cell_w + pad)
+              sheet_h = header_h + pad + rows * (cell_h + pad)
+              sheet = Image.new("RGBA", (sheet_w, sheet_h), (18, 20, 26, 255))
+              draw = ImageDraw.Draw(sheet)
+              draw.text((pad, 10), f"{title} | count={len(items)}", fill=(240, 200, 90, 255), font=FONT)
+              tbox_w = cell_w - 8
+              tbox_h = cell_h - label_h - 8
+              for idx, (label, fp) in enumerate(items):
+                  r = idx // cols
+                  c = idx % cols
+                  x = pad + c * (cell_w + pad)
+                  y = header_h + pad + r * (cell_h + pad)
+                  draw.rectangle([x, y, x + cell_w - 1, y + cell_h - 1], outline=(72, 82, 98, 255), fill=(26, 29, 36, 255))
+                  draw_checker(draw, x + 4, y + 4, tbox_w, tbox_h, step=10)
+                  dim_str = "err"
+                  try:
+                      with Image.open(fp) as im:
+                          im = im.convert("RGBA")
+                          ow, oh = im.size
+                          dim_str = f"{ow}x{oh}"
+                          scale = min(tbox_w / max(1, ow), tbox_h / max(1, oh), 1.0)
+                          nw = max(1, int(round(ow * scale)))
+                          nh = max(1, int(round(oh * scale)))
+                          if nw != ow or nh != oh:
+                              im = im.resize((nw, nh), RESAMPLE)
+                          px = x + 4 + (tbox_w - nw) // 2
+                          py = y + 4 + (tbox_h - nh) // 2
+                          sheet.paste(im, (px, py), im)
+                  except Exception:
+                      pass
+                  ty = y + 4 + tbox_h + 4
+                  lbl = label if len(label) <= 30 else label[:27] + "..."
+                  draw.text((x + 6, ty), lbl, fill=(235, 240, 250, 255), font=FONT)
+                  draw.text((x + 6, ty + 12), dim_str, fill=(145, 195, 255, 255), font=FONT)
+              sheet.save(out_fp, "PNG", optimize=True)
+              print(f"Saved {out_fp}: {sheet_w}x{sheet_h}")
+
+          make_sheet(
+              sheet1_items,
+              os.path.join(ROOT, "ai_packs", "sheet_06_stage1_buttons_popups.png"),
+              "SHEET 06: STAGE 1 FIXED POPUPS, ALL BUTTON STATES & GENERAL ICONS",
+              cols=6,
+              cell_w=230,
+              cell_h=155,
+          )
+          make_sheet(
+              sheet2_items,
+              os.path.join(ROOT, "ai_packs", "sheet_07_stages3_4_5_clean.png"),
+              "SHEET 07: STAGES 3-5 CLEAN BACKGROUNDS & EXTRA ICONS",
+              cols=6,
+              cell_w=240,
+              cell_h=165,
+          )
+
+          rep_txt = "\n".join(report)
+          with open(os.path.join(OUT_DIR, "extract_report.txt"), "w", encoding="utf-8") as f:
+              f.write(rep_txt)
+          with open(os.path.join(ROOT, "ai_packs", "ui_v2_extract_report.txt"), "w", encoding="utf-8") as f:
+              f.write(rep_txt)
+          print(rep_txt)
+          PYEOF
+          python3 /tmp/extract_ui_v2.py
+
+      - name: Commit extracted UI v2 assets & sheets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add sorted/ui_clean/v2 ai_packs/sheet_06_stage1_buttons_popups.png ai_packs/sheet_07_stages3_4_5_clean.png ai_packs/ui_v2_extract_report.txt
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "Extract missing clean UI, button states & generalLibrary icons [skip ci]"
           git pull --rebase --autostash origin main || true
           git push
 
