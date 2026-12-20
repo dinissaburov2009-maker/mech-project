@@ -1,0 +1,48 @@
+================================================================================
+STAGE 1 EXTRAS REPORT (filters, colorTransform, blend, text params + missing sprites)
+NOTE: writes ONLY to sorted/ui_clean/v3_extras, sorted/layouts/stage1_extras_*.txt, ai_packs/*
+================================================================================
+
+[WARN] dump root not found as sprite: mcMechTurnMarker1 -> None
+[WARN] dump root not found as sprite: mcMechTurnMarker2 -> None
+[WARN] dump root not found as sprite: 3718 -> 3718
+[WARN] dump root not found as sprite: 3745 -> 3745
+[WARN] dump root not found as sprite: 3747 -> 3747
+[OK] stage1_extras_filters_text.txt: 409178 bytes, edit texts described: 48
+[INFO] filter types found in dumped sprites: BEVELFILTER, DROPSHADOWFILTER, GLOWFILTER
+[INFO] PLACE lines with colorTransform: 70
+[INFO] PLACE lines with filters: 62
+[INFO] PLACE lines with blendMode: 64
+[OK] battle_overheat_glow: id=3751 class=bmmClientCC_fla.mcOverheat_800 src=sprite frames=3 first=76x17 labels={1: 'animOff', 2: 'animOn_slow', 3: 'animOn_fast'}
+[OK] battle_action_error_bg: id=3762 class=bmmClientCC_fla.mcActionErrorMessageBackground_805 src=sprite frames=12 first=268x42 labels={1: 'outOfRange', 2: 'cannotRetreat', 3: 'alreadyFired', 4: 'usesDepleted', 5: 'HPFull', 6: 'notEnoughHP', 7: 'noHeat', 8: 'energyFull', 9: 'bulletsFull', 10: 'rocketsFull', 11: 'heatCritical', 12: 'shuttingDown'}
+[OK] battle_turn_owner_bg: id=3767 class=bmmClientCC_fla.mcTurnOwnerMessageBackground_808 src=sprite frames=2 first=208x42 labels={1: 'opponentTurn', 2: 'myTurn'}
+[OK] battle_clock_alert_anim: id=3551 class=bmmClientCC_fla.mcClockAlertAnim_152 src=sprite frames=49 first=70x45 labels={2: 'animOn'}
+[OK] battle_chat_alert: id=3790 class=bmmClientCC_fla.mcChatAlert_810 src=sprite frames=8 first=45x45 labels={2: 'animOn'}
+[OK] battle_resist_flag_all: id=3735 class=screenBattleInterfaceTop_resistanceFlag src=sprite frames=5 first=39x38 labels={1: 'empty', 2: 'resist1', 3: 'resist2', 4: 'resist3', 5: 'hidden'}
+[OK] battle_banner_image: id=3797 class=? src=sprite frames=1 first=313x47 labels=-
+[OK] battle_banner_image_sub: id=3796 class=? src=sprite frames=1 first=313x47 labels=-
+[MISSING] battle_top_unnamed_3747: id=3747 class=? - no PNG exported (neither sprite nor shape)
+[MISSING] battle_top_unnamed_3718: id=3718 class=? - no PNG exported (neither sprite nor shape)
+[MISSING] battle_clock_body_3745: id=3745 class=? - no PNG exported (neither sprite nor shape)
+[OK] battle_clock_full: id=3746 class=mcClock src=sprite frames=1 first=83x89 labels=-
+[OK] bar_background_380: id=380 class=? src=sprite frames=1 first=250x30 labels=-
+[MISSING] bar_gloss_big_388: id=388 class=? - no PNG exported (neither sprite nor shape)
+[MISSING] bar_gloss_small_1856: id=1856 class=? - no PNG exported (neither sprite nor shape)
+[MISSING] bar_frame2_1025: id=1025 class=? - no PNG exported (neither sprite nor shape)
+[MISSING] bar_shape_379: id=379 class=? - no PNG exported (neither sprite nor shape)
+[OK] btn_picture_over_5330: id=5330 class=? src=sprite frames=1 first=100x100 labels=-
+[OK] btn_picture_selected_5332: id=5332 class=? src=sprite frames=1 first=100x100 labels=-
+[OK] btn_picture_disabled_5334: id=5334 class=? src=sprite frames=1 first=100x100 labels=-
+[OK] btn_regular_over_5364: id=5364 class=? src=sprite frames=1 first=150x50 labels=-
+[OK] btn_regular_selected_5366: id=5366 class=? src=sprite frames=1 first=150x50 labels=-
+[OK] btn_regular_disabled_5304: id=5304 class=? src=sprite frames=1 first=150x50 labels=-
+[OK] btn_battle_over_5267: id=5267 class=? src=sprite frames=1 first=70x70 labels=-
+[OK] btn_battle_blocked_5284: id=5284 class=? src=sprite frames=1 first=65x65 labels=-
+[OK] btn_battle_bg_down_5281: id=5281 class=? src=sprite frames=1 first=75x70 labels=-
+[OK] btn_battle_bg_up_5280: id=5280 class=? src=sprite frames=1 first=75x75 labels=-
+[OK] autoplay_arrow_933: id=933 class=? src=sprite frames=1 first=119x75 labels=-
+[OK] info_text_box_3812: id=3812 class=? src=sprite frames=1 first=306x30 labels=-
+[MISSING] mech_turn_marker1: no symbol/id for mcMechTurnMarker1
+[MISSING] mech_turn_marker2: no symbol/id for mcMechTurnMarker2
+[OK] map_border: id=4601 class=mcMapBorder src=sprite frames=1 first=30x110 labels=-
+[OK] step_number_line: id=4500 class=mcStepNumberLine src=sprite frames=1 first=4x99 labels=-
