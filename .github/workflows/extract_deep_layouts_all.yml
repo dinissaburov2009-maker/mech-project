@@ -1,0 +1,512 @@
+name: Extract Deep Layouts & Asset Audit (All Stages)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-deep-layouts:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Python & Java
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-17-jre-headless wget unzip
+          python3 -m pip install --upgrade pip pillow
+
+      - name: Download FFDec 21.0.2
+        run: |
+          wget -q https://github.com/jindrapetrik/jpexs-decompiler/releases/download/version21.0.2/ffdec_21.0.2.zip -O ffdec.zip
+          unzip -q ffdec.zip -d ffdec_tool
+
+      - name: Export XML from SWFs
+        run: |
+          rm -rf /tmp/xml_bmm /tmp/xml_gen /tmp/xml_gen_ext
+          mkdir -p /tmp/xml_bmm /tmp/xml_gen /tmp/xml_gen_ext
+
+          java -Xmx3g -jar ffdec_tool/ffdec.jar -export xml /tmp/xml_bmm raw_assets/bmmClientCC.swf
+          if [ -f raw_assets/generalLibrary.swf ]; then
+            java -Xmx3g -jar ffdec_tool/ffdec.jar -export xml /tmp/xml_gen raw_assets/generalLibrary.swf || true
+          fi
+          if [ -f raw_assets/generalLibraryExt.swf ]; then
+            java -Xmx3g -jar ffdec_tool/ffdec.jar -export xml /tmp/xml_gen_ext raw_assets/generalLibraryExt.swf || true
+          fi
+
+      - name: Parse deep layouts, text styles, frame labels & audit sorted assets
+        run: |
+          cat << 'PYEOF' > /tmp/deep_layouts.py
+          import glob
+          import os
+          import xml.etree.ElementTree as ET
+          from PIL import Image
+
+          ROOT = os.getcwd()
+          LAYOUT_DIR = os.path.join(ROOT, "sorted", "layouts")
+          AI_DIR = os.path.join(ROOT, "ai_packs")
+          os.makedirs(LAYOUT_DIR, exist_ok=True)
+          os.makedirs(AI_DIR, exist_ok=True)
+
+          # ------------------------------------------------------------------
+          # 1. LOAD symbols.csv & XML for bmmClientCC.swf
+          # ------------------------------------------------------------------
+          id_to_class = {}
+          short_to_id = {}
+          sym_csv = os.path.join(ROOT, "extracted", "bmmClientCC", "symbolClass", "symbols.csv")
+          if os.path.isfile(sym_csv):
+              with open(sym_csv, "r", encoding="utf-8", errors="replace") as f:
+                  for line in f:
+                      line = line.strip()
+                      if not line or ";" not in line:
+                          continue
+                      cid, cls = line.split(";", 1)
+                      cid = cid.strip()
+                      cls = cls.strip()
+                      if cid.isdigit():
+                          sid = int(cid)
+                          id_to_class[sid] = cls
+                          short_to_id[cls.split(".")[-1]] = sid
+
+          bmm_xml_files = sorted(glob.glob("/tmp/xml_bmm/**/*.xml", recursive=True))
+          if not bmm_xml_files:
+              raise RuntimeError("No bmmClientCC XML found")
+          tree = ET.parse(bmm_xml_files[0])
+          tags_el = tree.getroot().find("tags")
+          if tags_el is None:
+              raise RuntimeError("No <tags> in bmmClientCC XML")
+
+          fonts = {}          # fontId -> name
+          shapes_bounds = {}  # cid -> (x, y, w, h)
+          edit_texts = {}     # cid -> dict
+          static_texts = {}   # cid -> dict
+          sprites = {}        # spriteId -> Element
+
+          def rect_px(rect_el):
+              if rect_el is None:
+                  return None
+              try:
+                  xmin = float(rect_el.attrib.get("Xmin", 0)) / 20.0
+                  xmax = float(rect_el.attrib.get("Xmax", 0)) / 20.0
+                  ymin = float(rect_el.attrib.get("Ymin", 0)) / 20.0
+                  ymax = float(rect_el.attrib.get("Ymax", 0)) / 20.0
+                  return (round(xmin, 2), round(ymin, 2), round(xmax - xmin, 2), round(ymax - ymin, 2))
+              except Exception:
+                  return None
+
+          def rgba_hex(col_el):
+              if col_el is None:
+                  return None
+              try:
+                  r = int(col_el.attrib.get("red", 255))
+                  g = int(col_el.attrib.get("green", 255))
+                  b = int(col_el.attrib.get("blue", 255))
+                  a = int(col_el.attrib.get("alpha", 255))
+                  return f"#{r:02X}{g:02X}{b:02X}" + (f"@{round(a/255.0, 2)}" if a < 255 else "")
+              except Exception:
+                  return None
+
+          def parse_matrix(mat_el):
+              if mat_el is None:
+                  return (0.0, 0.0, 1.0, 1.0, 0.0)
+              tx = float(mat_el.attrib.get("translateX", 0)) / 20.0
+              ty = float(mat_el.attrib.get("translateY", 0)) / 20.0
+              has_scale = mat_el.attrib.get("hasScale", "false").lower() == "true"
+              sx, sy = 1.0, 1.0
+              if has_scale:
+                  sx_s = mat_el.attrib.get("scaleX", "65536")
+                  sy_s = mat_el.attrib.get("scaleY", "65536")
+                  sx = float(sx_s) if "." in sx_s else float(sx_s) / 65536.0
+                  sy = float(sy_s) if "." in sy_s else float(sy_s) / 65536.0
+              has_rot = mat_el.attrib.get("hasRotate", "false").lower() == "true"
+              r0 = 0.0
+              if has_rot:
+                  r0_s = mat_el.attrib.get("rotateSkew0", "0")
+                  r0 = float(r0_s) if "." in r0_s else float(r0_s) / 65536.0
+              return (round(tx, 2), round(ty, 2), round(sx, 4), round(sy, 4), round(r0, 4))
+
+          def parse_alpha(cx_el):
+              if cx_el is None:
+                  return None
+              has_mult = cx_el.attrib.get("hasMultTerms", "false").lower() == "true"
+              if not has_mult:
+                  return None
+              try:
+                  am = float(cx_el.attrib.get("alphaMultTerm", 256))
+                  return round(am / 256.0, 3)
+              except Exception:
+                  return None
+
+          for el in tags_el:
+              t = el.attrib.get("type", "")
+              if t in ("DefineFontTag", "DefineFont2Tag", "DefineFont3Tag", "DefineFont4Tag"):
+                  fid = el.attrib.get("fontID") or el.attrib.get("fontId")
+                  fname = el.attrib.get("fontName") or el.attrib.get("name") or ""
+                  if not fname:
+                      fn_el = el.find("fontName")
+                      if fn_el is not None and fn_el.text:
+                          fname = fn_el.text.strip()
+                  if fid and fid.isdigit():
+                      fonts[int(fid)] = fname
+              elif t in ("DefineShapeTag", "DefineShape2Tag", "DefineShape3Tag", "DefineShape4Tag"):
+                  cid = el.attrib.get("shapeId") or el.attrib.get("characterID") or el.attrib.get("characterId")
+                  if cid and cid.isdigit():
+                      b = rect_px(el.find("shapeBounds"))
+                      if b:
+                          shapes_bounds[int(cid)] = b
+              elif t == "DefineEditTextTag":
+                  cid = el.attrib.get("characterID") or el.attrib.get("characterId")
+                  if cid and cid.isdigit():
+                      fid_s = el.attrib.get("fontId") or el.attrib.get("fontID") or ""
+                      fid = int(fid_s) if fid_s.isdigit() else None
+                      fh_s = el.attrib.get("fontHeight", "0")
+                      fpx = round(float(fh_s) / 20.0, 2) if fh_s else 0.0
+                      align_map = {"0": "left", "1": "right", "2": "center", "3": "justify"}
+                      al = align_map.get(el.attrib.get("align", "0"), el.attrib.get("align", "0"))
+                      txt = el.attrib.get("initialText", "")
+                      if len(txt) > 60:
+                          txt = txt[:57] + "..."
+                      edit_texts[int(cid)] = {
+                          "bounds": rect_px(el.find("bounds")),
+                          "fontId": fid,
+                          "fontName": fonts.get(fid, "?"),
+                          "fontPx": fpx,
+                          "color": rgba_hex(el.find("textColor")),
+                          "align": al,
+                          "text": txt,
+                      }
+              elif t in ("DefineTextTag", "DefineText2Tag"):
+                  cid = el.attrib.get("characterID") or el.attrib.get("characterId")
+                  if cid and cid.isdigit():
+                      static_texts[int(cid)] = {
+                          "bounds": rect_px(el.find("textBounds")),
+                      }
+              elif t == "DefineSpriteTag":
+                  sid = el.attrib.get("spriteId")
+                  if sid and sid.isdigit():
+                      sprites[int(sid)] = el
+
+          # Compute bounding box recursively for sprites (frame 1 quick estimate)
+          sprite_bounds_cache = {}
+          def get_cid_bounds(cid, seen=None):
+              if cid in shapes_bounds:
+                  return shapes_bounds[cid]
+              if cid in edit_texts and edit_texts[cid]["bounds"]:
+                  return edit_texts[cid]["bounds"]
+              if cid in static_texts and static_texts[cid]["bounds"]:
+                  return static_texts[cid]["bounds"]
+              if cid in sprite_bounds_cache:
+                  return sprite_bounds_cache[cid]
+              if cid not in sprites:
+                  return None
+              if seen is None:
+                  seen = set()
+              if cid in seen:
+                  return None
+              seen.add(cid)
+              sp = sprites[cid]
+              sub = sp.find("subTags")
+              if sub is None:
+                  return None
+              minx, miny, maxx, maxy = 1e9, 1e9, -1e9, -1e9
+              found = False
+              for ch in sub:
+                  ct = ch.attrib.get("type", "")
+                  if ct == "ShowFrameTag":
+                      break
+                  if ct in ("PlaceObjectTag", "PlaceObject2Tag", "PlaceObject3Tag", "PlaceObject4Tag"):
+                      ccid_s = ch.attrib.get("characterId", "")
+                      if not ccid_s.isdigit():
+                          continue
+                      cb = get_cid_bounds(int(ccid_s), set(seen))
+                      if not cb:
+                          continue
+                      tx, ty, sx, sy, _ = parse_matrix(ch.find("matrix"))
+                      x0 = tx + cb[0] * sx
+                      y0 = ty + cb[1] * sy
+                      x1 = tx + (cb[0] + cb[2]) * sx
+                      y1 = ty + (cb[1] + cb[3]) * sy
+                      minx = min(minx, x0, x1)
+                      miny = min(miny, y0, y1)
+                      maxx = max(maxx, x0, x1)
+                      maxy = max(maxy, y0, y1)
+                      found = True
+              res = (round(minx, 2), round(miny, 2), round(maxx - minx, 2), round(maxy - miny, 2)) if found else None
+              sprite_bounds_cache[cid] = res
+              return res
+
+          def dump_sprite(sid, title_prefix="", all_frames=False, max_depth=2):
+              lines = []
+              if not sid or sid not in sprites:
+                  return [f"[MISSING SPRITE] {title_prefix} (sid={sid})"]
+
+              def walk(cur_sid, indent, depth_lvl, show_all_f):
+                  sp = sprites.get(cur_sid)
+                  if sp is None:
+                      return
+                  cls = id_to_class.get(cur_sid, f"sprite_{cur_sid}")
+                  b = get_cid_bounds(cur_sid)
+                  sub = sp.find("subTags")
+                  fc = sp.attrib.get("frameCount", "?")
+                  lines.append(f"{indent}=== SPRITE {cur_sid}: {cls} | frames={fc} | box={b} ===")
+                  if sub is None:
+                      return
+                  frame = 1
+                  for ch in sub:
+                      ct = ch.attrib.get("type", "")
+                      if ct == "ShowFrameTag":
+                          frame += 1
+                          if not show_all_f and frame > 1:
+                              break
+                          continue
+                      if ct == "FrameLabelTag":
+                          lbl = ch.attrib.get("name", "")
+                          lines.append(f"{indent}  [FrameLabel f{frame}] \"{lbl}\"")
+                          continue
+                      if ct in ("PlaceObjectTag", "PlaceObject2Tag", "PlaceObject3Tag", "PlaceObject4Tag"):
+                          cid_s = ch.attrib.get("characterId", "")
+                          cid = int(cid_s) if cid_s.isdigit() else None
+                          nm = ch.attrib.get("name", "")
+                          dp = ch.attrib.get("depth", "?")
+                          tx, ty, sx, sy, rot = parse_matrix(ch.find("matrix"))
+                          al = parse_alpha(ch.find("colorTransform"))
+                          bm = ch.attrib.get("blendMode", "")
+                          ccls = id_to_class.get(cid, "") if cid else ""
+                          cb = get_cid_bounds(cid) if cid else None
+                          extra = []
+                          if nm:
+                              extra.append(f"name=\"{nm}\"")
+                          if ccls:
+                              extra.append(f"cls={ccls.split('.')[-1]}")
+                          if cb:
+                              extra.append(f"box={cb}")
+                          if al is not None:
+                              extra.append(f"alpha={al}")
+                          if bm and bm != "0":
+                              extra.append(f"blend={bm}")
+                          if cid in edit_texts:
+                              et = edit_texts[cid]
+                              extra.append(
+                                  f"TEXT(font=\"{et['fontName']}\" {et['fontPx']}px {et['color']} {et['align']} init=\"{et['text']}\")"
+                              )
+                          lines.append(
+                              f"{indent}  f{frame} d={dp} cid={cid} pos=({tx},{ty}) scale=({sx},{sy}) rot={rot} | "
+                              + " ".join(extra)
+                          )
+                          if depth_lvl < max_depth and cid in sprites and frame == 1:
+                              walk(cid, indent + "    ", depth_lvl + 1, False)
+
+              walk(sid, "", 1, all_frames)
+              lines.append("")
+              return lines
+
+          def write_dual(filename, content_lines):
+              txt = "\n".join(content_lines)
+              for d in (LAYOUT_DIR, AI_DIR):
+                  fp = os.path.join(d, filename)
+                  with open(fp, "w", encoding="utf-8") as f:
+                      f.write(txt)
+              print(f"Wrote {filename}: {len(txt.encode('utf-8'))} bytes")
+
+          # ------------------------------------------------------------------
+          # 2. DEEP STAGE 1: BATTLE, HUD, OPTIONS, CONFIRMATION, BUTTONS, CLOCK
+          # ------------------------------------------------------------------
+          s1 = [
+              "================================================================================",
+              "DEEP STAGE 1 LAYOUT: BATTLE, HUD, OPTIONS, CONFIRMATION, CLOCK, BARS, BUTTONS",
+              "================================================================================",
+              "FONTS IN bmmClientCC.swf: " + ", ".join(f"{k}:{v}" for k, v in sorted(fonts.items())),
+              "",
+          ]
+          stage1_classes = [
+              ("BMScreenBattle", False, 2),
+              ("BMScreenBattleInterfaceTop", False, 3),
+              ("BMScreenBattleInterfaceBottom", False, 3),
+              ("BMScreenBattleOptions", False, 2),
+              ("BMScreenConfirmation", False, 2),
+              ("BMMechBattleTooltip", True, 2),
+              ("mcMechBattleTooltipBackground_443", True, 1),
+              ("BMBar", True, 2),
+              ("BMBar2", False, 2),
+              ("BMBar_small", False, 2),
+              ("BMBarAndText", False, 2),
+              ("mcBarFill_19", True, 1),
+              ("clockNumber_151", True, 1),
+              ("BMButton", True, 2),
+              ("mcButtonRegularBackgrounds_37", True, 1),
+              ("BMButtonBattle", True, 2),
+              ("BMButton_pictureC", True, 2),
+              ("BMButton_pictureD", True, 2),
+              ("BMButton_pictureE", True, 2),
+              ("BMButton_pictureI", True, 2),
+              ("mcOverheat", True, 1),
+              ("icon_actionPoint", True, 1),
+              ("mcActionErrorMessageBackground", True, 1),
+              ("BMAutoplayAndGameSpeedPanel2", False, 2),
+              ("BMGameX1SpeedButton", True, 1),
+              ("BMGameX2SpeedButton", True, 1),
+              ("BMUserAutopilotOnButton", True, 1),
+              ("BMUserAutopilotOffButton", True, 1),
+          ]
+          for cls_name, af, md in stage1_classes:
+              sid = short_to_id.get(cls_name)
+              s1.extend(dump_sprite(sid, cls_name, all_frames=af, max_depth=md))
+          write_dual("deep_stage1_battle.txt", s1)
+
+          # ------------------------------------------------------------------
+          # 3. DEEP STAGE 2: MECH LAYERS, FX, DECALS, BACKGROUNDS & DISK AUDIT
+          # ------------------------------------------------------------------
+          s2 = [
+              "================================================================================",
+              "DEEP STAGE 2 LAYOUT & ASSET AUDIT: BACKGROUNDS, CLOCK, FX, DECALS, GENERAL LIB",
+              "================================================================================",
+              "",
+              "--- 1. SORTED/BACKGROUNDS DIMENSIONS ---",
+          ]
+          bg_dir = os.path.join(ROOT, "sorted", "backgrounds")
+          if os.path.isdir(bg_dir):
+              for fn in sorted(os.listdir(bg_dir)):
+                  fp = os.path.join(bg_dir, fn)
+                  if os.path.isfile(fp) and fn.lower().endswith(".png"):
+                      try:
+                          with Image.open(fp) as im:
+                              s2.append(f"  {fn}: {im.size[0]}x{im.size[1]}")
+                      except Exception as e:
+                          s2.append(f"  {fn}: ERROR {e}")
+          s2.append("")
+
+          s2.append("--- 2. SORTED/UI/clockNumber_151 & mcBarFill_19 & key UI frame audit ---")
+          for sub_rel in ("sorted/ui/clockNumber_151", "sorted/ui/mcBarFill_19", "sorted/ui/mcMechTurnMarker1", "sorted/ui/mcMechTurnMarker2", "sorted/ui/mcActionMoveArrow", "sorted/ui/mcActionTeleportArrow"):
+              full = os.path.join(ROOT, sub_rel)
+              if not os.path.isdir(full):
+                  s2.append(f"  [MISSING DIR] {sub_rel}")
+                  continue
+              pngs = sorted([x for x in os.listdir(full) if x.lower().endswith(".png")], key=lambda n: (int("".join(c for c in n if c.isdigit()) or 0), n))
+              s2.append(f"  {sub_rel}: {len(pngs)} frames")
+              for fn in pngs:
+                  fp = os.path.join(full, fn)
+                  try:
+                      with Image.open(fp) as im:
+                          im_rgba = im.convert("RGBA")
+                          bbox = im_rgba.getbbox()
+                          s2.append(f"    {fn}: {im.size[0]}x{im.size[1]} | nonTransparentBox={bbox}")
+                  except Exception as e:
+                      s2.append(f"    {fn}: ERR {e}")
+          s2.append("")
+
+          s2.append("--- 3. SORTED/EFFECTS AUDIT (frame counts & empty checks) ---")
+          fx_dir = os.path.join(ROOT, "sorted", "effects")
+          if os.path.isdir(fx_dir):
+              for entry in sorted(os.listdir(fx_dir)):
+                  fp = os.path.join(fx_dir, entry)
+                  if os.path.isfile(fp) and entry.lower().endswith(".png"):
+                      try:
+                          with Image.open(fp) as im:
+                              s2.append(f"  file {entry}: {im.size[0]}x{im.size[1]}")
+                      except Exception:
+                          pass
+                  elif os.path.isdir(fp):
+                      frames = sorted([x for x in os.listdir(fp) if x.lower().endswith(".png")])
+                      s2.append(f"  dir  {entry}/: {len(frames)} frames")
+          s2.append("")
+
+          s2.append("--- 4. KEY STAGE 2 SPRITES IN bmmClientCC.swf ---")
+          for cls_name in ("mcMechShadow", "mcMechHologramEffect", "mcMechTurnMarker1", "mcMechTurnMarker2", "mcMapBorder", "mcStepNumberLine"):
+              s2.extend(dump_sprite(short_to_id.get(cls_name), cls_name, all_frames=True, max_depth=1))
+
+          # Check symbols inside generalLibrary.swf and generalLibraryExt.swf
+          for label, xml_glob in (("generalLibrary.swf", "/tmp/xml_gen/**/*.xml"), ("generalLibraryExt.swf", "/tmp/xml_gen_ext/**/*.xml")):
+              xfiles = sorted(glob.glob(xml_glob, recursive=True))
+              if not xfiles:
+                  continue
+              s2.append(f"--- 5. SYMBOLS IN {label} ---")
+              gt = ET.parse(xfiles[0]).getroot().find("tags")
+              syms = []
+              if gt is not None:
+                  for el in gt:
+                      if el.attrib.get("type") == "SymbolClassTag":
+                          t_el = el.find("tags")
+                          n_el = el.find("names")
+                          if t_el is not None and n_el is not None:
+                              for tid, nm in zip([x.text for x in t_el.findall("item")], [x.text for x in n_el.findall("item")]):
+                                  syms.append((tid, nm))
+              s2.append(f"  total exported symbols: {len(syms)}")
+              for tid, nm in sorted(syms, key=lambda x: x[1] or ""):
+                  s2.append(f"  {tid}: {nm}")
+              s2.append("")
+
+          write_dual("deep_stage2_mech_fx_bg.txt", s2)
+
+          # ------------------------------------------------------------------
+          # 4. DEEP STAGE 3: WORKSHOP / HANGAR / UPGRADE / BUILDS
+          # ------------------------------------------------------------------
+          s3 = [
+              "================================================================================",
+              "DEEP STAGE 3 LAYOUT: WORKSHOP, PROPERTIES, COMPARISON, UPGRADE, BUILDS",
+              "================================================================================",
+              "",
+          ]
+          for cls_name, af, md in [
+              ("BMScreenWorkshop", False, 2),
+              ("BMItemPropertiesPanel", False, 2),
+              ("BMItemComparisonPanel", False, 2),
+              ("BMScreenHangerUpgrade", False, 2),
+              ("BMScreenMechBuilds", False, 2),
+              ("BMWorkshopCategory", True, 1),
+              ("BMWorkshopInventorySizeTile", True, 1),
+              ("BMWorkshopItemProperty", True, 1),
+              ("BMMechBuildBtn", True, 1),
+              ("pickMechButton", True, 1),
+          ]:
+              s3.extend(dump_sprite(short_to_id.get(cls_name), cls_name, all_frames=af, max_depth=md))
+          write_dual("deep_stage3_workshop.txt", s3)
+
+          # ------------------------------------------------------------------
+          # 5. DEEP STAGES 4-5: TOPBAR, MAIN MENU, VS, CAMPAIGN, RESULT, ARENA SHOP
+          # ------------------------------------------------------------------
+          s45 = [
+              "================================================================================",
+              "DEEP STAGES 4-5 LAYOUT: TOPBAR, MAIN MENU, VS, CAMPAIGN, RESULT, ARENA SHOP, POPUPS",
+              "================================================================================",
+              "",
+          ]
+          for cls_name, af, md in [
+              ("BMScreenTopBar", False, 2),
+              ("BMScreenMainMenu", False, 2),
+              ("BMScreenVS", False, 2),
+              ("BMScreenCampaignsMenu", False, 2),
+              ("BMScreenMissionDifficulty", False, 2),
+              ("BMScreenBattleResult", False, 2),
+              ("BMScreenArenaShop", False, 2),
+              ("BMArenaShopSkillPanel", False, 2),
+              ("BMScreenPopUp", False, 2),
+              ("BMScreenYesNoPopup", False, 2),
+          ]:
+              s45.extend(dump_sprite(short_to_id.get(cls_name), cls_name, all_frames=af, max_depth=md))
+          write_dual("deep_stage4_5_menus_shop.txt", s45)
+          PYEOF
+          python3 /tmp/deep_layouts.py
+
+      - name: Commit deep layout dumps
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add sorted/layouts/deep_*.txt ai_packs/deep_*.txt
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "Extract deep layouts, text styles, frame labels & asset audit [skip ci]"
+          git pull --rebase --autostash origin main || true
+          git push
