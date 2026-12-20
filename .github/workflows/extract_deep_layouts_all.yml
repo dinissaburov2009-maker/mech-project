@@ -37,12 +37,12 @@ jobs:
           rm -rf /tmp/xml_bmm /tmp/xml_gen /tmp/xml_gen_ext
           mkdir -p /tmp/xml_bmm /tmp/xml_gen /tmp/xml_gen_ext
 
-          java -Xmx3g -jar ffdec_tool/ffdec.jar -export xml /tmp/xml_bmm raw_assets/bmmClientCC.swf
+          java -Xmx3g -jar ffdec_tool/ffdec.jar -swf2xml raw_assets/bmmClientCC.swf /tmp/xml_bmm/bmmClientCC.xml
           if [ -f raw_assets/generalLibrary.swf ]; then
-            java -Xmx3g -jar ffdec_tool/ffdec.jar -export xml /tmp/xml_gen raw_assets/generalLibrary.swf || true
+            java -Xmx3g -jar ffdec_tool/ffdec.jar -swf2xml raw_assets/generalLibrary.swf /tmp/xml_gen/generalLibrary.xml || true
           fi
           if [ -f raw_assets/generalLibraryExt.swf ]; then
-            java -Xmx3g -jar ffdec_tool/ffdec.jar -export xml /tmp/xml_gen_ext raw_assets/generalLibraryExt.swf || true
+            java -Xmx3g -jar ffdec_tool/ffdec.jar -swf2xml raw_assets/generalLibraryExt.swf /tmp/xml_gen_ext/generalLibraryExt.xml || true
           fi
 
       - name: Parse deep layouts, text styles, frame labels & audit sorted assets
@@ -197,7 +197,6 @@ jobs:
                   if sid and sid.isdigit():
                       sprites[int(sid)] = el
 
-          # Compute bounding box recursively for sprites (frame 1 quick estimate)
           sprite_bounds_cache = {}
           def get_cid_bounds(cid, seen=None):
               if cid in shapes_bounds:
@@ -425,7 +424,6 @@ jobs:
           for cls_name in ("mcMechShadow", "mcMechHologramEffect", "mcMechTurnMarker1", "mcMechTurnMarker2", "mcMapBorder", "mcStepNumberLine"):
               s2.extend(dump_sprite(short_to_id.get(cls_name), cls_name, all_frames=True, max_depth=1))
 
-          # Check symbols inside generalLibrary.swf and generalLibraryExt.swf
           for label, xml_glob in (("generalLibrary.swf", "/tmp/xml_gen/**/*.xml"), ("generalLibraryExt.swf", "/tmp/xml_gen_ext/**/*.xml")):
               xfiles = sorted(glob.glob(xml_glob, recursive=True))
               if not xfiles:
