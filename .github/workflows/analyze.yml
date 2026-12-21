@@ -1,0 +1,28 @@
+name: analyze
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Анализ классов
+        run: python3 tools/analyze_imports.py
+      - name: Проверка FFDec
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p reports ffdec
+          gh release download --repo jindrapetrik/jpexs-decompiler --pattern 'ffdec_*.zip' --dir ffdec > reports/ffdec_status.txt 2>&1 || echo "скачать не удалось" >> reports/ffdec_status.txt
+          ls -la ffdec >> reports/ffdec_status.txt 2>&1
+          cd ffdec && (unzip -q -o ffdec_*.zip || true)
+          (java -Djava.awt.headless=true -jar ffdec.jar -help 2>&1 | head -200) > ../reports/ffdec_help.txt || true
+      - name: Сохранить отчёты
+        run: |
+          git config user.name "actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add reports
+          git commit -m "reports: анализ классов и проверка FFDec" || echo "нечего коммитить"
+          git push
