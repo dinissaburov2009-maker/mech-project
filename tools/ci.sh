@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Вся логика CI здесь (редактирует Claude через коннектор). YAML только запускает этот файл.
+# Два коммита в tools/ подряд не делать: параллельные запуски конфликтуют при git push.
 set -u
 mkdir -p reports out ffdec flex
 touch out/.keep
