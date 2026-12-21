@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Две правки для офлайна.
+"""Три правки для офлайна.
 1) Мастерская: слоты корпуса, ног и дрона не считаются закрытыми по уровню.
    В начало BMScreenWorkshop.isEquipmentLocked(id, type) добавляет:
    if (type == "torso" || type == "drone" || type == "leg") return false;
 2) BMTutorialManager.createServerGeneratedUser становится пустой: после обучения
    не регистрируемся на мёртвом сервере (иначе вечное "подождите").
+3) BMDataManager.createComputerOpponentInventoryLocally: пропускаем блок силы бота,
+   который берёт campaignMissionRewardsRepository (создаётся только из данных сервера,
+   без него #1009). Сила бота остаётся 1.
 Запускать после patch_code.py."""
-import struct, zlib
+import re, struct, zlib
 
 # parse из patch_code.py и string_ids из patch_trace.py, без запуска самих правок
 src = open("scripts/patch_code.py", encoding="utf-8").read()
@@ -53,20 +56,52 @@ def register_fix(abc):
     return abc[:start] + body + abc[end:], 1
 
 
+def mission_fix(abc):
+    """Первые 4 байта блока (this.myProfile.getCurrentMission()) меняет на jump
+    к строке "_loc4_ = _loc3_" после блока. Длина кода и остальные переходы не меняются."""
+    names, classes, bodies = parse(abc)
+    traits = classes.get("BMDataManager")
+    if not traits or "createComputerOpponentInventoryLocally" not in traits:
+        return abc, 0
+    start, end, _ = bodies[traits["createComputerOpponentInventoryLocally"][1]]
+    r = Reader(abc, start)
+    r.many(4)
+    length = r.u()
+    first = r.p
+    code = abc[first:first + length]
+
+    def called(i, name):
+        return names.get(u30(i, 0)[0], (0, 0, ""))[2] == name
+
+    u = rb"([\x80-\xff]{0,4}[\x00-\x7f])"
+    begin = next((m for m in re.finditer(rb"\xd0\x66" + u + rb"\x46" + u + rb"\x00", code)
+                  if called(m.group(1), "myProfile") and called(m.group(2), "getCurrentMission")), None)
+    if not begin:
+        return abc, 0
+    after = re.compile(rb"\xd3\x75?\x63\x04").search(code, begin.end())
+    if not after:
+        return abc, 0
+    a, b = begin.start(), after.start()
+    jump = b"\x10" + (b - a - 4).to_bytes(3, "little")
+    return abc[:first + a] + jump + abc[first + a + 4:], 1
+
+
 version, head, tags = read_swf(OUT_SWF)
-parts, total, register = [head], 0, 0
+parts, total, register, mission = [head], 0, 0, 0
 for code, whole, data in tags:
     if code == 82:
         start = data.index(b"\0", 4) + 1
         abc, n = unlock_fix(data[start:])
         abc, m = register_fix(abc)
-        if n or m:
+        abc, k = mission_fix(abc)
+        if n or m or k:
             data = data[:start] + abc
             whole = struct.pack("<HI", (82 << 6) | 63, len(data)) + data
-            total, register = total + n, register + m
+            total, register, mission = total + n, register + m, mission + k
     parts.append(whole)
 body = b"".join(parts)
 with open(OUT_SWF, "wb") as f:
     f.write(b"CWS" + bytes([version]) + struct.pack("<I", len(body) + 8) + zlib.compress(body, 9))
 print("правка замка слотов корпуса, ног и дрона:", total)
 print("правка регистрации после обучения:", register)
+print("правка силы бота в кампании:", mission)
