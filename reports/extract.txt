@@ -1,145 +1,58 @@
-##### screens/workshop/BMScreenWorkshop.as:642
-private function isEquipmentLocked(param1:Number, param2:String) : Boolean
-644: if(dataM.equipmentUnlockDB.hasOwnProperty(param2))
-646: return dataM.equipmentUnlockDB[param2].level > dataM.myProfile.level;
-648: var _loc3_:int = int(dataM.getEquipmentUnlockByLevel(dataM.myProfile.level,param2));
-649: return param1 > _loc3_;
-##### managers/BMDataManager.as:10167
-public function makeSurePlayerCanEquipThisItem(param1:String, param2:uint) : void
-10169: var _loc3_:uint = 0;
-10170: if(BMUnlockedMechSlotsResolver.areMechSlotsUnlockedByCampaign())
-10172: return;
-10174: _loc3_ = this.getEquipmentUnlockByLevel(this.myProfile.level,param1);
-10175: if(param2 > _loc3_ || param2 == 0 && _loc3_ == 0)
-10177: if(this.equipmentUnlockDB.hasOwnProperty(param1))
-10179: this.equipmentUnlockDB[param1].level = Math.min(this.equipmentUnlockDB[param1].level,this.myProfile.level);
-10181: else if(this.equipmentUnlockByLevelDB.hasOwnProperty(this.myProfile.level))
-10183: this.equipmentUnlockByLevelDB[this.myProfile.level][param1] = param2;
-##### managers/BMTutorialManager.as:1030
-public function calcLevelUp(param1:int) : BMLevelUpData
-1032: var _loc3_:BMLevelUpData = null;
-1033: var _loc2_:BMPlayerProfile = dataM.myProfile;
-1034: if(_loc2_.XP + param1 >= dataM.levelUpDB[_loc2_.level + 1])
-1036: switch(_loc2_.level)
-1038: case 1:
-1039: _loc3_ = new BMLevelUpData(new BMRewardData({"gold":1500}),12,10,2);
-1040: break;
-1041: case 2:
-1042: _loc3_ = new BMLevelUpData(new BMRewardData({"gold":1500}),16,10,3);
-1045: return _loc3_;
-##### managers/BMTutorialManager.as:599
-private function workshop5Tutorial() : void
-601: var _loc2_:BMPlayerItemData = null;
-602: var _loc3_:BMPlayerItemData = null;
-603: var _loc4_:Number = NaN;
-604: var _loc5_:Number = NaN;
-605: var _loc6_:uint = 0;
-606: var _loc7_:BMPlayerItemData = null;
-607: if(dataM.myProfile.tutorialLevel < BMTutorialManager.TUTORIAL_LEVEL_MECH5)
-609: return;
-611: if(dataM.myProfile.tutorialLevel > BMTutorialManager.TUTORIAL_LEVEL_FUSION)
-613: return;
-615: var _loc1_:Boolean = false;
-616: if(dataM.myProfile.tutorialLevel == BMTutorialManager.TUTORIAL_LEVEL_FUSION)
-618: _loc1_ = true;
-619: this._workshop_equipItemID = 9999;
-621: else
-623: this.setTutorialLevel(BMTutorialManager.TUTORIAL_LEVEL_MECH4,"screenHangerMenu refreshTutorial hanger4");
-624: _loc4_ = -1;
-625: _loc5_ = -1;
-626: _loc6_ = 0;
-627: while(_loc6_ < dataM.myPlayerData.items.length)
-629: _loc7_ = dataM.myPlayerData.items[_loc6_];
-630: switch(_loc7_.itemID)
-632: case BMCampaignMechsHelper.getTutorial_hanger5_torso():
-633: _loc2_ = dataM.myPlayerData.items[_loc6_];
-634: _loc4_ = screensM.screenWorkshop.inventoryTileList.findTileIDByTileListItemID(_loc2_.playerItemID);
-635: break;
-636: case BMCampaignMechsHelper.getTutorial_hanger5_drone():
-637: _loc3_ = dataM.myPlayerData.items[_loc6_];
-638: _loc5_ = screensM.screenWorkshop.inventoryTileList.findTileIDByTileListItemID(_loc3_.playerItemID);
-639: break;
-641: _loc6_++;
-643: if(_loc2_.equipped == 0)
-645: this.displayTutorialMarker_inventory(_loc4_,true);
-646: this._workshop_equipItemID = _loc2_.itemID;
-648: else if(_loc3_.equipped == 0)
-650: this.displayTutorialMarker_inventory(_loc5_,true);
-651: this._workshop_equipItemID = _loc3_.itemID;
-653: else
-655: _loc1_ = true;
-656: this._workshop_equipItemID = 9999;
-##### таблицы в createGeneralDataBases и XP/уровень
-1862: _loc2_.XP = 215;
-1953: "equipmentType":"drone",
-1963: _loc3_.XP = _loc2_.XP;
-6673: this.myProfile.XP += _loc6_.xp;
+##### уровни открытия в таблице по умолчанию
+8990: _loc6_[BMMechStructure.LEG] = { "name":BMMechStructure.LEG, "total":1, "level":1 };
+8995: _loc6_["sideWeapon1"] = { "name":BMMechStructure.SIDE_WEAPON, "total":1, "level":1 };
+9000: _loc6_["sideWeapon2"] = { "name":BMMechStructure.SIDE_WEAPON, "total":2, "level":1 };
+9005: _loc6_["sideWeapon3"] = { "name":BMMechStructure.SIDE_WEAPON, "total":3, "level":6 };
+9010: _loc6_["sideWeapon4"] = { "name":BMMechStructure.SIDE_WEAPON, "total":4, "level":9 };
+9015: _loc6_["topWeapon1"] = { "name":BMMechStructure.TOP_WEAPON, "total":1, "level":2 };
+9020: _loc6_["topWeapon2"] = { "name":BMMechStructure.TOP_WEAPON, "total":2, "level":7 };
+9025: _loc6_[BMMechStructure.DRONE] = { "name":BMMechStructure.DRONE, "total":1, "level":3 };
+9030: _loc6_[BMMechStructure.SHIELD] = { "name":BMMechStructure.SHIELD, "total":1, "level":6 };
+9035: _loc6_[BMMechStructure.TELEPORT] = { "name":BMMechStructure.TELEPORT, "total":1, "level":4 };
+9040: _loc6_[BMMechStructure.CHARGE] = { "name":BMMechStructure.CHARGE, "total":1, "level":7 };
+9045: _loc6_[BMMechStructure.HARPOON] = { "name":BMMechStructure.HARPOON, "total":1, "level":5 };
+9050: _loc6_["mech2"] = { "name":"mech2", "total":2, "level":10 };
+9055: _loc6_["mech3"] = { "name":"mech3", "total":3, "level":10 };
+9060: _loc6_["module1"] = { "name":BMMechStructure.MODULE, "total":1, "level":2 };
+9065: _loc6_["module2"] = { "name":BMMechStructure.MODULE, "total":2, "level":3 };
+9070: _loc6_["module3"] = { "name":BMMechStructure.MODULE, "total":3, "level":5 };
+9075: _loc6_["module4"] = { "name":BMMechStructure.MODULE, "total":4, "level":8 };
+9080: _loc6_["module5"] = { "name":BMMechStructure.MODULE, "total":5, "level":11 };
+9085: _loc6_["module6"] = { "name":BMMechStructure.MODULE, "total":6, "level":12 };
+9090: _loc6_["module7"] = { "name":BMMechStructure.MODULE, "total":7, "level":13 };
+9095: _loc6_["module8"] = { "name":BMMechStructure.MODULE, "total":8, "level":14, "hide":true
+9101: _loc6_[BMMechStructure.PERK] = { "name":BMMechStructure.PERK, "total":1, "level":4 };
+##### levelUpDB
+9190: return false;
+9191: }
+9192: }
+9193: 
+9194: public function updateLevelUpDB(param1:Object) : void
+9195: {
+9196: var _loc2_:Number = NaN;
+9197: var _loc3_:Number = NaN;
 9198: this.levelUpDB = new Array();
+9199: _loc2_ = 0;
+9200: for each(_loc3_ in param1)
+9201: {
+9202: _loc2_++;
 9203: this.levelUpDB[_loc2_] = _loc3_;
-10510: _loc2_.XP = 1;
-10535: _loc2_.XP = param1.friendData.XP;
-12217: this.guestSharedObject.data.profile.XP = guestProfile.XP;
-12346: _loc2_.XP = _loc3_.XP;
-##### 9060-9108
-9060: _loc6_["module1"] = {
-9061: "name":BMMechStructure.MODULE,
-9062: "total":1,
-9063: "level":2
-9064: };
-9065: _loc6_["module2"] = {
-9066: "name":BMMechStructure.MODULE,
-9067: "total":2,
-9068: "level":3
-9069: };
-9070: _loc6_["module3"] = {
-9071: "name":BMMechStructure.MODULE,
-9072: "total":3,
-9073: "level":5
-9074: };
-9075: _loc6_["module4"] = {
-9076: "name":BMMechStructure.MODULE,
-9077: "total":4,
-9078: "level":8
-9079: };
-9080: _loc6_["module5"] = {
-9081: "name":BMMechStructure.MODULE,
-9082: "total":5,
-9083: "level":11
-9084: };
-9085: _loc6_["module6"] = {
-9086: "name":BMMechStructure.MODULE,
-9087: "total":6,
-9088: "level":12
-9089: };
-9090: _loc6_["module7"] = {
-9091: "name":BMMechStructure.MODULE,
-9092: "total":7,
-9093: "level":13
-9094: };
-9095: _loc6_["module8"] = {
-9096: "name":BMMechStructure.MODULE,
-9097: "total":8,
-9098: "level":14,
-9099: "hide":true
-9100: };
-9101: _loc6_[BMMechStructure.PERK] = {
-9102: "name":BMMechStructure.PERK,
-9103: "total":1,
-9104: "level":4
-9105: };
-9106: this.createEquipmentUnlockedDB(_loc6_);
-9107: _loc7_ = new Array();
-9108: _loc7_.push("a55"," anal","anal "," anus","anus ","ar5e","arrse","arse","ass","fukka","asshole","assholes","asswhole","a_s_s","b!tch","b00bs","b17ch");
-##### уровень в верхней панели и начисления по всему коду
-managers/BMDataManager.as:2576: this.myProfile.XP -= param1.xp;
-managers/BMDataManager.as:6673: this.myProfile.XP += _loc6_.xp;
-managers/BMDataManager.as:12217: this.guestSharedObject.data.profile.XP = guestProfile.XP;
-managers/BMDataManager.as:12219: this.guestSharedObject.data.profile.level = guestProfile.level;
-managers/BMSocketManager.as:5762: playerProfile.XP = $data.playerProfile.XP;
-managers/BMSocketManager.as:5763: playerProfile.level = $data.playerProfile.level;
-managers/BMSocketManager.as:6519: dataM.myProfile.XP += param1.xp;
+9204: }
+9205: this.LEVEL_MAX = _loc2_;
+9206: }
+9207: 
+9208: public function getTokenPackageByID(param1:uint) : BMTokenPackage
+9209: {
+##### где применяется новый уровень и что в верхней панели
+managers/BMDataManager.as:12194: var guestProfile:BMPlayerProfile = null;
+managers/BMDataManager.as:12212: guestProfile = this["player" + this.LOCAL_PLAYER_ID + "Profile"];
+managers/BMDataManager.as:12236: if(guestProfile.missionCurrentMechStats != null)
+managers/BMLevelUpManager.as:49: _loc3_.lastLevel = _loc3_.level = param1.newLevel;
 managers/BMSocketManager.as:6529: dataM.myProfile.level = param1.levelUpData.newLevel;
-managers/BMTutorialManager.as:1030: public function calcLevelUp(param1:int) : BMLevelUpData
-screens/BMScreenBattle.as:7589: this.finishBattleVSComputerSuccess(_loc2_,_loc3_,_loc6_,_loc7_,null,_loc1_.ladderProgress,tutorialM.calcLevelUp(_loc3_));
-screens/missionBaseMap/BMScreenMissionBaseMap.as:4217: dataM.myProfile.XP += param2;
-screens/missionBaseMap/BMScreenMissionBaseMap.as:4747: this.missionCompletedSuccess(_loc2_,tutorialM.calcLevelUp(_loc4_));
+data/BMLevelUpData.as:24: this.newLevel = param4;
+data/BMLevelUpData.as:31: return new BMLevelUpData(new BMRewardData(param1.reward),param1.battleCreditsMax,param1.inventorySlots,param1.newLevel);
+data/BMLevelUpData.as:77: if(this.reward != null && this.reward.hasContent || this.newLevel > 0 || this.battleCreditsMax > 0 || this.inventorySlots > 0)
+screens/levelUp/BMScreenLevelUpNew.as:86: this._additionalPrizes = dataM.getEquipmentUnlockedListAtLevel(this._data.newLevel);
+screens/levelUp/BMScreenLevelUpNew.as:107: this.mcLvl.text = this._data.newLevel.toString();
+screens/levelUp/BMScreenLevelUpNew.as:139: if(this._data.newLevel > 99)
+screens/levelUp/BMScreenLevelUpNew.as:143: else if(this._data.newLevel > 9)
