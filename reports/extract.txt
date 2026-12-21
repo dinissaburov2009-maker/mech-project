@@ -1,93 +1,13 @@
-ВЫЗОВ managers/BMDataManager.as:2014: this.loadSharedObjectGuestData();   <<< public function initializeLocalMode() : void
-ВЫЗОВ managers/BMDataManager.as:2023: this.createPlayerData(this.LOCAL_PLAYER_ID,"initializeLocalMode");   <<< public function initializeLocalMode() : void
-ВЫЗОВ managers/BMDataManager.as:2038: this.createPlayerData(this.ONLINE_PLAYER_ID);   <<< public function initializeOnlineMode() : void
-ВЫЗОВ managers/BMDataManager.as:2383: public function createPlayerData(param1:Number, param2:String = "") : void   <<< public function createPlayerData(param1:Number, param2:String = "") : void
-ВЫЗОВ managers/BMDataManager.as:4154: this.createPlayerData(_loc1_,"startBattleVSComputer");   <<< private function startBattleVsComputer_phase2() : *
-ВЫЗОВ managers/BMDataManager.as:11676: this.createPlayerData(_loc4_,"screenReplay");   <<< public function unpackReplay(param1:Number) : void
-##### managers/BMDataManager.as:12317
-private function loadSharedObjectGuestData() : void
-12319: var _loc1_:uint = 0;
-12320: var _loc2_:BMPlayerProfile = null;
-12321: var _loc3_:Object = null;
-12322: var _loc4_:uint = 0;
-12323: var _loc5_:Date = null;
-12324: var _loc6_:Object = null;
-12325: var _loc7_:Number = NaN;
-12326: if(this.guestSharedObjectExists)
-12328: this["playerData" + this.LOCAL_PLAYER_ID + "Inventory"] = {};
-12329: this["player" + this.LOCAL_PLAYER_ID + "playerItemIDCounter"] = 1;
-12330: _loc1_ = 0;
-12331: while(_loc1_ < this.guestSharedObject.data.items.length)
-12333: _loc6_ = this.guestSharedObject.data.items[_loc1_];
-12334: _loc7_ = 0;
-12335: if(_loc6_.power != null)
-12337: _loc7_ = Number(_loc6_.power);
-12339: this.addInventoryItem(this.LOCAL_PLAYER_ID,this["playerData" + this.LOCAL_PLAYER_ID + "Inventory"],_loc6_.itemID,_loc6_.equipped,_loc6_.equipmentType,_loc6_.equipmentID,_loc6_.colo
-12340: _loc1_++;
-12342: _loc2_ = this["player" + this.LOCAL_PLAYER_ID + "Profile"];
-12343: _loc3_ = this.guestSharedObject.data.profile;
-12344: _loc2_.gold = _loc3_.gold;
-12345: _loc2_.totalGoldGained = _loc3_.totalGoldGained;
-12346: _loc2_.XP = _loc3_.XP;
-12347: _loc2_.totalXPGained = _loc3_.totalXPGained;
-12348: _loc2_.level = _loc3_.level;
-12349: _loc2_.lastLevel = _loc2_.level;
-12350: _loc2_.battlesVSComputer = _loc3_.battlesVSComputer;
-12351: _loc2_.winsVSComputer = _loc3_.winsVSComputer;
-12352: if(_loc3_.ladderWins != null)
-12354: _loc2_.campaignWins = _loc3_.ladderWins;
-12356: if(_loc3_.campaignWins != null)
-12358: _loc2_.campaignWins = _loc3_.campaignWins;
-12360: if(_loc3_.ladderLosesStreak != null)
-12362: _loc2_.campaignLosesStreak = _loc3_.ladderLosesStreak;
-12364: if(_loc3_.campaignLosesStreak != null)
-12366: _loc2_.campaignLosesStreak = _loc3_.campaignLosesStreak;
-12368: if(_loc3_.tutorialLevel != null)
-12370: _loc2_.tutorialLevel = _loc3_.tutorialLevel;
-12371: if(tutorialM.isTutorialActive() == false)
-12373: this.tutorialSkipped = true;
-12376: if(_loc3_.premiumAccountTime != null)
-12378: this.premiumAccountTime = _loc3_.premiumAccountTime;
-12380: if(_loc3_.tokens != null)
-12382: _loc2_.tokens = _loc3_.tokens;
-12384: if(_loc3_.freePackages != null)
-12386: if(_loc3_.freePackages != "")
-12388: _loc2_.setFreePackages(_loc3_.freePackages);
-12391: else
-12393: _loc2_.setFreePackages(this.FREE_PACKAGES_DEFAULT_STRING);
-12395: if(_loc3_.playerName != null)
-12397: _loc2_.playerName = _loc3_.playerName;
-12399: else
-12401: _loc2_.playerName = getGeneralText("guest");
-12403: _loc2_.missionCurrentMechID = 1;
-12404: _loc2_.mission_layout = _loc3_.mission_layout;
-12405: if(_loc2_.mission_layout != "")
-12407: _loc2_.currentStoryID = BMSinglePlayerManager.STORY_ID_CAMPAIGN_1V1;
-12408: _loc2_.mission_mechStats[0] = new BMMissionMechStats();
-12409: _loc2_.missionCurrentMechStats.hp = _loc3_.mission_hp;
-12410: _loc2_.missionCurrentMechStats.energy = _loc3_.mission_energy;
-12411: _loc2_.missionCurrentMechStats.energyRegeneration = _loc3_.mission_energyRegeneration;
-12412: _loc2_.missionCurrentMechStats.heat = _loc3_.mission_heat;
-12413: _loc2_.missionCurrentMechStats.heatCooling = _loc3_.mission_heatCooling;
-12414: _loc2_.missionCurrentMechStats.bullets = _loc3_.mission_bullets;
-12415: _loc2_.missionCurrentMechStats.rockets = _loc3_.mission_rockets;
-12417: _loc2_.mission_startingPosition = _loc3_.mission_startingPosition;
-12418: _loc2_.mission_playerPosition = _loc3_.mission_startingPosition;
-12419: _loc2_.mission_themeID = _loc3_.mission_themeID;
-12420: _loc2_.mission_flag = _loc3_.mission_flag;
-12421: _loc2_.mission_rows = _loc3_.mission_rows;
-12422: _loc2_.mission_columns = _loc3_.mission_columns;
-12423: _loc2_.mission_gold = _loc3_.mission_gold;
-12424: _loc2_.mission_difficulty = _loc3_.mission_difficulty;
-12425: _loc2_.mission_colorID = _loc3_.mission_colorID;
-12426: if(_loc3_.mission_progress != null)
-ВЫЗОВ managers/BMSocketManager.as:1425: dataM.createPlayerData(dataM.player2PlayerID,"socketManager - BMM_BATTLE_STARTING_BATTLE");   <<< private function gotData(param1:BGSocketEvent) : void
-ВЫЗОВ managers/BMSocketManager.as:5386: dataM.campaignMissionRewardsRepository = new BMMissionDefinitionRepository(param1.general.campaignMissionsData);   <<< private function doGetInitialData_setGeneralParameters(param1:Object) : void
-##### mobiles/BMPlayerProfile.as:1499
-public function getCurrentMission(param1:uint = 0) : BMWorldMapLocationData
-1501: return dataM.singlePlayerM.getSpecificMissionDB(param1,this._currentMissionSlot);
-##### data/BMMissionDefinitionRepository.as:123
-public function getMissionEnemyPowerRating(param1:uint, param2:uint, param3:uint) : uint
-125: var _loc4_:Array = this.missionEnemyPowerRating[param1][param2];
-126: return _loc4_[param3];
-ВЫЗОВ screens/BMScreenInspectPlayer.as:751: dataM.createPlayerData(dataM.INSPECT_PLAYER_ID,"screenInspectPlayer - displayPlayerMech");   <<< private function displayPlayerMech() : void
+managers/BMDataManager.as:2303:            _loc3_ = this.campaignMissionRewardsRepository.getMissionEnemyPowerRating(this.myProfile.currentStoryID,_loc6_.campaignID,this.myProfile.currentMissionMode);
+managers/BMDataManager.as:2308:               _loc9_ = this.campaignMissionRewardsRepository.getMissionDifficultyMultiplier(this.myProfile.currentStoryID,_loc6_.campaignID,this.myProfile.currentMissionMode,this.myProfile
+managers/singlePlayer/BMSinglePlayerManager.as:668:         var _loc7_:uint = this.dataM.campaignMissionRewardsRepository.getMissionEnemyPowerRating(param1,param2,param4) + _loc6_;
+managers/singlePlayer/BMSinglePlayerManager.as:877:                        _loc9_ = this.dataM.campaignMissionRewardsRepository.getMissionClanBossTickets(_loc6_,_loc7_,_loc8_);
+managers/singlePlayer/BMSinglePlayerManager.as:1151:         return this.dataM.campaignMissionRewardsRepository.getMissionFirstClearRewardTokens(param1,param2,param3);
+managers/singlePlayer/BMSinglePlayerManager.as:1156:         return this.dataM.campaignMissionRewardsRepository.getMissionClanBossTickets(param1,param2,param3);
+managers/singlePlayer/BMSinglePlayerManager.as:1161:         var _loc4_:Object = this.dataM.campaignMissionRewardsRepository.getMissionBoxFragmentsData(param1,param2,param3);
+managers/singlePlayer/BMSinglePlayerManager.as:1171:         var _loc4_:Object = this.dataM.campaignMissionRewardsRepository.getMissionBoxFragmentsData(param1,param2,param3);
+managers/singlePlayer/BMSinglePlayerManager.as:1203:         return this.dataM.campaignMissionRewardsRepository.getMissionDifficultyMultiplier(param1,param2,param3,param4);
+screens/missionBaseMap/BMScreenMissionBaseMap.as:3066:         var _loc5_:int = int(dataM.campaignMissionRewardsRepository.getMissionBattleCreditsCost(this.storyID,_loc2_,_loc1_,_loc4_));
+screens/worldMap/BMScreenMissionWorldMap.as:1354:         return dataM.campaignMissionRewardsRepository.getMissionBattleCreditsCost(this.storyID,_loc3_.campaignID,param2,_loc3_.difficulty);
+screens/missionDifficulty/BMScreenMissionDifficulty.as:529:         var _loc3_:uint = dataM.campaignMissionRewardsRepository.getMissionBattleCreditsCost(this.storyID,_loc2_.campaignID,this._selectedTab,_loc1_);
+screens/missionDifficulty/BMScreenMissionDifficulty.as:571:         return dataM.campaignMissionRewardsRepository.getMissionRewards(this.storyID,_loc2_.campaignID,param1);
