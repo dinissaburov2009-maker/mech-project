@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Вся логика CI здесь (редактирует Claude через коннектор). YAML только запускает этот файл.
 # Два коммита в tools/ подряд не делать: параллельные запуски конфликтуют при git push.
+# Workflow не следит за scripts/: после правки scripts/patch_code.py нужен коммит в tools/.
 set -u
 mkdir -p reports out ffdec flex
 touch out/.keep
