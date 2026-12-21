@@ -1,6 +1,6 @@
 # ПРОМТ v8 — Mech Project (оригинальный Super Mechs, офлайн, полный контроль)
 
-Актуальный промт. `HANDOFF_v6.md` и `v7` устарели, читать их не нужно.
+Актуальный промт (обновлён 21.12.2026 после первого боя). `HANDOFF_v6.md` и `v7` устарели, читать их не нужно.
 
 ## Кто и что
 Пользователь: **только телефон и планшет, ПК нет**. Пиши по-русски, на «ты», неформально, коротко, по одному шагу. Он быстро перегружается: при куче проблем давай короткий приоритетный список. Не выдумывай, непроверенное помечай «не проверено». Большие файлы целиком не читай.
@@ -14,32 +14,38 @@
 - Исходники AS3: `extracted/bmmClientCC/scripts/net/battleMechsMulti/`. Оригиналы SWF: `raw_assets/`.
 
 ## Как работает сборка (РАБОТАЕТ)
-Коммит в `tools/**` → Actions (`analyze.yml`) → `tools/ci.sh` → коммит `reports/` и `out/` (занимает несколько минут).
-- Код игры НЕ перекомпилируется. Заглушки AS3 собираются Apache Flex `mxmlc` отдельно и вшиваются DoABC-тегом перед кодом игры → `out/patched.swf`.
-- `tools/build_patched.py` — основные заглушки (AppsFlyer, distriqt Application/Permissions/GoogleIdentity, flash.desktop.*, InvokeEvent), интерфейсы из пула констант ABC (`пакет:Интерфейс`), вшивание.
-- `tools/stubs_more.py` — выполняет build_patched.py и добавляет: автозаглушки всех остальных distriqt/kin (константы и методы из исходников), `flash.filesystem.File/FileMode/FileStream`, Device, SoftKeyboard. `ci.sh` запускает именно его.
-- Отчёты: `reports/build_patched.txt` (ошибки компилятора и `exit=`), `reports/stub_usage.txt` (что игра вызывает у заглушек).
-- **Тест:** https://dinissaburov2009-maker.github.io/mech-project/patched.html → «Запустить SWF» → «Копировать лог». Берёт свежий SWF из raw.githubusercontent, ресурсы из `raw_assets/`, одинаковые строки лога не больше 2 раз.
+Коммит в `tools/**` или `patches/**` → Actions (`analyze.yml`) → `tools/ci.sh` → коммит `reports/` и `out/`.
+- **Ловушка:** `scripts/**` сборку НЕ запускает. После правки `scripts/patch_code.py` сделай отдельный коммит в `tools/ci.sh` (например, поменяй комментарий).
+- Через ~5 минут открой `reports/build_patched.txt`: должны быть `exit=0`, `patch_exit=0` и ненулевое число мест у каждой правки. Ждать можно через `sleep 290` в bash.
+- `tools/build_patched.py` + `tools/stubs_more.py` — заглушки AS3 (mxmlc), вшиваются DoABC-тегом → `out/patched.swf`. Классов сейчас 62.
+- `scripts/patch_code.py` — правки байткода в `out/patched.swf`:
+  1. `Capabilities.languages[0]` → `Capabilities.language`;
+  2. `BMLoginManager.doLogIn` → без сервера, через 2 с `onExternalSignInFailed` → экран «новый / существующий игрок»;
+  3. строка `cacheAsBitmapMatrix` → `cacheAsBitmap` (бой зависал в `BMFlyingNumber`, ошибка #1056). Свойство задано как `this["..."]`, поэтому меняется строка в пуле констант.
+- **Тест:** https://dinissaburov2009-maker.github.io/mech-project/patched.html → «Запустить SWF» → «Копировать лог». Свежий SWF из raw.githubusercontent, ресурсы из `raw_assets/`, `generalLibraryExt.swf` подменяется перехватом fetch, одинаковые строки лога не больше 2 раз.
 - Pages сам не пересобирается после коммитов Actions (только после обычных коммитов).
 
-## Где сейчас (21.12.2026)
-Проверено на телефоне: игра проходит конструктор, addedToStage, ready, грузит **все библиотеки** (general, items1–3, sounds), поднимает языки, DataManager, экраны, начинает логин.
+## Где сейчас
+**Проверено на телефоне:** все библиотеки грузятся (включая generalLibraryExt), вход без сервера, NEW PLAYER, комикс, выдача предметов, мастерская, начало первого боя с ботом. Первый удар прошёл, потом бой завис на цифре урона.
 
-Ошибки последнего проверенного лога: `Core` не определён (BMDataManager.initialize), `InAppBillingEvent`, `IronSource`, `flash.filesystem.File` (loadGeneralLibraryExtension).
-Под них залит `stubs_more.py`. **Сборка с ним ещё НЕ проверена** (ни компиляция, ни запуск). Первым делом открой `reports/build_patched.txt`: должны быть строки «автозаглушка …», «классов:» заметно больше 20 и `exit=0`.
+**Залито, НЕ проверено на телефоне:** правка 3 (зависание боя). Сборка прошла, мест 1.
+
+В логе есть `Socket Error` (`game.supermechs.com:944`, после NEW PLAYER) — игре пока не мешает, не трогали.
 
 ## Дальше по порядку
-1. Убедиться, что сборка прошла, получить от пользователя новый лог, чинить оставшиеся ошибки заглушек.
-2. **Офлайн.** Клиент делает `authenticate` на `https://supermechs.com/services/amfphp/gateway.php`, ответа нет → screenLostConnection, а кнопка там падает (`BMScreensManager.resetClient`, #1009). Нужно вести в гостевой режим: `BMScreenWelcomeBackground.playingAsGuest()` → `dataM.initializeLocalMode()` → `proceedToGuestMode()` (файл читается целиком нормально). Изучить `BMLoginManager.startLoginFlow`: когда показывается экран «новый/существующий игрок». Код игры пока не правили; если без правки не обойтись, нужен патч ABC или FFDec (стоит в Actions, `-replace`/`-importScript`, не проверено).
-3. Обход регистрации после туториала: `completeLocalTutorialCheck()` → `createServerGeneratedUser()` (BMTutorialManager) вырезать.
-4. Проверить источник предметов (`dataM.itemsDB`); при нехватке — фанатские данные `Enegg/Item-packs` (формат другой).
-5. Идея для ускорения (не делали): запускать Ruffle без экрана в Actions (puppeteer + Chromium) и читать лог самому.
+1. Получить лог: доигрывается ли бой до конца. Ошибки #1056 / #1069 обычно значат AIR-свойство, которого нет в Ruffle.
+2. Пройти туториал/кампанию дальше, чинить по логу.
+3. Проверить, сохраняется ли прогресс гостя после перезагрузки страницы (`saveGuestData`, SharedObject). Вход заменён, поэтому это под вопросом.
+4. Обход регистрации после туториала: `completeLocalTutorialCheck()` → `createServerGeneratedUser()` (BMTutorialManager) вырезать.
+5. Проверить источник предметов (`dataM.itemsDB`); при нехватке — фанатские данные `Enegg/Item-packs` (формат другой).
+6. Идея для ускорения (не делали): запускать Ruffle без экрана в Actions (puppeteer + Chromium) и читать лог самому.
 
 ## Известное про офлайн-логику
 - `BMRemoteManager.useSocket()` = `loginM.isConnected && !tutorialM.isTutorialActive()`, иначе почти всё считается локально (бой, покупки, гача, сохранение мехов).
 - Бот (`BMComputerManager`) считается в клиенте. Туториал полностью локальный, сохранение в SharedObject (`saveGuestData`).
+- `LOG IN` («уже есть аккаунт») без сервера не нужен и не проверялся.
 
 ## Правила работы
-- Один файл за коммит. Чужое без просьбы не менять; тест-страницы и `tools/` можно.
+- Один файл за коммит. Чужое без просьбы не менять; тест-страницы, `tools/` и `scripts/patch_code.py` можно.
 - Нужен файл от пользователя — проси прислать в чат.
 - Юридических оговорок не повторяй.
