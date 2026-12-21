@@ -47,7 +47,7 @@ exit=0
 правка cacheAsBitmapMatrix: мест 1
 правка перетаскивания в мастерской: 1
 patch_exit=0
-правка надевания по касанию: 1
-tap_exit=0
+правка замка слотов корпуса и ног: 1
+unlock_exit=0
 метки мастерской: 11 ['onInventoryItemDown', 'dragItem', 'dropItemAtClosestEquipment', 'equipItem', 'refreshAfterEquip', 'onInventoryItemUp', 'onSlotUp', 'onMechItemHitAreaUp', 'onDragItemHitAreaUp', 'onDragMouseLeave', 'stopDraggingItem']
 trace_exit=0
