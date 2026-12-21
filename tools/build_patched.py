@@ -127,6 +127,101 @@ def usage_report():
             out.write("%s  (%s)\n" % (k, ", ".join(sorted(found[k])[:3])))
 
 
+def u30(b, p):
+    v = shift = 0
+    while True:
+        c = b[p]
+        p += 1
+        v |= (c & 127) << shift
+        shift += 7
+        if not c & 128 or shift > 28:
+            return v, p
+
+
+def interface_members(abc):
+    """Из пула констант ABC: обращения вида 'пакет:Интерфейс::член'."""
+    p = 4
+    for _ in range(2):  # int, uint
+        n, p = u30(abc, p)
+        for _ in range(max(n - 1, 0)):
+            _, p = u30(abc, p)
+    n, p = u30(abc, p)
+    p += 8 * max(n - 1, 0)
+    n, p = u30(abc, p)
+    strings = [""]
+    for _ in range(max(n - 1, 0)):
+        size, p = u30(abc, p)
+        strings.append(abc[p:p + size].decode("utf-8", "replace"))
+        p += size
+    n, p = u30(abc, p)
+    spaces = [""]
+    for _ in range(max(n - 1, 0)):
+        name, p = u30(abc, p + 1)
+        spaces.append(strings[name])
+    n, p = u30(abc, p)
+    sets = [[]]
+    for _ in range(max(n - 1, 0)):
+        count, p = u30(abc, p)
+        items = []
+        for _ in range(count):
+            x, p = u30(abc, p)
+            items.append(spaces[x])
+        sets.append(items)
+    n, p = u30(abc, p)
+    found = {}
+    for _ in range(max(n - 1, 0)):
+        kind = abc[p]
+        p += 1
+        nss, name = [], ""
+        if kind in (0x07, 0x0D):
+            ns, p = u30(abc, p)
+            x, p = u30(abc, p)
+            nss, name = [spaces[ns]], strings[x]
+        elif kind in (0x09, 0x0E):
+            x, p = u30(abc, p)
+            s, p = u30(abc, p)
+            nss, name = sets[s], strings[x]
+        elif kind in (0x0F, 0x10, 0x1B, 0x1C):
+            _, p = u30(abc, p)
+        elif kind == 0x1D:
+            _, p = u30(abc, p)
+            count, p = u30(abc, p)
+            for _ in range(count):
+                _, p = u30(abc, p)
+        for ns in nss:
+            if ":" in ns and ns.startswith(("com.distriqt.", "org.kin.")):
+                found.setdefault(ns, set()).add(name)
+    return found
+
+
+def make_interfaces():
+    """Интерфейсы Application ANE: объект-пустышка должен их реализовать."""
+    found = {}
+    for code, _, data in read_swf(SRC_SWF)[2]:
+        if code == 82:
+            data = data[data.index(b"\0", 4) + 1:]
+        if code in (72, 82):
+            for k, v in interface_members(data).items():
+                found.setdefault(k, set()).update(v)
+    app = DQ + "application.Application"
+    for ns in sorted(found):
+        members = sorted(found[ns])
+        print("интерфейс", ns, members)
+        if not ns.startswith(DQ + "application"):
+            continue
+        pkg, name = ns.split(":")
+        full, impl = pkg + "." + name, "stubs.Impl" + name
+        CLASSES[full] = "package %s {\npublic interface %s {\n%s}\n}\n" % (
+            pkg, name, "".join("function %s(...a):*;\n" % m for m in members))
+        CLASSES[impl] = "package stubs {\nimport %s;\npublic class Impl%s implements %s {\n%s}\n}\n" % (
+            full, name, name,
+            "".join("public function %s(...a):*{return null;}\n" % m for m in members))
+        for member, prop in (("setDisplayMode", "display"), ("init", "keyboard")):
+            if member in members:
+                CLASSES[app] = CLASSES[app].replace(
+                    "s.%s={%s:Svc.noop}" % (prop, member), "s.%s=new %s()" % (prop, impl))
+
+
 def fetch(urls, path):
     for u in urls:
         try:
@@ -148,13 +243,14 @@ def compile_stubs():
     open(STUBS + "/StubsMain.as", "w").write(
         "package {\nimport flash.display.Sprite;\n%spublic class StubsMain extends Sprite {\n"
         "public function StubsMain(){var a:Array=[%s];}\n}\n}\n"
-        % (imports, ",".join(c.rpartition(".")[2] for c in CLASSES)))
+        % (imports, ",".join(CLASSES)))
     if not os.path.isdir(SDK):
         fetch(SDK_URLS, WORK + "/sdk.tar.gz")
         tarfile.open(WORK + "/sdk.tar.gz").extractall(WORK)
     pg = WORK + "/playerglobal.swc"
     if not os.path.exists(pg):
         fetch([PG_URL], pg)
+    sys.stdout.flush()
     subprocess.run(
         ["java", "-jar", SDK + "/lib/mxmlc.jar", "+flexlib=" + SDK + "/frameworks",
          "-load-config=", "-external-library-path=" + pg, "-target-player=30.0",
@@ -205,5 +301,6 @@ def inject():
 
 
 usage_report()
+make_interfaces()
 compile_stubs()
 inject()
