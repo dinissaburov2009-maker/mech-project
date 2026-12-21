@@ -22,4 +22,23 @@ java -version >> reports/ffdec_status.txt 2>&1
 # 3) Заглушки + out/patched.swf
 python3 tools/stubs_more.py > reports/build_patched.txt 2>&1
 echo "exit=$?" >> reports/build_patched.txt
+
+# 4) Вырезки функций из больших файлов, чтобы не читать их целиком
+python3 - > reports/extract.txt 2>&1 <<'EOF'
+import re
+base = "extracted/bmmClientCC/scripts/net/battleMechsMulti/managers/"
+want = {"BMDataManager": ["initializePerUserSharedObject", "initializeLocalMode"],
+        "BMLoginManager": ["startLoginFlow", "doDisconnectFlow"]}
+for cls, names in want.items():
+    lines = open(base + cls + ".as", encoding="utf-8", errors="replace").read().split("\n")
+    for name in names:
+        for i, line in enumerate(lines):
+            if re.search(r"function %s\(" % name, line):
+                print("===== %s.%s (строка %d)" % (cls, name, i + 1))
+                print(line)
+                for body in lines[i + 1:i + 250]:
+                    if re.match(r"\s*(public|private|protected|override|internal)\b.*function ", body):
+                        break
+                    print(body)
+EOF
 echo "ci.sh завершён" >> reports/ffdec_status.txt
