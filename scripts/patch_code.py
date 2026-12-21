@@ -57,7 +57,9 @@ def parse(abc):
     r = Reader(abc, 4)
     for _ in range(2):
         r.many(max(r.u() - 1, 0))
-    r.p += 8 * max(r.u() - 1, 0)
+    # отдельной строкой: в "r.p += ... r.u()" Python берёт r.p до чтения числа
+    doubles = max(r.u() - 1, 0)
+    r.p += 8 * doubles
     strings = [""]
     for _ in range(max(r.u() - 1, 0)):
         size = r.u()
