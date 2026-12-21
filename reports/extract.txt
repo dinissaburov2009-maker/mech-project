@@ -1,17 +1,5 @@
-ВЫЗОВ managers/BMDataManager.as:7808: this.updateLevelUpDB(_loc2_);   <<< public function createGeneralDataBases() : void
-##### managers/BMDataManager.as:9194
-public function updateLevelUpDB(param1:Object) : void
-9196: var _loc2_:Number = NaN;
-9197: var _loc3_:Number = NaN;
-9198: this.levelUpDB = new Array();
-9199: _loc2_ = 0;
-9200: for each(_loc3_ in param1)
-9202: _loc2_++;
-9203: this.levelUpDB[_loc2_] = _loc3_;
-9205: this.LEVEL_MAX = _loc2_;
-ВЫЗОВ managers/BMSocketManager.as:5699: dataM.updateLevelUpDB($data.experience);   <<< private function doGetInitialData_settingsAndProfile(param1:Object) : void
-##### managers/BMTutorialManager.as:145
-public function completeLocalTutorialCheck() : void
+##### BMTutorialManager.as 145-175
+145: public function completeLocalTutorialCheck() : void
 147: if(this.canCompleteLocalTutorialForRegisteredUser())
 149: this.completeLocalTutorialForRegisteredUser();
 151: else if(this.canCreateServerGeneratedUser())
@@ -19,12 +7,31 @@ public function completeLocalTutorialCheck() : void
 155: this.askUserToRegisterAfterTutorial();
 157: else
 159: this.createServerGeneratedUser();
-ВЫЗОВ managers/BMTutorialManager.as:159: this.createServerGeneratedUser();   <<< public function completeLocalTutorialCheck() : void
-ВЫЗОВ managers/BMTutorialManager.as:941: this.completeLocalTutorialCheck();   <<< private function handleTutorialPlayerNameSelected(param1:String) : *
-ВЫЗОВ managers/BMTutorialManager.as:957: this.createServerGeneratedUser();   <<< private function handleScreenClosedWhileWaitingForUserToRegisterAfterTutorial(param1:Strin
-##### managers/BMTutorialManager.as:961
-private function createServerGeneratedUser() : void
-963: this._addGuestDataToNextConnection = true;
-964: this._guestGenerateUserActive = true;
-965: screensM.screenConfirmation.displayQuestionOrNotification("pleaseWait");
-966: BMLoginManager.gi().doExternalLogin(LoginServices.GENERATED_USER,"",dataM.installationData.deviceId);
+164: public function isTutorialActive() : Boolean
+166: var _loc1_:Boolean = false;
+167: if(this.getTutorialDestination(true) != BMTutorialManager.TUTORIAL_DESTINATION_NONE)
+169: _loc1_ = true;
+171: return _loc1_;
+174: public function setTutorialLevel(param1:Number, param2:String = "", param3:Boolean = false) : void
+##### BMTutorialManager.as 920-960
+921: public function hangerUpgradeClicked() : void
+923: if(this.isTutorialActive())
+925: this.setTutorialLevel(BMTutorialManager.TUTORIAL_LEVEL_MISSION3);
+926: this._upgrade_forceTargetItemID = 0;
+927: this._upgrade_forceSourceItemIDs = new Array();
+931: public function doChooseName() : void
+933: dataM.myProfile.playerName = NameGenerator.GenerateName();
+934: screensM.screenConfirmation.displayQuestionOrNotification("changePlayerName_tutorial",-1,-1,this.handleTutorialPlayerNameSelected);
+937: private function handleTutorialPlayerNameSelected(param1:String) : *
+939: dataM.myProfile.playerName = param1;
+940: this.setTutorialLevel(BMTutorialManager.TUTORIAL_LEVEL_COMPLETED);
+941: this.completeLocalTutorialCheck();
+944: private function askUserToRegisterAfterTutorial() : void
+946: this._addGuestDataToNextConnection = true;
+947: BMLoginManager.gi().startLoginAsFlow(LoginAsFlowTypes.SAVE_PROGRESS);
+948: this.screenClosedToken = BMPubSub.sub(BMPubSub.MESSAGE_SCREEN_CLOSED,this.handleScreenClosedWhileWaitingForUserToRegisterAfterTutorial);
+951: private function handleScreenClosedWhileWaitingForUserToRegisterAfterTutorial(param1:String, param2:Object) : void
+953: if(param2.screen == BMScreensManager.SCR_WELCOME_LOGIN_WARNING && BMLoginManager.gi().loginAsFlowType == LoginAsFlowTypes.NONE)
+955: BMPubSub.remove(this.screenClosedToken);
+956: this.screenClosedToken = 0;
+957: this.createServerGeneratedUser();
