@@ -9,6 +9,6 @@
 public class NativeApplication extends EventDispatcher {
              ^
 
-/home/runner/work/mech-project/mech-project/flex/stubs.swf (3172 bytes)
+/home/runner/work/mech-project/mech-project/flex/stubs.swf (3171 bytes)
 OK: out/patched.swf вшито блоков: 1 классов: 20
 exit=0
