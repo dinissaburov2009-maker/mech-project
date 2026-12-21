@@ -25,6 +25,8 @@ realFetch('ruffle-test.html',{cache:'no-store'}).then(function(r){return r.text(
   h=h.split("var base=url.indexOf('/')>=0?url.slice(0,url.lastIndexOf('/')+1):'';").join("var base='raw_assets/';");
   // одинаковые строки пишем в лог не больше 2 раз
   h=h.split("s=clean(s);").join("s=clean(s); var seen=window.__seen||(window.__seen={}), k='#'+s; if((seen[k]=(seen[k]||0)+1)>2) return;");
+  // палец над игрой не должен прокручивать страницу, иначе браузер обрывает перетаскивание
+  h=h.split('</style>').join('  #stage,#stage ruffle-player{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}\n</style>');
   document.open(); document.write(h); document.close();
 }).catch(function(e){document.body.textContent='Ошибка: '+e.message});
 </script>
