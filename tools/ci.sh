@@ -2,6 +2,7 @@
 # Вся логика CI здесь (редактирует Claude через коннектор). YAML только запускает этот файл.
 # Два коммита в tools/ подряд не делать: параллельные запуски конфликтуют при git push.
 # Workflow не следит за scripts/: после правки scripts/patch_code.py нужен коммит в tools/.
+# В отчёте reports/build_patched.txt должны быть и exit=0, и patch_exit=0.
 set -u
 mkdir -p reports out ffdec flex
 touch out/.keep
