@@ -26,6 +26,8 @@
   <button id="go">Запустить SWF</button>
   <input id="swf" value="raw_assets/bmmClientCC.swf" aria-label="SWF">
   <input id="fv" placeholder="FlashVars: a=1&b=2 (необязательно)" aria-label="FlashVars">
+  <button id="patch">Патч + запуск</button>
+  <input id="pn" value="AppsFlyerInterface" aria-label="Какие классы убрать из SymbolClass (через запятую)">
   <button id="copy">Копировать лог</button>
   <button id="eruda">Консоль (eruda)</button>
 </div>
@@ -114,25 +116,100 @@
 <script src="https://unpkg.com/@ruffle-rs/ruffle" onerror="document.getElementById('st').className='bad';document.getElementById('st').textContent='Не загрузился Ruffle с unpkg. Проверь интернет.'"></script>
 <script>
 (function(){
-  function start(){
-    if(!window.RufflePlayer||!window.RufflePlayer.newest){
-      console.error('Ruffle ещё не загружен'); return;
-    }
-    window.__st.start();
-    var url=document.getElementById('swf').value.trim();
-    var fv=document.getElementById('fv').value.trim();
-    var params={};
+  function parseParams(){
+    var fv=document.getElementById('fv').value.trim(), params={};
     fv.split('&').forEach(function(p){ if(!p) return; var i=p.indexOf('='); params[decodeURIComponent(i<0?p:p.slice(0,i))]=i<0?'':decodeURIComponent(p.slice(i+1)); });
+    return params;
+  }
+  function mount(){
     var stage=document.getElementById('stage'); stage.innerHTML='';
     document.getElementById('log').innerHTML='';
     var player=window.RufflePlayer.newest().createPlayer();
     stage.appendChild(player);
+    player.addEventListener('loadedmetadata',function(){console.log('SWF: метаданные получены',JSON.stringify(player.metadata||{}))});
+    return player;
+  }
+  function start(){
+    if(!window.RufflePlayer||!window.RufflePlayer.newest){ console.error('Ruffle ещё не загружен'); return; }
+    window.__st.start();
+    var url=document.getElementById('swf').value.trim();
+    var params=parseParams();
+    var player=mount();
     var base=url.indexOf('/')>=0?url.slice(0,url.lastIndexOf('/')+1):'';
     console.log('Загрузка',url,'base=',base,'params=',JSON.stringify(params));
     player.load({url:url, base:base, allowScriptAccess:true, parameters:params});
-    player.addEventListener('loadedmetadata',function(){console.log('SWF: метаданные получены',JSON.stringify(player.metadata||{}))});
   }
+
+  // ---- патч SWF в браузере: убрать записи SymbolClass с заданными именами ----
+  function mkTag(code,data){
+    var n=data.length, short=n<63, hl=short?2:6, out=new Uint8Array(hl+n);
+    var dv=new DataView(out.buffer);
+    if(short){dv.setUint16(0,(code<<6)|n,true);}
+    else{dv.setUint16(0,(code<<6)|63,true);dv.setUint32(2,n,true);}
+    out.set(data,hl); return out;
+  }
+  async function inflate(u8){
+    var s=new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate'));
+    return new Uint8Array(await new Response(s).arrayBuffer());
+  }
+  async function patchSwf(url,names){
+    var r=await fetch(url); if(!r.ok) throw new Error('HTTP '+r.status);
+    var buf=new Uint8Array(await r.arrayBuffer());
+    var sig=String.fromCharCode(buf[0],buf[1],buf[2]);
+    console.log('Формат SWF:',sig,'версия',buf[3],'размер',buf.length);
+    var body;
+    if(sig==='FWS') body=buf.subarray(8);
+    else if(sig==='CWS') body=await inflate(buf.subarray(8));
+    else throw new Error('Формат '+sig+' (LZMA) не поддержан патчером');
+    var nbits=body[0]>>3, p=Math.ceil((5+4*nbits)/8)+4;
+    var dv=new DataView(body.buffer,body.byteOffset,body.byteLength);
+    var chunks=[body.subarray(0,p)], removed=[], tags=0, symTags=0, dec=new TextDecoder();
+    while(p<body.length){
+      var h=dv.getUint16(p,true), code=h>>6, len=h&63, hl=2;
+      if(len===63){len=dv.getUint32(p+2,true);hl=6;}
+      var ds=p+hl, end=ds+len; tags++;
+      if(code===76){
+        symTags++;
+        var data=body.subarray(ds,end), n=data[0]|(data[1]<<8), q=2, keep=[];
+        for(var i=0;i<n;i++){
+          var id=data[q]|(data[q+1]<<8), e=q+2; while(data[e]!==0) e++;
+          var nm=dec.decode(data.subarray(q+2,e)), ent=data.subarray(q,e+1);
+          if(names.some(function(x){return x&&nm.indexOf(x)>=0})) removed.push(id+' → '+nm); else keep.push(ent);
+          q=e+1;
+        }
+        var tl=2; keep.forEach(function(b){tl+=b.length});
+        var nd=new Uint8Array(tl); nd[0]=keep.length&255; nd[1]=keep.length>>8;
+        var o=2; keep.forEach(function(b){nd.set(b,o);o+=b.length});
+        chunks.push(mkTag(76,nd));
+      }else chunks.push(body.subarray(p,end));
+      p=end; if(code===0) break;
+    }
+    console.log('Тегов:',tags,'SymbolClass-тегов:',symTags);
+    console.log('Убрано из SymbolClass:',removed.length?removed.join('; '):'ничего не найдено');
+    var total=8; chunks.forEach(function(c){total+=c.length});
+    var out=new Uint8Array(total), odv=new DataView(out.buffer);
+    out[0]=70;out[1]=87;out[2]=83;out[3]=buf[3]; odv.setUint32(4,total,true);
+    var po=8; chunks.forEach(function(c){out.set(c,po);po+=c.length});
+    return {data:out,removed:removed};
+  }
+  async function patchRun(){
+    if(!window.RufflePlayer||!window.RufflePlayer.newest){ console.error('Ruffle ещё не загружен'); return; }
+    window.__st.start();
+    document.getElementById('log').innerHTML='';
+    var url=document.getElementById('swf').value.trim();
+    var names=document.getElementById('pn').value.split(',').map(function(s){return s.trim()}).filter(Boolean);
+    try{
+      console.log('Патч: качаю и разбираю',url,'; убрать:',names.join(', '));
+      var res=await patchSwf(url,names);
+      var base=url.indexOf('/')>=0?url.slice(0,url.lastIndexOf('/')+1):'';
+      var player=mount();
+      console.log('Запуск патченого SWF, base=',base);
+      player.load({data:res.data, base:base, allowScriptAccess:true, parameters:parseParams()});
+    }catch(e){ console.error('Патч не удался: '+(e&&e.message||e)); }
+  }
+
   document.getElementById('go').onclick=start;
+  document.getElementById('patch').onclick=patchRun;
   document.getElementById('eruda').onclick=function(){
     var s=document.createElement('script');
     s.src='https://cdn.jsdelivr.net/npm/eruda';
