@@ -3,7 +3,9 @@
 1) Capabilities.languages[0] (только AIR) -> Capabilities.language
 2) BMLoginManager.doLogIn: без сервера, через 2 с обычная ветка игры "вход не удался"
    -> экран "новый / существующий игрок".
-3) Строка "cacheAsBitmapMatrix" (только AIR, в Ruffle нет) -> "cacheAsBitmap"."""
+3) Строка "cacheAsBitmapMatrix" (только AIR, в Ruffle нет) -> "cacheAsBitmap".
+4) Мастерская: деталь из инвентаря, отпущенная левее инвентаря, надевается
+   (в Ruffle "отпустили над мехом / ячейкой" до игры не доходит)."""
 import re, struct, zlib
 
 # берём read_swf и u30 из build_patched.py без запуска сборки
@@ -184,19 +186,79 @@ def login_fix(abc):
     return abc[:start] + body + abc[end:], 1
 
 
+def drop_fix(abc):
+    """В начало BMScreenWorkshop.stopDraggingItem добавляет:
+    if (draggingM.item != null
+        && _inventoryTileList.findTileIDByTileListItemID(draggingM.item.ID) >= 0  // ещё не надета
+        && mouseX < inventoryPlaceHolder.x)
+        dropItemAtClosestEquipment();"""
+    names, classes, bodies = parse(abc)
+    traits = classes.get("BMScreenWorkshop")
+    if not traits or "stopDraggingItem" not in traits:
+        return abc, 0
+    code_of_class = b"".join(abc[bodies[m][0]:bodies[m][1]] for _, m in traits.values() if m in bodies)
+
+    def find(name):
+        # берём тот номер имени, который сам класс использует чаще всего
+        best = (0, None)
+        for i, (_, _, value) in names.items():
+            if value == name:
+                used = sum(code_of_class.count(op + enc(i)) for op in (b"\x60", b"\x66", b"\x46", b"\x4f"))
+                best = max(best, (used, i), key=lambda t: t[0])
+        if best[1] is None:
+            raise KeyError(name)
+        return best[1]
+
+    try:
+        def get(name):
+            return b"\x66" + enc(find(name))         # getproperty
+
+        this = b"\xd0"                               # getlocal0
+        item = this + get("draggingM") + get("item")
+        # (код проверки, переход "пропустить всё", если условие не выполнено)
+        checks = [
+            (item + b"\x20", 0x13),                  # == null
+            (this + get("_inventoryTileList") + item + get("ID")
+             + b"\x46" + enc(find("findTileIDByTileListItemID")) + b"\x01" + b"\x24\x00", 0x15),  # < 0
+            (this + get("mouseX") + this + get("inventoryPlaceHolder") + get("x"), 0x0C),  # !(<)
+        ]
+        call = this + b"\x4f" + enc(find("dropItemAtClosestEquipment")) + b"\x00"
+    except KeyError as e:
+        print("мастерская: не нашлось имя", e)
+        return abc, 0
+
+    prefix = call
+    for test, jump in reversed(checks):
+        prefix = test + bytes([jump]) + len(prefix).to_bytes(3, "little") + prefix
+
+    start, end, _ = bodies[traits["stopDraggingItem"][1]]
+    r = Reader(abc, start)
+    head = r.many(4)
+    length = r.u()
+    old = abc[r.p:r.p + length]
+    rest = abc[r.p + length:end]
+    if rest != b"\x00":  # таблица исключений сдвинулась бы
+        print("мастерская: у метода есть исключения, не трогаю")
+        return abc, 0
+    head[0] = max(head[0], 4)
+    body = b"".join(enc(v) for v in head) + enc(len(prefix + old)) + prefix + old + rest
+    return abc[:start] + body + abc[end:], 1
+
+
 version, head, tags = read_swf(OUT_SWF)
-parts, lang, login, air = [head], 0, 0, 0
+parts, lang, login, air, drop = [head], 0, 0, 0, 0
 for code, whole, data in tags:
     if code == 82:
         start = data.index(b"\0", 4) + 1
         abc = data[start:]
         abc, a = languages_fix(abc, parse(abc)[0])
         abc, b = login_fix(abc)
+        abc, d = drop_fix(abc)
         abc, c = air_props_fix(abc)
-        if a or b or c:
+        if a or b or c or d:
             data = data[:start] + abc
             whole = struct.pack("<HI", (82 << 6) | 63, len(data)) + data
-            lang, login, air = lang + a, login + b, air + c
+            lang, login, air, drop = lang + a, login + b, air + c, drop + d
     parts.append(whole)
 body = b"".join(parts)
 with open(OUT_SWF, "wb") as f:
@@ -204,3 +266,4 @@ with open(OUT_SWF, "wb") as f:
 print("правка languages[0]: мест", lang)
 print("правка doLogIn (вход без сервера):", login)
 print("правка cacheAsBitmapMatrix: мест", air)
+print("правка перетаскивания в мастерской:", drop)
