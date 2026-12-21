@@ -3,7 +3,7 @@
 # Два коммита в tools/ подряд не делать: параллельные запуски конфликтуют при git push.
 # Workflow не следит за scripts/: после правки scripts/patch_code.py нужен коммит в tools/.
 # В отчёте reports/build_patched.txt должны быть и exit=0, и patch_exit=0.
-# Последняя пересборка: открыт слот дрона; вырезки про уровень дрона и начисление уровня.
+# Последняя пересборка: вырезки про регистрацию после обучения.
 set -u
 mkdir -p reports out ffdec flex
 touch out/.keep
@@ -36,22 +36,28 @@ echo "trace_exit=$?" >> reports/build_patched.txt
 python3 - > reports/extract.txt 2>&1 <<'EOF'
 import os, re
 base = "extracted/bmmClientCC/scripts/net/battleMechsMulti/"
-data = open(base + "managers/BMDataManager.as", encoding="utf-8", errors="replace").read().split("\n")
-print("##### уровни открытия в таблице по умолчанию")
-for i, line in enumerate(data):
-    if re.search(r"_loc6_\[.*\] = \{", line) and 8900 < i < 9106:
-        block = " ".join(x.strip() for x in data[i:i + 5])
-        print("%d: %s" % (i + 1, block[:150]))
-print("##### levelUpDB")
-for i in range(9190, 9210):
-    print("%d: %s" % (i, data[i - 1].strip()[:160]))
-print("##### где применяется новый уровень и что в верхней панели")
+func = re.compile(r"\s*(public|private|protected|override|internal)\b.*function ")
+want = re.compile(r"function (completeLocalTutorialCheck|createServerGeneratedUser|updateLevelUpDB)\b")
+use = re.compile(r"completeLocalTutorialCheck\(|createServerGeneratedUser\(|updateLevelUpDB\(")
 for root, _, names in os.walk(base):
     for n in sorted(names):
-        if n.endswith(".as"):
-            p = os.path.join(root, n)
-            for i, line in enumerate(open(p, encoding="utf-8", errors="replace").read().split("\n")):
-                if re.search(r"\.newLevel\b|\.level = \w*[Ll]evel|guestProfile\b.*=|myProfile\.level\.toString|String\(dataM\.myProfile\.level\)|text = .*myProfile\.level", line):
-                    print("%s:%d: %s" % (p[len(base):], i + 1, line.strip()[:160]))
+        if not n.endswith(".as"):
+            continue
+        p = os.path.join(root, n)
+        lines = open(p, encoding="utf-8", errors="replace").read().split("\n")
+        name = "?"
+        for i, line in enumerate(lines):
+            if func.match(line):
+                name = line.strip()[:90]
+            if want.search(line):
+                print("##### %s:%d" % (p[len(base):], i + 1))
+                print(line.strip())
+                for j, b in enumerate(lines[i + 1:i + 70]):
+                    if func.match(b):
+                        break
+                    if b.strip() not in ("", "{", "}"):
+                        print("%d: %s" % (i + 2 + j, b.strip()[:200]))
+            elif use.search(line):
+                print("ВЫЗОВ %s:%d: %s   <<< %s" % (p[len(base):], i + 1, line.strip()[:140], name))
 EOF
 echo "ci.sh завершён" >> reports/ffdec_status.txt
