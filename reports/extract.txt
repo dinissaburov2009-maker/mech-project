@@ -1,264 +1,153 @@
-===== BMDataManager.initializePerUserSharedObject (строка 12477)
-      private function initializePerUserSharedObject() : void
+##### managers/BMDataManager.as
+===== строка 10054
+      public function createEquipmentUnlockedDB(param1:Object) : void
       {
-         var _loc1_:String = null;
-         TsLogger.log("!!! GENERAL SHARED OBJECT INITIALIZED");
-         this.perUserSharedObject = SharedObject.getLocal("superMechsGeneral");
-         if(this.perUserSharedObject.data != null)
+         var _loc2_:uint = 0;
+         var _loc3_:Object = null;
+         var _loc4_:uint = 0;
+         var _loc5_:String = null;
+         this.equipmentUnlockDB = param1;
+         this.SECOND_MECH_UNLOCK_LEVEL = this.equipmentUnlockDB["mech2"].level;
+         this.equipmentUnlockByLevelDB = new Array();
+         _loc2_ = 0;
+         for each(_loc3_ in this.equipmentUnlockDB)
          {
-            if(this.perUserSharedObject.data.lastUsername != undefined)
+            switch(_loc3_.name)
             {
-               this.perUserSharedObjectExists = true;
-               languageM.offerUserToSwitchToDetectedLanguage = false;
+               case "mech1":
+               case "mech2":
+               case "mech3":
+                  break;
+               default:
+                  if(_loc3_.level < 99)
+                  {
+                     if(_loc2_ < _loc3_.level)
+                     {
+                        _loc2_ = uint(_loc3_.level);
+                     }
+                  }
+                  break;
             }
-            if(this.perUserSharedObject.data.lastLanguageID != null)
+         }
+         _loc4_ = 1;
+         while(_loc4_ <= _loc2_)
+         {
+            this.equipmentUnlockByLevelDB[_loc4_] = {};
+            this.equipmentUnlockByLevelDB[_loc4_].sideWeapon = 0;
+            this.equipmentUnlockByLevelDB[_loc4_].topWeapon = 0;
+            this.equipmentUnlockByLevelDB[_loc4_].drone = 0;
+            this.equipmentUnlockByLevelDB[_loc4_].shield = 0;
+            this.equipmentUnlockByLevelDB[_loc4_].teleport = 0;
+            this.equipmentUnlockByLevelDB[_loc4_].charge = 0;
+            this.equipmentUnlockByLevelDB[_loc4_].harpoon = 0;
+            this.equipmentUnlockByLevelDB[_loc4_].module = 0;
+            this.equipmentUnlockByLevelDB[_loc4_].kit = 0;
+            for each(_loc3_ in this.equipmentUnlockDB)
             {
-               this.languageID = this.perUserSharedObject.data.lastLanguageID;
-            }
-            else if(this.useLanguages)
-            {
-               _loc1_ = Capabilities.language;
-               _loc1_ = Capabilities.languages[0];
-               _loc1_ = _loc1_.split("-")[0];
-               TsLogger.log(">>>>>>>>>>>>>>>>>>>> LANGUAGE CODE: " + _loc1_);
-               trace(">>>>>>>>>>>>>>>>>>>> LANGUAGE CODE: " + _loc1_);
-               if(BMLanguageManager.LANGUAGE_ID_BY_CODE[_loc1_] != null)
+               if(_loc4_ >= _loc3_.level)
                {
-                  this.recommendedLanguageID = BMLanguageManager.LANGUAGE_ID_BY_CODE[_loc1_];
+                  _loc5_ = _loc3_.name;
+                  if(this.equipmentUnlockByLevelDB[_loc4_][_loc5_] < _loc3_.total)
+                  {
+                     this.equipmentUnlockByLevelDB[_loc4_][_loc5_] = _loc3_.total;
+                  }
                }
             }
-            this.createInfoTextDB();
-            this.createBattleInterfaceToolTipDB();
-            this.clientLastLanguageID = this.languageID;
-         }
-         if(this.perUserSharedObjectExists == false)
-         {
-            this.perUserSharedObject.data.lastUsername = "";
-            this.perUserSharedObject.data.lastPassword = "";
-            this.perUserSharedObject.data.lastLanguageID = this.languageID;
-            this.perUserSharedObject.data.users = {};
-            this.flushPerUserSharedObject();
+            _loc4_++;
          }
       }
       
-===== BMDataManager.initializeLocalMode (строка 1844)
-      public function initializeLocalMode() : void
+===== строка 10111
+      public function getEquipmentUnlockByLevel(param1:uint, param2:String) : uint
       {
-         var _loc2_:Object = null;
-         var _loc3_:BMPlayerProfile = null;
-         var _loc4_:BMMissionServerToClientStats = null;
-         var _loc5_:BMMissionMechStats = null;
-         var _loc6_:uint = 0;
-         var _loc7_:uint = 0;
-         var _loc8_:Object = null;
-         this.setGameTypeAndPlayers(GAME_TYPE_TUTORIAL,GAME_SUB_TYPE_NONE,"dataManager_initializeLocalMode");
-         this.battleCreditsManager.activateMe();
-         screensM.startCurrentTimeTimer();
-         this.createProfile(this.LOCAL_PLAYER_ID,this.userName,1);
-         var _loc1_:Boolean = false;
-         if(this.clientRunningLocally && _loc1_)
+         var _loc3_:uint = 0;
+         _loc3_ = 0;
+         if(this.equipmentUnlockByLevelDB[param1] != null)
          {
-            _loc2_ = {};
-            _loc2_.name = "tutorial tester";
-            _loc2_.XP = 215;
-            _loc2_.level = 3;
-            _loc2_.gold = 8469;
-            _loc2_.winsTotal = 5;
-            _loc2_.winsVSComputer = 5;
-            _loc2_.tutorialLevel = 12;
-            _loc2_.battleCredits = 16;
-            _loc2_.mapProgress = "vv";
-            _loc2_.mission_colorID = 0;
-            _loc2_.mission_columns = 0;
-            _loc2_.mission_difficulty = 1;
-            _loc2_.mission_energy = 0;
-            _loc2_.mission_energyRegeneration = 0;
-            _loc2_.mission_heat = 0;
-            _loc2_.mission_heatCooling = 0;
-            _loc2_.mission_hp = 0;
-            _loc2_.mission_hpMax = 0;
-            _loc2_.mission_gold = 0;
-            _loc2_.mission_layout = "";
-            _loc2_.mission_loot = [];
-            _loc2_.mission_mode = 0;
-            _loc2_.mission_playerPosition = 0;
-            _loc2_.mission_progress = [];
-            _loc2_.mission_rows = 0;
-            _loc2_.mission_startingPosition = 0;
-            _loc2_.mission_themeID = 0;
-            _loc2_.mission_upgrades = [];
-            _loc2_.mission_xp = 0;
-            _loc2_.missionID = 0;
-            _loc2_.missionsCompleted = 2;
-            _loc2_.currentMissionSlot = -1;
-            _loc2_.currentMissionMode = 0;
-            _loc2_.items = new Array();
-            _loc2_.items.push({
-               "itemID":9355,
-               "playerItemID":2,
-               "equipmentID":0,
-               "equipmentType":"leg",
-               "equipped":1,
-               "power":0,
-               "weight":138
-            });
-            _loc2_.items.push({
-               "itemID":15245,
-               "playerItemID":3,
-               "equipmentID":1,
-               "equipmentType":"sideWeapon",
-               "equipped":1,
-               "power":0,
-               "weight":67
-            });
-            _loc2_.items.push({
-               "itemID":29655,
-               "playerItemID":5,
-               "equipmentID":2,
-               "equipmentType":"sideWeapon",
-               "equipped":1,
-               "power":0,
-               "weight":53
-            });
-            _loc2_.items.push({
-               "itemID":19295,
-               "playerItemID":6,
-               "equipmentID":1,
-               "equipmentType":"topWeapon",
-               "equipped":1,
-               "power":0,
-               "weight":50
-            });
-            _loc2_.items.push({
-               "itemID":9805,
-               "playerItemID":7,
-               "equipmentID":1,
-               "equipmentType":"module",
-               "equipped":1,
-               "power":0,
-               "weight":40
-            });
-            _loc2_.items.push({
-               "itemID":25607,
-               "playerItemID":8,
-               "equipmentID":0,
-               "equipmentType":"torso",
-               "equipped":1,
-               "power":800,
-               "weight":318
-            });
-            _loc2_.items.push({
-               "itemID":11555,
-               "playerItemID":9,
-               "equipmentID":0,
-               "equipmentType":"drone",
-               "equipped":1,
-               "power":0,
-               "weight":31
-            });
+            _loc3_ = uint(this.equipmentUnlockByLevelDB[param1][param2]);
          }
-         if(this.clientRunningLocally && _loc2_ != null)
+         else
          {
-            _loc3_ = this["player" + this.LOCAL_PLAYER_ID + "Profile"];
-            _loc3_.playerName = _loc2_.name;
-            _loc3_.XP = _loc2_.XP;
-            _loc3_.level = _loc2_.level;
-            _loc3_.gold = _loc2_.gold;
-            _loc3_.winsTotal = _loc2_.winsTotal;
-            _loc3_.winsVSComputer = _loc2_.winsVSComputer;
-            _loc3_.tutorialLevel = _loc2_.tutorialLevel;
-            _loc3_.battleCredits = _loc2_.battleCredits;
-            _loc3_.setMapProgress(0,_loc2_.mapProgress);
-            _loc3_.currentStoryID = BMSinglePlayerManager.STORY_ID_CAMPAIGN_1V1;
-            _loc4_ = new BMMissionServerToClientStats();
-            (_loc5_ = new BMMissionMechStats()).hp = _loc2_.mission_hp;
-            _loc5_.hpMax = _loc2_.mission_hpMax;
-            _loc5_.energy = _loc2_.mission_energy;
-            _loc5_.energyRegeneration = _loc2_.mission_energyRegeneration;
-            _loc5_.heat = _loc2_.mission_heat;
-            _loc5_.heatCooling = _loc2_.mission_heatCooling;
-            _loc5_.bullets = _loc2_.mission_bullets;
-            _loc5_.rockets = _loc2_.mission_rockets;
-            _loc4_.colorID = _loc2_.mission_colorID;
-            _loc4_.rows = _loc2_.mission_rows;
-            _loc4_.columns = _loc2_.mission_columns;
-            _loc4_.difficulty = _loc2_.mission_difficulty;
-            _loc4_.gold = _loc2_.mission_gold;
-            _loc4_.layout = _loc2_.mission_layout;
-            _loc4_.loot = _loc2_.mission_loot;
-            _loc4_.mode = _loc2_.mission_mode;
-            _loc4_.playerPosition = _loc2_.mission_playerPosition;
-            _loc4_.progress = _loc2_.mission_progress;
-            _loc4_.startingPosition = _loc2_.mission_startingPosition;
-            _loc4_.themeID = _loc2_.mission_themeID;
-            _loc4_.upgrades = _loc2_.mission_upgrades;
-            _loc4_.xp = _loc2_.mission_xp;
-            _loc4_.missionID = _loc2_.missionID;
-            _loc4_.mechsStats[0] = _loc5_;
-            _loc3_.updateMissionData(_loc4_);
-            _loc3_.missionsCompleted = _loc2_.missionsCompleted;
-            _loc6_ = uint(BMSinglePlayerManager.STORY_ID_CAMPAIGN_1V1);
-            _loc3_.setCurrentMissionSlot(_loc2_.currentMissionSlot);
-            _loc3_.setCurrentMissionMode(_loc2_.currentMissionMode);
-            this["playerData" + this.LOCAL_PLAYER_ID + "Inventory"] = {};
-            this["player" + this.LOCAL_PLAYER_ID + "playerItemIDCounter"] = 1;
-            _loc7_ = 0;
-            while(_loc7_ < _loc2_.items.length)
+            _loc3_ = uint(this.equipmentUnlockByLevelDB[this.equipmentUnlockByLevelDB.length - 1][param2]);
+         }
+         return _loc3_;
+      }
+      
+===== строка 10126
+      public function getEquipmentUnlockedListAtLevel(param1:uint) : Array
+      {
+         var _loc2_:Array = null;
+         var _loc3_:Object = null;
+         _loc2_ = new Array();
+         for each(_loc3_ in this.equipmentUnlockDB)
+         {
+            if(_loc3_.level == param1)
             {
-               _loc8_ = _loc2_.items[_loc7_];
-               this.addInventoryItem(this.LOCAL_PLAYER_ID,this["playerData" + this.LOCAL_PLAYER_ID + "Inventory"],_loc8_.itemID,_loc8_.equipped,_loc8_.equipmentType,_loc8_.equipmentID,_loc8_.colorID,_loc8_.power);
-               _loc7_++;
+               _loc2_.push(_loc3_.name);
             }
          }
-         else if(this.guestSharedObjectExists)
-         {
-            this.loadSharedObjectGuestData();
-         }
-         else
-         {
-            _loc3_ = this["player" + this.player1PlayerID + "Profile"];
-            _loc3_.gold = 4100;
-            _loc3_.battleCredits = this.battleCreditsMax;
-            this.createPlayerInventoryLocally();
-         }
-         this.createPlayerData(this.LOCAL_PLAYER_ID,"initializeLocalMode");
+         return _loc2_;
       }
       
-===== BMLoginManager.startLoginFlow (строка 142)
-      public function startLoginFlow() : void
+===== присваивания
+1863: _loc2_.level = 3;   <<< public function initializeLocalMode() : void
+1964: _loc3_.level = _loc2_.level;   <<< public function initializeLocalMode() : void
+2234: _loc5_.level = param3;   <<< public function createProfile(param1:Number, param2:String, param3:Number) : void
+3935: _loc16_.level = _loc24_;   <<< public function startBattleVSComputer(param1:String, param2:String = "", param3:Number = -1, param4:Number = -1, param5:Number = -1, param6:Function = null, param7:* = false, param8:uint = 0) : void
+3939: _loc16_.level = _loc9_.levelByItems;   <<< public function startBattleVSComputer(param1:String, param2:String = "", param3:Number = -1, param4:Number = -1, param5:Number = -1, param6:Function = null, param7:* = false, param8:uint = 0) : void
+10060: this.equipmentUnlockDB = param1;   <<< public function createEquipmentUnlockedDB(param1:Object) : void
+10179: this.equipmentUnlockDB[param1].level = Math.min(this.equipmentUnlockDB[param1].level,this.myProfile.level);   <<< public function makeSurePlayerCanEquipThisItem(param1:String, param2:uint) : void
+10198: this.equipmentUnlockDB[_loc2_].level = Math.min(this.myProfile.level,this.equipmentUnlockDB[_loc2_].level);   <<< public function makeSurePlayerCanEquipThisMech(param1:uint) : void
+10511: _loc2_.level = 1;   <<< public function addNewFriendship(param1:Number) : void
+10536: _loc2_.level = param1.friendData.level;   <<< public function addFriendship(param1:Object) : void
+12219: this.guestSharedObject.data.profile.level = guestProfile.level;   <<< public function saveGuestData(param1:String) : void
+12348: _loc2_.level = _loc3_.level;   <<< private function loadSharedObjectGuestData() : void
+##### mobiles/BMPlayerProfile.as
+===== строка 435
+      public function get level() : int
       {
-         TsLogger.log("BMLoginManager :: startLoginFlow");
-         this._loginState = STATE_LOGGING_IN;
-         this.doLogIn();
+         return this._level.value;
       }
       
-===== BMLoginManager.doDisconnectFlow (строка 335)
-      public function doDisconnectFlow() : void
+===== строка 440
+      public function set level(param1:int) : void
       {
-         TsLogger.log("BMLoginManager :: doDisconnectFlow");
-         var _loc1_:String = this._loginState;
-         this.disconnect();
-         screensM.screenBlack.unBlockOpeningScreen();
-         BMLoadingTimer.gi().hideLoading();
-         if(tutorialM.isTutorialActive())
-         {
-            screensM.forceBackToLoginScreenSub();
-            return;
-         }
-         if(!this.canAutoReLogin)
-         {
-            screensM.addIfNotOpened(BMScreensManager.SCR_LOST_CONNECTION);
-            screensM.screenLostConnection.refreshScreen();
-            return;
-         }
-         if(_loc1_ == STATE_LOGGING_IN)
-         {
-            this.startLoginFlow();
-         }
-         else
-         {
-            this.startSilentReLoginFlow();
-         }
-         ++this._disconnectCount;
+         this._level.value = param1;
       }
       
+===== строка 1327
+      public function updateLevelByItems() : void
+      {
+         var _loc2_:BMPlayerItemData = null;
+         var _loc3_:BMItemData = null;
+         var _loc5_:Number = NaN;
+         this.levelByItems = 0;
+         this.levelByItems_noLimitation = 0;
+         var _loc1_:BMPlayerData = dataM.playersData[this.playerID];
+         var _loc4_:uint = 0;
+         while(_loc4_ < _loc1_.items.length)
+         {
+            _loc2_ = _loc1_.items[_loc4_];
+            if(_loc2_.equipped == _loc1_.selectedMechID)
+            {
+               _loc3_ = dataM.itemsDB[_loc2_.itemID];
+               _loc5_ = _loc3_.level;
+               if(this.levelByItems < _loc5_)
+               {
+                  this.levelByItems = _loc5_;
+                  this.levelByItems_noLimitation = this.levelByItems;
+               }
+            }
+            _loc4_++;
+         }
+         if(this.level > dataM.advancedMatchmakingBlockLevel && this.levelByItems < dataM.advancedMatchmakingBlockLevel)
+         {
+            this.levelByItems = dataM.advancedMatchmakingBlockLevel;
+         }
+      }
+      
+===== присваивания
+342: this._level = new SafeInt();   <<< public function BMPlayerProfile()
+##### managers/BMTutorialManager.as
+===== присваивания
+1062: trace("tutorialState.level = " + dataM.myProfile.level + ";");   <<< public function printTutorialState() : void
