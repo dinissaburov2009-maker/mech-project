@@ -3,7 +3,7 @@
 # Два коммита в tools/ подряд не делать: параллельные запуски конфликтуют при git push.
 # Workflow не следит за scripts/: после правки scripts/patch_code.py нужен коммит в tools/.
 # В отчёте reports/build_patched.txt должны быть и exit=0, и patch_exit=0.
-# Последняя пересборка: замена строки cacheAsBitmapMatrix.
+# Последняя пересборка: надевание детали по касанию в туториале.
 set -u
 mkdir -p reports out ffdec flex
 touch out/.keep
@@ -27,6 +27,8 @@ python3 tools/stubs_more.py > reports/build_patched.txt 2>&1
 echo "exit=$?" >> reports/build_patched.txt
 python3 scripts/patch_code.py >> reports/build_patched.txt 2>&1
 echo "patch_exit=$?" >> reports/build_patched.txt
+python3 scripts/patch_tap.py >> reports/build_patched.txt 2>&1
+echo "tap_exit=$?" >> reports/build_patched.txt
 
 # 4) Вырезки функций из больших файлов, чтобы не читать их целиком
 python3 - > reports/extract.txt 2>&1 <<'EOF'
