@@ -1,51 +1,210 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Super Mechs — patched.swf</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090e16">
+<title>Super Mechs · Тестовая сборка</title>
+<style>
+@font-face{font-family:Captain;src:url(sorted/fonts/bmmClientCC__14_American_Captain_Eternal.woff2)}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--green:#c0fa57;--edge:#303c4e;--muted:#a9bad0}
+body{margin:0;color:#f5f8ff;background:radial-gradient(ellipse at 60% 0,#182a43,transparent 70%),#090e16;min-height:100dvh;font:15px/1.45 system-ui,sans-serif}
+main{width:min(100% - 28px,980px);margin:auto;padding:0 0 24px}
+header,nav,button,summary,.brand,#status{display:flex;align-items:center;gap:10px}
+header,nav{justify-content:space-between}
+header{height:74px}
+.brand{font:bold italic 21px Arial;letter-spacing:-.7px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.brand svg{color:var(--green);width:34px;height:34px}
+.tag,small{font:600 11px/1.5 monospace;letter-spacing:1.6px;color:var(--muted)}
+section,details{border:1px solid var(--edge);background:#121b28;border-radius:16px;overflow:hidden}
+section{box-shadow:0 16px 54px #0005}
+#stage{position:relative;background:#050911;aspect-ratio:5/3;max-height:68dvh;overflow:hidden}
+#cover{position:absolute;inset:0;background:linear-gradient(90deg,#08101ff5,#08132199 31%,transparent 69%),linear-gradient(0deg,#071322 0%,transparent 33%),url(sorted/menu_parts/images/bmmClientCC_4086.png) right max(-100px,-7vw) bottom 18% / 77% auto no-repeat,url(sorted/backgrounds/Grp_background_3.png) center/cover;display:flex;flex-direction:column;justify-content:center;align-items:start;padding:6%}
+#cover small{color:var(--green)}
+h1{font:normal clamp(78px,min(13vw,17vh),144px)/.81 Captain,Impact,sans-serif;margin:26px 0 30px;transform:skew(-7deg);text-shadow:0 5px 0 #081425}
+h1 span{color:var(--green)}
+button,summary{cursor:pointer;color:inherit;font:inherit;font-weight:650;touch-action:manipulation}
+button{border:1px solid #3c4a60;background:#202c3e;border-radius:9px;justify-content:center;padding:0 15px;min-height:44px}
+button:hover,summary:hover{filter:brightness(1.16)}
+button:active{transform:translateY(2px)}
+button:focus-visible,summary:focus-visible{outline:3px solid #68cfff;outline-offset:-3px}
+#go{background:var(--green);color:#13200c;border:none;box-shadow:0 4px #78ae27;padding:0 26px;min-height:52px;font-size:17px;font-weight:800}
+#go svg{fill:currentColor}
+nav{padding:14px 18px;flex-wrap:wrap}
+#status{font-weight:650;flex:1}
+#status:before{content:'';flex:none;width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor}
+[data-state=ready] #status{color:var(--green)}
+[data-state=busy] #status,[data-state=slow] #status{color:#ffce72}
+[data-state=error] #status{color:#ff8b89}
+#alert{background:#411c26;color:#ffd9d8;border-top:2px solid #ff6966;padding:12px 18px;overflow-wrap:anywhere}
+#alert b{display:block;color:white}
+details{margin-top:16px;background:#101823}
+summary{list-style:none;padding:17px 19px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'＋';color:var(--muted)}
+[open] summary:after{content:'−'}
+#count{margin-left:auto;color:var(--muted);font:13px monospace}
+pre{margin:0;padding:16px;background:#080e16;color:#b9c9dd;font:12px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:230px;overflow:auto}
+footer{padding:14px 2px;color:var(--muted);font-size:13px}
+ruffle-player{display:block;width:100%;height:100%;touch-action:none;user-select:none}
+[hidden]{display:none!important}
+@media(max-width:620px){
+header{height:60px}.brand{font-size:17px}.tag{font-size:10px;letter-spacing:1px}
+#stage:has(#cover){aspect-ratio:1/1.1;max-height:none}
+#cover{background-position:center,center,right -50px bottom 23%,center;background-size:cover,cover,106% auto,cover;justify-content:start;padding:7%}
+h1{font-size:clamp(60px,16vw,86px);margin:14px 0}
+#go{margin-top:auto;width:100%;min-height:46px}
+nav{padding:12px;gap:10px}#status{flex-basis:100%}nav button{flex:auto;font-size:14px;padding:0 8px}
+}
+@media(orientation:landscape) and (max-height:550px){
+main{width:100%;padding:0}header,footer{display:none}section{border:0;border-radius:0}
+#stage,#stage:has(#cover){height:calc(100dvh - 54px);max-height:none;aspect-ratio:auto}
+nav{padding:5px 12px;flex-wrap:nowrap}#status{flex:1;font-size:13px}nav button{flex:none}
+#cover{justify-content:center;padding:4%;background-size:cover,cover,63% auto,cover}
+h1{font-size:20vh;margin:12px 0}#go{width:auto;margin:0;min-height:42px}
+[data-state=error] #stage{height:calc(100dvh - 118px)}#alert{font-size:12px;padding:5px 12px;max-height:64px;overflow:auto}
+}
+</style>
 </head>
-<body>Загрузка…
+<body>
+<main data-state="idle">
+<header><div class="brand"><svg viewBox="0 0 36 36"><path d="M18 2 32 10v16L18 34 4 26V10Z"/><path fill="currentColor" stroke="none" d="M9 10l9 6 9-6v13l-4 3v-8l-5 4-5-4v8l-4-3Z"/></svg>MECH PROJECT</div><span class="tag">ТЕСТОВАЯ СБОРКА</span></header>
+<section>
+<div id="stage">
+<div id="cover">
+<small>КАМПАНИЯ &nbsp; / &nbsp; 1 × 1</small>
+<h1>SUPER<br><span>MECHS</span></h1>
+<button id="go"><svg viewBox="0 0 24 24"><path d="M6 4v16l13-8Z"/></svg>Запустить игру</button>
+</div>
+</div>
+<div id="alert" role="alert" hidden><b id="reason"></b>Скачай лог и пришли его вместе с описанием последнего действия.</div>
+<nav>
+<div id="status" role="status">Готово к запуску</div>
+<button id="restart" hidden><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>Перезапуск</button>
+<button id="download"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Скачать лог</button>
+</nav>
+</section>
+<details><summary><svg viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></svg>Журнал игры <span id="count"></span></summary><pre id="log">Здесь появятся сообщения игры.</pre></details>
+<footer>Для запуска нужен интернет. Прогресс хранится в этом браузере.</footer>
+</main>
 <script>
-// Та же ruffle-test.html, но SWF берётся свежий из репозитория (out/patched.swf), а ресурсы из raw_assets/
-var swf='out/patched.swf?t='+Date.now();
-// библиотеку с мёртвого сервера подменяем нашей копией (перехват fetch)
-var ext=new URL('raw_assets/generalLibraryExt.swf',location.href).href;
-var realFetch=window.fetch.bind(window);
-window.fetch=function(input,init){
-  var u=typeof input==='string'?input:(input&&input.url)||String(input);
-  if(u.indexOf('supermechs.com/resources/general/generalLibraryExt.swf')>=0){
-    console.log('Подмена: generalLibraryExt.swf из raw_assets');
-    return realFetch(ext);
+const $ = id => document.getElementById(id);
+const main = document.querySelector('main');
+const details = document.querySelector('details');
+const lines = [];
+let errors = 0, started = false, timer, pending = false;
+function state(name, text) {
+  if (errors && name !== 'error') return;
+  main.dataset.state = name;
+  $('status').textContent = text;
+}
+function render() {
+  pending = false;
+  $('count').textContent = lines.length ? String(lines.length) : '';
+  if (!details.open || !lines.length) return;
+  const log = $('log');
+  const follow = log.scrollTop + log.clientHeight >= log.scrollHeight - 24;
+  log.textContent = lines.slice(-100).join('\n');
+  if (follow) log.scrollTop = log.scrollHeight;
+}
+details.ontoggle = render;
+function record(text, bad = false) {
+  const clean = String(text).replace(/%c/g,'').trim();
+  if (!clean) return;
+  if (lines.length >= 100000) lines.splice(0,1000);
+  lines.push(new Date().toLocaleTimeString('ru-RU') + ' ' + clean);
+  if (!pending) {
+    pending = true;
+    setTimeout(render, 250);
   }
-  return realFetch(input,init);
-};
-// кнопка «Скачать лог»: сохраняет все строки файлом (эта функция вставляется в тестовую страницу)
-function setupDownload(){
-  var b=document.getElementById('copy');
-  b.textContent='Скачать лог';
-  b.onclick=function(){
-    var txt=(window.__full||[]).join('\n');
-    var a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob(['\ufeff'+txt],{type:'text/plain;charset=utf-8'}));
-    var d=new Date();
-    a.download='mech-log-'+('0'+d.getHours()).slice(-2)+('0'+d.getMinutes()).slice(-2)+('0'+d.getSeconds()).slice(-2)+'.txt';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){URL.revokeObjectURL(a.href)},60000);
+  if (!bad) return;
+  errors++;
+  if (errors > 1) return;
+  clearTimeout(timer);
+  const code = clean.match(/#\d{3,5}/);
+  const method = clean.match(/::(\w+)\/(\w+)\(/);
+  state('error','Ошибка' + (code ? ' ' + code[0] : ' запуска или игры'));
+  $('reason').textContent = method ? 'Сбой в ' + method[1] + '.' + method[2] :
+    clean.split('\n')[0].replace(/^ERROR\s+.*?\sError dispatching event .*?: /,'').slice(0,160);
+  $('alert').hidden = false;
+  $('restart').hidden = false;
+  if (navigator.vibrate) navigator.vibrate(140);
+}
+for (const key of ['log','info','warn','error']) {
+  const original = console[key];
+  console[key] = function(...args) {
+    original.apply(console,args);
+    if (!started) return;
+    const text = args.filter(a => typeof a !== 'string' || !/^(color|background|font-style):/.test(a))
+      .map(a => a instanceof Error ? a.stack : String(a)).join(' ');
+    record(text, key === 'error' || /^(?:%c)?ERROR\b|(?:Type|Reference|Verify|Range|Argument)Error: Error #/i.test(text));
+    if (/screenWelcomeNewExisting|screenMainMenu|screenMissionBaseMap|trackScreenView battle_SP/.test(text)) {
+      clearTimeout(timer);
+      if (main.dataset.state !== 'ready') state('ready','Игра запущена');
+    }
   };
 }
-realFetch('ruffle-test.html',{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){
-  h=h.split('value="raw_assets/bmmClientCC.swf"').join('value="'+swf+'"');
-  h=h.split("var base=url.indexOf('/')>=0?url.slice(0,url.lastIndexOf('/')+1):'';").join("var base='raw_assets/';");
-  // в файл пишем всё (до 100000 строк), на экране одинаковые строки не больше 2 раз
-  h=h.split("s=clean(s);").join("s=clean(s); var full=window.__full||(window.__full=[]); if(full.length<100000) full.push(stamp()+s); var seen=window.__seen||(window.__seen={}), k='#'+s; if((seen[k]=(seen[k]||0)+1)>2) return;");
-  // новый запуск — новый лог
-  h=h.split("document.getElementById('log').innerHTML='';").join("document.getElementById('log').innerHTML=''; window.__full=[]; window.__seen={};");
-  // палец над игрой не должен прокручивать страницу, иначе браузер обрывает перетаскивание
-  h=h.split('</style>').join('  #stage,#stage ruffle-player{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}\n</style>');
-  h=h.split('</body>').join('<script>('+setupDownload.toString()+')()<\/script>\n</body>');
-  document.open(); document.write(h); document.close();
-}).catch(function(e){document.body.textContent='Ошибка: '+e.message});
+window.addEventListener('error', e => record(e.error?.stack || e.message,true));
+window.addEventListener('unhandledrejection', e => record(e.reason?.stack || e.reason,true));
+window.RufflePlayer = {config:{logLevel:'info',letterbox:'on',unmuteOverlay:'hidden',warnOnUnsupportedContent:false,contextMenu:'off'}};
+const request = window.fetch.bind(window);
+window.fetch = async (input, options) => {
+  let url = String(input?.url || input);
+  if (url.includes('supermechs.com/resources/general/generalLibraryExt.swf')) {
+    input = new URL('raw_assets/generalLibraryExt.swf', location.href).href;
+    url = input;
+  }
+  const file = url.split('?')[0].split('/').pop();
+  const required = /\.(swf|wasm)$/i.test(file);
+  try {
+    const response = await request(input,options);
+    record(file + ' · HTTP ' + response.status,required && !response.ok);
+    return response;
+  } catch (e) {
+    record('Не удалось загрузить ' + file + ' · ' + e.message,required);
+    throw e;
+  }
+};
+$('download').onclick = () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob(['\ufeff',lines.join('\n')],{type:'text/plain;charset=utf-8'}));
+  link.download = 'mech-log-' + Date.now() + '.txt';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href),60000);
+};
+$('restart').onclick = () => location.reload();
+$('go').onclick = async () => {
+  started = true;
+  $('go').disabled = true;
+  $('restart').hidden = false;
+  state('busy','Загрузка Ruffle…');
+  record('Запуск · ' + new Date().toISOString());
+  timer = setTimeout(() => state('slow','Долгая загрузка · проверь экран'),45000);
+  try {
+    await new Promise((resolve,reject) => {
+      const script = document.createElement('script');
+      script.onload = resolve;
+      script.onerror = () => reject(new Error('Не удалось загрузить Ruffle. Проверь интернет.'));
+      script.src = 'https://unpkg.com/@ruffle-rs/ruffle@0.8.0/ruffle.js';
+      document.head.append(script);
+    });
+    state('busy','Загрузка игры…');
+    const player = window.RufflePlayer.newest().createPlayer();
+    $('stage').replaceChildren(player);
+    player.addEventListener('loadedmetadata',() => {
+      record('SWF загружен');
+      state('busy','Подготовка ресурсов…');
+    });
+    await player.load({url:'out/patched.swf?t='+Date.now(),base:'raw_assets/',allowScriptAccess:true,autoplay:'on'});
+  } catch (e) {
+    record(e.message || e,true);
+    if (e.stack) record(e.stack);
+  }
+};
 </script>
 </body>
 </html>
