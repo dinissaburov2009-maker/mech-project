@@ -3,7 +3,7 @@
 # Два коммита в tools/ подряд не делать: параллельные запуски конфликтуют при git push.
 # Workflow не следит за scripts/: после правки scripts/patch_code.py нужен коммит в tools/.
 # В отчёте reports/build_patched.txt должны быть и exit=0, и patch_exit=0.
-# Последняя пересборка: вырезки про снаряжение бота.
+# Последняя пересборка: вырезки про null в снаряжении бота.
 set -u
 mkdir -p reports out ffdec flex
 touch out/.keep
@@ -34,20 +34,30 @@ echo "trace_exit=$?" >> reports/build_patched.txt
 
 # 4) Вырезки из больших файлов, чтобы не читать их целиком
 python3 - > reports/extract.txt 2>&1 <<'EOF'
-import re
+import os, re
 base = "extracted/bmmClientCC/scripts/net/battleMechsMulti/"
 func = re.compile(r"\s*(public|private|protected|override|internal)\b.*function ")
-lines = open(base + "managers/BMDataManager.as", encoding="utf-8", errors="replace").read().split("\n")
-for i, line in enumerate(lines):
-    if re.search(r"function createComputerOpponentInventoryLocally\b", line):
-        print("##### %d" % (i + 1))
-        print(line.strip())
-        for j, b in enumerate(lines[i + 1:i + 260]):
-            if func.match(b):
-                break
-            if b.strip() not in ("", "{", "}"):
-                print("%d: %s" % (i + 2 + j, b.strip()[:200]))
-    elif "createComputerOpponentInventoryLocally(" in line:
-        print("ВЫЗОВ %d: %s" % (i + 1, line.strip()[:200]))
+want = re.compile(r"function (get )?(getCurrentMission|loadSharedObjectGuestData|getMissionEnemyPowerRating|campaignMissionRewardsRepository)\b")
+use = re.compile(r"campaignMissionRewardsRepository *=|_campaignMissionRewardsRepository\w* *=|loadSharedObjectGuestData\(|createPlayerData\(")
+for root, _, names in os.walk(base):
+    for n in sorted(names):
+        if not n.endswith(".as"):
+            continue
+        p = os.path.join(root, n)
+        lines = open(p, encoding="utf-8", errors="replace").read().split("\n")
+        name = "?"
+        for i, line in enumerate(lines):
+            if func.match(line):
+                name = line.strip()[:80]
+            if want.search(line):
+                print("##### %s:%d" % (p[len(base):], i + 1))
+                print(line.strip())
+                for j, b in enumerate(lines[i + 1:i + 110]):
+                    if func.match(b):
+                        break
+                    if b.strip() not in ("", "{", "}"):
+                        print("%d: %s" % (i + 2 + j, b.strip()[:180]))
+            elif use.search(line):
+                print("ВЫЗОВ %s:%d: %s   <<< %s" % (p[len(base):], i + 1, line.strip()[:140], name))
 EOF
 echo "ci.sh завершён" >> reports/ffdec_status.txt
