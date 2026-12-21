@@ -1,0 +1,334 @@
+# Недостающие классы (нет в SWF)
+
+Всего .as-файлов: 1584
+
+
+## A. Импортируются, но не определены в SWF (кроме flash/fl/mx): 47
+
+- `com.distriqt.extension.application.Application` — файлов: 4 (напр. net.battleMechsMulti.managers.BMClient)
+- `com.distriqt.extension.application.Device` — файлов: 2 (напр. net.battleMechsMulti.managers.BMDataManager)
+- `com.distriqt.extension.application.display.DisplayMode` — файлов: 1 (напр. net.battleMechsMulti.managers.BMClient)
+- `com.distriqt.extension.applicationrater.ApplicationRater` — файлов: 1 (напр. net.battleMechsMulti.managers.BMDataManager)
+- `com.distriqt.extension.applicationrater.events.ApplicationIDEvent` — файлов: 1 (напр. net.battleMechsMulti.managers.BMDataManager)
+- `com.distriqt.extension.applicationrater.events.ApplicationRaterEvent` — файлов: 1 (напр. net.battleMechsMulti.managers.BMDataManager)
+- `com.distriqt.extension.core.Core` — файлов: 1 (напр. net.battleMechsMulti.managers.BMDataManager)
+- `com.distriqt.extension.facebook.core.Facebook` — файлов: 1 (напр. net.tacticsoft.managers.FacebookManager)
+- `com.distriqt.extension.facebook.login.AccessToken` — файлов: 1 (напр. net.tacticsoft.managers.FacebookManager)
+- `com.distriqt.extension.facebook.login.FacebookLogin` — файлов: 1 (напр. net.tacticsoft.managers.FacebookManager)
+- `com.distriqt.extension.facebook.login.LoginConfiguration` — файлов: 1 (напр. net.tacticsoft.managers.FacebookManager)
+- `com.distriqt.extension.facebook.login.events.FacebookAccessTokenEvent` — файлов: 1 (напр. net.tacticsoft.managers.FacebookManager)
+- `com.distriqt.extension.facebook.login.events.FacebookLoginErrorEvent` — файлов: 1 (напр. net.tacticsoft.managers.FacebookManager)
+- `com.distriqt.extension.facebook.login.events.FacebookLoginEvent` — файлов: 1 (напр. net.tacticsoft.managers.FacebookManager)
+- `com.distriqt.extension.googleidentity.GoogleIdentity` — файлов: 1 (напр. net.battleMechsMulti.managers.BMGoogleGamesManager)
+- `com.distriqt.extension.googleidentity.GoogleIdentityOptions` — файлов: 1 (напр. net.battleMechsMulti.managers.BMGoogleGamesManager)
+- `com.distriqt.extension.googleidentity.GoogleIdentityOptionsBuilder` — файлов: 1 (напр. net.battleMechsMulti.managers.BMGoogleGamesManager)
+- `com.distriqt.extension.googleidentity.events.GoogleIdentityEvent` — файлов: 1 (напр. net.battleMechsMulti.managers.BMGoogleGamesManager)
+- `com.distriqt.extension.inappbilling.BillingService` — файлов: 1 (напр. net.battleMechsMulti.managers.BMAndroidStoreKitManager)
+- `com.distriqt.extension.inappbilling.ErrorCodes` — файлов: 1 (напр. net.battleMechsMulti.managers.BMAndroidStoreKitManager)
+- `com.distriqt.extension.inappbilling.InAppBilling` — файлов: 1 (напр. net.battleMechsMulti.managers.BMAndroidStoreKitManager)
+- `com.distriqt.extension.inappbilling.Product` — файлов: 1 (напр. net.battleMechsMulti.managers.BMAndroidStoreKitManager)
+- `com.distriqt.extension.inappbilling.Purchase` — файлов: 1 (напр. net.battleMechsMulti.managers.BMAndroidStoreKitManager)
+- `com.distriqt.extension.inappbilling.PurchaseRequest` — файлов: 1 (напр. net.battleMechsMulti.managers.BMAndroidStoreKitManager)
+- `com.distriqt.extension.inappbilling.events.InAppBillingEvent` — файлов: 1 (напр. net.battleMechsMulti.managers.BMAndroidStoreKitManager)
+- `com.distriqt.extension.inappbilling.events.PurchaseEvent` — файлов: 1 (напр. net.battleMechsMulti.managers.BMAndroidStoreKitManager)
+- `com.distriqt.extension.ironsource.IronSource` — файлов: 1 (напр. net.battleMechsMulti.managers.ads.BMSupersonicManager)
+- `com.distriqt.extension.ironsource.events.InterstitialAdEvent` — файлов: 1 (напр. net.battleMechsMulti.managers.ads.BMSupersonicManager)
+- `com.distriqt.extension.ironsource.events.RewardedVideoAdEvent` — файлов: 1 (напр. net.battleMechsMulti.managers.ads.BMSupersonicManager)
+- `com.distriqt.extension.notifications.AuthorisationStatus` — файлов: 1 (напр. net.battleMechsMulti.managers.notifications.BMNotificationsManager)
+- `com.distriqt.extension.notifications.Notifications` — файлов: 1 (напр. net.battleMechsMulti.managers.notifications.BMNotificationsManager)
+- `com.distriqt.extension.notifications.Service` — файлов: 1 (напр. net.battleMechsMulti.managers.notifications.BMNotificationsManager)
+- `com.distriqt.extension.notifications.builders.ChannelBuilder` — файлов: 1 (напр. net.battleMechsMulti.managers.notifications.BMNotificationsManager)
+- `com.distriqt.extension.notifications.builders.NotificationBuilder` — файлов: 1 (напр. net.battleMechsMulti.managers.notifications.BMNotificationsManager)
+- `com.distriqt.extension.notifications.events.AuthorisationEvent` — файлов: 1 (напр. net.battleMechsMulti.managers.notifications.BMNotificationsManager)
+- `com.distriqt.extension.permissions.AuthorisationStatus` — файлов: 1 (напр. net.battleMechsMulti.managers.kin.BMKinManager)
+- `com.distriqt.extension.permissions.Permissions` — файлов: 2 (напр. net.battleMechsMulti.managers.BMClient)
+- `com.distriqt.extension.permissions.events.AuthorisationEvent` — файлов: 1 (напр. net.battleMechsMulti.managers.kin.BMKinManager)
+- `org.kin.Kin` — файлов: 1 (напр. net.battleMechsMulti.utils.BMKinClient)
+- `org.kin.sdk.KinAccount` — файлов: 1 (напр. net.battleMechsMulti.utils.BMKinClient)
+- `org.kin.sdk.KinClient` — файлов: 1 (напр. net.battleMechsMulti.utils.BMKinClient)
+- `org.kin.sdk.data.Balance` — файлов: 1 (напр. net.battleMechsMulti.utils.BMKinClient)
+- `org.kin.sdk.enum.AccountStatus` — файлов: 1 (напр. net.battleMechsMulti.utils.BMKinClient)
+- `org.kin.sdk.enum.Environment` — файлов: 1 (напр. net.battleMechsMulti.utils.BMKinClient)
+- `org.kin.sdk.event.AccountBalanceEvent` — файлов: 1 (напр. net.battleMechsMulti.utils.BMKinClient)
+- `org.kin.sdk.event.AccountPaymentEvent` — файлов: 1 (напр. net.battleMechsMulti.utils.BMKinClient)
+- `org.kin.sdk.event.AccountStatusEvent` — файлов: 1 (напр. net.battleMechsMulti.utils.BMKinClient)
+
+## B. Без импорта, не найдены нигде (верхний уровень / тот же пакет): 163
+
+- `ACTION_CODE_ACTIVATE_DRONE` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_CODE_ACTIVATE_SHIELD` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_CODE_CHARGE` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_CODE_DEACTIVATE_DRONE` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_CODE_DEACTIVATE_SHIELD` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_CODE_FIRE_WEAPON` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_CODE_FIRE_WEAPON_DRONE` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_CODE_FIRE_WEAPON_LEG` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_CODE_FIRE_WEAPON_SIDE_WEAPON` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_CODE_FIRE_WEAPON_TOP_WEAPON` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_CODE_HARPOON` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_CODE_MOVE` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_CODE_MOVE_JUMP` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_CODE_MOVE_WALK` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_CODE_QUIT` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_CODE_SHUTDOWN` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_CODE_SWITCH_MECH` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_CODE_TELEPORT` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_CODE_USE_KIT` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_NAME_ACTIVATE_DRONE` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_NAME_ACTIVATE_SHIELD` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_NAME_CHARGE` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_NAME_DEACTIVATE_DRONE` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_NAME_DEACTIVATE_SHIELD` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_NAME_FIRE_WEAPON` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_NAME_HARPOON` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_NAME_MOVE` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_NAME_QUIT` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_NAME_SHUTDOWN` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_NAME_SWITCH_MECH` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_NAME_TELEPORT` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ACTION_NAME_USE_KIT` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMReplayAction)
+- `ALL_BUTTONS` — файлов: 1 (напр. net.battleMechsMulti.screens.baseBuilding.BMBaseBuildingFlowerMenu)
+- `ALL_COMPLETION_REQS` — файлов: 1 (напр. net.battleMechsMulti.screens.screensDirector.BMScreensDirectorTask)
+- `ALL_ITEMS` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMMechStructure)
+- `AP` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMBattleTurnData)
+- `AP_MAX` — файлов: 1 (напр. net.battleMechsMulti.screens.BMScreenBattle)
+- `AP_ONE` — файлов: 1 (напр. net.battleMechsMulti.screens.BMScreenBattle)
+- `Address` — файлов: 1 (напр. net.battleMechsMulti.managers.kin.BMKinManager)
+- `AppsFlyerEvent` — файлов: 2 (напр. net.battleMechsMulti.managers.BMClient)
+- `AppsFlyerInterface` — файлов: 2 (напр. net.battleMechsMulti.managers.BMClient)
+- `ArrayTweenInfo` — файлов: 1 (напр. com.greensock.plugins.EndArrayPlugin)
+- `BMM_BATTLE` — файлов: 1 (напр. net.battleMechsMulti.screens.BMScreenDebugger)
+- `BMM_BATTLE_ERROR` — файлов: 1 (напр. net.battleMechsMulti.screens.BMScreenDebugger)
+- `BMM_BATTLE_STARTING_BATTLE` — файлов: 1 (напр. net.battleMechsMulti.screens.BMScreenDebugger)
+- `BMM_BATTLE_TIMER_ENDED` — файлов: 1 (напр. net.battleMechsMulti.screens.BMScreenDebugger)
+- `BMM_BATTLE_TIMER_NOTICE` — файлов: 1 (напр. net.battleMechsMulti.screens.BMScreenDebugger)
+- `BMM_INVENTORY_BUY_EXPANSION` — файлов: 1 (напр. net.battleMechsMulti.managers.BMSocketManager)
+- `BOSS` — файлов: 1 (напр. net.battleMechsMulti.managers.singlePlayer.BMSinglePlayerManager)
+- `Boost` — файлов: 1 (напр. net.battleMechsMulti.managers.notifications.BMNotificationsManager)
+- `CATEGORIES_DATA` — файлов: 1 (напр. net.battleMechsMulti.screens.workshop.BMScreenWorkshop)
+- `COMPRESSION_NONE` — файлов: 1 (напр. deng.fzip.FZipFile)
+- `CREATE` — файлов: 1 (напр. net.battleMechsMulti.managers.BMScreensManager)
+- `CRITICAL_HIT` — файлов: 1 (напр. net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver)
+- `Called` — файлов: 1 (напр. net.battleMechsMulti.session.BMMSession)
+- `ClientIsAliveTimer` — файлов: 1 (напр. net.tacticsoft.managers.BMMSessionManager)
+- `ColorProp` — файлов: 1 (напр. com.greensock.plugins.HexColorsPlugin)
+- `Constructed` — файлов: 1 (напр. net.battleMechsMulti.session.BMMSession)
+- `Constructor` — файлов: 3 (напр. net.battleMechsMulti.managers.BMAndroidStoreKitManager)
+- `DAMAGE_SHIELD` — файлов: 1 (напр. net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver)
+- `DANGER` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `DIALOG_OUT_Y_POS` — файлов: 1 (напр. net.battleMechsMulti.mobiles.worldMap.BMWorldMapBossDialogController)
+- `DRY` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `DYNAMIC_POSITION_BUTTONS` — файлов: 1 (напр. net.battleMechsMulti.screens.baseBuilding.BMBaseBuildingFlowerMenu)
+- `Data` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLoginManager)
+- `Der` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `Deserialize` — файлов: 1 (напр. net.battleMechsMulti.data.Serializer)
+- `Diğeri` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `Dumped` — файлов: 1 (напр. net.battleMechsMulti.data.ItemDBDumper)
+- `ENERGY_DAMAGE_SHIELD` — файлов: 1 (напр. net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver)
+- `EQUIPMENT_ANIMATION_TYPES` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMMechView)
+- `EQUIPMENT_TYPES_TO_OPEN_WORKSHOP` — файлов: 1 (напр. net.battleMechsMulti.mobiles.itemComparison.BMMechEquipmentRecommender)
+- `EXTERNAL_RELOGIN` — файлов: 1 (напр. net.tacticsoft.responders.BMMSessionResponder)
+- `EXTRA_AP` — файлов: 1 (напр. net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver)
+- `El` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `Elek` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `Expected` — файлов: 1 (напр. net.battleMechsMulti.utils.BMKinClient)
+- `External` — файлов: 1 (напр. net.battleMechsMulti.utils.ExternalInterfaceWrapper)
+- `Extra` — файлов: 1 (напр. deng.fzip.FZipFile)
+- `FOR_ANDROID` — файлов: 1 (напр. net.battleMechsMulti.managers.BMClient)
+- `FREE_MECH_CHANGE` — файлов: 1 (напр. net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver)
+- `FROZ` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `Finished` — файлов: 1 (напр. net.battleMechsMulti.managers.notifications.BMNotificationsManager)
+- `First` — файлов: 1 (напр. net.battleMechsMulti.managers.notifications.BMNotificationsManager)
+- `Fiz` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `GUIDE` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMTileList)
+- `Getting` — файлов: 1 (напр. net.battleMechsMulti.managers.notifications.BMNotificationsManager)
+- `HEAT_DAMAGE_SHIELD` — файлов: 1 (напр. net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver)
+- `HP` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMBattleTurnData)
+- `HPBar` — файлов: 1 (напр. net.battleMechsMulti.screens.BMScreenBattleInterfaceTop)
+- `IGNORE_RESISTANCE` — файлов: 1 (напр. net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver)
+- `INCREASED_ENERGY_REGENERATION` — файлов: 1 (напр. net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver)
+- `INCREASED_HEAT_COOLING` — файлов: 1 (напр. net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver)
+- `ITEM_TYPES` — файлов: 1 (напр. net.battleMechsMulti.screens.hanger.upgrade.BMMassSelectionData)
+- `Instantiation` — файлов: 14 (напр. net.battleMechsMulti.managers.BMDataManager)
+- `Items` — файлов: 1 (напр. net.battleMechsMulti.data.ItemDBLoader)
+- `KNOWN_LOCALIZATION_FORMATS` — файлов: 1 (напр. net.battleMechsMulti.managers.shop.BMShopManager)
+- `KinWallet` — файлов: 1 (напр. net.battleMechsMulti.managers.kin.BMKinManager)
+- `LANGUAGE_CHINESE` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `LANGUAGE_CODE_BY_ID` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `LANGUAGE_ENGLISH` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `LANGUAGE_GERMAN` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `LANGUAGE_HUNGARIAN` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `LANGUAGE_INDIA` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `LANGUAGE_ITALIAN` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `LANGUAGE_POLISH` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `LANGUAGE_PORTUGUESE` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `LANGUAGE_RUSSIAN` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `LANGUAGE_SAUDI_ARABIA` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `LANGUAGE_SPANISH` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `LANGUAGE_TURKISH` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `LOCATIONS_THAT_DONT_NEED_TO_SUB_TO_SCREENS_STATUS_CHANGES` — файлов: 1 (напр. net.battleMechsMulti.screens.screensDirector.BMScreensDirectorTask)
+- `LOST` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `LogOutFinish` — файлов: 1 (напр. net.battleMechsMulti.managers.BMGoogleGamesManager)
+- `MANDATORY_LEGENDARY_GACHA_MACHINES` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMStarterPackData)
+- `MAXED` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `MECH_ITEMS` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMStarterPackData)
+- `MSG_ANNOUNCEMENT_PREFIX` — файлов: 1 (напр. net.battleMechsMulti.managers.chat.BMChatData)
+- `NOTIFICATION_ID_BATTLE_WAR_ROUND2_STARTED` — файлов: 1 (напр. net.battleMechsMulti.managers.clanWars.BMClanWarsLocalNotificationsHelper)
+- `NOTIFICATION_ID_BATTLE_WAR_ROUND_ENDING` — файлов: 1 (напр. net.battleMechsMulti.managers.clanWars.BMClanWarsLocalNotificationsHelper)
+- `NOTIFICATION_ID_BATTLE_WAR_ROUND_STARTED` — файлов: 1 (напр. net.battleMechsMulti.managers.clanWars.BMClanWarsLocalNotificationsHelper)
+- `NOTIFICATION_ID_JOIN_PREPARATION_ENDING` — файлов: 1 (напр. net.battleMechsMulti.managers.clanWars.BMClanWarsLocalNotificationsHelper)
+- `NOTIFICATION_ID_JOIN_PREPARATION_STARTED` — файлов: 1 (напр. net.battleMechsMulti.managers.clanWars.BMClanWarsLocalNotificationsHelper)
+- `NULL` — файлов: 1 (напр. net.battleMechsMulti.managers.BMSocketManager)
+- `OPP` — файлов: 1 (напр. net.battleMechsMulti.screens.BMScreenDebugger)
+- `ORO` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `OVERL` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `OneSignal` — файлов: 1 (напр. net.battleMechsMulti.managers.BMSocketManager)
+- `PUSH_PULL_SHIELD` — файлов: 1 (напр. net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver)
+- `Pat` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `Problems` — файлов: 1 (напр. net.battleMechsMulti.managers.quests.BMQuestData)
+- `PropertyToAddData` — файлов: 1 (напр. net.battleMechsMulti.mobiles.itemProperties.BMItemPropertiesPanel)
+- `REPAIR` — файлов: 1 (напр. net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver)
+- `REQ_TYPE_FINISH_TUTORIAL` — файлов: 1 (напр. net.battleMechsMulti.screens.contentPackLibrary.BMContentPackResolver)
+- `RESISTANCE_DRAIN_SHIELD` — файлов: 1 (напр. net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver)
+- `REWARD_TYPE_PICKUP_GOLD` — файлов: 1 (напр. net.battleMechsMulti.screens.rewards.BMScreenDisplayReward)
+- `SCAV` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `SCREEN_ORIGIN_Y_POS` — файлов: 1 (напр. net.battleMechsMulti.screens.BMScreenQuestStatusUpdate)
+- `SCR_DISPLAY_REWARD` — файлов: 1 (напр. net.battleMechsMulti.managers.BMScreensManager)
+- `SCR_MISSION_WORLD_MAP` — файлов: 1 (напр. net.battleMechsMulti.managers.BMScreensManager)
+- `SERVER` — файлов: 1 (напр. net.battleMechsMulti.managers.BMDataManager)
+- `SIL` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `SLF` — файлов: 1 (напр. net.battleMechsMulti.screens.BMScreenDebugger)
+- `SUPPORTED_COUNTRY_CODES` — файлов: 1 (напр. com.gameOfWhales.GameOfWhalesManager)
+- `Segment` — файлов: 1 (напр. com.greensock.plugins.BezierPlugin)
+- `SessionManager` — файлов: 3 (напр. net.tacticsoft.managers.BMMSessionManager)
+- `SetItems` — файлов: 1 (напр. net.battleMechsMulti.data.ItemCache)
+- `Storage` — файлов: 1 (напр. net.battleMechsMulti.data.ItemCache)
+- `SuperMechs` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `Supersonic` — файлов: 1 (напр. net.battleMechsMulti.managers.ads.BMSupersonicManager)
+- `TAB_CHAT` — файлов: 1 (напр. net.battleMechsMulti.screens.clan.BMScreenClanMenu)
+- `Team` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `The` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `Tokens` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `Tracking` — файлов: 1 (напр. skein.rest.core.ProgressTracker)
+- `UPGRADABLE_ITEM_TYPES` — файлов: 1 (напр. net.battleMechsMulti.mobiles.BMItemData)
+- `UPGRADE_HQ_STRUCTURE_TYPES` — файлов: 1 (напр. net.battleMechsMulti.screens.baseBuilding.BMScreenBaseBuildingStructureInfo)
+- `Unable` — файлов: 1 (напр. net.tacticsoft.utils.QueryString)
+- `Unknown` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLoginServicesManager)
+- `Upgrades` — файлов: 1 (напр. net.battleMechsMulti.managers.BMLanguageManager)
+- `Use` — файлов: 14 (напр. net.battleMechsMulti.managers.BMDataManager)
+- `WWW` — файлов: 1 (напр. net.battleMechsMulti.screens.BMScreenConfirmation)
+- `XPBar` — файлов: 1 (напр. net.battleMechsMulti.screens.topBar.BMScreenTopBar)
+
+## C. Встроенные flash.*/fl.*/mx.* без исходника в репо (проверить на поддержку в Ruffle): 110
+
+- `flash.crypto.generateRandomBytes` — файлов: 1
+- `flash.desktop.InvokeEventReason` — файлов: 1
+- `flash.desktop.NativeApplication` — файлов: 5
+- `flash.desktop.SystemIdleMode` — файлов: 1
+- `flash.display.Bitmap` — файлов: 29
+- `flash.display.BitmapData` — файлов: 28
+- `flash.display.BlendMode` — файлов: 4
+- `flash.display.DisplayObject` — файлов: 14
+- `flash.display.DisplayObjectContainer` — файлов: 3
+- `flash.display.FrameLabel` — файлов: 1
+- `flash.display.InteractiveObject` — файлов: 1
+- `flash.display.Loader` — файлов: 4
+- `flash.display.LoaderInfo` — файлов: 2
+- `flash.display.MovieClip` — файлов: 693
+- `flash.display.Shape` — файлов: 3
+- `flash.display.Sprite` — файлов: 232
+- `flash.display.Stage` — файлов: 11
+- `flash.display.StageQuality` — файлов: 6
+- `flash.errors.IOError` — файлов: 2
+- `flash.errors.IllegalOperationError` — файлов: 1
+- `flash.events.DataEvent` — файлов: 11
+- `flash.events.ErrorEvent` — файлов: 8
+- `flash.events.Event` — файлов: 190
+- `flash.events.EventDispatcher` — файлов: 17
+- `flash.events.FocusEvent` — файлов: 1
+- `flash.events.HTTPStatusEvent` — файлов: 8
+- `flash.events.IEventDispatcher` — файлов: 4
+- `flash.events.IOErrorEvent` — файлов: 11
+- `flash.events.InvokeEvent` — файлов: 2
+- `flash.events.KeyboardEvent` — файлов: 3
+- `flash.events.LocationChangeEvent` — файлов: 1
+- `flash.events.MouseEvent` — файлов: 80
+- `flash.events.NetStatusEvent` — файлов: 2
+- `flash.events.OutputProgressEvent` — файлов: 1
+- `flash.events.ProgressEvent` — файлов: 8
+- `flash.events.SecurityErrorEvent` — файлов: 6
+- `flash.events.SoftKeyboardEvent` — файлов: 1
+- `flash.events.TimerEvent` — файлов: 41
+- `flash.events.UncaughtErrorEvent` — файлов: 3
+- `flash.external.ExternalInterface` — файлов: 4
+- `flash.filesystem.File` — файлов: 2
+- `flash.filesystem.FileMode` — файлов: 2
+- `flash.filesystem.FileStream` — файлов: 2
+- `flash.filters.BevelFilter` — файлов: 2
+- `flash.filters.BitmapFilter` — файлов: 1
+- `flash.filters.BlurFilter` — файлов: 2
+- `flash.filters.ColorMatrixFilter` — файлов: 1
+- `flash.filters.DropShadowFilter` — файлов: 2
+- `flash.filters.GlowFilter` — файлов: 12
+- `flash.geom.ColorTransform` — файлов: 10
+- `flash.geom.Matrix` — файлов: 9
+- `flash.geom.Point` — файлов: 32
+- `flash.geom.Rectangle` — файлов: 7
+- `flash.geom.Transform` — файлов: 1
+- `flash.globalization.DateTimeFormatter` — файлов: 2
+- `flash.media.Sound` — файлов: 3
+- `flash.media.SoundChannel` — файлов: 1
+- `flash.media.SoundMixer` — файлов: 1
+- `flash.media.SoundTransform` — файлов: 3
+- `flash.media.StageWebView` — файлов: 4
+- `flash.net.FileReference` — файлов: 2
+- `flash.net.LocalConnection` — файлов: 5
+- `flash.net.NetConnection` — файлов: 1
+- `flash.net.NetworkInfo` — файлов: 1
+- `flash.net.NetworkInterface` — файлов: 1
+- `flash.net.ObjectEncoding` — файлов: 1
+- `flash.net.Responder` — файлов: 1
+- `flash.net.SharedObject` — файлов: 14
+- `flash.net.SharedObjectFlushStatus` — файлов: 2
+- `flash.net.Socket` — файлов: 1
+- `flash.net.URLLoader` — файлов: 9
+- `flash.net.URLLoaderDataFormat` — файлов: 1
+- `flash.net.URLRequest` — файлов: 19
+- `flash.net.URLRequestHeader` — файлов: 3
+- `flash.net.URLRequestMethod` — файлов: 10
+- `flash.net.URLStream` — файлов: 2
+- `flash.net.URLVariables` — файлов: 6
+- `flash.net.navigateToURL` — файлов: 2
+- `flash.net.registerClassAlias` — файлов: 2
+- `flash.system.ApplicationDomain` — файлов: 5
+- `flash.system.Capabilities` — файлов: 5
+- `flash.system.LoaderContext` — файлов: 3
+- `flash.system.Security` — файлов: 3
+- `flash.system.System` — файлов: 3
+- `flash.system.fscommand` — файлов: 1
+- `flash.text.AntiAliasType` — файлов: 2
+- `flash.text.StageText` — файлов: 1
+- `flash.text.TextField` — файлов: 279
+- `flash.text.TextFieldAutoSize` — файлов: 4
+- `flash.text.TextFormat` — файлов: 10
+- `flash.text.TextFormatAlign` — файлов: 1
+- `flash.ui.Keyboard` — файлов: 2
+- `flash.utils.ByteArray` — файлов: 28
+- `flash.utils.Dictionary` — файлов: 24
+- `flash.utils.Endian` — файлов: 2
+- `flash.utils.IDataInput` — файлов: 1
+- `flash.utils.IDataOutput` — файлов: 1
+- `flash.utils.IExternalizable` — файлов: 1
+- `flash.utils.Proxy` — файлов: 1
+- `flash.utils.Timer` — файлов: 42
+- `flash.utils.clearInterval` — файлов: 1
+- `flash.utils.clearTimeout` — файлов: 1
+- `flash.utils.describeType` — файлов: 1
+- `flash.utils.flash_proxy` — файлов: 1
+- `flash.utils.getDefinitionByName` — файлов: 3
+- `flash.utils.getQualifiedClassName` — файлов: 4
+- `flash.utils.getTimer` — файлов: 8
+- `flash.utils.setInterval` — файлов: 1
+- `flash.utils.setTimeout` — файлов: 1
+- `flash.utils.unescapeMultiByte` — файлов: 1
+

@@ -1,7 +1,24 @@
-total 72516
-drwxr-xr-x  2 runner runner     4096 Dec 21 03:42 .
-drwxr-xr-x 15 runner runner     4096 Dec 21 03:42 ..
--rw-r--r--  1 runner runner 23557555 Dec 21 03:42 ffdec_26.6.0.zip
--rw-r--r--  1 runner runner 23562408 Dec 21 03:42 ffdec_26.6.0_macosx.zip
--rw-r--r--  1 runner runner 13419851 Dec 21 03:42 ffdec_lib_26.6.0.zip
--rw-r--r--  1 runner runner 13700409 Dec 21 03:42 ffdec_lib_javadoc_26.6.0.zip
+CHANGELOG.md
+Icon.icns
+com.jpexs.decompiler.flash.metainfo.xml
+ffdec
+ffdec-cli.exe
+ffdec-cli.jar
+ffdec.bat
+ffdec.exe
+ffdec.jar
+ffdec.sh
+ffdec_26.6.0.zip
+flashlib
+icon.ico
+icon.png
+lib
+license.txt
+soleditor.bat
+soleditor.sh
+translator.bat
+translator.sh
+openjdk version "17.0.21.1" 2026-11-17
+OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
+ci.sh завершён
