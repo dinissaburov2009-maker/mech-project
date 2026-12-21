@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Мастерская: слоты корпуса, ног и дрона не считаются закрытыми по уровню.
-В начало BMScreenWorkshop.isEquipmentLocked(id, type) добавляет:
-if (type == "torso" || type == "drone" || type == "leg") return false;
+"""Две правки для офлайна.
+1) Мастерская: слоты корпуса, ног и дрона не считаются закрытыми по уровню.
+   В начало BMScreenWorkshop.isEquipmentLocked(id, type) добавляет:
+   if (type == "torso" || type == "drone" || type == "leg") return false;
+2) BMTutorialManager.createServerGeneratedUser становится пустой: после обучения
+   не регистрируемся на мёртвом сервере (иначе вечное "подождите").
 Запускать после patch_code.py."""
 import struct, zlib
 
@@ -39,18 +42,31 @@ def unlock_fix(abc):
     return abc[:start] + body + abc[end:], 1
 
 
+def register_fix(abc):
+    names, classes, bodies = parse(abc)
+    traits = classes.get("BMTutorialManager")
+    if not traits or "createServerGeneratedUser" not in traits:
+        return abc, 0
+    start, end, head = bodies[traits["createServerGeneratedUser"][1]]
+    code = b"\xd0\x30\x47"                           # getlocal0; pushscope; returnvoid
+    body = b"".join(enc(v) for v in head) + enc(len(code)) + code + enc(0)
+    return abc[:start] + body + abc[end:], 1
+
+
 version, head, tags = read_swf(OUT_SWF)
-parts, total = [head], 0
+parts, total, register = [head], 0, 0
 for code, whole, data in tags:
     if code == 82:
         start = data.index(b"\0", 4) + 1
         abc, n = unlock_fix(data[start:])
-        if n:
+        abc, m = register_fix(abc)
+        if n or m:
             data = data[:start] + abc
             whole = struct.pack("<HI", (82 << 6) | 63, len(data)) + data
-            total += n
+            total, register = total + n, register + m
     parts.append(whole)
 body = b"".join(parts)
 with open(OUT_SWF, "wb") as f:
     f.write(b"CWS" + bytes([version]) + struct.pack("<I", len(body) + 8) + zlib.compress(body, 9))
 print("правка замка слотов корпуса, ног и дрона:", total)
+print("правка регистрации после обучения:", register)
