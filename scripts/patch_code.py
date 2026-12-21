@@ -3,7 +3,7 @@
 1) Capabilities.languages[0] (только AIR) -> Capabilities.language
 2) BMLoginManager.doLogIn: без сервера, через 2 с обычная ветка игры "вход не удался"
    -> экран "новый / существующий игрок".
-3) cacheAsBitmapMatrix (только AIR, в Ruffle нет) -> чтение и запись убраны."""
+3) Строка "cacheAsBitmapMatrix" (только AIR, в Ruffle нет) -> "cacheAsBitmap"."""
 import re, struct, zlib
 
 # берём read_swf и u30 из build_patched.py без запуска сборки
@@ -153,23 +153,11 @@ def languages_fix(abc, names):
 
 
 def air_props_fix(abc):
-    """Свойства, которых нет в Ruffle. Длина кода не меняется, лишнее забивается nop."""
-    names, _, bodies = parse(abc)
-    data, total = bytearray(abc), 0
-    for i, (kind, _, name) in names.items():
-        if name != "cacheAsBitmapMatrix" or kind not in (7, 9):
-            continue
-        # setproperty/initproperty -> pop, pop; getproperty -> pop, pushnull
-        for op, new in ((b"\x61", b"\x29\x29"), (b"\x68", b"\x29\x29"), (b"\x66", b"\x29\x20")):
-            old = op + enc(i)
-            new += b"\x02" * (len(old) - 2)
-            for start, end, _head in bodies.values():
-                p = data.find(old, start, end)
-                while p >= 0:
-                    data[p:p + len(old)] = new
-                    total += 1
-                    p = data.find(old, p + len(old), end)
-    return bytes(data), total
+    """Свойство, которого нет в Ruffle. Игра задаёт его строкой this["..."], поэтому
+    меняем саму строку в пуле констант (в ABC нет смещений от начала, длину менять можно)."""
+    old, new = b"cacheAsBitmapMatrix", b"cacheAsBitmap"
+    old, new = enc(len(old)) + old, enc(len(new)) + new
+    return abc.replace(old, new), abc.count(old)
 
 
 def login_fix(abc):
@@ -203,8 +191,8 @@ for code, whole, data in tags:
         start = data.index(b"\0", 4) + 1
         abc = data[start:]
         abc, a = languages_fix(abc, parse(abc)[0])
-        abc, c = air_props_fix(abc)
         abc, b = login_fix(abc)
+        abc, c = air_props_fix(abc)
         if a or b or c:
             data = data[:start] + abc
             whole = struct.pack("<HI", (82 << 6) | 63, len(data)) + data
