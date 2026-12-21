@@ -8,6 +8,9 @@ exec(Path("scripts/patch_unlock.py").read_text().split(
 
 BASE = "674ac77a8c38f7b886ee0c9754617e2f506c777c2d3c726ae8ea79483819b142"
 GOLD, XP = 1800, 75
+GOLD_STEP, XP_STEP = 900, 35
+CAPACITY, REGEN_SECONDS, BASE_COST = 16, 300, 2
+FIRST_CLEAR, REFILL_PRICE = 5, 20
 D, M = "BMDataManager", "BMScreenMissionBaseMap"
 R = "BMMissionDefinitionRepository"
 hexbytes = bytes.fromhex
@@ -60,25 +63,124 @@ def patch(abc):
             raise ValueError(value)
         return b'\x25' + enc(value)
 
+    # Public multinames in the fingerprinted ABC. Use the same values for
+    # previews, mission creation, refill and the original guest profile.
+    def get(i):
+        return b'\x66'+enc(i)
+
+    def put(i):
+        return b'\x61'+enc(i)
+
+    def call(i, argc=0, void=False):
+        return (b'\x4f' if void else b'\x46')+enc(i)+enc(argc)
+
+    this = b'\xd0'
+    dm = b'\x60'+enc(5509)
+    profile = dm+get(7282)
+    manager = dm+get(6937)
+    credits = profile+get(507)
+    tokens = profile+get(506)
+    capacity = number(CAPACITY)
+    interval = number(REGEN_SECONDS)
+    last = dm+get(7028)
+    # Whole Unix seconds, independent of server time and frame rate.
+    now = hexbytes('5d 50 4a 50 00')+call(20205)+number(1000)+b'\xa3\x74'
+    save_profile = dm+string('createMissionLocally')+call(7509,1,True)
+    mode = profile+get(9271)
+
+    def scaled(base, step, difficulty):
+        return number(base)+difficulty+number(step)+b'\xa2\xa0'
+
+    def price(difficulty):
+        return number(BASE_COST)+difficulty+b'\xa0'
+
+    def timer(_):
+        # local2 = now, local3 = elapsed, local4 = whole points.
+        # Save the timestamp alongside the balance on every profile write.
+        # A reload recalculates from that pair without duplicating points.
+        stamp = dm+b'\xd2'+put(7028)
+        reset = stamp+this+interval+put(9893)+b'\x47'
+        body = b'\xd0\x30'+profile+jump(1,0x11)+b'\x47'+now+b'\xd6'
+        for condition, skip in [(credits+capacity,0x15), (last+number(0),0x17),
+                                (last+b'\xd2',0x16)]:
+            body += condition+jump(len(reset),skip)+reset
+        body += b'\xd2'+last+b'\xa1\xd7'
+        body += this+interval+b'\xd3'+interval+b'\xa4\xa1'+put(9893)
+        body += b'\xd3'+interval+jump(1,0x18)+b'\x47'
+        body += b'\xd3'+interval+b'\xa3\x74\x63\x04'
+        increment = (dm+last+b'\x62\x04'+interval+b'\xa2\xa0'+put(7028)
+                     +this+credits+b'\x62\x04\xa0'+call(9259,1,True)+b'\x47')
+        full = stamp+this+capacity+call(9259,1,True)+b'\x47'
+        return body+credits+b'\x62\x04\xa0'+capacity+jump(len(full),0x15)+full+increment
+
+    energy_class = 'BMBattleCreditsManager'
+    edit(energy_class,'battleCreditsTimerHandler',timer,6)
+    for key, value in [('battleCreditsMax',capacity),('secondsForNewBattleCredit',interval)]:
+        edit(energy_class,key,lambda z: b'\xd0\x30'+value+b'\x48',2)
+
+    def refill(z):
+        # A full tank or insufficient funds must never spend tokens or
+        # navigate to the online store. setBattleCredits notifies the UI.
+        cost = dm+get(7046)
+        close = z[70:75]
+        if close != this+call(13324,0,True):
+            raise ValueError('Unexpected refill screen')
+        guard = close+b'\x47'
+        return (b'\xd0\x30'+credits+capacity+jump(len(guard),0x15)+guard
+                +tokens+cost+jump(len(guard),0x18)+guard
+                +profile+tokens+cost+b'\xa1'+put(506)
+                +profile+tokens+put(9075)+dm+now+put(7028)
+                +manager+capacity+call(9259,1,True)+save_profile+b'\x47')
+    edit('BMScreenFillBattleCredits','onRefillButtonHit',refill,6)
+
+    def enter(z):
+        # The first three slots are free until the mode picker is unlocked.
+        # Both normal selection and auto-start go through this guard.
+        cost = price(mode)
+        deny = this+call(15560,0,True)+b'\x47'
+        charge = credits+cost+jump(len(deny),0x18)+deny
+        stamp = dm+now+put(7028)
+        charge += credits+capacity+jump(len(stamp),0x15)+stamp
+        charge += manager+credits+cost+b'\xa1'+call(9259,1,True)
+        guard = dm+get(6907)+call(1199)+jump(len(charge),0x12)+charge
+        # Preserve hasClanBossReward, local creation and the replay flag.
+        # No branch in this method spans either insertion point.
+        return z[:89]+guard+z[89:211]+save_profile+z[211:]
+    edit('BMScreenMissionWorldMap','enterMission',enter,7)
+    # Save once, after the new map and its progress flag have both been set.
+    def create(z):
+        # updateMissionData copies mode and theme from the stats object.
+        # Without these assignments a paid Hard/Insane run becomes Normal.
+        stats, owner = hexbytes('62 0f'), hexbytes('62 04')
+        setup = stats+owner+get(9271)+put(1876)+stats+b'\xd3'+put(488)
+        return z[:-17]+setup+z[-17:-9]+b'\x47'
+    edit(D,'createMissionLocally',create)
+
+    # Persist clearMissionData even on abort, before the map transition.
+    edit(M,'exitScreenSub',lambda z: z[:12]+save_profile+z[12:])
+
     # Construct an empty repository. Local getters use the same amounts as settlement.
     init = b'\xd0\x5d' + enc(1714) + b'\x4a' + enc(1714) + b'\x00\x61' + enc(7127)
     # Preserve the four guest thresholds. Add provisional levels through 50.
     levels = [0,100,200,500] + [500+500*i for i in range(1,47)]
     init += b'\xd0'+b''.join(map(number,levels))+b'\x56'+enc(len(levels))+b'\x4f'+enc(7410)+b'\x01'
+    init += this+capacity+put(529)+this+interval+put(7047)+this+number(REFILL_PRICE)+put(7046)
     edit(D, 'initializeLocalMode', lambda z: z[:2]+init+z[2:], len(levels)+1)
     for manager, method in [('BMSocketManager','doSocketConnection'),
                             ('BMSocketManager','reconnect'), ('BMMSocketManager','connect')]:
         edit(manager, method, lambda z: b'\xd0\x30\x47')
-    reward = string('gold')+number(GOLD)+string('xp')+number(XP)+b'\x55\x02'
+    reward = (string('gold')+scaled(GOLD,GOLD_STEP,b'\xd3')
+              +string('xp')+scaled(XP,XP_STEP,b'\xd3')+b'\x55\x02')
     limits = string('min')+reward+string('max')+reward+b'\x55\x02'
     for key, value in {
         'Rewards': b'\x5d'+enc(76)+limits+b'\x4a'+enc(76)+b'\x01',
-        'BattleCreditsCost': number(0), 'EnemyPowerRating': number(1),
-        'FirstClearRewardTokens': number(0), 'DifficultyMultiplier': number(1),
+        'BattleCreditsCost': price(b'\xd3'), 'EnemyPowerRating': number(1),
+        'FirstClearRewardTokens': number(FIRST_CLEAR), 'DifficultyMultiplier': number(1),
         'ClanBossTickets': number(0), 'BoxFragmentsData': b'\x20',
     }.items():
-        edit(R, 'getMission'+key, lambda z: b'\xd0\x30'+value+b'\x48', 9)
+        edit(R, 'getMission'+key, lambda z: b'\xd0\x30'+value+b'\x48', 12)
 
+    # Crates also need createAvailableUpgrades after the tutorial.
     # Select the guest path only at these call sites. Do not restart the tutorial.
     test = hexbytes('46 b5 43 00')  # callproperty isTutorialActive, 0
     local = hexbytes('29 26 02 02')  # pop receiver, push true
@@ -91,7 +193,6 @@ def patch(abc):
             edit(cls, method, lambda z: z.replace(test, local))
     # Damage spread uses local RNG only. Leave the tutorial HP floor disabled.
     edit('BMScreenBattle', 'fireLocallyCalculations', lambda z: z.replace(test, local, 1))
-    # Crates choose an upgrade locally, so createAvailableUpgrades must run after the tutorial too.
     edit(M, 'destroyMapObject', lambda z: z.replace(test, local, 1))
     # Resolve abort locally with zero loot. Chain tiles already pass through destroyMapObject.
     edit(M, 'abortingMission', lambda z: z[:-12]+hexbytes('d0 24 00 24 00 20 4f')+enc(14502)+b'\x03\x47', 4)
@@ -121,19 +222,28 @@ def patch(abc):
     def settle(z):
         # Keep tutorial intact. Completed slots ('v') must be re-entered as
         # replay ('r') before another payout. A duplicate just ends the animation.
-        check = z[687:693]+hexbytes('d0 66 f3 71 46')+enc(9265)+hexbytes('01 60 2c 66')+enc(17408)
+        progress = profile+this+get(14579)+call(9265,1)+hexbytes('60 2c')
+        check = progress+get(17408)
         def item(key, amount):
-            return string('type')+string(key)+string('amount')+number(amount)+b'\x55\x02'
-        loot = item('gold', GOLD)+item('xp', XP)+hexbytes('56 02 d6')+number(XP)+hexbytes('74 63 04')
+            return string('type')+string(key)+string('amount')+amount+b'\x55\x02'
+        # Only a first clear earns tokens. The existing reward converter
+        # applies all three amounts before missionCompletedSuccess saves.
+        xp = scaled(XP,XP_STEP,mode)
+        first = number(FIRST_CLEAR)
+        token_amount = (progress+get(17410)+jump(len(first)+4,0x14)
+                        +first+jump(len(number(0)))+number(0))
+        loot = (item('gold',scaled(GOLD,GOLD_STEP,mode))+item('xp',xp)
+                +item('tokens',token_amount)+hexbytes('56 03 d6')+xp+hexbytes('74 63 04'))
         # Original ++missionsCompleted and missionCompletedSuccess(loot, calcLevelUp(xp)).
         payout = loot+z[687:728]
         block = check+jump(len(payout)+4,0x13)+payout+jump(5)+code_flag
         return z[:732]+pad(block,1015-732)+z[1015:]
     code_flag = hexbytes('d0 26 68 84 70')
-    edit(M, 'missionCompletedHandler', settle, 8)
+    edit(M, 'missionCompletedHandler', settle, 12)
 
     # SharedObject.profile is dynamic, guestProfile is a typed BMPlayerProfile.
-    fields = [9101, 9143, 9125]  # missionsCompleted, mission_xp, currentStoryID
+    # Completed count, pending XP, story, mode and the two extra 1v1 maps.
+    fields = [9101, 9143, 9125, 9271, 9115, 9116]
     def save(z):
         extra = b''.join(z[1464:1479]+b'\x66'+enc(i)+b'\x61'+enc(i) for i in fields)
         return extend_at(z,1464,1486,extra)
@@ -144,14 +254,22 @@ def patch(abc):
         return (profile+b'\xd0'+profile+b'\x66'+enc(1944)+b'\x46'+enc(7565)+b'\x01\x61'+enc(319)
                 +profile+profile+b'\x66'+enc(319)+b'\x61'+enc(9079))
 
+    def victory_stats():
+        p = this+get(7282)
+        return (sync_level(p)+p+p+get(9090)+p+get(9171)+b'\xa0'+put(9090)
+                +p+p+get(9091)+p+get(9173)+b'\xa0'+put(9091))
+
     # Update the level before writing the post-tutorial victory save.
     edit(D, 'missionCompletedSuccess', lambda z: extend_at(
-        z, 496, 505, sync_level(hexbytes('d0 66 f2 38')), before=True))
+        z, 496, 505, victory_stats(), before=True))
 
     def load(z):
         extra = b''
         for i in fields:
             assignment = b'\xd2\xd3\x66'+enc(i)+b'\x61'+enc(i)
+            if i == 9271:
+                assignment = (b'\xd2\xd3'+get(i)+call(9272,1,True)
+                              +b'\xd2\xd3'+get(i)+put(9148))
             extra += b'\xd3\x66'+enc(i)+b'\x20'+jump(len(assignment),0x13)+assignment
         # Read mission_playerPosition instead of mission_startingPosition.
         z = z[:706]+enc(21691)+z[709:]
@@ -160,6 +278,7 @@ def patch(abc):
         completed = (b'\xd2\xd2\x66'+enc(9125)+b'\x46'+enc(9265)+b'\x01\x60\x2c\x66'
                      +enc(17408)+jump(len(clear),0x14)+clear)
         extra += b'\xd2\x66'+enc(1870)+jump(len(completed),0x12)+completed
+        extra += b'\xd2\xd2'+get(506)+put(9075)
         return extend_at(z,1017,1027,extra+sync_level(b'\xd2'))
     edit(D, 'loadSharedObjectGuestData', load)
     for start, end, body in sorted(changes, reverse=True):
