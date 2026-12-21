@@ -9,9 +9,12 @@
 <script>
 // Та же ruffle-test.html, но SWF берётся свежий из репозитория (out/patched.swf), а ресурсы из raw_assets/
 var swf='https://raw.githubusercontent.com/dinissaburov2009-maker/mech-project/main/out/patched.swf?t='+Date.now();
+var ext=new URL('raw_assets/generalLibraryExt.swf',location.href).href;
 fetch('ruffle-test.html',{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){
   h=h.split('value="raw_assets/bmmClientCC.swf"').join('value="'+swf+'"');
   h=h.split("var base=url.indexOf('/')>=0?url.slice(0,url.lastIndexOf('/')+1):'';").join("var base='raw_assets/';");
+  // библиотеку с мёртвого сервера подменяем нашей копией
+  h=h.split("contextMenu:'off'").join("contextMenu:'off', urlRewriteRules:[[/^https:\\/\\/supermechs\\.com\\/resources\\/general\\/generalLibraryExt\\.swf.*$/,'"+ext+"']]");
   // одинаковые строки пишем в лог не больше 2 раз
   h=h.split("s=clean(s);").join("s=clean(s); var seen=window.__seen||(window.__seen={}), k='#'+s; if((seen[k]=(seen[k]||0)+1)>2) return;");
   document.open(); document.write(h); document.close();
