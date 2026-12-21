@@ -42,12 +42,6 @@ public dynamic class FileStream extends EventDispatcher {
 /home/runner/work/mech-project/mech-project/flex/stubs.swf (9761 bytes)
 OK: out/patched.swf вшито блоков: 1 классов: 62
 exit=0
-Traceback (most recent call last):
-  File "/home/runner/work/mech-project/mech-project/scripts/patch_code.py", line 182, in <module>
-    abc, a = languages_fix(abc, parse(abc)[0])
-                                ~~~~~^^^^^
-  File "/home/runner/work/mech-project/mech-project/scripts/patch_code.py", line 76, in parse
-    names[i] = (kind, ns, strings[x])
-                          ~~~~~~~^^^
-IndexError: list index out of range
-patch_exit=1
+правка languages[0]: мест 1
+правка doLogIn (вход без сервера): 1
+patch_exit=0
