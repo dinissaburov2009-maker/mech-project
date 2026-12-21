@@ -19,6 +19,6 @@ java -version >> reports/ffdec_status.txt 2>&1
 (java -Djava.awt.headless=true -jar ffdec/ffdec.jar -help 2>&1 | head -300) > reports/ffdec_help.txt
 
 # 3) Заглушки + out/patched.swf
-python3 tools/build_patched.py > reports/build_patched.txt 2>&1
+python3 tools/stubs_more.py > reports/build_patched.txt 2>&1
 echo "exit=$?" >> reports/build_patched.txt
 echo "ci.sh завершён" >> reports/ffdec_status.txt
