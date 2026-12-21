@@ -1,37 +1,71 @@
-##### BMTutorialManager.as 145-175
-145: public function completeLocalTutorialCheck() : void
-147: if(this.canCompleteLocalTutorialForRegisteredUser())
-149: this.completeLocalTutorialForRegisteredUser();
-151: else if(this.canCreateServerGeneratedUser())
-153: if(dataM.getGeneralSetting("shouldAskUserToRegisterAfterTutorial",0,true) == 1)
-155: this.askUserToRegisterAfterTutorial();
-157: else
-159: this.createServerGeneratedUser();
-164: public function isTutorialActive() : Boolean
-166: var _loc1_:Boolean = false;
-167: if(this.getTutorialDestination(true) != BMTutorialManager.TUTORIAL_DESTINATION_NONE)
-169: _loc1_ = true;
-171: return _loc1_;
-174: public function setTutorialLevel(param1:Number, param2:String = "", param3:Boolean = false) : void
-##### BMTutorialManager.as 920-960
-921: public function hangerUpgradeClicked() : void
-923: if(this.isTutorialActive())
-925: this.setTutorialLevel(BMTutorialManager.TUTORIAL_LEVEL_MISSION3);
-926: this._upgrade_forceTargetItemID = 0;
-927: this._upgrade_forceSourceItemIDs = new Array();
-931: public function doChooseName() : void
-933: dataM.myProfile.playerName = NameGenerator.GenerateName();
-934: screensM.screenConfirmation.displayQuestionOrNotification("changePlayerName_tutorial",-1,-1,this.handleTutorialPlayerNameSelected);
-937: private function handleTutorialPlayerNameSelected(param1:String) : *
-939: dataM.myProfile.playerName = param1;
-940: this.setTutorialLevel(BMTutorialManager.TUTORIAL_LEVEL_COMPLETED);
-941: this.completeLocalTutorialCheck();
-944: private function askUserToRegisterAfterTutorial() : void
-946: this._addGuestDataToNextConnection = true;
-947: BMLoginManager.gi().startLoginAsFlow(LoginAsFlowTypes.SAVE_PROGRESS);
-948: this.screenClosedToken = BMPubSub.sub(BMPubSub.MESSAGE_SCREEN_CLOSED,this.handleScreenClosedWhileWaitingForUserToRegisterAfterTutorial);
-951: private function handleScreenClosedWhileWaitingForUserToRegisterAfterTutorial(param1:String, param2:Object) : void
-953: if(param2.screen == BMScreensManager.SCR_WELCOME_LOGIN_WARNING && BMLoginManager.gi().loginAsFlowType == LoginAsFlowTypes.NONE)
-955: BMPubSub.remove(this.screenClosedToken);
-956: this.screenClosedToken = 0;
-957: this.createServerGeneratedUser();
+##### 2281
+private function createComputerOpponentInventoryLocally(param1:Number, param2:uint = 1) : void
+2283: var _loc6_:BMWorldMapLocationData = null;
+2284: var _loc7_:uint = 0;
+2285: var _loc8_:BMPlayerData = null;
+2286: var _loc9_:Number = NaN;
+2287: var _loc10_:Number = NaN;
+2288: var _loc11_:uint = 0;
+2289: var _loc12_:Boolean = false;
+2290: var _loc13_:uint = 0;
+2291: var _loc14_:Array = null;
+2292: var _loc15_:Array = null;
+2293: var _loc16_:Array = null;
+2294: if(param2 == 1)
+2296: this["playerData" + param1 + "Inventory"] = {};
+2297: this["player" + param1 + "playerItemIDCounter"] = 1;
+2299: var _loc3_:Number = 1;
+2300: if(tutorialM.isTutorialActive() == false && this.battleSubType != BMSinglePlayerManager.ENEMY_TYPE_CLAN_BOSS && this.battleType == BMSinglePlayerManager.BATTLE_TYPE_MISSION && this.raidData.isRaidInPr
+2302: _loc6_ = this.myProfile.getCurrentMission();
+2303: _loc3_ = this.campaignMissionRewardsRepository.getMissionEnemyPowerRating(this.myProfile.currentStoryID,_loc6_.campaignID,this.myProfile.currentMissionMode);
+2304: _loc7_ = 0;
+2305: if(this.myProfile.currentMissionMode == _loc7_ && this.singlePlayerM.didCompleteSlot(this.myProfile.currentStoryID,this.myProfile.currentMissionSlot,_loc7_) == false)
+2307: _loc8_ = this.playersData[this.player1PlayerID];
+2308: _loc9_ = this.campaignMissionRewardsRepository.getMissionDifficultyMultiplier(this.myProfile.currentStoryID,_loc6_.campaignID,this.myProfile.currentMissionMode,this.myProfile.mission_difficulty);
+2309: _loc10_ = _loc8_.getMechPowerRating(1,true) / _loc9_;
+2310: _loc11_ = Math.ceil(_loc10_ * this.minimalCampaignOpponentPowerRatingRatio);
+2311: if(_loc3_ < _loc11_)
+2313: trace("BUFFING OPPONENT\'S POWER RATING FROM " + _loc3_ + " TO " + _loc11_);
+2314: _loc3_ = _loc11_;
+2318: var _loc4_:Number = _loc3_;
+2319: var _loc5_:Number = _loc3_;
+2320: if(_loc4_ >= 13)
+2322: _loc4_ -= 3;
+2324: else if(_loc4_ >= 7)
+2326: _loc4_ -= 2;
+2328: else if(_loc4_ >= 3)
+2330: _loc4_--;
+2332: switch(this.battleSubType)
+2334: case BMSinglePlayerManager.ENEMY_TYPE_MECH:
+2335: case BMSinglePlayerManager.ENEMY_TYPE_BOSS:
+2336: case BMSinglePlayerManager.ENEMY_TYPE_CLAN_BOSS:
+2337: if(tutorialM.isTutorialActive())
+2339: switch(this.myProfile.missionsCompleted)
+2341: case 0:
+2342: this.addMultipleInventoryItems(param1,BMCampaignMechsHelper.getTutorialEnemyMech_mission1(),BMSinglePlayerManager.MISSION_COLOR_NORMAL);
+2343: break;
+2344: case 1:
+2345: this.addMultipleInventoryItems(param1,BMCampaignMechsHelper.getTutorialEnemyMech_mission2(),BMSinglePlayerManager.MISSION_COLOR_NORMAL);
+2348: else
+2350: this.createMechStructures_playerItemBased(param1,param2,this.computerMechStructures[param2 - 1],_loc4_,_loc5_);
+2352: break;
+2353: default:
+2354: if(tutorialM.isTutorialActive() == false)
+2356: this.createMechStructures_playerItemBased(param1,param2,this.computerMechStructures[param2 - 1],_loc4_,_loc5_);
+2357: break;
+2359: _loc12_ = false;
+2360: _loc13_ = this.myProfile.mission_colorID;
+2361: _loc14_ = this.getEnemyAllowedDamageTypesInCampaign();
+2362: _loc15_ = this.getReleventItemIDsFromItemsDB(BMMechStructure.SIDE_WEAPON,_loc4_,_loc5_,_loc12_,_loc14_);
+2363: _loc16_ = this.getReleventItemIDsFromItemsDB(BMMechStructure.TOP_WEAPON,_loc4_,_loc5_,_loc12_,_loc14_);
+2364: switch(this.battleSubType)
+2366: case BMSinglePlayerManager.ENEMY_TYPE_TANK:
+2367: this.addMultipleInventoryItems(param1,BMCampaignMechsHelper.getCampaignEnemyTank(_loc15_,_loc16_),_loc13_);
+2368: break;
+2369: case BMSinglePlayerManager.ENEMY_TYPE_JEEP:
+2370: if(tutorialM.isTutorialActive())
+2372: this.addMultipleInventoryItems(param1,BMCampaignMechsHelper.getTutorialEnemyJeep_mission2(),_loc13_);
+2374: else
+2376: this.addMultipleInventoryItems(param1,BMCampaignMechsHelper.getCampaignEnemyJeep(_loc15_,_loc16_),_loc13_);
+2379: break;
+ВЫЗОВ 4149: this.createComputerOpponentInventoryLocally(_loc1_,_loc12_);
