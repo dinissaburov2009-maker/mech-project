@@ -31,6 +31,8 @@ python3 scripts/patch_unlock.py >> reports/build_patched.txt 2>&1
 echo "unlock_exit=$?" >> reports/build_patched.txt
 python3 scripts/patch_trace.py >> reports/build_patched.txt 2>&1
 echo "trace_exit=$?" >> reports/build_patched.txt
+python3 tools/local_campaign.py >> reports/build_patched.txt 2>&1 || { echo "local_campaign failed" >> reports/build_patched.txt; exit 1; }
+echo "campaign_exit=0" >> reports/build_patched.txt
 
 # 4) Вырезки: награды и сборки противников
 python3 - > reports/extract.txt 2>&1 <<'EOF'

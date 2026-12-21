@@ -8,7 +8,7 @@
 <body>Загрузка…
 <script>
 // Та же ruffle-test.html, но SWF берётся свежий из репозитория (out/patched.swf), а ресурсы из raw_assets/
-var swf='https://raw.githubusercontent.com/dinissaburov2009-maker/mech-project/main/out/patched.swf?t='+Date.now();
+var swf='out/patched.swf?t='+Date.now();
 // библиотеку с мёртвого сервера подменяем нашей копией (перехват fetch)
 var ext=new URL('raw_assets/generalLibraryExt.swf',location.href).href;
 var realFetch=window.fetch.bind(window);
