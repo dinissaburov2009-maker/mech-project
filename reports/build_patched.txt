@@ -1,0 +1,10 @@
+качаю https://downloads.apache.org/flex/4.16.1/binaries/apache-flex-sdk-4.16.1-bin.tar.gz
+качаю https://raw.githubusercontent.com/nexussays/playerglobal/fef560243029214656d83fc673be0267a1ea0816/30.0/playerglobal.swc
+/home/runner/work/mech-project/mech-project/flex/stubs/flash/desktop/NativeApplication.as(3): col: 14 Warning: No constructor function was specified for class NativeApplication.
+
+public class NativeApplication extends EventDispatcher {
+             ^
+
+/home/runner/work/mech-project/mech-project/flex/stubs.swf (2653 bytes)
+OK: out/patched.swf вшито блоков: 1 классов: 14
+exit=0
