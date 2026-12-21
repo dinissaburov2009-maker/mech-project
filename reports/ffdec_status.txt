@@ -1,0 +1,7 @@
+total 72516
+drwxr-xr-x  2 runner runner     4096 Dec 21 03:42 .
+drwxr-xr-x 15 runner runner     4096 Dec 21 03:42 ..
+-rw-r--r--  1 runner runner 23557555 Dec 21 03:42 ffdec_26.6.0.zip
+-rw-r--r--  1 runner runner 23562408 Dec 21 03:42 ffdec_26.6.0_macosx.zip
+-rw-r--r--  1 runner runner 13419851 Dec 21 03:42 ffdec_lib_26.6.0.zip
+-rw-r--r--  1 runner runner 13700409 Dec 21 03:42 ffdec_lib_javadoc_26.6.0.zip
