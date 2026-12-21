@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   pack:
@@ -27,7 +27,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: false
 
       - name: Setup Python and Pillow
         uses: actions/setup-python@v5
@@ -50,7 +50,7 @@ jobs:
           from PIL import Image, ImageDraw, ImageFont
 
           ROOT = os.getcwd()
-          OUT_DIR = os.path.join(ROOT, "ai_packs")
+          OUT_DIR = os.path.join(ROOT, "ai_export")
 
           os.makedirs(OUT_DIR, exist_ok=True)
           for old_fp in glob.glob(os.path.join(OUT_DIR, "0[1-6]_*.txt")) + glob.glob(os.path.join(OUT_DIR, "sheet_0[1-4]*.png")):
@@ -607,24 +607,18 @@ jobs:
               src_layout = os.path.join(ROOT, "sorted", "layouts", layout_name)
               if os.path.isfile(src_layout):
                   shutil.copy2(src_layout, os.path.join(OUT_DIR, layout_name))
-                  print(f"Synced layout -> ai_packs/{layout_name}")
+                  print(f"Synced layout -> ai_export/{layout_name}")
 
           src_clean_sheet = os.path.join(ROOT, "sorted", "ui_clean", "sheet_clean_ui.png")
           if os.path.isfile(src_clean_sheet):
               shutil.copy2(src_clean_sheet, os.path.join(OUT_DIR, "sheet_05_clean_ui.png"))
-              print("Synced sheet -> ai_packs/sheet_05_clean_ui.png")
+              print("Synced sheet -> ai_export/sheet_05_clean_ui.png")
           PYEOF
           python3 /tmp/pack_ai.py
 
-      - name: Commit updated AI packs
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A ai_packs
-          if git diff --staged --quiet; then
-            echo "No changes in ai_packs."
-            exit 0
-          fi
-          git commit -m "chore: update ai_packs context [skip ci]"
-          git pull --rebase --autostash origin main || true
-          git push
+      - name: Upload AI context
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-context
+          path: ai_export/
+          if-no-files-found: error

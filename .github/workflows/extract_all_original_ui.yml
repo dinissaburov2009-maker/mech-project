@@ -546,7 +546,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add sorted/ui_clean sorted/layouts ai_packs
+          git add sorted/ui_clean sorted/layouts
           if git diff --staged --quiet; then
             echo "No changes to commit"
             exit 0
