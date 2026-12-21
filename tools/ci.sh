@@ -3,7 +3,7 @@
 # Два коммита в tools/ подряд не делать: параллельные запуски конфликтуют при git push.
 # Workflow не следит за scripts/: после правки scripts/patch_code.py нужен коммит в tools/.
 # В отчёте reports/build_patched.txt должны быть и exit=0, и patch_exit=0.
-# Последняя пересборка: вырезки кода про уровень.
+# Последняя пересборка: вырезки кода про уровень и дрон в обучении.
 set -u
 mkdir -p reports out ffdec flex
 touch out/.keep
@@ -34,29 +34,37 @@ echo "trace_exit=$?" >> reports/build_patched.txt
 
 # 4) Вырезки из больших файлов, чтобы не читать их целиком
 python3 - > reports/extract.txt 2>&1 <<'EOF'
-import re
+import os, re
 base = "extracted/bmmClientCC/scripts/net/battleMechsMulti/"
-files = ["managers/BMDataManager.as", "mobiles/BMPlayerProfile.as", "managers/BMTutorialManager.as"]
 func = re.compile(r"\s*(public|private|protected|override|internal)\b.*function ")
-for path in files:
-    lines = open(base + path, encoding="utf-8", errors="replace").read().split("\n")
-    print("##### " + path)
-    # функции про открытие слотов и уровень целиком
-    for i, line in enumerate(lines):
-        if re.search(r"function (get |set )?(getEquipmentUnlockByLevel|level|xp|\w*[Ll]evelBy\w*|\w*EquipmentUnlock\w*)\b", line):
-            print("===== строка %d" % (i + 1))
-            print(line)
-            for body in lines[i + 1:i + 60]:
-                if func.match(body):
-                    break
-                print(body)
-    # все строки, где уровень или таблица открытия заполняются
-    print("===== присваивания")
-    name = "?"
-    for i, line in enumerate(lines):
-        if func.match(line):
-            name = line.strip()
-        if re.search(r"equipmentUnlockDB\b.*=[^=]|\bequipmentUnlockDB =|\.level = |\blevelDB\b.*=[^=]|\b_level = ", line):
-            print("%d: %s   <<< %s" % (i + 1, line.strip(), name))
+# где по всему коду задаётся уровень, таблица открытия и проверяется замок
+pat = re.compile(r"createEquipmentUnlockedDB|initializeLocalMode|createProfile\(|myProfile\.level =|makeSurePlayerCanEquip|function isEquipmentLocked")
+print("##### поиск по всем файлам")
+for root, _, names in os.walk(base):
+    for n in sorted(names):
+        if not n.endswith(".as"):
+            continue
+        p = os.path.join(root, n)
+        name = "?"
+        for i, line in enumerate(open(p, encoding="utf-8", errors="replace").read().split("\n")):
+            if func.match(line):
+                name = line.strip()[:80]
+            if pat.search(line):
+                print("%s:%d: %s   <<< %s" % (p[len(base):], i + 1, line.strip()[:160], name))
+
+lines = open(base + "managers/BMDataManager.as", encoding="utf-8", errors="replace").read().split("\n")
+for a, b in ((1780, 1990), (2215, 2250), (12320, 12365)):
+    print("##### BMDataManager.as %d-%d" % (a, b))
+    for i in range(a, b + 1):
+        print("%d: %s" % (i, lines[i - 1].strip()))
+
+print("##### обучение: дрон и уровень")
+t = open(base + "managers/BMTutorialManager.as", encoding="utf-8", errors="replace").read().split("\n")
+name = "?"
+for i, line in enumerate(t):
+    if func.match(line):
+        name = line.strip()[:80]
+    if re.search(r"(?i)drone|\.level\b|makeSure|\.xp\b", line):
+        print("%d: %s   <<< %s" % (i + 1, line.strip()[:160], name))
 EOF
 echo "ci.sh завершён" >> reports/ffdec_status.txt
