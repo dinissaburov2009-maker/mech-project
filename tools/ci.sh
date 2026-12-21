@@ -19,9 +19,11 @@ ls ffdec | head -30 >> reports/ffdec_status.txt 2>&1
 java -version >> reports/ffdec_status.txt 2>&1
 (java -Djava.awt.headless=true -jar ffdec/ffdec.jar -help 2>&1 | head -300) > reports/ffdec_help.txt
 
-# 3) Заглушки + out/patched.swf
+# 3) Заглушки + out/patched.swf, затем правки байткода
 python3 tools/stubs_more.py > reports/build_patched.txt 2>&1
 echo "exit=$?" >> reports/build_patched.txt
+python3 scripts/patch_code.py >> reports/build_patched.txt 2>&1
+echo "patch_exit=$?" >> reports/build_patched.txt
 
 # 4) Вырезки функций из больших файлов, чтобы не читать их целиком
 python3 - > reports/extract.txt 2>&1 <<'EOF'
