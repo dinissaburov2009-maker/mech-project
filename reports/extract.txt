@@ -1,294 +1,74 @@
-##### managers/BMSocketManager.as:4945 private function sendObjectToSocket(param1:String, param2:Array) : void
-var _loc3_:Object = null;
-var _loc4_:uint = 0;
-var _loc5_:String = null;
-if(this.bgSocket.isConnected)
-_loc3_ = new Object();
-_loc3_.cmd = param1;
-_loc4_ = 0;
-while(_loc4_ < param2.length)
-_loc3_[param2[_loc4_].paramName] = param2[_loc4_].paramValue;
-_loc4_++;
-this.bgSocket.sendObject(_loc3_);
-switch(param1)
-case "BMM_CHAT_TO_ALL":
-break;
-default:
-_loc5_ = " > > > CALLING : " + param1;
-TsLogger.log(_loc5_);
-BMMSessionManager.gi().pythonFunctionCalled(param1);
-if(screensM.isScreenOpened(BMScreensManager.SCR_DEBUGGER))
-screensM.screenDebugger.addTrace(" > > > CALLING : " + param1);
-else
-if(screensM.isScreenOpened(BMScreensManager.SCR_DEBUGGER))
-screensM.screenDebugger.addTrace("ERROR - NO CONNECTION WITH SOCKET");
-TsLogger.log("ERROR - NO CONNECTION WITH SOCKET");
-##### managers/BMSocketManager.as:5158 private function doGetInitialData_setGeneralParameters(param1:Object) : void
-var _loc3_:String = null;
-var _loc4_:Object = null;
-var _loc5_:uint = 0;
-var _loc6_:Object = null;
-var _loc7_:BMClanRewardData = null;
-var _loc8_:BMStarterPackData = null;
-dataM.battleMaxMechs = int(param1.general.mechsMax);
-dataM.inventoryMaxMechs = int(param1.general.inventoryMaxMechs);
-if(param1.weeklyResetEras != null)
-dataM.createWeeklyWinnersData(param1.weeklyResetEras);
-var _loc2_:Boolean = false;
-if(dataM.runAsMobile)
-if(param1.general.useGiftSystemForMobile != null)
-if(int(param1.general.useGiftSystemForMobile) == 1)
-_loc2_ = true;
-else if(param1.general.useGiftSystem != null)
-if(int(param1.general.useGiftSystem) == 1)
-_loc2_ = true;
-if(_loc2_)
-dataM.useGiftSystem = true;
-dataM.giftKeyGold = int(param1.general.giftKeyGold);
-dataM.giftKeysUseMaxLevel = int(param1.general.giftKeysUseMaxLevel);
-dataM.giftKeysBonus1Level = int(param1.general.giftKeysBonus1Level);
-dataM.giftKeysBonus2Level = int(param1.general.giftKeysBonus2Level);
-dataM.giftKeysBonus3Level = int(param1.general.giftKeysBonus3Level);
-dataM.giftKeysBonus1Gold = int(param1.general.giftKeysBonus1Gold);
-dataM.giftKeysBonus2Gold = int(param1.general.giftKeysBonus2Gold);
-if(param1.general.useSilverBoxesForGifts != null)
-if(int(param1.general.useSilverBoxesForGifts) == 1)
-dataM.useSilverBoxesForGifts = true;
-dataM.supersonic_useRewardedVideosMobile = false;
-if(param1.general.supersonic_useRewardedVideosMobile != null)
-if(int(param1.general.supersonic_useRewardedVideosMobile) == 1)
-dataM.supersonic_useRewardedVideosMobile = true;
-dataM.supersonic_rewardedVideosMobile_maxPerDay = param1.general.supersonic_rewardedVideosMobile_maxPerDay;
-dataM.supersonic_rewardedVideosMobile_tokens = param1.general.supersonic_rewardedVideosMobile_tokens;
-dataM.supersonic_rewardedVideosMobile_gold = param1.general.supersonic_rewardedVideosMobile_gold;
-if(param1.general.useChatBlocks != null)
-if(int(param1.general.useChatBlocks) == 1)
-dataM.chatData.useChatBlocks = true;
-if(param1.general.useClientIsAlive != null)
-if(int(param1.general.useClientIsAlive) == 1)
-dataM.useClientIsAlive = true;
-if(param1.general.maxFreeItemBoxes != null)
-dataM.maxFreeItemBoxes = param1.general.maxFreeItemBoxes;
-dataM.secondsForFreeItemBox = param1.general.secondsForFreeItemBox;
-dataM.battleCredits_missionCost_normal = param1.general.battleCredits_missionCost_normal;
-dataM.battleCredits_missionCost_hard = param1.general.battleCredits_missionCost_hard;
-dataM.battleCredits_missionCost_insane = param1.general.battleCredits_missionCost_insane;
-dataM.battleCredits_missionCost_boss = param1.general.battleCredits_missionCost_boss;
-dataM.clanRewards = null;
-if(param1.general.clanRewards != null)
-dataM.clanRewards = new Array();
-_loc5_ = 0;
-while(_loc5_ < param1.general.clanRewards.length)
-_loc6_ = param1.general.clanRewards[_loc5_];
-_loc7_ = new BMClanRewardData(param1.general.clanRewards[_loc5_].winsRequired,param1.general.clanRewards[_loc5_].reward);
-dataM.clanRewards.push(_loc7_);
-_loc5_++;
-dataM.setLadderSeasonEndRewardsData(param1.general.seasonEndRewardsData);
-dataM.serverRestartTimeDisplay = 0;
-if(param1.general.serverRestartTimeDisplay != null)
-dataM.serverRestartTimeDisplay = int(param1.general.serverRestartTimeDisplay);
-if(param1.general.useExtraMusicTracksForMobile != null)
-if(int(param1.general.useExtraMusicTracksForMobile) == 1)
-dataM.useExtraMusicTracksForMobile = true;
-dataM.createMusicData();
-if(param1.general.usePersonaly != null)
-if(int(param1.general.usePersonaly) == 1)
-dataM.usePersonaly = true;
-dataM.personalyGeos = param1.general.personalyGeos.split(",");
-dataM.maxItemsPerOnePurchase = 1;
-if(param1.general.maxItemsPerOnePurchase != null)
-dataM.maxItemsPerOnePurchase = param1.general.maxItemsPerOnePurchase;
-dataM.floorBuff_damageAddon = param1.general.floorBuff_damageAddon;
-dataM.floorBuff_energyRegenerationAddon = param1.general.floorBuff_energyRegenerationAddon;
-dataM.floorBuff_heatCoolingAddon = param1.general.floorBuff_heatCoolingAddon;
-dataM.floorBuff_heatDamageAddon = param1.general.floorBuff_heatDamageAddon;
-dataM.floorBuff_energyDamageAddon = param1.general.floorBuff_energyDamageAddon;
-dataM.levelForExpandedItemBox = param1.general.levelForExpandedItemBox;
-if(param1.general.floorBuff_resistanceDelta != null)
-dataM.floorBuff_resistanceDelta = param1.general.floorBuff_resistanceDelta;
-if(param1.general.floorBuff_regenHP != null)
-dataM.floorBuff_regenHP = param1.general.floorBuff_regenHP;
-dataM.supersonic_mobile_afterWins = param1.general.supersonic_mobile_afterWins;
-dataM.supersonic_mobile_SPMP = param1.general.supersonic_mobile_SPMP;
-dataM.clanBossBattlesMax = param1.general.clanBossMaxDailyBattles;
-dataM.clanBossCurrentDay = param1.general.clanBossCurrentDay;
-dataM.clanBossStartDay = param1.general.clanBossStartDay;
-dataM.clanBossActiveDays = param1.general.clanBossActiveDays;
-dataM.clanBossInactiveDays = param1.general.clanBossInactiveDays;
-if(param1.general.noneMovableTorsoItemIDs != null)
-dataM.noneMovableTorsoItemIDs = param1.general.noneMovableTorsoItemIDs;
-dataM.goldPerToken = param1.general.goldPerToken;
-dataM.minimalCampaignOpponentPowerRatingRatio = 0.5;
-if(param1.general.minimalCampaignOpponentPowerRatingRatio != null)
-dataM.minimalCampaignOpponentPowerRatingRatio = param1.general.minimalCampaignOpponentPowerRatingRatio;
-dataM.dailyBonusOptions = new Array();
-if(param1.dailyBonusOptions != null)
-dataM.dailyBonusOptions = param1.dailyBonusOptions;
-dataM.dailyLoginStreakBonus = new Object();
-if(param1.dailyLoginStreakBonus != null)
-dataM.dailyLoginStreakBonus = param1.dailyLoginStreakBonus;
-if(dataM.dailyLoginStreakBonus.hasOwnProperty("reward"))
-dataM.dailyLoginStreakBonus.reward = new BMRewardData(dataM.dailyLoginStreakBonus.reward);
-if(dataM.dailyLoginStreakBonus.hasOwnProperty("vipReward"))
-dataM.dailyLoginStreakBonus.vipReward = new BMRewardData(dataM.dailyLoginStreakBonus.vipReward);
-dataM.chatData.useChatRank1Channels = false;
-if(param1.general.useChatRank1Channels != null)
-if(int(param1.general.useChatRank1Channels) == 1)
-dataM.chatData.useChatRank1Channels = true;
-dataM.dailyLoginStreakData = new Dictionary();
-for(_loc3_ in param1.general.dailyLoginStreakData)
-dataM.dailyLoginStreakData[uint(_loc3_)] = param1.general.dailyLoginStreakData[_loc3_];
-dataM.useNameChange = false;
-if(param1.general.useNameChange != null)
-if(int(param1.general.useNameChange) == 1)
-dataM.useNameChange = true;
-dataM.nameChangeCostTokensBase = param1.general.nameChangeCostTokensBase;
-dataM.nameChangeCostTokensAddon = param1.general.nameChangeCostTokensAddon;
-if(param1.general.showMythicalsStats != null)
-if(int(param1.general.showMythicalsStats) == 1)
-dataM.showMythicalsStats = true;
-dataM.levelRequired3V3 = int(param1.general.levelRequired3V3);
-dataM.useMultipleMechsKitsFix = false;
-if(param1.general.useMultipleMechsKitsFix != null)
-if(int(param1.general.useMultipleMechsKitsFix) == 1)
-dataM.useMultipleMechsKitsFix = true;
-if(dataM.runAsMobile)
-if(param1.general.useRateBox != null)
-if(int(param1.general.useRateBox) == 1)
-dataM.useRateBox = true;
-dataM.rateBoxRankRequired = int(param1.general.rateBoxRankRequired);
-dataM.missionUpgrade_hpRatio = param1.general.missionUpgrade_hpRatio;
-dataM.missionUpgrade_energyRatio = param1.general.missionUpgrade_energyRatio;
-dataM.missionUpgrade_heatRatio = param1.general.missionUpgrade_heatRatio;
-dataM.missionUpgrade_ammoRatio = param1.general.missionUpgrade_ammoRatio;
-dataM.showStarterPackAfterMissionLoss = int(param1.general.showStarterPackAfterMissionLoss) == 1;
-dataM.campaignMissionRewardsRepository = new BMMissionDefinitionRepository(param1.general.campaignMissionsData);
-BMOneTimeSpecialOffersManager.gi().parseData(param1.general.oneTimeSpecialOffers);
-dataM.starterPackData = new Dictionary();
-for each(_loc4_ in param1.general.starterPacks)
-_loc8_ = new BMStarterPackData();
-_loc8_.initialize(_loc4_.packID,_loc4_.offerDuration,_loc4_.boostID,_loc4_.boostAmount,_loc4_.mechColorID,_loc4_.torso,_loc4_.leg,_loc4_.sideWeapon1,_loc4_.sideWeapon2,_l
-dataM.starterPackData[_loc4_.packID] = _loc8_;
-dataM.singlePlayerM.parseDungeons(param1.general.dungeonsData);
-dataM.createEquipmentUnlockedDB(param1.general.equipmentUnlockDB);
-if(param1.general.boostConfigDB != null)
-dataM.boostConfigDB = new BMBoostConfigDB(param1.general.boostConfigDB);
-else
-TsLogger.log("WARNING : did not find boost config db");
-dataM.playerSkillsManager.parseData(param1.general.playerSkillsDB);
-dataM.baseBuildingManager.parseRules(param1.general.baseBuildingDB);
-dataM.boxFragmentsManager.updateDB(param1.general.boxFragmentsDB);
-dataM.clanShopItems = this.parseClanShopItems(param1.general.clanShopData);
-if(param1.general.kinShopData != null)
-dataM.kinShopItems = this.parseClanShopItems(param1.general.kinShopData);
-dataM.generalSettings = param1.general["generalSettings"];
-if(param1.general.hasOwnProperty("maxRewardVideosPerDay"))
-dataM.maxRewardVideosPerDay = param1.general.maxRewardVideosPerDay;
-dataM.rewardVideosSeen = param1.general.rewardVideosSeen;
-##### data/BMMissionDefinitionRepository.as:23 public function BMMissionDefinitionRepository(param1:* = null)
-var _loc2_:uint = 0;
-var _loc5_:Object = null;
-var _loc6_:String = null;
-var _loc7_:Array = null;
-var _loc8_:uint = 0;
-var _loc9_:Array = null;
-var _loc10_:Array = null;
-var _loc11_:Array = null;
-var _loc12_:Array = null;
-var _loc13_:Array = null;
-var _loc14_:Array = null;
-var _loc15_:Array = null;
-var _loc16_:Object = null;
-var _loc17_:BMRewardRange = null;
-var _loc18_:Object = null;
-super();
-if(param1 == null)
-return;
-this.missionRewards = new Array();
-this.missionCosts = new Array();
-this.missionEnemyPowerRating = new Array();
-this.missionFirstClearTokenRewards = new Array();
-this.missionDifficultyMultipliers = new Array();
-this.missionClanBossTickets = new Array();
-this.missionBoxFragments = new Array();
-var _loc3_:Array = BMSinglePlayerManager.STORY_IDS_NEW;
-var _loc4_:uint = 0;
-while(_loc4_ < _loc3_.length)
-_loc2_ = uint(_loc3_[_loc4_]);
-this.missionRewards[_loc2_] = new Array();
-this.missionCosts[_loc2_] = new Array();
-this.missionEnemyPowerRating[_loc2_] = new Array();
-this.missionFirstClearTokenRewards[_loc2_] = new Array();
-this.missionDifficultyMultipliers[_loc2_] = new Array();
-this.missionClanBossTickets[_loc2_] = new Array();
-this.missionBoxFragments[_loc2_] = new Array();
-_loc5_ = param1[_loc2_];
-if(_loc5_ != null)
-for(_loc6_ in _loc5_)
-_loc7_ = _loc5_[_loc6_];
-_loc8_ = parseInt(_loc6_);
-_loc9_ = new Array();
-_loc10_ = new Array();
-_loc11_ = new Array();
-_loc12_ = new Array();
-_loc13_ = new Array();
-_loc14_ = new Array();
-_loc15_ = new Array();
-for each(_loc16_ in _loc7_)
-_loc17_ = new BMRewardRange(_loc16_);
-_loc9_.push(_loc17_);
-_loc10_.push(_loc16_["battleCreditsCost"]);
-_loc11_.push(_loc16_["enemyPowerRating"]);
-_loc12_.push(_loc16_["firstClearRewardTokens"]);
-_loc15_.push(_loc16_["difficultyMultipliers"]);
-_loc13_.push(_loc16_["clanBossTickets"]);
-if(_loc17_.max.boxFragments != null)
-for(_loc18_ in _loc17_.max.boxFragments)
-_loc14_.push({
-"gachaMachineID":int(_loc18_),
-"amount":_loc17_.max.boxFragments[_loc18_]
-});
-this.missionRewards[_loc2_][_loc8_] = _loc9_;
-this.missionCosts[_loc2_][_loc8_] = _loc10_;
-this.missionEnemyPowerRating[_loc2_][_loc8_] = _loc11_;
-this.missionFirstClearTokenRewards[_loc2_][_loc8_] = _loc12_;
-this.missionDifficultyMultipliers[_loc2_][_loc8_] = _loc15_;
-this.missionClanBossTickets[_loc2_][_loc8_] = _loc13_;
-this.missionBoxFragments[_loc2_][_loc8_] = _loc14_;
-_loc4_++;
-##### data/BMMissionDefinitionRepository.as:111 public function getMissionRewards(param1:uint, param2:uint, param3:uint) : BMRewardRange
-var _loc4_:Array = this.missionRewards[param1][param2];
-return _loc4_[param3];
-##### data/BMMissionDefinitionRepository.as:117 public function getMissionBattleCreditsCost(param1:uint, param2:uint, param3:uint, param4:uint) : uint
-var _loc5_:Array = this.missionCosts[param1][param2];
-return _loc5_[param3];
-##### data/BMMissionDefinitionRepository.as:123 public function getMissionEnemyPowerRating(param1:uint, param2:uint, param3:uint) : uint
-var _loc4_:Array = this.missionEnemyPowerRating[param1][param2];
-return _loc4_[param3];
-##### data/BMMissionDefinitionRepository.as:129 public function getMissionFirstClearRewardTokens(param1:uint, param2:uint, param3:uint) : uint
-var _loc4_:Array = this.missionFirstClearTokenRewards[param1][param2];
-return _loc4_[param3];
-##### data/BMMissionDefinitionRepository.as:135 public function getMissionDifficultyMultiplier(param1:uint, param2:uint, param3:uint, param4:uint) : Number
-var _loc5_:Array = this.missionDifficultyMultipliers[param1][param2];
-return Number(_loc5_[param3]);
-##### data/BMMissionDefinitionRepository.as:141 public function getMissionClanBossTickets(param1:uint, param2:uint, param3:uint) : Number
-var _loc4_:Array = this.missionClanBossTickets[param1][param2];
-if(_loc4_ == null)
-return 0;
-return Number(_loc4_[param3]);
-##### data/BMMissionDefinitionRepository.as:151 public function getMissionBoxFragmentsData(param1:uint, param2:uint, param3:uint) : Object
-var _loc4_:Array = this.missionBoxFragments[param1][param2];
-if(_loc4_ == null)
-return null;
-return _loc4_[param3];
-##### computerMechStructures
-807: public var computerMechStructures:Vector.<BMMechStructure> = null;
-2350: this.createMechStructures_playerItemBased(param1,param2,this.computerMechStructures[param2 - 1],_loc4_,_loc5_);
-2356: this.createMechStructures_playerItemBased(param1,param2,this.computerMechStructures[param2 - 1],_loc4_,_loc5_);
-3854: this.computerMechStructures = null;
+##### managers/BMDataManager.as 4095-4150
+4095: break;
+4096: default:
+4097: _loc13_ = true;
+4099: break;
+4100: case BMSinglePlayerManager.BATTLE_TYPE_MISSION:
+4101: case BMSinglePlayerManager.BATTLE_TYPE_CLAN_BOSS:
+4102: case BMSinglePlayerManager.BATTLE_TYPE_CLAN_WAR:
+4103: _loc13_ = true;
+4105: if(_loc13_)
+4107: _loc14_ = false;
+4108: if(BattleTypeResolver.isClanWar == false && this.raidData.isRaidInProgress() == false && _loc4_ > -1)
+4110: if(_loc3_.mission_computerItems[_loc4_] != null)
+4112: _loc14_ = true;
+4115: if(_loc14_)
+4117: this["playerData" + _loc1_ + "Inventory"] = {};
+4118: this["player" + _loc1_ + "playerItemIDCounter"] = 1;
+4119: _loc11_ = 0;
+4120: while(_loc11_ < _loc3_.mission_computerItems[_loc4_].length)
+4122: _loc15_ = _loc3_.mission_computerItems[_loc4_][_loc11_];
+4123: this.addInventoryItem(_loc1_,this["playerData" + _loc1_ + "Inventory"],_loc15_.itemID,_loc15_.equipped,_loc15_.equipmentType,_loc15_.equipmentID,_loc15_.colorID
+4124: _loc11_++;
 4127: else if(_loc8_ == BMSinglePlayerManager.ENEMY_TYPE_BOSS && this.computerMechStructures == null)
+4129: _loc7_ = this.singlePlayerM.currentMissionDB;
+4130: _loc5_ = _loc7_.bossID;
+4131: _loc6_ = this.singlePlayerM.getMissionBossData(_loc3_.currentStoryID,_loc7_.campaignID,_loc5_,_loc3_.currentMissionMode);
+4132: this["playerData" + _loc1_ + "Inventory"] = {};
+4133: this["player" + _loc1_ + "playerItemIDCounter"] = 1;
+4134: _loc16_ = _loc6_.getPlayerItemsData();
+4135: _loc11_ = 0;
+4136: while(_loc11_ < _loc16_.length)
+4138: _loc17_ = _loc16_[_loc11_];
+4139: _loc18_ = 1;
+4140: this.addInventoryItem(_loc1_,this["playerData" + _loc1_ + "Inventory"],_loc17_.itemID,_loc18_,_loc17_.equipmentType,_loc17_.equipmentID,_loc17_.colorID);
+4141: _loc11_++;
+4144: else
+4146: _loc12_ = 1;
+4147: while(_loc12_ <= this.battleMechsPerPlayer)
+4149: this.createComputerOpponentInventoryLocally(_loc1_,_loc12_);
+4150: _loc12_++;
+##### managers/BMDataManager.as 10448-10475
+10448: public function startedBattleVSComputer(param1:Number, param2:Vector.<BMMechStructure>, param3:Number, param4:Boolean = false, param5:int = -1, param6:int = -1,
+10450: var _loc8_:int = 0;
+10451: if(param5 > -1)
+10453: this.battleData.player1.currentStep = param5;
+10454: this.battleData.player2.currentStep = param6;
+10456: this.computerBattleID = param1;
 10457: this.computerMechStructures = param2;
+10458: this.computerDifficultyMultiplier = param3;
+10459: this.computerActions = param7;
+10460: this.battle_syncRandom = new SyncRandom(param1);
 10461: this.battleMechsPerPlayer = this.computerMechStructures.length;
 10462: if(this.computerMechStructures != null)
+10464: _loc8_ = 0;
 10465: while(_loc8_ < this.computerMechStructures.length)
 10467: this.computerMechStructures[_loc8_].playerID = this.LOCAL_OPPONENT_ID;
+10468: _loc8_++;
+10471: this.startBattleVsComputer_phase2();
+10474: public function startedBattleVSComputerFailed() : void
+ВЫЗОВ managers/BMDataManager.as:3801: public function startBattleVSComputer(param1:String, param2:String = "", param3:Number = -1, param4:Number = -1, param5:Number = -1, param6:Function = null, param7:* = fa
+ВЫЗОВ managers/BMDataManager.as:3854: this.computerMechStructures = null;
+ВЫЗОВ managers/BMDataManager.as:10439: public function isMechStructureReadyForBattle(param1:BMMechStructure) : Boolean
+ВЫЗОВ managers/BMDataManager.as:10448: public function startedBattleVSComputer(param1:Number, param2:Vector.<BMMechStructure>, param3:Number, param4:Boolean = false, param5:int = -1, param6:int = -1, param7:Ar
+ВЫЗОВ managers/BMDataManager.as:10457: this.computerMechStructures = param2;
+ВЫЗОВ managers/BMSocketManager.as:1723: dataM.startBattleVSComputer(BMSinglePlayerManager.BATTLE_TYPE_REGULAR,BMSinglePlayerManager.ENEMY_TYPE_MECH);
+ВЫЗОВ managers/BMTutorialManager.as:678: dataM.startBattleVSComputer(BMSinglePlayerManager.BATTLE_TYPE_REGULAR,"");
+ВЫЗОВ managers/singlePlayer/BMSinglePlayerManager.as:1542: this.dataM.startBattleVSComputer($battleType,$battleSubType,player1Step,player2Step,this._startBattle_battlePosition,function(param1:Boolean):*
+##### data/BMRewardRange.as 11-50
+11: public function BMRewardRange(param1:Object = null)
+13: super();
+14: if(param1 == null)
+16: return;
+18: this.min = new BMRewardData(param1["min"]);
+19: this.max = new BMRewardData(param1["max"]);
