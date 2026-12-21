@@ -6,20 +6,27 @@
 <title>Ruffle test — Super Mechs</title>
 <style>
   html,body{margin:0;background:#05080a;color:#cfe;font:14px/1.4 system-ui,sans-serif}
+  #st{position:sticky;top:0;z-index:5;padding:10px;font-weight:600;background:#333;color:#fff}
+  #st.load{background:#8a6d00}
+  #st.quiet{background:#16783a}
+  #st.bad{background:#a12222}
+  #st small{display:block;font-weight:400;opacity:.9;margin-top:2px;word-break:break-all}
   #bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#0b1418}
   button,input{font:inherit;padding:8px 10px;border-radius:6px;border:1px solid #2a4;background:#102018;color:#cfe}
   input{flex:1;min-width:160px}
   #stage{width:100vw;height:56vw;max-height:70vh;background:#000}
   #stage ruffle-player{width:100%;height:100%}
-  #log{margin:0;padding:8px;height:30vh;overflow:auto;white-space:pre-wrap;font:12px/1.35 monospace;background:#070d10;color:#9fd}
+  #log{margin:0;padding:8px;height:34vh;overflow:auto;white-space:pre-wrap;font:12px/1.35 monospace;background:#070d10;color:#9fd}
   .err{color:#f88}.warn{color:#fd8}
 </style>
 </head>
 <body>
+<div id="st">Готов. Нажми «Запустить SWF».</div>
 <div id="bar">
   <button id="go">Запустить SWF</button>
   <input id="swf" value="raw_assets/bmmClientCC.swf" aria-label="SWF">
   <input id="fv" placeholder="FlashVars: a=1&b=2 (необязательно)" aria-label="FlashVars">
+  <button id="copy">Копировать лог</button>
   <button id="eruda">Консоль (eruda)</button>
 </div>
 <div id="stage"></div>
@@ -28,21 +35,75 @@
 <script>
 (function(){
   var logEl=document.getElementById('log');
-  function add(cls,args){
+  var t0=0, lastLog=0, lastNet=0, errCount=0, lastErr='', lastErrAt=0, netCount=0, lastUrl='', started=false, buzzed=false;
+  window.__st={start:function(){t0=Date.now();lastLog=t0;lastNet=t0;started=true;buzzed=false;errCount=0;lastErr='';netCount=0;lastUrl=''}};
+
+  function clean(s){
+    return s.replace(/%c/g,'').replace(/\s*(color|background|font-style):[^;]*;?/g,'').replace(/\s+/g,' ').trim();
+  }
+  function stamp(){
+    if(!t0) return '';
+    var s=Math.floor((Date.now()-t0)/1000);
+    return '['+('0'+Math.floor(s/60)).slice(-2)+':'+('0'+(s%60)).slice(-2)+'] ';
+  }
+  function add(cls,args,isErr){
     var s=Array.prototype.map.call(args,function(a){
       try{return typeof a==='string'?a:JSON.stringify(a)}catch(e){return String(a)}
     }).join(' ');
-    var d=document.createElement('div'); d.className=cls; d.textContent=s;
+    s=clean(s);
+    var d=document.createElement('div'); d.className=cls; d.textContent=stamp()+s;
     logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight;
+    lastLog=Date.now();
+    if(isErr){errCount++;lastErr=s;lastErrAt=Date.now();}
   }
   ['log','info','warn','error'].forEach(function(k){
     var orig=console[k]; console[k]=function(){
-      add(k==='error'?'err':k==='warn'?'warn':'',arguments);
+      add(k==='error'?'err':k==='warn'?'warn':'',arguments,k==='error');
       orig.apply(console,arguments);
     };
   });
-  window.addEventListener('error',function(e){add('err',['JS error: '+e.message])});
-  window.addEventListener('unhandledrejection',function(e){add('err',['Promise: '+(e.reason&&e.reason.message||e.reason)])});
+  window.addEventListener('error',function(e){add('err',['JS error: '+e.message],true)});
+  window.addEventListener('unhandledrejection',function(e){add('err',['Promise: '+(e.reason&&e.reason.message||e.reason)],true)});
+
+  try{
+    new PerformanceObserver(function(list){
+      list.getEntries().forEach(function(e){
+        if(!started) return;
+        netCount++; lastNet=Date.now();
+        lastUrl=e.name.split('?')[0].split('/').slice(-2).join('/');
+      });
+    }).observe({type:'resource',buffered:false});
+  }catch(e){}
+
+  function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+
+  var st=document.getElementById('st');
+  setInterval(function(){
+    if(!started) return;
+    var now=Date.now(), sec=Math.floor((now-t0)/1000);
+    var quiet=Math.floor((now-Math.max(lastLog,lastNet))/1000);
+    var cls='load', head;
+    if(now-lastErrAt<6000 && errCount>0){
+      cls='bad'; head='⚠ Новая ошибка ('+errCount+' всего)';
+      if(!buzzed){buzz([200,100,200]);buzzed=true}
+    }else if(quiet>=20){
+      cls='quiet'; head='✔ Тихо '+quiet+' с: загрузка, похоже, закончилась (или всё замерло). Смотри экран.';
+      if(!buzzed){buzz(400);buzzed=true}
+    }else{
+      head='⏳ Грузится… '+sec+' с';
+    }
+    st.className=cls;
+    st.innerHTML=head+'<small>запросов: '+netCount+' | ошибок: '+errCount+' | тишина: '+quiet+' с'+
+      (lastUrl?' | последний файл: '+lastUrl:'')+(lastErr?'<br>последняя ошибка: '+lastErr.slice(0,160):'')+'</small>';
+  },500);
+
+  document.getElementById('copy').onclick=function(){
+    var txt=logEl.innerText;
+    function fb(){var t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove()}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).catch(fb)}else{fb()}
+    var old=st.innerHTML; st.innerHTML='Лог скопирован'; setTimeout(function(){st.innerHTML=old},1200);
+  };
+
   window.RufflePlayer=window.RufflePlayer||{};
   window.RufflePlayer.config={
     autoplay:'on', unmuteOverlay:'hidden', letterbox:'on',
@@ -50,18 +111,20 @@
   };
 })();
 </script>
-<script src="https://unpkg.com/@ruffle-rs/ruffle" onerror="document.getElementById('log').textContent='Не загрузился Ruffle с unpkg. Проверь интернет.'"></script>
+<script src="https://unpkg.com/@ruffle-rs/ruffle" onerror="document.getElementById('st').className='bad';document.getElementById('st').textContent='Не загрузился Ruffle с unpkg. Проверь интернет.'"></script>
 <script>
 (function(){
   function start(){
     if(!window.RufflePlayer||!window.RufflePlayer.newest){
       console.error('Ruffle ещё не загружен'); return;
     }
+    window.__st.start();
     var url=document.getElementById('swf').value.trim();
     var fv=document.getElementById('fv').value.trim();
     var params={};
     fv.split('&').forEach(function(p){ if(!p) return; var i=p.indexOf('='); params[decodeURIComponent(i<0?p:p.slice(0,i))]=i<0?'':decodeURIComponent(p.slice(i+1)); });
     var stage=document.getElementById('stage'); stage.innerHTML='';
+    document.getElementById('log').innerHTML='';
     var player=window.RufflePlayer.newest().createPlayer();
     stage.appendChild(player);
     var base=url.indexOf('/')>=0?url.slice(0,url.lastIndexOf('/')+1):'';
