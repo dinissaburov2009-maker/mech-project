@@ -45,4 +45,5 @@ exit=0
 правка languages[0]: мест 1
 правка doLogIn (вход без сервера): 1
 правка cacheAsBitmapMatrix: мест 1
+правка перетаскивания в мастерской: 1
 patch_exit=0
