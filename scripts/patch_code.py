@@ -2,7 +2,8 @@
 """Правки байткода в out/patched.swf:
 1) Capabilities.languages[0] (только AIR) -> Capabilities.language
 2) BMLoginManager.doLogIn: без сервера, через 2 с обычная ветка игры "вход не удался"
-   -> экран "новый / существующий игрок"."""
+   -> экран "новый / существующий игрок".
+3) cacheAsBitmapMatrix (только AIR, в Ruffle нет) -> чтение и запись убраны."""
 import re, struct, zlib
 
 # берём read_swf и u30 из build_patched.py без запуска сборки
@@ -151,6 +152,26 @@ def languages_fix(abc, names):
     return abc, total
 
 
+def air_props_fix(abc):
+    """Свойства, которых нет в Ruffle. Длина кода не меняется, лишнее забивается nop."""
+    names, _, bodies = parse(abc)
+    data, total = bytearray(abc), 0
+    for i, (kind, _, name) in names.items():
+        if name != "cacheAsBitmapMatrix" or kind not in (7, 9):
+            continue
+        # setproperty/initproperty -> pop, pop; getproperty -> pop, pushnull
+        for op, new in ((b"\x61", b"\x29\x29"), (b"\x68", b"\x29\x29"), (b"\x66", b"\x29\x20")):
+            old = op + enc(i)
+            new += b"\x02" * (len(old) - 2)
+            for start, end, _head in bodies.values():
+                p = data.find(old, start, end)
+                while p >= 0:
+                    data[p:p + len(old)] = new
+                    total += 1
+                    p = data.find(old, p + len(old), end)
+    return bytes(data), total
+
+
 def login_fix(abc):
     names, classes, bodies = parse(abc)
     cls_traits = classes.get("BMLoginManager")
@@ -176,20 +197,22 @@ def login_fix(abc):
 
 
 version, head, tags = read_swf(OUT_SWF)
-parts, lang, login = [head], 0, 0
+parts, lang, login, air = [head], 0, 0, 0
 for code, whole, data in tags:
     if code == 82:
         start = data.index(b"\0", 4) + 1
         abc = data[start:]
         abc, a = languages_fix(abc, parse(abc)[0])
+        abc, c = air_props_fix(abc)
         abc, b = login_fix(abc)
-        if a or b:
+        if a or b or c:
             data = data[:start] + abc
             whole = struct.pack("<HI", (82 << 6) | 63, len(data)) + data
-            lang, login = lang + a, login + b
+            lang, login, air = lang + a, login + b, air + c
     parts.append(whole)
 body = b"".join(parts)
 with open(OUT_SWF, "wb") as f:
     f.write(b"CWS" + bytes([version]) + struct.pack("<I", len(body) + 8) + zlib.compress(body, 9))
 print("правка languages[0]: мест", lang)
 print("правка doLogIn (вход без сервера):", login)
+print("правка cacheAsBitmapMatrix: мест", air)
