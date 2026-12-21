@@ -123,7 +123,6 @@
   }
   function mount(){
     var stage=document.getElementById('stage'); stage.innerHTML='';
-    document.getElementById('log').innerHTML='';
     var player=window.RufflePlayer.newest().createPlayer();
     stage.appendChild(player);
     player.addEventListener('loadedmetadata',function(){console.log('SWF: метаданные получены',JSON.stringify(player.metadata||{}))});
@@ -132,6 +131,7 @@
   function start(){
     if(!window.RufflePlayer||!window.RufflePlayer.newest){ console.error('Ruffle ещё не загружен'); return; }
     window.__st.start();
+    document.getElementById('log').innerHTML='';
     var url=document.getElementById('swf').value.trim();
     var params=parseParams();
     var player=mount();
@@ -152,6 +152,7 @@
     var s=new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate'));
     return new Uint8Array(await new Response(s).arrayBuffer());
   }
+  function countOf(hay,needle){var c=0,i=0;while((i=hay.indexOf(needle,i))>=0){c++;i+=needle.length}return c}
   async function patchSwf(url,names){
     var r=await fetch(url); if(!r.ok) throw new Error('HTTP '+r.status);
     var buf=new Uint8Array(await r.arrayBuffer());
@@ -163,7 +164,9 @@
     else throw new Error('Формат '+sig+' (LZMA) не поддержан патчером');
     var nbits=body[0]>>3, p=Math.ceil((5+4*nbits)/8)+4;
     var dv=new DataView(body.buffer,body.byteOffset,body.byteLength);
-    var chunks=[body.subarray(0,p)], removed=[], tags=0, symTags=0, dec=new TextDecoder();
+    var chunks=[body.subarray(0,p)], removed=[], tags=0, symTags=0, symTotal=0, abcIdx=0;
+    var dec=new TextDecoder(), dec1=new TextDecoder('latin1'), id0='(нет записи для id 0)';
+    var needles=names.filter(Boolean);
     while(p<body.length){
       var h=dv.getUint16(p,true), code=h>>6, len=h&63, hl=2;
       if(len===63){len=dv.getUint32(p+2,true);hl=6;}
@@ -171,21 +174,37 @@
       if(code===76){
         symTags++;
         var data=body.subarray(ds,end), n=data[0]|(data[1]<<8), q=2, keep=[];
+        symTotal+=n;
         for(var i=0;i<n;i++){
           var id=data[q]|(data[q+1]<<8), e=q+2; while(data[e]!==0) e++;
           var nm=dec.decode(data.subarray(q+2,e)), ent=data.subarray(q,e+1);
-          if(names.some(function(x){return x&&nm.indexOf(x)>=0})) removed.push(id+' → '+nm); else keep.push(ent);
+          if(id===0) id0=nm;
+          if(needles.some(function(x){return nm.indexOf(x)>=0})) removed.push(id+' → '+nm); else keep.push(ent);
           q=e+1;
         }
         var tl=2; keep.forEach(function(b){tl+=b.length});
         var nd=new Uint8Array(tl); nd[0]=keep.length&255; nd[1]=keep.length>>8;
         var o=2; keep.forEach(function(b){nd.set(b,o);o+=b.length});
         chunks.push(mkTag(76,nd));
-      }else chunks.push(body.subarray(p,end));
+      }else{
+        if(code===82||code===72){
+          abcIdx++;
+          var ad=body.subarray(ds,end), txt=dec1.decode(ad);
+          needles.forEach(function(x){
+            var c=countOf(txt,x);
+            if(c>0){
+              var nameStart=code===82?4:0, ne=nameStart; while(ne<ad.length&&ad[ne]!==0) ne++;
+              console.log('DoABC #'+abcIdx+' (тег '+code+', '+(len/1024|0)+' КБ, имя «'+dec.decode(ad.subarray(nameStart,ne))+'») содержит «'+x+'»: '+c+' раз');
+            }
+          });
+        }
+        chunks.push(body.subarray(p,end));
+      }
       p=end; if(code===0) break;
     }
-    console.log('Тегов:',tags,'SymbolClass-тегов:',symTags);
-    console.log('Убрано из SymbolClass:',removed.length?removed.join('; '):'ничего не найдено');
+    console.log('Тегов:',tags,'| SymbolClass-тегов:',symTags,'| записей всего:',symTotal,'| DoABC-тегов:',abcIdx);
+    console.log('Класс корневого клипа (id 0):',id0);
+    console.log('Убрано из SymbolClass:',removed.length?removed.join('; '):'НИЧЕГО (такой записи нет)');
     var total=8; chunks.forEach(function(c){total+=c.length});
     var out=new Uint8Array(total), odv=new DataView(out.buffer);
     out[0]=70;out[1]=87;out[2]=83;out[3]=buf[3]; odv.setUint32(4,total,true);
