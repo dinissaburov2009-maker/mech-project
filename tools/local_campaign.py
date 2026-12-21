@@ -84,13 +84,14 @@ def patch(abc):
     local = hexbytes('29 26 02 02')  # pop receiver, push true
     for cls, methods in [
         (D, ['setGameTypeAndPlayersToDefault']),
-        (M, ['activateSaving','addProgress','upgradesClickedSub','reviveClicked',
+        (M, ['createAvailableUpgrades','activateSaving','addProgress','upgradesClickedSub','reviveClicked',
              'handleBattleEndedPlayerLostOrQuit','getNextMissionRecommendationSlot'])
     ]:
         for method in methods:
             edit(cls, method, lambda z: z.replace(test, local))
     # Damage spread uses local RNG only. Leave the tutorial HP floor disabled.
     edit('BMScreenBattle', 'fireLocallyCalculations', lambda z: z.replace(test, local, 1))
+    # Crates choose an upgrade locally, so createAvailableUpgrades must run after the tutorial too.
     edit(M, 'destroyMapObject', lambda z: z.replace(test, local, 1))
     # Resolve abort locally with zero loot. Chain tiles already pass through destroyMapObject.
     edit(M, 'abortingMission', lambda z: z[:-12]+hexbytes('d0 24 00 24 00 20 4f')+enc(14502)+b'\x03\x47', 4)
