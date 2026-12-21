@@ -7,9 +7,10 @@
 </head>
 <body>Загрузка…
 <script>
-// Та же ruffle-test.html, но по умолчанию out/patched.swf, а ресурсы ищутся в raw_assets/
+// Та же ruffle-test.html, но SWF берётся свежий из репозитория (out/patched.swf), а ресурсы из raw_assets/
+var swf='https://raw.githubusercontent.com/dinissaburov2009-maker/mech-project/main/out/patched.swf?t='+Date.now();
 fetch('ruffle-test.html',{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){
-  h=h.split('value="raw_assets/bmmClientCC.swf"').join('value="out/patched.swf"');
+  h=h.split('value="raw_assets/bmmClientCC.swf"').join('value="'+swf+'"');
   h=h.split("var base=url.indexOf('/')>=0?url.slice(0,url.lastIndexOf('/')+1):'';").join("var base='raw_assets/';");
   document.open(); document.write(h); document.close();
 }).catch(function(e){document.body.textContent='Ошибка: '+e.message});
