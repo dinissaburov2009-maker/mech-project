@@ -1,3 +1,7 @@
+интерфейс com.distriqt.extension.application.display:Display ['setDisplayMode']
+интерфейс com.distriqt.extension.application.keyboard:SoftKeyboard ['init', 'y']
+интерфейс com.distriqt.extension.application:Device ['brand', 'device', 'manufacturer', 'model', 'name', 'product', 'yearClass']
+интерфейс org.kin.sdk:KinAccount ['buildAndSendTransaction', 'buildWhitelistableTransaction', 'export', 'getBalance', 'getPublicAddress', 'getStatus', 'sendWhitelistTransaction']
 качаю https://downloads.apache.org/flex/4.16.1/binaries/apache-flex-sdk-4.16.1-bin.tar.gz
 качаю https://raw.githubusercontent.com/nexussays/playerglobal/fef560243029214656d83fc673be0267a1ea0816/30.0/playerglobal.swc
 /home/runner/work/mech-project/mech-project/flex/stubs/flash/desktop/NativeApplication.as(3): col: 14 Warning: No constructor function was specified for class NativeApplication.
@@ -5,6 +9,6 @@
 public class NativeApplication extends EventDispatcher {
              ^
 
-/home/runner/work/mech-project/mech-project/flex/stubs.swf (2653 bytes)
-OK: out/patched.swf вшито блоков: 1 классов: 14
+/home/runner/work/mech-project/mech-project/flex/stubs.swf (3172 bytes)
+OK: out/patched.swf вшито блоков: 1 классов: 20
 exit=0
