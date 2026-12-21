@@ -3,7 +3,7 @@
 # Два коммита в tools/ подряд не делать: параллельные запуски конфликтуют при git push.
 # Workflow не следит за scripts/: после правки scripts/patch_code.py нужен коммит в tools/.
 # В отчёте reports/build_patched.txt должны быть и exit=0, и patch_exit=0.
-# Последняя пересборка: вырезки кода про уровень и дрон в обучении.
+# Последняя пересборка: вырезки про таблицу открытия и начисление уровня.
 set -u
 mkdir -p reports out ffdec flex
 touch out/.keep
@@ -37,34 +37,41 @@ python3 - > reports/extract.txt 2>&1 <<'EOF'
 import os, re
 base = "extracted/bmmClientCC/scripts/net/battleMechsMulti/"
 func = re.compile(r"\s*(public|private|protected|override|internal)\b.*function ")
-# где по всему коду задаётся уровень, таблица открытия и проверяется замок
-pat = re.compile(r"createEquipmentUnlockedDB|initializeLocalMode|createProfile\(|myProfile\.level =|makeSurePlayerCanEquip|function isEquipmentLocked")
-print("##### поиск по всем файлам")
+
+def read(p):
+    return open(base + p, encoding="utf-8", errors="replace").read().split("\n")
+
+def body(p, fname, limit=90):
+    lines = read(p)
+    for i, line in enumerate(lines):
+        if re.search(r"function (get |set )?%s\b" % fname, line):
+            print("##### %s:%d" % (p, i + 1))
+            print(line.strip())
+            for j, b in enumerate(lines[i + 1:i + limit]):
+                if func.match(b):
+                    break
+                if b.strip() not in ("", "{", "}"):
+                    print("%d: %s" % (i + 2 + j, b.strip()))
+
+body("screens/workshop/BMScreenWorkshop.as", "isEquipmentLocked")
+body("managers/BMDataManager.as", "makeSurePlayerCanEquipThisItem", 25)
+body("managers/BMTutorialManager.as", "calcLevelUp")
+body("managers/BMTutorialManager.as", "workshop5Tutorial", 60)
+data = read("managers/BMDataManager.as")
+print("##### таблицы в createGeneralDataBases и XP/уровень")
+for i, line in enumerate(data):
+    if re.search(r"\"drone\"|_loc6_\.(drone|mech2)\b|levelUpDB\b.*=|\.XP \+?=|\.level\+\+|\.level \+=", line):
+        print("%d: %s" % (i + 1, line.strip()[:160]))
+print("##### 9060-9108")
+for i in range(9060, 9109):
+    print("%d: %s" % (i, data[i - 1].strip()[:160]))
+print("##### уровень в верхней панели и начисления по всему коду")
 for root, _, names in os.walk(base):
     for n in sorted(names):
-        if not n.endswith(".as"):
-            continue
-        p = os.path.join(root, n)
-        name = "?"
-        for i, line in enumerate(open(p, encoding="utf-8", errors="replace").read().split("\n")):
-            if func.match(line):
-                name = line.strip()[:80]
-            if pat.search(line):
-                print("%s:%d: %s   <<< %s" % (p[len(base):], i + 1, line.strip()[:160], name))
-
-lines = open(base + "managers/BMDataManager.as", encoding="utf-8", errors="replace").read().split("\n")
-for a, b in ((1780, 1990), (2215, 2250), (12320, 12365)):
-    print("##### BMDataManager.as %d-%d" % (a, b))
-    for i in range(a, b + 1):
-        print("%d: %s" % (i, lines[i - 1].strip()))
-
-print("##### обучение: дрон и уровень")
-t = open(base + "managers/BMTutorialManager.as", encoding="utf-8", errors="replace").read().split("\n")
-name = "?"
-for i, line in enumerate(t):
-    if func.match(line):
-        name = line.strip()[:80]
-    if re.search(r"(?i)drone|\.level\b|makeSure|\.xp\b", line):
-        print("%d: %s   <<< %s" % (i + 1, line.strip()[:160], name))
+        if n.endswith(".as"):
+            p = os.path.join(root, n)
+            for i, line in enumerate(open(p, encoding="utf-8", errors="replace").read().split("\n")):
+                if re.search(r"[Pp]rofile\w*\.(level|XP) *(\+|-)?=[^=]|[Pp]rofile\w*\.level\+\+|calcLevelUp\(", line):
+                    print("%s:%d: %s" % (p[len(base):], i + 1, line.strip()[:160]))
 EOF
 echo "ci.sh завершён" >> reports/ffdec_status.txt
