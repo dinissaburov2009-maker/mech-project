@@ -39,7 +39,7 @@ public class NativeApplication extends EventDispatcher {
 public dynamic class FileStream extends EventDispatcher {
                      ^
 
-/home/runner/work/mech-project/mech-project/flex/stubs.swf (9760 bytes)
+/home/runner/work/mech-project/mech-project/flex/stubs.swf (9761 bytes)
 OK: out/patched.swf вшито блоков: 1 классов: 62
 exit=0
 правка languages[0]: мест 1
@@ -53,5 +53,6 @@ patch_exit=0
 unlock_exit=0
 метки мастерской: 11 ['onInventoryItemDown', 'dragItem', 'dropItemAtClosestEquipment', 'equipItem', 'refreshAfterEquip', 'onInventoryItemUp', 'onSlotUp', 'onMechItemHitAreaUp', 'onDragItemHitAreaUp', 'onDragMouseLeave', 'stopDraggingItem']
 trace_exit=0
-Local campaign methods: 29
+Local campaign methods: 36
+OK: entry, rewards, replay, energy, refill, levels, mode and save round trip
 campaign_exit=0
