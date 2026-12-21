@@ -1,58 +1,30 @@
-##### уровни открытия в таблице по умолчанию
-8990: _loc6_[BMMechStructure.LEG] = { "name":BMMechStructure.LEG, "total":1, "level":1 };
-8995: _loc6_["sideWeapon1"] = { "name":BMMechStructure.SIDE_WEAPON, "total":1, "level":1 };
-9000: _loc6_["sideWeapon2"] = { "name":BMMechStructure.SIDE_WEAPON, "total":2, "level":1 };
-9005: _loc6_["sideWeapon3"] = { "name":BMMechStructure.SIDE_WEAPON, "total":3, "level":6 };
-9010: _loc6_["sideWeapon4"] = { "name":BMMechStructure.SIDE_WEAPON, "total":4, "level":9 };
-9015: _loc6_["topWeapon1"] = { "name":BMMechStructure.TOP_WEAPON, "total":1, "level":2 };
-9020: _loc6_["topWeapon2"] = { "name":BMMechStructure.TOP_WEAPON, "total":2, "level":7 };
-9025: _loc6_[BMMechStructure.DRONE] = { "name":BMMechStructure.DRONE, "total":1, "level":3 };
-9030: _loc6_[BMMechStructure.SHIELD] = { "name":BMMechStructure.SHIELD, "total":1, "level":6 };
-9035: _loc6_[BMMechStructure.TELEPORT] = { "name":BMMechStructure.TELEPORT, "total":1, "level":4 };
-9040: _loc6_[BMMechStructure.CHARGE] = { "name":BMMechStructure.CHARGE, "total":1, "level":7 };
-9045: _loc6_[BMMechStructure.HARPOON] = { "name":BMMechStructure.HARPOON, "total":1, "level":5 };
-9050: _loc6_["mech2"] = { "name":"mech2", "total":2, "level":10 };
-9055: _loc6_["mech3"] = { "name":"mech3", "total":3, "level":10 };
-9060: _loc6_["module1"] = { "name":BMMechStructure.MODULE, "total":1, "level":2 };
-9065: _loc6_["module2"] = { "name":BMMechStructure.MODULE, "total":2, "level":3 };
-9070: _loc6_["module3"] = { "name":BMMechStructure.MODULE, "total":3, "level":5 };
-9075: _loc6_["module4"] = { "name":BMMechStructure.MODULE, "total":4, "level":8 };
-9080: _loc6_["module5"] = { "name":BMMechStructure.MODULE, "total":5, "level":11 };
-9085: _loc6_["module6"] = { "name":BMMechStructure.MODULE, "total":6, "level":12 };
-9090: _loc6_["module7"] = { "name":BMMechStructure.MODULE, "total":7, "level":13 };
-9095: _loc6_["module8"] = { "name":BMMechStructure.MODULE, "total":8, "level":14, "hide":true
-9101: _loc6_[BMMechStructure.PERK] = { "name":BMMechStructure.PERK, "total":1, "level":4 };
-##### levelUpDB
-9190: return false;
-9191: }
-9192: }
-9193: 
-9194: public function updateLevelUpDB(param1:Object) : void
-9195: {
+ВЫЗОВ managers/BMDataManager.as:7808: this.updateLevelUpDB(_loc2_);   <<< public function createGeneralDataBases() : void
+##### managers/BMDataManager.as:9194
+public function updateLevelUpDB(param1:Object) : void
 9196: var _loc2_:Number = NaN;
 9197: var _loc3_:Number = NaN;
 9198: this.levelUpDB = new Array();
 9199: _loc2_ = 0;
 9200: for each(_loc3_ in param1)
-9201: {
 9202: _loc2_++;
 9203: this.levelUpDB[_loc2_] = _loc3_;
-9204: }
 9205: this.LEVEL_MAX = _loc2_;
-9206: }
-9207: 
-9208: public function getTokenPackageByID(param1:uint) : BMTokenPackage
-9209: {
-##### где применяется новый уровень и что в верхней панели
-managers/BMDataManager.as:12194: var guestProfile:BMPlayerProfile = null;
-managers/BMDataManager.as:12212: guestProfile = this["player" + this.LOCAL_PLAYER_ID + "Profile"];
-managers/BMDataManager.as:12236: if(guestProfile.missionCurrentMechStats != null)
-managers/BMLevelUpManager.as:49: _loc3_.lastLevel = _loc3_.level = param1.newLevel;
-managers/BMSocketManager.as:6529: dataM.myProfile.level = param1.levelUpData.newLevel;
-data/BMLevelUpData.as:24: this.newLevel = param4;
-data/BMLevelUpData.as:31: return new BMLevelUpData(new BMRewardData(param1.reward),param1.battleCreditsMax,param1.inventorySlots,param1.newLevel);
-data/BMLevelUpData.as:77: if(this.reward != null && this.reward.hasContent || this.newLevel > 0 || this.battleCreditsMax > 0 || this.inventorySlots > 0)
-screens/levelUp/BMScreenLevelUpNew.as:86: this._additionalPrizes = dataM.getEquipmentUnlockedListAtLevel(this._data.newLevel);
-screens/levelUp/BMScreenLevelUpNew.as:107: this.mcLvl.text = this._data.newLevel.toString();
-screens/levelUp/BMScreenLevelUpNew.as:139: if(this._data.newLevel > 99)
-screens/levelUp/BMScreenLevelUpNew.as:143: else if(this._data.newLevel > 9)
+ВЫЗОВ managers/BMSocketManager.as:5699: dataM.updateLevelUpDB($data.experience);   <<< private function doGetInitialData_settingsAndProfile(param1:Object) : void
+##### managers/BMTutorialManager.as:145
+public function completeLocalTutorialCheck() : void
+147: if(this.canCompleteLocalTutorialForRegisteredUser())
+149: this.completeLocalTutorialForRegisteredUser();
+151: else if(this.canCreateServerGeneratedUser())
+153: if(dataM.getGeneralSetting("shouldAskUserToRegisterAfterTutorial",0,true) == 1)
+155: this.askUserToRegisterAfterTutorial();
+157: else
+159: this.createServerGeneratedUser();
+ВЫЗОВ managers/BMTutorialManager.as:159: this.createServerGeneratedUser();   <<< public function completeLocalTutorialCheck() : void
+ВЫЗОВ managers/BMTutorialManager.as:941: this.completeLocalTutorialCheck();   <<< private function handleTutorialPlayerNameSelected(param1:String) : *
+ВЫЗОВ managers/BMTutorialManager.as:957: this.createServerGeneratedUser();   <<< private function handleScreenClosedWhileWaitingForUserToRegisterAfterTutorial(param1:Strin
+##### managers/BMTutorialManager.as:961
+private function createServerGeneratedUser() : void
+963: this._addGuestDataToNextConnection = true;
+964: this._guestGenerateUserActive = true;
+965: screensM.screenConfirmation.displayQuestionOrNotification("pleaseWait");
+966: BMLoginManager.gi().doExternalLogin(LoginServices.GENERATED_USER,"",dataM.installationData.deviceId);
