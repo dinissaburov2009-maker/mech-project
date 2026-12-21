@@ -1,71 +1,93 @@
-##### 2281
-private function createComputerOpponentInventoryLocally(param1:Number, param2:uint = 1) : void
-2283: var _loc6_:BMWorldMapLocationData = null;
-2284: var _loc7_:uint = 0;
-2285: var _loc8_:BMPlayerData = null;
-2286: var _loc9_:Number = NaN;
-2287: var _loc10_:Number = NaN;
-2288: var _loc11_:uint = 0;
-2289: var _loc12_:Boolean = false;
-2290: var _loc13_:uint = 0;
-2291: var _loc14_:Array = null;
-2292: var _loc15_:Array = null;
-2293: var _loc16_:Array = null;
-2294: if(param2 == 1)
-2296: this["playerData" + param1 + "Inventory"] = {};
-2297: this["player" + param1 + "playerItemIDCounter"] = 1;
-2299: var _loc3_:Number = 1;
-2300: if(tutorialM.isTutorialActive() == false && this.battleSubType != BMSinglePlayerManager.ENEMY_TYPE_CLAN_BOSS && this.battleType == BMSinglePlayerManager.BATTLE_TYPE_MISSION && this.raidData.isRaidInPr
-2302: _loc6_ = this.myProfile.getCurrentMission();
-2303: _loc3_ = this.campaignMissionRewardsRepository.getMissionEnemyPowerRating(this.myProfile.currentStoryID,_loc6_.campaignID,this.myProfile.currentMissionMode);
-2304: _loc7_ = 0;
-2305: if(this.myProfile.currentMissionMode == _loc7_ && this.singlePlayerM.didCompleteSlot(this.myProfile.currentStoryID,this.myProfile.currentMissionSlot,_loc7_) == false)
-2307: _loc8_ = this.playersData[this.player1PlayerID];
-2308: _loc9_ = this.campaignMissionRewardsRepository.getMissionDifficultyMultiplier(this.myProfile.currentStoryID,_loc6_.campaignID,this.myProfile.currentMissionMode,this.myProfile.mission_difficulty);
-2309: _loc10_ = _loc8_.getMechPowerRating(1,true) / _loc9_;
-2310: _loc11_ = Math.ceil(_loc10_ * this.minimalCampaignOpponentPowerRatingRatio);
-2311: if(_loc3_ < _loc11_)
-2313: trace("BUFFING OPPONENT\'S POWER RATING FROM " + _loc3_ + " TO " + _loc11_);
-2314: _loc3_ = _loc11_;
-2318: var _loc4_:Number = _loc3_;
-2319: var _loc5_:Number = _loc3_;
-2320: if(_loc4_ >= 13)
-2322: _loc4_ -= 3;
-2324: else if(_loc4_ >= 7)
-2326: _loc4_ -= 2;
-2328: else if(_loc4_ >= 3)
-2330: _loc4_--;
-2332: switch(this.battleSubType)
-2334: case BMSinglePlayerManager.ENEMY_TYPE_MECH:
-2335: case BMSinglePlayerManager.ENEMY_TYPE_BOSS:
-2336: case BMSinglePlayerManager.ENEMY_TYPE_CLAN_BOSS:
-2337: if(tutorialM.isTutorialActive())
-2339: switch(this.myProfile.missionsCompleted)
-2341: case 0:
-2342: this.addMultipleInventoryItems(param1,BMCampaignMechsHelper.getTutorialEnemyMech_mission1(),BMSinglePlayerManager.MISSION_COLOR_NORMAL);
-2343: break;
-2344: case 1:
-2345: this.addMultipleInventoryItems(param1,BMCampaignMechsHelper.getTutorialEnemyMech_mission2(),BMSinglePlayerManager.MISSION_COLOR_NORMAL);
-2348: else
-2350: this.createMechStructures_playerItemBased(param1,param2,this.computerMechStructures[param2 - 1],_loc4_,_loc5_);
-2352: break;
-2353: default:
-2354: if(tutorialM.isTutorialActive() == false)
-2356: this.createMechStructures_playerItemBased(param1,param2,this.computerMechStructures[param2 - 1],_loc4_,_loc5_);
-2357: break;
-2359: _loc12_ = false;
-2360: _loc13_ = this.myProfile.mission_colorID;
-2361: _loc14_ = this.getEnemyAllowedDamageTypesInCampaign();
-2362: _loc15_ = this.getReleventItemIDsFromItemsDB(BMMechStructure.SIDE_WEAPON,_loc4_,_loc5_,_loc12_,_loc14_);
-2363: _loc16_ = this.getReleventItemIDsFromItemsDB(BMMechStructure.TOP_WEAPON,_loc4_,_loc5_,_loc12_,_loc14_);
-2364: switch(this.battleSubType)
-2366: case BMSinglePlayerManager.ENEMY_TYPE_TANK:
-2367: this.addMultipleInventoryItems(param1,BMCampaignMechsHelper.getCampaignEnemyTank(_loc15_,_loc16_),_loc13_);
-2368: break;
-2369: case BMSinglePlayerManager.ENEMY_TYPE_JEEP:
-2370: if(tutorialM.isTutorialActive())
-2372: this.addMultipleInventoryItems(param1,BMCampaignMechsHelper.getTutorialEnemyJeep_mission2(),_loc13_);
-2374: else
-2376: this.addMultipleInventoryItems(param1,BMCampaignMechsHelper.getCampaignEnemyJeep(_loc15_,_loc16_),_loc13_);
-2379: break;
-ВЫЗОВ 4149: this.createComputerOpponentInventoryLocally(_loc1_,_loc12_);
+ВЫЗОВ managers/BMDataManager.as:2014: this.loadSharedObjectGuestData();   <<< public function initializeLocalMode() : void
+ВЫЗОВ managers/BMDataManager.as:2023: this.createPlayerData(this.LOCAL_PLAYER_ID,"initializeLocalMode");   <<< public function initializeLocalMode() : void
+ВЫЗОВ managers/BMDataManager.as:2038: this.createPlayerData(this.ONLINE_PLAYER_ID);   <<< public function initializeOnlineMode() : void
+ВЫЗОВ managers/BMDataManager.as:2383: public function createPlayerData(param1:Number, param2:String = "") : void   <<< public function createPlayerData(param1:Number, param2:String = "") : void
+ВЫЗОВ managers/BMDataManager.as:4154: this.createPlayerData(_loc1_,"startBattleVSComputer");   <<< private function startBattleVsComputer_phase2() : *
+ВЫЗОВ managers/BMDataManager.as:11676: this.createPlayerData(_loc4_,"screenReplay");   <<< public function unpackReplay(param1:Number) : void
+##### managers/BMDataManager.as:12317
+private function loadSharedObjectGuestData() : void
+12319: var _loc1_:uint = 0;
+12320: var _loc2_:BMPlayerProfile = null;
+12321: var _loc3_:Object = null;
+12322: var _loc4_:uint = 0;
+12323: var _loc5_:Date = null;
+12324: var _loc6_:Object = null;
+12325: var _loc7_:Number = NaN;
+12326: if(this.guestSharedObjectExists)
+12328: this["playerData" + this.LOCAL_PLAYER_ID + "Inventory"] = {};
+12329: this["player" + this.LOCAL_PLAYER_ID + "playerItemIDCounter"] = 1;
+12330: _loc1_ = 0;
+12331: while(_loc1_ < this.guestSharedObject.data.items.length)
+12333: _loc6_ = this.guestSharedObject.data.items[_loc1_];
+12334: _loc7_ = 0;
+12335: if(_loc6_.power != null)
+12337: _loc7_ = Number(_loc6_.power);
+12339: this.addInventoryItem(this.LOCAL_PLAYER_ID,this["playerData" + this.LOCAL_PLAYER_ID + "Inventory"],_loc6_.itemID,_loc6_.equipped,_loc6_.equipmentType,_loc6_.equipmentID,_loc6_.colo
+12340: _loc1_++;
+12342: _loc2_ = this["player" + this.LOCAL_PLAYER_ID + "Profile"];
+12343: _loc3_ = this.guestSharedObject.data.profile;
+12344: _loc2_.gold = _loc3_.gold;
+12345: _loc2_.totalGoldGained = _loc3_.totalGoldGained;
+12346: _loc2_.XP = _loc3_.XP;
+12347: _loc2_.totalXPGained = _loc3_.totalXPGained;
+12348: _loc2_.level = _loc3_.level;
+12349: _loc2_.lastLevel = _loc2_.level;
+12350: _loc2_.battlesVSComputer = _loc3_.battlesVSComputer;
+12351: _loc2_.winsVSComputer = _loc3_.winsVSComputer;
+12352: if(_loc3_.ladderWins != null)
+12354: _loc2_.campaignWins = _loc3_.ladderWins;
+12356: if(_loc3_.campaignWins != null)
+12358: _loc2_.campaignWins = _loc3_.campaignWins;
+12360: if(_loc3_.ladderLosesStreak != null)
+12362: _loc2_.campaignLosesStreak = _loc3_.ladderLosesStreak;
+12364: if(_loc3_.campaignLosesStreak != null)
+12366: _loc2_.campaignLosesStreak = _loc3_.campaignLosesStreak;
+12368: if(_loc3_.tutorialLevel != null)
+12370: _loc2_.tutorialLevel = _loc3_.tutorialLevel;
+12371: if(tutorialM.isTutorialActive() == false)
+12373: this.tutorialSkipped = true;
+12376: if(_loc3_.premiumAccountTime != null)
+12378: this.premiumAccountTime = _loc3_.premiumAccountTime;
+12380: if(_loc3_.tokens != null)
+12382: _loc2_.tokens = _loc3_.tokens;
+12384: if(_loc3_.freePackages != null)
+12386: if(_loc3_.freePackages != "")
+12388: _loc2_.setFreePackages(_loc3_.freePackages);
+12391: else
+12393: _loc2_.setFreePackages(this.FREE_PACKAGES_DEFAULT_STRING);
+12395: if(_loc3_.playerName != null)
+12397: _loc2_.playerName = _loc3_.playerName;
+12399: else
+12401: _loc2_.playerName = getGeneralText("guest");
+12403: _loc2_.missionCurrentMechID = 1;
+12404: _loc2_.mission_layout = _loc3_.mission_layout;
+12405: if(_loc2_.mission_layout != "")
+12407: _loc2_.currentStoryID = BMSinglePlayerManager.STORY_ID_CAMPAIGN_1V1;
+12408: _loc2_.mission_mechStats[0] = new BMMissionMechStats();
+12409: _loc2_.missionCurrentMechStats.hp = _loc3_.mission_hp;
+12410: _loc2_.missionCurrentMechStats.energy = _loc3_.mission_energy;
+12411: _loc2_.missionCurrentMechStats.energyRegeneration = _loc3_.mission_energyRegeneration;
+12412: _loc2_.missionCurrentMechStats.heat = _loc3_.mission_heat;
+12413: _loc2_.missionCurrentMechStats.heatCooling = _loc3_.mission_heatCooling;
+12414: _loc2_.missionCurrentMechStats.bullets = _loc3_.mission_bullets;
+12415: _loc2_.missionCurrentMechStats.rockets = _loc3_.mission_rockets;
+12417: _loc2_.mission_startingPosition = _loc3_.mission_startingPosition;
+12418: _loc2_.mission_playerPosition = _loc3_.mission_startingPosition;
+12419: _loc2_.mission_themeID = _loc3_.mission_themeID;
+12420: _loc2_.mission_flag = _loc3_.mission_flag;
+12421: _loc2_.mission_rows = _loc3_.mission_rows;
+12422: _loc2_.mission_columns = _loc3_.mission_columns;
+12423: _loc2_.mission_gold = _loc3_.mission_gold;
+12424: _loc2_.mission_difficulty = _loc3_.mission_difficulty;
+12425: _loc2_.mission_colorID = _loc3_.mission_colorID;
+12426: if(_loc3_.mission_progress != null)
+ВЫЗОВ managers/BMSocketManager.as:1425: dataM.createPlayerData(dataM.player2PlayerID,"socketManager - BMM_BATTLE_STARTING_BATTLE");   <<< private function gotData(param1:BGSocketEvent) : void
+ВЫЗОВ managers/BMSocketManager.as:5386: dataM.campaignMissionRewardsRepository = new BMMissionDefinitionRepository(param1.general.campaignMissionsData);   <<< private function doGetInitialData_setGeneralParameters(param1:Object) : void
+##### mobiles/BMPlayerProfile.as:1499
+public function getCurrentMission(param1:uint = 0) : BMWorldMapLocationData
+1501: return dataM.singlePlayerM.getSpecificMissionDB(param1,this._currentMissionSlot);
+##### data/BMMissionDefinitionRepository.as:123
+public function getMissionEnemyPowerRating(param1:uint, param2:uint, param3:uint) : uint
+125: var _loc4_:Array = this.missionEnemyPowerRating[param1][param2];
+126: return _loc4_[param3];
+ВЫЗОВ screens/BMScreenInspectPlayer.as:751: dataM.createPlayerData(dataM.INSPECT_PLAYER_ID,"screenInspectPlayer - displayPlayerMech");   <<< private function displayPlayerMech() : void
