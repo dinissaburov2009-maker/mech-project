@@ -27,6 +27,9 @@ if [ ! -f out/game/animations/.done ] && [ -f ffdec/ffdec.jar ]; then
   python3 tools/assets.py > reports/assets.txt 2>&1
 fi
 
+# 2в) Опись серверных зависимостей
+python3 scripts/inventory.py > reports/inventory.txt 2>&1
+
 # 3) Заглушки + out/patched.swf, затем правки байткода
 # playerglobal качаем заранее: raw.githubusercontent иногда отвечает 429
 PG=fef560243029214656d83fc673be0267a1ea0816
