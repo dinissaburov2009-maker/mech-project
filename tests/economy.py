@@ -81,7 +81,16 @@ def run(buf, args=None):
     return reg
 
 FULL = game.CAPACITY
-SPENT = 2+3+4  # one entry in each mission mode
+assert (FULL,game.REGEN_SECONDS,game.REFILL_PRICE)==(55,300,30)
+mission = game.economy['campaignMissionsData']['0']['10118']
+SPENT = sum(row['battleCreditsCost'] for row in mission)
+def lookup(field,story=0,location=10118,mode=None):
+    if mode is None:
+        mode = player['currentMissionMode']
+    row = game.economy['campaignMissionsData'][str(story)][str(location)][mode]
+    # Stub only the AS3 lookup; exercise emitted preview, debit and payment code.
+    return [row['battleCreditsCost'],row['min']['gold'],row['max']['gold'],row['min']['xp'],
+            row['firstClearRewardTokens'],row['min']['gold']][field]
 clock = 100000
 events = []
 def set_energy(value):
@@ -90,9 +99,9 @@ screen = dict(setBattleCredits=set_energy, removeMe=lambda:None, storyID=0,
               notEnoughBattleCredits=lambda:events.append('denied'))
 player = dict(battleCredits=FULL,tokens=19,getCurrentMissionProgress=lambda story:progress)
 dm = dict(myProfile=player,lastBattleCreditAddon=0,battleCreditsManager=screen,
-          battleCreditsFillTokensCost=20,saveGuestData=lambda reason:events.append('save'),
+          battleCreditsFillTokensCost=game.REFILL_PRICE,saveGuestData=lambda reason:events.append('save'),
           singlePlayerM={'shouldUserBeExposedToBattleCredits':lambda:unlocked})
-scope = dict(dataM=dm,BMSinglePlayerManager=dict(MAP_PROGRESS_COMPLETE='v',MAP_PROGRESS_IN_PROGRESS='c'))
+scope = dict(dataM=dm,MechAdmin=dict(campaignValue=lookup),BMSinglePlayerManager=dict(MAP_PROGRESS_COMPLETE='v',MAP_PROGRESS_IN_PROGRESS='c'))
 tick = code('BMBattleCreditsManager','battleCreditsTimerHandler')
 refill = code('BMScreenFillBattleCredits','onRefillButtonHit')
 entry = code('BMScreenMissionWorldMap','enterMission')
@@ -106,21 +115,22 @@ assert player['battleCredits']==FULL
 unlocked = True
 for mode in range(3):
     player['currentMissionMode'] = mode
-    display = run(code(game.R,'getMissionBattleCreditsCost'),{3:mode})
-    assert display == 2+mode
+    display = run(code(game.R,'getMissionBattleCreditsCost'),{1:0,2:10118,3:mode})
+    assert display == mission[mode]["battleCreditsCost"]
     balance = player['battleCredits']
     run(entry)
     assert player['battleCredits']==balance-display
-    rewards = run(code(game.R,'getMissionRewards'),{3:mode})
+    rewards = run(code(game.R,'getMissionRewards'),{1:0,2:10118,3:mode})
     block = code(game.M,'missionCompletedHandler')[732:1015]
     progress = 'v'
     run(block)
     assert screen['_missionCompletedGotRewardsData']
-    for progress,bonus in [('c',5),('r',0)]:
+    for progress,bonus in [('c',mission[mode]['firstClearRewardTokens']),('r',0)]:
         result = run(block[:block.index(bytes.fromhex('60 85 2b 66 f2 38 2a 63 0c'))])
         amounts = {i['type']:i['amount'] for i in result[2]}
-        assert amounts == {'gold':1800+900*mode,'xp':75+35*mode,'tokens':bonus}
-        assert rewards['min']==rewards['max']==dict(gold=amounts['gold'],xp=result[4])
+        assert amounts == {'gold':mission[mode]['min']['gold'],'xp':mission[mode]['min']['xp'],'tokens':bonus}
+        assert rewards['min']==dict(gold=amounts['gold'],xp=result[4])
+        assert rewards['max']==dict(gold=mission[mode]['max']['gold'],xp=result[4])
 clock += 299
 run(tick)
 assert player['battleCredits']==FULL-SPENT and screen['_secondsLeftForBattleCreditAddon']==1
@@ -138,7 +148,7 @@ assert events==['denied'] and player['tokens']==19 and player['battleCredits']==
 player['tokens']=45
 run(refill)
 run(refill)
-assert events==['denied','save'] and player['tokens']==25 and player['battleCredits']==FULL
+assert events==['denied','save'] and player['tokens']==15 and player['battleCredits']==FULL
 
 # Execute the actual mission stats handoff and the extra SharedObject fields.
 for mode in range(3):
