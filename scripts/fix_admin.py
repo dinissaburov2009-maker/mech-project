@@ -121,6 +121,8 @@ public class MechAdmin extends Sprite {
         panel.graphics.endFill();
         add(makeButton("Закрыть", 100, 34, close), 690, 8);
         status = text("", 10, 4, 670, 66);
+        status.multiline = true;
+        status.defaultTextFormat = new TextFormat("_sans", 14, 0xFFFFFF);
         panel.addChild(status);
 
         panel.addChild(text("Уровень", 10, 74, 80, 26));
@@ -197,7 +199,19 @@ public class MechAdmin extends Sprite {
         try { line += ", боксов " + (dm.gachaMachinesArray ? dm.gachaMachinesArray.length : 0); } catch (c:Error) {}
         try { line += ", настроек " + count(dm.generalSettings); } catch (d:Error) {}
         allItems();
-        say(line + "\nПредметы: " + tables);
+        var diag:String = "";
+        try {
+            var bm:Object = dm.baseBuildingManager;
+            diag = "BASE flag=" + dm.getGeneralSetting("enableBaseBuilding", 0)
+                + " count=" + bm.state.getPositionsWithStructures().length
+                + " enabled=" + bm.isEnabled;
+            diag += " HQmax=" + bm.db.getStructureMaxLevel(1);
+        } catch (baseError:Error) { diag += " rules error " + baseError.errorID; }
+        try {
+            diag += " socketM=" + Boolean(manager("BMRemoteManager").socketM)
+                + " raid=" + dm.getGeneralSetting("raidEnabled", 0);
+        } catch (remoteError:Error) { diag += " remote error " + remoteError.errorID; }
+        say(line + "\n" + diag + "\nПредметы: " + tables);
     }
 
     private function profile():Object {
