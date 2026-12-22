@@ -4,6 +4,8 @@
    this.generalSettings = {ключ: 1, ...}.
 2. BMSocketManager.sendObjectToSocket становится пустой: сокета нет, и обращение
    к нему падало с #1009 (задания, настройки).
+3. BMLoginManager.isDisconnected всегда false: без сервера клиент остаётся в
+   состоянии DISCONNECTED, и из-за этого не ходил автобой.
 Запускать после local_campaign.py.
 """
 import sys
@@ -55,6 +57,10 @@ def patch(abc):
 
     start, end, header, code, rest = read(abc, 'BMSocketManager', 'sendObjectToSocket')
     abc = write(abc, start, end, header, b'\xd0\x30\x47', game.enc(0))
+
+    # getlocal0, pushscope, pushfalse, returnvalue
+    start, end, header, code, rest = read(abc, 'BMLoginManager', 'isDisconnected')
+    abc = write(abc, start, end, header, b'\xd0\x30\x27\x48', rest)
     game.parse(abc)
     return abc
 
@@ -77,3 +83,4 @@ path.write_bytes(b'CWS' + bytes([version]) + game.struct.pack('<I', len(body) + 
                  + game.zlib.compress(body, 9))
 print("включены настройки сервера:", len(KEYS), ", ".join(KEYS))
 print("отправка на сервер отключена: 1")
+print("isDisconnected всегда false (автобой): 1")
