@@ -216,6 +216,7 @@ step offers_exit python3 scripts/fix_offers.py
 step menu_exit python3 scripts/fix_menu.py
 step tutorial_exit python3 scripts/fix_tutorial.py
 step features_exit python3 scripts/fix_features.py
+step base_exit python3 scripts/fix_admin.py --base-only
 step campaign_exit python3 tests/economy.py
 
 # 4) Вырезки: награды и сборки противников
