@@ -1,45 +1,36 @@
 """Ищет переключатели функций, которые без сервера остаются выключенными.
 
-Печатает: 1) разбор общих настроек из ответа сервера, 2) объявления Boolean-флагов
-по ключевым словам, 3) сколько раз и где каждый из них читается.
+Печатает каждую функцию, где читаются generalSettings или объявлены нужные
+переключатели, и все записи в эти переключатели.
 """
 import os
 import re
 
 BASE = "extracted/bmmClientCC/scripts/net/battleMechsMulti/"
-KEY = re.compile(r"enable|allow|show|use|auto|speed|compar|detail|effect|gameplay|icon|new", re.I)
-DECL = re.compile(r"\b(?:var|function get)\s+(\w+)\s*(?:\(\))?\s*:\s*Boolean")
+FUNC = re.compile(r"\s*(override\s+)?(public|private|protected|internal)\b.*\bfunction\b")
+WANT = re.compile(r"generalSettings|function get (newVisualEffects|useIconTabs|useMechsShop|shouldForceDoubleSpeed|areActionsAllowed)\b|"
+                  r"_useMissionGameplayImprovements\s*=|useItemComparison\w*\s*=|BMAutoplayAndGameSpeedPanel\(|"
+                  r"\.(autoplay|gameSpeed|speedPanel)\w*\.visible|_show(OnlyDiff|NextVal)\s*=")
 
-files = {}
 for root, _, names in os.walk(BASE):
-    for n in names:
-        if n.endswith(".as"):
-            p = os.path.join(root, n)
-            files[p[len(BASE):]] = open(p, encoding="utf-8", errors="replace").read().split("\n")
-
-print("=== РАЗБОР НАСТРОЕК СЕРВЕРА ===")
-lines = files.get("managers/BMSocketManager.as", [])
-inside = False
-for i, line in enumerate(lines, 1):
-    if "function doGetInitialData_setGeneralParameters" in line:
-        inside = True
-    elif inside and re.match(r"\s*(public|private|protected|internal)\b.*function ", line):
-        break
-    if inside and line.strip() not in ("", "{", "}"):
-        print("%d: %s" % (i, line.strip()[:170]))
-
-print("=== ФЛАГИ ===")
-flags = {}
-for path, body in sorted(files.items()):
-    for i, line in enumerate(body, 1):
-        m = DECL.search(line)
-        if m and KEY.search(m.group(1)):
-            flags.setdefault(m.group(1), []).append("%s:%d: %s" % (path, i, line.strip()[:120]))
-
-for name, decls in sorted(flags.items()):
-    word = re.compile(r"\b%s\b" % name)
-    uses = ["%s:%d" % (p, i) for p, b in sorted(files.items())
-            for i, line in enumerate(b, 1) if word.search(line)]
-    print("## %s (упоминаний %d)" % (name, len(uses)))
-    print("\n".join(decls[:3]))
-    print("   " + ", ".join(uses[:8]))
+    for n in sorted(names):
+        if not n.endswith(".as"):
+            continue
+        path = os.path.join(root, n)
+        body = open(path, encoding="utf-8", errors="replace").read().split("\n")
+        done = -1
+        for i, line in enumerate(body):
+            if i <= done or not WANT.search(line):
+                continue
+            start = i
+            while start > max(0, i - 40) and not FUNC.match(body[start]):
+                start -= 1
+            end = i + 1
+            while end < min(len(body), start + 30) and not FUNC.match(body[end]):
+                end += 1
+            end = max(end, i + 3)
+            print("##### %s %d" % (path[len(BASE):], start + 1))
+            for k in range(start, min(end, len(body))):
+                if body[k].strip() not in ("", "{", "}"):
+                    print("%d: %s" % (k + 1, body[k].strip()[:170]))
+            done = end - 1
