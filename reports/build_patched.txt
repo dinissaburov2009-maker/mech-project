@@ -38,7 +38,7 @@ public class NativeApplication extends EventDispatcher {
 public dynamic class FileStream extends EventDispatcher {
                      ^
 
-/home/runner/work/mech-project/mech-project/flex/stubs.swf (9760 bytes)
+/home/runner/work/mech-project/mech-project/flex/stubs.swf (9758 bytes)
 OK: out/patched.swf вшито блоков: 1 классов: 62
 exit=0
 правка languages[0]: мест 1
@@ -62,5 +62,7 @@ upgrade_exit=0
 offers_exit=0
 панель боя всегда с категориями: мест 2
 menu_exit=0
+правка отката обучения (имя): 1
+tutorial_exit=0
 OK: entry, rewards, replay, energy, refill, levels, mode and save round trip
 campaign_exit=0
