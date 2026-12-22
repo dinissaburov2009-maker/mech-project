@@ -38,7 +38,7 @@ public class NativeApplication extends EventDispatcher {
 public dynamic class FileStream extends EventDispatcher {
                      ^
 
-/home/runner/work/mech-project/mech-project/flex/stubs.swf (9760 bytes)
+/home/runner/work/mech-project/mech-project/flex/stubs.swf (9761 bytes)
 OK: out/patched.swf вшито блоков: 1 классов: 62
 exit=0
 правка languages[0]: мест 1
@@ -70,13 +70,9 @@ tutorial_exit=0
 отправка на сервер отключена: 1
 isDisconnected всегда false (автобой): 1
 features_exit=0
-/home/runner/work/mech-project/mech-project/flex/admin.swf (11249 bytes)
-Traceback (most recent call last):
-  File "/home/runner/work/mech-project/mech-project/scripts/fix_admin.py", line 499, in <module>
-    data = data[:at] + hook(data[at:])
-                       ~~~~^^^^^^^^^^^
-  File "/home/runner/work/mech-project/mech-project/scripts/fix_admin.py", line 463, in hook
-    raise ValueError("Unexpected method body: " + name)
-ValueError: Unexpected method body: buildStructure
-base_exit=1
-СБОРКА УПАЛА: python3 scripts/fix_admin.py --base-only. out/patched.swf не менялся
+/home/runner/work/mech-project/mech-project/flex/admin.swf (11248 bytes)
+LocalBase: menu + 7 actions
+база вшита: 1
+base_exit=0
+OK: entry, rewards, replay, energy, refill, levels, mode and save round trip
+campaign_exit=0
