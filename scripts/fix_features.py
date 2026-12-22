@@ -1,8 +1,8 @@
 """Включает функции, которые раньше включал сервер, и гасит отправку на сервер.
 
-1. В начало BMDataManager.initializeLocalMode добавляется
-   this.generalSettings = {...} из записи сервера (reports/capture.zip).
-   Ключи разделов без данных и всё сетевое (реклама, внешние файлы) пропускаются (LATER).
+1. В BMDataManager.initializeLocalMode добавляется this.generalSettings = {...}
+   (все настройки из reports/capture.zip), а после придуманной таблицы уровней
+   из local_campaign.py подаётся настоящая (original_server_data.json).
 2. BMSocketManager.sendObjectToSocket становится пустой: сокета нет, и обращение
    к нему падало с #1009 (задания, настройки).
 3. BMLoginManager.isDisconnected всегда false: без сервера клиент остаётся в
@@ -10,7 +10,6 @@
 Запускать после local_campaign.py.
 """
 import json
-import re
 import struct
 import sys
 import zipfile
@@ -19,23 +18,21 @@ from pathlib import Path
 sys.path.insert(0, str(Path('tools').resolve()))
 import local_campaign as game
 
-# Свои значения поверх записи. useShopIconTabs не включать: падал BMShopManager.showPremium
-FORCED = ['enableAutopilot', 'newVisualEffectsEnabled', 'useItemComparison',
-          'showSingleItemStats']
-
-# Подключаются позже вместе с данными своих разделов; сетевое офлайн не нужно
-LATER = re.compile(
-    r'raid|clan|base|quest|arena|pvp|ladder|league|season|shop|offer|gacha|box|'
-    r'daily|video|reward|kin|facebook|whales|tapjoy|ironsource|analytics|event|'
-    r'tutorial|3v3|campaign|mission|boss|token|purchase|billing|social|chat|friend|'
-    r'notification|useShopIconTabs|externalLibrary|adGeos|banner|interstitial|'
-    r'multiplayer|pveOnServer|starterPacks', re.I)
+# Вшить всё, кроме этих ключей. Пусто = все настройки записи.
+# Если что-то падает, виновный ключ добавляется сюда.
+SKIP = []
 
 
 def server_settings():
     with zipfile.ZipFile('reports/capture.zip') as z:
         data = json.loads(z.read('original_capture_clean.json').decode('utf-8-sig'))
     return data['initial']['general']['generalSettings']
+
+
+def server_levels():
+    with open('original_server_data.json', encoding='utf-8-sig') as f:
+        table = json.load(f)['experience']
+    return [table[k] for k in sorted(table, key=int)]
 
 
 def add_constants(abc, strings, doubles):
@@ -125,11 +122,12 @@ def write(abc, start, end, header, code, rest):
 
 def patch(abc):
     recorded = server_settings()
-    settings = {k: v for k, v in recorded.items() if not LATER.search(k)}
-    settings.update({k: 1 for k in FORCED})
+    settings = {k: v for k, v in recorded.items() if k not in SKIP}
+    levels = server_levels()
 
     strings, doubles = set(), set()
     collect(settings, strings, doubles)
+    collect(levels, strings, doubles)
     abc, s_ids, d_ids = add_constants(abc, sorted(strings), sorted(doubles))
 
     # Имя свойства берём из самого getGeneralSetting: this.generalSettings
@@ -143,9 +141,16 @@ def patch(abc):
     start, end, header, code, rest = read(abc, 'BMDataManager', 'initializeLocalMode')
     if code[:2] != b'\xd0\x30' or rest[:1] != b'\x00':
         raise ValueError("Неожиданный initializeLocalMode")
+    # Вызов из local_campaign.py: this.<7410>(массив порогов)
+    setter = b'\x4f' + game.enc(7410) + b'\x01'
+    if code.count(setter) != 1:
+        raise ValueError("Таблица уровней: %d вызовов" % code.count(setter))
+    at = code.index(setter) + len(setter)
+    table, table_depth = literal(levels, s_ids, d_ids)
+    code = code[:at] + b'\xd0' + table + setter + code[at:]
     value, depth = literal(settings, s_ids, d_ids)
     add = b'\xd0' + value + b'\x61' + game.enc(found[0])
-    header[0] = max(header[0], depth + 1)
+    header[0] = max(header[0], depth + 1, table_depth + 1)
     abc = write(abc, start, end, header, code[:2] + add + code[2:], rest)
 
     start, end, header, code, rest = read(abc, 'BMSocketManager', 'sendObjectToSocket')
@@ -157,9 +162,7 @@ def patch(abc):
     game.parse(abc)
 
     print("настройки из записи сервера: %d из %d" % (len(settings), len(recorded)))
-    for k in sorted(settings):
-        print("  + %s = %s" % (k, json.dumps(settings[k], ensure_ascii=False)[:60]))
-    print("позже:", ", ".join(sorted(set(recorded) - set(settings))))
+    print("таблица уровней из записи: %d, начало %s" % (len(levels), levels[:8]))
     return abc
 
 
