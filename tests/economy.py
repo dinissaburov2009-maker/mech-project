@@ -80,13 +80,15 @@ def run(buf, args=None):
     assert not stack
     return reg
 
+FULL = game.CAPACITY
+SPENT = 2+3+4  # one entry in each mission mode
 clock = 100000
 events = []
 def set_energy(value):
     player['battleCredits'] = value
 screen = dict(setBattleCredits=set_energy, removeMe=lambda:None, storyID=0,
               notEnoughBattleCredits=lambda:events.append('denied'))
-player = dict(battleCredits=16,tokens=19,getCurrentMissionProgress=lambda story:progress)
+player = dict(battleCredits=FULL,tokens=19,getCurrentMissionProgress=lambda story:progress)
 dm = dict(myProfile=player,lastBattleCreditAddon=0,battleCreditsManager=screen,
           battleCreditsFillTokensCost=20,saveGuestData=lambda reason:events.append('save'),
           singlePlayerM={'shouldUserBeExposedToBattleCredits':lambda:unlocked})
@@ -100,7 +102,7 @@ assert dm['lastBattleCreditAddon']==clock
 unlocked = False
 player['currentMissionMode'] = 0
 run(entry)
-assert player['battleCredits']==16
+assert player['battleCredits']==FULL
 unlocked = True
 for mode in range(3):
     player['currentMissionMode'] = mode
@@ -121,14 +123,14 @@ for mode in range(3):
         assert rewards['min']==rewards['max']==dict(gold=amounts['gold'],xp=result[4])
 clock += 299
 run(tick)
-assert player['battleCredits']==7 and screen['_secondsLeftForBattleCreditAddon']==1
+assert player['battleCredits']==FULL-SPENT and screen['_secondsLeftForBattleCreditAddon']==1
 clock += 302
 run(tick)
 run(tick)
-assert player['battleCredits']==9 and screen['_secondsLeftForBattleCreditAddon']==299
+assert player['battleCredits']==FULL-SPENT+2 and screen['_secondsLeftForBattleCreditAddon']==299
 clock += 86400
 run(tick)
-assert player['battleCredits']==16
+assert player['battleCredits']==FULL
 player['battleCredits']=1
 run(entry)
 run(refill)
@@ -136,7 +138,7 @@ assert events==['denied'] and player['tokens']==19 and player['battleCredits']==
 player['tokens']=45
 run(refill)
 run(refill)
-assert events==['denied','save'] and player['tokens']==25 and player['battleCredits']==16
+assert events==['denied','save'] and player['tokens']==25 and player['battleCredits']==FULL
 
 # Execute the actual mission stats handoff and the extra SharedObject fields.
 for mode in range(3):
