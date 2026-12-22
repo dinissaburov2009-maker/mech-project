@@ -38,7 +38,7 @@ public class NativeApplication extends EventDispatcher {
 public dynamic class FileStream extends EventDispatcher {
                      ^
 
-/home/runner/work/mech-project/mech-project/flex/stubs.swf (9761 bytes)
+/home/runner/work/mech-project/mech-project/flex/stubs.swf (9760 bytes)
 OK: out/patched.swf вшито блоков: 1 классов: 62
 exit=0
 правка languages[0]: мест 1
@@ -70,8 +70,9 @@ tutorial_exit=0
 отправка на сервер отключена: 1
 isDisconnected всегда false (автобой): 1
 features_exit=0
-/home/runner/work/mech-project/mech-project/flex/admin.swf (11661 bytes)
+/home/runner/work/mech-project/mech-project/flex/admin.swf (14009 bytes)
 LocalHangar: buttons + local mech order
+LocalQuests: load + claim
 LocalBase: menu + 7 actions
 база вшита: 1
 base_exit=0
