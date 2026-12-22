@@ -3,7 +3,7 @@
 # Два коммита в tools/ подряд не делать: параллельные запуски конфликтуют при git push.
 # Workflow не следит за scripts/: после правки scripts/patch_code.py нужен коммит в tools/.
 # В отчёте reports/build_patched.txt должны быть и exit=0, и patch_exit=0.
-# Последняя пересборка: картинки предметов с названиями.
+# Последняя пересборка: догрузка картинок предметов и подсчёт.
 set -u
 mkdir -p reports out ffdec flex
 touch out/.keep
@@ -50,45 +50,80 @@ EOF
   fi
 fi
 
-# 2в) Картинки предметов с названиями: out/game/items/<библиотека>/<имя класса>.png
-if [ ! -f out/game/items/list.csv ] && [ -f ffdec/ffdec.jar ]; then
+# 2в) Картинки с названиями: out/game/items/<библиотека>/<имя класса>.png
+# Готовые не трогает, догружает недостающие. Метка .done2 — чтобы не повторять.
+if [ ! -f out/game/items/.done2 ] && [ -f ffdec/ffdec.jar ]; then
 python3 - > reports/items.txt 2>&1 <<'EOF'
-import collections, csv, glob, os, re, shutil, subprocess
-rows, groups = [], collections.Counter()
+import collections, csv, glob, os, re, shutil, subprocess, time
+start = time.time()
+rows, errors = [], []
+
+def export(lib, ids, names, dest):
+    if time.time() - start > 1200:
+        return
+    tmp = "/tmp/items_tmp"
+    shutil.rmtree(tmp, ignore_errors=True)
+    p = subprocess.run(["timeout", "120", "java", "-Djava.awt.headless=true", "-Xmx4g",
+        "-jar", "ffdec/ffdec.jar", "-format", "sprite:png", "-select", "1",
+        "-selectid", ",".join(ids), "-export", "sprite", tmp,
+        "raw_assets/%s.swf" % lib], capture_output=True, text=True)
+    for png in glob.glob(tmp + "/**/1.png", recursive=True):
+        m = re.search(r"DefineSprite_(\d+)", png)
+        if m and m.group(1) in names:
+            shutil.copy(png, "%s/%s.png" % (dest, names[m.group(1)]))
+    left = [i for i in ids if not os.path.exists("%s/%s.png" % (dest, names[i]))]
+    if not left or p.returncode == 0:
+        return
+    if len(ids) == 1:
+        errors.append("%s %s: %s" % (lib, names[ids[0]], (p.stdout + p.stderr)[-200:].replace("\n", " ")))
+        return
+    half = (len(left) + 1) // 2
+    for part in (left[:half], left[half:]):
+        if part:
+            export(lib, part, names, dest)
+
 for lib in ("itemsLibrary1", "itemsLibrary2", "itemsLibrary3"):
     names = {}
     with open("out/game/%s/symbolClass/symbols.csv" % lib, encoding="utf-8") as f:
         for r in csv.reader(f, delimiter=";"):
             if len(r) >= 2 and r[0] != "0":
                 names[r[0]] = r[1].split(".")[-1]
-    tmp, dest = "/tmp/items_" + lib, "out/game/items/" + lib
+    dest = "out/game/items/" + lib
     os.makedirs(dest, exist_ok=True)
-    p = subprocess.run(["timeout", "900", "java", "-Djava.awt.headless=true", "-Xmx4g",
-        "-jar", "ffdec/ffdec.jar", "-format", "sprite:png", "-select", "1",
-        "-selectid", ",".join(names), "-export", "sprite", tmp,
-        "raw_assets/%s.swf" % lib], capture_output=True, text=True)
-    done = {}
-    for png in glob.glob(tmp + "/**/1.png", recursive=True):
-        m = re.search(r"DefineSprite_(\d+)", png)
-        if m and m.group(1) in names:
-            shutil.copy(png, "%s/%s.png" % (dest, names[m.group(1)]))
-            done[m.group(1)] = True
+    todo = [i for i, n in names.items() if not os.path.exists("%s/%s.png" % (dest, n))]
+    for k in range(0, len(todo), 60):
+        export(lib, todo[k:k + 60], names, dest)
     for i, n in names.items():
-        ok = i in done
+        ok = os.path.exists("%s/%s.png" % (dest, n))
         rows.append((lib, i, n, "yes" if ok else "no"))
-        g = re.match(r"(subType|interface|kit|module|perk)?_?[A-Za-z]*", n).group(0)
-        groups[g] += 1
-    print("%s exit=%d classes=%d pictures=%d" % (lib, p.returncode, len(names), len(done)))
-    if not done:
-        print((p.stdout + p.stderr)[-1500:])
-if any(r[3] == "yes" for r in rows):
-    with open("out/game/items/list.csv", "w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(("library", "id", "name", "picture"))
-        w.writerows(rows)
-print("Всего классов:", len(rows))
-for g, c in sorted(groups.items()):
-    print(c, g)
+    print("%s classes=%d pictures=%d" % (lib, len(names), sum(1 for r in rows if r[0] == lib and r[3] == "yes")))
+
+service = re.compile(r"^(subType_|interface_|mc|missing|clanBoss|missionAvatar|grp)")
+parts, items = collections.Counter(), set()
+for _, _, n, _ in rows:
+    if service.match(n):
+        continue
+    core = re.sub(r"^(kit|module|perk)_", "", n)
+    m = re.search(r"_([A-Za-z]+)$", core)
+    if m:
+        parts[m.group(1)] += 1
+    else:
+        items.add(n)
+kits = {n for n in items if n.startswith("kit_")}
+perks = {n for n in items if n.startswith("perk_")}
+gear = items - kits - perks
+print("Всего классов:", len(rows), "с картинкой:", sum(1 for r in rows if r[3] == "yes"))
+print("Снаряжение (с вариантами редкости):", len(gear))
+print("Снаряжение без вариантов A-E:", len({re.sub(r"(?<=\d)[A-E]$", "", n) for n in gear}))
+print("Киты:", len(kits), "Перки:", len(perks))
+print("Детали и тени по суффиксам:", parts.most_common(25))
+print("Ошибок:", len(errors))
+print("\n".join(errors[:20]))
+with open("out/game/items/list.csv", "w", encoding="utf-8", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(("library", "id", "name", "picture"))
+    w.writerows(rows)
+open("out/game/items/.done2", "w").close()
 EOF
 fi
 
