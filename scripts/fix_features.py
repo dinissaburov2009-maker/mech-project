@@ -121,7 +121,9 @@ class Guarded:
         body += (b'\x5d' + t + b'\x2c' + game.enc(self.strings['local %s ok' % label])
                  + b'\x4f' + t + b'\x01')
         # getlocal0 pushscope findpropstrict swap callpropvoid
-        handler = b'\xd0\x30\x5d' + t + b'\x2b\x4f' + t + b'\x01'
+        handler = (b'\xd0\x30\x5d' + t + b'\x2b\x2c'
+                   + game.enc(self.strings['local %s error' % label])
+                   + b'\x2b\x4f' + t + b'\x02')
         start = self.base + len(self.code)
         stop = start + len(body)
         self.code += body + game.jump(len(handler)) + handler
@@ -136,11 +138,11 @@ def patch(abc):
     data = recorded()
     settings = data['general']['generalSettings']
     loader, argc = loader_method()
-    labels = ['general', 'gacha', 'tokens', 'quests', 'base', 'raid', 'bosses', 'start']
+    labels = ['pointers', 'general', 'gacha', 'tokens', 'quests', 'base', 'raid', 'bosses', 'start']
     texts = {'data': json.dumps(data, separators=(',', ':')),
              'settings': json.dumps(settings, separators=(',', ':')),
              'levels': json.dumps(server_levels(), separators=(',', ':'))}
-    abc, ids = add_strings(abc, list(texts.values()) + ['local %s ok' % x for x in labels])
+    abc, ids = add_strings(abc, list(texts.values()) + ['local %s %s' % (x, outcome) for x in labels for outcome in ('ok', 'error')])
 
     names, classes, bodies = game.parse(abc)
     every = [method_code(abc, body[0]) for body in bodies.values()]
@@ -185,6 +187,11 @@ def patch(abc):
 
     head = b'\xd0\x30\x20\x63' + game.enc(reg) + parsed('data') + b'\x63' + game.enc(reg)
     g = Guarded(len(head), trace, ids)
+    # Offline startup skips bgSocketApp. Initialise only the manager references,
+    # without invoking init(), registering network listeners or connecting.
+    bg = read(abc, SM, 'bgSocketApp')[3]
+    pointers = mn(CALL, 'generateSingletonClassesPointers', [bg])
+    g.step('pointers', b'\xd0\x4f' + pointers + b'\x00')
     g.step('general', own('doGetInitialData_setGeneralParameters', R))
     g.step('gacha', own('setGachaMachinesData', field('gachaMachinesData')))
     g.step('tokens', own('setTokenPackages', field('tokenPackages')))
