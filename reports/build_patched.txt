@@ -38,7 +38,7 @@ public class NativeApplication extends EventDispatcher {
 public dynamic class FileStream extends EventDispatcher {
                      ^
 
-/home/runner/work/mech-project/mech-project/flex/stubs.swf (9761 bytes)
+/home/runner/work/mech-project/mech-project/flex/stubs.swf (9760 bytes)
 OK: out/patched.swf вшито блоков: 1 классов: 62
 exit=0
 правка languages[0]: мест 1
@@ -64,10 +64,12 @@ offers_exit=0
 menu_exit=0
 правка отката обучения (имя): 1
 tutorial_exit=0
-настройки из записи сервера: 76 из 76
-таблица уровней из записи: 250, начало [0, 100, 200, 500, 1000, 2000, 3500, 5300]
-отправка на сервер отключена: 1
-isDisconnected всегда false (автобой): 1
-features_exit=0
-OK: entry, rewards, replay, energy, refill, levels, mode and save round trip
-campaign_exit=0
+Traceback (most recent call last):
+  File "/home/runner/work/mech-project/mech-project/scripts/fix_features.py", line 258, in <module>
+    data = data[:at] + patch(data[at:])
+                       ~~~~~^^^^^^^^^^^
+  File "/home/runner/work/mech-project/mech-project/scripts/fix_features.py", line 213, in patch
+    raise ValueError('Не найден BMSocketManager.gi()')
+ValueError: Не найден BMSocketManager.gi()
+features_exit=1
+СБОРКА УПАЛА: python3 scripts/fix_features.py. out/patched.swf не менялся
