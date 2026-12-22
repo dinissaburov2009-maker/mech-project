@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tarfile
 import zlib
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path('tools').resolve()))
@@ -37,6 +38,10 @@ public class MechAdmin extends Sprite {
     private static const LEVELS:Array = __LEVELS__;
     private static const PKG:String = "net.battleMechsMulti.managers.";
     private static var inst:MechAdmin;
+
+    public static function localBase(op:int, menu:Object, p:int=0, a:int=0, n:int=0):void {
+        LocalBase.run(op,menu,p,a,n);
+    }
 
     public static function start():void {
         if (!inst) inst = new MechAdmin();
@@ -211,7 +216,7 @@ public class MechAdmin extends Sprite {
             diag += " socketM=" + Boolean(manager("BMRemoteManager").socketM)
                 + " raid=" + dm.getGeneralSetting("raidEnabled", 0);
         } catch (remoteError:Error) { diag += " remote error " + remoteError.errorID; }
-        say(line + "\n" + diag + "\nПредметы: " + tables);
+        say(line + "\n" + diag + "\nBASE: " + LocalBase.status + " | " + tables);
     }
 
     private function profile():Object {
@@ -347,6 +352,13 @@ def compile_admin():
     work = tool['WORK']
     os.makedirs(work + '/admin', exist_ok=True)
     source = work + '/admin/MechAdmin.as'
+    with zipfile.ZipFile("reports/capture.zip") as capture:
+        rules = json.loads(capture.read("original_capture_clean.json").decode("utf-8-sig"))["initial"]["general"]["baseBuildingDB"]
+    if set(rules["structures"]) != {"1", "2", "3"}:
+        raise ValueError("Unexpected base rules")
+    local = Path("scripts/LocalBase.as").read_text(encoding="utf-8")
+    Path(work + "/admin/LocalBase.as").write_text(
+        local.replace("__BASE_RULES__", json.dumps(json.dumps(rules, separators=(",", ":")))), encoding="utf-8")
     Path(source).write_text(ADMIN.replace('__LEVELS__', json.dumps(levels)), encoding='utf-8')
     if not os.path.isdir(tool['SDK']):
         tool['fetch'](tool['SDK_URLS'], work + '/sdk.tar.gz')
@@ -400,12 +412,12 @@ def add_names(abc):
 
     names = game.parse(abc)[0]
     public = next(v[1] for v in names.values() if v[0] == 7 and v[2] == 'JSON')
-    new_strings = [b'MechAdmin', b'start']
+    new_strings = [b'MechAdmin', b'start', b'localBase']
     added_s = b''.join(game.enc(len(s)) + s for s in new_strings)
     added_m = b''.join(b'\x07' + game.enc(public) + game.enc(strings + i)
                        for i in range(len(new_strings)))
-    abc = (abc[:str_at] + game.enc(strings + 2) + abc[str_data:str_end] + added_s
-           + abc[str_end:mn_at] + game.enc(count + 2) + abc[mn_data:mn_end] + added_m
+    abc = (abc[:str_at] + game.enc(strings + len(new_strings)) + abc[str_data:str_end] + added_s
+           + abc[str_end:mn_at] + game.enc(count + len(new_strings)) + abc[mn_data:mn_end] + added_m
            + abc[mn_end:])
     return abc, count, count + 1
 
@@ -413,6 +425,50 @@ def add_names(abc):
 def hook(abc):
     abc, cls, start_name = add_names(abc)
     names, classes, bodies = game.parse(abc)
+    # Redirect the seven base requests only. Leave other sections unchanged.
+    edits = []
+    def method(owner, name):
+        start, end, header = bodies[classes[owner][name][1]]
+        r = game.Reader(abc, start)
+        r.many(4)
+        size = r.u()
+        return start, end, header, abc[r.p:r.p+size], abc[r.p+size:end]
+
+    def dispatch(op, argc):
+        args = bytes(range(0xd1, 0xd1+argc))
+        return (b'\x60' + game.enc(cls) + bytes([0x24, op, 0xd0]) + args
+                + b'\x4f' + game.enc(cls+2) + game.enc(2+argc))
+
+    def replace_method(start, end, header, code, rest):
+        header[0] = max(header[0], 6)
+        body = b''.join(map(game.enc, header)) + game.enc(len(code)) + code + rest
+        edits.append((start,end,body))
+
+    start, end, header, code, rest = method('BMScreenMainMenu','refreshScreen')
+    # Prefix before the existing prologue. Branch offsets remain relative.
+    prefix = dispatch(0,0)
+    reader = game.Reader(rest,0)
+    count = reader.u()
+    exceptions = game.enc(count)
+    for _ in range(count):
+        exceptions += b''.join(game.enc(reader.u() + len(prefix)) for _ in range(3))
+        exceptions += game.enc(reader.u()) + game.enc(reader.u())
+    replace_method(start,end,header,prefix+code,exceptions+rest[reader.p:])
+    actions = [('buildStructure',2), ('upgradeStructure',1), ('collectResources',1),
+               ('addToItemFactoryBuildQueue',3), ('removeFromItemFactoryBuildQueue',2),
+               ('skipBaseBuildingQueue',2), ('swapStructurePositions',2)]
+    for op,(name,argc) in enumerate(actions,1):
+        start,end,header,code,rest = method('BMRemoteManager','baseBuilding_'+name)
+        if header[1] < argc+1 or rest != b'\x00\x00':
+            raise ValueError("Unexpected method body: " + name)
+        ret = b'\x47' if op <= 3 else b'\x21\x48'
+        replace_method(start,end,header,b'\xd0\x30'+dispatch(op,argc)+ret,rest)
+    for start,end,body in sorted(edits,reverse=True):
+        abc = abc[:start]+body+abc[end:]
+    print("LocalBase: menu +",len(actions),"actions")
+    names, classes, bodies = game.parse(abc)
+    if '--base-only' in sys.argv:
+        return abc
     start, end, header = bodies[classes['BMRemoteManager']['initialize'][1]]
     r = game.Reader(abc, start)
     r.many(4)
@@ -449,4 +505,4 @@ if count != 1:
     sys.exit('Expected one game ABC')
 body = b''.join(parts)
 path.write_bytes(b'CWS' + bytes([version]) + struct.pack('<I', len(body) + 8) + zlib.compress(body, 9))
-print('админка вшита: 1')
+print('база вшита: 1' if '--base-only' in sys.argv else 'база и админка вшиты: 1')
