@@ -3,7 +3,7 @@
 # Два коммита в tools/ подряд не делать: параллельные запуски конфликтуют при git push.
 # Workflow не следит за scripts/: после правки scripts/patch_code.py нужен коммит в tools/.
 # В отчёте reports/build_patched.txt должны быть и exit=0, и patch_exit=0.
-# Последняя пересборка: выгрузка игры по папкам.
+# Последняя пересборка: картинки предметов с названиями.
 set -u
 mkdir -p reports out ffdec flex
 touch out/.keep
@@ -48,6 +48,48 @@ out/game/<имя SWF>/<тип>: scripts, images, shapes, morphshapes, texts, fon
 Выгружено из raw_assets/ без наших патчей. Правки здесь в игру пока НЕ попадают.
 EOF
   fi
+fi
+
+# 2в) Картинки предметов с названиями: out/game/items/<библиотека>/<имя класса>.png
+if [ ! -f out/game/items/list.csv ] && [ -f ffdec/ffdec.jar ]; then
+python3 - > reports/items.txt 2>&1 <<'EOF'
+import collections, csv, glob, os, re, shutil, subprocess
+rows, groups = [], collections.Counter()
+for lib in ("itemsLibrary1", "itemsLibrary2", "itemsLibrary3"):
+    names = {}
+    with open("out/game/%s/symbolClass/symbols.csv" % lib, encoding="utf-8") as f:
+        for r in csv.reader(f, delimiter=";"):
+            if len(r) >= 2 and r[0] != "0":
+                names[r[0]] = r[1].split(".")[-1]
+    tmp, dest = "/tmp/items_" + lib, "out/game/items/" + lib
+    os.makedirs(dest, exist_ok=True)
+    p = subprocess.run(["timeout", "900", "java", "-Djava.awt.headless=true", "-Xmx4g",
+        "-jar", "ffdec/ffdec.jar", "-format", "sprite:png", "-select", "1",
+        "-selectid", ",".join(names), "-export", "sprite", tmp,
+        "raw_assets/%s.swf" % lib], capture_output=True, text=True)
+    done = {}
+    for png in glob.glob(tmp + "/**/1.png", recursive=True):
+        m = re.search(r"DefineSprite_(\d+)", png)
+        if m and m.group(1) in names:
+            shutil.copy(png, "%s/%s.png" % (dest, names[m.group(1)]))
+            done[m.group(1)] = True
+    for i, n in names.items():
+        ok = i in done
+        rows.append((lib, i, n, "yes" if ok else "no"))
+        g = re.match(r"(subType|interface|kit|module|perk)?_?[A-Za-z]*", n).group(0)
+        groups[g] += 1
+    print("%s exit=%d classes=%d pictures=%d" % (lib, p.returncode, len(names), len(done)))
+    if not done:
+        print((p.stdout + p.stderr)[-1500:])
+if any(r[3] == "yes" for r in rows):
+    with open("out/game/items/list.csv", "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(("library", "id", "name", "picture"))
+        w.writerows(rows)
+print("Всего классов:", len(rows))
+for g, c in sorted(groups.items()):
+    print(c, g)
+EOF
 fi
 
 # 3) Заглушки + out/patched.swf, затем правки байткода
