@@ -1,16 +1,15 @@
-"""Включает функции, которые раньше включал сервер, и гасит отправку на сервер.
+"""Подаёт клиенту запись сервера и гасит отправку на сервер.
 
-1. В BMDataManager.initializeLocalMode добавляется this.generalSettings = {...}
-   (все настройки из reports/capture.zip), а после придуманной таблицы уровней
-   из local_campaign.py подаётся настоящая (original_server_data.json).
-2. BMSocketManager.sendObjectToSocket становится пустой: сокета нет, и обращение
-   к нему падало с #1009 (задания, настройки).
-3. BMLoginManager.isDisconnected всегда false: без сервера клиент остаётся в
-   состоянии DISCONNECTED, и из-за этого не ходил автобой.
+1. BMDataManager.initializeLocalMode: ставит this.generalSettings и настоящую
+   таблицу уровней, а в конце вызывает метод BMSocketManager (reconnect).
+2. Этот метод превращается в загрузчик: разбирает reports/capture.zip (initial)
+   и отдаёт его родным разборщикам клиента. Каждый шаг в try/catch, в лог пишется
+   "local <шаг> ok" или текст ошибки.
+3. sendObjectToSocket пустой, isDisconnected всегда false.
 Запускать после local_campaign.py.
 """
 import json
-import struct
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -18,15 +17,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path('tools').resolve()))
 import local_campaign as game
 
-# Вшить всё, кроме этих ключей. Пусто = все настройки записи.
-# Если что-то падает, виновный ключ добавляется сюда.
-SKIP = []
+SM, DM = 'BMSocketManager', 'BMDataManager'
+SOURCE = 'extracted/bmmClientCC/scripts/net/battleMechsMulti/managers/BMSocketManager.as'
 
 
-def server_settings():
+def recorded():
     with zipfile.ZipFile('reports/capture.zip') as z:
         data = json.loads(z.read('original_capture_clean.json').decode('utf-8-sig'))
-    return data['initial']['general']['generalSettings']
+    return data['initial']
 
 
 def server_levels():
@@ -35,75 +33,35 @@ def server_levels():
     return [table[k] for k in sorted(table, key=int)]
 
 
-def add_constants(abc, strings, doubles):
-    """Дописывает строки и числа в конец пулов: старые номера не меняются."""
+def loader_method():
+    """Публичный метод BMSocketManager, который можно занять, и число его аргументов."""
+    text = open(SOURCE, encoding='utf-8', errors='replace').read()
+    for name in ('reconnect', 'doSocketConnection'):
+        m = re.search(r'public function %s\(([^)]*)\)' % name, text)
+        if m:
+            args = [a for a in m.group(1).split(',') if a.strip() and '=' not in a]
+            return name, len(args)
+    raise ValueError('Нет публичного метода для загрузчика')
+
+
+def add_strings(abc, strings):
+    """Дописывает строки в конец пула: старые номера не меняются."""
     r = game.Reader(abc, 4)
     for _ in range(2):
         r.many(max(r.u() - 1, 0))
-    d_at = r.p
-    d_count = max(r.u(), 1)
-    d_data = r.p
-    r.p += 8 * (d_count - 1)
-    d_end = r.p
-    s_count = max(r.u(), 1)
-    s_data = r.p
-    for _ in range(s_count - 1):
+    doubles = max(r.u() - 1, 0)
+    r.p += 8 * doubles
+    count_at = r.p
+    count = max(r.u(), 1)
+    data_at = r.p
+    for _ in range(count - 1):
         size = r.u()
         r.p += size
-    s_end = r.p
-    d_ids = {v: d_count + i for i, v in enumerate(doubles)}
-    s_ids = {v: s_count + i for i, v in enumerate(strings)}
-    new_doubles = b''.join(struct.pack('<d', v) for v in doubles)
-    new_strings = b''.join(game.enc(len(v.encode('utf-8'))) + v.encode('utf-8')
-                           for v in strings)
-    out = (abc[:d_at] + game.enc(d_count + len(doubles)) + abc[d_data:d_end]
-           + new_doubles + game.enc(s_count + len(strings)) + abc[s_data:s_end]
-           + new_strings + abc[s_end:])
-    return out, s_ids, d_ids
-
-
-def is_short(v):
-    return float(v).is_integer() and 0 <= v <= 32767
-
-
-def collect(v, strings, doubles):
-    if isinstance(v, str):
-        strings.add(v)
-    elif isinstance(v, dict):
-        for k, x in v.items():
-            strings.add(k)
-            collect(x, strings, doubles)
-    elif isinstance(v, list):
-        for x in v:
-            collect(x, strings, doubles)
-    elif isinstance(v, (int, float)) and not isinstance(v, bool) and not is_short(v):
-        doubles.add(float(v))
-
-
-def literal(v, s_ids, d_ids):
-    """(байткод, глубина стека), оставляющий значение v на стеке."""
-    if v is None:
-        return b'\x20', 1
-    if isinstance(v, bool):
-        return (b'\x26' if v else b'\x27'), 1
-    if isinstance(v, str):
-        return b'\x2c' + game.enc(s_ids[v]), 1
-    if isinstance(v, (int, float)):
-        if is_short(v):
-            return b'\x25' + game.enc(int(v)), 1
-        return b'\x2f' + game.enc(d_ids[float(v)]), 1
-    pairs = isinstance(v, dict)
-    code, depth, below = b'', 1, 0
-    for item in (v.items() if pairs else v):
-        if pairs:
-            code += b'\x2c' + game.enc(s_ids[item[0]])
-            below += 1
-            item = item[1]
-        part, need = literal(item, s_ids, d_ids)
-        code += part
-        depth = max(depth, below + need)
-        below += 1
-    return code + (b'\x55' if pairs else b'\x56') + game.enc(len(v)), depth
+    end = r.p
+    ids = {v: count + i for i, v in enumerate(strings)}
+    added = b''.join(game.enc(len(v.encode('utf-8'))) + v.encode('utf-8') for v in strings)
+    return (abc[:count_at] + game.enc(count + len(strings)) + abc[data_at:end]
+            + added + abc[end:]), ids
 
 
 def read(abc, cls, method):
@@ -120,40 +78,161 @@ def write(abc, start, end, header, code, rest):
     return abc[:start] + body + abc[end:]
 
 
+def drop_exceptions(rest):
+    """Оставляет только traits: старая таблица исключений к новому коду не подходит."""
+    r = game.Reader(rest, 0)
+    for _ in range(r.u()):
+        r.many(5)
+    return rest[r.p:]
+
+
+def class_codes(abc, cls):
+    names, classes, bodies = game.parse(abc)
+    for method, trait in classes[cls].items():
+        if trait[1] in bodies:
+            yield method, read(abc, cls, method)[3]
+
+
+def find(names, codes, ops, name):
+    """Номер мультиимени из настоящей инструкции клиента."""
+    for code in codes:
+        for p, op in enumerate(code):
+            if op in ops:
+                i, v, shift = p + 1, 0, 0
+                while i < len(code):
+                    v |= (code[i] & 127) << shift
+                    if code[i] < 128:
+                        break
+                    i, shift = i + 1, shift + 7
+                if names.get(v, (0, 0, ''))[2] == name:
+                    return op, v
+    raise ValueError('Не найдено в коде: ' + name)
+
+
+class Guarded:
+    """Шаги вида try { ... } catch (e) { trace(e) }."""
+    def __init__(self, base, trace, strings):
+        self.base, self.trace, self.strings = base, trace, strings
+        self.code, self.table = b'', []
+
+    def step(self, label, body):
+        t = game.enc(self.trace)
+        body += (b'\x5d' + t + b'\x2c' + game.enc(self.strings['local %s ok' % label])
+                 + b'\x4f' + t + b'\x01')
+        # getlocal0 pushscope findpropstrict swap callpropvoid
+        handler = b'\xd0\x30\x5d' + t + b'\x2b\x4f' + t + b'\x01'
+        start = self.base + len(self.code)
+        stop = start + len(body)
+        self.code += body + game.jump(len(handler)) + handler
+        self.table.append((start, stop, stop + 4, 0, 0))
+
+    def exceptions(self):
+        return game.enc(len(self.table)) + b''.join(
+            game.enc(v) for row in self.table for v in row)
+
+
 def patch(abc):
-    recorded = server_settings()
-    settings = {k: v for k, v in recorded.items() if k not in SKIP}
-    levels = server_levels()
+    data = recorded()
+    settings = data['general']['generalSettings']
+    loader, argc = loader_method()
+    labels = ['general', 'gacha', 'tokens', 'quests', 'base', 'raid', 'bosses', 'start']
+    texts = {'data': json.dumps(data, separators=(',', ':')),
+             'settings': json.dumps(settings, separators=(',', ':')),
+             'levels': json.dumps(server_levels(), separators=(',', ':'))}
+    abc, ids = add_strings(abc, list(texts.values()) + ['local %s ok' % x for x in labels])
 
-    strings, doubles = set(), set()
-    collect(settings, strings, doubles)
-    collect(levels, strings, doubles)
-    abc, s_ids, d_ids = add_constants(abc, sorted(strings), sorted(doubles))
+    names, classes, bodies = game.parse(abc)
+    every = [code for cls in classes for _, code in class_codes(abc, cls)]
+    socket = [code for _, code in class_codes(abc, SM)]
+    CALL, GET, SET, LEX = (0x46, 0x4f), (0x66,), (0x61, 0x68), (0x60,)
 
-    # Имя свойства берём из самого getGeneralSetting: this.generalSettings
-    names = game.parse(abc)[0]
-    getter = read(abc, 'BMDataManager', 'getGeneralSetting')[3]
+    def mn(ops, name, codes=socket):
+        return game.enc(find(names, codes, ops, name)[1])
+
+    trace = max((i for i, v in names.items() if v[2] == 'trace' and v[0] == 7),
+                key=lambda i: abc.count(b'\x4f' + game.enc(i)))
+
+    # JSON.parse(строка)
+    json_class = mn(LEX, 'JSON')
+    parse_name = mn((0x46,), 'parse')
+
+    def parsed(key):
+        return (b'\x60' + json_class + b'\x2c' + game.enc(ids[texts[key]])
+                + b'\x46' + parse_name + b'\x01')
+
+    # Как клиент сам получает dataM внутри BMSocketManager
+    try:
+        data_m = b'\x60' + mn(LEX, 'dataM')
+    except ValueError:
+        data_m = b'\xd0\x66' + mn(GET, 'dataM')
+
+    # --- загрузчик в BMSocketManager ---
+    start, end, header, _, rest = read(abc, SM, loader)
+    reg = header[1]
+    R = b'\x62' + game.enc(reg)
+
+    def field(name):
+        return R + b'\x66' + mn(GET, name)
+
+    def own(method, value):
+        return b'\xd0' + value + b'\x4f' + mn(CALL, method) + b'\x01'
+
+    def manager(prop, method, value):
+        return (data_m + b'\x66' + mn(GET, prop) + value
+                + b'\x4f' + mn(CALL, method, every) + b'\x01')
+
+    head = b'\xd0\x30\x20\x63' + game.enc(reg) + parsed('data') + b'\x63' + game.enc(reg)
+    g = Guarded(len(head), trace, ids)
+    g.step('general', own('doGetInitialData_setGeneralParameters', R))
+    g.step('gacha', own('setGachaMachinesData', field('gachaMachinesData')))
+    g.step('tokens', own('setTokenPackages', field('tokenPackages')))
+    g.step('quests', own('doGetInitialData_loadQuests', R))
+    g.step('base', manager('baseBuildingManager', 'updateState', field('baseState')))
+    g.step('raid', manager('raidData', 'updateRaidData', field('raidData')))
+    g.step('bosses', data_m + field('missionBossData')
+           + b'\x61' + mn(SET + GET, 'missionBossData', every))
+    header[0] = max(header[0], 6)
+    header[1] = reg + 1
+    header[3] = max(header[3], header[2] + 2)
+    abc = write(abc, start, end, header, head + g.code + b'\x47',
+                g.exceptions() + drop_exceptions(rest))
+
+    # --- initializeLocalMode ---
+    gi = None
+    for code in every:
+        for m in re.finditer(rb'\x60([\x80-\xff]{0,4}[\x00-\x7f])\x46([\x80-\xff]{0,4}[\x00-\x7f])\x00', code):
+            a, b = (game.Reader(m.group(n), 0).u() for n in (1, 2))
+            if names.get(a, (0, 0, ''))[2] == SM and names.get(b, (0, 0, ''))[2] in ('gi', 'getInstance'):
+                gi = m.group(0)
+                break
+        if gi:
+            break
+    if not gi:
+        raise ValueError('Не найден BMSocketManager.gi()')
+
+    getter = read(abc, DM, 'getGeneralSetting')[3]
     found = [i for i, info in names.items()
              if info[2] == 'generalSettings' and b'\x66' + game.enc(i) in getter]
     if len(found) != 1:
         raise ValueError("generalSettings: %s" % found)
 
-    start, end, header, code, rest = read(abc, 'BMDataManager', 'initializeLocalMode')
-    if code[:2] != b'\xd0\x30' or rest[:1] != b'\x00':
+    start, end, header, code, rest = read(abc, DM, 'initializeLocalMode')
+    if code[:2] != b'\xd0\x30' or code[-1:] != b'\x47' or rest[:1] != b'\x00':
         raise ValueError("Неожиданный initializeLocalMode")
-    # Вызов из local_campaign.py: this.<7410>(массив порогов)
     setter = b'\x4f' + game.enc(7410) + b'\x01'
     if code.count(setter) != 1:
         raise ValueError("Таблица уровней: %d вызовов" % code.count(setter))
     at = code.index(setter) + len(setter)
-    table, table_depth = literal(levels, s_ids, d_ids)
-    code = code[:at] + b'\xd0' + table + setter + code[at:]
-    value, depth = literal(settings, s_ids, d_ids)
-    add = b'\xd0' + value + b'\x61' + game.enc(found[0])
-    header[0] = max(header[0], depth + 1, table_depth + 1)
-    abc = write(abc, start, end, header, code[:2] + add + code[2:], rest)
+    code = code[:at] + b'\xd0' + parsed('levels') + setter + code[at:]
+    code = code[:2] + b'\xd0' + parsed('settings') + b'\x61' + game.enc(found[0]) + code[2:-1]
+    g = Guarded(len(code), trace, ids)
+    loader_name = find(names, every, CALL, loader)[1]
+    g.step('start', gi + b'\x20' * argc + b'\x4f' + game.enc(loader_name) + game.enc(argc))
+    header[0] = max(header[0], 6 + argc)
+    header[3] = max(header[3], header[2] + 2)
+    abc = write(abc, start, end, header, code + g.code + b'\x47', g.exceptions() + rest[1:])
 
-    start, end, header, code, rest = read(abc, 'BMSocketManager', 'sendObjectToSocket')
+    start, end, header, _, _ = read(abc, SM, 'sendObjectToSocket')
     abc = write(abc, start, end, header, b'\xd0\x30\x47', game.enc(0))
 
     # getlocal0, pushscope, pushfalse, returnvalue
@@ -161,8 +240,9 @@ def patch(abc):
     abc = write(abc, start, end, header, b'\xd0\x30\x27\x48', rest)
     game.parse(abc)
 
-    print("настройки из записи сервера: %d из %d" % (len(settings), len(recorded)))
-    print("таблица уровней из записи: %d, начало %s" % (len(levels), levels[:8]))
+    print("настройки из записи сервера:", len(settings))
+    print("загрузчик: %s(%d), данных %d КБ" % (loader, argc, len(texts['data']) // 1024))
+    print("разделы initial:", ", ".join(data))
     return abc
 
 
