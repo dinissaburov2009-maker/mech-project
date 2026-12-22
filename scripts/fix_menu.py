@@ -18,16 +18,21 @@ def patch(abc):
     reader.many(4)
     length = reader.u()
     code = bytearray(abc[reader.p:reader.p+length])
-    found = 0
+    found, seen = 0, []
     for i, info in names.items():
         if info[2] != '_expendInterface':
             continue
-        # getlocal0, pushtrue, setproperty _expendInterface
-        old, new = b'\xd0\x26\x61' + game.enc(i), b'\xd0\x27\x61' + game.enc(i)
-        found += bytes(code).count(old)
-        code = bytearray(bytes(code).replace(old, new))
+        for op in (0x61, 0x68):  # setproperty / initproperty
+            tail = bytes([op]) + game.enc(i)
+            at = bytes(code).find(tail)
+            while at >= 0:
+                seen.append(bytes(code[max(0, at-10):at+len(tail)]).hex(' '))
+                if at and code[at-1] == 0x26:  # pushtrue -> pushfalse
+                    code[at-1] = 0x27
+                    found += 1
+                at = bytes(code).find(tail, at+1)
     if found != 2:
-        raise ValueError("Ожидалось 2 места, найдено %d" % found)
+        raise ValueError("Ожидалось 2 места, найдено %d; записи: %s" % (found, seen))
     abc = abc[:reader.p] + bytes(code) + abc[reader.p+length:]
     game.parse(abc)
     return abc
