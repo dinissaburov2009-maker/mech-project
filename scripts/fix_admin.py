@@ -30,6 +30,7 @@ import flash.text.TextField;
 import flash.text.TextFieldType;
 import flash.text.TextFormat;
 import flash.utils.Timer;
+import flash.utils.describeType;
 import flash.utils.getDefinitionByName;
 
 public class MechAdmin extends Sprite {
@@ -52,6 +53,7 @@ public class MechAdmin extends Sprite {
     private var rows:Sprite = new Sprite();
     private var found:Array = [];
     private var page:int = 0;
+    private var tables:String = "";
 
     public function MechAdmin() {
         button = makeButton("ADMIN", 70, 34, open);
@@ -118,7 +120,7 @@ public class MechAdmin extends Sprite {
         panel.graphics.drawRect(0, 0, 800, 480);
         panel.graphics.endFill();
         add(makeButton("Закрыть", 100, 34, close), 690, 8);
-        status = text("", 10, 8, 660, 56);
+        status = text("", 10, 4, 670, 66);
         panel.addChild(status);
 
         panel.addChild(text("Уровень", 10, 74, 80, 26));
@@ -161,14 +163,41 @@ public class MechAdmin extends Sprite {
         return n;
     }
 
+    // Все предметы из всех таблиц менеджера данных, в имени которых есть "item".
+    // Заодно запоминает, сколько предметов в какой таблице.
+    private function allItems():Object {
+        var dm:Object = manager("BMDataManager");
+        var all:Object = {};
+        var about:XML = describeType(dm);
+        var members:XMLList = about.variable + about.accessor;
+        var lines:Array = [];
+        for each (var member:XML in members) {
+            var key:String = String(member.@name);
+            if (key.toLowerCase().indexOf("item") < 0) continue;
+            var n:int = 0;
+            try {
+                var table:Object = dm[key];
+                for each (var d:Object in table) {
+                    if (d && ("itemID" in d) && ("type" in d)) {
+                        all[d.itemID] = d;
+                        n++;
+                    }
+                }
+            } catch (err:Error) {}
+            if (n > 0) lines.push(key + " " + n);
+        }
+        tables = lines.length ? lines.join(", ") : "не найдены";
+        return all;
+    }
+
     private function info():void {
         var dm:Object = manager("BMDataManager");
         var line:String = "";
         try { line += "Уровень " + dm.myProfile.level + ", обучение " + dm.myProfile.tutorialLevel; } catch (a:Error) {}
-        try { line += ", предметов в базе " + count(dm.itemsDB_online); } catch (b:Error) {}
-        try { line += "\nДанные сервера: боксов " + (dm.gachaMachinesArray ? dm.gachaMachinesArray.length : 0); } catch (c:Error) { line += "\nБоксы: не видно"; }
+        try { line += ", боксов " + (dm.gachaMachinesArray ? dm.gachaMachinesArray.length : 0); } catch (c:Error) {}
         try { line += ", настроек " + count(dm.generalSettings); } catch (d:Error) {}
-        say(line);
+        allItems();
+        say(line + "\nПредметы: " + tables);
     }
 
     private function profile():Object {
@@ -221,7 +250,7 @@ public class MechAdmin extends Sprite {
     }
 
     private function search():void {
-        var db:Object = manager("BMDataManager").itemsDB_online;
+        var db:Object = allItems();
         var query:String = searchBox.text.toLowerCase();
         found = [];
         for each (var d:Object in db) {
@@ -234,7 +263,7 @@ public class MechAdmin extends Sprite {
         found.sortOn("id", Array.NUMERIC);
         page = 0;
         show();
-        say("Найдено: " + found.length + ". Нажми на предмет, чтобы получить.");
+        say("Найдено: " + found.length + ". Нажми на предмет, чтобы получить.\nПредметы: " + tables);
     }
 
     private function prev():void { if (page > 0) { page--; show(); } }
