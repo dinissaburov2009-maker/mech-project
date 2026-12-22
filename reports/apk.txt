@@ -1,0 +1,1479 @@
+air.com.supermechs.superapp_7.628.4_7628004.3.apk 69669699
+
+build-tools: ['/usr/local/lib/android/sdk/build-tools/37.0.0']
+=== air.com.supermechs.superapp_7.628.4_7628004.3.apk, 69669699 байт, sha1 5eb16c8282f95c7e3c9a7d81da8dee93eea776e0
+     44848 8 AndroidManifest.xml
+      1738 8 DebugProbesKt.bin
+         6 0 META-INF/androidx.activity_activity.version
+         6 0 META-INF/androidx.annotation_annotation-experimental.version
+         6 0 META-INF/androidx.appcompat_appcompat-resources.version
+         6 0 META-INF/androidx.appcompat_appcompat.version
+        67 8 META-INF/androidx.arch.core_core-runtime.version
+         6 0 META-INF/androidx.asynclayoutinflater_asynclayoutinflater.version
+        60 8 META-INF/androidx.browser_browser.version
+         6 0 META-INF/androidx.cardview_cardview.version
+         6 0 META-INF/androidx.coordinatorlayout_coordinatorlayout.version
+         6 0 META-INF/androidx.core_core-ktx.version
+         6 0 META-INF/androidx.core_core.version
+         6 0 META-INF/androidx.cursoradapter_cursoradapter.version
+         6 0 META-INF/androidx.customview_customview.version
+         6 0 META-INF/androidx.documentfile_documentfile.version
+        70 8 META-INF/androidx.drawerlayout_drawerlayout.version
+         6 0 META-INF/androidx.dynamicanimation_dynamicanimation.version
+         6 0 META-INF/androidx.emoji2_emoji2-views-helper.version
+         6 0 META-INF/androidx.emoji2_emoji2-views.version
+         6 0 META-INF/androidx.emoji2_emoji2.version
+         6 0 META-INF/androidx.exifinterface_exifinterface.version
+         6 0 META-INF/androidx.fragment_fragment.version
+         6 0 META-INF/androidx.interpolator_interpolator.version
+         6 0 META-INF/androidx.legacy_legacy-support-core-ui.version
+         6 0 META-INF/androidx.legacy_legacy-support-core-utils.version
+         6 0 META-INF/androidx.legacy_legacy-support-v4.version
+         6 0 META-INF/androidx.lifecycle_lifecycle-extensions.version
+        78 8 META-INF/androidx.lifecycle_lifecycle-livedata-core.version
+        73 8 META-INF/androidx.lifecycle_lifecycle-livedata.version
+        72 8 META-INF/androidx.lifecycle_lifecycle-process.version
+        72 8 META-INF/androidx.lifecycle_lifecycle-runtime.version
+        72 8 META-INF/androidx.lifecycle_lifecycle-service.version
+        85 8 META-INF/androidx.lifecycle_lifecycle-viewmodel-savedstate.version
+        74 8 META-INF/androidx.lifecycle_lifecycle-viewmodel.version
+         6 0 META-INF/androidx.loader_loader.version
+         6 0 META-INF/androidx.localbroadcastmanager_localbroadcastmanager.version
+         6 0 META-INF/androidx.media_media.version
+         6 0 META-INF/androidx.print_print.version
+         6 0 META-INF/androidx.room_room-runtime.version
+         6 0 META-INF/androidx.savedstate_savedstate.version
+         6 0 META-INF/androidx.slidingpanelayout_slidingpanelayout.version
+         6 0 META-INF/androidx.sqlite_sqlite-framework.version
+         6 0 META-INF/androidx.sqlite_sqlite.version
+         6 0 META-INF/androidx.startup_startup-runtime.version
+         6 0 META-INF/androidx.swiperefreshlayout_swiperefreshlayout.version
+         6 0 META-INF/androidx.tracing_tracing.version
+         6 0 META-INF/androidx.vectordrawable_vectordrawable-animated.version
+         6 0 META-INF/androidx.vectordrawable_vectordrawable.version
+         6 0 META-INF/androidx.versionedparcelable_versionedparcelable.version
+         6 0 META-INF/androidx.viewpager2_viewpager2.version
+         6 0 META-INF/androidx.viewpager_viewpager.version
+         6 0 META-INF/androidx.work_work-runtime.version
+         5 0 META-INF/com.google.dagger_dagger.version
+       552 8 META-INF/kotlin-project-structure-metadata.json
+         5 0 META-INF/kotlinx_coroutines_android.version
+         5 0 META-INF/kotlinx_coroutines_core.version
+       106 8 META-INF/services/io.grpc.LoadBalancerProvider
+        37 0 META-INF/services/io.grpc.ManagedChannelProvider
+        41 0 META-INF/services/io.grpc.NameResolverProvider
+        90 8 META-INF/services/kotlin.reflect.jvm.internal.impl.builtins.BuiltInsLoader
+       235 8 META-INF/services/kotlin.reflect.jvm.internal.impl.resolve.ExternalOverridabilityCondition
+        54 8 META-INF/services/kotlinx.coroutines.CoroutineExceptionHandler
+        52 8 META-INF/services/kotlinx.coroutines.internal.MainDispatcherFactory
+        53 0 androidsupportmultidexversion.txt
+     38167 8 assets/META-INF/AIR/application.xml
+<?xml version="1.0" encoding="utf-8" ?>
+<application xmlns="http://ns.adobe.com/air/application/50.2" >
+  <id>com.supermechs.superapp</id>
+  <versionNumber>7.628.4</versionNumber>
+  <versionLabel>7.628.4</versionLabel>
+  <filename>Super Mechs</filename>
+  <name>Super Mechs</name>
+  <initialWindow>
+    <content>bmmClientCC.swf</content>
+    <systemChrome>standard</systemChrome>
+    <transparent>false</transparent>
+    <visible>true</visible>
+    <fullScreen>false</fullScreen>
+    <aspectRatio>landscape</aspectRatio>
+    <renderMode>gpu</renderMode>
+    <autoOrients>true</autoOrients>
+    <maximizable>true</maximizable>
+    <minimizable>true</minimizable>
+    <resizable>false</resizable>
+  </initialWindow>
+  <icon>
+    <image36x36>icons/android/SM-ICON-36-36.png</image36x36>
+    <image48x48>icons/android/SM-ICON-48-48.png</image48x48>
+    <image72x72>icons/android/SM-ICON-72-72.png</image72x72>
+    <image96x96>icons/android/SM-ICON-96-96.png</image96x96>
+    <image144x144>icons/android/SM-ICON-144-144.png</image144x144>
+    <image192x192>icons/android/SM-ICON-192-192.png</image192x192>
+  </icon>
+  <customUpdateUI>false</customUpdateUI>
+  <allowBrowserInvocation>true</allowBrowserInvocation>
+  <android>
+    <containsVideo>true</containsVideo>
+    <manifestAdditions><![CDATA[<manifest android:installLocation="auto" >
+  <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33"/>
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+  <uses-permission android:name="android.permission.VIBRATE"/>
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+  <uses-permission android:name="com.sec.android.provider.badge.permission.READ"/>
+  <uses-permission android:name="com.sec.android.provider.badge.permission.WRITE"/>
+  <uses-permission android:name="com.htc.launcher.permission.READ_SETTINGS"/>
+  <uses-permission android:name="com.htc.launcher.permission.UPDATE_SHORTCUT"/>
+  <uses-permission android:name="com.sonyericsson.home.permission.BROADCAST_BADGE"/>
+  <uses-permission android:name="com.sonymobile.home.permission.PROVIDER_INSERT_BADGE"/>
+  <uses-permission android:name="com.anddoes.launcher.permission.UPDATE_COUNT"/>
+  <uses-permission android:name="com.majeur.launcher.permission.UPDATE_BADGE"/>
+  <uses-permission android:name="com.huawei.android.launcher.permission.CHANGE_BADGE"/>
+  <uses-permission android:name="com.huawei.android.launcher.permission.READ_SETTINGS"/>
+  <uses-permission android:name="com.huawei.android.launcher.permission.WRITE_SETTINGS"/>
+  <uses-permission android:name="android.permission.READ_APP_BADGE"/>
+  <uses-permission android:name="com.oppo.launcher.permission.READ_SETTINGS"/>
+  <uses-permission android:name="com.oppo.launcher.permission.WRITE_SETTINGS"/>
+  <uses-permission android:name="me.everything.badger.permission.BADGE_COUNT_READ"/>
+  <uses-permission android:name="me.everything.badger.permission.BADGE_COUNT_WRITE"/>
+  <uses-permission android:name="com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE"/>
+  <permission android:name="air.com.supermechs.superapp.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature"/>
+  <uses-permission android:name="air.com.supermechs.superapp.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"/>
+  <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE"/>
+  <permission android:name="air.com.supermechs.superapp.permission.C2D_MESSAGE" android:protectionLevel="signature"/>
+  <uses-permission android:name="air.com.supermechs.superapp.permission.C2D_MESSAGE"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.WAKE_LOCK"/>
+  <queries>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="https"/>
+    </intent>
+    <provider android:authorities="com.facebook.katana.provider.PlatformProvider"/>
+    <provider android:authorities="com.facebook.orca.provider.PlatformProvider"/>
+    <package android:name="com.facebook.katana"/>
+  </queries>
+  <uses-permission android:name="com.android.vending.BILLING"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+  <uses-permission android:name="android.permission.READ_PHONE_STATE"/>
+  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+  <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
+  <application android:appComponentFactory="androidx.core.app.CoreComponentFactory" android:hardwareAccelerated="true" android:supportsRtl="true">
+    <meta-data android:name="android.max_aspect" android:value="2.5"/>
+    <meta-data android:name="android.notch_support" android:value="true"/>
+    <meta-data android:name="com.google.android.gms.games.APP_ID" android:value="\u003542358169198"/>
+    <receiver android:name="com.distriqt.extension.notifications.notifications.receivers.NotificationReceiver" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED"/>
+        <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="air.com.supermechs.superapp.NOTIFICATION_DELAYED"/>
+        <action android:name="air.com.supermechs.superapp.NOTIFICATION_DELETED"/>
+        <action android:name="air.com.supermechs.superapp.NOTIFICATION_ACTION"/>
+        <data android:scheme="dtn"/>
+      </intent-filter>
+    </receiver>
+    <activity android:name="com.distriqt.extension.notifications.notifications.NotificationActivity" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar">
+      <intent-filter>
+        <action android:name="air.com.supermechs.superapp.NOTIFICATION_SELECTED"/>
+        <action android:name="air.com.supermechs.superapp.NOTIFICATION_ACTION"/>
+        <data android:scheme="dtn"/>
+      </intent-filter>
+    </activity>
+    <provider android:name="com.distriqt.extension.notifications.content.FileProvider" android:authorities="air.com.supermechs.superapp.notificationsfileprovider" android:exported="false" android:grantUriPermissions="true">
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/distriqt_notifications_paths"/>
+    </provider>
+    <service android:name="androidx.room.MultiInstanceInvalidationService" android:directBootAware="true" android:exported="false"/>
+    <provider android:name="androidx.startup.InitializationProvider" android:authorities="air.com.supermechs.superapp.androidx-startup" android:exported="false">
+      <meta-data android:name="androidx.lifecycle.ProcessLifecycleInitializer" android:value="androidx.startup"/>
+      <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" android:value="androidx.startup"/>
+      <meta-data android:name="androidx.work.WorkManagerInitializer" android:value="androidx.startup"/>
+    </provider>
+    <receiver android:name="com.distriqt.extension.pushnotifications.notifications.receivers.NotificationReceiver" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED"/>
+        <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="air.com.supermechs.superapp.NOTIFICATION_DELETED"/>
+        <action android:name="air.com.supermechs.superapp.NOTIFICATION_ACTION"/>
+        <data android:scheme="dtpn"/>
+      </intent-filter>
+    </receiver>
+    <activity android:name="com.distriqt.extension.pushnotifications.notifications.NotificationActivity" android:exported="false">
+      <intent-filter>
+        <action android:name="air.com.supermechs.superapp.NOTIFICATION_SELECTED"/>
+        <action android:name="air.com.supermechs.superapp.NOTIFICATION_ACTION"/>
+        <data android:scheme="dtpn"/>
+      </intent-filter>
+    </activity>
+    <provider android:name="com.distriqt.extension.pushnotifications.content.FileProvider" android:authorities="air.com.supermechs.superapp.pushnotificationsfileprovider" android:exported="false" android:grantUriPermissions="true">
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/distriqt_pushnotifications_paths"/>
+    </provider>
+    <meta-data android:name="com.onesignal.NotificationServiceExtension" android:value="com.distriqt.extension.pushnotifications.onesignal.NotificationServiceExtension"/>
+    <receiver android:name="com.onesignal.FCMBroadcastReceiver" android:exported="true" android:permission="com.google.android.c2dm.permission.SEND">
+      <intent-filter android:priority="999">
+        <action android:name="com.google.android.c2dm.intent.RECEIVE"/>
+        <category android:name="air.com.supermechs.superapp"/>
+      </intent-filter>
+    </receiver>
+    <service android:name="com.onesignal.FCMIntentService" android:exported="false"/>
+    <service android:name="com.onesignal.FCMIntentJobService" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
+    <service android:name="com.onesignal.SyncService" android:exported="false" android:stopWithTask="true"/>
+    <service android:name="com.onesignal.SyncJobService" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
+    <activity android:name="com.onesignal.PermissionsActivity" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+    <receiver android:name="com.onesignal.NotificationDismissReceiver" android:exported="true"/>
+    <receiver android:name="com.onesignal.BootUpReceiver" android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED"/>
+        <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
+      </intent-filter>
+    </receiver>
+    <receiver android:name="com.onesignal.UpgradeReceiver" android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+      </intent-filter>
+    </receiver>
+    <activity android:name="com.onesignal.NotificationOpenedReceiver" android:excludeFromRecents="true" android:exported="true" android:noHistory="true" android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+    <activity android:name="com.onesignal.NotificationOpenedReceiverAndroid22AndOlder" android:excludeFromRecents="true" android:exported="true" android:noHistory="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+    <service android:name="com.google.firebase.components.ComponentDiscoveryService" android:directBootAware="true" android:exported="false">
+      <meta-data android:name="com.google.firebase.components:com.google.firebase.inappmessaging.FirebaseInAppMessagingRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+      <meta-data android:name="com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+      <meta-data android:name="com.google.firebase.components:com.google.firebase.inappmessaging.display.FirebaseInAppMessagingDisplayRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+      <meta-data android:name="com.google.firebase.components:com.google.firebase.analytics.connector.internal.AnalyticsConnectorRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+      <meta-data android:name="com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+      <meta-data android:name="com.google.firebase.components:com.google.firebase.abt.component.AbtRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+      <meta-data android:name="com.google.firebase.components:com.google.firebase.iid.Registrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+      <meta-data android:name="com.google.firebase.components:com.google.firebase.datatransport.TransportRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+    </service>
+    <receiver android:name="com.google.firebase.iid.FirebaseInstanceIdReceiver" android:exported="true" android:permission="com.google.android.c2dm.permission.SEND">
+      <intent-filter>
+        <action android:name="com.google.android.c2dm.intent.RECEIVE"/>
+      </intent-filter>
+    </receiver>
+    <service android:name="com.google.firebase.messaging.FirebaseMessagingService" android:directBootAware="true" android:exported="false">
+      <intent-filter android:priority="-500">
+        <action android:name="com.google.firebase.MESSAGING_EVENT"/>
+      </intent-filter>
+    </service>
+    <activity android:name="com.chartboost.sdk.view.CBImpressionActivity" android:configChanges="keyboardHidden|orientation|screenSize" android:excludeFromRecents="true" android:hardwareAccelerated="true" android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen"/>
+    <activity android:name="com.distriqt.extension.inappbilling.activities.ProductViewActivity" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+    <meta-data android:name="com.google.android.play.billingclient.version" android:value="5.0.0"/>
+    <activity android:name="com.android.billingclient.api.ProxyBillingActivity" android:configChanges="keyboard|keyboardHidden|screenLayout|screenSize|orientation" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+    <activity android:name="com.google.android.play.core.missingsplits.PlayCoreMissingSplitsActivity" android:enabled="false" android:exported="false" android:launchMode="singleInstance" android:process=":playcore_missing_splits_activity" android:stateNotNeeded="true"/>
+    <activity android:name="com.google.android.play.core.common.PlayCoreDialogWrapperActivity" android:exported="false" android:stateNotNeeded="true" android:theme="@style/Theme.PlayCore.Transparent"/>
+    <service android:name="com.google.android.play.core.assetpacks.AssetPackExtractionService" android:enabled="false" android:exported="true">
+      <meta-data android:name="com.google.android.play.core.assetpacks.versionCode" android:value="11003"/>
+    </service>
+    <service android:name="com.google.android.play.core.assetpacks.ExtractionForegroundService" android:enabled="false" android:exported="false"/>
+    <receiver android:name="com.google.android.gms.measurement.AppMeasurementReceiver" android:enabled="true" android:exported="false"/>
+    <service android:name="com.google.android.gms.measurement.AppMeasurementService" android:enabled="true" android:exported="false"/>
+    <service android:name="com.google.android.gms.measurement.AppMeasurementJobService" android:enabled="true" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
+    <activity android:name="com.google.android.gms.common.api.GoogleApiActivity" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+    <meta-data android:name="com.google.android.gms.version" android:value="@integer/google_play_services_version"/>
+    <receiver android:name="com.distriqt.extension.application.receivers.ApplicationStartupReceiver" android:enabled="true" android:exported="false" android:permission="android.permission.RECEIVE_BOOT_COMPLETED">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED"/>
+        <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
+        <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+      </intent-filter>
+    </receiver>
+    <receiver android:name="com.distriqt.extension.application.alarms.AlarmReceiver" android:enabled="true" android:exported="false"/>
+    <activity android:name="com.distriqt.extension.application.alarms.AlarmActivity" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+    <activity android:name="com.distriqt.extension.application.settings.SettingsActivity" android:exported="false" android:label="Settings"/>
+    <service android:name="androidx.work.impl.background.systemalarm.SystemAlarmService" android:directBootAware="false" android:enabled="@bool/enable_system_alarm_service_default" android:exported="false"/>
+    <service android:name="androidx.work.impl.background.systemjob.SystemJobService" android:directBootAware="false" android:enabled="@bool/enable_system_job_service_default" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE"/>
+    <service android:name="androidx.work.impl.foreground.SystemForegroundService" android:directBootAware="false" android:enabled="@bool/enable_system_foreground_service_default" android:exported="false"/>
+    <receiver android:name="androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver" android:directBootAware="false" android:enabled="true" android:exported="false"/>
+    <receiver android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy" android:directBootAware="false" android:enabled="false" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.ACTION_POWER_CONNECTED"/>
+        <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED"/>
+      </intent-filter>
+    </receiver>
+    <receiver android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy" android:directBootAware="false" android:enabled="false" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BATTERY_OKAY"/>
+        <action android:name="android.intent.action.BATTERY_LOW"/>
+      </intent-filter>
+    </receiver>
+    <receiver android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy" android:directBootAware="false" android:enabled="false" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.DEVICE_STORAGE_LOW"/>
+        <action android:name="android.intent.action.DEVICE_STORAGE_OK"/>
+      </intent-filter>
+    </receiver>
+    <receiver android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy" android:directBootAware="false" android:enabled="false" android:exported="false">
+      <intent-filter>
+        <action android:name="android.net.conn.CONNECTIVITY_CHANGE"/>
+      </intent-filter>
+    </receiver>
+    <receiver android:name="androidx.work.impl.background.systemalarm.RescheduleReceiver" android:directBootAware="false" android:enabled="false" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED"/>
+        <action android:name="android.intent.action.TIME_SET"/>
+        <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+      </intent-filter>
+    </receiver>
+    <receiver android:name="androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver" android:directBootAware="false" android:enabled="@bool/enable_system_alarm_service_default" android:exported="false">
+      <intent-filter>
+        <action android:name="androidx.work.impl.background.systemalarm.UpdateProxies"/>
+      </intent-filter>
+    </receiver>
+    <receiver android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver" android:directBootAware="false" android:enabled="true" android:exported="true" android:permission="android.permission.DUMP">
+      <intent-filter>
+        <action android:name="androidx.work.diagnostics.REQUEST_DIAGNOSTICS"/>
+      </intent-filter>
+    </receiver>
+    <service android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
+    <receiver android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver" android:exported="false"/>
+    <service android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery" android:exported="false">
+      <meta-data android:name="backend:com.google.android.datatransport.cct.CctBackendFactory" android:value="cct"/>
+    </service>
+    <activity android:name="com.distriqt.core.auth.AuthorisationActivity" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+    <provider android:name="com.google.firebase.provider.FirebaseInitProvider" android:authorities="air.com.supermechs.superapp.firebaseinitprovider" android:directBootAware="true" android:exported="false" android:initOrder="100"/>
+    <service android:name="com.distriqt.extension.mediaplayer.audio.AudioPlayerService" android:enabled="true" android:exported="true"/>
+    <activity android:name="com.ironsource.sdk.controller.ControllerActivity" android:configChanges="orientation|screenSize" android:hardwareAccelerated="true"/>
+    <activity android:name="com.ironsource.sdk.controller.InterstitialActivity" android:configChanges="orientation|screenSize" android:hardwareAccelerated="true" android:theme="@android:style/Theme.Translucent"/>
+    <activity android:name="com.ironsource.sdk.controller.OpenUrlActivity" android:configChanges="orientation|screenSize" android:hardwareAccelerated="true" android:theme="@android:style/Theme.Translucent"/>
+    <activity android:name="com.ironsource.mediationsdk.testSuite.TestSuiteActivity" android:configChanges="orientation|screenSize" android:hardwareAccelerated="true" android:theme="@android:style/Theme.NoTitleBar"/>
+    <provider android:name="com.ironsource.lifecycle.IronsourceLifecycleProvider" android:authorities="air.com.supermechs.superapp.IronsourceLifecycleProvider"/>
+    <activity android:name="com.google.android.gms.auth.api.signin.internal.SignInHubActivity" android:excludeFromRecents="true" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+    <service android:name="com.google.android.gms.auth.api.signin.RevocationBoundService" android:exported="true" android:permission="com.google.android.gms.auth.api.signin.permission.REVOCATION_NOTIFICATION" android:visibleToInstantApps="true"/>
+    <meta-data android:name="com.facebook.sdk.ApplicationId" android:value="\u003118103108359595"/>
+    <meta-data android:name="com.facebook.sdk.ClientToken" android:value="\u0034a2442ea609cfcc3635d0dd505763f7d"/>
+    <meta-data android:name="com.facebook.sdk.AutoInitEnabled" android:value="false"/>
+    <meta-data android:name="com.facebook.sdk.AutoLogAppEventsEnabled" android:value="false"/>
+    <meta-data android:name="com.facebook.sdk.AdvertiserIDCollectionEnabled" android:value="false"/>
+    <provider android:name="com.facebook.internal.FacebookInitProvider" android:authorities="air.com.supermechs.superapp.FacebookInitProvider" android:exported="false"/>
+    <receiver android:name="com.facebook.CurrentAccessTokenExpirationBroadcastReceiver" android:exported="false">
+      <intent-filter>
+        <action android:name="com.facebook.sdk.ACTION_CURRENT_ACCESS_TOKEN_CHANGED"/>
+      </intent-filter>
+    </receiver>
+    <receiver android:name="com.facebook.AuthenticationTokenManager$CurrentAuthenticationTokenChangedBroadcastReceiver" android:exported="false">
+      <intent-filter>
+        <action android:name="com.facebook.sdk.ACTION_CURRENT_AUTHENTICATION_TOKEN_CHANGED"/>
+      </intent-filter>
+    </receiver>
+    <activity android:name="com.facebook.FacebookActivity" android:configChanges="keyboard|keyboardHidden|screenLayout|screenSize|orientation" android:theme="@style/com_facebook_activity_theme"/>
+    <activity android:name="com.facebook.CustomTabMainActivity"/>
+    <activity android:name="com.facebook.CustomTabActivity" android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:host="cct.air.com.supermechs.superapp" android:scheme="fbconnect"/>
+      </intent-filter>
+    </activity>
+<!--    <activity android:name="com.vungle.warren.ui.VungleActivity" android:configChanges="keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|uiMode" android:launchMode="singleTop"/>-->
+<!--    <provider android:name="com.vungle.warren.utility.VungleProvider" android:authorities="air.com.supermechs.superapp.vungle-provider" android:exported="false"/>-->
+  </application>
+</manifest>
+]]></manifestAdditions>
+  </android>
+  <iPhone>
+    <requestedDisplayResolution>high</requestedDisplayResolution>
+    <InfoAdditions><![CDATA[
+<key>MinimumOSVersion</key>
+<string>12.0</string>
+<key>UIBackgroundModes</key>
+<array>
+  <string>remote-notification</string>
+</array>
+<key>SKAdNetworkItems</key>
+<array>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>f38h382jlk.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>su67r6k2v3.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>gta9lk7p23.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>c3frkrj4fj.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>p78axxw29g.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>4fzdc2evr5.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>4pfyvq9l8r.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>2fnua5tdw4.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>ydx93a7ass.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>cstr6suwn9.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>cg4yq2srnc.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>v72qych5uu.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>6xzpu9s2p8.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>mlmmfzh3r3.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>c6k4g5qg8m.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>wg4vff78zm.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>g28c52eehv.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>523jb4fst2.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>294l99pt4k.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>ggvn48r87g.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>mls7yz5dvl.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>578prtvx9j.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>22mmun2rn5.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>3sh42y64q3.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>24t9a8vw3c.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>x44k69ngh6.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>mp6xlyr22a.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>hs6bdukanm.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>9rd848q2bz.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>prcb7njmu6.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>m8dbw4sv7c.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>9nlqeag3gk.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>cj5566h2ga.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>9b89h5y424.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>ejvt5qm6ak.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>w9q455wk68.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>wzmmz9fp6w.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>7fmhfwg9en.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>yclnxrl5pm.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>t38b2kh725.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>7ug5zh24hu.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>5lm9lj6jb7.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>zmvfpc5aq8.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>mtkv5xtk9e.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>n6fk4nfna4.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>7rz58n8ntl.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>feyaarzu9v.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>9t245vhmpl.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>7953jerfzd.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>n9x2a789qt.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>44jx6755aq.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>k674qkevps.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>4468km3ulz.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>2u9pt9hc89.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>5a6flpkh64.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>pwa73g5rt2.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>8s468mfl3y.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>glqzh8vgby.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>klf5c3l5u5.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>ppxm28t8ap.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>xy9t38ct57.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>424m5254lk.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>qu637u8glc.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>kbmxgpxpgc.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>5l3tpt7t6e.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>f7s53z58qe.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>uw77j35x4d.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>54nzkqm89y.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>9yg77x724h.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>n66cz3y3bx.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>e5fvkxwrpn.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>tl55sbb4fm.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>5tjdwbrq8w.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>r45fhb6rf7.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>32z4fx6l9h.skadnetwork</string>
+  </dict>
+  <dict>
+    <key>SKAdNetworkIdentifier</key>
+    <string>3rd42ekr43.skadnetwork</string>
+  </dict>
+</array>
+<key>NSAdvertisingAttributionReportEndpoint</key>
+<string>https://postbacks-is.com</string>
+<key>NSAppTransportSecurity</key>
+<dict>
+  <key>NSAllowsArbitraryLoads</key>
+  <true/>
+  <key>NSExceptionDomains</key>
+  <dict>
+    <key>facebook.com</key>
+    <dict>
+      <key>NSIncludesSubdomains</key>
+      <true/>
+      <key>NSThirdPartyExceptionRequiresForwardSecrecy</key>
+      <false/>
+    </dict>
+    <key>fbcdn.net</key>
+    <dict>
+      <key>NSIncludesSubdomains</key>
+      <true/>
+      <key>NSThirdPartyExceptionRequiresForwardSecrecy</key>
+      <false/>
+    </dict>
+    <key>akamaihd.net</key>
+    <dict>
+      <key>NSIncludesSubdomains</key>
+      <true/>
+      <key>NSThirdPartyExceptionRequiresForwardSecrecy</key>
+      <false/>
+    </dict>
+  </dict>
+</dict>
+<key>CFBundleURLTypes</key>
+<array>
+  <dict>
+    <key>CFBundleURLSchemes</key>
+    <array>
+      <string>fb118103108359595</string>
+    </array>
+  </dict>
+  <dict>
+    <key>CFBundleURLSchemes</key>
+    <array>
+      <string>com.googleusercontent.apps.542358169198-20k5lcuoqkn63h67o3438l03j1t9hnvd</string>
+    </array>
+    <key>CFBundleURLName</key>
+    <string>com.supermechs.superapp</string>
+  </dict>
+</array>
+<key>FacebookAppID</key>
+<string>118103108359595</string>
+<key>FacebookClientToken</key>
+<string>4a2442ea609cfcc3635d0dd505763f7d</string>
+<key>FacebookDisplayName</key>
+<string>Super Mechs</string>
+<key>FacebookAutoInitEnabled</key>
+<false/>
+<key>FacebookAutoLogAppEventsEnabled</key>
+<false/>
+<key>FacebookAdvertiserIDCollectionEnabled</key>
+<false/>
+<key>LSApplicationQueriesSchemes</key>
+<array>
+  <string>fb</string>
+  <string>fbapi</string>
+  <string>fbapi20130214</string>
+  <string>fbapi20130410</string>
+  <string>fbapi20130702</string>
+  <string>fbapi20131010</string>
+  <string>fbapi20131219</string>
+  <string>fbapi20140410</string>
+  <string>fbapi20140116</string>
+  <string>fbapi20150313</string>
+  <string>fbapi20150629</string>
+  <string>fbapi20160328</string>
+  <string>fbauth</string>
+  <string>fb-messenger-share-api</string>
+  <string>fbauth2</string>
+  <string>fbshareextension</string>
+</array>
+<key>NSPhotoLibraryUsageDescription</key>
+<string>Access to photo library is required to save images and videos.</string>
+<key>NSPhotoLibraryAddUsageDescription</key>
+<string>Access to photo library is required to save images and videos.</string>]]></InfoAdditions>
+    <Entitlements><![CDATA[
+<key>get-task-allow</key>
+<false/>
+<key>aps-environment</key>
+<string>production</string>
+<key>application-identifier</key>
+<string>84ZRBHY45H.com.supermechs.superapp</string>
+<key>keychain-access-groups</key>
+<array>
+  <string>84ZRBHY45H.*</string>
+</array>]]></Entitlements>
+  </iPhone>
+  <extensions>
+    <extensionID>androidx.appcompat</extensionID>
+    <extensionID>androidx.browser</extensionID>
+    <extensionID>androidx.cardview</extensionID>
+    <extensionID>androidx.constraintlayout</extensionID>
+    <extensionID>androidx.core</extensionID>
+    <extensionID>androidx.emoji2</extensionID>
+    <extensionID>androidx.exifinterface</extensionID>
+    <extensionID>androidx.room</extensionID>
+    <extensionID>androidx.vectordrawable</extensionID>
+    <extensionID>androidx.work</extensionID>
+    <extensionID>com.android.installreferrer</extensionID>
+    <extensionID>com.appsflyer.adobeair</extensionID>
+    <extensionID>com.bumptech.glide</extensionID>
+    <extensionID>com.distriqt.Application</extensionID>
+    <extensionID>com.distriqt.ApplicationRater</extensionID>
+    <extensionID>com.distriqt.Bolts</extensionID>
+    <extensionID>com.distriqt.Core</extensionID>
+    <extensionID>com.distriqt.GoogleIdentity</extensionID>
+    <extensionID>com.distriqt.InAppBilling</extensionID>
+    <extensionID>com.distriqt.IronSource</extensionID>
+    <extensionID>com.distriqt.ironsource.Chartboost</extensionID>
+    <extensionID>com.distriqt.MediaPlayer</extensionID>
+    <extensionID>com.distriqt.Notifications</extensionID>
+    <extensionID>com.distriqt.Permissions</extensionID>
+    <extensionID>com.distriqt.PushNotifications</extensionID>
+    <extensionID>com.distriqt.facebook.Core</extensionID>
+    <extensionID>com.distriqt.facebook.Login</extensionID>
+<!--    <extensionID>com.distriqt.ironsource.Vungle</extensionID>-->
+    <extensionID>com.distriqt.playservices.AppSet</extensionID>
+    <extensionID>com.distriqt.playservices.Auth</extensionID>
+    <extensionID>com.distriqt.playservices.Base</extensionID>
+    <extensionID>com.distriqt.playservices.CloudMessaging</extensionID>
+    <extensionID>com.distriqt.playservices.Identity</extensionID>
+    <extensionID>com.distriqt.square.okhttp</extensionID>
+    <extensionID>com.distriqt.square.okhttp3</extensionID>
+    <extensionID>com.github.airext.Bridge</extensionID>
+    <extensionID>com.google.android.datatransport</extensionID>
+    <extensionID>com.google.android.play</extensionID>
+    <extensionID>com.google.code.gson</extensionID>
+    <extensionID>com.google.dagger</extensionID>
+    <extensionID>com.google.firebase.core</extensionID>
+    <extensionID>com.google.guava</extensionID>
+    <extensionID>com.google.protobuflite</extensionID>
+    <extensionID>com.jetbrains.kotlin</extensionID>
+    <extensionID>io.grpc</extensionID>
+    <extensionID>io.reactivex</extensionID>
+    <extensionID>org.kin.Kin</extensionID>
+  </extensions>
+</application>
+      1410 0 assets/META-INF/AIR/extensions/androidx.appcompat/META-INF/ANE/Android-ARM/library.swf
+      1410 0 assets/META-INF/AIR/extensions/androidx.appcompat/META-INF/ANE/Android-ARM64/library.swf
+      1410 0 assets/META-INF/AIR/extensions/androidx.appcompat/META-INF/ANE/Android-x64/library.swf
+      1410 0 assets/META-INF/AIR/extensions/androidx.appcompat/META-INF/ANE/Android-x86/library.swf
+      1129 0 assets/META-INF/AIR/extensions/androidx.appcompat/META-INF/ANE/default/library.swf
+      1712 8 assets/META-INF/AIR/extensions/androidx.appcompat/META-INF/ANE/extension.xml
+      1129 0 assets/META-INF/AIR/extensions/androidx.appcompat/META-INF/ANE/library.swf
+      1403 0 assets/META-INF/AIR/extensions/androidx.browser/META-INF/ANE/Android-ARM/library.swf
+      1403 0 assets/META-INF/AIR/extensions/androidx.browser/META-INF/ANE/Android-ARM64/library.swf
+      1403 0 assets/META-INF/AIR/extensions/androidx.browser/META-INF/ANE/Android-x64/library.swf
+      1403 0 assets/META-INF/AIR/extensions/androidx.browser/META-INF/ANE/Android-x86/library.swf
+      1122 0 assets/META-INF/AIR/extensions/androidx.browser/META-INF/ANE/default/library.swf
+      1668 8 assets/META-INF/AIR/extensions/androidx.browser/META-INF/ANE/extension.xml
+      1122 0 assets/META-INF/AIR/extensions/androidx.browser/META-INF/ANE/library.swf
+      1405 0 assets/META-INF/AIR/extensions/androidx.cardview/META-INF/ANE/Android-ARM/library.swf
+      1405 0 assets/META-INF/AIR/extensions/androidx.cardview/META-INF/ANE/Android-ARM64/library.swf
+      1405 0 assets/META-INF/AIR/extensions/androidx.cardview/META-INF/ANE/Android-x64/library.swf
+      1405 0 assets/META-INF/AIR/extensions/androidx.cardview/META-INF/ANE/Android-x86/library.swf
+      1125 0 assets/META-INF/AIR/extensions/androidx.cardview/META-INF/ANE/default/library.swf
+      1689 8 assets/META-INF/AIR/extensions/androidx.cardview/META-INF/ANE/extension.xml
+      1125 0 assets/META-INF/AIR/extensions/androidx.cardview/META-INF/ANE/library.swf
+      1414 0 assets/META-INF/AIR/extensions/androidx.constraintlayout/META-INF/ANE/Android-ARM/library.swf
+      1414 0 assets/META-INF/AIR/extensions/androidx.constraintlayout/META-INF/ANE/Android-ARM64/library.swf
+      1414 0 assets/META-INF/AIR/extensions/androidx.constraintlayout/META-INF/ANE/Android-x64/library.swf
+      1414 0 assets/META-INF/AIR/extensions/androidx.constraintlayout/META-INF/ANE/Android-x86/library.swf
+      1130 0 assets/META-INF/AIR/extensions/androidx.constraintlayout/META-INF/ANE/default/library.swf
+      1859 8 assets/META-INF/AIR/extensions/androidx.constraintlayout/META-INF/ANE/extension.xml
+      1130 0 assets/META-INF/AIR/extensions/androidx.constraintlayout/META-INF/ANE/library.swf
+      1383 0 assets/META-INF/AIR/extensions/androidx.core/META-INF/ANE/Android-ARM/library.swf
+      1383 0 assets/META-INF/AIR/extensions/androidx.core/META-INF/ANE/Android-ARM64/library.swf
+      1383 0 assets/META-INF/AIR/extensions/androidx.core/META-INF/ANE/Android-x64/library.swf
+      1383 0 assets/META-INF/AIR/extensions/androidx.core/META-INF/ANE/Android-x86/library.swf
+      1109 0 assets/META-INF/AIR/extensions/androidx.core/META-INF/ANE/default/library.swf
+      1602 8 assets/META-INF/AIR/extensions/androidx.core/META-INF/ANE/extension.xml
+      1109 0 assets/META-INF/AIR/extensions/androidx.core/META-INF/ANE/library.swf
+      1399 0 assets/META-INF/AIR/extensions/androidx.emoji2/META-INF/ANE/Android-ARM/library.swf
+      1399 0 assets/META-INF/AIR/extensions/androidx.emoji2/META-INF/ANE/Android-ARM64/library.swf
+      1399 0 assets/META-INF/AIR/extensions/androidx.emoji2/META-INF/ANE/Android-x64/library.swf
+      1399 0 assets/META-INF/AIR/extensions/androidx.emoji2/META-INF/ANE/Android-x86/library.swf
+      1122 0 assets/META-INF/AIR/extensions/androidx.emoji2/META-INF/ANE/default/library.swf
+      1647 8 assets/META-INF/AIR/extensions/androidx.emoji2/META-INF/ANE/extension.xml
+      1122 0 assets/META-INF/AIR/extensions/androidx.emoji2/META-INF/ANE/library.swf
+      1414 0 assets/META-INF/AIR/extensions/androidx.exifinterface/META-INF/ANE/Android-ARM/library.swf
+      1414 0 assets/META-INF/AIR/extensions/androidx.exifinterface/META-INF/ANE/Android-ARM64/library.swf
+      1414 0 assets/META-INF/AIR/extensions/androidx.exifinterface/META-INF/ANE/Android-x64/library.swf
+      1414 0 assets/META-INF/AIR/extensions/androidx.exifinterface/META-INF/ANE/Android-x86/library.swf
+      1135 0 assets/META-INF/AIR/extensions/androidx.exifinterface/META-INF/ANE/default/library.swf
+      1796 8 assets/META-INF/AIR/extensions/androidx.exifinterface/META-INF/ANE/extension.xml
+      1135 0 assets/META-INF/AIR/extensions/androidx.exifinterface/META-INF/ANE/library.swf
+      1400 0 assets/META-INF/AIR/extensions/androidx.room/META-INF/ANE/Android-ARM/library.swf
+      1400 0 assets/META-INF/AIR/extensions/androidx.room/META-INF/ANE/Android-ARM64/library.swf
+      1400 0 assets/META-INF/AIR/extensions/androidx.room/META-INF/ANE/Android-x64/library.swf
+      1400 0 assets/META-INF/AIR/extensions/androidx.room/META-INF/ANE/Android-x86/library.swf
+      1119 0 assets/META-INF/AIR/extensions/androidx.room/META-INF/ANE/default/library.swf
+      1605 8 assets/META-INF/AIR/extensions/androidx.room/META-INF/ANE/extension.xml
+      1119 0 assets/META-INF/AIR/extensions/androidx.room/META-INF/ANE/library.swf
+      1413 0 assets/META-INF/AIR/extensions/androidx.vectordrawable/META-INF/ANE/Android-ARM/library.swf
+      1413 0 assets/META-INF/AIR/extensions/androidx.vectordrawable/META-INF/ANE/Android-ARM64/library.swf
+      1413 0 assets/META-INF/AIR/extensions/androidx.vectordrawable/META-INF/ANE/Android-x64/library.swf
+      1413 0 assets/META-INF/AIR/extensions/androidx.vectordrawable/META-INF/ANE/Android-x86/library.swf
+      1131 0 assets/META-INF/AIR/extensions/androidx.vectordrawable/META-INF/ANE/default/library.swf
+      1815 8 assets/META-INF/AIR/extensions/androidx.vectordrawable/META-INF/ANE/extension.xml
+      1131 0 assets/META-INF/AIR/extensions/androidx.vectordrawable/META-INF/ANE/library.swf
+      1402 0 assets/META-INF/AIR/extensions/androidx.work/META-INF/ANE/Android-ARM/library.swf
+      1402 0 assets/META-INF/AIR/extensions/androidx.work/META-INF/ANE/Android-ARM64/library.swf
+      1402 0 assets/META-INF/AIR/extensions/androidx.work/META-INF/ANE/Android-x64/library.swf
+      1402 0 assets/META-INF/AIR/extensions/androidx.work/META-INF/ANE/Android-x86/library.swf
+      1121 0 assets/META-INF/AIR/extensions/androidx.work/META-INF/ANE/default/library.swf
+      1605 8 assets/META-INF/AIR/extensions/androidx.work/META-INF/ANE/extension.xml
+      1121 0 assets/META-INF/AIR/extensions/androidx.work/META-INF/ANE/library.swf
+      1923 0 assets/META-INF/AIR/extensions/com.android.installreferrer/META-INF/ANE/Android-ARM/library.swf
+      1923 0 assets/META-INF/AIR/extensions/com.android.installreferrer/META-INF/ANE/Android-ARM64/library.swf
+      1923 0 assets/META-INF/AIR/extensions/com.android.installreferrer/META-INF/ANE/Android-x64/library.swf
+      1923 0 assets/META-INF/AIR/extensions/com.android.installreferrer/META-INF/ANE/Android-x86/library.swf
+      1486 0 assets/META-INF/AIR/extensions/com.android.installreferrer/META-INF/ANE/default/library.swf
+      1827 8 assets/META-INF/AIR/extensions/com.android.installreferrer/META-INF/ANE/extension.xml
+      1486 0 assets/META-INF/AIR/extensions/com.android.installreferrer/META-INF/ANE/library.swf
+      3031 0 assets/META-INF/AIR/extensions/com.appsflyer.adobeair/META-INF/ANE/Android-ARM/library.swf
+      3031 0 assets/META-INF/AIR/extensions/com.appsflyer.adobeair/META-INF/ANE/Android-ARM64/library.swf
+      3031 0 assets/META-INF/AIR/extensions/com.appsflyer.adobeair/META-INF/ANE/Android-x86/library.swf
+      2380 0 assets/META-INF/AIR/extensions/com.appsflyer.adobeair/META-INF/ANE/default/library.swf
+      1668 8 assets/META-INF/AIR/extensions/com.appsflyer.adobeair/META-INF/ANE/extension.xml
+      2380 0 assets/META-INF/AIR/extensions/com.appsflyer.adobeair/META-INF/ANE/library.swf
+      1403 0 assets/META-INF/AIR/extensions/com.bumptech.glide/META-INF/ANE/Android-ARM/library.swf
+      1403 0 assets/META-INF/AIR/extensions/com.bumptech.glide/META-INF/ANE/Android-ARM64/library.swf
+      1403 0 assets/META-INF/AIR/extensions/com.bumptech.glide/META-INF/ANE/Android-x64/library.swf
+      1403 0 assets/META-INF/AIR/extensions/com.bumptech.glide/META-INF/ANE/Android-x86/library.swf
+      1124 0 assets/META-INF/AIR/extensions/com.bumptech.glide/META-INF/ANE/default/library.swf
+      1631 8 assets/META-INF/AIR/extensions/com.bumptech.glide/META-INF/ANE/extension.xml
+      1124 0 assets/META-INF/AIR/extensions/com.bumptech.glide/META-INF/ANE/library.swf
+     15283 0 assets/META-INF/AIR/extensions/com.distriqt.Application/META-INF/ANE/Android-ARM/library.swf
+     15283 0 assets/META-INF/AIR/extensions/com.distriqt.Application/META-INF/ANE/Android-ARM64/library.swf
+     15283 0 assets/META-INF/AIR/extensions/com.distriqt.Application/META-INF/ANE/Android-x64/library.swf
+     15283 0 assets/META-INF/AIR/extensions/com.distriqt.Application/META-INF/ANE/Android-x86/library.swf
+     12675 0 assets/META-INF/AIR/extensions/com.distriqt.Application/META-INF/ANE/default/library.swf
+      2701 8 assets/META-INF/AIR/extensions/com.distriqt.Application/META-INF/ANE/extension.xml
+     12675 0 assets/META-INF/AIR/extensions/com.distriqt.Application/META-INF/ANE/library.swf
+      5777 0 assets/META-INF/AIR/extensions/com.distriqt.ApplicationRater/META-INF/ANE/Android-ARM/library.swf
+      5777 0 assets/META-INF/AIR/extensions/com.distriqt.ApplicationRater/META-INF/ANE/Android-ARM64/library.swf
+      5777 0 assets/META-INF/AIR/extensions/com.distriqt.ApplicationRater/META-INF/ANE/Android-x64/library.swf
+      5777 0 assets/META-INF/AIR/extensions/com.distriqt.ApplicationRater/META-INF/ANE/Android-x86/library.swf
+      5008 0 assets/META-INF/AIR/extensions/com.distriqt.ApplicationRater/META-INF/ANE/default/library.swf
+      2865 8 assets/META-INF/AIR/extensions/com.distriqt.ApplicationRater/META-INF/ANE/extension.xml
+      5008 0 assets/META-INF/AIR/extensions/com.distriqt.ApplicationRater/META-INF/ANE/library.swf
+      1597 0 assets/META-INF/AIR/extensions/com.distriqt.Bolts/META-INF/ANE/Android-ARM/library.swf
+      1597 0 assets/META-INF/AIR/extensions/com.distriqt.Bolts/META-INF/ANE/Android-ARM64/library.swf
+      1597 0 assets/META-INF/AIR/extensions/com.distriqt.Bolts/META-INF/ANE/Android-x64/library.swf
+      1597 0 assets/META-INF/AIR/extensions/com.distriqt.Bolts/META-INF/ANE/Android-x86/library.swf
+      1316 0 assets/META-INF/AIR/extensions/com.distriqt.Bolts/META-INF/ANE/default/library.swf
+      2007 8 assets/META-INF/AIR/extensions/com.distriqt.Bolts/META-INF/ANE/extension.xml
+      1316 0 assets/META-INF/AIR/extensions/com.distriqt.Bolts/META-INF/ANE/library.swf
+      1674 0 assets/META-INF/AIR/extensions/com.distriqt.Core/META-INF/ANE/Android-ARM/library.swf
+      1674 0 assets/META-INF/AIR/extensions/com.distriqt.Core/META-INF/ANE/Android-ARM64/library.swf
+      1674 0 assets/META-INF/AIR/extensions/com.distriqt.Core/META-INF/ANE/Android-x64/library.swf
+      1674 0 assets/META-INF/AIR/extensions/com.distriqt.Core/META-INF/ANE/Android-x86/library.swf
+      1068 0 assets/META-INF/AIR/extensions/com.distriqt.Core/META-INF/ANE/default/library.swf
+      2952 8 assets/META-INF/AIR/extensions/com.distriqt.Core/META-INF/ANE/extension.xml
+      1068 0 assets/META-INF/AIR/extensions/com.distriqt.Core/META-INF/ANE/library.swf
+      3991 0 assets/META-INF/AIR/extensions/com.distriqt.GoogleIdentity/META-INF/ANE/Android-ARM/library.swf
+      3991 0 assets/META-INF/AIR/extensions/com.distriqt.GoogleIdentity/META-INF/ANE/Android-ARM64/library.swf
+      3991 0 assets/META-INF/AIR/extensions/com.distriqt.GoogleIdentity/META-INF/ANE/Android-x64/library.swf
+      3991 0 assets/META-INF/AIR/extensions/com.distriqt.GoogleIdentity/META-INF/ANE/Android-x86/library.swf
+      3265 0 assets/META-INF/AIR/extensions/com.distriqt.GoogleIdentity/META-INF/ANE/default/library.swf
+      2250 8 assets/META-INF/AIR/extensions/com.distriqt.GoogleIdentity/META-INF/ANE/extension.xml
+      3265 0 assets/META-INF/AIR/extensions/com.distriqt.GoogleIdentity/META-INF/ANE/library.swf
+     15589 0 assets/META-INF/AIR/extensions/com.distriqt.InAppBilling/META-INF/ANE/Android-ARM/library.swf
+     15589 0 assets/META-INF/AIR/extensions/com.distriqt.InAppBilling/META-INF/ANE/Android-ARM64/library.swf
+     15589 0 assets/META-INF/AIR/extensions/com.distriqt.InAppBilling/META-INF/ANE/Android-x64/library.swf
+     15589 0 assets/META-INF/AIR/extensions/com.distriqt.InAppBilling/META-INF/ANE/Android-x86/library.swf
+     11514 0 assets/META-INF/AIR/extensions/com.distriqt.InAppBilling/META-INF/ANE/default/library.swf
+      2751 8 assets/META-INF/AIR/extensions/com.distriqt.InAppBilling/META-INF/ANE/extension.xml
+     11514 0 assets/META-INF/AIR/extensions/com.distriqt.InAppBilling/META-INF/ANE/library.swf
+      5171 0 assets/META-INF/AIR/extensions/com.distriqt.IronSource/META-INF/ANE/Android-ARM/library.swf
+      5171 0 assets/META-INF/AIR/extensions/com.distriqt.IronSource/META-INF/ANE/Android-ARM64/library.swf
+      5171 0 assets/META-INF/AIR/extensions/com.distriqt.IronSource/META-INF/ANE/Android-x64/library.swf
+      5171 0 assets/META-INF/AIR/extensions/com.distriqt.IronSource/META-INF/ANE/Android-x86/library.swf
+      4180 0 assets/META-INF/AIR/extensions/com.distriqt.IronSource/META-INF/ANE/default/library.swf
+      2142 8 assets/META-INF/AIR/extensions/com.distriqt.IronSource/META-INF/ANE/extension.xml
+      4180 0 assets/META-INF/AIR/extensions/com.distriqt.IronSource/META-INF/ANE/library.swf
+     13759 0 assets/META-INF/AIR/extensions/com.distriqt.MediaPlayer/META-INF/ANE/Android-ARM/library.swf
+     13759 0 assets/META-INF/AIR/extensions/com.distriqt.MediaPlayer/META-INF/ANE/Android-ARM64/library.swf
+     13759 0 assets/META-INF/AIR/extensions/com.distriqt.MediaPlayer/META-INF/ANE/Android-x64/library.swf
+     13759 0 assets/META-INF/AIR/extensions/com.distriqt.MediaPlayer/META-INF/ANE/Android-x86/library.swf
+      9604 0 assets/META-INF/AIR/extensions/com.distriqt.MediaPlayer/META-INF/ANE/default/library.swf
+      2430 8 assets/META-INF/AIR/extensions/com.distriqt.MediaPlayer/META-INF/ANE/extension.xml
+      9604 0 assets/META-INF/AIR/extensions/com.distriqt.MediaPlayer/META-INF/ANE/library.swf
+      7143 0 assets/META-INF/AIR/extensions/com.distriqt.Notifications/META-INF/ANE/Android-ARM/library.swf
+      7143 0 assets/META-INF/AIR/extensions/com.distriqt.Notifications/META-INF/ANE/Android-ARM64/library.swf
+      7143 0 assets/META-INF/AIR/extensions/com.distriqt.Notifications/META-INF/ANE/Android-x64/library.swf
+      7143 0 assets/META-INF/AIR/extensions/com.distriqt.Notifications/META-INF/ANE/Android-x86/library.swf
+      5939 0 assets/META-INF/AIR/extensions/com.distriqt.Notifications/META-INF/ANE/default/library.swf
+      2759 8 assets/META-INF/AIR/extensions/com.distriqt.Notifications/META-INF/ANE/extension.xml
+      5939 0 assets/META-INF/AIR/extensions/com.distriqt.Notifications/META-INF/ANE/library.swf
+      3740 0 assets/META-INF/AIR/extensions/com.distriqt.Permissions/META-INF/ANE/Android-ARM/library.swf
+      3740 0 assets/META-INF/AIR/extensions/com.distriqt.Permissions/META-INF/ANE/Android-ARM64/library.swf
+      3740 0 assets/META-INF/AIR/extensions/com.distriqt.Permissions/META-INF/ANE/Android-x64/library.swf
+      3740 0 assets/META-INF/AIR/extensions/com.distriqt.Permissions/META-INF/ANE/Android-x86/library.swf
+      2822 0 assets/META-INF/AIR/extensions/com.distriqt.Permissions/META-INF/ANE/default/library.swf
+      2169 8 assets/META-INF/AIR/extensions/com.distriqt.Permissions/META-INF/ANE/extension.xml
+      2822 0 assets/META-INF/AIR/extensions/com.distriqt.Permissions/META-INF/ANE/library.swf
+      8179 0 assets/META-INF/AIR/extensions/com.distriqt.PushNotifications/META-INF/ANE/Android-ARM/library.swf
+      8179 0 assets/META-INF/AIR/extensions/com.distriqt.PushNotifications/META-INF/ANE/Android-ARM64/library.swf
+      8179 0 assets/META-INF/AIR/extensions/com.distriqt.PushNotifications/META-INF/ANE/Android-x64/library.swf
+      8179 0 assets/META-INF/AIR/extensions/com.distriqt.PushNotifications/META-INF/ANE/Android-x86/library.swf
+      5963 0 assets/META-INF/AIR/extensions/com.distriqt.PushNotifications/META-INF/ANE/default/library.swf
+      2901 8 assets/META-INF/AIR/extensions/com.distriqt.PushNotifications/META-INF/ANE/extension.xml
+      5963 0 assets/META-INF/AIR/extensions/com.distriqt.PushNotifications/META-INF/ANE/library.swf
+     10266 0 assets/META-INF/AIR/extensions/com.distriqt.facebook.Core/META-INF/ANE/Android-ARM/library.swf
+     10266 0 assets/META-INF/AIR/extensions/com.distriqt.facebook.Core/META-INF/ANE/Android-ARM64/library.swf
+     10266 0 assets/META-INF/AIR/extensions/com.distriqt.facebook.Core/META-INF/ANE/Android-x64/library.swf
+     10266 0 assets/META-INF/AIR/extensions/com.distriqt.facebook.Core/META-INF/ANE/Android-x86/library.swf
+      7739 0 assets/META-INF/AIR/extensions/com.distriqt.facebook.Core/META-INF/ANE/default/library.swf
+      2687 8 assets/META-INF/AIR/extensions/com.distriqt.facebook.Core/META-INF/ANE/extension.xml
+      7739 0 assets/META-INF/AIR/extensions/com.distriqt.facebook.Core/META-INF/ANE/library.swf
+      5456 0 assets/META-INF/AIR/extensions/com.distriqt.facebook.Login/META-INF/ANE/Android-ARM/library.swf
+      5456 0 assets/META-INF/AIR/extensions/com.distriqt.facebook.Login/META-INF/ANE/Android-ARM64/library.swf
+      5456 0 assets/META-INF/AIR/extensions/com.distriqt.facebook.Login/META-INF/ANE/Android-x64/library.swf
+      5456 0 assets/META-INF/AIR/extensions/com.distriqt.facebook.Login/META-INF/ANE/Android-x86/library.swf
+      4787 0 assets/META-INF/AIR/extensions/com.distriqt.facebook.Login/META-INF/ANE/default/library.swf
+      2720 8 assets/META-INF/AIR/extensions/com.distriqt.facebook.Login/META-INF/ANE/extension.xml
+      4787 0 assets/META-INF/AIR/extensions/com.distriqt.facebook.Login/META-INF/ANE/library.swf
+      1410 0 assets/META-INF/AIR/extensions/com.distriqt.ironsource.Chartboost/META-INF/ANE/Android-ARM/library.swf
+      1410 0 assets/META-INF/AIR/extensions/com.distriqt.ironsource.Chartboost/META-INF/ANE/Android-ARM64/library.swf
+      1410 0 assets/META-INF/AIR/extensions/com.distriqt.ironsource.Chartboost/META-INF/ANE/Android-x64/library.swf
+      1410 0 assets/META-INF/AIR/extensions/com.distriqt.ironsource.Chartboost/META-INF/ANE/Android-x86/library.swf
+      1129 0 assets/META-INF/AIR/extensions/com.distriqt.ironsource.Chartboost/META-INF/ANE/default/library.swf
+      2939 8 assets/META-INF/AIR/extensions/com.distriqt.ironsource.Chartboost/META-INF/ANE/extension.xml
+      1129 0 assets/META-INF/AIR/extensions/com.distriqt.ironsource.Chartboost/META-INF/ANE/library.swf
+      2076 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.AppSet/META-INF/ANE/Android-ARM/library.swf
+      2076 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.AppSet/META-INF/ANE/Android-ARM64/library.swf
+      2076 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.AppSet/META-INF/ANE/Android-x64/library.swf
+      2076 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.AppSet/META-INF/ANE/Android-x86/library.swf
+      1425 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.AppSet/META-INF/ANE/default/library.swf
+      1715 8 assets/META-INF/AIR/extensions/com.distriqt.playservices.AppSet/META-INF/ANE/extension.xml
+      1425 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.AppSet/META-INF/ANE/library.swf
+      1398 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.Auth/META-INF/ANE/Android-ARM/library.swf
+      1398 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.Auth/META-INF/ANE/Android-ARM64/library.swf
+      1398 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.Auth/META-INF/ANE/Android-x64/library.swf
+      1398 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.Auth/META-INF/ANE/Android-x86/library.swf
+      1139 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.Auth/META-INF/ANE/default/library.swf
+      1666 8 assets/META-INF/AIR/extensions/com.distriqt.playservices.Auth/META-INF/ANE/extension.xml
+      1139 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.Auth/META-INF/ANE/library.swf
+      3019 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.Base/META-INF/ANE/Android-ARM/library.swf
+      3019 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.Base/META-INF/ANE/Android-ARM64/library.swf
+      3019 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.Base/META-INF/ANE/Android-x64/library.swf
+      3019 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.Base/META-INF/ANE/Android-x86/library.swf
+      2234 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.Base/META-INF/ANE/default/library.swf
+      1666 8 assets/META-INF/AIR/extensions/com.distriqt.playservices.Base/META-INF/ANE/extension.xml
+      2234 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.Base/META-INF/ANE/library.swf
+      1425 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.CloudMessaging/META-INF/ANE/Android-ARM/library.swf
+      1425 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.CloudMessaging/META-INF/ANE/Android-ARM64/library.swf
+      1425 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.CloudMessaging/META-INF/ANE/Android-x64/library.swf
+      1425 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.CloudMessaging/META-INF/ANE/Android-x86/library.swf
+      1137 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.CloudMessaging/META-INF/ANE/default/library.swf
+      1883 8 assets/META-INF/AIR/extensions/com.distriqt.playservices.CloudMessaging/META-INF/ANE/extension.xml
+      1137 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.CloudMessaging/META-INF/ANE/library.swf
+      1406 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.Identity/META-INF/ANE/Android-ARM/library.swf
+      1406 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.Identity/META-INF/ANE/Android-ARM64/library.swf
+      1406 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.Identity/META-INF/ANE/Android-x64/library.swf
+      1406 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.Identity/META-INF/ANE/Android-x86/library.swf
+      1148 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.Identity/META-INF/ANE/default/library.swf
+      1752 8 assets/META-INF/AIR/extensions/com.distriqt.playservices.Identity/META-INF/ANE/extension.xml
+      1148 0 assets/META-INF/AIR/extensions/com.distriqt.playservices.Identity/META-INF/ANE/library.swf
+      1340 0 assets/META-INF/AIR/extensions/com.distriqt.square.okhttp/META-INF/ANE/Android-ARM/library.swf
+      1340 0 assets/META-INF/AIR/extensions/com.distriqt.square.okhttp/META-INF/ANE/Android-ARM64/library.swf
+      1340 0 assets/META-INF/AIR/extensions/com.distriqt.square.okhttp/META-INF/ANE/Android-x64/library.swf
+      1340 0 assets/META-INF/AIR/extensions/com.distriqt.square.okhttp/META-INF/ANE/Android-x86/library.swf
+      1075 0 assets/META-INF/AIR/extensions/com.distriqt.square.okhttp/META-INF/ANE/default/library.swf
+      1636 8 assets/META-INF/AIR/extensions/com.distriqt.square.okhttp/META-INF/ANE/extension.xml
+      1075 0 assets/META-INF/AIR/extensions/com.distriqt.square.okhttp/META-INF/ANE/library.swf
+      1410 0 assets/META-INF/AIR/extensions/com.distriqt.square.okhttp3/META-INF/ANE/Android-ARM/library.swf
+      1410 0 assets/META-INF/AIR/extensions/com.distriqt.square.okhttp3/META-INF/ANE/Android-ARM64/library.swf
+      1410 0 assets/META-INF/AIR/extensions/com.distriqt.square.okhttp3/META-INF/ANE/Android-x64/library.swf
+      1410 0 assets/META-INF/AIR/extensions/com.distriqt.square.okhttp3/META-INF/ANE/Android-x86/library.swf
+      1127 0 assets/META-INF/AIR/extensions/com.distriqt.square.okhttp3/META-INF/ANE/default/library.swf
+      1658 8 assets/META-INF/AIR/extensions/com.distriqt.square.okhttp3/META-INF/ANE/extension.xml
+      1127 0 assets/META-INF/AIR/extensions/com.distriqt.square.okhttp3/META-INF/ANE/library.swf
+      2222 0 assets/META-INF/AIR/extensions/com.github.airext.Bridge/META-INF/ANE/Android-ARM/library.swf
+      2222 0 assets/META-INF/AIR/extensions/com.github.airext.Bridge/META-INF/ANE/Android-ARM64/library.swf
+      2222 0 assets/META-INF/AIR/extensions/com.github.airext.Bridge/META-INF/ANE/Android-x64/library.swf
+      2222 0 assets/META-INF/AIR/extensions/com.github.airext.Bridge/META-INF/ANE/Android-x86/library.swf
+      1094 0 assets/META-INF/AIR/extensions/com.github.airext.Bridge/META-INF/ANE/default/library.swf
+      2299 8 assets/META-INF/AIR/extensions/com.github.airext.Bridge/META-INF/ANE/extension.xml
+      1094 0 assets/META-INF/AIR/extensions/com.github.airext.Bridge/META-INF/ANE/library.swf
+      1410 0 assets/META-INF/AIR/extensions/com.google.android.datatransport/META-INF/ANE/Android-ARM/library.swf
+      1410 0 assets/META-INF/AIR/extensions/com.google.android.datatransport/META-INF/ANE/Android-ARM64/library.swf
+      1410 0 assets/META-INF/AIR/extensions/com.google.android.datatransport/META-INF/ANE/Android-x64/library.swf
+      1410 0 assets/META-INF/AIR/extensions/com.google.android.datatransport/META-INF/ANE/Android-x86/library.swf
+      1129 0 assets/META-INF/AIR/extensions/com.google.android.datatransport/META-INF/ANE/default/library.swf
+      1696 8 assets/META-INF/AIR/extensions/com.google.android.datatransport/META-INF/ANE/extension.xml
+      1129 0 assets/META-INF/AIR/extensions/com.google.android.datatransport/META-INF/ANE/library.swf
+      1397 0 assets/META-INF/AIR/extensions/com.google.android.play/META-INF/ANE/Android-ARM/library.swf
+      1397 0 assets/META-INF/AIR/extensions/com.google.android.play/META-INF/ANE/Android-ARM64/library.swf
+      1397 0 assets/META-INF/AIR/extensions/com.google.android.play/META-INF/ANE/Android-x64/library.swf
+      1397 0 assets/META-INF/AIR/extensions/com.google.android.play/META-INF/ANE/Android-x86/library.swf
+      1119 0 assets/META-INF/AIR/extensions/com.google.android.play/META-INF/ANE/default/library.swf
+      1510 8 assets/META-INF/AIR/extensions/com.google.android.play/META-INF/ANE/extension.xml
+      1119 0 assets/META-INF/AIR/extensions/com.google.android.play/META-INF/ANE/library.swf
+      1397 0 assets/META-INF/AIR/extensions/com.google.code.gson/META-INF/ANE/Android-ARM/library.swf
+      1397 0 assets/META-INF/AIR/extensions/com.google.code.gson/META-INF/ANE/Android-ARM64/library.swf
+      1397 0 assets/META-INF/AIR/extensions/com.google.code.gson/META-INF/ANE/Android-x64/library.swf
+      1397 0 assets/META-INF/AIR/extensions/com.google.code.gson/META-INF/ANE/Android-x86/library.swf
+      1120 0 assets/META-INF/AIR/extensions/com.google.code.gson/META-INF/ANE/default/library.swf
+      1506 8 assets/META-INF/AIR/extensions/com.google.code.gson/META-INF/ANE/extension.xml
+      1120 0 assets/META-INF/AIR/extensions/com.google.code.gson/META-INF/ANE/library.swf
+      1404 0 assets/META-INF/AIR/extensions/com.google.dagger/META-INF/ANE/Android-ARM/library.swf
+      1404 0 assets/META-INF/AIR/extensions/com.google.dagger/META-INF/ANE/Android-ARM64/library.swf
+      1404 0 assets/META-INF/AIR/extensions/com.google.dagger/META-INF/ANE/Android-x64/library.swf
+      1404 0 assets/META-INF/AIR/extensions/com.google.dagger/META-INF/ANE/Android-x86/library.swf
+      1117 0 assets/META-INF/AIR/extensions/com.google.dagger/META-INF/ANE/default/library.swf
+      1542 8 assets/META-INF/AIR/extensions/com.google.dagger/META-INF/ANE/extension.xml
+      1117 0 assets/META-INF/AIR/extensions/com.google.dagger/META-INF/ANE/library.swf
+      1406 0 assets/META-INF/AIR/extensions/com.google.firebase.core/META-INF/ANE/Android-ARM/library.swf
+      1406 0 assets/META-INF/AIR/extensions/com.google.firebase.core/META-INF/ANE/Android-ARM64/library.swf
+      1406 0 assets/META-INF/AIR/extensions/com.google.firebase.core/META-INF/ANE/Android-x64/library.swf
+      1406 0 assets/META-INF/AIR/extensions/com.google.firebase.core/META-INF/ANE/Android-x86/library.swf
+      1129 0 assets/META-INF/AIR/extensions/com.google.firebase.core/META-INF/ANE/default/library.swf
+      2146 8 assets/META-INF/AIR/extensions/com.google.firebase.core/META-INF/ANE/extension.xml
+      1129 0 assets/META-INF/AIR/extensions/com.google.firebase.core/META-INF/ANE/library.swf
+      1399 0 assets/META-INF/AIR/extensions/com.google.guava/META-INF/ANE/Android-ARM/library.swf
+      1399 0 assets/META-INF/AIR/extensions/com.google.guava/META-INF/ANE/Android-ARM64/library.swf
+      1399 0 assets/META-INF/AIR/extensions/com.google.guava/META-INF/ANE/Android-x64/library.swf
+      1399 0 assets/META-INF/AIR/extensions/com.google.guava/META-INF/ANE/Android-x86/library.swf
+      1119 0 assets/META-INF/AIR/extensions/com.google.guava/META-INF/ANE/default/library.swf
+      1523 8 assets/META-INF/AIR/extensions/com.google.guava/META-INF/ANE/extension.xml
+      1119 0 assets/META-INF/AIR/extensions/com.google.guava/META-INF/ANE/library.swf
+      1404 0 assets/META-INF/AIR/extensions/com.google.protobuflite/META-INF/ANE/Android-ARM/library.swf
+      1404 0 assets/META-INF/AIR/extensions/com.google.protobuflite/META-INF/ANE/Android-ARM64/library.swf
+      1404 0 assets/META-INF/AIR/extensions/com.google.protobuflite/META-INF/ANE/Android-x64/library.swf
+      1404 0 assets/META-INF/AIR/extensions/com.google.protobuflite/META-INF/ANE/Android-x86/library.swf
+      1126 0 assets/META-INF/AIR/extensions/com.google.protobuflite/META-INF/ANE/default/library.swf
+      1670 8 assets/META-INF/AIR/extensions/com.google.protobuflite/META-INF/ANE/extension.xml
+      1126 0 assets/META-INF/AIR/extensions/com.google.protobuflite/META-INF/ANE/library.swf
+      1400 0 assets/META-INF/AIR/extensions/com.jetbrains.kotlin/META-INF/ANE/Android-ARM/library.swf
+      1400 0 assets/META-INF/AIR/extensions/com.jetbrains.kotlin/META-INF/ANE/Android-ARM64/library.swf
+      1400 0 assets/META-INF/AIR/extensions/com.jetbrains.kotlin/META-INF/ANE/Android-x64/library.swf
+      1400 0 assets/META-INF/AIR/extensions/com.jetbrains.kotlin/META-INF/ANE/Android-x86/library.swf
+      1122 0 assets/META-INF/AIR/extensions/com.jetbrains.kotlin/META-INF/ANE/default/library.swf
+      1545 8 assets/META-INF/AIR/extensions/com.jetbrains.kotlin/META-INF/ANE/extension.xml
+      1122 0 assets/META-INF/AIR/extensions/com.jetbrains.kotlin/META-INF/ANE/library.swf
+      1396 0 assets/META-INF/AIR/extensions/io.grpc/META-INF/ANE/Android-ARM/library.swf
+      1396 0 assets/META-INF/AIR/extensions/io.grpc/META-INF/ANE/Android-ARM64/library.swf
+      1396 0 assets/META-INF/AIR/extensions/io.grpc/META-INF/ANE/Android-x64/library.swf
+      1396 0 assets/META-INF/AIR/extensions/io.grpc/META-INF/ANE/Android-x86/library.swf
+      1114 0 assets/META-INF/AIR/extensions/io.grpc/META-INF/ANE/default/library.swf
+      1492 8 assets/META-INF/AIR/extensions/io.grpc/META-INF/ANE/extension.xml
+      1114 0 assets/META-INF/AIR/extensions/io.grpc/META-INF/ANE/library.swf
+      1399 0 assets/META-INF/AIR/extensions/io.reactivex/META-INF/ANE/Android-ARM/library.swf
+      1399 0 assets/META-INF/AIR/extensions/io.reactivex/META-INF/ANE/Android-ARM64/library.swf
+      1399 0 assets/META-INF/AIR/extensions/io.reactivex/META-INF/ANE/Android-x64/library.swf
+      1399 0 assets/META-INF/AIR/extensions/io.reactivex/META-INF/ANE/Android-x86/library.swf
+      1117 0 assets/META-INF/AIR/extensions/io.reactivex/META-INF/ANE/default/library.swf
+      1598 8 assets/META-INF/AIR/extensions/io.reactivex/META-INF/ANE/extension.xml
+      1117 0 assets/META-INF/AIR/extensions/io.reactivex/META-INF/ANE/library.swf
+      5304 0 assets/META-INF/AIR/extensions/org.kin.Kin/META-INF/ANE/Android-ARM/library.swf
+      5304 0 assets/META-INF/AIR/extensions/org.kin.Kin/META-INF/ANE/Android-ARM64/library.swf
+      5304 0 assets/META-INF/AIR/extensions/org.kin.Kin/META-INF/ANE/Android-x64/library.swf
+      5304 0 assets/META-INF/AIR/extensions/org.kin.Kin/META-INF/ANE/Android-x86/library.swf
+      3296 0 assets/META-INF/AIR/extensions/org.kin.Kin/META-INF/ANE/default/library.swf
+      1283 8 assets/META-INF/AIR/extensions/org.kin.Kin/META-INF/ANE/extension.xml
+      3296 0 assets/META-INF/AIR/extensions/org.kin.Kin/META-INF/ANE/library.swf
+       128 8 assets/META-INF/AIR/license.txt
+   6523523 8 assets/bmmClientCC.swf = raw_assets/bmmClientCC.swf
+   3767482 8 assets/generalLibrary.swf = raw_assets/generalLibrary.swf
+   2891188 0 assets/generalLibraryExt.swf = raw_assets/generalLibraryExt.swf
+    305517 0 assets/icons/android/SM-ICON--630-630.png
+    235599 0 assets/icons/android/SM-ICON-512-512.png
+   1510009 8 assets/itemsLibrary1.swf = raw_assets/itemsLibrary1.swf
+   1559460 8 assets/itemsLibrary2.swf = raw_assets/itemsLibrary2.swf
+    896566 8 assets/itemsLibrary3.swf = raw_assets/itemsLibrary3.swf
+    209304 0 assets/music2.mp3 = raw_assets/music2.mp3
+    301644 0 assets/music3.mp3 = raw_assets/music3.mp3
+    300240 0 assets/music4.mp3 = raw_assets/music4.mp3
+    363852 0 assets/music5.mp3 = raw_assets/music5.mp3
+    324000 0 assets/music6.mp3 = raw_assets/music6.mp3
+    325728 0 assets/music7.mp3 = raw_assets/music7.mp3
+     71928 0 assets/music8_base.mp3 = raw_assets/music8_base.mp3
+    293004 0 assets/music8_loop.mp3 = raw_assets/music8_loop.mp3
+     40932 0 assets/music9_base.mp3 = raw_assets/music9_base.mp3
+    286524 0 assets/music9_loop.mp3 = raw_assets/music9_loop.mp3
+    757978 0 assets/soundsLibrary_sound.swf = raw_assets/soundsLibrary_sound.swf
+        50 8 billing.properties
+   9357092 8 classes.dex
+   7918320 8 classes2.dex
+   8711596 8 classes3.dex
+   2451252 8 classes4.dex
+      7382 0 com/appsflyer/internal/a-
+     12966 0 com/appsflyer/internal/b-
+        46 8 core.properties
+        62 8 firebase-abt.properties
+        74 8 firebase-analytics.properties
+        78 8 firebase-annotations.properties
+       102 8 firebase-appcheck-interop.properties
+        68 8 firebase-common.properties
+        76 8 firebase-components.properties
+        64 8 firebase-core.properties
+        82 8 firebase-datatransport.properties
+        82 8 firebase-encoders-json.properties
+        84 8 firebase-encoders-proto.properties
+        72 8 firebase-encoders.properties
+        78 8 firebase-iid-interop.properties
+        62 8 firebase-iid.properties
+       100 8 firebase-inappmessaging-display.properties
+        84 8 firebase-inappmessaging.properties
+        98 8 firebase-installations-interop.properties
+        82 8 firebase-installations.properties
+        98 8 firebase-measurement-connector.properties
+        74 8 firebase-messaging.properties
+      5916 8 google/protobuf/any.proto
+      7734 8 google/protobuf/api.proto
+      4895 8 google/protobuf/duration.proto
+      2429 8 google/protobuf/empty.proto
+      8185 8 google/protobuf/field_mask.proto
+      2341 8 google/protobuf/source_context.proto
+      3778 8 google/protobuf/struct.proto
+      6459 8 google/protobuf/timestamp.proto
+      6126 8 google/protobuf/type.proto
+      4042 8 google/protobuf/wrappers.proto
+       926 8 kotlin/annotation/annotation.kotlin_builtins
+      3685 8 kotlin/collections/collections.kotlin_builtins
+       200 8 kotlin/coroutines/coroutines.kotlin_builtins
+       646 8 kotlin/internal/internal.kotlin_builtins
+     17768 8 kotlin/kotlin.kotlin_builtins
+      3305 8 kotlin/ranges/ranges.kotlin_builtins
+      2395 8 kotlin/reflect/reflect.kotlin_builtins
+  20664528 8 lib/arm64-v8a/libCore.so
+        38 0 lib/arm64-v8a/libc++.so
+   1058904 8 lib/arm64-v8a/libc++_shared.so
+    243824 8 lib/arm64-v8a/libsodiumjni.so
+    333656 8 lib/arm64-v8a/libysshared.so
+  14627680 8 lib/armeabi-v7a/libCore.so
+        56 8 lib/armeabi-v7a/libc++.so
+    657000 8 lib/armeabi-v7a/libc++_shared.so
+    280308 8 lib/armeabi-v7a/libsodiumjni.so
+    275688 8 lib/armeabi-v7a/libysshared.so
+  21197264 8 lib/x86/libCore.so
+        38 0 lib/x86/libc++.so
+   1095276 8 lib/x86/libc++_shared.so
+    370424 8 lib/x86/libsodiumjni.so
+  21962416 8 lib/x86_64/libCore.so
+        38 0 lib/x86_64/libc++.so
+   1116520 8 lib/x86_64/libc++_shared.so
+    359184 8 lib/x86_64/libsodiumjni.so
+     34000 0 okhttp3/internal/publicsuffix/publicsuffixes.gz
+        78 8 play-services-appset.properties
+        94 8 play-services-auth-api-phone.properties
+        84 8 play-services-auth-base.properties
+        74 8 play-services-auth.properties
+        74 8 play-services-base.properties
+        82 8 play-services-basement.properties
+        82 8 play-services-clearcut.properties
+        96 8 play-services-cloud-messaging.properties
+        76 8 play-services-flags.properties
+        82 8 play-services-identity.properties
+        72 8 play-services-iid.properties
+        96 8 play-services-measurement-api.properties
+        98 8 play-services-measurement-base.properties
+        98 8 play-services-measurement-impl.properties
+       104 8 play-services-measurement-sdk-api.properties
+        96 8 play-services-measurement-sdk.properties
+        88 8 play-services-measurement.properties
+        84 8 play-services-phenotype.properties
+        84 8 play-services-safetynet.properties
+        76 8 play-services-stats.properties
+       102 8 play-services-tagmanager-v4-impl.properties
+        76 8 play-services-tasks.properties
+        90 8 protolite-well-known-types.properties
+    917068 0 resources.arsc
+        62 8 transport-api.properties
+        78 8 transport-backend-cct.properties
+        70 8 transport-runtime.properties
+        32 8 stamp-cert-sha256
+    171487 8 META-INF/BNDLTOOL.SF
+      1299 8 META-INF/BNDLTOOL.RSA
+    171360 8 META-INF/MANIFEST.MF
+package: name='air.com.supermechs.superapp' versionCode='7628004' versionName='7.628.4' platformBuildVersionName='13' platformBuildVersionCode='33' compileSdkVersion='33' compileSdkVersionCodename='13'
+install-location:'auto'
+sdkVersion:'21'
+targetSdkVersion:'33'
+uses-permission: name='com.sonyericsson.home.permission.BROADCAST_BADGE'
+uses-permission: name='com.htc.launcher.permission.READ_SETTINGS'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+uses-permission: name='air.com.supermechs.superapp.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+uses-permission: name='android.permission.RECEIVE_BOOT_COMPLETED'
+uses-permission: name='android.permission.WRITE_EXTERNAL_STORAGE'
+uses-permission: name='com.huawei.android.launcher.permission.WRITE_SETTINGS'
+uses-permission: name='me.everything.badger.permission.BADGE_COUNT_READ'
+uses-permission: name='com.sec.android.provider.badge.permission.WRITE'
+uses-permission: name='com.sec.android.provider.badge.permission.READ'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='com.anddoes.launcher.permission.UPDATE_COUNT'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='android.permission.ACCESS_WIFI_STATE'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+uses-permission: name='com.oppo.launcher.permission.WRITE_SETTINGS'
+uses-permission: name='com.google.android.c2dm.permission.RECEIVE'
+uses-permission: name='air.com.supermechs.superapp.permission.C2D_MESSAGE'
+uses-permission: name='android.permission.READ_APP_BADGE'
+uses-permission: name='android.permission.VIBRATE'
+uses-permission: name='com.huawei.android.launcher.permission.CHANGE_BADGE'
+uses-permission: name='com.android.vending.BILLING'
+uses-permission: name='com.majeur.launcher.permission.UPDATE_BADGE'
+uses-permission: name='com.sonymobile.home.permission.PROVIDER_INSERT_BADGE'
+uses-permission: name='com.htc.launcher.permission.UPDATE_SHORTCUT'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE'
+uses-permission: name='com.huawei.android.launcher.permission.READ_SETTINGS'
+uses-permission: name='android.permission.READ_EXTERNAL_STORAGE'
+uses-permission: name='me.everything.badger.permission.BADGE_COUNT_WRITE'
+uses-permission: name='android.permission.READ_PHONE_STATE'
+uses-permission: name='android.permission.WRITE_SETTINGS'
+uses-permission: name='com.oppo.launcher.permission.READ_SETTINGS'
+application-label:'Super Mechs'
+application-label-af:'Super Mechs'
+application-label-am:'Super Mechs'
+application-label-ar:'Super Mechs'
+application-label-as:'Super Mechs'
+application-label-az:'Super Mechs'
+application-label-be:'Super Mechs'
+application-label-bg:'Super Mechs'
+application-label-bn:'Super Mechs'
+application-label-bs:'Super Mechs'
+application-label-ca:'Super Mechs'
+application-label-cs:'Super Mechs'
+application-label-da:'Super Mechs'
+application-label-de:'Super Mechs'
+application-label-el:'Super Mechs'
+application-label-en-AU:'Super Mechs'
+application-label-en-CA:'Super Mechs'
+application-label-en-GB:'Super Mechs'
+application-label-en-IN:'Super Mechs'
+application-label-en-XC:'Super Mechs'
+application-label-es:'Super Mechs'
+application-label-es-ES:'Super Mechs'
+application-label-es-US:'Super Mechs'
+application-label-et:'Super Mechs'
+application-label-eu:'Super Mechs'
+application-label-fa:'Super Mechs'
+application-label-fi:'Super Mechs'
+application-label-fr:'Super Mechs'
+application-label-fr-CA:'Super Mechs'
+application-label-gl:'Super Mechs'
+application-label-gu:'Super Mechs'
+application-label-hi:'Super Mechs'
+application-label-hr:'Super Mechs'
+application-label-hu:'Super Mechs'
+application-label-hy:'Super Mechs'
+application-label-id:'Super Mechs'
+application-label-in:'Super Mechs'
+application-label-is:'Super Mechs'
+application-label-it:'Super Mechs'
+application-label-iw:'Super Mechs'
+application-label-ja:'Super Mechs'
+application-label-ka:'Super Mechs'
+application-label-kk:'Super Mechs'
+application-label-km:'Super Mechs'
+application-label-kn:'Super Mechs'
+application-label-ko:'Super Mechs'
+application-label-ky:'Super Mechs'
+application-label-lo:'Super Mechs'
+application-label-lt:'Super Mechs'
+application-label-lv:'Super Mechs'
+application-label-mk:'Super Mechs'
+application-label-ml:'Super Mechs'
+application-label-mn:'Super Mechs'
+application-label-mr:'Super Mechs'
+application-label-ms:'Super Mechs'
+application-label-my:'Super Mechs'
+application-label-nb:'Super Mechs'
+application-label-ne:'Super Mechs'
+application-label-nl:'Super Mechs'
+application-label-or:'Super Mechs'
+application-label-pa:'Super Mechs'
+application-label-pl:'Super Mechs'
+application-label-pt:'Super Mechs'
+application-label-pt-BR:'Super Mechs'
+application-label-pt-PT:'Super Mechs'
+application-label-ro:'Super Mechs'
+application-label-ru:'Super Mechs'
+application-label-si:'Super Mechs'
+application-label-sk:'Super Mechs'
+application-label-sl:'Super Mechs'
+application-label-sq:'Super Mechs'
+application-label-sr:'Super Mechs'
+application-label-sr-Latn:'Super Mechs'
+application-label-sv:'Super Mechs'
+application-label-sw:'Super Mechs'
+application-label-ta:'Super Mechs'
+application-label-te:'Super Mechs'
+application-label-th:'Super Mechs'
+application-label-tl:'Super Mechs'
+application-label-tr:'Super Mechs'
+application-label-uk:'Super Mechs'
+application-label-ur:'Super Mechs'
+application-label-uz:'Super Mechs'
+application-label-vi:'Super Mechs'
+application-label-zh-CN:'Super Mechs'
+application-label-zh-HK:'Super Mechs'
+application-label-zh-TW:'Super Mechs'
+application-label-zu:'Super Mechs'
+application-icon-120:'res/mipmap-ldpi-v4/icon.png'
+application-icon-160:'res/mipmap-mdpi-v4/icon.png'
+application-icon-240:'res/mipmap-hdpi-v4/icon.png'
+application-icon-320:'res/mipmap-xhdpi-v4/icon.png'
+application-icon-480:'res/mipmap-xxhdpi-v4/icon.png'
+application-icon-640:'res/mipmap-xxxhdpi-v4/icon.png'
+application-icon-65534:'res/mipmap-mdpi-v4/icon.png'
+application-icon-65535:'res/mipmap-xxxhdpi-v4/icon.png'
+application: label='Super Mechs' icon='res/mipmap-mdpi-v4/icon.png'
+launchable-activity: name='air.com.supermechs.superapp.AIRAppEntry'  label='Super Mechs' icon=''
+feature-group: label=''
+  uses-feature: name='android.hardware.faketouch'
+  uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'
+  uses-feature: name='android.hardware.wifi'
+  uses-implied-feature: name='android.hardware.wifi' reason='requested android.permission.ACCESS_WIFI_STATE permission'
+main
+other-activities
+other-receivers
+other-services
+supports-screens: 'small' 'normal' 'large' 'xlarge'
+supports-any-density: 'true'
+locales: '--_--' 'af' 'am' 'ar' 'as' 'az' 'be' 'bg' 'bn' 'bs' 'ca' 'cs' 'da' 'de' 'el' 'en-AU' 'en-CA' 'en-GB' 'en-IN' 'en-XC' 'es' 'es-ES' 'es-US' 'et' 'eu' 'fa' 'fi' 'fr' 'fr-CA' 'gl' 'gu' 'hi' 'hr' 'hu' 'hy' 'id' 'in' 'is' 'it' 'iw' 'ja' 'ka' 'kk' 'km' 'kn' 'ko' 'ky' 'lo' 'lt' 'lv' 'mk' 'ml' 'mn' 'mr' 'ms' 'my' 'nb' 'ne' 'nl' 'or' 'pa' 'pl' 'pt' 'pt-BR' 'pt-PT' 'ro' 'ru' 'si' 'sk' 'sl' 'sq' 'sr' 'sr-Latn' 'sv' 'sw' 'ta' 'te' 'th' 'tl' 'tr' 'uk' 'ur' 'uz' 'vi' 'zh-CN' 'zh-HK' 'zh-TW' 'zu'
+densities: '120' '160' '240' '320' '480' '640' '65534' '65535'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+V3.0 Signer: certificate DN: CN=Tacticsoft LTD., OU=IT, O=Supermechs, C=US
+V3.0 Signer: certificate SHA-256 digest: 8b9895bd4c4bce269ce8059ce9e7637a78ac30326975b151e285611d7224127c
+V3.0 Signer: certificate SHA-1 digest: 043f7391ef36ab3982bd4778308406c96950f099
+V3.0 Signer: certificate MD5 digest: 60df493691de96a35111cb1ef13c0cbd
+Source Stamp Signer: certificate DN: CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US
+Source Stamp Signer: certificate SHA-256 digest: 3257d599a49d2c961a471ca9843f59d341a405884583fc087df4237b733bbd6d
+Source Stamp Signer: certificate SHA-1 digest: b1af3a0bf998aeede1a8716a539e5a59da1d86d6
+Source Stamp Signer: certificate MD5 digest: 577b8a9fbc7e308321aec6411169d2fb
+WARNING: META-INF/androidx.activity_activity.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.annotation_annotation-experimental.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.appcompat_appcompat-resources.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.appcompat_appcompat.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.arch.core_core-runtime.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.asynclayoutinflater_asynclayoutinflater.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.browser_browser.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.cardview_cardview.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.coordinatorlayout_coordinatorlayout.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.core_core-ktx.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.core_core.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.cursoradapter_cursoradapter.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.customview_customview.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.documentfile_documentfile.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.drawerlayout_drawerlayout.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.dynamicanimation_dynamicanimation.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.emoji2_emoji2-views-helper.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.emoji2_emoji2-views.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.emoji2_emoji2.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.exifinterface_exifinterface.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.fragment_fragment.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.interpolator_interpolator.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.legacy_legacy-support-core-ui.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.legacy_legacy-support-core-utils.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.legacy_legacy-support-v4.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.lifecycle_lifecycle-extensions.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.lifecycle_lifecycle-livedata-core.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.lifecycle_lifecycle-livedata.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.lifecycle_lifecycle-process.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.lifecycle_lifecycle-runtime.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.lifecycle_lifecycle-service.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.lifecycle_lifecycle-viewmodel-savedstate.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.lifecycle_lifecycle-viewmodel.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.loader_loader.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.localbroadcastmanager_localbroadcastmanager.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.media_media.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.print_print.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.room_room-runtime.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.savedstate_savedstate.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.slidingpanelayout_slidingpanelayout.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.sqlite_sqlite-framework.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.sqlite_sqlite.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.startup_startup-runtime.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.swiperefreshlayout_swiperefreshlayout.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.tracing_tracing.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.vectordrawable_vectordrawable-animated.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.vectordrawable_vectordrawable.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.versionedparcelable_versionedparcelable.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.viewpager2_viewpager2.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.viewpager_viewpager.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.work_work-runtime.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/com.google.dagger_dagger.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/kotlin-project-structure-metadata.json not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/kotlinx_coroutines_android.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/kotlinx_coroutines_core.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/services/io.grpc.LoadBalancerProvider not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/services/io.grpc.ManagedChannelProvider not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/services/io.grpc.NameResolverProvider not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/services/kotlin.reflect.jvm.internal.impl.builtins.BuiltInsLoader not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/services/kotlin.reflect.jvm.internal.impl.resolve.ExternalOverridabilityCondition not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/services/kotlinx.coroutines.CoroutineExceptionHandler not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/services/kotlinx.coroutines.internal.MainDispatcherFactory not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
