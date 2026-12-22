@@ -1,0 +1,409 @@
+"""Админка в APK: кнопка ADMIN поверх игры. Меняет настоящие данные и сохраняет их.
+
+Компилирует класс MechAdmin (mxmlc), вшивает его в SWF и вызывает MechAdmin.start()
+из BMRemoteManager.initialize(). Только для APK (scripts/apk_build.sh),
+запускать после всех патчей и после возврата cacheAsBitmapMatrix.
+"""
+import json
+import os
+import struct
+import subprocess
+import sys
+import tarfile
+import zlib
+from pathlib import Path
+
+sys.path.insert(0, str(Path('tools').resolve()))
+import local_campaign as game
+
+# функции компиляции и чтения SWF из build_patched.py без запуска сборки
+tool = {}
+exec(Path('tools/build_patched.py').read_text(encoding='utf-8')
+     .split('usage_report()\nmake_interfaces()\ncompile_stubs()\ninject()')[0], tool)
+
+ADMIN = r'''package {
+import flash.display.Sprite;
+import flash.events.Event;
+import flash.events.MouseEvent;
+import flash.events.TimerEvent;
+import flash.text.TextField;
+import flash.text.TextFieldType;
+import flash.text.TextFormat;
+import flash.utils.Timer;
+import flash.utils.getDefinitionByName;
+
+public class MechAdmin extends Sprite {
+    private static const LEVELS:Array = __LEVELS__;
+    private static const PKG:String = "net.battleMechsMulti.managers.";
+    private static var inst:MechAdmin;
+
+    public static function start():void {
+        if (!inst) inst = new MechAdmin();
+    }
+
+    private var timer:Timer = new Timer(1000);
+    private var button:Sprite;
+    private var panel:Sprite = new Sprite();
+    private var status:TextField;
+    private var levelBox:TextField;
+    private var goldBox:TextField;
+    private var tokenBox:TextField;
+    private var searchBox:TextField;
+    private var rows:Sprite = new Sprite();
+    private var found:Array = [];
+    private var page:int = 0;
+
+    public function MechAdmin() {
+        button = makeButton("ADMIN", 70, 34, open);
+        build();
+        timer.addEventListener(TimerEvent.TIMER, keepOnTop);
+        timer.start();
+    }
+
+    private function manager(name:String):Object {
+        return Object(getDefinitionByName(PKG + name)).getInstance();
+    }
+
+    private function keepOnTop(e:Event):void {
+        try {
+            var st:Object = manager("BMScreensManager").stagePointer;
+            if (!st) return;
+            var k:Number = Math.min(st.stageWidth / 800, st.stageHeight / 480);
+            button.scaleX = button.scaleY = panel.scaleX = panel.scaleY = k;
+            button.x = st.stageWidth * 0.42;
+            button.y = 0;
+            st.addChild(button);
+            if (panel.visible) st.addChild(panel);
+        } catch (err:Error) {}
+    }
+
+    private function text(value:String, x:int, y:int, w:int, h:int, input:Boolean = false):TextField {
+        var t:TextField = new TextField();
+        t.defaultTextFormat = new TextFormat("_sans", 17, input ? 0x000000 : 0xFFFFFF);
+        t.x = x; t.y = y; t.width = w; t.height = h;
+        t.text = value;
+        if (input) {
+            t.type = TextFieldType.INPUT;
+            t.background = true;
+            t.backgroundColor = 0xFFFFFF;
+        } else {
+            t.selectable = false;
+            t.mouseEnabled = false;
+            t.wordWrap = true;
+        }
+        return t;
+    }
+
+    private function makeButton(label:String, w:int, h:int, action:Function):Sprite {
+        var s:Sprite = new Sprite();
+        s.graphics.beginFill(0x2255AA, 0.95);
+        s.graphics.drawRoundRect(0, 0, w, h, 8, 8);
+        s.graphics.endFill();
+        s.addChild(text(label, 6, 5, w - 8, h - 6));
+        s.addEventListener(MouseEvent.CLICK, function(e:MouseEvent):void {
+            e.stopPropagation();
+            try { action(); } catch (err:Error) { say("Ошибка: " + err.message); }
+        });
+        return s;
+    }
+
+    private function add(child:Sprite, x:int, y:int):void {
+        child.x = x; child.y = y;
+        panel.addChild(child);
+    }
+
+    private function build():void {
+        panel.visible = false;
+        panel.graphics.beginFill(0x10151C, 0.97);
+        panel.graphics.drawRect(0, 0, 800, 480);
+        panel.graphics.endFill();
+        add(makeButton("Закрыть", 100, 34, close), 690, 8);
+        status = text("", 10, 8, 660, 56);
+        panel.addChild(status);
+
+        panel.addChild(text("Уровень", 10, 74, 80, 26));
+        panel.addChild(levelBox = text("10", 95, 72, 100, 26, true));
+        add(makeButton("Поставить", 110, 30, setLevel), 205, 70);
+        panel.addChild(text("Золото", 10, 112, 80, 26));
+        panel.addChild(goldBox = text("1000000", 95, 110, 100, 26, true));
+        add(makeButton("Поставить", 110, 30, setGold), 205, 108);
+        panel.addChild(text("Токены", 10, 150, 80, 26));
+        panel.addChild(tokenBox = text("10000", 95, 148, 100, 26, true));
+        add(makeButton("Поставить", 110, 30, setTokens), 205, 146);
+        add(makeButton("Пропустить обучение", 300, 34, skipTutorial), 15, 190);
+        panel.addChild(text("После изменений закрой игру полностью и открой заново.", 15, 240, 300, 80));
+
+        panel.addChild(searchBox = text("", 340, 72, 230, 28, true));
+        add(makeButton("Найти", 90, 30, search), 580, 70);
+        add(makeButton("<", 50, 30, prev), 680, 70);
+        add(makeButton(">", 50, 30, next), 740, 70);
+        add(rows, 340, 112);
+    }
+
+    private function open():void {
+        panel.visible = true;
+        keepOnTop(null);
+        info();
+    }
+
+    private function close():void {
+        panel.visible = false;
+        if (panel.parent) panel.parent.removeChild(panel);
+    }
+
+    private function say(message:String):void {
+        status.text = message;
+    }
+
+    private function count(o:Object):int {
+        var n:int = 0;
+        for (var k:* in o) n++;
+        return n;
+    }
+
+    private function info():void {
+        var dm:Object = manager("BMDataManager");
+        var line:String = "";
+        try { line += "Уровень " + dm.myProfile.level + ", обучение " + dm.myProfile.tutorialLevel; } catch (a:Error) {}
+        try { line += ", предметов в базе " + count(dm.itemsDB_online); } catch (b:Error) {}
+        try { line += "\nДанные сервера: боксов " + (dm.gachaMachinesArray ? dm.gachaMachinesArray.length : 0); } catch (c:Error) { line += "\nБоксы: не видно"; }
+        try { line += ", настроек " + count(dm.generalSettings); } catch (d:Error) {}
+        say(line);
+    }
+
+    private function profile():Object {
+        return manager("BMDataManager").myProfile;
+    }
+
+    private function save():void {
+        var dm:Object = manager("BMDataManager");
+        try { dm.saveGuestData("admin"); }
+        catch (e:ArgumentError) { dm.saveGuestData(); }
+    }
+
+    private function number(box:TextField, low:Number, high:Number):Number {
+        var v:Number = Number(box.text);
+        if (isNaN(v)) throw new Error("введи число");
+        return Math.floor(Math.max(low, Math.min(high, v)));
+    }
+
+    private function setLevel():void {
+        var level:int = number(levelBox, 1, LEVELS.length);
+        var p:Object = profile();
+        p.XP = LEVELS[level - 1];
+        p.level = level;
+        try { p.lastLevel = level; } catch (e:Error) {}
+        save();
+        say("Уровень " + level + " сохранён. Перезапусти игру.");
+    }
+
+    private function setGold():void {
+        profile().gold = number(goldBox, 0, 2000000000);
+        save();
+        say("Золото сохранено. Перезапусти игру.");
+    }
+
+    private function setTokens():void {
+        var v:Number = number(tokenBox, 0, 2000000000);
+        var p:Object = profile();
+        p.tokens = v;
+        try { p.tokens_bonus = v; p.tokens_supporter = 0; } catch (e:Error) {}
+        save();
+        say("Токены сохранены. Перезапусти игру.");
+    }
+
+    private function skipTutorial():void {
+        var done:int = Object(getDefinitionByName(PKG + "BMTutorialManager")).TUTORIAL_LEVEL_COMPLETED;
+        profile().tutorialLevel = done;
+        try { manager("BMDataManager").tutorialSkipped = true; } catch (e:Error) {}
+        save();
+        say("Обучение отмечено пройденным. Перезапусти игру.");
+    }
+
+    private function search():void {
+        var db:Object = manager("BMDataManager").itemsDB_online;
+        var query:String = searchBox.text.toLowerCase();
+        found = [];
+        for each (var d:Object in db) {
+            var name:String = "";
+            try { name = String(d.name); } catch (e:Error) {}
+            var line:String = d.itemID + "  " + name + "  [" + d.type + "]";
+            try { line += " ур." + d.level; } catch (f:Error) {}
+            if (line.toLowerCase().indexOf(query) >= 0) found.push({id: d.itemID, label: line, item: d});
+        }
+        found.sortOn("id", Array.NUMERIC);
+        page = 0;
+        show();
+        say("Найдено: " + found.length + ". Нажми на предмет, чтобы получить.");
+    }
+
+    private function prev():void { if (page > 0) { page--; show(); } }
+
+    private function next():void { if ((page + 1) * 8 < found.length) { page++; show(); } }
+
+    private function show():void {
+        while (rows.numChildren) rows.removeChildAt(0);
+        for (var i:int = 0; i < 8 && page * 8 + i < found.length; i++) {
+            var row:Sprite = giver(found[page * 8 + i]);
+            row.y = i * 44;
+            rows.addChild(row);
+        }
+    }
+
+    private function giver(entry:Object):Sprite {
+        return makeButton(entry.label, 450, 38, function():void { give(entry.item); });
+    }
+
+    private function playerID(dm:Object):int {
+        try { return dm.LOCAL_PLAYER_ID; } catch (e:Error) {}
+        try { return dm.player1PlayerID; } catch (f:Error) {}
+        return 1;
+    }
+
+    private function put(target:Object, key:String, value:*):void {
+        try { target[key] = value; } catch (e:Error) {}
+    }
+
+    private function give(item:Object):void {
+        var dm:Object = manager("BMDataManager");
+        var pid:int = playerID(dm);
+        var bag:Object = dm["playerData" + pid + "Inventory"];
+        if (!bag) throw new Error("инвентарь не найден");
+        var sample:Object = null;
+        var id:int = 0;
+        for each (var old:Object in bag) {
+            sample = old;
+            if (int(old.playerItemID) > id) id = int(old.playerItemID);
+        }
+        id++;
+        var type:Class = sample ? Object(sample).constructor as Class : Object;
+        var e:Object = type ? new type() : {};
+        if (sample) for (var k:String in sample) put(e, k, sample[k]);
+        put(e, "itemID", item.itemID);
+        put(e, "playerItemID", id);
+        put(e, "equipmentType", item.type);
+        put(e, "type", item.type);
+        put(e, "weight", item.weight);
+        put(e, "equipmentID", 0);
+        put(e, "equipped", 0);
+        put(e, "power", 0);
+        bag[id] = e;
+        put(dm, "player" + pid + "playerItemIDCounter", id + 1);
+        save();
+        say("Выдано: " + item.itemID + ". Перезапусти игру и открой мастерскую.");
+    }
+}
+}
+'''
+
+
+def compile_admin():
+    with open('original_server_data.json', encoding='utf-8-sig') as f:
+        table = json.load(f)['experience']
+    levels = [table[k] for k in sorted(table, key=int)]
+    work = tool['WORK']
+    os.makedirs(work + '/admin', exist_ok=True)
+    source = work + '/admin/MechAdmin.as'
+    Path(source).write_text(ADMIN.replace('__LEVELS__', json.dumps(levels)), encoding='utf-8')
+    if not os.path.isdir(tool['SDK']):
+        tool['fetch'](tool['SDK_URLS'], work + '/sdk.tar.gz')
+        tarfile.open(work + '/sdk.tar.gz').extractall(work)
+    pg = work + '/playerglobal.swc'
+    if not os.path.exists(pg):
+        tool['fetch']([tool['PG_URL']], pg)
+    sys.stdout.flush()
+    subprocess.run(
+        ['java', '-jar', tool['SDK'] + '/lib/mxmlc.jar', '+flexlib=' + tool['SDK'] + '/frameworks',
+         '-load-config=', '-external-library-path=' + pg, '-target-player=30.0', '-debug=false',
+         '-source-path=' + work + '/admin', '-output=' + work + '/admin.swf', source],
+        check=True)
+    tags = tool['read_swf'](work + '/admin.swf')[2]
+    return [tool['abc_tag'](c, d) for c, _, d in tags if c in (72, 82)]
+
+
+def add_names(abc):
+    """Дописывает в пулы имена MechAdmin и start (публичные). Возвращает их номера."""
+    r = game.Reader(abc, 4)
+    for _ in range(2):
+        r.many(max(r.u() - 1, 0))
+    doubles = max(r.u() - 1, 0)
+    r.p += 8 * doubles
+
+    str_at = r.p
+    strings = max(r.u(), 1)
+    str_data = r.p
+    for _ in range(strings - 1):
+        size = r.u()
+        r.p += size
+    str_end = r.p
+    for _ in range(max(r.u() - 1, 0)):  # namespaces
+        r.byte()
+        r.u()
+    for _ in range(max(r.u() - 1, 0)):  # ns sets
+        r.many(r.u())
+    mn_at = r.p
+    count = max(r.u(), 1)
+    mn_data = r.p
+    for _ in range(count - 1):
+        kind = r.byte()
+        if kind in (0x07, 0x0D, 0x09, 0x0E):
+            r.many(2)
+        elif kind in (0x0F, 0x10, 0x1B, 0x1C):
+            r.u()
+        elif kind == 0x1D:
+            r.u()
+            r.many(r.u())
+    mn_end = r.p
+
+    names = game.parse(abc)[0]
+    public = next(v[1] for v in names.values() if v[0] == 7 and v[2] == 'JSON')
+    new_strings = [b'MechAdmin', b'start']
+    added_s = b''.join(game.enc(len(s)) + s for s in new_strings)
+    added_m = b''.join(b'\x07' + game.enc(public) + game.enc(strings + i)
+                       for i in range(len(new_strings)))
+    abc = (abc[:str_at] + game.enc(strings + 2) + abc[str_data:str_end] + added_s
+           + abc[str_end:mn_at] + game.enc(count + 2) + abc[mn_data:mn_end] + added_m
+           + abc[mn_end:])
+    return abc, count, count + 1
+
+
+def hook(abc):
+    abc, cls, start_name = add_names(abc)
+    names, classes, bodies = game.parse(abc)
+    start, end, header = bodies[classes['BMRemoteManager']['initialize'][1]]
+    r = game.Reader(abc, start)
+    r.many(4)
+    length = r.u()
+    code = abc[r.p:r.p + length]
+    rest = abc[r.p + length:end]
+    if code[:2] != b'\xd0\x30' or rest[:1] != b'\x00':
+        raise ValueError('Неожиданный BMRemoteManager.initialize')
+    call = b'\x60' + game.enc(cls) + b'\x4f' + game.enc(start_name) + b'\x00'
+    code = code[:2] + call + code[2:]
+    header[0] = max(header[0], 1)
+    body = b''.join(map(game.enc, header)) + game.enc(len(code)) + code + rest
+    abc = abc[:start] + body + abc[end:]
+    game.parse(abc)
+    return abc
+
+
+admin_tags = compile_admin()
+if not admin_tags:
+    sys.exit('в admin.swf нет DoABC')
+path = Path(game.OUT_SWF)
+version, head, tags = game.read_swf(str(path))
+parts, count = [head], 0
+for tag, whole, data in tags:
+    if tag == 82:
+        at = data.index(b'\0', 4) + 1
+        if game.D in game.parse(data[at:])[1]:
+            data = data[:at] + hook(data[at:])
+            whole = struct.pack('<HI', (82 << 6) | 63, len(data)) + data
+            parts.extend(admin_tags)
+            count += 1
+    parts.append(whole)
+if count != 1:
+    sys.exit('Expected one game ABC')
+body = b''.join(parts)
+path.write_bytes(b'CWS' + bytes([version]) + struct.pack('<I', len(body) + 8) + zlib.compress(body, 9))
+print('админка вшита: 1')
