@@ -55,6 +55,6 @@ I: Built apk into: /tmp/apkbuild/unsigned.apk
 package: name='air.com.supermechs.offline' versionCode='7628004' versionName='7.628.4' platformBuildVersionName='13' platformBuildVersionCode='33' compileSdkVersion='33' compileSdkVersionCodename='13'
 launchable-activity: name='air.com.supermechs.superapp.AIRAppEntry'  label='Mechs Offline' icon=''
 native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
--rw-r--r-- 1 runner runner 119712830 Dec 22 08:20 /tmp/apkbuild/mechs-offline.apk
+-rw-r--r-- 1 runner runner 119712830 Dec 22 09:42 /tmp/apkbuild/mechs-offline.apk
 APK ГОТОВ
 apk_exit=0

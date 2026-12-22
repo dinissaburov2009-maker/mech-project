@@ -67,10 +67,5 @@ tutorial_exit=0
 включены настройки сервера: 4 enableAutopilot, newVisualEffectsEnabled, useItemComparison, showSingleItemStats
 отправка на сервер отключена: 1
 features_exit=0
-Traceback (most recent call last):
-  File "/home/runner/work/mech-project/mech-project/tests/economy.py", line 131, in <module>
-    assert player['battleCredits']==16
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError
-campaign_exit=1
-СБОРКА УПАЛА: python3 tests/economy.py. out/patched.swf не менялся
+OK: entry, rewards, replay, energy, refill, levels, mode and save round trip
+campaign_exit=0
