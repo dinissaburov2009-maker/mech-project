@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns:ffdec="https://www.free-decompiler.com/flash" xmlns:xlink="http://www.w3.org/1999/xlink" ffdec:objectType="shape" height="155.95px" width="144.55px" xmlns="http://www.w3.org/2000/svg">
+  <g transform="matrix(1.0, 0.0, 0.0, 1.0, 0.05, 0.05)">
+    <path d="M123.1 108.7 L121.5 109.55 121.6 107.1 120.05 105.4 120.25 99.5 123.55 100.2 123.1 108.7 M117.25 122.95 L118.3 119.05 119.7 118.9 120.9 119.95 124.25 118.45 125.0 106.5 123.85 106.25 124.0 104.4 126.25 105.0 125.35 119.35 117.25 122.95 M110.8 120.35 L106.85 119.2 105.75 114.3 100.9 111.85 100.75 107.65 102.25 105.95 101.95 96.95 110.8 94.9 119.6 96.95 119.3 105.95 120.8 107.65 120.7 111.85 115.85 114.3 114.75 119.2 110.8 120.35 M117.45 106.55 L111.9 108.6 113.6 111.75 116.65 110.5 117.45 106.55 M104.1 106.55 L104.9 110.5 107.95 111.75 109.65 108.6 104.1 106.55 M98.4 108.7 L97.95 100.2 101.35 99.5 101.55 105.4 99.95 107.1 100.05 109.55 98.4 108.7 M110.8 112.75 L109.0 116.85 110.8 116.35 112.55 116.85 110.8 112.75 M104.25 122.95 L96.2 119.35 95.25 105.0 97.55 104.4 97.7 106.25 96.5 106.5 97.25 118.45 100.6 119.95 101.85 118.9 103.25 119.05 104.25 122.95 M110.8 123.05 L115.05 121.75 116.6 114.75 120.6 112.75 120.5 115.85 118.0 117.3 115.95 125.0 110.8 126.8 105.6 125.0 103.55 117.3 101.05 115.85 100.95 112.75 104.95 114.75 106.5 121.75 110.8 123.05" fill="url(#gradient0)" fill-rule="evenodd" stroke="none"/>
+    <path d="M110.8 93.45 L120.8 95.75 120.7 98.1 124.8 99.0 124.55 103.1 124.35 103.1 127.5 103.85 126.35 120.1 117.3 124.05 116.85 125.85 110.8 127.9 104.75 125.85 104.25 124.05 95.2 120.1 94.05 103.85 97.0 103.1 96.75 99.0 100.8 98.1 100.75 95.75 110.8 93.45 M110.8 120.35 L114.75 119.2 115.85 114.3 120.7 111.85 120.8 107.65 119.3 105.95 119.6 96.95 110.8 94.9 101.95 96.95 102.25 105.95 100.75 107.65 100.9 111.85 105.75 114.3 106.85 119.2 110.8 120.35 M117.25 122.95 L125.35 119.35 126.25 105.0 124.0 104.4 123.85 106.25 125.0 106.5 124.25 118.45 120.9 119.95 119.7 118.9 118.3 119.05 117.25 122.95 M123.1 108.7 L123.55 100.2 120.25 99.5 120.05 105.4 121.6 107.1 121.5 109.55 123.1 108.7 M117.45 106.55 L116.65 110.5 113.6 111.75 111.9 108.6 117.45 106.55 M104.1 106.55 L109.65 108.6 107.95 111.75 104.9 110.5 104.1 106.55 M98.4 108.7 L100.05 109.55 99.95 107.1 101.55 105.4 101.35 99.5 97.95 100.2 98.4 108.7 M110.8 112.75 L112.55 116.85 110.8 116.35 109.0 116.85 110.8 112.75 M110.8 123.05 L106.5 121.75 104.95 114.75 100.95 112.75 101.05 115.85 103.55 117.3 105.6 125.0 110.8 126.8 115.95 125.0 118.0 117.3 120.5 115.85 120.6 112.75 116.6 114.75 115.05 121.75 110.8 123.05 M104.25 122.95 L103.25 119.05 101.85 118.9 100.6 119.95 97.25 118.45 96.5 106.5 97.7 106.25 97.55 104.4 95.25 105.0 96.2 119.35 104.25 122.95" fill="#000000" fill-rule="evenodd" stroke="none"/>
+    <path d="M89.85 26.2 L72.3 26.2 56.05 19.5 53.75 20.45 53.75 23.5 71.3 30.2 89.85 30.2 91.8 32.45 72.0 32.45 54.6 25.8 51.6 27.75 51.6 46.3 48.6 46.3 45.5 44.75 48.75 42.15 48.75 13.7 Q51.05 12.65 53.3 11.55 L72.45 24.65 91.25 24.65 89.85 26.2 M72.0 32.45 L71.3 30.2 72.0 32.45" fill="url(#gradient1)" fill-rule="evenodd" stroke="none"/>
+    <path d="M89.85 26.2 L89.85 30.2 71.3 30.2 53.75 23.5 53.75 20.45 56.05 19.5 72.3 26.2 89.85 26.2" fill="url(#gradient2)" fill-rule="evenodd" stroke="none"/>
+    <path d="M79.25 12.9 L78.4 0.0 84.5 0.0 83.95 12.9 79.25 12.9" fill="url(#gradient3)" fill-rule="evenodd" stroke="none"/>
+    <path d="M110.8 93.45 L100.75 95.75 100.8 98.1 96.75 99.0 97.0 103.1 94.05 103.85 95.2 120.1 104.25 124.05 104.75 125.85 110.8 127.9 116.85 125.85 117.3 124.05 126.35 120.1 127.5 103.85 124.35 103.1 124.55 103.1 124.8 99.0 120.7 98.1 120.8 95.75 110.8 93.45 M96.15 91.65 L126.1 91.65 128.85 94.75 128.85 120.65 122.8 130.3 99.9 130.3 93.05 120.65 93.05 94.75 96.15 91.65" fill="url(#gradient4)" fill-rule="evenodd" stroke="none"/>
+    <path d="M143.9 68.95 L144.45 71.0 134.05 88.55 133.0 87.35 143.9 68.95" fill="url(#gradient5)" fill-rule="evenodd" stroke="none"/>
+    <path d="M12.35 79.65 L14.5 99.3 17.15 101.1 Q14.3 103.9 10.45 103.9 6.1 103.9 3.05 100.35 0.0 96.75 0.0 91.65 0.0 86.6 3.05 83.05 6.1 79.45 10.45 79.45 L12.35 79.65" fill="url(#gradient6)" fill-rule="evenodd" stroke="none"/>
+    <path d="M12.8 68.6 L58.2 96.55 65.3 111.15 77.3 118.3 77.3 121.55 63.9 113.55 56.75 99.0 11.4 71.0 12.8 68.6" fill="url(#gradient7)" fill-rule="evenodd" stroke="none"/>
+    <path d="M111.55 149.45 L112.45 146.0 115.8 146.0 113.25 155.85 111.55 149.45" fill="url(#gradient8)" fill-rule="evenodd" stroke="none"/>
+    <path d="M103.15 149.45 L104.35 146.0 108.1 146.0 104.9 155.85 103.15 149.45" fill="url(#gradient9)" fill-rule="evenodd" stroke="none"/>
+    <path d="M103.15 149.45 L104.9 155.85 100.95 155.85 103.15 149.45" fill="url(#gradient10)" fill-rule="evenodd" stroke="none"/>
+    <path d="M111.55 149.45 L113.25 155.85 109.75 155.85 111.55 149.45" fill="url(#gradient11)" fill-rule="evenodd" stroke="none"/>
+    <path d="M79.25 12.9 L83.95 12.9 84.5 0.0 78.4 0.0 79.25 12.9 M89.85 30.2 L89.85 26.2 72.3 26.2 56.05 19.5 53.75 20.45 53.75 23.5 71.3 30.2 89.85 30.2 91.8 32.45 72.0 32.45 54.6 25.8 51.6 27.75 51.6 46.3 48.6 46.3 45.5 44.75 48.75 42.15 48.75 13.7 Q51.05 12.65 53.3 11.55 L72.45 24.65 91.25 24.65 89.85 26.2 M96.15 91.65 L93.05 94.75 93.05 120.65 99.9 130.3 122.8 130.3 128.85 120.65 128.85 94.75 126.1 91.65 96.15 91.65 M143.9 68.95 L144.45 71.0 134.05 88.55 133.0 87.35 143.9 68.95 M71.3 30.2 L72.0 32.45 M12.8 68.6 L11.4 71.0 56.75 99.0 63.9 113.55 77.3 121.55 77.3 118.3 65.3 111.15 58.2 96.55 12.8 68.6 M12.35 79.65 L10.45 79.45 Q6.1 79.45 3.05 83.05 0.0 86.6 0.0 91.65 0.0 96.75 3.05 100.35 6.1 103.9 10.45 103.9 14.3 103.9 17.15 101.1 L14.5 99.3 12.35 79.65 M113.25 155.85 L115.8 146.0 112.45 146.0 111.55 149.45 113.25 155.85 109.75 155.85 111.55 149.45 M104.9 155.85 L108.1 146.0 104.35 146.0 103.15 149.45 104.9 155.85 100.95 155.85 103.15 149.45" ffdec:has-small-stroke="true" ffdec:original-stroke-width="0.1" fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.29803923" stroke-width="1.0"/>
+  </g>
+  <defs>
+    <radialGradient cx="0" cy="0" gradientTransform="matrix(-0.027, 0.0, 0.0, 0.0341, 114.95, 102.55)" gradientUnits="userSpaceOnUse" id="gradient0" r="819.2" spreadMethod="pad">
+      <stop offset="0.0" stop-color="#6b2a00"/>
+      <stop offset="0.396078431372549" stop-color="#6b1500"/>
+      <stop offset="1.0" stop-color="#510000"/>
+    </radialGradient>
+    <radialGradient cx="0" cy="0" gradientTransform="matrix(-0.0511, 0.0, 0.0, 0.0511, 83.45, 26.95)" gradientUnits="userSpaceOnUse" id="gradient1" r="819.2" spreadMethod="pad">
+      <stop offset="0.0" stop-color="#7f4a00"/>
+      <stop offset="1.0" stop-color="#4c2000"/>
+    </radialGradient>
+    <radialGradient cx="0" cy="0" gradientTransform="matrix(-0.0354, 0.0, 0.0, 0.0354, 81.75, 28.1)" gradientUnits="userSpaceOnUse" id="gradient2" r="819.2" spreadMethod="pad">
+      <stop offset="0.0" stop-color="#665100"/>
+      <stop offset="1.0" stop-color="#4c2b00"/>
+    </radialGradient>
+    <radialGradient cx="0" cy="0" gradientTransform="matrix(-0.0097, 0.0, 0.0, 0.0097, 80.3, 5.85)" gradientUnits="userSpaceOnUse" id="gradient3" r="819.2" spreadMethod="pad">
+      <stop offset="0.1568627450980392" stop-color="#7f6a00"/>
+      <stop offset="0.5686274509803921" stop-color="#663d00"/>
+      <stop offset="1.0" stop-color="#4c2000"/>
+    </radialGradient>
+    <radialGradient cx="0" cy="0" gradientTransform="matrix(-0.0298, 0.0, 0.0, 0.0298, 111.4, 110.75)" gradientUnits="userSpaceOnUse" id="gradient4" r="819.2" spreadMethod="pad">
+      <stop offset="0.0" stop-color="#7f4a00"/>
+      <stop offset="0.2901960784313726" stop-color="#4c2000"/>
+      <stop offset="1.0" stop-color="#330a00"/>
+    </radialGradient>
+    <radialGradient cx="0" cy="0" gradientTransform="matrix(-0.0245, 0.0, 0.0, 0.0245, 134.2, 86.5)" gradientUnits="userSpaceOnUse" id="gradient5" r="819.2" spreadMethod="pad">
+      <stop offset="0.0" stop-color="#7f4a00"/>
+      <stop offset="0.2901960784313726" stop-color="#4c2000"/>
+      <stop offset="1.0" stop-color="#331400"/>
+    </radialGradient>
+    <radialGradient cx="0" cy="0" gradientTransform="matrix(-0.0159, 0.0, 0.0, 0.0159, 11.8, 91.15)" gradientUnits="userSpaceOnUse" id="gradient6" r="819.2" spreadMethod="pad">
+      <stop offset="0.2901960784313726" stop-color="#c64f00"/>
+      <stop offset="1.0" stop-color="#5e2500"/>
+    </radialGradient>
+    <radialGradient cx="0" cy="0" gradientTransform="matrix(-0.0965, 0.0, 0.0, 0.0965, 74.9, 117.6)" gradientUnits="userSpaceOnUse" id="gradient7" r="819.2" spreadMethod="pad">
+      <stop offset="0.0" stop-color="#7f4a00"/>
+      <stop offset="0.2901960784313726" stop-color="#4c2000"/>
+      <stop offset="1.0" stop-color="#331400"/>
+    </radialGradient>
+    <radialGradient cx="0" cy="0" gradientTransform="matrix(0.0111, 0.0, 0.0, 0.0111, 114.25, 146.8)" gradientUnits="userSpaceOnUse" id="gradient8" r="819.2" spreadMethod="pad">
+      <stop offset="0.0" stop-color="#7f4a00"/>
+      <stop offset="0.2901960784313726" stop-color="#4c2000"/>
+      <stop offset="1.0" stop-color="#331400"/>
+    </radialGradient>
+    <radialGradient cx="0" cy="0" gradientTransform="matrix(0.0111, 0.0, 0.0, 0.0111, 106.0, 146.8)" gradientUnits="userSpaceOnUse" id="gradient9" r="819.2" spreadMethod="pad">
+      <stop offset="0.0" stop-color="#7f4a00"/>
+      <stop offset="0.2901960784313726" stop-color="#4c2000"/>
+      <stop offset="1.0" stop-color="#331400"/>
+    </radialGradient>
+    <radialGradient cx="0" cy="0" gradientTransform="matrix(0.0126, 0.0, 0.0, 0.0126, 100.0, 146.8)" gradientUnits="userSpaceOnUse" id="gradient10" r="819.2" spreadMethod="pad">
+      <stop offset="0.0" stop-color="#7f4a00"/>
+      <stop offset="0.2901960784313726" stop-color="#4c2000"/>
+      <stop offset="1.0" stop-color="#331400"/>
+    </radialGradient>
+    <radialGradient cx="0" cy="0" gradientTransform="matrix(0.0163, 0.0, 0.0, 0.0163, 107.5, 143.8)" gradientUnits="userSpaceOnUse" id="gradient11" r="819.2" spreadMethod="pad">
+      <stop offset="0.0" stop-color="#7f4a00"/>
+      <stop offset="0.2901960784313726" stop-color="#4c2000"/>
+      <stop offset="1.0" stop-color="#331400"/>
+    </radialGradient>
+  </defs>
+</svg>

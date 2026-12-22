@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns:ffdec="https://www.free-decompiler.com/flash" xmlns:xlink="http://www.w3.org/1999/xlink" ffdec:objectType="shape" height="100.55px" width="159.75px" xmlns="http://www.w3.org/2000/svg">
+  <g transform="matrix(1.0, 0.0, 0.0, 1.0, 0.0, 0.0)">
+    <path d="M9.7 86.95 L47.4 72.65 48.95 63.3 49.0 63.3 50.55 55.8 121.3 29.55 126.6 12.4 126.7 12.5 146.1 5.2 Q143.05 22.25 135.45 39.3 L126.85 47.9 14.25 90.1 9.7 86.95" fill="#ffffff" fill-rule="evenodd" stroke="none"/>
+    <path d="M155.75 1.55 L159.75 0.0 Q154.85 24.3 145.6 43.0 L145.55 43.1 145.5 43.1 145.3 43.35 134.85 54.45 12.35 100.55 0.0 90.6 3.15 89.45 12.65 97.3 131.65 52.5 142.65 41.5 Q151.95 21.5 155.75 1.55" fill="#0099ff" fill-rule="evenodd" stroke="none"/>
+    <path d="M150.9 3.4 L155.75 1.55 Q151.95 21.5 142.65 41.5 L131.65 52.5 12.65 97.3 3.15 89.45 7.15 87.95 13.85 93.3 128.65 50.7 139.05 40.7 Q147.3 22.05 150.9 3.4" fill="#00ccff" fill-rule="evenodd" stroke="none"/>
+    <path d="M7.15 87.95 L9.7 86.95 14.25 90.1 126.85 47.9 135.45 39.3 Q143.05 22.25 146.1 5.2 L150.9 3.4 Q147.3 22.05 139.05 40.7 L128.65 50.7 13.85 93.3 7.15 87.95 M130.15 49.05 L130.2 49.05 130.3 48.9 130.15 49.05" fill="#afefff" fill-rule="evenodd" stroke="none"/>
+  </g>
+</svg>

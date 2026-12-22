@@ -1,0 +1,42 @@
+bmmClientCC exit=0 files=5409 size=110M
+Exported script 1581/1584 net.battleMechsMulti.screens.specialOffers.BMScreenSpecialOffersPackageImproveYourMech, 00:00.017
+Exported script 1584/1584 net.battleMechsMulti.screens.specialOffers.BMScreenSpecialOffersPackageTokens, 00:00.005
+Exported script 1101/1584 net.battleMechsMulti.managers.BMSocketManager, 00:07.462
+Export finished. Total export time: 00:53.986
+OK
+generalLibrary exit=0 files=2780 size=53M
+Exported script 1026/1030 com.supermechs.generalLibrary.stompLegHit1, 00:00.012
+Exported script 1028/1030 com.supermechs.generalLibrary.teleportDisappearAnim, 00:00.011
+Exported script 1030/1030 com.supermechs.generalLibrary.teleportReappearAnim, 00:00.005
+Export finished. Total export time: 00:11.696
+OK
+generalLibraryExt exit=0 files=573 size=61M
+Exported script 163/164 net.tacticsoft.mobileOpt.BMUncachedMovieClip, 00:00.004
+Exported script 162/164 generalLibraryExt_fla.mcFlagSides_153, 00:00.008
+Exported script 164/164 com.supermechs.generalLibrary.mcChest, 00:00.014
+Export finished. Total export time: 00:10.614
+OK
+itemsLibrary1 exit=0 files=2282 size=24M
+Exported script 853/856 com.supermechs.itemsLibrary1.wheels8C_shadow, 00:00.004
+Exported script 855/856 com.supermechs.itemsLibrary1.wheels9_shadow, 00:00.003
+Exported script 856/856 itemsLibrary1_fla.MainTimeline, 00:00.008
+Export finished. Total export time: 00:04.920
+OK
+itemsLibrary2 exit=0 files=2622 size=27M
+Exported script 1110/1112 itemsLibrary2_fla.grp_Vulcan_1C_barrels_909, 00:00.008
+Exported script 1111/1112 itemsLibrary2_fla.grp_Vulcan_1D_barrels_915, 00:00.006
+Exported script 1112/1112 itemsLibrary2_fla.grp_Vulcan_1E_barrels_921, 00:00.006
+Export finished. Total export time: 00:05.957
+OK
+itemsLibrary3 exit=0 files=1051 size=9.3M
+Exported script 587/589 com.supermechs.items3.teleportDamageSelfD, 00:00.003
+Exported script 588/589 com.supermechs.items3.teleportTwoUsesD, 00:00.004
+Exported script 589/589 itemsLibrary3_fla.MainTimeline, 00:00.013
+Export finished. Total export time: 00:03.073
+OK
+soundsLibrary_sound exit=0 files=124 size=1.2M
+Exported script 58/61 com.supermechs.soundsLibrary.teleportDisappear, 00:00.008
+Exported script 60/61 com.supermechs.soundsLibrary.mcClientVersion, 00:00.005
+Exported script 61/61 soundsLibrary_sound_fla.MainTimeline, 00:00.011
+Export finished. Total export time: 00:00.812
+OK
