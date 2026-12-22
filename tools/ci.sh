@@ -3,7 +3,7 @@
 # Два коммита в tools/ подряд не делать: параллельные запуски конфликтуют при git push.
 # Workflow не следит за scripts/: после правки scripts/patch_code.py нужен коммит в tools/.
 # В отчёте reports/build_patched.txt должны быть и exit=0, и patch_exit=0.
-# Последняя пересборка: догрузка картинок предметов и подсчёт.
+# Последняя пересборка: сопоставление картинок с базой предметов.
 set -u
 mkdir -p reports out ffdec flex
 touch out/.keep
@@ -124,6 +124,51 @@ with open("out/game/items/list.csv", "w", encoding="utf-8", newline="") as f:
     w.writerow(("library", "id", "name", "picture"))
     w.writerows(rows)
 open("out/game/items/.done2", "w").close()
+EOF
+fi
+
+# 2г) Сопоставление с фанатской базой ctrlraul (legacy) по имени картинки.
+# Результат: out/game/items/database.csv и галерея out/game/items/index.html
+if [ ! -f out/game/items/database.csv ] && [ -f out/game/items/list.csv ]; then
+python3 - > reports/match.txt 2>&1 <<'EOF'
+import csv, html, json, urllib.request
+URL = "https://gist.github.com/ctrlraul/f39e6637b5fbda1f7d4e58fb50c0399e/raw/8c6aedc17144cd90712a581a8475a825bc1fe657/legacy-items-pack.json"
+raw = urllib.request.urlopen(urllib.request.Request(URL, headers={"User-Agent": "mech-project"}), timeout=60).read()
+pack = json.loads(raw)
+with open("out/game/items/legacy-pack.json", "wb") as f:
+    f.write(raw)
+with open("out/game/items/list.csv", encoding="utf-8") as f:
+    ours = {r["name"]: r for r in csv.DictReader(f) if r["picture"] == "yes"}
+rows, cards, missing = [], [], []
+for it in pack["items"]:
+    cls = it["image"].split("%")[-1].rsplit(".", 1)[0]
+    o = ours.get(cls)
+    path = "%s/%s.png" % (o["library"], cls) if o else ""
+    if not o:
+        missing.append("%s %s (%s)" % (it["id"], it["name"], cls))
+    rows.append((it["id"], it["name"], it["type"], it["element"], cls, path,
+                 json.dumps(it.get("stats", {}), separators=(",", ":"))))
+    img = '<img loading="lazy" src="%s">' % html.escape(path) if path else "<i>нет картинки</i>"
+    cards.append('<div data-s="%s">%s<b>%s</b><small>%s<br>%s</small></div>' % (
+        html.escape(("%s %s %s" % (it["name"], it["type"], cls)).lower()), img,
+        html.escape(it["name"]), html.escape(it["type"]), html.escape(cls)))
+with open("out/game/items/database.csv", "w", encoding="utf-8", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(("id", "name", "type", "element", "class", "picture", "stats"))
+    w.writerows(rows)
+page = """<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Предметы</title><style>body{margin:8px;background:#121b28;color:#fff;font:14px sans-serif}
+input{width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px}main{display:flex;flex-wrap:wrap;gap:6px}
+div{width:140px;background:#202c3e;padding:6px;text-align:center;overflow-wrap:anywhere}div[hidden]{display:none}
+img{width:120px;height:100px;object-fit:contain}b,small{display:block}</style>
+<input placeholder="Поиск: название, тип или класс"><main>""" + "".join(cards) + """</main>
+<script>const q=document.querySelector('input');q.oninput=()=>{for(const d of document.querySelectorAll('div'))d.hidden=!d.dataset.s.includes(q.value.toLowerCase())}</script>"""
+with open("out/game/items/index.html", "w", encoding="utf-8") as f:
+    f.write(page)
+print("В базе:", len(rows), "совпало:", len(rows) - len(missing), "не нашлось:", len(missing))
+print("\n".join(missing[:60]))
+used = {r[4] for r in rows}
+print("Наших картинок без записи в базе:", sum(1 for n in ours if n not in used))
 EOF
 fi
 
