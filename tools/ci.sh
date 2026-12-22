@@ -58,6 +58,7 @@ step trace_exit python3 scripts/patch_trace.py
 step local_exit python3 tools/local_campaign.py
 step boss_exit python3 scripts/fix_boss.py
 step upgrade_exit python3 scripts/fix_upgrade.py
+step offers_exit python3 scripts/fix_offers.py
 step campaign_exit python3 tests/economy.py
 
 # 4) Вырезки: награды и сборки противников
