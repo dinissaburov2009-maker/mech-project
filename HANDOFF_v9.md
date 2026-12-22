@@ -28,11 +28,15 @@
 ## Репозиторий
 `dinissaburov2009-maker/mech-project`, ветка `main`.
 - `raw_assets/` — оригинальные SWF и музыка. APK 7.628.4: 7 SWF и 10 MP3 побайтно совпадают (по PLAN.md). На телефоне стоит тот же APK.
-- `out/game/items/` — предметы с названиями:
-  - `<itemsLibrary1-3>/<имя класса>.png` — картинки (2552 из 2554; нет `topBlaster2E`, `topBlaster3E`). `_mask`, `_shadow` — служебные части. `list.csv` — полный список.
+- `out/game/items/` — картинки предметов по папкам:
+  - `player/<torso|legs|side|top|drone|special|module|weapon_other>/`, `boss/` (только с «boss» в имени), `kits_perks/`, `parts/` (маски, тени, слои), `ui/`, `test/`.
+  - Не проверено: в `player/` могут быть вражеские детали без «boss» в имени (например `*1002_*`, `*1003_*`: Jeep, Tank).
+  - `list.csv` — полный список с путями. Нет `topBlaster2E`, `topBlaster3E`.
   - `database.csv` — 936 записей: название, тип, элемент, класс, картинка, статы. Источник: фанатская legacy-база ctrlraul, статы старые. Совпали все 936.
   - `index.html` — галерея с поиском: https://dinissaburov2009-maker.github.io/mech-project/out/game/items/index.html
-- `out/game/<SWF>/<тип>/` — весь оригинал по папкам: scripts, images, shapes, texts, fonts, sounds, symbolClass. images и shapes названы номерами. Кадры анимаций не выгружались.
+- `out/game/backgrounds/` — фоны (10 `Grp_background_*` и 2 служебные картинки).
+- `out/game/animations/<SWF>/<имя>/<кадр>.png` — 134 анимации, 1192 кадра, пропусков 0; список в `list.csv`. Это спрайты со своей шкалой кадров. Движения, сделанные кодом, и вложенные клипы не проверены.
+- `out/game/<SWF>/<тип>/` — весь оригинал по папкам: scripts, images, shapes, texts, fonts, sounds, symbolClass. images и shapes названы номерами.
 - `extracted/` — прежняя неполная выгрузка; на неё смотрят `ci.sh` и ссылки в аудите.
 - `tools/`, `scripts/` — сборка и патчи. `out/patched.swf` — то, что запускается.
 - `reports/AUDIT_server_dependence.md` — аудит зависимости от сервера (ChatGPT).
@@ -44,7 +48,8 @@
 Коммит в `tools/**` или `patches/**` → Actions (`analyze.yml`) → `tools/ci.sh` → коммит `reports/` и `out/`.
 - `scripts/**` сборку не запускает: после них отдельный коммит в `tools/ci.sh`.
 - Примерно через 5 минут проверить `reports/build_patched.txt`: все `*exit=0` и ненулевое число мест у правок.
-- Выгрузки делаются один раз. Метки для повтора: `out/game/README.md`, `out/game/items/.done2`, `out/game/items/database.csv`.
+- Если шаг сборки падает, `ci.sh` возвращает прежний `out/patched.swf` и пишет «СБОРКА УПАЛА». (22.12 ответ 429 при скачивании playerglobal испортил `patched.swf`; починено, файл совпадает с прежним рабочим.)
+- Выгрузки делаются один раз. Метки для повтора: `out/game/README.md`, `out/game/items/.done2`, `out/game/items/database.csv`, `out/game/items/.sorted`, `out/game/backgrounds/.done`, `out/game/animations/.done`.
 - Тест: https://dinissaburov2009-maker.github.io/mech-project/patched.html → «Запустить игру» → «Скачать лог».
 
 **Важно:** правки в `out/game/` и `extracted/` в игру НЕ попадают. Игра меняется только патчами байткода и заглушками.
@@ -52,6 +57,7 @@
 ## Что уже сделано
 - Вход без сервера, замки корпуса, ног и дрона сняты, регистрация после обучения убрана.
 - `tools/local_campaign.py` (36 методов): кампания 1×1 без сервера, локальные противники и босс, поражение и отмена миссии, энергия, защита от двойной награды, сохранение XP и позиции, уровень пересчитывается по XP. На телефоне проверено не всё.
+- Предметы разложены по папкам, выгружены фоны и анимации (`tools/assets.py`).
 
 ## Что не так
 1. Цифры кампании придуманы. В оригинале (скрины, игрок 52 уровня), миссия 1: Нормальный 900 золота, 50 XP, 2 топлива; Сложный 1350, 150, 3; лимит топлива 55. У нас 1800/75/2, 2700/110/3, лимит 16. «Безумный» неизвестен. Какая это кампания (1×1 или нет), не проверено.
