@@ -65,11 +65,14 @@ menu_exit=0
 правка отката обучения (имя): 1
 tutorial_exit=0
 Traceback (most recent call last):
-  File "/home/runner/work/mech-project/mech-project/scripts/fix_features.py", line 258, in <module>
+  File "/home/runner/work/mech-project/mech-project/scripts/fix_features.py", line 261, in <module>
     data = data[:at] + patch(data[at:])
                        ~~~~~^^^^^^^^^^^
-  File "/home/runner/work/mech-project/mech-project/scripts/fix_features.py", line 213, in patch
-    raise ValueError('Не найден BMSocketManager.gi()')
-ValueError: Не найден BMSocketManager.gi()
+  File "/home/runner/work/mech-project/mech-project/scripts/fix_features.py", line 224, in patch
+    loader_name = find(names, every, CALL, loader)[1]
+                  ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/mech-project/mech-project/scripts/fix_features.py", line 110, in find
+    raise ValueError('Не найдено в коде: ' + name)
+ValueError: Не найдено в коде: reconnect
 features_exit=1
 СБОРКА УПАЛА: python3 scripts/fix_features.py. out/patched.swf не менялся
