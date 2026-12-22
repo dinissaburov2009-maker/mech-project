@@ -100,4 +100,8 @@ for root, _, names in os.walk(base):
                 if re.search(r"setComputerMechStructures\(|\.computerMechStructures = |startBattleVSComputer\(", line) or (n == "BMDataManager.as" and 10430 < i < 10457 and func.match(line)):
                     print("ВЫЗОВ %s:%d: %s" % (p, i + 1, line.strip()[:170]))
 EOF
+
+# 5) Тестовый APK в релиз build. Ошибка здесь не ломает веб-сборку
+bash scripts/apk_build.sh > reports/apk_build.txt 2>&1
+echo "apk_exit=$?" >> reports/apk_build.txt
 echo "ci.sh завершён" >> reports/ffdec_status.txt
