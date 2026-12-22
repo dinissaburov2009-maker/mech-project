@@ -64,15 +64,11 @@ offers_exit=0
 menu_exit=0
 правка отката обучения (имя): 1
 tutorial_exit=0
-Traceback (most recent call last):
-  File "/home/runner/work/mech-project/mech-project/scripts/fix_features.py", line 261, in <module>
-    data = data[:at] + patch(data[at:])
-                       ~~~~~^^^^^^^^^^^
-  File "/home/runner/work/mech-project/mech-project/scripts/fix_features.py", line 224, in patch
-    loader_name = find(names, every, CALL, loader)[1]
-                  ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/mech-project/mech-project/scripts/fix_features.py", line 110, in find
-    raise ValueError('Не найдено в коде: ' + name)
-ValueError: Не найдено в коде: reconnect
-features_exit=1
-СБОРКА УПАЛА: python3 scripts/fix_features.py. out/patched.swf не менялся
+настройки из записи сервера: 76
+загрузчик: reconnect(0), данных 612 КБ
+разделы initial: general, questsData, playerDailyQuestData, baseState, gachaMachinesData, raidData, freeItemBoxes, boosts, experience, missionBossData, tokenPackages, dailyLoginStreakBonus, dailyBonusOptions, nukes
+отправка на сервер отключена: 1
+isDisconnected всегда false (автобой): 1
+features_exit=0
+OK: entry, rewards, replay, energy, refill, levels, mode and save round trip
+campaign_exit=0
