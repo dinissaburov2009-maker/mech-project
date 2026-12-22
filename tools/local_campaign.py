@@ -1,5 +1,5 @@
 """Offline 1v1 campaign for the bundled ABC, after patch_trace.py. Run from repo root."""
-import hashlib
+import hashlib, json, zipfile
 from pathlib import Path
 
 # Reuse the project's ABC reader without executing earlier transformations.
@@ -7,10 +7,13 @@ exec(Path("scripts/patch_unlock.py").read_text().split(
     "version, head, tags = read_swf(OUT_SWF)\nparts")[0])
 
 BASE = "674ac77a8c38f7b886ee0c9754617e2f506c777c2d3c726ae8ea79483819b142"
-GOLD, XP = 1800, 75
-GOLD_STEP, XP_STEP = 900, 35
-CAPACITY, REGEN_SECONDS, BASE_COST = 12, 300, 2
-FIRST_CLEAR, REFILL_PRICE = 5, 20
+with zipfile.ZipFile("reports/capture.zip") as capture:
+    economy = json.loads(capture.read("original_capture_clean.json").decode("utf-8-sig"))["initial"]["general"]
+CAPACITY = economy["battleCreditsMax"]
+REGEN_SECONDS = economy["secondsForNewBattleCredit"]
+REFILL_PRICE = economy["battleCreditsFillTokensCost"]
+if (CAPACITY, REGEN_SECONDS, REFILL_PRICE) != (55, 300, 30):
+    raise ValueError("Review updated fuel settings")
 D, M = "BMDataManager", "BMScreenMissionBaseMap"
 R = "BMMissionDefinitionRepository"
 hexbytes = bytes.fromhex
@@ -35,9 +38,56 @@ def extend_at(code, start, end, extra, before=False):
             + code[end:] + tail + jump(resume-len(code)-len(tail)-4))
 
 
+def add_names(abc):
+    """Дописывает в пулы имена MechAdmin и start (публичные). Возвращает их номера."""
+    r = Reader(abc, 4)
+    for _ in range(2):
+        r.many(max(r.u() - 1, 0))
+    doubles = max(r.u() - 1, 0)
+    r.p += 8 * doubles
+
+    str_at = r.p
+    strings = max(r.u(), 1)
+    str_data = r.p
+    for _ in range(strings - 1):
+        size = r.u()
+        r.p += size
+    str_end = r.p
+    for _ in range(max(r.u() - 1, 0)):  # namespaces
+        r.byte()
+        r.u()
+    for _ in range(max(r.u() - 1, 0)):  # ns sets
+        r.many(r.u())
+    mn_at = r.p
+    count = max(r.u(), 1)
+    mn_data = r.p
+    for _ in range(count - 1):
+        kind = r.byte()
+        if kind in (0x07, 0x0D, 0x09, 0x0E):
+            r.many(2)
+        elif kind in (0x0F, 0x10, 0x1B, 0x1C):
+            r.u()
+        elif kind == 0x1D:
+            r.u()
+            r.many(r.u())
+    mn_end = r.p
+
+    names = parse(abc)[0]
+    public = next(v[1] for v in names.values() if v[0] == 7 and v[2] == 'JSON')
+    new_strings = [b'MechAdmin', b'start', b'localBase', b'campaignValue']
+    added_s = b''.join(enc(len(s)) + s for s in new_strings)
+    added_m = b''.join(b'\x07' + enc(public) + enc(strings + i)
+                       for i in range(len(new_strings)))
+    abc = (abc[:str_at] + enc(strings + len(new_strings)) + abc[str_data:str_end] + added_s
+           + abc[str_end:mn_at] + enc(count + len(new_strings)) + abc[mn_data:mn_end] + added_m
+           + abc[mn_end:])
+    return abc, count
+
+
 def patch(abc):
     if hashlib.sha256(abc).hexdigest() != BASE:
         raise ValueError("Unexpected client ABC. Check the build order and offsets.")
+    abc, admin = add_names(abc)
     names, classes, bodies = parse(abc)
     strings = string_ids(abc)
     changes = []
@@ -86,13 +136,12 @@ def patch(abc):
     # Whole Unix seconds, independent of server time and frame rate.
     now = hexbytes('5d 50 4a 50 00')+call(20205)+number(1000)+b'\xa3\x74'
     save_profile = dm+string('createMissionLocally')+call(7509,1,True)
-    mode = profile+get(9271)
 
-    def scaled(base, step, difficulty):
-        return number(base)+difficulty+number(step)+b'\xa2\xa0'
-
-    def price(difficulty):
-        return number(BASE_COST)+difficulty+b'\xa0'
+    # Preview callers pass story, location and difficulty. In-game actions
+    # resolve the active location through singlePlayerM.currentMissionDB.
+    def value_for(field, preview=False):
+        args = number(field) + (b'\xd1\xd2\xd3' if preview else b'')
+        return b'\x60'+enc(admin)+args+call(admin+3,4 if preview else 1)
 
     def timer(_):
         # local2 = now, local3 = elapsed, local4 = whole points.
@@ -136,7 +185,7 @@ def patch(abc):
     def enter(z):
         # The first three slots are free until the mode picker is unlocked.
         # Both normal selection and auto-start go through this guard.
-        cost = price(mode)
+        cost = value_for(0)
         deny = this+call(15560,0,True)+b'\x47'
         charge = credits+cost+jump(len(deny),0x18)+deny
         stamp = dm+now+put(7028)
@@ -169,13 +218,13 @@ def patch(abc):
     for manager, method in [('BMSocketManager','doSocketConnection'),
                             ('BMSocketManager','reconnect'), ('BMMSocketManager','connect')]:
         edit(manager, method, lambda z: b'\xd0\x30\x47')
-    reward = (string('gold')+scaled(GOLD,GOLD_STEP,b'\xd3')
-              +string('xp')+scaled(XP,XP_STEP,b'\xd3')+b'\x55\x02')
-    limits = string('min')+reward+string('max')+reward+b'\x55\x02'
+    def reward(field):
+        return string('gold')+value_for(field,True)+string('xp')+value_for(3,True)+b'\x55\x02'
+    limits = string('min')+reward(1)+string('max')+reward(2)+b'\x55\x02'
     for key, value in {
         'Rewards': b'\x5d'+enc(76)+limits+b'\x4a'+enc(76)+b'\x01',
-        'BattleCreditsCost': price(b'\xd3'), 'EnemyPowerRating': number(1),
-        'FirstClearRewardTokens': number(FIRST_CLEAR), 'DifficultyMultiplier': number(1),
+        'BattleCreditsCost': value_for(0,True), 'EnemyPowerRating': number(1),
+        'FirstClearRewardTokens': value_for(4,True), 'DifficultyMultiplier': number(1),
         'ClanBossTickets': number(0), 'BoxFragmentsData': b'\x20',
     }.items():
         edit(R, 'getMission'+key, lambda z: b'\xd0\x30'+value+b'\x48', 12)
@@ -228,11 +277,11 @@ def patch(abc):
             return string('type')+string(key)+string('amount')+amount+b'\x55\x02'
         # Only a first clear earns tokens. The existing reward converter
         # applies all three amounts before missionCompletedSuccess saves.
-        xp = scaled(XP,XP_STEP,mode)
-        first = number(FIRST_CLEAR)
+        xp = value_for(3)
+        first = value_for(4)
         token_amount = (progress+get(17410)+jump(len(first)+4,0x14)
                         +first+jump(len(number(0)))+number(0))
-        loot = (item('gold',scaled(GOLD,GOLD_STEP,mode))+item('xp',xp)
+        loot = (item('gold',value_for(5))+item('xp',xp)
                 +item('tokens',token_amount)+hexbytes('56 03 d6')+xp+hexbytes('74 63 04'))
         # Original ++missionsCompleted and missionCompletedSuccess(loot, calcLevelUp(xp)).
         payout = loot+z[687:728]
