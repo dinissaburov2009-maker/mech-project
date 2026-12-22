@@ -28,17 +28,35 @@ if [ ! -f out/game/animations/.done ] && [ -f ffdec/ffdec.jar ]; then
 fi
 
 # 3) Заглушки + out/patched.swf, затем правки байткода
-python3 tools/stubs_more.py > reports/build_patched.txt 2>&1
-echo "exit=$?" >> reports/build_patched.txt
-python3 scripts/patch_code.py >> reports/build_patched.txt 2>&1
-echo "patch_exit=$?" >> reports/build_patched.txt
-python3 scripts/patch_unlock.py >> reports/build_patched.txt 2>&1
-echo "unlock_exit=$?" >> reports/build_patched.txt
-python3 scripts/patch_trace.py >> reports/build_patched.txt 2>&1
-echo "trace_exit=$?" >> reports/build_patched.txt
-python3 tools/local_campaign.py >> reports/build_patched.txt 2>&1 || { echo "local_campaign failed" >> reports/build_patched.txt; exit 1; }
-python3 tests/economy.py >> reports/build_patched.txt 2>&1 || { echo "economy tests failed" >> reports/build_patched.txt; exit 1; }
-echo "campaign_exit=0" >> reports/build_patched.txt
+# playerglobal качаем заранее: raw.githubusercontent иногда отвечает 429
+PG=fef560243029214656d83fc673be0267a1ea0816
+for url in \
+  "https://raw.githubusercontent.com/nexussays/playerglobal/$PG/30.0/playerglobal.swc" \
+  "https://cdn.jsdelivr.net/gh/nexussays/playerglobal@$PG/30.0/playerglobal.swc"; do
+  curl -fsSL --retry 5 --retry-delay 20 --retry-all-errors -o flex/playerglobal.swc "$url" && break
+  rm -f flex/playerglobal.swc
+done
+
+# При любой ошибке сборки возвращаем прежний patched.swf, чтобы не закоммитить половину правок
+fail() {
+  echo "СБОРКА УПАЛА: $1. out/patched.swf не менялся" >> reports/build_patched.txt
+  git checkout -q HEAD -- out/patched.swf
+  exit 1
+}
+step() {
+  label="$1"; shift
+  "$@" >> reports/build_patched.txt 2>&1
+  rc=$?
+  echo "$label=$rc" >> reports/build_patched.txt
+  [ "$rc" -eq 0 ] || fail "$*"
+}
+: > reports/build_patched.txt
+step exit python3 tools/stubs_more.py
+step patch_exit python3 scripts/patch_code.py
+step unlock_exit python3 scripts/patch_unlock.py
+step trace_exit python3 scripts/patch_trace.py
+step local_exit python3 tools/local_campaign.py
+step campaign_exit python3 tests/economy.py
 
 # 4) Вырезки: награды и сборки противников
 python3 - > reports/extract.txt 2>&1 <<'EOF'
