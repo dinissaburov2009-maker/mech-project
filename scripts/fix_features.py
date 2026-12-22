@@ -86,25 +86,26 @@ def drop_exceptions(rest):
     return rest[r.p:]
 
 
-def class_codes(abc, cls):
-    names, classes, bodies = game.parse(abc)
-    for method, trait in classes[cls].items():
-        if trait[1] in bodies:
-            yield method, read(abc, cls, method)[3]
+def method_code(abc, start):
+    r = game.Reader(abc, start)
+    r.many(4)
+    length = r.u()
+    return abc[r.p:r.p+length]
 
 
 def find(names, codes, ops, name):
     """Номер мультиимени из настоящей инструкции клиента."""
+    wanted = {i for i, info in names.items() if info[2] == name}
     for code in codes:
         for p, op in enumerate(code):
             if op in ops:
                 i, v, shift = p + 1, 0, 0
-                while i < len(code):
+                while i < len(code) and shift < 35:
                     v |= (code[i] & 127) << shift
                     if code[i] < 128:
                         break
                     i, shift = i + 1, shift + 7
-                if names.get(v, (0, 0, ''))[2] == name:
+                if v in wanted:
                     return op, v
     raise ValueError('Не найдено в коде: ' + name)
 
@@ -142,8 +143,8 @@ def patch(abc):
     abc, ids = add_strings(abc, list(texts.values()) + ['local %s ok' % x for x in labels])
 
     names, classes, bodies = game.parse(abc)
-    every = [code for cls in classes for _, code in class_codes(abc, cls)]
-    socket = [code for _, code in class_codes(abc, SM)]
+    every = [method_code(abc, body[0]) for body in bodies.values()]
+    socket = [method_code(abc, bodies[t[1]][0]) for t in classes[SM].values() if t[1] in bodies]
     CALL, GET, SET, LEX = (0x46, 0x4f), (0x66,), (0x61, 0x68), (0x60,)
 
     def mn(ops, name, codes=socket):
@@ -199,8 +200,9 @@ def patch(abc):
 
     # --- initializeLocalMode ---
     gi = None
+    pattern = re.compile(rb'\x60([\x80-\xff]{0,4}[\x00-\x7f])\x46([\x80-\xff]{0,4}[\x00-\x7f])\x00')
     for code in every:
-        for m in re.finditer(rb'\x60([\x80-\xff]{0,4}[\x00-\x7f])\x46([\x80-\xff]{0,4}[\x00-\x7f])\x00', code):
+        for m in pattern.finditer(code):
             a, b = (game.Reader(m.group(n), 0).u() for n in (1, 2))
             if names.get(a, (0, 0, ''))[2] == SM and names.get(b, (0, 0, ''))[2] in ('gi', 'getInstance'):
                 gi = m.group(0)
@@ -216,6 +218,7 @@ def patch(abc):
     if len(found) != 1:
         raise ValueError("generalSettings: %s" % found)
 
+    loader_name = find(names, every, CALL, loader)[1]
     start, end, header, code, rest = read(abc, DM, 'initializeLocalMode')
     if code[:2] != b'\xd0\x30' or code[-1:] != b'\x47' or rest[:1] != b'\x00':
         raise ValueError("Неожиданный initializeLocalMode")
@@ -226,7 +229,6 @@ def patch(abc):
     code = code[:at] + b'\xd0' + parsed('levels') + setter + code[at:]
     code = code[:2] + b'\xd0' + parsed('settings') + b'\x61' + game.enc(found[0]) + code[2:-1]
     g = Guarded(len(code), trace, ids)
-    loader_name = find(names, every, CALL, loader)[1]
     g.step('start', gi + b'\x20' * argc + b'\x4f' + game.enc(loader_name) + game.enc(argc))
     header[0] = max(header[0], 6 + argc)
     header[3] = max(header[3], header[2] + 2)
