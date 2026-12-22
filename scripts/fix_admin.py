@@ -459,7 +459,7 @@ def hook(abc):
                ('skipBaseBuildingQueue',2), ('swapStructurePositions',2)]
     for op,(name,argc) in enumerate(actions,1):
         start,end,header,code,rest = method('BMRemoteManager','baseBuilding_'+name)
-        if header[1] < argc+1 or rest != b'\x00\x00':
+        if header[1] < argc+1 or rest != b'\x00':
             raise ValueError("Unexpected method body: " + name)
         ret = b'\x47' if op <= 3 else b'\x21\x48'
         replace_method(start,end,header,b'\xd0\x30'+dispatch(op,argc)+ret,rest)
