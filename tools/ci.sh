@@ -101,6 +101,28 @@ for root, _, names in os.walk(base):
                     print("ВЫЗОВ %s:%d: %s" % (p, i + 1, line.strip()[:170]))
 EOF
 
+# 4б) Вырезка: функции, где упоминается автобой (карта миссии и бой идут первыми)
+python3 - > reports/autoplay.txt 2>&1 <<'EOF'
+import os, re
+base = "extracted/bmmClientCC/scripts/net/battleMechsMulti/"
+func = re.compile(r"\s*(public|private|protected|override|internal)\b.*function ")
+word = re.compile(r"auto_?(pilot|play)", re.I)
+paths = [os.path.join(r, n) for r, _, ns in os.walk(base) for n in ns if n.endswith(".as")]
+paths.sort(key=lambda p: (not re.search(r"MissionBaseMap|BMDataManager|Auto", p), p))
+left = 500
+for path in paths:
+    lines = open(path, encoding="utf-8", errors="replace").read().split("\n")
+    starts = [i for i, s in enumerate(lines) if func.match(s)]
+    for a, b in zip(starts, starts[1:] + [len(lines)]):
+        if left <= 0 or not any(word.search(s) for s in lines[a:b]):
+            continue
+        body = [(i + 1, lines[i].strip()) for i in range(a, b) if lines[i].strip() not in ("", "{", "}")][:45]
+        print("##### %s" % path[len(base):])
+        for i, s in body:
+            print("%d: %s" % (i, s[:150]))
+        left -= len(body)
+EOF
+
 # 5) Тестовый APK в релиз build. Ошибка здесь не ломает веб-сборку
 bash scripts/apk_build.sh > reports/apk_build.txt 2>&1
 echo "apk_exit=$?" >> reports/apk_build.txt
