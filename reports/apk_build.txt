@@ -1,7 +1,7 @@
-== /tmp/apkbuild/patch_code_apk.py
+== scripts/patch_code.py
 правка languages[0]: мест 1
 правка doLogIn (вход без сервера): 1
-правка cacheAsBitmapMatrix: мест 0
+правка cacheAsBitmapMatrix: мест 1
 правка перетаскивания в мастерской: 1
 == scripts/patch_unlock.py
 правка замка слотов корпуса, ног и дрона: 1
@@ -10,14 +10,54 @@
 == scripts/patch_trace.py
 метки мастерской: 11 ['onInventoryItemDown', 'dragItem', 'dropItemAtClosestEquipment', 'equipItem', 'refreshAfterEquip', 'onInventoryItemUp', 'onSlotUp', 'onMechItemHitAreaUp', 'onDragItemHitAreaUp', 'onDragMouseLeave', 'stopDraggingItem']
 == tools/local_campaign.py
-Traceback (most recent call last):
-  File "/home/runner/work/mech-project/mech-project/tools/local_campaign.py", line 313, in <module>
-    build(Path(OUT_SWF))
-    ~~~~~^^^^^^^^^^^^^^^
-  File "/home/runner/work/mech-project/mech-project/tools/local_campaign.py", line 299, in build
-    data = data[:start]+patch(data[start:])
-                        ~~~~~^^^^^^^^^^^^^^
-  File "/home/runner/work/mech-project/mech-project/tools/local_campaign.py", line 40, in patch
-    raise ValueError("Unexpected client ABC. Check the build order and offsets.")
-ValueError: Unexpected client ABC. Check the build order and offsets.
-apk_exit=1
+Local campaign methods: 36
+== scripts/fix_boss.py
+правка цвета босса без сервера: 1
+== scripts/fix_upgrade.py
+правка улучшения без сервера: 1
+== scripts/fix_offers.py
+правка спецпредложений без сервера: 1
+== scripts/fix_menu.py
+панель боя всегда с категориями: мест 2
+== scripts/fix_tutorial.py
+правка отката обучения (имя): 1
+== scripts/fix_features.py
+включены настройки сервера: 4 enableAutopilot, newVisualEffectsEnabled, useItemComparison, showSingleItemStats
+отправка на сервер отключена: 1
+возвращено cacheAsBitmapMatrix: 1
+I: Using Apktool 3.0.3 on air.com.supermechs.superapp_7.628.4_7628004.3.apk with 4 threads
+I: Copying raw classes.dex...
+I: Copying raw classes2.dex...
+I: Copying raw classes3.dex...
+I: Copying raw classes4.dex...
+I: Loading resource table...
+I: Decoding value resources...
+I: Loading resource table from file: /home/runner/.local/share/apktool/framework/1.apk
+I: Decoding file resources...
+I: Generating values XMLs...
+I: Decoding AndroidManifest.xml with resources...
+I: Copying original files...
+I: Copying assets...
+I: Copying lib...
+I: Copying unknown files...
+пакет: air.com.supermechs.offline
+I: Using Apktool 3.0.3 on air.com.supermechs.superapp_7.628.4_7628004.3.apk with 4 threads
+I: Copying raw classes.dex...
+I: Copying raw classes2.dex...
+I: Copying raw classes3.dex...
+I: Copying raw classes4.dex...
+I: Building resources with aapt2...
+I: Building apk file...
+I: Importing assets...
+I: Importing lib...
+I: Importing unknown files...
+I: Built apk into: /tmp/apkbuild/unsigned.apk
+Generating 2,048 bit RSA key pair and self-signed certificate (SHA256withRSA) with a validity of 10,000 days
+	for: CN=Mech Project
+package: name='air.com.supermechs.offline' versionCode='7628004' versionName='7.628.4' platformBuildVersionName='13' platformBuildVersionCode='33' compileSdkVersion='33' compileSdkVersionCodename='13'
+launchable-activity: name='air.com.supermechs.superapp.AIRAppEntry'  label='Mechs Offline' icon=''
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+-rw-r--r-- 1 runner runner 119712830 Dec 22 08:09 /tmp/apkbuild/mechs-offline.apk
+https://github.com/dinissaburov2009-maker/mech-project/releases/tag/build
+APK ГОТОВ
+apk_exit=0
