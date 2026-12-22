@@ -9,7 +9,7 @@ exec(Path("scripts/patch_unlock.py").read_text().split(
 BASE = "674ac77a8c38f7b886ee0c9754617e2f506c777c2d3c726ae8ea79483819b142"
 GOLD, XP = 1800, 75
 GOLD_STEP, XP_STEP = 900, 35
-CAPACITY, REGEN_SECONDS, BASE_COST = 16, 300, 2
+CAPACITY, REGEN_SECONDS, BASE_COST = 12, 300, 2
 FIRST_CLEAR, REFILL_PRICE = 5, 20
 D, M = "BMDataManager", "BMScreenMissionBaseMap"
 R = "BMMissionDefinitionRepository"
