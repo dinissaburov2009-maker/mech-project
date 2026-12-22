@@ -24,6 +24,7 @@ exec(Path('tools/build_patched.py').read_text(encoding='utf-8')
 
 ADMIN = r'''package {
 import flash.display.Sprite;
+import flash.net.SharedObject;
 import flash.display.DisplayObject;
 import flash.display.DisplayObjectContainer;
 import flash.display.InteractiveObject;
@@ -42,7 +43,91 @@ public class MechAdmin extends Sprite {
     private static const PKG:String = "net.battleMechsMulti.managers.";
     private static var inst:MechAdmin;
 
+    private static const QUESTS:String = __LOCAL_QUESTS__;
+    private static var questDisk:SharedObject;
+    private static var syncing:Boolean;
+    private static function saveLocal(data:Object,reason:String):void {
+        try { data.saveGuestData(reason); }
+        catch (arity:ArgumentError) { data.saveGuestData(); }
+    }
+    private static function quests(menu:Object,claim:int=0):void {
+        if (syncing) return;
+        syncing=true;
+        try {
+            var data:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+            var q:Object=data.questsManager, profile:Object=data.myProfile;
+            if (!questDisk) questDisk=SharedObject.getLocal("mechOfflineQuests1");
+            var d:Object=questDisk.data;
+            var day:int=Math.floor(new Date().time/86400000);
+            var count:int=profile.missionsCompleted, items:Number=data.player1playerItemIDCounter;
+            if (!d.paid) { d.paid={}; d.seen={}; }
+            if (d.day==null || day>d.day) {
+                d.day=day; d.wins=0; d.items=0;
+                d.lastCount=count; d.lastItems=items;
+                delete d.paid[1]; delete d.paid[3];
+                delete d.seen[1]; delete d.seen[3];
+            }
+            d.wins+=Math.max(0,count-d.lastCount);
+            d.items+=Math.max(0,items-d.lastItems);
+            d.lastCount=count; d.lastItems=items;
+            var stars:int=0;
+            for each(var field:String in ["mapProgress","mapProgressHard","mapProgressInsane",
+                    "mapProgress1Normal","mapProgress1Hard","mapProgress1Insane",
+                    "mapProgress3Normal","mapProgress3Hard","mapProgress3Insane"]) {
+                for each(var state:String in profile[field]) if(state=="v" || state=="r") stars++;
+            }
+            var values:Object={missionsCompleted:d.wins,itemsAcquired:d.items,
+                goldGained:profile.totalGoldGained,buyItemBoxes:profile.itemBoxesBought_guest,
+                completeMissionsAny:stars};
+            var rules:Object=JSON.parse(QUESTS);
+            var daily:Object={}, achievements:Object={}, progress:Object={};
+            var alertID:int=0;
+            for each(var rule:Object in rules) {
+                var id:int=rule.questID;
+                var amount:int=Math.min(rule.requiredProgress,values[rule.subType]);
+                var open:Boolean=!rule.previousQuestID || d.paid[rule.previousQuestID];
+                var finished:Boolean=open && amount>=rule.requiredProgress;
+                var row:Object={questID:id,created:day*86400,completed:finished,rewarded:Boolean(d.paid[id])};
+                if (rule.type==1) daily[id]=row; else achievements[id]=row;
+                progress[id]=amount;
+                if (finished && !d.paid[id] && !d.seen[id] && (!alertID || id==1130)) alertID=id;
+            }
+            q.parseQuestData(rules);
+            q.parsePlayerQuestData(progress,daily,achievements,null);
+            q.dailyQuestsLastResetTime=int(data.currentTime)-int(new Date().time/1000%86400);
+            if (menu) {
+                if (!menu.mcQuestsMiniPanel.visible) menu.mcQuestsMiniPanel.initialize();
+                menu.mcQuestsMiniPanel.visible=true;
+                menu.mcQuestsMiniPanel.onQuestsDataUpdated();
+            }
+            if (claim) {
+                var player:Object=q.getPlayerQuest(claim);
+                if (player && player.isReadyToClaim && !d.paid[claim]) {
+                    d.paid[claim]=true;
+                    if (questDisk.flush()!="flushed") {
+                        delete d.paid[claim];
+                        throw new Error("Quest storage");
+                    }
+                    // onClaimReward calls giveRewardPopup which credits the profile.
+                    try { q.onClaimReward(claim,q.getQuest(claim).reward); }
+                    finally { saveLocal(data,"quests"); }
+                } else q.onQuestDataUpdated();
+            } else {
+                q.onQuestDataUpdated();
+                if (menu && alertID) {
+                    q.handleQuestCompleted(alertID);
+                    d.seen[alertID]=true;
+                }
+            }
+            questDisk.flush();
+        } catch(e:Error) {
+            LocalBase.status="Quests: "+e.message;
+            trace("local quests error",e.message);
+        } finally { syncing=false; }
+    }
+
     public static function localBase(op:int, menu:Object, p:int=0, a:int=0, n:int=0):void {
+        if (op==9 || op==10) { quests(null,p); return; }
         if (op==8) {
             try {
                 var dm:Object = Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
@@ -60,6 +145,7 @@ public class MechAdmin extends Sprite {
         try {
             // initialize() can hide the buttons before offline settings arrive.
             var playing:Boolean = !Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive();
+            if (playing) quests(menu);
             menu.mcClanButton.visible=playing;
             menu.mcRaidButton.visible=playing;
             if (!playing) menu.mcRaidBadge.visible=false;
@@ -382,13 +468,18 @@ def compile_admin():
     os.makedirs(work + '/admin', exist_ok=True)
     source = work + '/admin/MechAdmin.as'
     with zipfile.ZipFile("reports/capture.zip") as capture:
-        rules = json.loads(capture.read("original_capture_clean.json").decode("utf-8-sig"))["initial"]["general"]["baseBuildingDB"]
+        initial = json.loads(capture.read("original_capture_clean.json").decode("utf-8-sig"))["initial"]
+    rules = initial["general"]["baseBuildingDB"]
+    quest_ids = (1,3,1043,1044,1045,1049,1050,1051,1130,1131,1132)
+    quests = {str(i): initial["questsData"][str(i)] for i in quest_ids}
+    if any(v["reward"]["boxes"] or v["reward"]["items"] for v in quests.values()):
+        raise ValueError("Unexpected quest reward")
     if set(rules["structures"]) != {"1", "2", "3"}:
         raise ValueError("Unexpected base rules")
     local = Path("scripts/LocalBase.as").read_text(encoding="utf-8")
     Path(work + "/admin/LocalBase.as").write_text(
         local.replace("__BASE_RULES__", json.dumps(json.dumps(rules, separators=(",", ":")))), encoding="utf-8")
-    Path(source).write_text(ADMIN.replace('__LEVELS__', json.dumps(levels)), encoding='utf-8')
+    Path(source).write_text(ADMIN.replace('__LEVELS__', json.dumps(levels)).replace('__LOCAL_QUESTS__', json.dumps(json.dumps(quests,separators=(',',':')))), encoding='utf-8')
     if not os.path.isdir(tool['SDK']):
         tool['fetch'](tool['SDK_URLS'], work + '/sdk.tar.gz')
         tarfile.open(work + '/sdk.tar.gz').extractall(work)
@@ -517,6 +608,10 @@ def hook(abc):
     guard = manager+b'\x66'+public_name('mechOrderToSave')+b'\xd1\x1a'+len(local).to_bytes(3,'little')
     replace_method(start,end,header,code[:field.p]+guard+local+code[field.p:],rest)
     print("LocalHangar: buttons + local mech order")
+    for name,op,argc,ret in [('loadQuestData',9,0,b'\x21\x48'),('claimQuestReward',10,1,b'\x47')]:
+        start,end,header,code,rest = method('BMQuestsManager',name)
+        replace_method(start,end,header,b'\xd0\x30'+dispatch(op,argc)+ret,b'\x00')
+    print("LocalQuests: load + claim")
     for start,end,body in sorted(edits,reverse=True):
         abc = abc[:start]+body+abc[end:]
     print("LocalBase: menu +",len(actions),"actions")
