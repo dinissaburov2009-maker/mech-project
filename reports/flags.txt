@@ -1,0 +1,710 @@
+=== РАЗБОР НАСТРОЕК СЕРВЕРА ===
+5158: private function doGetInitialData_setGeneralParameters(param1:Object) : void
+5160: var _loc3_:String = null;
+5161: var _loc4_:Object = null;
+5162: var _loc5_:uint = 0;
+5163: var _loc6_:Object = null;
+5164: var _loc7_:BMClanRewardData = null;
+5165: var _loc8_:BMStarterPackData = null;
+5166: dataM.battleMaxMechs = int(param1.general.mechsMax);
+5167: dataM.inventoryMaxMechs = int(param1.general.inventoryMaxMechs);
+5168: if(param1.weeklyResetEras != null)
+5170: dataM.createWeeklyWinnersData(param1.weeklyResetEras);
+5172: var _loc2_:Boolean = false;
+5173: if(dataM.runAsMobile)
+5175: if(param1.general.useGiftSystemForMobile != null)
+5177: if(int(param1.general.useGiftSystemForMobile) == 1)
+5179: _loc2_ = true;
+5183: else if(param1.general.useGiftSystem != null)
+5185: if(int(param1.general.useGiftSystem) == 1)
+5187: _loc2_ = true;
+5190: if(_loc2_)
+5192: dataM.useGiftSystem = true;
+5193: dataM.giftKeyGold = int(param1.general.giftKeyGold);
+5194: dataM.giftKeysUseMaxLevel = int(param1.general.giftKeysUseMaxLevel);
+5195: dataM.giftKeysBonus1Level = int(param1.general.giftKeysBonus1Level);
+5196: dataM.giftKeysBonus2Level = int(param1.general.giftKeysBonus2Level);
+5197: dataM.giftKeysBonus3Level = int(param1.general.giftKeysBonus3Level);
+5198: dataM.giftKeysBonus1Gold = int(param1.general.giftKeysBonus1Gold);
+5199: dataM.giftKeysBonus2Gold = int(param1.general.giftKeysBonus2Gold);
+5201: if(param1.general.useSilverBoxesForGifts != null)
+5203: if(int(param1.general.useSilverBoxesForGifts) == 1)
+5205: dataM.useSilverBoxesForGifts = true;
+5208: dataM.supersonic_useRewardedVideosMobile = false;
+5209: if(param1.general.supersonic_useRewardedVideosMobile != null)
+5211: if(int(param1.general.supersonic_useRewardedVideosMobile) == 1)
+5213: dataM.supersonic_useRewardedVideosMobile = true;
+5214: dataM.supersonic_rewardedVideosMobile_maxPerDay = param1.general.supersonic_rewardedVideosMobile_maxPerDay;
+5215: dataM.supersonic_rewardedVideosMobile_tokens = param1.general.supersonic_rewardedVideosMobile_tokens;
+5216: dataM.supersonic_rewardedVideosMobile_gold = param1.general.supersonic_rewardedVideosMobile_gold;
+5219: if(param1.general.useChatBlocks != null)
+5221: if(int(param1.general.useChatBlocks) == 1)
+5223: dataM.chatData.useChatBlocks = true;
+5226: if(param1.general.useClientIsAlive != null)
+5228: if(int(param1.general.useClientIsAlive) == 1)
+5230: dataM.useClientIsAlive = true;
+5233: if(param1.general.maxFreeItemBoxes != null)
+5235: dataM.maxFreeItemBoxes = param1.general.maxFreeItemBoxes;
+5236: dataM.secondsForFreeItemBox = param1.general.secondsForFreeItemBox;
+5238: dataM.battleCredits_missionCost_normal = param1.general.battleCredits_missionCost_normal;
+5239: dataM.battleCredits_missionCost_hard = param1.general.battleCredits_missionCost_hard;
+5240: dataM.battleCredits_missionCost_insane = param1.general.battleCredits_missionCost_insane;
+5241: dataM.battleCredits_missionCost_boss = param1.general.battleCredits_missionCost_boss;
+5242: dataM.clanRewards = null;
+5243: if(param1.general.clanRewards != null)
+5245: dataM.clanRewards = new Array();
+5246: _loc5_ = 0;
+5247: while(_loc5_ < param1.general.clanRewards.length)
+5249: _loc6_ = param1.general.clanRewards[_loc5_];
+5250: _loc7_ = new BMClanRewardData(param1.general.clanRewards[_loc5_].winsRequired,param1.general.clanRewards[_loc5_].reward);
+5251: dataM.clanRewards.push(_loc7_);
+5252: _loc5_++;
+5255: dataM.setLadderSeasonEndRewardsData(param1.general.seasonEndRewardsData);
+5256: dataM.serverRestartTimeDisplay = 0;
+5257: if(param1.general.serverRestartTimeDisplay != null)
+5259: dataM.serverRestartTimeDisplay = int(param1.general.serverRestartTimeDisplay);
+5261: if(param1.general.useExtraMusicTracksForMobile != null)
+5263: if(int(param1.general.useExtraMusicTracksForMobile) == 1)
+5265: dataM.useExtraMusicTracksForMobile = true;
+5268: dataM.createMusicData();
+5269: if(param1.general.usePersonaly != null)
+5271: if(int(param1.general.usePersonaly) == 1)
+5273: dataM.usePersonaly = true;
+5274: dataM.personalyGeos = param1.general.personalyGeos.split(",");
+5277: dataM.maxItemsPerOnePurchase = 1;
+5278: if(param1.general.maxItemsPerOnePurchase != null)
+5280: dataM.maxItemsPerOnePurchase = param1.general.maxItemsPerOnePurchase;
+5282: dataM.floorBuff_damageAddon = param1.general.floorBuff_damageAddon;
+5283: dataM.floorBuff_energyRegenerationAddon = param1.general.floorBuff_energyRegenerationAddon;
+5284: dataM.floorBuff_heatCoolingAddon = param1.general.floorBuff_heatCoolingAddon;
+5285: dataM.floorBuff_heatDamageAddon = param1.general.floorBuff_heatDamageAddon;
+5286: dataM.floorBuff_energyDamageAddon = param1.general.floorBuff_energyDamageAddon;
+5287: dataM.levelForExpandedItemBox = param1.general.levelForExpandedItemBox;
+5288: if(param1.general.floorBuff_resistanceDelta != null)
+5290: dataM.floorBuff_resistanceDelta = param1.general.floorBuff_resistanceDelta;
+5292: if(param1.general.floorBuff_regenHP != null)
+5294: dataM.floorBuff_regenHP = param1.general.floorBuff_regenHP;
+5296: dataM.supersonic_mobile_afterWins = param1.general.supersonic_mobile_afterWins;
+5297: dataM.supersonic_mobile_SPMP = param1.general.supersonic_mobile_SPMP;
+5298: dataM.clanBossBattlesMax = param1.general.clanBossMaxDailyBattles;
+5299: dataM.clanBossCurrentDay = param1.general.clanBossCurrentDay;
+5300: dataM.clanBossStartDay = param1.general.clanBossStartDay;
+5301: dataM.clanBossActiveDays = param1.general.clanBossActiveDays;
+5302: dataM.clanBossInactiveDays = param1.general.clanBossInactiveDays;
+5303: if(param1.general.noneMovableTorsoItemIDs != null)
+5305: dataM.noneMovableTorsoItemIDs = param1.general.noneMovableTorsoItemIDs;
+5307: dataM.goldPerToken = param1.general.goldPerToken;
+5308: dataM.minimalCampaignOpponentPowerRatingRatio = 0.5;
+5309: if(param1.general.minimalCampaignOpponentPowerRatingRatio != null)
+5311: dataM.minimalCampaignOpponentPowerRatingRatio = param1.general.minimalCampaignOpponentPowerRatingRatio;
+5313: dataM.dailyBonusOptions = new Array();
+5314: if(param1.dailyBonusOptions != null)
+5316: dataM.dailyBonusOptions = param1.dailyBonusOptions;
+5318: dataM.dailyLoginStreakBonus = new Object();
+5319: if(param1.dailyLoginStreakBonus != null)
+5321: dataM.dailyLoginStreakBonus = param1.dailyLoginStreakBonus;
+5322: if(dataM.dailyLoginStreakBonus.hasOwnProperty("reward"))
+5324: dataM.dailyLoginStreakBonus.reward = new BMRewardData(dataM.dailyLoginStreakBonus.reward);
+5326: if(dataM.dailyLoginStreakBonus.hasOwnProperty("vipReward"))
+5328: dataM.dailyLoginStreakBonus.vipReward = new BMRewardData(dataM.dailyLoginStreakBonus.vipReward);
+5331: dataM.chatData.useChatRank1Channels = false;
+5332: if(param1.general.useChatRank1Channels != null)
+5334: if(int(param1.general.useChatRank1Channels) == 1)
+5336: dataM.chatData.useChatRank1Channels = true;
+5339: dataM.dailyLoginStreakData = new Dictionary();
+5340: for(_loc3_ in param1.general.dailyLoginStreakData)
+5342: dataM.dailyLoginStreakData[uint(_loc3_)] = param1.general.dailyLoginStreakData[_loc3_];
+5344: dataM.useNameChange = false;
+5345: if(param1.general.useNameChange != null)
+5347: if(int(param1.general.useNameChange) == 1)
+5349: dataM.useNameChange = true;
+5350: dataM.nameChangeCostTokensBase = param1.general.nameChangeCostTokensBase;
+5351: dataM.nameChangeCostTokensAddon = param1.general.nameChangeCostTokensAddon;
+5354: if(param1.general.showMythicalsStats != null)
+5356: if(int(param1.general.showMythicalsStats) == 1)
+5358: dataM.showMythicalsStats = true;
+5361: dataM.levelRequired3V3 = int(param1.general.levelRequired3V3);
+5362: dataM.useMultipleMechsKitsFix = false;
+5363: if(param1.general.useMultipleMechsKitsFix != null)
+5365: if(int(param1.general.useMultipleMechsKitsFix) == 1)
+5367: dataM.useMultipleMechsKitsFix = true;
+5370: if(dataM.runAsMobile)
+5372: if(param1.general.useRateBox != null)
+5374: if(int(param1.general.useRateBox) == 1)
+5376: dataM.useRateBox = true;
+5377: dataM.rateBoxRankRequired = int(param1.general.rateBoxRankRequired);
+5381: dataM.missionUpgrade_hpRatio = param1.general.missionUpgrade_hpRatio;
+5382: dataM.missionUpgrade_energyRatio = param1.general.missionUpgrade_energyRatio;
+5383: dataM.missionUpgrade_heatRatio = param1.general.missionUpgrade_heatRatio;
+5384: dataM.missionUpgrade_ammoRatio = param1.general.missionUpgrade_ammoRatio;
+5385: dataM.showStarterPackAfterMissionLoss = int(param1.general.showStarterPackAfterMissionLoss) == 1;
+5386: dataM.campaignMissionRewardsRepository = new BMMissionDefinitionRepository(param1.general.campaignMissionsData);
+5387: BMOneTimeSpecialOffersManager.gi().parseData(param1.general.oneTimeSpecialOffers);
+5388: dataM.starterPackData = new Dictionary();
+5389: for each(_loc4_ in param1.general.starterPacks)
+5391: _loc8_ = new BMStarterPackData();
+5392: _loc8_.initialize(_loc4_.packID,_loc4_.offerDuration,_loc4_.boostID,_loc4_.boostAmount,_loc4_.mechColorID,_loc4_.torso,_loc4_.leg,_loc4_.sideWeapon1,_loc4_.sideWeapon2,_l
+5393: dataM.starterPackData[_loc4_.packID] = _loc8_;
+5395: dataM.singlePlayerM.parseDungeons(param1.general.dungeonsData);
+5396: dataM.createEquipmentUnlockedDB(param1.general.equipmentUnlockDB);
+5397: if(param1.general.boostConfigDB != null)
+5399: dataM.boostConfigDB = new BMBoostConfigDB(param1.general.boostConfigDB);
+5401: else
+5403: TsLogger.log("WARNING : did not find boost config db");
+5405: dataM.playerSkillsManager.parseData(param1.general.playerSkillsDB);
+5406: dataM.baseBuildingManager.parseRules(param1.general.baseBuildingDB);
+5407: dataM.boxFragmentsManager.updateDB(param1.general.boxFragmentsDB);
+5408: dataM.clanShopItems = this.parseClanShopItems(param1.general.clanShopData);
+5409: if(param1.general.kinShopData != null)
+5411: dataM.kinShopItems = this.parseClanShopItems(param1.general.kinShopData);
+5413: dataM.generalSettings = param1.general["generalSettings"];
+5414: if(param1.general.hasOwnProperty("maxRewardVideosPerDay"))
+5416: dataM.maxRewardVideosPerDay = param1.general.maxRewardVideosPerDay;
+5417: dataM.rewardVideosSeen = param1.general.rewardVideosSeen;
+=== ФЛАГИ ===
+## USE_FPS_TRACKER (упоминаний 9)
+managers/BMScreensManager.as:884: public var USE_FPS_TRACKER:Boolean = true;
+   managers/BMScreensManager.as:884, managers/BMScreensManager.as:1130, managers/BMScreensManager.as:1138, managers/BMScreensManager.as:1374, managers/BMScreensManager.as:1383, managers/BMScreensManager.as:1392, managers/BMSocketManager.as:3211, managers/BMSocketManager.as:4407
+## _LASTsocketActionAllowed (упоминаний 3)
+screens/BMScreenBattle.as:112: private var _LASTsocketActionAllowed:Boolean;
+   screens/BMScreenBattle.as:112, screens/BMScreenBattle.as:1382, screens/BMScreenBattle.as:10636
+## _allowDirectInteractions (упоминаний 4)
+screens/BMScreenMenuMultiPlayerInspect.as:92: private var _allowDirectInteractions:Boolean;
+   screens/BMScreenMenuMultiPlayerInspect.as:92, screens/BMScreenMenuMultiPlayerInspect.as:240, screens/BMScreenMenuMultiPlayerInspect.as:367, screens/BMScreenMenuMultiPlayerInspect.as:530
+## _allowFinishMoves (упоминаний 7)
+screens/BMScreenBattle.as:358: private var _allowFinishMoves:Boolean;
+   screens/BMScreenBattle.as:358, screens/BMScreenBattle.as:1670, screens/BMScreenBattle.as:1820, screens/BMScreenBattle.as:1833, screens/BMScreenBattle.as:1840, screens/BMScreenBattle.as:4535, screens/BMScreenBattle.as:11926
+## _allowFireJumpLanding (упоминаний 4)
+mobiles/BMMechView.as:576: private var _allowFireJumpLanding:Boolean;
+   mobiles/BMMechView.as:576, mobiles/BMMechView.as:4980, mobiles/BMMechView.as:4989, mobiles/BMMechView.as:5056
+## _allowInstantiation (упоминаний 56)
+managers/BMDataManager.as:148: private static var _allowInstantiation:Boolean;
+managers/BMDraggingManager.as:12: private static var _allowInstantiation:Boolean;
+managers/BMEffecstManager.as:51: private static var _allowInstantiation:Boolean;
+   managers/BMDataManager.as:148, managers/BMDataManager.as:1322, managers/BMDataManager.as:1333, managers/BMDataManager.as:1335, managers/BMDraggingManager.as:12, managers/BMDraggingManager.as:34, managers/BMDraggingManager.as:44, managers/BMDraggingManager.as:46
+## _allowItemMouseDown (упоминаний 5)
+mobiles/BMFingerWheeling.as:20: private var _allowItemMouseDown:Boolean;
+   mobiles/BMFingerWheeling.as:20, mobiles/BMFingerWheeling.as:87, mobiles/BMFingerWheeling.as:90, mobiles/BMFingerWheeling.as:219, mobiles/BMFingerWheeling.as:302
+## _allowItemMouseUp (упоминаний 5)
+mobiles/BMFingerWheeling.as:24: private var _allowItemMouseUp:Boolean;
+   mobiles/BMFingerWheeling.as:24, mobiles/BMFingerWheeling.as:93, mobiles/BMFingerWheeling.as:96, mobiles/BMFingerWheeling.as:183, mobiles/BMFingerWheeling.as:191
+## _allowMechsPerPlayerSelectionOnly (упоминаний 4)
+screens/BMScreenTransitionsManager.as:76: private var _allowMechsPerPlayerSelectionOnly:Boolean = false;
+   screens/BMScreenTransitionsManager.as:76, screens/BMScreenTransitionsManager.as:1016, screens/BMScreenTransitionsManager.as:1018, screens/BMScreenTransitionsManager.as:1533
+## _allowViewReplays (упоминаний 3)
+screens/BMScreenInspectPlayer.as:159: private var _allowViewReplays:Boolean;
+   screens/BMScreenInspectPlayer.as:159, screens/BMScreenInspectPlayer.as:380, screens/BMScreenInspectPlayer.as:2240
+## _allowXAxisDrag (упоминаний 6)
+mobiles/BMFingerWheeling.as:18: private var _allowXAxisDrag:Boolean;
+   mobiles/BMFingerWheeling.as:18, mobiles/BMFingerWheeling.as:85, mobiles/BMFingerWheeling.as:146, mobiles/BMFingerWheeling.as:219, mobiles/BMFingerWheeling.as:302, mobiles/BMFingerWheeling.as:342
+## _autoDeactivateDroneHandler (упоминаний 4)
+mobiles/BMMechBattleData.as:164: private var _autoDeactivateDroneHandler:Boolean = false;
+   mobiles/BMMechBattleData.as:164, mobiles/BMMechBattleData.as:696, mobiles/BMMechBattleData.as:702, mobiles/BMMechBattleData.as:710
+## _autopilotOptionsExhaustedForMission (упоминаний 4)
+screens/missionBaseMap/BMScreenMissionBaseMap.as:314: private var _autopilotOptionsExhaustedForMission:Boolean;
+   screens/missionBaseMap/BMScreenMissionBaseMap.as:314, screens/missionBaseMap/BMScreenMissionBaseMap.as:514, screens/missionBaseMap/BMScreenMissionBaseMap.as:5715, screens/missionBaseMap/BMScreenMissionBaseMap.as:5848
+## _battleEnabled (упоминаний 5)
+screens/BMScreenBattle.as:116: private var _battleEnabled:Boolean;
+   screens/BMScreenBattle.as:116, screens/BMScreenBattle.as:955, screens/BMScreenBattle.as:1666, screens/BMScreenBattle.as:7821, screens/BMScreenBattle.as:8627
+## _breathingPaused (упоминаний 7)
+mobiles/BMMechView.as:278: private var _breathingPaused:Boolean;
+   mobiles/BMMechView.as:278, mobiles/BMMechView.as:1789, mobiles/BMMechView.as:1808, mobiles/BMMechView.as:1810, mobiles/BMMechView.as:1857, mobiles/BMMechView.as:1869, mobiles/BMMechView.as:6976
+## _buttonsEnabled (упоминаний 6)
+screens/BMScreenSelectBattleMechsPerPlayer.as:31: private var _buttonsEnabled:Boolean;
+   screens/BMScreenSelectBattleMechsPerPlayer.as:31, screens/BMScreenSelectBattleMechsPerPlayer.as:84, screens/BMScreenSelectBattleMechsPerPlayer.as:110, screens/BMScreenSelectBattleMechsPerPlayer.as:122, screens/BMScreenSelectBattleMechsPerPlayer.as:133, screens/BMScreenSelectBattleMechsPerPlayer.as:147
+## _categoriesEnabled (упоминаний 3)
+screens/workshop/BMScreenWorkshop.as:178: private var _categoriesEnabled:Boolean = true;
+   screens/workshop/BMScreenWorkshop.as:178, screens/workshop/BMScreenWorkshop.as:349, screens/workshop/BMScreenWorkshop.as:1759
+## _chatEnabled (упоминаний 5)
+screens/BMScreenBattleInterfaceTop.as:321: private var _chatEnabled:Boolean = true;
+   screens/BMScreenBattleInterfaceTop.as:321, screens/BMScreenBattleInterfaceTop.as:912, screens/BMScreenBattleInterfaceTop.as:918, screens/BMScreenBattleInterfaceTop.as:924, screens/BMScreenBattleInterfaceTop.as:962
+## _clickAllowed (упоминаний 4)
+mobiles/BMItemCard.as:75: private var _clickAllowed:Boolean;
+   mobiles/BMItemCard.as:75, mobiles/BMItemCard.as:487, mobiles/BMItemCard.as:492, mobiles/BMItemCard.as:497
+## _clickFunctionEnabled (упоминаний 10)
+mobiles/buttons/BMButtonBattle.as:29: private var _clickFunctionEnabled:Boolean;
+mobiles/buttons/BMButtonEmote.as:24: private var _clickFunctionEnabled:Boolean;
+   mobiles/buttons/BMButtonBattle.as:29, mobiles/buttons/BMButtonBattle.as:123, mobiles/buttons/BMButtonBattle.as:134, mobiles/buttons/BMButtonBattle.as:389, mobiles/buttons/BMButtonBattle.as:394, mobiles/buttons/BMButtonEmote.as:24, mobiles/buttons/BMButtonEmote.as:81, mobiles/buttons/BMButtonEmote.as:86
+## _completingLocalTutorialForRegisteredUser (упоминаний 4)
+managers/BMTutorialManager.as:76: private var _completingLocalTutorialForRegisteredUser:Boolean = false;
+   managers/BMTutorialManager.as:76, managers/BMTutorialManager.as:1006, managers/BMTutorialManager.as:1021, managers/BMTutorialManager.as:1027
+## _delayNewActionHandler (упоминаний 5)
+screens/BMScreenBattle.as:206: private var _delayNewActionHandler:Boolean;
+   screens/BMScreenBattle.as:206, screens/BMScreenBattle.as:1619, screens/BMScreenBattle.as:2059, screens/BMScreenBattle.as:2070, screens/BMScreenBattle.as:2093
+## _disableAutoRetryLogin (упоминаний 4)
+managers/BMLoginManager.as:44: private var _disableAutoRetryLogin:Boolean = false;
+   managers/BMLoginManager.as:44, managers/BMLoginManager.as:174, managers/BMLoginManager.as:366, managers/BMLoginManager.as:615
+## _dragAfterMouseMoved (упоминаний 3)
+managers/BMDraggingManager.as:17: private var _dragAfterMouseMoved:Boolean;
+   managers/BMDraggingManager.as:17, managers/BMDraggingManager.as:66, managers/BMDraggingManager.as:67
+## _effectAborted (упоминаний 4)
+mobiles/effects/BMEffectGeneral.as:22: private var _effectAborted:Boolean = false;
+   mobiles/effects/BMEffectGeneral.as:22, mobiles/effects/BMEffectGeneral.as:42, mobiles/effects/BMEffectGeneral.as:75, mobiles/effects/BMEffectGeneral.as:94
+## _effectDeleted (упоминаний 6)
+mobiles/effects/BMEffectFireBeam.as:48: private var _effectDeleted:Boolean = false;
+mobiles/effects/BMEffectJumpJet.as:13: private var _effectDeleted:Boolean = false;
+   mobiles/effects/BMEffectFireBeam.as:48, mobiles/effects/BMEffectFireBeam.as:167, mobiles/effects/BMEffectFireBeam.as:294, mobiles/effects/BMEffectJumpJet.as:13, mobiles/effects/BMEffectJumpJet.as:37, mobiles/effects/BMEffectJumpJet.as:64
+## _enableMouseOverAndOutWhileDisabled (упоминаний 5)
+mobiles/buttons/BMButtonCore.as:30: private var _enableMouseOverAndOutWhileDisabled:Boolean;
+   mobiles/buttons/BMButtonCore.as:30, mobiles/buttons/BMButtonCore.as:69, mobiles/buttons/BMButtonCore.as:241, mobiles/buttons/BMButtonCore.as:284, mobiles/buttons/BMButtonCore.as:476
+## _enableMouseUpWhileDisabled (упоминаний 4)
+mobiles/buttons/BMButtonCore.as:28: private var _enableMouseUpWhileDisabled:Boolean;
+   mobiles/buttons/BMButtonCore.as:28, mobiles/buttons/BMButtonCore.as:68, mobiles/buttons/BMButtonCore.as:225, mobiles/buttons/BMButtonCore.as:471
+## _enabled (упоминаний 28)
+mobiles/BMTileListItem.as:41: private var _enabled:Boolean;
+mobiles/buttons/BMButtonCore.as:14: private var _enabled:Boolean;
+mobiles/buttons/BMIntractable.as:19: private var _enabled:Boolean = true;
+   mobiles/BMTileListItem.as:41, mobiles/BMTileListItem.as:152, mobiles/BMTileListItem.as:514, mobiles/BMTileListItem.as:521, mobiles/BMTileListItem.as:527, mobiles/buttons/BMButtonCore.as:14, mobiles/buttons/BMButtonCore.as:59, mobiles/buttons/BMButtonCore.as:147
+## _fastAnimationSpeed (упоминаний 6)
+mobiles/BMMapMech.as:52: private var _fastAnimationSpeed:Boolean = false;
+   mobiles/BMMapMech.as:52, mobiles/BMMapMech.as:331, mobiles/BMMapMech.as:336, mobiles/BMMapMech.as:642, mobiles/BMMapMech.as:821, mobiles/BMMapMech.as:857
+## _fixingAddItemsForNewPlayer (упоминаний 3)
+managers/BMSocketManager.as:89: private var _fixingAddItemsForNewPlayer:Boolean = false;
+   managers/BMSocketManager.as:89, managers/BMSocketManager.as:6238, managers/BMSocketManager.as:6256
+## _guestGenerateUserActive (упоминаний 4)
+managers/BMTutorialManager.as:72: private var _guestGenerateUserActive:Boolean = false;
+   managers/BMTutorialManager.as:72, managers/BMTutorialManager.as:964, managers/BMTutorialManager.as:981, managers/BMTutorialManager.as:986
+## _interfaceEnabled (упоминаний 7)
+screens/BMScreenBattle.as:64: private var _interfaceEnabled:Boolean;
+   screens/BMScreenBattle.as:64, screens/BMScreenBattle.as:1643, screens/BMScreenBattle.as:2009, screens/BMScreenBattle.as:5722, screens/BMScreenBattle.as:6042, screens/BMScreenBattle.as:6192, screens/BMScreenBattle.as:10857
+## _inventoryEnabled (упоминаний 5)
+screens/workshop/BMScreenWorkshop.as:174: private var _inventoryEnabled:Boolean = true;
+   screens/workshop/BMScreenWorkshop.as:174, screens/workshop/BMScreenWorkshop.as:808, screens/workshop/BMScreenWorkshop.as:848, screens/workshop/BMScreenWorkshop.as:1059, screens/workshop/BMScreenWorkshop.as:1749
+## _isEnabled (упоминаний 4)
+screens/kinShop/BMKinBetPanel.as:37: private var _isEnabled:Boolean = true;
+   screens/kinShop/BMKinBetPanel.as:37, screens/kinShop/BMKinBetPanel.as:76, screens/kinShop/BMKinBetPanel.as:100, screens/kinShop/BMKinBetPanel.as:105
+## _isShowing (упоминаний 6)
+screens/worldMap/BMWorldMapLocationPointer.as:30: private var _isShowing:Boolean = false;
+   screens/worldMap/BMWorldMapLocationPointer.as:30, screens/worldMap/BMWorldMapLocationPointer.as:46, screens/worldMap/BMWorldMapLocationPointer.as:77, screens/worldMap/BMWorldMapLocationPointer.as:82, screens/worldMap/BMWorldMapLocationPointer.as:98, screens/worldMap/BMWorldMapLocationPointer.as:119
+## _isShowingAdvertisement (упоминаний 7)
+managers/BMDataManager.as:1267: private var _isShowingAdvertisement:Boolean;
+   managers/BMDataManager.as:1267, managers/BMDataManager.as:13134, managers/BMDataManager.as:13202, managers/BMDataManager.as:13215, managers/BMDataManager.as:13244, managers/BMDataManager.as:13251, managers/BMDataManager.as:13270
+## _keyboardEnabled (упоминаний 3)
+screens/BMScreenBattleInterfaceBottom.as:118: private var _keyboardEnabled:Boolean = false;
+   screens/BMScreenBattleInterfaceBottom.as:118, screens/BMScreenBattleInterfaceBottom.as:322, screens/BMScreenBattleInterfaceBottom.as:1438
+## _limpEffect (упоминаний 12)
+mobiles/BMMechView.as:134: private var _limpEffect:Boolean = false;
+   mobiles/BMMechView.as:134, mobiles/BMMechView.as:2626, mobiles/BMMechView.as:2642, mobiles/BMMechView.as:2647, mobiles/BMMechView.as:2661, mobiles/BMMechView.as:2685, mobiles/BMMechView.as:2707, mobiles/BMMechView.as:2744
+## _mechEnabled (упоминаний 5)
+mobiles/BMMechView.as:384: private var _mechEnabled:Boolean = false;
+screens/workshop/BMScreenWorkshop.as:176: private var _mechEnabled:Boolean = true;
+   mobiles/BMMechView.as:384, mobiles/BMMechView.as:733, mobiles/BMMechView.as:1112, screens/workshop/BMScreenWorkshop.as:176, screens/workshop/BMScreenWorkshop.as:1754
+## _mouseDown (упоминаний 11)
+screens/contentPackLibrary/BMContentPackLibraryPack.as:41: private var _mouseDown:Boolean;
+   mobiles/buttons/BMButtonCore.as:18, mobiles/buttons/BMButtonCore.as:63, mobiles/buttons/BMButtonCore.as:86, mobiles/buttons/BMButtonCore.as:200, mobiles/buttons/BMButtonCore.as:202, mobiles/buttons/BMButtonCore.as:348, screens/contentPackLibrary/BMContentPackLibraryPack.as:41, screens/contentPackLibrary/BMContentPackLibraryPack.as:175
+## _mouseDownEffectEnabled (упоминаний 5)
+mobiles/buttons/BMButtonCore.as:42: private var _mouseDownEffectEnabled:Boolean;
+   mobiles/buttons/BMButtonCore.as:42, mobiles/buttons/BMButtonCore.as:72, mobiles/buttons/BMButtonCore.as:204, mobiles/buttons/BMButtonCore.as:332, mobiles/buttons/BMButtonCore.as:337
+## _mouseHitAreaActiveForMoveToStep (упоминаний 4)
+screens/BMScreenBattleInterfaceBottom.as:108: private var _mouseHitAreaActiveForMoveToStep:Boolean = false;
+   screens/BMScreenBattleInterfaceBottom.as:108, screens/BMScreenBattleInterfaceBottom.as:2270, screens/BMScreenBattleInterfaceBottom.as:2303, screens/BMScreenBattleInterfaceBottom.as:2554
+## _mouseOverEffectEnabled (упоминаний 5)
+mobiles/buttons/BMButtonCore.as:40: private var _mouseOverEffectEnabled:Boolean;
+   mobiles/buttons/BMButtonCore.as:40, mobiles/buttons/BMButtonCore.as:71, mobiles/buttons/BMButtonCore.as:267, mobiles/buttons/BMButtonCore.as:322, mobiles/buttons/BMButtonCore.as:327
+## _mouseOverHistory (упоминаний 5)
+mobiles/chat/BMChatInterface.as:58: private var _mouseOverHistory:Boolean = false;
+   mobiles/chat/BMChatInterface.as:58, mobiles/chat/BMChatInterface.as:145, mobiles/chat/BMChatInterface.as:471, mobiles/chat/BMChatInterface.as:476, mobiles/chat/BMChatInterface.as:491
+## _musicOn (упоминаний 3)
+mobiles/BMSoundInstance.as:36: private var _musicOn:Boolean;
+   mobiles/BMSoundInstance.as:36, mobiles/BMSoundInstance.as:60, mobiles/BMSoundInstance.as:96
+## _newsDisplayedThisSession (упоминаний 7)
+screens/news/BMNewsHandler.as:30: private var _newsDisplayedThisSession:Boolean = false;
+   screens/news/BMNewsHandler.as:30, screens/news/BMNewsHandler.as:163, screens/news/BMNewsHandler.as:198, screens/news/BMNewsHandler.as:202, screens/news/BMNewsHandler.as:211, screens/news/BMNewsHandler.as:217, screens/news/BMNewsHandler.as:222
+## _nextRecommendationAllowedByClient (упоминаний 4)
+mobiles/itemComparison/BMMechBoostRecommender.as:23: private var _nextRecommendationAllowedByClient:Boolean = false;
+   mobiles/itemComparison/BMMechBoostRecommender.as:23, mobiles/itemComparison/BMMechBoostRecommender.as:92, mobiles/itemComparison/BMMechBoostRecommender.as:96, mobiles/itemComparison/BMMechBoostRecommender.as:170
+## _offerUserToSwitchToDetectedLanguage (упоминаний 3)
+managers/BMLanguageManager.as:65: private var _offerUserToSwitchToDetectedLanguage:Boolean = true;
+   managers/BMLanguageManager.as:65, managers/BMLanguageManager.as:143, managers/BMLanguageManager.as:148
+## _reEnableBottomInterface (упоминаний 6)
+screens/BMScreenBattle.as:346: private var _reEnableBottomInterface:Boolean;
+   screens/BMScreenBattle.as:346, screens/BMScreenBattle.as:1644, screens/BMScreenBattle.as:10838, screens/BMScreenBattle.as:10845, screens/BMScreenBattle.as:10853, screens/BMScreenBattle.as:10860
+## _scrollerEnabled (упоминаний 6)
+mobiles/BMScroller.as:34: private var _scrollerEnabled:Boolean;
+   mobiles/BMScroller.as:34, mobiles/BMScroller.as:130, mobiles/BMScroller.as:180, mobiles/BMScroller.as:195, mobiles/BMScroller.as:294, mobiles/BMScroller.as:303
+## _setCurrentMissionAutoStart (упоминаний 5)
+screens/BMScreenTransitionsManager.as:68: private var _setCurrentMissionAutoStart:Boolean = false;
+   screens/BMScreenTransitionsManager.as:68, screens/BMScreenTransitionsManager.as:616, screens/BMScreenTransitionsManager.as:672, screens/BMScreenTransitionsManager.as:682, screens/BMScreenTransitionsManager.as:1446
+## _setSocketAllowedStatusTrueInStartNewActionSub (упоминаний 5)
+screens/BMScreenBattle.as:350: private var _setSocketAllowedStatusTrueInStartNewActionSub:Boolean;
+   screens/BMScreenBattle.as:350, screens/BMScreenBattle.as:1646, screens/BMScreenBattle.as:2336, screens/BMScreenBattle.as:2373, screens/BMScreenBattle.as:2376
+## _showButtons (упоминаний 4)
+screens/vs/BMVSPickMechInterface.as:28: private var _showButtons:Boolean;
+   screens/vs/BMVSPickMechInterface.as:28, screens/vs/BMVSPickMechInterface.as:41, screens/vs/BMVSPickMechInterface.as:42, screens/vs/BMVSPickMechInterface.as:92
+## _showLeftBorder (упоминаний 3)
+mobiles/BMActionRange.as:19: private var _showLeftBorder:Boolean;
+   mobiles/BMActionRange.as:19, mobiles/BMActionRange.as:172, mobiles/BMActionRange.as:255
+## _showNextVal (упоминаний 6)
+mobiles/itemProperties/BMItemPropertiesPanel.as:19: private var _showNextVal:Boolean = true;
+   mobiles/itemProperties/BMItemPropertiesPanel.as:19, mobiles/itemProperties/BMItemPropertiesPanel.as:50, mobiles/itemProperties/BMItemPropertiesPanel.as:54, mobiles/itemProperties/BMItemPropertiesPanel.as:62, mobiles/itemProperties/BMItemPropertiesPanel.as:68, mobiles/itemProperties/BMItemPropertiesPanel.as:388
+## _showOnlyDiff (упоминаний 4)
+mobiles/itemProperties/BMItemPropertiesPanel.as:21: private var _showOnlyDiff:Boolean = true;
+   mobiles/itemProperties/BMItemPropertiesPanel.as:21, mobiles/itemProperties/BMItemPropertiesPanel.as:62, mobiles/itemProperties/BMItemPropertiesPanel.as:69, mobiles/itemProperties/BMItemPropertiesPanel.as:75
+## _showRankStars (упоминаний 5)
+screens/topBar/BMLadderRankDisplay.as:31: private var _showRankStars:Boolean = false;
+   screens/topBar/BMLadderRankDisplay.as:31, screens/topBar/BMLadderRankDisplay.as:68, screens/topBar/BMLadderRankDisplay.as:111, screens/topBar/BMLadderRankDisplay.as:240, screens/topBar/BMLadderRankDisplay.as:251
+## _showRightBorder (упоминаний 3)
+mobiles/BMActionRange.as:21: private var _showRightBorder:Boolean;
+   mobiles/BMActionRange.as:21, mobiles/BMActionRange.as:173, mobiles/BMActionRange.as:255
+## _showSparks (упоминаний 3)
+screens/battleResult/BMScreenBattleResult.as:103: private var _showSparks:Boolean;
+   screens/battleResult/BMScreenBattleResult.as:103, screens/battleResult/BMScreenBattleResult.as:472, screens/battleResult/BMScreenBattleResult.as:637
+## _showTalkingBox1 (упоминаний 1)
+screens/BMScreenBattle.as:98: private var _showTalkingBox1:Boolean;
+   screens/BMScreenBattle.as:98
+## _showTalkingBox2 (упоминаний 1)
+screens/BMScreenBattle.as:100: private var _showTalkingBox2:Boolean;
+   screens/BMScreenBattle.as:100
+## _showWatchVideoPopupDisplayed (упоминаний 3)
+screens/itemCards/BMScreenItemCards.as:145: private var _showWatchVideoPopupDisplayed:Boolean = false;
+   screens/itemCards/BMScreenItemCards.as:145, screens/itemCards/BMScreenItemCards.as:1654, screens/itemCards/BMScreenItemCards.as:1658
+## _skipAutoClosing (упоминаний 3)
+screens/rewards/BMScreenDisplayReward.as:287: private var _skipAutoClosing:Boolean = false;
+   screens/rewards/BMScreenDisplayReward.as:287, screens/rewards/BMScreenDisplayReward.as:682, screens/rewards/BMScreenDisplayReward.as:1639
+## _skipStartNewActionEnbaleInterface (упоминаний 7)
+screens/BMScreenBattle.as:348: private var _skipStartNewActionEnbaleInterface:Boolean;
+   screens/BMScreenBattle.as:348, screens/BMScreenBattle.as:2382, screens/BMScreenBattle.as:2384, screens/BMScreenBattle.as:2386, screens/BMScreenBattle.as:8265, screens/BMScreenBattle.as:8500, screens/BMScreenBattle.as:10861
+## _socketActionAllowed (упоминаний 8)
+screens/BMScreenBattle.as:110: private var _socketActionAllowed:Boolean;
+   screens/BMScreenBattle.as:110, screens/BMScreenBattle.as:9841, screens/BMScreenBattle.as:10624, screens/BMScreenBattle.as:10636, screens/BMScreenBattle.as:10637, screens/BMScreenBattle.as:10643, screens/BMScreenBattle.as:10738, screens/BMScreenBattle.as:11870
+## _startBattle_showBlackScreen (упоминаний 8)
+managers/singlePlayer/BMSinglePlayerManager.as:170: private var _startBattle_showBlackScreen:Boolean;
+   managers/singlePlayer/BMSinglePlayerManager.as:170, managers/singlePlayer/BMSinglePlayerManager.as:1533, managers/singlePlayer/BMSinglePlayerManager.as:1534, managers/singlePlayer/BMSinglePlayerManager.as:1536, managers/singlePlayer/BMSinglePlayerManager.as:1538, managers/singlePlayer/BMSinglePlayerManager.as:1572, managers/singlePlayer/BMSinglePlayerManager.as:1580, managers/singlePlayer/BMSinglePlayerManager.as:1597
+## _startNewBattleSuccessSubDelayed (упоминаний 4)
+screens/BMScreenBattle.as:552: private var _startNewBattleSuccessSubDelayed:Boolean = false;
+   screens/BMScreenBattle.as:552, screens/BMScreenBattle.as:1303, screens/BMScreenBattle.as:8361, screens/BMScreenBattle.as:8365
+## _stopBattleViewAfterDelayNewAction (упоминаний 2)
+screens/BMScreenBattle.as:152: private var _stopBattleViewAfterDelayNewAction:Boolean;
+   screens/BMScreenBattle.as:152, screens/BMScreenBattle.as:2058
+## _triggerSocketAllowedOnFireJumpEnded (упоминаний 4)
+screens/BMScreenBattle.as:578: private var _triggerSocketAllowedOnFireJumpEnded:Boolean = false;
+   screens/BMScreenBattle.as:578, screens/BMScreenBattle.as:4207, screens/BMScreenBattle.as:4732, screens/BMScreenBattle.as:4735
+## _useBlackScreen (упоминаний 29)
+screens/BMScreenTransitionsManager.as:22: private var _useBlackScreen:Boolean = false;
+   screens/BMScreenTransitionsManager.as:22, screens/BMScreenTransitionsManager.as:141, screens/BMScreenTransitionsManager.as:233, screens/BMScreenTransitionsManager.as:639, screens/BMScreenTransitionsManager.as:649, screens/BMScreenTransitionsManager.as:715, screens/BMScreenTransitionsManager.as:726, screens/BMScreenTransitionsManager.as:766
+## _useMissionGameplayImprovements (упоминаний 7)
+screens/missionBaseMap/BMScreenMissionBaseMap.as:350: private var _useMissionGameplayImprovements:Boolean = false;
+   screens/missionBaseMap/BMScreenMissionBaseMap.as:350, screens/missionBaseMap/BMScreenMissionBaseMap.as:410, screens/missionBaseMap/BMScreenMissionBaseMap.as:411, screens/missionBaseMap/BMScreenMissionBaseMap.as:1186, screens/missionBaseMap/BMScreenMissionBaseMap.as:1350, screens/missionBaseMap/BMScreenMissionBaseMap.as:2198, screens/missionBaseMap/BMScreenMissionBaseMap.as:5036
+## _useScroller (упоминаний 3)
+mobiles/BMTileList.as:60: private var _useScroller:Boolean;
+   mobiles/BMTileList.as:60, mobiles/BMTileList.as:130, mobiles/BMTileList.as:1479
+## _waitingForUserToUnlock (упоминаний 5)
+screens/contentPackLibrary/BMContentPackLibraryPack.as:61: private var _waitingForUserToUnlock:Boolean = false;
+   screens/contentPackLibrary/BMContentPackLibraryPack.as:61, screens/contentPackLibrary/BMContentPackLibraryPack.as:465, screens/contentPackLibrary/BMContentPackLibraryPack.as:595, screens/contentPackLibrary/BMContentPackLibraryPack.as:681, screens/contentPackLibrary/BMContentPackLibraryPack.as:687
+## _walkingUseSound (упоминаний 7)
+mobiles/BMMechView.as:128: private var _walkingUseSound:Boolean;
+   mobiles/BMMechView.as:128, mobiles/BMMechView.as:2616, mobiles/BMMechView.as:2710, mobiles/BMMechView.as:2791, mobiles/BMMechView.as:2842, mobiles/BMMechView.as:2920, mobiles/BMMechView.as:2968
+## allowBattleChatMessages (упоминаний 9)
+mobiles/BMPlayerProfile.as:319: public var allowBattleChatMessages:Boolean = true;
+   managers/BMSocketManager.as:2224, managers/BMSocketManager.as:2278, mobiles/BMPlayerProfile.as:319, screens/BMScreenBattleInterfaceEmotes.as:260, screens/BMScreenBattleInterfaceEmotes.as:269, screens/BMScreenBattleInterfaceEmotes.as:278, screens/BMScreenBattleInterfaceEmotes.as:293, screens/BMScreenBattleInterfaceEmotes.as:323
+## allowFacebook (упоминаний 2)
+session/BMMSession.as:83: var allowFacebook:Boolean = param1;
+   session/BMMSession.as:83, session/BMMSession.as:105
+## allowNextMissionButtonInBattleResult (упоминаний 3)
+managers/singlePlayer/BMSinglePlayerManager.as:1665: public function get allowNextMissionButtonInBattleResult() : Boolean
+   managers/singlePlayer/BMSinglePlayerManager.as:1665, managers/singlePlayer/BMSinglePlayerManager.as:1667, screens/missionBaseMap/BMScreenMissionBaseMap.as:3046
+## allowNotifications (упоминаний 11)
+managers/notifications/BMNotificationsManager.as:428: public function get allowNotifications() : Boolean
+   managers/notifications/BMNotificationsManager.as:90, managers/notifications/BMNotificationsManager.as:92, managers/notifications/BMNotificationsManager.as:249, managers/notifications/BMNotificationsManager.as:428, managers/notifications/BMNotificationsManager.as:430, managers/notifications/BMNotificationsManager.as:433, managers/notifications/BMNotificationsManager.as:435, managers/notifications/BMNotificationsManager.as:438
+## allowRepositionForMobile (упоминаний 4)
+mobiles/BMToolTip.as:168: public var allowRepositionForMobile:Boolean = false;
+   managers/BMScreensManager.as:2008, mobiles/BMToolTip.as:168, mobiles/BMToolTip.as:1923, mobiles/BMToolTip.as:1932
+## allowWeaponFiringAngle (упоминаний 5)
+screens/clan/BMClanBossData.as:49: public var allowWeaponFiringAngle:Boolean;
+   screens/BMScreenBattle.as:3377, screens/clan/BMClanBossData.as:49, screens/clan/BMClanBossData.as:73, screens/clan/BMClanBossData.as:74, screens/clan/BMClanBossData.as:76
+## alreadyUsedAGift (упоминаний 1)
+mobiles/BMPlayerProfile.as:233: public var alreadyUsedAGift:Boolean = false;
+   mobiles/BMPlayerProfile.as:233
+## areActionsAllowed (упоминаний 3)
+mobiles/autoplayAndGameSpeedPanel/BMAutoplayAndGameSpeedPanel.as:71: private function get areActionsAllowed() : Boolean
+   mobiles/autoplayAndGameSpeedPanel/BMAutoplayAndGameSpeedPanel.as:71, mobiles/autoplayAndGameSpeedPanel/BMAutoplayAndGameSpeedPanel.as:82, mobiles/autoplayAndGameSpeedPanel/BMAutoplayAndGameSpeedPanel.as:96
+## arePlayerSkillsEnabled (упоминаний 4)
+managers/skills/BMPlayerSkillsManager.as:109: public function get arePlayerSkillsEnabled() : Boolean
+   managers/skills/BMMechStatsResolver.as:109, managers/skills/BMPlayerSkillsManager.as:109, managers/skills/BMPlayerSkillsManager.as:121, screens/BMScreenMultiPlayerLadder.as:198
+## autopilotActive (упоминаний 11)
+screens/missionBaseMap/BMScreenMissionBaseMap.as:5688: private function get autopilotActive() : Boolean
+   screens/missionBaseMap/BMScreenMissionBaseMap.as:1327, screens/missionBaseMap/BMScreenMissionBaseMap.as:1352, screens/missionBaseMap/BMScreenMissionBaseMap.as:2071, screens/missionBaseMap/BMScreenMissionBaseMap.as:2202, screens/missionBaseMap/BMScreenMissionBaseMap.as:2424, screens/missionBaseMap/BMScreenMissionBaseMap.as:3696, screens/missionBaseMap/BMScreenMissionBaseMap.as:4164, screens/missionBaseMap/BMScreenMissionBaseMap.as:4364
+## battleInvitationsEnabled (упоминаний 6)
+managers/chat/BMChatData.as:102: public var battleInvitationsEnabled:Boolean = true;
+   managers/BMScreensManager.as:7071, managers/chat/BMChatData.as:102, screens/BMScreenMultiPlayerChat.as:1093, screens/BMScreenMultiPlayerChat.as:1100, screens/BMScreenMultiPlayerChat.as:1110, screens/BMScreenMultiPlayerChat.as:1113
+## battle_gamePaused (упоминаний 7)
+managers/BMDataManager.as:1033: public var battle_gamePaused:Boolean = false;
+   managers/BMDataManager.as:1033, managers/BMEffecstManager.as:276, managers/BMScreensManager.as:7035, screens/BMScreenBattle.as:962, screens/BMScreenBattle.as:8599, screens/BMScreenBattleInterfaceTop.as:1672, screens/BMScreenBattleInterfaceTop.as:1684
+## breathingEffect (упоминаний 8)
+managers/BMDataManager.as:793: public var breathingEffect:Boolean = true;
+   managers/BMDataManager.as:793, managers/BMSocketManager.as:5892, mobiles/BMMechView.as:1865, screens/BMScreenBattleOptions.as:338, screens/BMScreenBattleOptions.as:346, screens/BMScreenProfileOptions.as:306, screens/BMScreenProfileOptions.as:391, screens/BMScreenProfileOptions.as:398
+## callingRankingListEnabled (упоминаний 10)
+managers/BMDataManager.as:961: public var callingRankingListEnabled:Boolean = true;
+   managers/BMDataManager.as:961, managers/BMScreensManager.as:7066, screens/BMScreenRankingList.as:188, screens/BMScreenRankingList.as:483, screens/BMScreenRankingList.as:490, screens/BMScreenRankingList.as:503, screens/BMScreenSearchForClan.as:159, screens/BMScreenSearchForClan.as:288
+## canAutoReLogin (упоминаний 2)
+managers/BMLoginManager.as:364: private function get canAutoReLogin() : Boolean
+   managers/BMLoginManager.as:347, managers/BMLoginManager.as:364
+## clanBossEnabled (упоминаний 6)
+managers/BMDataManager.as:13743: public function get clanBossEnabled() : Boolean
+   managers/BMDataManager.as:13743, managers/BMDataManager.as:13745, mobiles/BMPlayerProfile.as:489, mobiles/BMPlayerProfile.as:515, screens/clan/BMScreenClanMenu.as:253, screens/clan/BMScreenClanMenu.as:309
+## completingLocalTutorialForRegisteredUser (упоминаний 2)
+managers/BMTutorialManager.as:1019: public function get completingLocalTutorialForRegisteredUser() : Boolean
+   managers/BMSocketManager.as:1469, managers/BMTutorialManager.as:1019
+## differentUserConnected (упоминаний 4)
+managers/chat/BMChatData.as:58: public var differentUserConnected:Boolean = true;
+   managers/chat/BMChatData.as:58, managers/chat/BMChatData.as:188, screens/BMScreenMultiPlayerChat.as:207, screens/BMScreenMultiPlayerChat.as:215
+## enabledAndInitialized (упоминаний 13)
+managers/gameOfWhales/BMGameOfWhalesManager.as:169: public function get enabledAndInitialized() : Boolean
+   managers/gameOfWhales/BMGameOfWhalesManager.as:169, managers/gameOfWhales/BMGameOfWhalesManager.as:200, managers/gameOfWhales/BMGameOfWhalesManager.as:209, managers/gameOfWhales/BMGameOfWhalesManager.as:240, managers/gameOfWhales/BMGameOfWhalesManager.as:261, managers/gameOfWhales/BMGameOfWhalesManager.as:304, managers/gameOfWhales/BMGameOfWhalesManager.as:317, managers/gameOfWhales/BMGameOfWhalesManager.as:351
+## facebookAllowed (упоминаний 4)
+session/BMMSession.as:53: private var facebookAllowed:Boolean = true;
+   session/BMMSession.as:53, session/BMMSession.as:105, session/BMMSession.as:106, session/BMMSession.as:141
+## guestGenerateUserActive (упоминаний 2)
+managers/BMTutorialManager.as:979: public function get guestGenerateUserActive() : Boolean
+   managers/BMSocketManager.as:4989, managers/BMTutorialManager.as:979
+## hasNew (упоминаний 1)
+managers/quests/BMQuestsManager.as:412: public function get hasNew() : Boolean
+   managers/quests/BMQuestsManager.as:412
+## is3V3CampaignEnabled (упоминаний 4)
+managers/singlePlayer/BMSinglePlayerManager.as:192: public static function get is3V3CampaignEnabled() : Boolean
+   managers/singlePlayer/BMSinglePlayerManager.as:192, managers/singlePlayer/BMSinglePlayerManager.as:203, managers/singlePlayer/BMSinglePlayerManager.as:212, screens/campaignsMenu/BMScreenCampaignsMenu.as:64
+## isEnabled (упоминаний 84)
+managers/basebuilding/BMBaseBuildingManager.as:49: public function get isEnabled() : Boolean
+managers/gameOfWhales/BMGameOfWhalesManager.as:178: public function get isEnabled() : Boolean
+managers/kin/BMKinManager.as:150: public function get isEnabled() : Boolean
+   managers/BMDataManager.as:4770, managers/BMDataManager.as:4984, managers/BMSocketManager.as:4245, managers/BMTutorialManager.as:221, managers/basebuilding/BMBaseBuildingManager.as:49, managers/basebuilding/BMBaseBuildingManager.as:67, managers/basebuilding/BMBaseBuildingManager.as:670, managers/basebuilding/BMBaseBuildingNotificationHelper.as:40
+## isEnabledOnServerAndOutOfTutorial (упоминаний 4)
+managers/kin/BMKinManager.as:125: private function get isEnabledOnServerAndOutOfTutorial() : Boolean
+   managers/kin/BMKinManager.as:74, managers/kin/BMKinManager.as:109, managers/kin/BMKinManager.as:125, managers/kin/BMKinManager.as:156
+## isFeatureEnabled (упоминаний 6)
+managers/clanWars/BMClanWarsManager.as:230: public function get isFeatureEnabled() : Boolean
+   managers/clanWars/BMClanWarsManager.as:230, managers/clanWars/BMClanWarsManager.as:1100, screens/clan/BMScreenClanMenu.as:131, screens/clan/BMScreenClanMenu.as:174, screens/clan/BMScreenClanMenu.as:208, screens/mainMenu/BMScreenMainMenu.as:1099
+## isOptInAllowed (упоминаний 5)
+managers/basebuilding/BMBaseBuildingManager.as:65: public function get isOptInAllowed() : Boolean
+   managers/basebuilding/BMBaseBuildingManager.as:65, managers/basebuilding/BMBaseBuildingManager.as:666, screens/BMScreenProfileInfo.as:207, screens/extraOptions/BMScreenExtraOptions.as:87, screens/topBar/BMScreenTopBar.as:368
+## isShowingAdvertisement (упоминаний 2)
+managers/BMDataManager.as:13132: public function get isShowingAdvertisement() : Boolean
+   managers/BMDataManager.as:13132, screens/missionBaseMap/BMScreenMissionBaseMap.as:5727
+## lastUserAutopilotInCampaign (упоминаний 5)
+managers/BMDataManager.as:909: public var lastUserAutopilotInCampaign:Boolean = false;
+   managers/BMDataManager.as:909, managers/BMDataManager.as:11953, managers/BMDataManager.as:11962, managers/BMScreensManager.as:7055, mobiles/autoplayAndGameSpeedPanel/BMAutoplayAndGameSpeedPanel.as:65
+## login_userTriedToLogin (упоминаний 6)
+managers/BMDataManager.as:277: public var login_userTriedToLogin:Boolean = false;
+   managers/BMDataManager.as:277, screens/BMScreenWelcomeLogin.as:384, screens/BMScreenWelcomeLogin.as:386, screens/BMScreenWelcomeLogin.as:463, screens/BMScreenWelcomeLogin.as:549, screens/BMScreenWelcomeLogin.as:593
+## minedTokens_showIndicatorInShopTab (упоминаний 6)
+managers/BMDataManager.as:1037: public var minedTokens_showIndicatorInShopTab:Boolean = false;
+   managers/BMDataManager.as:1037, managers/BMScreensManager.as:7081, screens/mainMenu/BMScreenMainMenu.as:1127, screens/mainMenu/BMScreenMainMenu.as:1151, screens/shop/BMScreenGlobalShop.as:382, screens/shop/BMScreenGlobalShop.as:501
+## mobileMouseDown (упоминаний 6)
+managers/BMScreensManager.as:848: public var mobileMouseDown:Boolean = false;
+   managers/BMScreensManager.as:848, managers/BMScreensManager.as:1351, managers/BMScreensManager.as:1413, managers/BMScreensManager.as:2806, screens/BMScreenBattle.as:10991, screens/BMScreenBattleInterfaceBottom.as:3072
+## motionAllowed (упоминаний 3)
+mobiles/BMMovingImage.as:52: public var motionAllowed:Boolean = false;
+   managers/BMEffecstManager.as:2345, mobiles/BMMovingImage.as:52, mobiles/BMMovingImage.as:176
+## mouseListenersActive (упоминаний 4)
+mobiles/BMFingerWheeling.as:68: public var mouseListenersActive:Boolean = false;
+   mobiles/BMFingerWheeling.as:68, mobiles/BMFingerWheeling.as:113, mobiles/BMFingerWheeling.as:121, mobiles/BMFingerWheeling.as:206
+## moveItemsHolderAllowed (упоминаний 8)
+mobiles/BMTileList.as:86: public var moveItemsHolderAllowed:Boolean = true;
+   mobiles/BMFingerWheeling.as:143, mobiles/BMFingerWheeling.as:241, mobiles/BMFingerWheeling.as:384, mobiles/BMFingerWheeling.as:464, mobiles/BMFingerWheeling.as:483, mobiles/BMFingerWheeling.as:495, mobiles/BMTileList.as:86, mobiles/BMTileList.as:790
+## movieClipParticleEffects (упоминаний 12)
+managers/BMDataManager.as:799: public var movieClipParticleEffects:Boolean = true;
+   managers/BMDataManager.as:799, managers/BMDataManager.as:11726, managers/BMDataManager.as:11731, managers/BMEffecstManager.as:328, managers/BMEffecstManager.as:1433, managers/BMEffecstManager.as:1703, screens/BMScreenBattleOptions.as:359, screens/BMScreenBattleOptions.as:364
+## newVisualEffects (упоминаний 52)
+managers/BMDataManager.as:13704: public function get newVisualEffects() : Boolean
+   managers/BMDataManager.as:13704, managers/BMEffecstManager.as:966, managers/BMEffecstManager.as:991, managers/BMEffecstManager.as:1165, managers/BMEffecstManager.as:1331, managers/BMEffecstManager.as:1491, managers/BMEffecstManager.as:1604, managers/BMEffecstManager.as:1732
+## newsDisplayedThisSession (упоминаний 2)
+screens/news/BMNewsHandler.as:209: public function get newsDisplayedThisSession() : Boolean
+   screens/news/BMNewsHandler.as:209, screens/news/BMScreenNews.as:138
+## offerUserToSwitchToDetectedLanguage (упоминаний 7)
+managers/BMLanguageManager.as:141: public function get offerUserToSwitchToDetectedLanguage() : Boolean
+   managers/BMDataManager.as:12185, managers/BMDataManager.as:12298, managers/BMDataManager.as:12487, managers/BMLanguageManager.as:141, managers/BMLanguageManager.as:146, screens/BMScreenWelcomeNewExisting.as:276, screens/languages/BMScreenLanguageSelection.as:129
+## particleEffects (упоминаний 3)
+managers/BMDataManager.as:795: public var particleEffects:Boolean = false;
+   managers/BMDataManager.as:795, screens/BMScreenBattleOptions.as:265, screens/BMScreenProfileOptions.as:280
+## perUserSharedObjectExists (упоминаний 8)
+managers/BMDataManager.as:251: public var perUserSharedObjectExists:Boolean = false;
+   managers/BMDataManager.as:251, managers/BMDataManager.as:11468, managers/BMDataManager.as:11492, managers/BMDataManager.as:12486, managers/BMDataManager.as:12509, managers/BMDataManager.as:12557, managers/BMDataManager.as:12574, managers/BMDataManager.as:12657
+## rankingListEnabled (упоминаний 9)
+screens/BMScreenRankingList.as:68: public var rankingListEnabled:Boolean = true;
+screens/BMScreenSearchForClan.as:62: public var rankingListEnabled:Boolean = true;
+   screens/BMScreenRankingList.as:68, screens/BMScreenRankingList.as:256, screens/BMScreenRankingList.as:260, screens/BMScreenRankingList.as:962, screens/BMScreenSearchForClan.as:62, screens/BMScreenSearchForClan.as:243, screens/BMScreenSearchForClan.as:247, screens/BMScreenSearchForClan.as:596
+## register_termsOfUseChecked (упоминаний 4)
+managers/BMDataManager.as:351: public var register_termsOfUseChecked:Boolean = false;
+   managers/BMDataManager.as:351, managers/BMScreensManager.as:7038, screens/BMScreenRegister.as:232, screens/BMScreenRegister.as:238
+## setLastNewsIDForANewUser (упоминаний 2)
+managers/BMDataManager.as:913: public var setLastNewsIDForANewUser:Boolean = false;
+   managers/BMDataManager.as:913, screens/BMScreenRegister.as:311
+## shouldAutoFlipCards (упоминаний 12)
+screens/itemCards/BMScreenItemCards.as:1316: private function get shouldAutoFlipCards() : Boolean
+   screens/itemCards/BMScreenItemCards.as:427, screens/itemCards/BMScreenItemCards.as:876, screens/itemCards/BMScreenItemCards.as:897, screens/itemCards/BMScreenItemCards.as:911, screens/itemCards/BMScreenItemCards.as:921, screens/itemCards/BMScreenItemCards.as:1035, screens/itemCards/BMScreenItemCards.as:1174, screens/itemCards/BMScreenItemCards.as:1199
+## shouldForceDoubleSpeed (упоминаний 3)
+managers/BMDataManager.as:13575: public function get shouldForceDoubleSpeed() : Boolean
+   managers/BMDataManager.as:13575, managers/BMDataManager.as:13582, mobiles/autoplayAndGameSpeedPanel/BMAutoplayAndGameSpeedPanel.as:167
+## shouldShowEnableBaseBuildingDialogInMainMenu (упоминаний 2)
+managers/basebuilding/BMBaseBuildingManager.as:664: public function get shouldShowEnableBaseBuildingDialogInMainMenu() : Boolean
+   managers/basebuilding/BMBaseBuildingManager.as:664, screens/mainMenu/BMScreenMainMenu.as:1344
+## shouldUseWhitelistTranscations (упоминаний 2)
+managers/kin/BMKinManager.as:179: private function get shouldUseWhitelistTranscations() : Boolean
+   managers/kin/BMKinManager.as:179, managers/kin/BMKinManager.as:192
+## showBoughtBanner (упоминаний 3)
+screens/shop/BMShopItemViewData.as:117: public var showBoughtBanner:Boolean = false;
+   managers/shop/BMShopManager.as:2017, screens/shop/BMShopItemView.as:233, screens/shop/BMShopItemViewData.as:117
+## showCallToActionBadge (упоминаний 2)
+managers/raid/BMRaidData.as:175: public function get showCallToActionBadge() : Boolean
+   managers/raid/BMRaidData.as:175, screens/mainMenu/BMScreenMainMenu.as:237
+## showClanBoss (упоминаний 7)
+screens/worldMap/BMScreenMissionWorldMap.as:2270: private function get showClanBoss() : Boolean
+   screens/worldMap/BMScreenMissionWorldMap.as:353, screens/worldMap/BMScreenMissionWorldMap.as:665, screens/worldMap/BMScreenMissionWorldMap.as:1118, screens/worldMap/BMScreenMissionWorldMap.as:2270, screens/worldMap/BMScreenMissionWorldMap.as:2285, screens/worldMap/BMScreenMissionWorldMap.as:2302, screens/worldMap/BMScreenMissionWorldMap.as:2363
+## showClanBossPointer (упоминаний 3)
+screens/worldMap/BMScreenMissionWorldMap.as:2283: private function get showClanBossPointer() : Boolean
+   screens/worldMap/BMScreenMissionWorldMap.as:2283, screens/worldMap/BMScreenMissionWorldMap.as:2322, screens/worldMap/BMScreenMissionWorldMap.as:2381
+## showCloseAnimation (упоминаний 3)
+screens/BMScreenBlack.as:15: private var showCloseAnimation:Boolean;
+   screens/BMScreenBlack.as:15, screens/BMScreenBlack.as:98, screens/BMScreenBlack.as:133
+## showExtraValueBanner (упоминаний 6)
+screens/buyStarterPack/BMScreenBuyStarterPack.as:84: public static function get showExtraValueBanner() : Boolean
+   screens/buyStarterPack/BMBuyStarterPackScreenChooser.as:88, screens/buyStarterPack/BMBuyStarterPackScreenChooser.as:96, screens/buyStarterPack/BMScreenBuyStarterPack.as:84, screens/buyStarterPack/BMScreenBuyStarterPack.as:87, screens/buyStarterPack/BMScreenBuyStarterPack.as:155, screens/shop/BMShopItemView.as:208
+## showMythicalsStats (упоминаний 5)
+managers/BMDataManager.as:471: public var showMythicalsStats:Boolean = true;
+   managers/BMDataManager.as:471, managers/BMDataManager.as:5724, managers/BMSocketManager.as:5354, managers/BMSocketManager.as:5356, managers/BMSocketManager.as:5358
+## showOpenAnimation (упоминаний 3)
+screens/BMScreenBlack.as:17: private var showOpenAnimation:Boolean;
+   screens/BMScreenBlack.as:17, screens/BMScreenBlack.as:99, screens/BMScreenBlack.as:179
+## showStarterPackAfterMissionLoss (упоминаний 3)
+managers/BMDataManager.as:319: public var showStarterPackAfterMissionLoss:Boolean = false;
+   managers/BMDataManager.as:319, managers/BMSocketManager.as:5385, screens/missionBaseMap/BMScreenMissionBaseMap.as:4328
+## showTwoRewardsInOneRow (упоминаний 3)
+screens/missionDifficulty/BMScreenMissionDifficulty.as:383: private function get showTwoRewardsInOneRow() : Boolean
+   screens/missionDifficulty/BMScreenMissionDifficulty.as:383, screens/missionDifficulty/BMScreenMissionDifficulty.as:402, screens/missionDifficulty/BMScreenMissionDifficulty.as:451
+## specialUser (упоминаний 13)
+managers/BMDataManager.as:927: public var specialUser:Boolean = false;
+   managers/BMDataManager.as:927, managers/BMDataManager.as:1791, managers/BMDataManager.as:1800, managers/BMDataManager.as:1802, managers/BMSocketManager.as:5056, managers/BMSocketManager.as:5078, screens/BMScreenBattleInterfaceEmotes.as:146, screens/BMScreenBattleOptions.as:248
+## supersonic_useRewardedVideosMobile (упоминаний 5)
+managers/BMDataManager.as:357: public var supersonic_useRewardedVideosMobile:Boolean = false;
+   managers/BMDataManager.as:357, managers/BMSocketManager.as:5208, managers/BMSocketManager.as:5209, managers/BMSocketManager.as:5211, managers/BMSocketManager.as:5213
+## tauntBossesOnCampaignMapEnabled (упоминаний 3)
+managers/singlePlayer/BMSinglePlayerManager.as:1497: public function get tauntBossesOnCampaignMapEnabled() : Boolean
+   managers/singlePlayer/BMSinglePlayerManager.as:1486, managers/singlePlayer/BMSinglePlayerManager.as:1497, screens/worldMap/BMScreenMissionWorldMap.as:1017
+## termsOfUseChecked (упоминаний 5)
+screens/BMScreenRegister.as:85: public var termsOfUseChecked:Boolean;
+   screens/BMScreenRegister.as:85, screens/BMScreenRegister.as:158, screens/BMScreenRegister.as:169, screens/BMScreenRegister.as:231, screens/BMScreenRegister.as:237
+## useAnimations (упоминаний 19)
+screens/missionBaseMap/BMScreenMissionBaseMap.as:716: private function get useAnimations() : Boolean
+   screens/missionBaseMap/BMScreenMissionBaseMap.as:716, screens/missionBaseMap/BMScreenMissionBaseMap.as:882, screens/missionBaseMap/BMScreenMissionBaseMap.as:1545, screens/missionBaseMap/BMScreenMissionBaseMap.as:1832, screens/missionBaseMap/BMScreenMissionBaseMap.as:2138, screens/missionBaseMap/BMScreenMissionBaseMap.as:2152, screens/missionBaseMap/BMScreenMissionBaseMap.as:2370, screens/missionBaseMap/BMScreenMissionBaseMap.as:2565
+## useCampaignChat (упоминаний 10)
+managers/chat/BMChatData.as:637: public function get useCampaignChat() : Boolean
+   managers/BMDataManager.as:4488, managers/chat/BMChatData.as:613, managers/chat/BMChatData.as:637, managers/chat/BMChatData.as:647, screens/BMScreenBattleInterfaceBottom.as:2719, screens/BMScreenBattleInterfaceBottom.as:3047, screens/missionBaseMap/BMScreenMissionBaseMap.as:605, screens/missionBaseMap/BMScreenMissionBaseMap.as:3137
+## useCharge (упоминаний 6)
+managers/BMComputerManager.as:73: private var useCharge:Boolean;
+   managers/BMComputerManager.as:73, managers/BMComputerManager.as:239, managers/BMComputerManager.as:486, managers/BMComputerManager.as:922, managers/BMComputerManager.as:1026, managers/BMComputerManager.as:1041
+## useChatBlocks (упоминаний 5)
+managers/chat/BMChatData.as:86: public var useChatBlocks:Boolean = false;
+   managers/BMSocketManager.as:5219, managers/BMSocketManager.as:5221, managers/BMSocketManager.as:5223, managers/chat/BMChatData.as:86, screens/BMScreenMenuMultiPlayerInspect.as:499
+## useChatRank1Channels (упоминаний 5)
+managers/chat/BMChatData.as:94: public var useChatRank1Channels:Boolean = false;
+   managers/BMSocketManager.as:5331, managers/BMSocketManager.as:5332, managers/BMSocketManager.as:5334, managers/BMSocketManager.as:5336, managers/chat/BMChatData.as:94
+## useClientIsAlive (упоминаний 4)
+managers/BMDataManager.as:443: public var useClientIsAlive:Boolean = false;
+   managers/BMDataManager.as:443, managers/BMSocketManager.as:5226, managers/BMSocketManager.as:5228, managers/BMSocketManager.as:5230
+## useCraftMythicals (упоминаний 1)
+managers/BMDataManager.as:843: public var useCraftMythicals:Boolean = false;
+   managers/BMDataManager.as:843
+## useDamageDecals (упоминаний 4)
+mobiles/BMMechView.as:456: public var useDamageDecals:Boolean = false;
+   mobiles/BMMechView.as:456, mobiles/BMMechView.as:3845, mobiles/BMMechView.as:3987, screens/BMScreenBattle.as:9380
+## useDecals (упоминаний 3)
+managers/BMDataManager.as:439: public var useDecals:Boolean = true;
+   managers/BMDataManager.as:439, mobiles/BMMechView.as:3845, mobiles/BMMechView.as:3987
+## useEXOrderFunctions (упоминаний 5)
+managers/BMAndroidStoreKitManager.as:126: private function get useEXOrderFunctions() : Boolean
+managers/BMDataManager.as:6788: private function get useEXOrderFunctions() : Boolean
+   managers/BMAndroidStoreKitManager.as:126, managers/BMAndroidStoreKitManager.as:247, managers/BMAndroidStoreKitManager.as:368, managers/BMDataManager.as:6788, managers/BMDataManager.as:6797
+## useExtraMusicTracksForMobile (упоминаний 4)
+managers/BMDataManager.as:701: public var useExtraMusicTracksForMobile:Boolean = false;
+   managers/BMDataManager.as:701, managers/BMSocketManager.as:5261, managers/BMSocketManager.as:5263, managers/BMSocketManager.as:5265
+## useFreeItemBoxes (упоминаний 3)
+managers/BMDataManager.as:837: public var useFreeItemBoxes:Boolean = false;
+   managers/BMDataManager.as:837, managers/BMSocketManager.as:5855, managers/BMSocketManager.as:5858
+## useGiftSystem (упоминаний 4)
+managers/BMDataManager.as:941: public var useGiftSystem:Boolean = false;
+   managers/BMDataManager.as:941, managers/BMSocketManager.as:5183, managers/BMSocketManager.as:5185, managers/BMSocketManager.as:5192
+## useGoldReward (упоминаний 2)
+screens/clan/BMScreenClanBoss.as:232: private function get useGoldReward() : Boolean
+   screens/clan/BMScreenClanBoss.as:232, screens/clan/BMScreenClanBoss.as:314
+## useGooglePlayTempButtons (упоминаний 3)
+managers/BMDataManager.as:1023: public var useGooglePlayTempButtons:Boolean = false;
+   managers/BMDataManager.as:1023, managers/BMDataManager.as:1705, managers/BMDataManager.as:1819
+## useHarpoon (упоминаний 6)
+managers/BMComputerManager.as:75: private var useHarpoon:Boolean;
+   managers/BMComputerManager.as:75, managers/BMComputerManager.as:231, managers/BMComputerManager.as:487, managers/BMComputerManager.as:925, managers/BMComputerManager.as:1027, managers/BMComputerManager.as:1041
+## useHeatBombExplosionOnDeath (упоминаний 4)
+mobiles/BMMechBattleData.as:100: public var useHeatBombExplosionOnDeath:Boolean = false;
+   mobiles/BMMechBattleData.as:100, mobiles/BMMechBattleData.as:1134, screens/BMScreenBattle.as:9634, screens/BMScreenBattle.as:9719
+## useHiddenBaseMap (упоминаний 38)
+managers/BMDataManager.as:9163: public function get useHiddenBaseMap() : Boolean
+   managers/BMDataManager.as:4485, managers/BMDataManager.as:6706, managers/BMDataManager.as:9152, managers/BMDataManager.as:9163, managers/BMDataManager.as:11930, managers/BMScreensManager.as:5883, managers/singlePlayer/BMSinglePlayerManager.as:807, managers/singlePlayer/BMSinglePlayerManager.as:1534
+## useIconTabs (упоминаний 7)
+managers/shop/BMShopManager.as:2427: public function get useIconTabs() : Boolean
+   managers/shop/BMShopManager.as:2427, managers/shop/BMShopManager.as:2437, screens/shop/BMScreenGlobalShop.as:371, screens/shop/BMScreenGlobalShop.as:385, screens/shop/BMScreenGlobalShop.as:434, screens/shop/BMScreenGlobalShop.as:442, screens/shop/BMScreenGlobalShop.as:484
+## useItemComparisonOnInventoryItemClick (упоминаний 2)
+managers/BMDataManager.as:1015: public var useItemComparisonOnInventoryItemClick:Boolean = false;
+   managers/BMDataManager.as:1015, mobiles/itemComparison/BMItemComparisonPanel.as:339
+## useItemComparisonOnMechItemRollOver (упоминаний 1)
+managers/BMDataManager.as:1017: public var useItemComparisonOnMechItemRollOver:Boolean = true;
+   managers/BMDataManager.as:1017
+## useKit (упоминаний 26)
+managers/BMComputerManager.as:65: private var useKit:Boolean;
+   managers/BMComputerManager.as:65, managers/BMComputerManager.as:227, managers/BMComputerManager.as:368, managers/BMComputerManager.as:484, managers/BMComputerManager.as:574, managers/BMComputerManager.as:578, managers/BMComputerManager.as:585, managers/BMComputerManager.as:590
+## useLanguages (упоминаний 5)
+managers/BMDataManager.as:903: public var useLanguages:Boolean = true;
+   managers/BMDataManager.as:903, managers/BMDataManager.as:12493, screens/BMScreenProfileOptions.as:252, screens/BMScreenWelcomeBackground.as:138, screens/newEconomyGoldConvertion/BMScreenNewEconomyGoldConvertion.as:267
+## useLegsAnimation (упоминаний 2)
+mobiles/BMMapMech.as:344: private function get useLegsAnimation() : Boolean
+   mobiles/BMMapMech.as:344, mobiles/BMMapMech.as:666
+## useLegsShadow (упоминаний 98)
+mobiles/BMMechView.as:454: public var useLegsShadow:Boolean = false;
+   mobiles/BMMechBattleData.as:1199, mobiles/BMMechView.as:454, mobiles/BMMechView.as:630, mobiles/BMMechView.as:1059, mobiles/BMMechView.as:1082, mobiles/BMMechView.as:1186, mobiles/BMMechView.as:1515, mobiles/BMMechView.as:2005
+## useMechsShop (упоминаний 12)
+managers/shop/BMShopManager.as:2435: public function get useMechsShop() : Boolean
+   managers/shop/BMShopManager.as:2119, managers/shop/BMShopManager.as:2350, managers/shop/BMShopManager.as:2359, managers/shop/BMShopManager.as:2368, managers/shop/BMShopManager.as:2382, managers/shop/BMShopManager.as:2391, managers/shop/BMShopManager.as:2400, managers/shop/BMShopManager.as:2410
+## useMultipleMechsKitsFix (упоминаний 11)
+managers/BMDataManager.as:483: public var useMultipleMechsKitsFix:Boolean = false;
+   managers/BMDataManager.as:483, managers/BMSocketManager.as:5362, managers/BMSocketManager.as:5363, managers/BMSocketManager.as:5365, managers/BMSocketManager.as:5367, screens/BMScreenBattleInterfaceBottom.as:347, screens/BMScreenBattleInterfaceBottom.as:1533, screens/BMScreenBattleInterfaceBottom.as:1697
+## useNameChange (упоминаний 6)
+managers/BMDataManager.as:893: public var useNameChange:Boolean = false;
+   managers/BMDataManager.as:893, managers/BMSocketManager.as:5344, managers/BMSocketManager.as:5345, managers/BMSocketManager.as:5347, managers/BMSocketManager.as:5349, screens/BMScreenProfileInfo.as:266
+## useNoConnectionMode (упоминаний 8)
+managers/BMDataManager.as:237: public var useNoConnectionMode:Boolean = false;
+   managers/BMDataManager.as:237, managers/BMScreensManager.as:1295, managers/BMSessionManager.as:107, managers/BMSessionManager.as:176, screens/BMScreenConfirmation.as:2212, screens/BMScreenRegisterOffer.as:198, screens/BMScreenWelcomeNewExisting.as:229, screens/BMScreenWelcomeNewExisting.as:240
+## usePerks (упоминаний 2)
+managers/BMDataManager.as:633: public var usePerks:Boolean = false;
+   managers/BMDataManager.as:633, managers/BMDataManager.as:1821
+## usePersonaly (упоминаний 4)
+managers/BMDataManager.as:703: public var usePersonaly:Boolean = false;
+   managers/BMDataManager.as:703, managers/BMSocketManager.as:5269, managers/BMSocketManager.as:5271, managers/BMSocketManager.as:5273
+## useRateBox (упоминаний 5)
+managers/BMDataManager.as:933: public var useRateBox:Boolean = false;
+   managers/BMDataManager.as:933, managers/BMSocketManager.as:5372, managers/BMSocketManager.as:5374, managers/BMSocketManager.as:5376, screens/BMScreenWelcomeBackground.as:742
+## useSilverBoxesForGifts (упоминаний 4)
+managers/BMDataManager.as:957: public var useSilverBoxesForGifts:Boolean = false;
+   managers/BMDataManager.as:957, managers/BMSocketManager.as:5201, managers/BMSocketManager.as:5203, managers/BMSocketManager.as:5205
+## useSounds (упоминаний 9)
+screens/missionBaseMap/BMScreenMissionBaseMap.as:721: private function get useSounds() : Boolean
+   screens/missionBaseMap/BMScreenMissionBaseMap.as:721, screens/missionBaseMap/BMScreenMissionBaseMap.as:2376, screens/missionBaseMap/BMScreenMissionBaseMap.as:2644, screens/missionBaseMap/BMScreenMissionBaseMap.as:2687, screens/missionBaseMap/BMScreenMissionBaseMap.as:2762, screens/missionBaseMap/BMScreenMissionBaseMap.as:3126, screens/missionBaseMap/BMScreenMissionBaseMap.as:3561, screens/missionBaseMap/BMScreenMissionBaseMap.as:3802
+## useStomp (упоминаний 7)
+managers/BMComputerManager.as:77: private var useStomp:Boolean;
+   managers/BMComputerManager.as:77, managers/BMComputerManager.as:204, managers/BMComputerManager.as:488, managers/BMComputerManager.as:757, managers/BMComputerManager.as:760, managers/BMComputerManager.as:1041, managers/BMComputerManager.as:1049
+## useTeleport (упоминаний 6)
+managers/BMComputerManager.as:69: private var useTeleport:Boolean;
+   managers/BMComputerManager.as:69, managers/BMComputerManager.as:235, managers/BMComputerManager.as:485, managers/BMComputerManager.as:919, managers/BMComputerManager.as:1025, managers/BMComputerManager.as:1041
+## userAutopilot (упоминаний 21)
+managers/BMComputerManager.as:43: private var userAutopilot:Boolean;
+managers/BMDataManager.as:907: public var userAutopilot:Boolean = false;
+   managers/BMComputerManager.as:43, managers/BMComputerManager.as:149, managers/BMComputerManager.as:157, managers/BMComputerManager.as:393, managers/BMComputerManager.as:474, managers/BMDataManager.as:907, managers/BMDataManager.as:11950, managers/BMDataManager.as:11959
+## userDeclinedRatingForThisSession (упоминаний 3)
+managers/BMDataManager.as:789: public var userDeclinedRatingForThisSession:Boolean = false;
+   managers/BMDataManager.as:789, managers/BMDataManager.as:13345, screens/BMScreenWelcomeBackground.as:747
+## userWasOfferedToEnableBaseBuilding (упоминаний 4)
+managers/BMDataManager.as:12555: public function get userWasOfferedToEnableBaseBuilding() : Boolean
+   managers/BMDataManager.as:12555, managers/BMDataManager.as:12572, managers/basebuilding/BMBaseBuildingManager.as:674, managers/basebuilding/BMBaseBuildingManager.as:676
+## usernameFilledFromRegisterScreen (упоминаний 5)
+screens/BMScreenWelcomeLogin.as:91: public var usernameFilledFromRegisterScreen:Boolean = false;
+   screens/BMScreenRegister.as:319, screens/BMScreenRegister.as:357, screens/BMScreenWelcomeLogin.as:91, screens/BMScreenWelcomeLogin.as:260, screens/BMScreenWelcomeLogin.as:283
+## waitingToShowAdvertisement (упоминаний 4)
+managers/BMDataManager.as:1269: private var waitingToShowAdvertisement:Boolean = false;
+   managers/BMDataManager.as:1269, managers/BMDataManager.as:4515, managers/BMDataManager.as:13139, managers/BMDataManager.as:13143
