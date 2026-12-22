@@ -1,0 +1,23 @@
+== /tmp/apkbuild/patch_code_apk.py
+правка languages[0]: мест 1
+правка doLogIn (вход без сервера): 1
+правка cacheAsBitmapMatrix: мест 0
+правка перетаскивания в мастерской: 1
+== scripts/patch_unlock.py
+правка замка слотов корпуса, ног и дрона: 1
+правка регистрации после обучения: 1
+правка силы бота в кампании: 1
+== scripts/patch_trace.py
+метки мастерской: 11 ['onInventoryItemDown', 'dragItem', 'dropItemAtClosestEquipment', 'equipItem', 'refreshAfterEquip', 'onInventoryItemUp', 'onSlotUp', 'onMechItemHitAreaUp', 'onDragItemHitAreaUp', 'onDragMouseLeave', 'stopDraggingItem']
+== tools/local_campaign.py
+Traceback (most recent call last):
+  File "/home/runner/work/mech-project/mech-project/tools/local_campaign.py", line 313, in <module>
+    build(Path(OUT_SWF))
+    ~~~~~^^^^^^^^^^^^^^^
+  File "/home/runner/work/mech-project/mech-project/tools/local_campaign.py", line 299, in build
+    data = data[:start]+patch(data[start:])
+                        ~~~~~^^^^^^^^^^^^^^
+  File "/home/runner/work/mech-project/mech-project/tools/local_campaign.py", line 40, in patch
+    raise ValueError("Unexpected client ABC. Check the build order and offsets.")
+ValueError: Unexpected client ABC. Check the build order and offsets.
+apk_exit=1
