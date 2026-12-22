@@ -70,9 +70,10 @@ tutorial_exit=0
 отправка на сервер отключена: 1
 isDisconnected всегда false (автобой): 1
 features_exit=0
-/home/runner/work/mech-project/mech-project/flex/admin.swf (14009 bytes)
+/home/runner/work/mech-project/mech-project/flex/admin.swf (16083 bytes)
 LocalHangar: buttons + local mech order
 LocalQuests: load + claim
+LocalShop: stock + catalog + paid + free
 LocalBase: menu + 7 actions
 база вшита: 1
 base_exit=0
