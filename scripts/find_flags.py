@@ -1,36 +1,27 @@
-"""Ищет переключатели функций, которые без сервера остаются выключенными.
-
-Печатает каждую функцию, где читаются generalSettings или объявлены нужные
-переключатели, и все записи в эти переключатели.
-"""
+"""Все обращения к getGeneralSetting и то, что управляет автобоем, скоростью и сравнением."""
 import os
 import re
 
 BASE = "extracted/bmmClientCC/scripts/net/battleMechsMulti/"
 FUNC = re.compile(r"\s*(override\s+)?(public|private|protected|internal)\b.*\bfunction\b")
-WANT = re.compile(r"generalSettings|function get (newVisualEffects|useIconTabs|useMechsShop|shouldForceDoubleSpeed|areActionsAllowed)\b|"
-                  r"_useMissionGameplayImprovements\s*=|useItemComparison\w*\s*=|BMAutoplayAndGameSpeedPanel\(|"
-                  r"\.(autoplay|gameSpeed|speedPanel)\w*\.visible|_show(OnlyDiff|NextVal)\s*=")
+LINE = re.compile(r"getGeneralSetting\(|[Aa]utoplayAndGameSpeed\w*(\.visible|\s*=)|useItemComparison|BMItemComparisonPanel\.|"
+                  r"showItemComparison|useDetailedStats|detailedStats", re.I)
+BODY = re.compile(r"function (useMissionGameplayImprovements|refreshAutoplayAndGameSpeed\w*)\b")
 
 for root, _, names in os.walk(BASE):
     for n in sorted(names):
         if not n.endswith(".as"):
             continue
         path = os.path.join(root, n)
+        short = path[len(BASE):]
         body = open(path, encoding="utf-8", errors="replace").read().split("\n")
-        done = -1
+        func = ""
         for i, line in enumerate(body):
-            if i <= done or not WANT.search(line):
-                continue
-            start = i
-            while start > max(0, i - 40) and not FUNC.match(body[start]):
-                start -= 1
-            end = i + 1
-            while end < min(len(body), start + 30) and not FUNC.match(body[end]):
-                end += 1
-            end = max(end, i + 3)
-            print("##### %s %d" % (path[len(BASE):], start + 1))
-            for k in range(start, min(end, len(body))):
-                if body[k].strip() not in ("", "{", "}"):
-                    print("%d: %s" % (k + 1, body[k].strip()[:170]))
-            done = end - 1
+            if FUNC.match(line):
+                func = line.strip()[:90]
+            if BODY.search(line):
+                for k in range(i, min(i + 25, len(body))):
+                    if body[k].strip() not in ("", "{", "}"):
+                        print("ТЕЛО %s:%d: %s" % (short, k + 1, body[k].strip()[:170]))
+            elif LINE.search(line) and not line.lstrip().startswith("import"):
+                print("%s:%d [%s] %s" % (short, i + 1, func, line.strip()[:150]))
