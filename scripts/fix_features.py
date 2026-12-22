@@ -221,7 +221,8 @@ def patch(abc):
     if len(found) != 1:
         raise ValueError("generalSettings: %s" % found)
 
-    loader_name = find(names, every, CALL, loader)[1]
+    # Имя метода берём из таблицы класса: в коде клиента reconnect может никто не вызывать.
+    loader_name = classes[SM][loader][0]
     start, end, header, code, rest = read(abc, DM, 'initializeLocalMode')
     if code[:2] != b'\xd0\x30' or code[-1:] != b'\x47' or rest[:1] != b'\x00':
         raise ValueError("Неожиданный initializeLocalMode")
