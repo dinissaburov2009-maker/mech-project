@@ -43,6 +43,56 @@ public class MechAdmin extends Sprite {
     private static const PKG:String = "net.battleMechsMulti.managers.";
     private static var inst:MechAdmin;
 
+    // Compact rows: fuel, low gold, high gold, XP, first clear tokens.
+    private static const CAMPAIGN:String=__CAMPAIGN__;
+    private static var missions:Object;
+    private static const BOX_PERIOD:int=__BOX_PERIOD__;
+    private static const BOX_LIMIT:int=__BOX_LIMIT__;
+    private static const GEAR:String=__GEAR__;
+    private static var matched:int=0;
+    private static function applyGear(data:Object):void {
+        var specs:Object=JSON.parse(GEAR);
+        var seen:Object={};
+        for each (var part:Object in data.itemsDB) {
+            if (!part || !part.fullName) continue;
+            var key:String=String(part.fullName).toLowerCase().replace(/[^a-z0-9]/g,"");
+            if (!specs.hasOwnProperty(key)) continue;
+            var rule:Array=specs[key];
+            if (rule.length==1 && part.type=="torso") {
+                if (part.weight<=0) part.weight=rule[0];
+                if (part.weight==rule[0]) seen[key]=true;
+            } else if (rule.length==4 && part.specialStatus==10 &&
+                       (part.type=="sideWeapon" || part.type=="topWeapon")) {
+                if (part.damageBase==rule[0] && part.damageBase+part.damageAddon==rule[1]) {
+                    part.damageBase=rule[2]; part.damageAddon=rule[3]-rule[2];
+                }
+                if (part.damageBase==rule[2] && part.damageBase+part.damageAddon==rule[3]) seen[key]=true;
+            }
+        }
+        matched=0;
+        for (var k:String in seen) matched++;
+    }
+    public static function campaignValue(field:int, story:int=-1, location:int=-1, mode:int=0):uint {
+        var row:Array;
+        try {
+            if (!missions) missions=JSON.parse(CAMPAIGN);
+            if (story<0) {
+                var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+                mode=dm.myProfile.currentMissionMode;
+                story=dm.myProfile.currentStoryID;
+                location=dm.singlePlayerM.currentMissionDB.locationID;
+            }
+            if (missions[story] && missions[story][location]) row=missions[story][location][mode];
+        } catch (e:Error) { trace("Mission lookup",e.message); }
+        if (!row) {
+            var gold:int=1800+900*mode;
+            row=[2+mode,gold,gold,75+35*mode,5];
+        }
+        // No server roll weights in the recording. Only sample inside known bounds.
+        if (field==5) return row[1]+Math.floor(Math.random()*(row[2]-row[1]+1));
+        return row[field];
+    }
+
     private static const QUESTS:String = __LOCAL_QUESTS__;
     private static var questDisk:SharedObject;
     private static var syncing:Boolean;
@@ -133,15 +183,15 @@ public class MechAdmin extends Sprite {
         if (!boxDisk) boxDisk=SharedObject.getLocal("mechOfflineBoxes1");
         var d:Object=boxDisk.data;
         var now:Number=Math.floor(new Date().time/1000);
-        var period:int=dm.secondsForFreeItemBox;
-        if (period<=0) { period=14400; dm.secondsForFreeItemBox=period; }
+        var period:int=BOX_PERIOD;
+        dm.secondsForFreeItemBox=period;
         if (!d.hasOwnProperty("count")) { d.count=1; d.next=now+period; d.bought=0; }
         if (now>=d.next) {
             var steps:int=1+int((now-d.next)/period);
-            d.count=Math.min(2,d.count+steps);
+            d.count=Math.min(BOX_LIMIT,d.count+steps);
             d.next+=steps*period;
         }
-        if (d.count>=2) d.next=now+period;
+        if (d.count>=BOX_LIMIT) d.next=now+period;
         dm.myProfile.freeItemBoxes=d.count;
         dm.myProfile.gotFreeItemBox=dm.currentTime+d.next-now-period;
         dm.myProfile.itemBoxesBought_guest=Math.max(dm.myProfile.itemBoxesBought_guest,d.bought);
@@ -247,6 +297,7 @@ public class MechAdmin extends Sprite {
             // initialize() can hide the buttons before offline settings arrive.
             var playing:Boolean = !Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive();
             if (playing) { shop(14,menu,0,0); quests(menu); }
+            try { applyGear(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance()); } catch (gearError:Error) { trace(gearError.message); }
             menu.mcClanButton.visible=playing;
             menu.mcRaidButton.visible=playing;
             if (!playing) menu.mcRaidBadge.visible=false;
@@ -423,7 +474,7 @@ public class MechAdmin extends Sprite {
         var diag:String = "";
         try {
             var bm:Object = dm.baseBuildingManager;
-            diag = "BASE flag=" + dm.getGeneralSetting("enableBaseBuilding", 0)
+            diag = "Gear "+matched+"/5 BASE flag=" + dm.getGeneralSetting("enableBaseBuilding", 0)
                 + " count=" + bm.state.getPositionsWithStructures().length
                 + " enabled=" + bm.isEnabled;
             diag += " HQmax=" + bm.db.getStructureMaxLevel(1);
@@ -490,7 +541,7 @@ public class MechAdmin extends Sprite {
         found = [];
         for each (var d:Object in db) {
             var name:String = "";
-            try { name = String(d.name); } catch (e:Error) {}
+            try { name = String(d.fullName); } catch (e:Error) {}
             var line:String = d.itemID + "  " + name + "  [" + d.type + "]";
             try { line += " ур." + d.level; } catch (f:Error) {}
             if (line.toLowerCase().indexOf(query) >= 0) found.push({id: d.itemID, label: line, item: d});
@@ -563,14 +614,59 @@ public class MechAdmin extends Sprite {
 
 def compile_admin():
     with open('original_server_data.json', encoding='utf-8-sig') as f:
-        table = json.load(f)['experience']
+        reference = json.load(f)
+        table = reference['experience']
     levels = [table[k] for k in sorted(table, key=int)]
     work = tool['WORK']
     os.makedirs(work + '/admin', exist_ok=True)
     source = work + '/admin/MechAdmin.as'
     with zipfile.ZipFile("reports/capture.zip") as capture:
         initial = json.loads(capture.read("original_capture_clean.json").decode("utf-8-sig"))["initial"]
-    rules = initial["general"]["baseBuildingDB"]
+    general = initial["general"]
+    rules = general["baseBuildingDB"]
+    if initial["experience"] != table:
+        raise ValueError("XP tables diverged")
+    campaign = {}
+    disputed = []
+    for group in ('0','1','3'):
+        campaign[group] = {}
+        for location, variants in general["campaignMissionsData"][group].items():
+            rows = []
+            for index, row in enumerate(variants):
+                other = reference["campaignMissionsData"][group][location][index]
+                lo, hi = row["min"], row["max"]
+                if row != other:
+                    if {k for k in row if row[k]!=other[k]} != {"max"}:
+                        raise ValueError("New campaign conflict")
+                    disputed.append((group,location,index))
+                    hi = lo
+                if lo["xp"] != hi["xp"] or lo["gold"] > hi["gold"]:
+                    raise ValueError("Review payout range")
+                rows.append([row["battleCreditsCost"],lo["gold"],hi["gold"],lo["xp"],row["firstClearRewardTokens"]])
+            if len(rows)!=3:
+                raise ValueError("Missing difficulty")
+            campaign[group][location]=rows
+    count = sum(len(v)*3 for v in campaign.values())
+    if count!=1458 or len(disputed)!=7:
+        raise ValueError("Review mission coverage")
+    gear = {}
+    for item in json.loads(Path("data/items.json").read_text(encoding="utf-8"))["items"]:
+        name = item["name"]
+        key = name.lower().replace(" ","")
+        damage = {"Cockpit Burner":("expDmg",417,669),"Cockpit Electrocuter":("eleDmg",473,703),"DustMaker":("phyDmg",126,225)}
+        if name in damage:
+            stat,low,high = damage[name]
+            gear[key] = [low,high,*item["divine"][stat]]
+        elif name in ("Hollow Cyber Armor","Fractured Cyber Armor"):
+            gear[key] = [item["mythical"]["weight"]]
+    if len(gear)!=5 or (general["secondsForFreeItemBox"],general["maxFreeItemBoxes"])!=(21600,2):
+        raise ValueError("Review equipment or box settings")
+    def literal(value):
+        return json.dumps(json.dumps(value,separators=(',',':')))
+    source_text = (ADMIN.replace("__CAMPAIGN__",literal(campaign)).replace("__GEAR__",literal(gear))
+                   .replace("__BOX_PERIOD__",str(general["secondsForFreeItemBox"]))
+                   .replace("__BOX_LIMIT__",str(general["maxFreeItemBoxes"])))
+    print("Stage17.1: missions",count,"min-only",len(disputed),"gear",len(gear),"box",general["secondsForFreeItemBox"])
     boxes = [row for row in initial["gachaMachinesData"] if row["gachaMachineID"] in (2,5)]
     if {b["gachaMachineID"]: b["costTokens"] for b in boxes} != {2:75,5:335}:
         raise ValueError("Unexpected shop catalog")
@@ -583,7 +679,7 @@ def compile_admin():
     local = Path("scripts/LocalBase.as").read_text(encoding="utf-8")
     Path(work + "/admin/LocalBase.as").write_text(
         local.replace("__BASE_RULES__", json.dumps(json.dumps(rules, separators=(",", ":")))), encoding="utf-8")
-    Path(source).write_text(ADMIN.replace('__LOCAL_BOXES__',json.dumps(json.dumps(boxes,separators=(',',':')))).replace('__LEVELS__', json.dumps(levels)).replace('__LOCAL_QUESTS__', json.dumps(json.dumps(quests,separators=(',',':')))), encoding='utf-8')
+    Path(source).write_text(source_text.replace('__LOCAL_BOXES__',json.dumps(json.dumps(boxes,separators=(',',':')))).replace('__LEVELS__', json.dumps(levels)).replace('__LOCAL_QUESTS__', json.dumps(json.dumps(quests,separators=(',',':')))), encoding='utf-8')
     if not os.path.isdir(tool['SDK']):
         tool['fetch'](tool['SDK_URLS'], work + '/sdk.tar.gz')
         tarfile.open(work + '/sdk.tar.gz').extractall(work)
@@ -600,56 +696,12 @@ def compile_admin():
     return [tool['abc_tag'](c, d) for c, _, d in tags if c in (72, 82)]
 
 
-def add_names(abc):
-    """Дописывает в пулы имена MechAdmin и start (публичные). Возвращает их номера."""
-    r = game.Reader(abc, 4)
-    for _ in range(2):
-        r.many(max(r.u() - 1, 0))
-    doubles = max(r.u() - 1, 0)
-    r.p += 8 * doubles
-
-    str_at = r.p
-    strings = max(r.u(), 1)
-    str_data = r.p
-    for _ in range(strings - 1):
-        size = r.u()
-        r.p += size
-    str_end = r.p
-    for _ in range(max(r.u() - 1, 0)):  # namespaces
-        r.byte()
-        r.u()
-    for _ in range(max(r.u() - 1, 0)):  # ns sets
-        r.many(r.u())
-    mn_at = r.p
-    count = max(r.u(), 1)
-    mn_data = r.p
-    for _ in range(count - 1):
-        kind = r.byte()
-        if kind in (0x07, 0x0D, 0x09, 0x0E):
-            r.many(2)
-        elif kind in (0x0F, 0x10, 0x1B, 0x1C):
-            r.u()
-        elif kind == 0x1D:
-            r.u()
-            r.many(r.u())
-    mn_end = r.p
-
-    names = game.parse(abc)[0]
-    public = next(v[1] for v in names.values() if v[0] == 7 and v[2] == 'JSON')
-    new_strings = [b'MechAdmin', b'start', b'localBase']
-    added_s = b''.join(game.enc(len(s)) + s for s in new_strings)
-    added_m = b''.join(b'\x07' + game.enc(public) + game.enc(strings + i)
-                       for i in range(len(new_strings)))
-    abc = (abc[:str_at] + game.enc(strings + len(new_strings)) + abc[str_data:str_end] + added_s
-           + abc[str_end:mn_at] + game.enc(count + len(new_strings)) + abc[mn_data:mn_end] + added_m
-           + abc[mn_end:])
-    return abc, count, count + 1
-
-
 def hook(abc):
-    abc, cls, start_name = add_names(abc)
     names, classes, bodies = game.parse(abc)
-    # Redirect the seven base requests only. Leave other sections unchanged.
+    cls, = [i for i,v in names.items() if v[2]=='MechAdmin']
+    if [names[cls+i][2] for i in range(1,4)] != ['start','localBase','campaignValue']:
+        raise ValueError("Missing campaign dispatch")
+    start_name = cls+1
     edits = []
     def method(owner, name):
         start, end, header = bodies[classes[owner][name][1]]
