@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path('tools').resolve()))
 import local_campaign as game
 
-SM, DM = 'BMSocketManager', 'BMDataManager'
+SM, DM, RM = 'BMSocketManager', 'BMDataManager', 'BMRemoteManager'
 SOURCE = 'extracted/bmmClientCC/scripts/net/battleMechsMulti/managers/BMSocketManager.as'
 
 
@@ -145,6 +145,7 @@ def patch(abc):
     names, classes, bodies = game.parse(abc)
     every = [method_code(abc, body[0]) for body in bodies.values()]
     socket = [method_code(abc, bodies[t[1]][0]) for t in classes[SM].values() if t[1] in bodies]
+    remote = [method_code(abc, bodies[t[1]][0]) for t in classes[RM].values() if t[1] in bodies]
     CALL, GET, SET, LEX = (0x46, 0x4f), (0x66,), (0x61, 0x68), (0x60,)
 
     def mn(ops, name, codes=socket):
@@ -199,18 +200,20 @@ def patch(abc):
                 g.exceptions() + drop_exceptions(rest))
 
     # --- initializeLocalMode ---
-    gi = None
+    # У BMSocketManager нет синглтона: его создаёт BMRemoteManager.initialize().
+    # Берём BMRemoteManager.getInstance().socketM.
+    socket_ref = None
     pattern = re.compile(rb'\x60([\x80-\xff]{0,4}[\x00-\x7f])\x46([\x80-\xff]{0,4}[\x00-\x7f])\x00')
     for code in every:
         for m in pattern.finditer(code):
             a, b = (game.Reader(m.group(n), 0).u() for n in (1, 2))
-            if names.get(a, (0, 0, ''))[2] == SM and names.get(b, (0, 0, ''))[2] in ('gi', 'getInstance'):
-                gi = m.group(0)
+            if names.get(a, (0, 0, ''))[2] == RM and names.get(b, (0, 0, ''))[2] == 'getInstance':
+                socket_ref = m.group(0) + b'\x66' + mn(GET, 'socketM', remote)
                 break
-        if gi:
+        if socket_ref:
             break
-    if not gi:
-        raise ValueError('Не найден BMSocketManager.gi()')
+    if not socket_ref:
+        raise ValueError('Не найден BMRemoteManager.getInstance()')
 
     getter = read(abc, DM, 'getGeneralSetting')[3]
     found = [i for i, info in names.items()
@@ -229,7 +232,7 @@ def patch(abc):
     code = code[:at] + b'\xd0' + parsed('levels') + setter + code[at:]
     code = code[:2] + b'\xd0' + parsed('settings') + b'\x61' + game.enc(found[0]) + code[2:-1]
     g = Guarded(len(code), trace, ids)
-    g.step('start', gi + b'\x20' * argc + b'\x4f' + game.enc(loader_name) + game.enc(argc))
+    g.step('start', socket_ref + b'\x20' * argc + b'\x4f' + game.enc(loader_name) + game.enc(argc))
     header[0] = max(header[0], 6 + argc)
     header[3] = max(header[3], header[2] + 2)
     abc = write(abc, start, end, header, code + g.code + b'\x47', g.exceptions() + rest[1:])
