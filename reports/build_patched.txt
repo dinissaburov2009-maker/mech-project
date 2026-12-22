@@ -38,7 +38,7 @@ public class NativeApplication extends EventDispatcher {
 public dynamic class FileStream extends EventDispatcher {
                      ^
 
-/home/runner/work/mech-project/mech-project/flex/stubs.swf (9761 bytes)
+/home/runner/work/mech-project/mech-project/flex/stubs.swf (9760 bytes)
 OK: out/patched.swf вшито блоков: 1 классов: 62
 exit=0
 правка languages[0]: мест 1
@@ -64,12 +64,8 @@ offers_exit=0
 menu_exit=0
 правка отката обучения (имя): 1
 tutorial_exit=0
-настройки из записи сервера: 35 из 76
+настройки из записи сервера: 24 из 76
   + 1v1to2v2transitionRank = 15
-  + adGeos = "AU,AT,BE,CA,HR,CZ,DE,FI,FR,DE,IR,IT,KR,LI,LU,MK,NL,NZ,NO,PL
-  + allowBannersHigh = 0
-  + allowBannersLow = 1
-  + allowMultiplayerCallToAction = 1
   + ascensionGlowEnabled = 1
   + ascensionGlowMinParticleLevel = 0
   + blockLegacyShieldsInCompetitivePlay = 1
@@ -77,10 +73,7 @@ tutorial_exit=0
   + chickenShotChance = 0.005
   + enableAutopilot = 1
   + equipRecommendationMaxLevel = 20
-  + externalLibrarySwfSize = "3KB"
-  + externalLibraryURL = "https://supermechs.com/resources/external/external.zip"
   + fpsToRemoveParticleEffects = 15
-  + improveYourMechStarterPacksData = "{\n\t\t\"offers\":\n\t\t{\n\t\t\t\t\"8000\":{\n\t\t\t\t\t\t
   + itemPROffset = 22
   + maxPlayerLevelToOnlyAllowBoostingEquippedItems = 10
   + maxXPAllowed = 300000001.0
@@ -89,59 +82,14 @@ tutorial_exit=0
   + newVisualEffectsEnabled = 1
   + noneMovableTorsoDataIDs = "BossTorso1,BossTorso2,BossTorso3,BossTorso11,BossTorso12,Bo
   + nukesData = "{\n\t\"minXPLevel\":999,\n\t\"enabledTime\":1750000000,\n\t
-  + pveOnServerRequirements = "{\n\t\"minXPLevelForCampaign\":150,\n\t\"minRaidLevel\":2,\
   + recommendBoostMaterialsMaxLevel = 29
-  + secondsBetweenInterstitialHigh = 300
-  + secondsBetweenInterstitialLow = 150
   + showSingleItemStats = 1
   + snowFlakesData = "{\n   \"startTime\":1516527632,\n   \"durationInDays\":0,\n
   + topRankBattlesMechsPerPlayer = 2
   + useItemComparison = 1
-  + version_externalLibrary = 6800
   + weightOverload = 10
   + weightOverloadHPPenalty = 15
-  позже PvPWinsRequiredSlot19 = 2
-  позже PvPWinsRequiredSlot30 = 3
-  позже PvPWinsRequiredSlot7 = 1
-  позже allowRewardedVideosOnWeb = 1
-  позже androidPurchaseEX = 1
-  позже campaignChaptersReleaseData = "{\"levelRequiredForCampaignMenu\":12,\"storiesData\":{\"0\"
-  позже clanBossCoinsToGoldRewardMultiplier = 200
-  позже clanBossEnabled = 1
-  позже clanBossOnboardingMinXPLevel = 15
-  позже clanWarsData = "{\n  \"minMembersForWar\": 5,\n  \"attackerHPScorePart\": 0
-  позже clanWarsEnabled = 1
-  позже coinHiveTokensPerHash = 2e-05
-  позже currentClanWarDayOfWeek = 2
-  позже currentClanWarID = 391
-  позже enableBaseBuilding = 1
-  позже enableDynamicMissionDifficulty = 1
-  позже eventPriority_Mission_web = 1
-  позже gameOfWhalesAndroidEnabled = 0
-  позже gameOfWhalesEnabled = 0
-  позже gameOfWhalesIOSEnabled = 0
-  позже gameOfWhalesOffersEnabled = 0
-  позже minPlayerLevelForMultipleBoxes = 30
-  позже minPlayerLevelForPvPRewardsCounterInMainMenu = 10
-  позже offerItemBoxExtraCard = 1
-  позже paypalPurchaseEX = 1
-  позже pvpDoubleSpeedRequiredRank = 15
-  позже pvpWinningRewardPredictionEnabled = 1
-  позже raidEnabled = 1
-  позже raidMinLevelForCallToActionBadge = 999
-  позже showClanButtonInMainMenu = 1
-  позже showQuestProgress = 1
-  позже showTauntBossesOnCampaignMap = 1
-  позже showUnclaimedTimedItemBoxes = 1
-  позже specialEventImagesData = "{ \"startTime\":1608855661, \"durationInHours\":48, \"mainM
-  позже use3V3Campaign = 1
-  позже useMechsShop = 1
-  позже useShopIconTabs = 1
-  позже vipTokensPerDay = 25
-  позже webRewardedVideoSupplier = 4
-  позже xpLevelToAutoflipItemBoxCards = 20
-  позже xpLevelToAutoflipItemBoxCardsBelowEpic = 30
-  позже xpLevelToAutoflipItemBoxCardsBelowLegendary = 100
+позже: PvPWinsRequiredSlot19, PvPWinsRequiredSlot30, PvPWinsRequiredSlot7, adGeos, allowBannersHigh, allowBannersLow, allowMultiplayerCallToAction, allowRewardedVideosOnWeb, androidPurchaseEX, campaignChaptersReleaseData, clanBossCoinsToGoldRewardMultiplier, clanBossEnabled, clanBossOnboardingMinXPLevel, clanWarsData, clanWarsEnabled, coinHiveTokensPerHash, currentClanWarDayOfWeek, currentClanWarID, enableBaseBuilding, enableDynamicMissionDifficulty, eventPriority_Mission_web, externalLibrarySwfSize, externalLibraryURL, gameOfWhalesAndroidEnabled, gameOfWhalesEnabled, gameOfWhalesIOSEnabled, gameOfWhalesOffersEnabled, improveYourMechStarterPacksData, minPlayerLevelForMultipleBoxes, minPlayerLevelForPvPRewardsCounterInMainMenu, offerItemBoxExtraCard, paypalPurchaseEX, pveOnServerRequirements, pvpDoubleSpeedRequiredRank, pvpWinningRewardPredictionEnabled, raidEnabled, raidMinLevelForCallToActionBadge, secondsBetweenInterstitialHigh, secondsBetweenInterstitialLow, showClanButtonInMainMenu, showQuestProgress, showTauntBossesOnCampaignMap, showUnclaimedTimedItemBoxes, specialEventImagesData, use3V3Campaign, useMechsShop, useShopIconTabs, version_externalLibrary, vipTokensPerDay, webRewardedVideoSupplier, xpLevelToAutoflipItemBoxCards, xpLevelToAutoflipItemBoxCardsBelowEpic, xpLevelToAutoflipItemBoxCardsBelowLegendary
 отправка на сервер отключена: 1
 isDisconnected всегда false (автобой): 1
 features_exit=0
