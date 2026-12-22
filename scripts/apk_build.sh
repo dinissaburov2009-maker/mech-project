@@ -9,7 +9,10 @@ mkdir -p "$T" out/apk
 cp out/patched.swf "$T/web.swf"
 trap 'cp "$T/web.swf" out/patched.swf' EXIT
 cp raw_assets/bmmClientCC.swf out/patched.swf
-for s in scripts/patch_code.py scripts/patch_unlock.py scripts/patch_trace.py tools/local_campaign.py \
+# В AIR свойство cacheAsBitmapMatrix есть, браузерную замену строки не делаем
+sed 's/abc, c = air_props_fix(abc)$/abc, c = abc, 0/' scripts/patch_code.py > "$T/patch_code_apk.py"
+grep -q 'abc, c = abc, 0' "$T/patch_code_apk.py"
+for s in "$T/patch_code_apk.py" scripts/patch_unlock.py scripts/patch_trace.py tools/local_campaign.py \
          scripts/fix_boss.py scripts/fix_upgrade.py scripts/fix_offers.py scripts/fix_menu.py \
          scripts/fix_tutorial.py scripts/fix_features.py; do
   echo "== $s"
