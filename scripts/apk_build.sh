@@ -72,6 +72,10 @@ with open("out/patched.swf", "wb") as f:
     f.write(b"CWS" + bytes([version]) + struct.pack("<I", len(body) + 8) + zlib.compress(body, 9))
 print("возвращено cacheAsBitmapMatrix:", count)
 EOF
+
+# Админка только для APK. Идёт последней: добавляет в SWF свой блок кода.
+echo "== scripts/fix_admin.py"
+python3 scripts/fix_admin.py
 cp out/patched.swf "$T/game.swf"
 
 # 2) Разбор оригинала
