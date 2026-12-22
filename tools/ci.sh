@@ -29,6 +29,8 @@ fi
 
 # 2в) Опись серверных зависимостей
 python3 scripts/inventory.py > reports/inventory.txt 2>&1
+# 2г) Переключатели функций
+python3 scripts/find_flags.py > reports/flags.txt 2>&1
 
 # 3) Заглушки + out/patched.swf, затем правки байткода
 # playerglobal качаем заранее: raw.githubusercontent иногда отвечает 429
