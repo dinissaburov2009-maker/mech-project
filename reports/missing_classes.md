@@ -412,31 +412,31 @@
     net.battleMechsMulti.mobiles.BMReplayAction:118: "useKit":ACTION_CODE_USE_KIT,
 
 ### ACTION_NAME_ACTIVATE_DRONE
-    net.battleMechsMulti.screens.BMScreenBattle:2422: this.addBattleReportReplayAction(BMReplayAction.createSimpleAction(BMReplayAction.ACTION_NAME_ACTIVATE_DRONE));
-    net.battleMechsMulti.screens.BMScreenBattle:6465: this.addBattleReportReplayAction(BMReplayAction.createSimpleAction(BMReplayAction.ACTION_NAME_ACTIVATE_DRONE));
     net.battleMechsMulti.mobiles.BMReplayAction:46: public static const ACTION_NAME_ACTIVATE_DRONE:String = "activateDrone";
     net.battleMechsMulti.mobiles.BMReplayAction:66: "DA":ACTION_NAME_ACTIVATE_DRONE,
+    net.battleMechsMulti.screens.BMScreenBattle:2422: this.addBattleReportReplayAction(BMReplayAction.createSimpleAction(BMReplayAction.ACTION_NAME_ACTIVATE_DRONE));
+    net.battleMechsMulti.screens.BMScreenBattle:6465: this.addBattleReportReplayAction(BMReplayAction.createSimpleAction(BMReplayAction.ACTION_NAME_ACTIVATE_DRONE));
 
 ### ACTION_NAME_ACTIVATE_SHIELD
-    net.battleMechsMulti.screens.BMScreenBattle:6339: this.addBattleReportReplayAction(BMReplayAction.createSimpleAction(BMReplayAction.ACTION_NAME_ACTIVATE_SHIELD));
     net.battleMechsMulti.mobiles.BMReplayAction:50: public static const ACTION_NAME_ACTIVATE_SHIELD:String = "activateShield";
     net.battleMechsMulti.mobiles.BMReplayAction:68: "SA":ACTION_NAME_ACTIVATE_SHIELD,
+    net.battleMechsMulti.screens.BMScreenBattle:6339: this.addBattleReportReplayAction(BMReplayAction.createSimpleAction(BMReplayAction.ACTION_NAME_ACTIVATE_SHIELD));
 
 ### ACTION_NAME_CHARGE
-    net.battleMechsMulti.screens.BMScreenBattle:2997: if(param1 != BMReplayAction.ACTION_NAME_CHARGE)
-    net.battleMechsMulti.screens.BMScreenBattle:5186: this.addBattleReportReplayAction(BMReplayAction.createSimpleAction(BMReplayAction.ACTION_NAME_CHARGE));
     net.battleMechsMulti.mobiles.BMReplayAction:42: public static const ACTION_NAME_CHARGE:String = "charge";
     net.battleMechsMulti.mobiles.BMReplayAction:64: "CH":ACTION_NAME_CHARGE,
+    net.battleMechsMulti.screens.BMScreenBattle:2997: if(param1 != BMReplayAction.ACTION_NAME_CHARGE)
+    net.battleMechsMulti.screens.BMScreenBattle:5186: this.addBattleReportReplayAction(BMReplayAction.createSimpleAction(BMReplayAction.ACTION_NAME_CHARGE));
 
 ### ACTION_NAME_DEACTIVATE_DRONE
-    net.battleMechsMulti.screens.BMScreenBattle:6444: this.addBattleReportReplayAction(BMReplayAction.createSimpleAction(BMReplayAction.ACTION_NAME_DEACTIVATE_DRONE));
     net.battleMechsMulti.mobiles.BMReplayAction:48: public static const ACTION_NAME_DEACTIVATE_DRONE:String = "deactivateDrone";
     net.battleMechsMulti.mobiles.BMReplayAction:67: "DD":ACTION_NAME_DEACTIVATE_DRONE,
+    net.battleMechsMulti.screens.BMScreenBattle:6444: this.addBattleReportReplayAction(BMReplayAction.createSimpleAction(BMReplayAction.ACTION_NAME_DEACTIVATE_DRONE));
 
 ### ACTION_NAME_DEACTIVATE_SHIELD
-    net.battleMechsMulti.screens.BMScreenBattle:6318: this.addBattleReportReplayAction(BMReplayAction.createSimpleAction(BMReplayAction.ACTION_NAME_DEACTIVATE_SHIELD));
     net.battleMechsMulti.mobiles.BMReplayAction:52: public static const ACTION_NAME_DEACTIVATE_SHIELD:String = "deactivateShield";
     net.battleMechsMulti.mobiles.BMReplayAction:69: "SD":ACTION_NAME_DEACTIVATE_SHIELD,
+    net.battleMechsMulti.screens.BMScreenBattle:6318: this.addBattleReportReplayAction(BMReplayAction.createSimpleAction(BMReplayAction.ACTION_NAME_DEACTIVATE_SHIELD));
 
 ### ACTION_NAME_FIRE_WEAPON
     net.battleMechsMulti.mobiles.BMReplayAction:32: public static const ACTION_NAME_FIRE_WEAPON:String = "fireWeapon";
@@ -445,10 +445,10 @@
     net.battleMechsMulti.mobiles.BMReplayAction:190: if(this.actionName == ACTION_NAME_FIRE_WEAPON)
 
 ### ACTION_NAME_HARPOON
-    net.battleMechsMulti.screens.BMScreenBattle:2995: if(param1 != BMReplayAction.ACTION_NAME_HARPOON)
-    net.battleMechsMulti.screens.BMScreenBattle:5446: this.addBattleReportReplayAction(BMReplayAction.createSimpleAction(BMReplayAction.ACTION_NAME_HARPOON));
     net.battleMechsMulti.mobiles.BMReplayAction:44: public static const ACTION_NAME_HARPOON:String = "harpoon";
     net.battleMechsMulti.mobiles.BMReplayAction:65: "HR":ACTION_NAME_HARPOON,
+    net.battleMechsMulti.screens.BMScreenBattle:2995: if(param1 != BMReplayAction.ACTION_NAME_HARPOON)
+    net.battleMechsMulti.screens.BMScreenBattle:5446: this.addBattleReportReplayAction(BMReplayAction.createSimpleAction(BMReplayAction.ACTION_NAME_HARPOON));
 
 ### ACTION_NAME_MOVE
     net.battleMechsMulti.mobiles.BMReplayAction:38: public static const ACTION_NAME_MOVE:String = "moveMechToStep";
@@ -461,9 +461,9 @@
     net.battleMechsMulti.mobiles.BMReplayAction:71: "QU":ACTION_NAME_QUIT
 
 ### ACTION_NAME_SHUTDOWN
-    net.battleMechsMulti.screens.BMScreenBattle:6085: this.addBattleReportReplayAction(BMReplayAction.createSimpleAction(BMReplayAction.ACTION_NAME_SHUTDOWN));
     net.battleMechsMulti.mobiles.BMReplayAction:34: public static const ACTION_NAME_SHUTDOWN:String = "shutDown";
     net.battleMechsMulti.mobiles.BMReplayAction:60: "SH":ACTION_NAME_SHUTDOWN,
+    net.battleMechsMulti.screens.BMScreenBattle:6085: this.addBattleReportReplayAction(BMReplayAction.createSimpleAction(BMReplayAction.ACTION_NAME_SHUTDOWN));
 
 ### ACTION_NAME_SWITCH_MECH
     net.battleMechsMulti.mobiles.BMReplayAction:54: public static const ACTION_NAME_SWITCH_MECH:String = "switchMech";
@@ -472,15 +472,15 @@
     net.battleMechsMulti.mobiles.BMReplayAction:204: else if(this.actionName == ACTION_NAME_SWITCH_MECH)
 
 ### ACTION_NAME_TELEPORT
-    net.battleMechsMulti.screens.BMScreenBattle:2993: if(param1 != BMReplayAction.ACTION_NAME_TELEPORT)
-    net.battleMechsMulti.screens.BMScreenBattle:4961: this.addBattleReportReplayAction(BMReplayAction.createSimpleAction(BMReplayAction.ACTION_NAME_TELEPORT));
     net.battleMechsMulti.mobiles.BMReplayAction:40: public static const ACTION_NAME_TELEPORT:String = "teleport";
     net.battleMechsMulti.mobiles.BMReplayAction:63: "TP":ACTION_NAME_TELEPORT,
+    net.battleMechsMulti.screens.BMScreenBattle:2993: if(param1 != BMReplayAction.ACTION_NAME_TELEPORT)
+    net.battleMechsMulti.screens.BMScreenBattle:4961: this.addBattleReportReplayAction(BMReplayAction.createSimpleAction(BMReplayAction.ACTION_NAME_TELEPORT));
 
 ### ACTION_NAME_USE_KIT
-    net.battleMechsMulti.screens.BMScreenBattle:6679: this.addBattleReportReplayAction(BMReplayAction.createSimpleAction(BMReplayAction.ACTION_NAME_USE_KIT));
     net.battleMechsMulti.mobiles.BMReplayAction:36: public static const ACTION_NAME_USE_KIT:String = "useKit";
     net.battleMechsMulti.mobiles.BMReplayAction:61: "KI":ACTION_NAME_USE_KIT,
+    net.battleMechsMulti.screens.BMScreenBattle:6679: this.addBattleReportReplayAction(BMReplayAction.createSimpleAction(BMReplayAction.ACTION_NAME_USE_KIT));
 
 ### ALL_BUTTONS
     net.battleMechsMulti.screens.baseBuilding.BMBaseBuildingFlowerMenu:64: private const ALL_BUTTONS:Array = [this.BTN_INFO,this.BTN_COLLECT_GOLD,this.BTN_COLLECT_ITEMS,this.BTN_BUILD,this.BTN_BUILD_DISABLED,this.BTN_PRODUCE,this.BTN_P
@@ -502,18 +502,18 @@
     net.battleMechsMulti.mobiles.BMMechStructure:343: _loc3_ = uint(this[ALL_ITEMS[_loc2_]]);
 
 ### AP
-    net.battleMechsMulti.screens.BMScreenBattleInterfaceTop:1625: _loc6_ = this["player" + _loc3_ + "AP" + _loc5_];
-    net.battleMechsMulti.screens.BMScreenBattleInterfaceTop:1629: if(_loc4_.AP >= _loc5_)
-    net.battleMechsMulti.screens.BMScreenBattleInterfaceTop:1638: else if(_loc4_.AP == _loc5_)
-    net.battleMechsMulti.screens.BMScreenBattle:1450: _loc7_.AP = 1;
-    net.battleMechsMulti.screens.BMScreenBattle:1470: _loc2_.AP = this.AP_ONE.value;
-    net.battleMechsMulti.screens.BMScreenBattle:1474: _loc2_.AP = _loc2_.APMax;
-    net.battleMechsMulti.screens.BMScreenBattle:2050: if(_loc4_.AP == 0)
-    net.battleMechsMulti.screens.BMScreenBattle:2233: if(_loc1_.AP > 0)
-    net.battleMechsMulti.screens.BMScreenBattle:2298: if(_loc3_.AP == _loc3_.APMax && _loc5_.heat > _loc5_.heatMax)
-    net.battleMechsMulti.screens.BMScreenBattle:2304: screensM.screenDebugger.addTrace("### waiting for force shutdown for 2 AP");
-    net.battleMechsMulti.screens.BMScreenBattle:2313: this.shutDownLocally(_loc3_.AP);
-    net.battleMechsMulti.screens.BMScreenBattle:2326: screensM.screenDebugger.addTrace("### waiting for force shutdown for 1 AP");
+    net.battleMechsMulti.managers.BMComputerManager:161: if(this.screenBattle.currentTurn == 2 && this.computerPlayerData.AP == 1)
+    net.battleMechsMulti.managers.BMComputerManager:179: if(this.computerPlayerData.AP == this.computerPlayerData.APMax)
+    net.battleMechsMulti.managers.BMComputerManager:1034: if(this.computerPlayerData.AP == 1)
+    net.battleMechsMulti.managers.BMDataManager:9403: this.battleInterfaceToolTipDB["AP"] = {
+    net.battleMechsMulti.managers.BMDataManager:11361: _loc39_ = "AP";
+    net.battleMechsMulti.managers.BMDataManager:11393: case "AP":
+    net.battleMechsMulti.managers.BMDataManager:11427: _loc39_ = "AP";
+    net.battleMechsMulti.mobiles.BMPlayerData:47: public function get AP() : int
+    net.battleMechsMulti.mobiles.BMPlayerData:52: public function set AP(param1:int) : void
+    net.battleMechsMulti.mobiles.BMReplayStatus:9: public var AP:Number;
+    net.battleMechsMulti.mobiles.BMReplayStatus:40: var _loc1_:Array = [uint(this.AP),int(this.HP),uint(this.energy),uint(this.heat),uint(this.bullets),uint(this.rockets),uint(this.step),uint(this.shield),uint(th
+    net.battleMechsMulti.mobiles.BMBattleTurnData:39: this["player" + param1].AP = new SafeInt();
 
 ### AP_MAX
     net.battleMechsMulti.screens.BMScreenBattle:428: private const AP_MAX:SafeInt = new SafeInt(2);
@@ -548,18 +548,18 @@
     net.battleMechsMulti.managers.kin.BMKinManager:107: TsLogger.log("Kin client loaded : Address = " + this.kinClient.publicAddress);
 
 ### Application
-    net.battleMechsMulti.screens.BMScreenSupportTicket:149: var _loc1_:Device = Application.service.device;
+    libraries.uanalytics.tracker.DefaultTracker:238: throw new ArgumentError("Application name is not defined.");
+    net.battleMechsMulti.managers.BMDataManager:11872: _loc1_ = Application.service.device;
     net.battleMechsMulti.managers.BMClient:139: TsLogger.log("BMMClient :: initialize() - Application version: " + _loc3_);
     net.battleMechsMulti.managers.BMClient:198: Application.service.setStage(stage);
     net.battleMechsMulti.managers.BMClient:199: Application.service.display.setDisplayMode(DisplayMode.IMMERSIVE);
     net.battleMechsMulti.managers.BMClient:200: Application.service.keyboard.init();
-    net.battleMechsMulti.managers.BMDataManager:11872: _loc1_ = Application.service.device;
     net.battleMechsMulti.mobiles.chat.BMChatInterface:149: Application.service.keyboard.addEventListener(SoftKeyboardEvent.SOFT_KEYBOARD_ACTIVATE,this.application_onKeyboardActivate);
     net.battleMechsMulti.mobiles.chat.BMChatInterface:150: Application.service.keyboard.addEventListener(SoftKeyboardEvent.SOFT_KEYBOARD_DEACTIVATE,this.application_onKeyboardDeactivate);
     net.battleMechsMulti.mobiles.chat.BMChatInterface:669: Application.service.keyboard.removeEventListener(SoftKeyboardEvent.SOFT_KEYBOARD_ACTIVATE,this.application_onKeyboardActivate);
     net.battleMechsMulti.mobiles.chat.BMChatInterface:670: Application.service.keyboard.removeEventListener(SoftKeyboardEvent.SOFT_KEYBOARD_DEACTIVATE,this.application_onKeyboardDeactivate);
     net.battleMechsMulti.mobiles.chat.BMChatInterface:732: _loc6_ = Application.service.keyboard.y * _loc5_;
-    libraries.uanalytics.tracker.DefaultTracker:238: throw new ArgumentError("Application name is not defined.");
+    net.battleMechsMulti.screens.BMScreenSupportTicket:149: var _loc1_:Device = Application.service.device;
 
 ### ApplicationIDEvent
     net.battleMechsMulti.managers.BMDataManager:13298: ApplicationRater.service.addEventListener(ApplicationIDEvent.RETRIEVED,function(param1:ApplicationIDEvent):void
@@ -587,16 +587,16 @@
     net.battleMechsMulti.managers.BMDataManager:13351: private function applicationRater_selectedDeclineHandler(param1:ApplicationRaterEvent) : void
 
 ### AppsFlyerEvent
+    net.battleMechsMulti.managers.BMDataManager:13748: public function onAFConversionData(param1:AppsFlyerEvent) : void
     net.battleMechsMulti.managers.BMClient:298: this.afInterface.addEventListener(AppsFlyerEvent.INSTALL_CONVERSATION_DATA_LOADED,BMDataManager.getInstance().onAFConversionData);
     net.battleMechsMulti.managers.BMClient:299: this.afInterface.addEventListener(AppsFlyerEvent.INSTALL_CONVERSATION_FAILED,BMDataManager.getInstance().onAFConversionData);
     net.battleMechsMulti.managers.BMClient:300: this.afInterface.addEventListener(AppsFlyerEvent.ATTRIBUTION_FAILURE,BMDataManager.getInstance().onAFConversionData);
     net.battleMechsMulti.managers.BMClient:301: this.afInterface.addEventListener(AppsFlyerEvent.APP_OPEN_ATTRIBUTION,BMDataManager.getInstance().onAFConversionData);
-    net.battleMechsMulti.managers.BMDataManager:13748: public function onAFConversionData(param1:AppsFlyerEvent) : void
 
 ### AppsFlyerInterface
+    net.battleMechsMulti.managers.BMDataManager:1271: public var afInterface:AppsFlyerInterface;
     net.battleMechsMulti.managers.BMClient:76: public var afInterface:AppsFlyerInterface;
     net.battleMechsMulti.managers.BMClient:81: this.afInterface = new AppsFlyerInterface();
-    net.battleMechsMulti.managers.BMDataManager:1271: public var afInterface:AppsFlyerInterface;
 
 ### ArrayTweenInfo
     com.greensock.plugins.EndArrayPlugin:41: _info[_loc5_ = _loc4_++] = new ArrayTweenInfo(_loc3_,_a[_loc3_],param2[_loc3_] - _a[_loc3_]);
@@ -630,18 +630,18 @@
     net.battleMechsMulti.screens.BMScreenDebugger:163: else if(param1.substr(0,33) == " ! ! ! GETTING : BMM_BATTLE_ERROR")
 
 ### BMM_BATTLE_STARTING_BATTLE
-    net.battleMechsMulti.screens.BMScreenDebugger:183: if(param1.substr(0,27) == " ! ! ! GETTING : BMM_BATTLE" && param1 != " ! ! ! GETTING : BMM_BATTLE_STARTING_BATTLE")
     net.battleMechsMulti.managers.BMSocketManager:1319: case "BMM_BATTLE_STARTING_BATTLE":
     net.battleMechsMulti.managers.BMSocketManager:1425: dataM.createPlayerData(dataM.player2PlayerID,"socketManager - BMM_BATTLE_STARTING_BATTLE");
+    net.battleMechsMulti.screens.BMScreenDebugger:183: if(param1.substr(0,27) == " ! ! ! GETTING : BMM_BATTLE" && param1 != " ! ! ! GETTING : BMM_BATTLE_STARTING_BATTLE")
 
 ### BMM_BATTLE_TIMER_ENDED
-    net.battleMechsMulti.screens.BMScreenDebugger:167: else if(param1.substr(0,39) == " ! ! ! GETTING : BMM_BATTLE_TIMER_ENDED")
     net.battleMechsMulti.managers.BMSocketManager:2158: case "BMM_BATTLE_TIMER_ENDED":
     net.battleMechsMulti.managers.BMSocketManager:2905: case "BMM_BATTLE_TIMER_ENDED":
+    net.battleMechsMulti.screens.BMScreenDebugger:167: else if(param1.substr(0,39) == " ! ! ! GETTING : BMM_BATTLE_TIMER_ENDED")
 
 ### BMM_BATTLE_TIMER_NOTICE
-    net.battleMechsMulti.screens.BMScreenDebugger:171: else if(param1.substr(0,40) == " ! ! ! GETTING : BMM_BATTLE_TIMER_NOTICE")
     net.battleMechsMulti.managers.BMSocketManager:2230: case "BMM_BATTLE_TIMER_NOTICE":
+    net.battleMechsMulti.screens.BMScreenDebugger:171: else if(param1.substr(0,40) == " ! ! ! GETTING : BMM_BATTLE_TIMER_NOTICE")
 
 ### BMM_INVENTORY_BUY_EXPANSION
     net.battleMechsMulti.managers.BMSocketManager:2519: case "BMM_INVENTORY_BUY_EXPANSION":
@@ -659,7 +659,6 @@
     net.battleMechsMulti.managers.BMAndroidStoreKitManager:101: InAppBilling.service.setup(new BillingService().setGooglePlayPublicKey(PUBLIC_KEY));
 
 ### Boost
-    net.battleMechsMulti.screens.BMScreenConfirmation:1068: this.setText("Boost updated");
     net.battleMechsMulti.managers.BMLanguageManager:967: this.generateSpecificText(1,"boostRecommendation_desc","Boost this item to make your mech stronger");
     net.battleMechsMulti.managers.BMLanguageManager:968: this.generateSpecificText(1,"boostRecommendation_boost","Boost");
     net.battleMechsMulti.managers.BMLanguageManager:1242: this.generateSpecificText(1,"questsData_1025_body","Boost a Torso to level %TARGET_PROGRESS%");
@@ -671,6 +670,7 @@
     net.battleMechsMulti.managers.BMLanguageManager:1248: this.generateSpecificText(1,"questsData_1028_body","Boost a Side Weapon to level %TARGET_PROGRESS%");
     net.battleMechsMulti.managers.BMLanguageManager:1249: this.generateSpecificText(1,"questsData_1028_title","Boost Side Weapon level %TARGET_PROGRESS%");
     net.battleMechsMulti.managers.BMLanguageManager:1250: this.generateSpecificText(1,"questsData_1029_body","Boost a Drone to level %TARGET_PROGRESS%");
+    net.battleMechsMulti.managers.BMLanguageManager:1251: this.generateSpecificText(1,"questsData_1029_title","Boost a Drone to level %TARGET_PROGRESS%");
 
 ### CATEGORIES_DATA
     net.battleMechsMulti.screens.workshop.BMScreenWorkshop:45: private static const CATEGORIES_DATA:Vector.<BMWorkshopCategoryData> = new <BMWorkshopCategoryData>[new BMWorkshopCategoryData(["torso","leg"],"subType_inventor
@@ -685,16 +685,16 @@
     deng.fzip.FZipFile:525: if(this._compressionMethod != COMPRESSION_NONE)
 
 ### CREATE
-    net.battleMechsMulti.utils.BMKinClient:75: this.kinAccount.addEventListener(AccountStatusEvent.CREATE,this.handleAccountCreatedEvent,false,0,true);
-    net.battleMechsMulti.managers.BMScreensManager:1150: TsLogger.log("CONNECTION LOST: CREATE PRELOGIN SCREENS");
     net.battleMechsMulti.managers.BMLanguageManager:380: this.generateSpecificText(1,"clanCreate_title","CREATE CLAN");
     net.battleMechsMulti.managers.BMLanguageManager:1380: this.generateSpecificText(1,"rankingList_clanCreate","CREATE");
     net.battleMechsMulti.managers.BMLanguageManager:11907: this.generateSpecificText(8,"confirmation_createOrJoinAClan","%COLOR%REQUEST</FONT> para unirte a un clan  de la lista o %COLOR%CREATE</FONT> uno nuevo.<BR><BR>
+    net.battleMechsMulti.managers.BMScreensManager:1150: TsLogger.log("CONNECTION LOST: CREATE PRELOGIN SCREENS");
+    net.battleMechsMulti.utils.BMKinClient:75: this.kinAccount.addEventListener(AccountStatusEvent.CREATE,this.handleAccountCreatedEvent,false,0,true);
 
 ### CRITICAL_HIT
-    net.battleMechsMulti.screens.BMScreenBattle:1206: case BMMechSpecialAbilitiesResolver.CRITICAL_HIT:
     net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver:11: public static const CRITICAL_HIT:String = "1";
     net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver:44: "1":CRITICAL_HIT,
+    net.battleMechsMulti.screens.BMScreenBattle:1206: case BMMechSpecialAbilitiesResolver.CRITICAL_HIT:
 
 ### Called
     net.battleMechsMulti.session.BMMSession:346: TsLogger.log("BMMSession :: Called switch server when on same server - Is multi: " + param1);
@@ -727,9 +727,9 @@
     net.battleMechsMulti.managers.BMDataManager:1698: Core.init();
 
 ### DAMAGE_SHIELD
-    net.battleMechsMulti.screens.BMScreenBattle:1218: case BMMechSpecialAbilitiesResolver.DAMAGE_SHIELD:
     net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver:19: public static const DAMAGE_SHIELD:String = "5";
     net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver:48: "5":DAMAGE_SHIELD,
+    net.battleMechsMulti.screens.BMScreenBattle:1218: case BMMechSpecialAbilitiesResolver.DAMAGE_SHIELD:
 
 ### DANGER
     net.battleMechsMulti.managers.BMLanguageManager:1016: this.generateSpecificText(1,"missionWorldMap_chapter6","THE DANGER ZONE");
@@ -764,15 +764,15 @@
     net.battleMechsMulti.screens.baseBuilding.BMBaseBuildingFlowerMenu:229: if(this.DYNAMIC_POSITION_BUTTONS.indexOf(_loc5_) != -1)
 
 ### Data
-    net.battleMechsMulti.screens.BMScreenSupportTicket:161: var body:String = "[ Data for support - do not modify ]\n";
-    net.battleMechsMulti.screens.BMScreenSupportTicket:165: body += "Device Data:" + deviceData + " \n";
-    net.battleMechsMulti.screens.worldMap.BMScreenLaunchNukes:137: throw Error("Data not set");
     net.battleMechsMulti.managers.BMLoginManager:250: TsLogger.log("BMLoginManager::Data Dumping is running, scheduling switchToServer");
     net.battleMechsMulti.managers.BMLoginManager:257: TsLogger.log("BMLoginManager::Data Dumping finished, calling switchToServer");
     net.battleMechsMulti.managers.BMDataManager:11865: body += "[ Data for support - do not modify ]\n";
     net.battleMechsMulti.managers.BMDataManager:11883: body += "Device Data:" + getDeviceDetails() + " \n";
     net.battleMechsMulti.managers.nukes.BMNukesResolver:100: throw Error("BMNukesResolver Data not set");
     net.battleMechsMulti.data.BMBattleResultData:32: throw new Error("Data not match for battle result: " + JSON.stringify(param1));
+    net.battleMechsMulti.screens.BMScreenSupportTicket:161: var body:String = "[ Data for support - do not modify ]\n";
+    net.battleMechsMulti.screens.BMScreenSupportTicket:165: body += "Device Data:" + deviceData + " \n";
+    net.battleMechsMulti.screens.worldMap.BMScreenLaunchNukes:137: throw Error("Data not set");
 
 ### Der
     net.battleMechsMulti.managers.BMLanguageManager:7196: this.generateSpecificText(5,"confirmation_clientNotUpToDate_mobileAndroid","Der Client ist nicht aktuell.<BR><BR>Bitte update SuperMechs in deinem Google Play S
@@ -788,10 +788,10 @@
     net.battleMechsMulti.data.Serializer:41: TsLogger.log("Serializer :: Deserialize Unable to deserialize: " + err + " " + $data);
 
 ### Device
-    net.battleMechsMulti.screens.BMScreenSupportTicket:149: var _loc1_:Device = Application.service.device;
-    net.battleMechsMulti.screens.BMScreenSupportTicket:165: body += "Device Data:" + deviceData + " \n";
     net.battleMechsMulti.managers.BMDataManager:11871: var _loc1_:Device = null;
     net.battleMechsMulti.managers.BMDataManager:11883: body += "Device Data:" + getDeviceDetails() + " \n";
+    net.battleMechsMulti.screens.BMScreenSupportTicket:149: var _loc1_:Device = Application.service.device;
+    net.battleMechsMulti.screens.BMScreenSupportTicket:165: body += "Device Data:" + deviceData + " \n";
 
 ### DisplayMode
     net.battleMechsMulti.managers.BMClient:199: Application.service.display.setDisplayMode(DisplayMode.IMMERSIVE);
@@ -803,9 +803,9 @@
     net.battleMechsMulti.data.ItemDBDumper:63: TsLogger.log("ItemDBLoader :: Dumped " + this.index + " Items...");
 
 ### ENERGY_DAMAGE_SHIELD
-    net.battleMechsMulti.screens.BMScreenBattle:1221: case BMMechSpecialAbilitiesResolver.ENERGY_DAMAGE_SHIELD:
     net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver:21: public static const ENERGY_DAMAGE_SHIELD:String = "6";
     net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver:49: "6":ENERGY_DAMAGE_SHIELD,
+    net.battleMechsMulti.screens.BMScreenBattle:1221: case BMMechSpecialAbilitiesResolver.ENERGY_DAMAGE_SHIELD:
 
 ### EQUIPMENT_ANIMATION_TYPES
     net.battleMechsMulti.mobiles.BMMechView:514: private const EQUIPMENT_ANIMATION_TYPES:Array = [BMMechStructure.TORSO,BMMechStructure.LEG,BMMechStructure.SIDE_WEAPON,BMMechStructure.TOP_WEAPON];
@@ -821,11 +821,11 @@
     net.tacticsoft.responders.BMMSessionResponder:540: TsLogger.log("BMMSessionResponder[" + this.internalID + "] :: EXTERNAL_RELOGIN ");
     net.tacticsoft.responders.BMMSessionResponder:541: dispatchEvent(new Event(ExternalSessionEvents.EXTERNAL_RELOGIN));
     net.tacticsoft.responders.events.ExternalSessionEvents:10: public static const EXTERNAL_RELOGIN:String = "externalReLogin";
-    net.battleMechsMulti.managers.BMSessionManager:62: this.bmmSession.removeEventListener(ExternalSessionEvents.EXTERNAL_RELOGIN,this.onExternalRelogin);
-    net.battleMechsMulti.managers.BMSessionManager:76: this.bmmSession.addEventListener(ExternalSessionEvents.EXTERNAL_RELOGIN,this.onExternalRelogin);
-    net.battleMechsMulti.managers.BMLoginManager:392: dataM.sessionManager.addEventListener(ExternalSessionEvents.EXTERNAL_RELOGIN,this.onExternalLoginRelogin);
     net.battleMechsMulti.managers.BMGoogleGamesManager:232: this._session.addEventListener(ExternalSessionEvents.EXTERNAL_RELOGIN,this.onExternalReLogin);
     net.battleMechsMulti.managers.BMGoogleGamesManager:240: this._session.removeEventListener(ExternalSessionEvents.EXTERNAL_RELOGIN,this.onExternalReLogin);
+    net.battleMechsMulti.managers.BMLoginManager:392: dataM.sessionManager.addEventListener(ExternalSessionEvents.EXTERNAL_RELOGIN,this.onExternalLoginRelogin);
+    net.battleMechsMulti.managers.BMSessionManager:62: this.bmmSession.removeEventListener(ExternalSessionEvents.EXTERNAL_RELOGIN,this.onExternalRelogin);
+    net.battleMechsMulti.managers.BMSessionManager:76: this.bmmSession.addEventListener(ExternalSessionEvents.EXTERNAL_RELOGIN,this.onExternalRelogin);
     net.battleMechsMulti.session.BMMSession:120: this.session.removeEventListener(ExternalSessionEvents.EXTERNAL_RELOGIN,this.onExternalRelogin);
     net.battleMechsMulti.session.BMMSession:130: this.session.addEventListener(ExternalSessionEvents.EXTERNAL_RELOGIN,this.onExternalRelogin);
     net.battleMechsMulti.session.BMMSession:155: this.session.removeEventListener(ExternalSessionEvents.EXTERNAL_RELOGIN,this.onExternalRelogin);
@@ -871,15 +871,15 @@
     net.battleMechsMulti.utils.ExternalInterfaceWrapper:44: trace("ExternalInterfaceWrapper :: External Interface error: " + err);
 
 ### Extra
-    net.battleMechsMulti.screens.BMScreenBattle:1210: _loc2_ = "Extra Regeneration!";
-    net.battleMechsMulti.screens.BMScreenBattle:1213: _loc2_ = "Extra Cooling!";
+    deng.fzip.FZipFile:477: throw new Error("Parse error in file " + this._filename + ": Extra field data size too big.");
     net.battleMechsMulti.managers.BMLanguageManager:679: this.generateSpecificText(1,"globalShop_premiumAccountInfo","Ad FREE Gameplay<BR><BR><BR>Extra PVP Gold & XP Bonuses<BR><BR><BR>Extra HP in Campaign missions");
     net.battleMechsMulti.managers.BMLanguageManager:692: this.generateSpecificText(1,"globalShop_extraChance","Extra chance");
     net.battleMechsMulti.managers.BMLanguageManager:1169: this.generateSpecificText(1,"premiumAccount_desc","Ad FREE gameplay<BR><BR><BR>Extra PVP Gold and XP Bonuses<BR><BR><BR>Extra HP in Campaign missions");
     net.battleMechsMulti.managers.BMLanguageManager:8109: this.generateSpecificText(5,"globalShop_extraChance","Extra-Chance");
     net.battleMechsMulti.managers.BMLanguageManager:15781: this.generateSpecificText(10,"globalShop_extraChance","Extra esély");
     net.battleMechsMulti.managers.BMLanguageManager:15882: this.generateSpecificText(10,"itemFactory_superCheapTitle","Extra olcsó");
-    deng.fzip.FZipFile:477: throw new Error("Parse error in file " + this._filename + ": Extra field data size too big.");
+    net.battleMechsMulti.screens.BMScreenBattle:1210: _loc2_ = "Extra Regeneration!";
+    net.battleMechsMulti.screens.BMScreenBattle:1213: _loc2_ = "Extra Cooling!";
 
 ### FOR_ANDROID
     net.battleMechsMulti.managers.BMClient:135: TsLogger.log("BMMClient :: initialize() - CONFIG::FOR_ANDROID");
@@ -897,13 +897,13 @@
     net.battleMechsMulti.managers.BMLanguageManager:18795: this.generateSpecificText(12,"questsData_1012_title","विन बॉस: FROZ. ABYSS (I)");
 
 ### Facebook
+    com.gameOfWhales.GameOfWhalesManager:30: public static const STORE_FACEBOOK:String = "Facebook";
+    com.facebook.graph.data.Batch:26: throw new Error("Facebook limits you to " + FacebookLimits.BATCH_REQUESTS + " requests in a single batch.");
     net.tacticsoft.managers.FacebookManager:157: if(Facebook.isSupported)
     net.tacticsoft.managers.FacebookManager:160: Facebook.instance.initialise();
     net.tacticsoft.managers.FacebookManager:188: TsLogger.log("FacebookManager :: onInit() - Callback for Facebook.init! success: " + param1 + ", fail: " + param2);
     net.tacticsoft.managers.FacebookManager:217: TsLogger.log("FacebookManager :: onInit() -  Facebook initialized, but not yet logged in.");
     net.tacticsoft.managers.FacebookManager:257: TsLogger.log("FacebookManager :: login() - Logging in via Facebook");
-    net.battleMechsMulti.screens.BMScreenRegisterOffer:117: this.txtDescription.text = "Click to connect your account into Facebook";
-    net.battleMechsMulti.managers.BMSessionManager:123: screensM.screenConfirmation.displayCustomMessage("The game cannot connect to Facebook, refresh the page to reconnect.",this.onRefrash);
     net.battleMechsMulti.managers.BMLanguageManager:510: this.generateSpecificText(1,"confirmation_pleaseWaitFacebookWeb","Logging into Facebook<BR><BR><BR><BR>If you do not see a popup,<BR>please disable ad blockers,
     net.battleMechsMulti.managers.BMLanguageManager:1532: this.generateSpecificText(1,"tip_35","Follow SuperMechs on Facebook to get the latest news and participate in contests.");
     net.battleMechsMulti.managers.BMLanguageManager:3891: this.generateSpecificText(3,"confirmation_pleaseWaitFacebookWeb","Авторизация в Facebook<BR><BR><BR><BR>Если вы не видите всплывающее окно,<BR>отключите блокиро
@@ -938,16 +938,16 @@
     net.battleMechsMulti.managers.notifications.BMNotificationsManager:173: this.trackNotificationEvent("BMNotificationsManager :: Finished tutorial after 4 days, unable to give box");
 
 ### First
-    net.battleMechsMulti.screens.BMScreenInspectPlayer:1872: _loc1_ = _loc1_ + "<BR>   First place: " + _loc2_ + _loc4_ + _loc3_;
-    net.battleMechsMulti.screens.BMScreenInspectPlayer:1901: _loc1_ = _loc1_ + "<BR>   First place: " + _loc2_ + _loc7_ + _loc3_;
-    net.battleMechsMulti.screens.BMScreenInspectPlayer:1960: _loc1_ = _loc1_ + "<BR>   First place: " + _loc2_ + _loc4_ + _loc3_;
-    net.battleMechsMulti.screens.clan.BMScreenClanChat:499: _loc2_ = _loc2_ + "<BR>   First place: " + _loc6_ + _loc3_ + _loc7_;
     net.battleMechsMulti.managers.BMLanguageManager:824: this.generateSpecificText(1,"raid_firstClearRewards","First clear rewards:");
     net.battleMechsMulti.managers.BMLanguageManager:1186: this.generateSpecificText(1,"profile_place1","First place: %PLACE%");
     net.battleMechsMulti.managers.BMLanguageManager:8084: this.generateSpecificText(5,"raid_firstClearRewards","First-Clear-Belohnungen");
     net.battleMechsMulti.managers.notifications.BMNotificationsManager:157: TsLogger.log("BMNotificationsManager :: First session segment - InTutorial");
     net.battleMechsMulti.managers.notifications.BMNotificationsManager:162: TsLogger.log("BMNotificationsManager :: First session segment - AfterTutorial");
     net.battleMechsMulti.managers.notifications.BMNotificationsManager:168: TsLogger.log("BMNotificationsManager :: First session segment - First time");
+    net.battleMechsMulti.screens.BMScreenInspectPlayer:1872: _loc1_ = _loc1_ + "<BR>   First place: " + _loc2_ + _loc4_ + _loc3_;
+    net.battleMechsMulti.screens.BMScreenInspectPlayer:1901: _loc1_ = _loc1_ + "<BR>   First place: " + _loc2_ + _loc7_ + _loc3_;
+    net.battleMechsMulti.screens.BMScreenInspectPlayer:1960: _loc1_ = _loc1_ + "<BR>   First place: " + _loc2_ + _loc4_ + _loc3_;
+    net.battleMechsMulti.screens.clan.BMScreenClanChat:499: _loc2_ = _loc2_ + "<BR>   First place: " + _loc6_ + _loc3_ + _loc7_;
 
 ### Fiz
     net.battleMechsMulti.managers.BMLanguageManager:6205: this.generateSpecificText(4,"tooltip_physicalDamage","Fiz Hsr");
@@ -997,54 +997,54 @@
     net.battleMechsMulti.managers.BMGoogleGamesManager:194: var _loc1_:GoogleIdentityOptionsBuilder = new GoogleIdentityOptionsBuilder(GoogleIdentityOptions.DEFAULT_GAMES_SIGN_IN);
 
 ### HEAT_DAMAGE_SHIELD
-    net.battleMechsMulti.screens.BMScreenBattle:1224: case BMMechSpecialAbilitiesResolver.HEAT_DAMAGE_SHIELD:
     net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver:23: public static const HEAT_DAMAGE_SHIELD:String = "7";
     net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver:50: "7":HEAT_DAMAGE_SHIELD,
+    net.battleMechsMulti.screens.BMScreenBattle:1224: case BMMechSpecialAbilitiesResolver.HEAT_DAMAGE_SHIELD:
 
 ### HP
-    net.battleMechsMulti.screens.BMScreenBattleInterfaceBottom:539: if(_loc7_.HP == _loc7_.HPMax)
-    net.battleMechsMulti.screens.BMScreenBattleInterfaceBottom:882: if(screensM.screenBattle.mechBattleDatas[_loc41_].HP <= 0)
-    net.battleMechsMulti.screens.BMScreenBattleInterfaceBottom:1028: if(_loc8_.HP == _loc8_.HPMax)
-    net.battleMechsMulti.screens.BMScreenBattleInterfaceBottom:2140: if(_loc56_.HP <= 0)
-    net.battleMechsMulti.screens.BMScreenBattleInterfaceBottom:2217: if(screensM.screenBattle.mechBattleDatas[dataM.player1PlayerID + "_" + _loc2_].HP > 0)
-    net.battleMechsMulti.screens.BMScreenHelp:1255: this.mcInterface2.mcBlackCover.gotoAndStop("HP");
-    net.battleMechsMulti.screens.BMScreenHelp:1352: this.mechBattleData2.HP -= 15;
-    net.battleMechsMulti.screens.BMScreenHelp:1359: this.mechBattleData2.HP -= 15;
-    net.battleMechsMulti.screens.BMScreenHelp:1368: this.mechBattleData2.HP -= 15;
-    net.battleMechsMulti.screens.BMScreenHelp:1377: this.mechBattleData2.HP -= 5;
-    net.battleMechsMulti.screens.BMScreenHelp:1385: this.mechBattleData2.HP -= 5;
-    net.battleMechsMulti.screens.BMScreenHelp:1394: this.mechBattleData2.HP -= 5;
+    net.battleMechsMulti.managers.BMComputerManager:410: if(this.computerMechBattleData.HP <= this.opponentMechBattleData.HP)
+    net.battleMechsMulti.managers.BMComputerManager:569: if(this.computerMechBattleData.HP / this.computerMechBattleData.HPMax < this.KIT_RATIO_HP)
+    net.battleMechsMulti.managers.BMComputerManager:571: _loc1_ = this.getKitEquipmentID(this.computerPlayerID,this.computerMechBattleData,"HP");
+    net.battleMechsMulti.managers.BMComputerManager:1096: case "HP":
+    net.battleMechsMulti.managers.BMSocketManager:1278: screensM.screenConfirmation.displayCustomMessage("<BR>Cannot search for battle. One of mechs has negative HP");
+    net.battleMechsMulti.managers.BMLanguageManager:248: this.generateSpecificText(1,"battleInterfaceBottom_error_HPFull","HP FULL");
+    net.battleMechsMulti.managers.BMLanguageManager:355: this.generateSpecificText(1,"buyStarterPack_improveYourMech_hp","+%VALUE%% HP");
+    net.battleMechsMulti.managers.BMLanguageManager:515: this.generateSpecificText(1,"confirmation_quitMissionBattle","Your enemy will be restored to full HP.<BR>Are you sure you want to quit?");
+    net.battleMechsMulti.managers.BMLanguageManager:679: this.generateSpecificText(1,"globalShop_premiumAccountInfo","Ad FREE Gameplay<BR><BR><BR>Extra PVP Gold & XP Bonuses<BR><BR><BR>Extra HP in Campaign missions");
+    net.battleMechsMulti.managers.BMLanguageManager:721: this.generateSpecificText(1,"hanger_fusionHPBonus","+ %HP% Hit Points");
+    net.battleMechsMulti.managers.BMLanguageManager:984: this.generateSpecificText(1,"missionBaseMap_upgradeHP","Restore %RATIO%% HP");
+    net.battleMechsMulti.managers.BMLanguageManager:990: this.generateSpecificText(1,"missionDifficulty_getPremiumForHPBonus","Get Premium for %RATIO%% more HP");
 
 ### HPBar
+    net.battleMechsMulti.mobiles.BMMechBattleData:32: public var HPBar:BMBar;
     net.battleMechsMulti.screens.BMScreenBattleInterfaceTop:1163: _loc6_ = this["player" + _loc3_ + "HPBar"];
     net.battleMechsMulti.screens.BMScreenBattleInterfaceTop:1182: if(_loc5_.HPBar != null)
     net.battleMechsMulti.screens.BMScreenBattleInterfaceTop:1184: _loc5_.HPBar.setFill(_loc9_,param2);
-    net.battleMechsMulti.mobiles.BMMechBattleData:32: public var HPBar:BMBar;
 
 ### IGNORE_RESISTANCE
-    net.battleMechsMulti.screens.BMScreenBattle:1227: case BMMechSpecialAbilitiesResolver.IGNORE_RESISTANCE:
     net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver:25: public static const IGNORE_RESISTANCE:String = "8";
     net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver:51: "8":IGNORE_RESISTANCE,
+    net.battleMechsMulti.screens.BMScreenBattle:1227: case BMMechSpecialAbilitiesResolver.IGNORE_RESISTANCE:
 
 ### INCREASED_ENERGY_REGENERATION
-    net.battleMechsMulti.screens.BMScreenBattle:1209: case BMMechSpecialAbilitiesResolver.INCREASED_ENERGY_REGENERATION:
     net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver:13: public static const INCREASED_ENERGY_REGENERATION:String = "2";
     net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver:45: "2":INCREASED_ENERGY_REGENERATION,
+    net.battleMechsMulti.screens.BMScreenBattle:1209: case BMMechSpecialAbilitiesResolver.INCREASED_ENERGY_REGENERATION:
 
 ### INCREASED_HEAT_COOLING
-    net.battleMechsMulti.screens.BMScreenBattle:1212: case BMMechSpecialAbilitiesResolver.INCREASED_HEAT_COOLING:
     net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver:15: public static const INCREASED_HEAT_COOLING:String = "3";
     net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver:46: "3":INCREASED_HEAT_COOLING,
+    net.battleMechsMulti.screens.BMScreenBattle:1212: case BMMechSpecialAbilitiesResolver.INCREASED_HEAT_COOLING:
 
 ### ITEM_TYPES
+    net.battleMechsMulti.screens.hanger.upgrade.BMScreenHangerUpgradeMassSelection:191: while(_loc1_ < BMMassSelectionData.ITEM_TYPES.length)
+    net.battleMechsMulti.screens.hanger.upgrade.BMScreenHangerUpgradeMassSelection:193: _loc2_ = BMMassSelectionData.ITEM_TYPES[_loc1_];
+    net.battleMechsMulti.screens.hanger.upgrade.BMScreenHangerUpgradeMassSelection:248: while(_loc1_ < BMMassSelectionData.ITEM_TYPES.length)
     net.battleMechsMulti.screens.hanger.upgrade.BMMassSelectionData:11: public static const ITEM_TYPES:Array = [BMMechStructure.TORSO,BMMechStructure.LEG,BMMechStructure.SIDE_WEAPON,BMMechStructure.TOP_WEAPON,BMMechStructure.SPECIAL
     net.battleMechsMulti.screens.hanger.upgrade.BMMassSelectionData:29: while(_loc1_ < ITEM_TYPES.length)
     net.battleMechsMulti.screens.hanger.upgrade.BMMassSelectionData:141: while(_loc2_ < ITEM_TYPES.length)
     net.battleMechsMulti.screens.hanger.upgrade.BMMassSelectionData:160: while(_loc2_ < ITEM_TYPES.length)
     net.battleMechsMulti.screens.hanger.upgrade.BMMassSelectionData:182: var _loc2_:Number = Number(ITEM_TYPES.indexOf(param1));
-    net.battleMechsMulti.screens.hanger.upgrade.BMScreenHangerUpgradeMassSelection:191: while(_loc1_ < BMMassSelectionData.ITEM_TYPES.length)
-    net.battleMechsMulti.screens.hanger.upgrade.BMScreenHangerUpgradeMassSelection:193: _loc2_ = BMMassSelectionData.ITEM_TYPES[_loc1_];
-    net.battleMechsMulti.screens.hanger.upgrade.BMScreenHangerUpgradeMassSelection:248: while(_loc1_ < BMMassSelectionData.ITEM_TYPES.length)
 
 ### InAppBilling
     net.battleMechsMulti.managers.BMAndroidStoreKitManager:78: if(!InAppBilling.isSupported)
@@ -1076,17 +1076,17 @@
 
 ### Instantiation
     net.battleMechsMulti.managers.BMLoginManager:69: throw new Error("Error: Instantiation failed: Use BMLoginManager.getInstance() instead of new.");
-    net.battleMechsMulti.managers.BMDataManager:1324: throw new Error("Error: Instantiation failed: Use BMDataManager.getInstance() instead of new.");
-    net.battleMechsMulti.managers.BMSoundManager:52: throw new Error("Error: Instantiation failed: Use BMSoundManager.getInstance() instead of new.");
-    net.battleMechsMulti.managers.BMKeyboardManager:110: throw new Error("Error: Instantiation failed: Use BMKeyboardManager.getInstance() instead of new.");
-    net.battleMechsMulti.managers.BMExternalAssetsManager:171: throw new Error("Error: Instantiation failed: Use BMExternalAssetsManager.getInstance() instead of new.");
-    net.battleMechsMulti.managers.BMScreensManager:902: throw new Error("Error: Instantiation failed: Use BMScreensManager.getInstance() instead of new.");
     net.battleMechsMulti.managers.BMLanguageManager:73: throw new Error("Error: Instantiation failed: Use BMLanguageManager.getInstance() instead of new.");
-    net.battleMechsMulti.managers.BMDraggingManager:36: throw new Error("Error: Instantiation failed: Use BMDraggingManager.getInstance() instead of new.");
+    net.battleMechsMulti.managers.BMDataManager:1324: throw new Error("Error: Instantiation failed: Use BMDataManager.getInstance() instead of new.");
+    net.battleMechsMulti.managers.BMScreensManager:902: throw new Error("Error: Instantiation failed: Use BMScreensManager.getInstance() instead of new.");
     net.battleMechsMulti.managers.BMTutorialManager:111: throw new Error("Error: Instantiation failed: Use BMTutorialManager.getInstance() instead of new.");
-    net.battleMechsMulti.managers.BMEffecstManager:190: throw new Error("Error: Instantiation failed: Use BMEffecstManager.getInstance() instead of new.");
+    net.battleMechsMulti.managers.BMExternalAssetsManager:171: throw new Error("Error: Instantiation failed: Use BMExternalAssetsManager.getInstance() instead of new.");
     net.battleMechsMulti.managers.BMRemoteManager:51: throw new Error("Error: Instantiation failed: Use BMRemoteManager.getInstance() instead of new.");
-    net.battleMechsMulti.managers.externalImages.BMExternalImagesManager:19: throw new Error("Error: Instantiation failed: Use BMExternalImagesManager.getInstance() instead of new.");
+    net.battleMechsMulti.managers.BMKeyboardManager:110: throw new Error("Error: Instantiation failed: Use BMKeyboardManager.getInstance() instead of new.");
+    net.battleMechsMulti.managers.BMEffecstManager:190: throw new Error("Error: Instantiation failed: Use BMEffecstManager.getInstance() instead of new.");
+    net.battleMechsMulti.managers.BMDraggingManager:36: throw new Error("Error: Instantiation failed: Use BMDraggingManager.getInstance() instead of new.");
+    net.battleMechsMulti.managers.BMSoundManager:52: throw new Error("Error: Instantiation failed: Use BMSoundManager.getInstance() instead of new.");
+    net.battleMechsMulti.managers.sales.BMSalesManager:25: throw new Error("Error: Instantiation failed: Use BMSalesManager.getInstance() instead of new.");
 
 ### InterstitialAdEvent
     net.battleMechsMulti.managers.ads.BMSupersonicManager:54: IronSource.instance.addEventListener(InterstitialAdEvent.READY,this.onInterstitialReady);
@@ -1117,7 +1117,6 @@
     net.battleMechsMulti.managers.ads.BMSupersonicManager:65: IronSource.instance.addEventListener(RewardedVideoAdEvent.STARTED,this.onRewardedVideoAdStarted);
 
 ### Items
-    net.battleMechsMulti.screens.itemCards.BMScreenItemCards:413: dataM.trackEvent(BMDataManager.ANALYTICS_PRIORITY_LOWEST,"Items","OpenCard",param1.toString(),this._itemIDs[param1]);
     net.battleMechsMulti.managers.BMSocketManager:5491: TsLogger.log("Items are fresh");
     net.battleMechsMulti.managers.BMSocketManager:5506: TsLogger.log("Items are from cache");
     net.battleMechsMulti.managers.BMLanguageManager:751: this.generateSpecificText(1,"hanger_special","Special Items");
@@ -1129,6 +1128,7 @@
     net.battleMechsMulti.managers.BMLanguageManager:1352: this.generateSpecificText(1,"questsData_1181_body","Equip %TARGET_PROGRESS% Epic+ Items");
     net.battleMechsMulti.managers.BMLanguageManager:1353: this.generateSpecificText(1,"questsData_1181_title","Equip %TARGET_PROGRESS% Epic+ Items");
     net.battleMechsMulti.managers.BMLanguageManager:1354: this.generateSpecificText(1,"questsData_1182_body","Equip %TARGET_PROGRESS% Legendary+ Items");
+    net.battleMechsMulti.managers.BMLanguageManager:1355: this.generateSpecificText(1,"questsData_1182_title","Equip %TARGET_PROGRESS% Legendary+ Items");
 
 ### KNOWN_LOCALIZATION_FORMATS
     net.battleMechsMulti.managers.shop.BMShopManager:80: private static const KNOWN_LOCALIZATION_FORMATS:Object = {
@@ -1136,11 +1136,6 @@
     net.battleMechsMulti.managers.shop.BMShopManager:2761: _loc5_ = KNOWN_LOCALIZATION_FORMATS[_loc3_];
 
 ### Kin
-    net.battleMechsMulti.screens.kinShop.BMScreenKinShop:120: dataM.openURL("https://help.kik.com/hc/en-us/articles/360013193493-What-is-Kin-","_blank");
-    net.battleMechsMulti.utils.BMKinClient:47: return Kin.isSupported;
-    net.battleMechsMulti.utils.BMKinClient:72: log("Creating new Kin Account");
-    net.battleMechsMulti.utils.BMKinClient:308: log("Kin Account get status success " + param1);
-    net.battleMechsMulti.utils.BMKinClient:320: log("Kin Account get minimum fee success " + param1);
     net.battleMechsMulti.managers.BMLanguageManager:2035: this.generateSpecificText(1,"kin_kinChallenge","Kin Challenge");
     net.battleMechsMulti.managers.BMLanguageManager:2036: this.generateSpecificText(1,"kin_freeKin","FREE Kin");
     net.battleMechsMulti.managers.BMLanguageManager:2040: this.generateSpecificText(1,"kin_whatIsKin","What is Kin?");
@@ -1148,6 +1143,11 @@
     net.battleMechsMulti.managers.BMLanguageManager:2044: this.generateSpecificText(1,"kin_howToEarn","How do I earn Kin?");
     net.battleMechsMulti.managers.BMLanguageManager:2045: this.generateSpecificText(1,"kin_earnDesc","You can get free Kin once per day in the Arena and earn even more Kin by participating in the Kin Challenge in the A
     net.battleMechsMulti.managers.BMLanguageManager:2046: this.generateSpecificText(1,"kin_kin","Kin");
+    net.battleMechsMulti.managers.BMLanguageManager:2048: this.generateSpecificText(1,"kin_kinChallenge","Kin Challenge");
+    net.battleMechsMulti.managers.BMLanguageManager:2049: this.generateSpecificText(1,"kin_challengeAccepted","Searching for Kin challenge");
+    net.battleMechsMulti.managers.BMLanguageManager:2050: this.generateSpecificText(1,"kin_challengeCancelled","Kin Challenge Cancelled");
+    net.battleMechsMulti.managers.BMLanguageManager:2051: this.generateSpecificText(1,"kin_opponentDidNotBet","Opponent did not participate in Kin challenge");
+    net.battleMechsMulti.managers.BMLanguageManager:2052: this.generateSpecificText(1,"kin_challengeStarted","Kin Challenge Started");
 
 ### KinAccount
     net.battleMechsMulti.utils.BMKinClient:36: private var kinAccount:KinAccount;
@@ -1190,41 +1190,41 @@
     net.battleMechsMulti.managers.BMLanguageManager:120: this.LANGUAGE_CODE_BY_ID[LANGUAGE_TURKISH] = "tr";
 
 ### LANGUAGE_ENGLISH
-    net.battleMechsMulti.screens.BMScreenWelcomeNewExisting:173: if(dataM.languageID != BMLanguageManager.LANGUAGE_ENGLISH)
-    net.battleMechsMulti.screens.arenaShop.BMPlayerSkillData:249: var _loc3_:* = BMDataManager.getInstance().languageID == BMLanguageManager.LANGUAGE_ENGLISH;
-    net.battleMechsMulti.screens.animationSequences.BMScreenOpeningSequence:46: if(dataM.languageID != BMLanguageManager.LANGUAGE_ENGLISH)
-    net.battleMechsMulti.utils.TextUtils:70: if(_loc8_ == "" && (BMDataManager.getInstance().languageID == BMLanguageManager.LANGUAGE_ENGLISH || BMDataManager.getInstance().languageID == BMLanguageManager.
-    net.battleMechsMulti.utils.TextUtils:77: var _loc9_:Boolean = BMDataManager.getInstance().languageID != BMLanguageManager.LANGUAGE_ENGLISH && param2 <= 0;
-    net.battleMechsMulti.utils.TextUtils:100: case BMLanguageManager.LANGUAGE_ENGLISH:
-    net.battleMechsMulti.utils.TextUtils:179: var _loc8_:Boolean = BMDataManager.getInstance().languageID != BMLanguageManager.LANGUAGE_ENGLISH && param2 <= 0;
-    net.battleMechsMulti.utils.TextUtils:303: case BMLanguageManager.LANGUAGE_ENGLISH:
-    net.battleMechsMulti.managers.BMDataManager:5006: if(this.languageID == BMLanguageManager.LANGUAGE_ENGLISH)
     net.battleMechsMulti.managers.BMLanguageManager:8: public static const LANGUAGE_ENGLISH:* = 1;
     net.battleMechsMulti.managers.BMLanguageManager:34: public static const ALL_LANGUAGES:Array = [LANGUAGE_ENGLISH,LANGUAGE_CHINESE,LANGUAGE_RUSSIAN,LANGUAGE_TURKISH,LANGUAGE_GERMAN,LANGUAGE_ITALIAN,LANGUAGE_PORTUGU
     net.battleMechsMulti.managers.BMLanguageManager:37: "us":LANGUAGE_ENGLISH,
+    net.battleMechsMulti.managers.BMLanguageManager:92: return LANGUAGE_ENGLISH;
+    net.battleMechsMulti.managers.BMLanguageManager:112: this.LANGUAGE_CODE_BY_ID[LANGUAGE_ENGLISH] = "us";
+    net.battleMechsMulti.managers.BMLanguageManager:128: return this.LANGUAGE_CODE_BY_ID[LANGUAGE_ENGLISH];
+    net.battleMechsMulti.managers.BMLanguageManager:170: if(param2 == LANGUAGE_ENGLISH)
+    net.battleMechsMulti.managers.BMLanguageManager:176: _loc3_ = this._texts[param1][LANGUAGE_ENGLISH].text;
+    net.battleMechsMulti.managers.BMLanguageManager:228: if(param1 == LANGUAGE_ENGLISH)
+    net.battleMechsMulti.managers.BMDataManager:5006: if(this.languageID == BMLanguageManager.LANGUAGE_ENGLISH)
+    net.battleMechsMulti.utils.TextUtils:70: if(_loc8_ == "" && (BMDataManager.getInstance().languageID == BMLanguageManager.LANGUAGE_ENGLISH || BMDataManager.getInstance().languageID == BMLanguageManager.
+    net.battleMechsMulti.utils.TextUtils:77: var _loc9_:Boolean = BMDataManager.getInstance().languageID != BMLanguageManager.LANGUAGE_ENGLISH && param2 <= 0;
 
 ### LANGUAGE_GERMAN
-    net.battleMechsMulti.screens.BMScreenWelcomeLogin:314: case BMLanguageManager.LANGUAGE_GERMAN:
-    net.battleMechsMulti.utils.TextUtils:70: if(_loc8_ == "" && (BMDataManager.getInstance().languageID == BMLanguageManager.LANGUAGE_ENGLISH || BMDataManager.getInstance().languageID == BMLanguageManager.
-    net.battleMechsMulti.utils.TextUtils:101: case BMLanguageManager.LANGUAGE_GERMAN:
-    net.battleMechsMulti.utils.TextUtils:304: case BMLanguageManager.LANGUAGE_GERMAN:
-    net.battleMechsMulti.managers.BMDataManager:1769: if(BMLanguageManager.getLanguageIDByCode(this.geoipCountryCode) == BMLanguageManager.LANGUAGE_GERMAN)
     net.battleMechsMulti.managers.BMLanguageManager:16: public static const LANGUAGE_GERMAN:* = 5;
     net.battleMechsMulti.managers.BMLanguageManager:34: public static const ALL_LANGUAGES:Array = [LANGUAGE_ENGLISH,LANGUAGE_CHINESE,LANGUAGE_RUSSIAN,LANGUAGE_TURKISH,LANGUAGE_GERMAN,LANGUAGE_ITALIAN,LANGUAGE_PORTUGU
     net.battleMechsMulti.managers.BMLanguageManager:38: "de":LANGUAGE_GERMAN,
     net.battleMechsMulti.managers.BMLanguageManager:113: this.LANGUAGE_CODE_BY_ID[LANGUAGE_GERMAN] = "de";
+    net.battleMechsMulti.managers.BMDataManager:1769: if(BMLanguageManager.getLanguageIDByCode(this.geoipCountryCode) == BMLanguageManager.LANGUAGE_GERMAN)
     net.battleMechsMulti.mobiles.itemProperties.BMDefaultItemProperty:77: case BMLanguageManager.LANGUAGE_GERMAN:
+    net.battleMechsMulti.utils.TextUtils:70: if(_loc8_ == "" && (BMDataManager.getInstance().languageID == BMLanguageManager.LANGUAGE_ENGLISH || BMDataManager.getInstance().languageID == BMLanguageManager.
+    net.battleMechsMulti.utils.TextUtils:101: case BMLanguageManager.LANGUAGE_GERMAN:
+    net.battleMechsMulti.utils.TextUtils:304: case BMLanguageManager.LANGUAGE_GERMAN:
+    net.battleMechsMulti.screens.BMScreenWelcomeLogin:314: case BMLanguageManager.LANGUAGE_GERMAN:
 
 ### LANGUAGE_HUNGARIAN
-    net.battleMechsMulti.screens.BMScreenWelcomeLogin:316: case BMLanguageManager.LANGUAGE_HUNGARIAN:
-    net.battleMechsMulti.utils.TextUtils:200: case BMLanguageManager.LANGUAGE_HUNGARIAN:
-    net.battleMechsMulti.utils.TextUtils:260: case BMLanguageManager.LANGUAGE_HUNGARIAN:
     net.battleMechsMulti.managers.BMLanguageManager:26: public static const LANGUAGE_HUNGARIAN:* = 10;
     net.battleMechsMulti.managers.BMLanguageManager:34: public static const ALL_LANGUAGES:Array = [LANGUAGE_ENGLISH,LANGUAGE_CHINESE,LANGUAGE_RUSSIAN,LANGUAGE_TURKISH,LANGUAGE_GERMAN,LANGUAGE_ITALIAN,LANGUAGE_PORTUGU
     net.battleMechsMulti.managers.BMLanguageManager:44: "hu":LANGUAGE_HUNGARIAN,
     net.battleMechsMulti.managers.BMLanguageManager:119: this.LANGUAGE_CODE_BY_ID[LANGUAGE_HUNGARIAN] = "hu";
     net.battleMechsMulti.mobiles.BMToolTip:525: case BMLanguageManager.LANGUAGE_HUNGARIAN:
     net.battleMechsMulti.mobiles.itemProperties.BMDefaultItemProperty:86: case BMLanguageManager.LANGUAGE_HUNGARIAN:
+    net.battleMechsMulti.utils.TextUtils:200: case BMLanguageManager.LANGUAGE_HUNGARIAN:
+    net.battleMechsMulti.utils.TextUtils:260: case BMLanguageManager.LANGUAGE_HUNGARIAN:
+    net.battleMechsMulti.screens.BMScreenWelcomeLogin:316: case BMLanguageManager.LANGUAGE_HUNGARIAN:
 
 ### LANGUAGE_INDIA
     net.battleMechsMulti.managers.BMLanguageManager:30: public static const LANGUAGE_INDIA:* = 12;
@@ -1234,9 +1234,6 @@
     net.battleMechsMulti.mobiles.BMToolTip:526: case BMLanguageManager.LANGUAGE_INDIA:
 
 ### LANGUAGE_ITALIAN
-    net.battleMechsMulti.screens.BMScreenWelcomeLogin:298: case BMLanguageManager.LANGUAGE_ITALIAN:
-    net.battleMechsMulti.utils.TextUtils:196: case BMLanguageManager.LANGUAGE_ITALIAN:
-    net.battleMechsMulti.utils.TextUtils:256: case BMLanguageManager.LANGUAGE_ITALIAN:
     net.battleMechsMulti.managers.BMLanguageManager:18: public static const LANGUAGE_ITALIAN:* = 6;
     net.battleMechsMulti.managers.BMLanguageManager:34: public static const ALL_LANGUAGES:Array = [LANGUAGE_ENGLISH,LANGUAGE_CHINESE,LANGUAGE_RUSSIAN,LANGUAGE_TURKISH,LANGUAGE_GERMAN,LANGUAGE_ITALIAN,LANGUAGE_PORTUGU
     net.battleMechsMulti.managers.BMLanguageManager:40: "it":LANGUAGE_ITALIAN,
@@ -1244,12 +1241,11 @@
     net.battleMechsMulti.mobiles.BMToolTip:521: case BMLanguageManager.LANGUAGE_ITALIAN:
     net.battleMechsMulti.mobiles.chat.BMMiniChat:207: case BMLanguageManager.LANGUAGE_ITALIAN:
     net.battleMechsMulti.mobiles.chat.BMChatInterface:313: case BMLanguageManager.LANGUAGE_ITALIAN:
+    net.battleMechsMulti.utils.TextUtils:196: case BMLanguageManager.LANGUAGE_ITALIAN:
+    net.battleMechsMulti.utils.TextUtils:256: case BMLanguageManager.LANGUAGE_ITALIAN:
+    net.battleMechsMulti.screens.BMScreenWelcomeLogin:298: case BMLanguageManager.LANGUAGE_ITALIAN:
 
 ### LANGUAGE_POLISH
-    net.battleMechsMulti.screens.BMScreenWelcomeLogin:304: case BMLanguageManager.LANGUAGE_POLISH:
-    net.battleMechsMulti.screens.BMScreenWelcomeLogin:315: case BMLanguageManager.LANGUAGE_POLISH:
-    net.battleMechsMulti.utils.TextUtils:199: case BMLanguageManager.LANGUAGE_POLISH:
-    net.battleMechsMulti.utils.TextUtils:259: case BMLanguageManager.LANGUAGE_POLISH:
     net.battleMechsMulti.managers.BMLanguageManager:24: public static const LANGUAGE_POLISH:* = 9;
     net.battleMechsMulti.managers.BMLanguageManager:34: public static const ALL_LANGUAGES:Array = [LANGUAGE_ENGLISH,LANGUAGE_CHINESE,LANGUAGE_RUSSIAN,LANGUAGE_TURKISH,LANGUAGE_GERMAN,LANGUAGE_ITALIAN,LANGUAGE_PORTUGU
     net.battleMechsMulti.managers.BMLanguageManager:43: "pl":LANGUAGE_POLISH,
@@ -1258,10 +1254,12 @@
     net.battleMechsMulti.mobiles.chat.BMMiniChat:210: case BMLanguageManager.LANGUAGE_POLISH:
     net.battleMechsMulti.mobiles.chat.BMChatInterface:316: case BMLanguageManager.LANGUAGE_POLISH:
     net.battleMechsMulti.mobiles.itemProperties.BMDefaultItemProperty:79: case BMLanguageManager.LANGUAGE_POLISH:
+    net.battleMechsMulti.utils.TextUtils:199: case BMLanguageManager.LANGUAGE_POLISH:
+    net.battleMechsMulti.utils.TextUtils:259: case BMLanguageManager.LANGUAGE_POLISH:
+    net.battleMechsMulti.screens.BMScreenWelcomeLogin:304: case BMLanguageManager.LANGUAGE_POLISH:
+    net.battleMechsMulti.screens.BMScreenWelcomeLogin:315: case BMLanguageManager.LANGUAGE_POLISH:
 
 ### LANGUAGE_PORTUGUESE
-    net.battleMechsMulti.utils.TextUtils:197: case BMLanguageManager.LANGUAGE_PORTUGUESE:
-    net.battleMechsMulti.utils.TextUtils:257: case BMLanguageManager.LANGUAGE_PORTUGUESE:
     net.battleMechsMulti.managers.BMLanguageManager:20: public static const LANGUAGE_PORTUGUESE:* = 7;
     net.battleMechsMulti.managers.BMLanguageManager:34: public static const ALL_LANGUAGES:Array = [LANGUAGE_ENGLISH,LANGUAGE_CHINESE,LANGUAGE_RUSSIAN,LANGUAGE_TURKISH,LANGUAGE_GERMAN,LANGUAGE_ITALIAN,LANGUAGE_PORTUGU
     net.battleMechsMulti.managers.BMLanguageManager:41: "pt":LANGUAGE_PORTUGUESE,
@@ -1269,20 +1267,22 @@
     net.battleMechsMulti.mobiles.BMToolTip:522: case BMLanguageManager.LANGUAGE_PORTUGUESE:
     net.battleMechsMulti.mobiles.chat.BMMiniChat:208: case BMLanguageManager.LANGUAGE_PORTUGUESE:
     net.battleMechsMulti.mobiles.chat.BMChatInterface:314: case BMLanguageManager.LANGUAGE_PORTUGUESE:
+    net.battleMechsMulti.utils.TextUtils:197: case BMLanguageManager.LANGUAGE_PORTUGUESE:
+    net.battleMechsMulti.utils.TextUtils:257: case BMLanguageManager.LANGUAGE_PORTUGUESE:
 
 ### LANGUAGE_RUSSIAN
-    net.battleMechsMulti.screens.BMScreenWelcomeLogin:295: case BMLanguageManager.LANGUAGE_RUSSIAN:
-    net.battleMechsMulti.screens.BMScreenWelcomeLogin:309: case BMLanguageManager.LANGUAGE_RUSSIAN:
-    net.battleMechsMulti.screens.hanger.upgrade.BMTransformItemPreviewProperty:46: if(BMDataManager.getInstance().languageID == BMLanguageManager.LANGUAGE_RUSSIAN)
-    net.battleMechsMulti.screens.hanger.upgrade.BMTransformItemProperty:47: if(BMDataManager.getInstance().languageID == BMLanguageManager.LANGUAGE_RUSSIAN)
-    net.battleMechsMulti.screens.mainMenu.BMScreenMainMenu:381: if(dataM.languageID == BMLanguageManager.LANGUAGE_RUSSIAN)
-    net.battleMechsMulti.utils.TextUtils:194: case BMLanguageManager.LANGUAGE_RUSSIAN:
-    net.battleMechsMulti.utils.TextUtils:254: case BMLanguageManager.LANGUAGE_RUSSIAN:
     net.battleMechsMulti.managers.BMLanguageManager:12: public static const LANGUAGE_RUSSIAN:* = 3;
     net.battleMechsMulti.managers.BMLanguageManager:34: public static const ALL_LANGUAGES:Array = [LANGUAGE_ENGLISH,LANGUAGE_CHINESE,LANGUAGE_RUSSIAN,LANGUAGE_TURKISH,LANGUAGE_GERMAN,LANGUAGE_ITALIAN,LANGUAGE_PORTUGU
     net.battleMechsMulti.managers.BMLanguageManager:39: "ru":LANGUAGE_RUSSIAN,
     net.battleMechsMulti.managers.BMLanguageManager:114: this.LANGUAGE_CODE_BY_ID[LANGUAGE_RUSSIAN] = "ru";
     net.battleMechsMulti.mobiles.BMToolTip:519: case BMLanguageManager.LANGUAGE_RUSSIAN:
+    net.battleMechsMulti.mobiles.chat.BMMiniChat:206: case BMLanguageManager.LANGUAGE_RUSSIAN:
+    net.battleMechsMulti.mobiles.chat.BMChatInterface:312: case BMLanguageManager.LANGUAGE_RUSSIAN:
+    net.battleMechsMulti.mobiles.itemProperties.BMDefaultItemProperty:78: case BMLanguageManager.LANGUAGE_RUSSIAN:
+    net.battleMechsMulti.mobiles.itemProperties.BMItemInfoPanel:81: case BMLanguageManager.LANGUAGE_RUSSIAN:
+    net.battleMechsMulti.utils.TextUtils:194: case BMLanguageManager.LANGUAGE_RUSSIAN:
+    net.battleMechsMulti.utils.TextUtils:254: case BMLanguageManager.LANGUAGE_RUSSIAN:
+    net.battleMechsMulti.screens.BMScreenWelcomeLogin:295: case BMLanguageManager.LANGUAGE_RUSSIAN:
 
 ### LANGUAGE_SAUDI_ARABIA
     net.battleMechsMulti.managers.BMLanguageManager:28: public static const LANGUAGE_SAUDI_ARABIA:* = 11;
@@ -1292,29 +1292,29 @@
     net.battleMechsMulti.mobiles.BMToolTip:527: case BMLanguageManager.LANGUAGE_SAUDI_ARABIA:
 
 ### LANGUAGE_SPANISH
-    net.battleMechsMulti.screens.BMScreenWelcomeLogin:301: case BMLanguageManager.LANGUAGE_SPANISH:
-    net.battleMechsMulti.utils.TextUtils:198: case BMLanguageManager.LANGUAGE_SPANISH:
-    net.battleMechsMulti.utils.TextUtils:258: case BMLanguageManager.LANGUAGE_SPANISH:
-    net.battleMechsMulti.managers.BMDataManager:1773: else if(BMLanguageManager.getLanguageIDByCode(this.geoipCountryCode) == BMLanguageManager.LANGUAGE_SPANISH)
     net.battleMechsMulti.managers.BMLanguageManager:22: public static const LANGUAGE_SPANISH:* = 8;
     net.battleMechsMulti.managers.BMLanguageManager:34: public static const ALL_LANGUAGES:Array = [LANGUAGE_ENGLISH,LANGUAGE_CHINESE,LANGUAGE_RUSSIAN,LANGUAGE_TURKISH,LANGUAGE_GERMAN,LANGUAGE_ITALIAN,LANGUAGE_PORTUGU
     net.battleMechsMulti.managers.BMLanguageManager:42: "es":LANGUAGE_SPANISH,
     net.battleMechsMulti.managers.BMLanguageManager:117: this.LANGUAGE_CODE_BY_ID[LANGUAGE_SPANISH] = "es";
+    net.battleMechsMulti.managers.BMDataManager:1773: else if(BMLanguageManager.getLanguageIDByCode(this.geoipCountryCode) == BMLanguageManager.LANGUAGE_SPANISH)
     net.battleMechsMulti.mobiles.BMToolTip:523: case BMLanguageManager.LANGUAGE_SPANISH:
     net.battleMechsMulti.mobiles.chat.BMMiniChat:209: case BMLanguageManager.LANGUAGE_SPANISH:
     net.battleMechsMulti.mobiles.chat.BMChatInterface:315: case BMLanguageManager.LANGUAGE_SPANISH:
     net.battleMechsMulti.mobiles.itemProperties.BMDefaultItemProperty:87: case BMLanguageManager.LANGUAGE_SPANISH:
+    net.battleMechsMulti.utils.TextUtils:198: case BMLanguageManager.LANGUAGE_SPANISH:
+    net.battleMechsMulti.utils.TextUtils:258: case BMLanguageManager.LANGUAGE_SPANISH:
+    net.battleMechsMulti.screens.BMScreenWelcomeLogin:301: case BMLanguageManager.LANGUAGE_SPANISH:
 
 ### LANGUAGE_TURKISH
-    net.battleMechsMulti.screens.BMScreenWelcomeLogin:317: case BMLanguageManager.LANGUAGE_TURKISH:
-    net.battleMechsMulti.utils.TextUtils:195: case BMLanguageManager.LANGUAGE_TURKISH:
-    net.battleMechsMulti.utils.TextUtils:255: case BMLanguageManager.LANGUAGE_TURKISH:
     net.battleMechsMulti.managers.BMLanguageManager:14: public static const LANGUAGE_TURKISH:* = 4;
     net.battleMechsMulti.managers.BMLanguageManager:34: public static const ALL_LANGUAGES:Array = [LANGUAGE_ENGLISH,LANGUAGE_CHINESE,LANGUAGE_RUSSIAN,LANGUAGE_TURKISH,LANGUAGE_GERMAN,LANGUAGE_ITALIAN,LANGUAGE_PORTUGU
     net.battleMechsMulti.managers.BMLanguageManager:45: "tr":LANGUAGE_TURKISH,
     net.battleMechsMulti.managers.BMLanguageManager:120: this.LANGUAGE_CODE_BY_ID[LANGUAGE_TURKISH] = "tr";
     net.battleMechsMulti.mobiles.BMToolTip:520: case BMLanguageManager.LANGUAGE_TURKISH:
     net.battleMechsMulti.mobiles.itemProperties.BMDefaultItemProperty:89: case BMLanguageManager.LANGUAGE_TURKISH:
+    net.battleMechsMulti.utils.TextUtils:195: case BMLanguageManager.LANGUAGE_TURKISH:
+    net.battleMechsMulti.utils.TextUtils:255: case BMLanguageManager.LANGUAGE_TURKISH:
+    net.battleMechsMulti.screens.BMScreenWelcomeLogin:317: case BMLanguageManager.LANGUAGE_TURKISH:
 
 ### LOCATIONS_THAT_DONT_NEED_TO_SUB_TO_SCREENS_STATUS_CHANGES
     net.battleMechsMulti.screens.screensDirector.BMScreensDirectorTask:106: private static const LOCATIONS_THAT_DONT_NEED_TO_SUB_TO_SCREENS_STATUS_CHANGES:Array = [LOCATION_SHOP,LOCATION_QUESTS,LOCATION_CAMPAIGNS_MENU,LOCATION_CLAN];
@@ -1322,7 +1322,6 @@
     net.battleMechsMulti.screens.screensDirector.BMScreensDirectorTask:238: if(LOCATIONS_THAT_DONT_NEED_TO_SUB_TO_SCREENS_STATUS_CHANGES.indexOf(this._taskID) == -1)
 
 ### LOST
-    net.battleMechsMulti.managers.BMScreensManager:1150: TsLogger.log("CONNECTION LOST: CREATE PRELOGIN SCREENS");
     net.battleMechsMulti.managers.BMLanguageManager:1015: this.generateSpecificText(1,"missionWorldMap_chapter5","LOST VALLEY");
     net.battleMechsMulti.managers.BMLanguageManager:1218: this.generateSpecificText(1,"questsData_1013_body","Defeat LOST VALLEY Boss in Normal Mode");
     net.battleMechsMulti.managers.BMLanguageManager:1219: this.generateSpecificText(1,"questsData_1013_title","Win Boss: LOST VALLEY (N)");
@@ -1334,6 +1333,7 @@
     net.battleMechsMulti.managers.BMLanguageManager:1489: this.generateSpecificText(1,"tipPVELoss_2","LOST TOP 2");
     net.battleMechsMulti.managers.BMLanguageManager:1490: this.generateSpecificText(1,"tipPVELoss_3","LOST TOP 3");
     net.battleMechsMulti.managers.BMLanguageManager:1491: this.generateSpecificText(1,"tipPVELoss_4","LOST TOP 4");
+    net.battleMechsMulti.managers.BMLanguageManager:1492: this.generateSpecificText(1,"tipPVELoss_5","LOST TOP 5");
 
 ### LogOutFinish
     net.battleMechsMulti.managers.BMGoogleGamesManager:317: this.LogOutFinish();
@@ -1389,8 +1389,8 @@
     net.battleMechsMulti.managers.clanWars.BMClanWarsLocalNotificationsHelper:98: "id":NOTIFICATION_ID_JOIN_PREPARATION_STARTED,
 
 ### NULL
-    net.battleMechsMulti.managers.BMSocketManager:2900: screensM.screenDebugger.addTrace("ERROR ! ! ! - currentCallData.syncData is NULL");
     com.greensock.plugins.ColorMatrixFilterPlugin:151: trace("FILTER NULL! ");
+    net.battleMechsMulti.managers.BMSocketManager:2900: screensM.screenDebugger.addTrace("ERROR ! ! ! - currentCallData.syncData is NULL");
 
 ### NotificationBuilder
     net.battleMechsMulti.managers.notifications.BMNotificationsManager:260: Notifications.service.notify(new NotificationBuilder().setTitle("SuperMechs").setBody(param1.text).setId(param1.id).setIcon("ic_stat_notification").setCount(1).
@@ -1477,6 +1477,9 @@
     net.battleMechsMulti.mobiles.itemProperties.BMItemPropertiesPanel:154: _loc1_.push(new PropertyToAddData("icon_energy",this.getPropText("energyCapacity"),"energyBase"));
 
 ### Purchase
+    net.battleMechsMulti.managers.BMLanguageManager:420: this.generateSpecificText(1,"confirmation_battleCreditsBought","<BR><BR>Purchase Complete.<BR>Fuel Refilled!");
+    net.battleMechsMulti.managers.BMLanguageManager:423: this.generateSpecificText(1,"confirmation_buyItemFailed","<BR>Purchase failed");
+    net.battleMechsMulti.managers.BMLanguageManager:429: this.generateSpecificText(1,"confirmation_buyPackageFailed_packageChanged","<BR>Purchase failed.<BR>Package stats have been changed.");
     net.battleMechsMulti.managers.BMAndroidStoreKitManager:41: private var _pendingPurchases:Vector.<Purchase>;
     net.battleMechsMulti.managers.BMAndroidStoreKitManager:188: var _loc2_:Purchase = null;
     net.battleMechsMulti.managers.BMAndroidStoreKitManager:212: var _loc2_:Purchase = null;
@@ -1486,9 +1489,6 @@
     net.battleMechsMulti.managers.BMAndroidStoreKitManager:481: private function finishTransaction(param1:Purchase) : void
     net.battleMechsMulti.managers.BMAndroidStoreKitManager:502: private function consumeItem(param1:Purchase) : void
     net.battleMechsMulti.managers.BMAndroidStoreKitManager:522: var _loc2_:Purchase = null;
-    net.battleMechsMulti.managers.BMAndroidStoreKitManager:528: case Purchase.STATE_PURCHASING:
-    net.battleMechsMulti.managers.BMAndroidStoreKitManager:529: case Purchase.STATE_DEFERRED:
-    net.battleMechsMulti.managers.BMAndroidStoreKitManager:531: case Purchase.STATE_PURCHASED:
 
 ### PurchaseEvent
     net.battleMechsMulti.managers.BMAndroidStoreKitManager:93: InAppBilling.service.addEventListener(PurchaseEvent.GET_PURCHASES_COMPLETE,this.onInventoryLoaded);
@@ -1523,9 +1523,9 @@
     net.battleMechsMulti.screens.contentPackLibrary.BMContentPackResolver:441: case REQ_TYPE_FINISH_TUTORIAL:
 
 ### RESISTANCE_DRAIN_SHIELD
-    net.battleMechsMulti.screens.BMScreenBattle:1215: case BMMechSpecialAbilitiesResolver.RESISTANCE_DRAIN_SHIELD:
     net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver:17: public static const RESISTANCE_DRAIN_SHIELD:String = "4";
     net.battleMechsMulti.managers.specialAbilities.BMMechSpecialAbilitiesResolver:47: "4":RESISTANCE_DRAIN_SHIELD,
+    net.battleMechsMulti.screens.BMScreenBattle:1215: case BMMechSpecialAbilitiesResolver.RESISTANCE_DRAIN_SHIELD:
 
 ### REWARD_TYPE_PICKUP_GOLD
     net.battleMechsMulti.screens.rewards.BMScreenDisplayReward:38: public static const REWARD_TYPE_PICKUP_GOLD:String = "pickupGold";
@@ -1564,40 +1564,40 @@
     net.battleMechsMulti.screens.BMScreenQuestStatusUpdate:252: "y":SCREEN_ORIGIN_Y_POS,
 
 ### SCR_DISPLAY_REWARD
-    net.battleMechsMulti.screens.rewards.BMScreenDisplayReward:310: screensM.createButtonFromSizer(BMScreensManager.SCR_DISPLAY_REWARD,"btnClose","regular");
-    net.battleMechsMulti.screens.rewards.BMScreenDisplayReward:2010: screensM.removeScreen(BMScreensManager.SCR_DISPLAY_REWARD);
-    net.battleMechsMulti.screens.itemCards.BMScreenItemCards:1762: if(screensM.isScreenOpened(BMScreensManager.SCR_DISPLAY_REWARD))
-    net.battleMechsMulti.screens.itemCards.BMScreenItemCards:1806: if(screensM.isScreenOpened(BMScreensManager.SCR_DISPLAY_REWARD))
-    net.battleMechsMulti.screens.missionBaseMap.BMScreenMissionBaseMap:4011: if(screensM.isScreenOpened(BMScreensManager.SCR_DISPLAY_REWARD))
-    net.battleMechsMulti.screens.missionBaseMap.BMScreenMissionBaseMap:4270: if(screensM.isScreenOpened(BMScreensManager.SCR_DISPLAY_REWARD))
-    net.battleMechsMulti.screens.inventory.BMScreenGetItemsNoSpace:66: if(screensM.isScreenOpened(BMScreensManager.SCR_DISPLAY_REWARD))
-    net.battleMechsMulti.screens.topBar.BMScreenTopBar:792: if(screensM.isScreenOpened(BMScreensManager.SCR_DISPLAY_REWARD))
+    net.battleMechsMulti.managers.BMSocketManager:2652: if(screensM.isScreenOpened(BMScreensManager.SCR_DISPLAY_REWARD))
     net.battleMechsMulti.managers.BMDataManager:2672: screensM.addScreen(BMScreensManager.SCR_DISPLAY_REWARD);
     net.battleMechsMulti.managers.BMDataManager:6874: if(screensM.isScreenOpened(BMScreensManager.SCR_DISPLAY_REWARD))
     net.battleMechsMulti.managers.BMDataManager:6887: screensM.addScreen(BMScreensManager.SCR_DISPLAY_REWARD);
     net.battleMechsMulti.managers.BMDataManager:6893: if(param2.screen == BMScreensManager.SCR_DISPLAY_REWARD)
+    net.battleMechsMulti.managers.BMScreensManager:429: public static const SCR_DISPLAY_REWARD:String = "screenDisplayReward";
+    net.battleMechsMulti.managers.BMScreensManager:956: this._screensWithOnOnterFrameFunction[SCR_DISPLAY_REWARD] = true;
+    net.battleMechsMulti.managers.BMScreensManager:2407: case SCR_DISPLAY_REWARD:
+    net.battleMechsMulti.managers.BMScreensManager:2408: if(this.isButtonInCoordinates(SCR_DISPLAY_REWARD,"btnClose"))
+    net.battleMechsMulti.managers.BMScreensManager:2411: "screen":SCR_DISPLAY_REWARD,
+    net.battleMechsMulti.managers.BMScreensManager:3800: case SCR_DISPLAY_REWARD:
+    net.battleMechsMulti.managers.BMScreensManager:3801: if(this.isButtonInCoordinates(SCR_DISPLAY_REWARD,"btnClose"))
 
 ### SCR_MISSION_WORLD_MAP
-    net.battleMechsMulti.screens.BMScreenSkipTutorial:39: if(screensM.isScreenOpened(BMScreensManager.SCR_WORKSHOP) || screensM.isScreenOpened(BMScreensManager.SCR_MISSION_WORLD_MAP) || screensM.isScreenOpened(BMScreen
-    net.battleMechsMulti.screens.BMScreenSkipTutorial:64: else if(screensM.isScreenOpened(BMScreensManager.SCR_MISSION_WORLD_MAP))
-    net.battleMechsMulti.screens.BMScreenRegisterOffer:205: if(screensM.isScreenOpened(BMScreensManager.SCR_MISSION_WORLD_MAP))
-    net.battleMechsMulti.screens.BMScreenTransitionsManager:400: if(screensM.isScreenOpened(BMScreensManager.SCR_MISSION_WORLD_MAP))
-    net.battleMechsMulti.screens.BMScreenTransitionsManager:662: screensM.addScreen(BMScreensManager.SCR_MISSION_WORLD_MAP);
-    net.battleMechsMulti.screens.itemCards.BMScreenItemCards:1772: else if(!screensM.isScreenOpened(BMScreensManager.SCR_MISSION_WORLD_MAP))
-    net.battleMechsMulti.screens.itemCards.BMScreenItemCards:1818: else if(!screensM.isScreenOpened(BMScreensManager.SCR_MISSION_WORLD_MAP))
-    net.battleMechsMulti.screens.worldMap.BMScreenMissionWorldMap:215: screensM.createButtonFromSizer(BMScreensManager.SCR_MISSION_WORLD_MAP,"btnBack","pictureI");
-    net.battleMechsMulti.screens.worldMap.BMScreenMissionWorldMap:2759: screensM.removeScreen(BMScreensManager.SCR_MISSION_WORLD_MAP);
-    net.battleMechsMulti.screens.specialOffers.BMScreenSpecialOffersPackage:197: if(!screensM.isScreenOpened(BMScreensManager.SCR_MISSION_WORLD_MAP))
-    net.battleMechsMulti.screens.topBar.BMScreenTopBar:779: if(screensM.isScreenOpened(BMScreensManager.SCR_MISSION_WORLD_MAP))
-    net.battleMechsMulti.screens.screensDirector.BMScreensDirectorTask:396: else if(this.isScreenOpened(BMScreensManager.SCR_MISSION_WORLD_MAP))
+    net.battleMechsMulti.managers.BMSocketManager:812: else if(screensM.isScreenOpened(BMScreensManager.SCR_MISSION_WORLD_MAP))
+    net.battleMechsMulti.managers.BMSocketManager:925: if(screensM.isScreenOpened(BMScreensManager.SCR_MISSION_WORLD_MAP))
+    net.battleMechsMulti.managers.BMSocketManager:995: if(screensM.isScreenOpened(BMScreensManager.SCR_MISSION_WORLD_MAP))
+    net.battleMechsMulti.managers.BMSocketManager:1110: if(screensM.isScreenOpened(BMScreensManager.SCR_MISSION_WORLD_MAP))
+    net.battleMechsMulti.managers.BMSocketManager:1472: if(screensM.isScreenOpened(BMScreensManager.SCR_MISSION_WORLD_MAP))
+    net.battleMechsMulti.managers.BMSocketManager:2638: if(screensM.isScreenOpened(BMScreensManager.SCR_MISSION_WORLD_MAP))
+    net.battleMechsMulti.managers.BMScreensManager:427: public static const SCR_MISSION_WORLD_MAP:String = "screenMissionWorldMap";
+    net.battleMechsMulti.managers.BMScreensManager:961: this._screensWithOnOnterFrameFunction[SCR_MISSION_WORLD_MAP] = true;
+    net.battleMechsMulti.managers.BMScreensManager:2398: case SCR_MISSION_WORLD_MAP:
+    net.battleMechsMulti.managers.BMScreensManager:2399: if(this.isButtonInCoordinates(SCR_MISSION_WORLD_MAP,"btnGoToHighestMission"))
+    net.battleMechsMulti.managers.BMScreensManager:2402: "screen":SCR_MISSION_WORLD_MAP,
+    net.battleMechsMulti.managers.BMScreensManager:3791: case SCR_MISSION_WORLD_MAP:
 
 ### SERVER
-    net.battleMechsMulti.screens.BMScreenServerRestartCountdown:39: this.txtTitle.text = "SERVER WILL RESTART IN:";
     net.battleMechsMulti.managers.BMDataManager:1764: if(this.bmmSessionSO.data.userData.session != null && this.bmmSessionSO.data.userData.session.SERVER != null)
     net.battleMechsMulti.managers.BMDataManager:1766: if(this.bmmSessionSO.data.userData.session.SERVER.GEOIP_COUNTRY_CODE != null)
     net.battleMechsMulti.managers.BMDataManager:1768: this.geoipCountryCode = this.bmmSessionSO.data.userData.session.SERVER.GEOIP_COUNTRY_CODE;
     net.battleMechsMulti.managers.BMExternalAssetsManager:1266: this.clientNotUpToDateMessage = "ERROR : client version is not up to date | SERVER version : " + this.version_client_android + " | manager version : " + this.CL
     net.battleMechsMulti.managers.BMExternalAssetsManager:1345: this.clientNotUpToDateMessage = "ERROR : client version is not up to date | SERVER version : " + this.server_version_client_pc + " | manager version : " + this.
+    net.battleMechsMulti.screens.BMScreenServerRestartCountdown:39: this.txtTitle.text = "SERVER WILL RESTART IN:";
 
 ### SIL
     net.battleMechsMulti.managers.BMLanguageManager:1207: this.generateSpecificText(1,"questsData_1007_title","Win Boss: SIL. WATERS (N)");
@@ -1628,13 +1628,13 @@
     com.greensock.plugins.BezierPlugin:779: public function Segment(param1:Number, param2:Number, param3:Number, param4:Number)
 
 ### Service
+    net.tacticsoft.remoting.RemotingService:50: throw new ArgumentError("Service path cannot be null");
+    net.tacticsoft.remoting.RemotingManager:99: Assert.NotNull(this.services[param1],"Service " + param1 + "not available");
     net.tacticsoft.responders.AndroidPurchasingResponder:177: TsLogger.log("AndroidPurchasingResponder[" + this.internalID + "] :: onDisconnect() -- Service disconnected!");
     net.tacticsoft.responders.AndroidPurchasingResponder:182: TsLogger.log("AndroidPurchasingResponder[" + this.internalID + "] :: onConnectionFail() -- Service connection failure!");
     net.tacticsoft.responders.AndroidPurchasingResponder:212: TsLogger.log("AndroidPurchasingResponder[" + this.internalID + "] :: onServicesHalted() -- Service halted! - service: " + param1.service + " method: " + param1.
     net.tacticsoft.responders.BMMSessionResponder:315: TsLogger.log("BMMSessionResponder[" + this.internalID + "] :: onConnectionFail() -- Service connection failure!");
     net.tacticsoft.responders.BMMSessionResponder:369: TsLogger.log("BMMSessionResponder[" + this.internalID + "] :: onServicesHalted() -- Service halted! - service: " + param1.service + " method: " + param1.method)
-    net.tacticsoft.remoting.RemotingManager:99: Assert.NotNull(this.services[param1],"Service " + param1 + "not available");
-    net.tacticsoft.remoting.RemotingService:50: throw new ArgumentError("Service path cannot be null");
     net.battleMechsMulti.managers.BMLanguageManager:1412: this.generateSpecificText(1,"register_acceptTerms","<BR>Please accept Terms of Service & Privacy Policy");
     net.battleMechsMulti.managers.BMLanguageManager:1422: this.generateSpecificText(1,"register_termsOfUse","I have read and accepted the %COLOR%<B><U><A href=\'http://battledawn.com/?p=tos\' target=\'_blank\'>Terms of
     net.battleMechsMulti.managers.notifications.BMNotificationsManager:83: var service:Service = null;
@@ -1642,8 +1642,8 @@
 
 ### SessionManager
     net.tacticsoft.managers.BMMSocketManager:28: throw new Error("SocketManager is a singleton, see SessionManager.getInstance()");
-    net.tacticsoft.managers.FacebookManager:82: throw new Error("FacebookManager is a singleton, see SessionManager.getInstance()");
     net.tacticsoft.managers.BMMSessionManager:62: throw new Error("SessionManager is a singleton, see SessionManager.getInstance()");
+    net.tacticsoft.managers.FacebookManager:82: throw new Error("FacebookManager is a singleton, see SessionManager.getInstance()");
     net.battleMechsMulti.managers.BMSessionManager:39: generateSingletonClassesPointers("SessionManager");
 
 ### SetItems
@@ -1652,16 +1652,13 @@
 ### Storage
     net.battleMechsMulti.managers.kin.BMKinManager:643: screensM.screenConfirmation.displayCustomMessage("Kin Backup And Restore requires Storage permission");
     net.battleMechsMulti.managers.kin.BMKinManager:647: screensM.screenConfirmation.displayCustomMessage("Kin Backup And Restore requires Storage permission. Go to Settings -> Apps -> Supermechs -> Permissions -> Sto
+    net.battleMechsMulti.data.LocalItemsDB:164: _loc1_.push(new Array(61,"61_module_rockets1_1","module","ammo",0,0,12,0,3,0,0,0,0,0,0,1000,0,0,6,"module_rockets1",1,1000,0,0,0,0,"",0,0,0,943906,0,0,0,0,0,0,0
     net.battleMechsMulti.data.ItemCache:25: private var _storage:Storage;
     net.battleMechsMulti.data.ItemCache:56: this._storage = new Storage("net/battleMechsMulti/data/ItemCache");
     net.battleMechsMulti.data.ItemCache:175: class Storage
     net.battleMechsMulti.data.ItemCache:185: public function Storage(param1:String)
-    net.battleMechsMulti.data.LocalItemsDB:164: _loc1_.push(new Array(61,"61_module_rockets1_1","module","ammo",0,0,12,0,3,0,0,0,0,0,0,1000,0,0,6,"module_rockets1",1,1000,0,0,0,0,"",0,0,0,943906,0,0,0,0,0,0,0
 
 ### SuperMechs
-    net.battleMechsMulti.screens.BMScreenConfirmation:1990: _loc12_ = "SuperMechs Player";
-    net.battleMechsMulti.managers.BMDataManager:11850: _loc1_ = new URLRequest("mailto:supermechs@tacticsoft.net" + "?subject=Video for YouTube channel" + "&body=Hello SuperMechs team,");
-    net.battleMechsMulti.managers.BMDataManager:11863: body = "Hello SuperMechs team,\n\n\n\n\n\n\n";
     net.battleMechsMulti.managers.BMLanguageManager:436: this.generateSpecificText(1,"confirmation_buyTokens_thankYou","<BR><BR>Thank you for buying SuperMechs Tokens!");
     net.battleMechsMulti.managers.BMLanguageManager:439: this.generateSpecificText(1,"confirmation_cannotWriteGiftKeyInChat","<BR>Only new players can use<BR>%COLOR%Gift Keys</FONT>.<BR>Bring a friend to SuperMechs an
     net.battleMechsMulti.managers.BMLanguageManager:456: this.generateSpecificText(1,"confirmation_clientNotUpToDate_mobileAndroid","Client is not up to date.<BR><BR>Please update SuperMechs in Google Play Store.");
@@ -1671,6 +1668,9 @@
     net.battleMechsMulti.managers.BMLanguageManager:1062: this.generateSpecificText(1,"multiplayerChat_welcome2","Willkommen im SuperMechs Chat!");
     net.battleMechsMulti.managers.BMLanguageManager:1063: this.generateSpecificText(1,"multiplayerChat_welcome3","Welcome a SuperMechs de chat!");
     net.battleMechsMulti.managers.BMLanguageManager:1111: this.generateSpecificText(1,"newMenu_youtube","SuperMechs YouTube channel");
+    net.battleMechsMulti.managers.BMLanguageManager:1408: this.generateSpecificText(1,"rateBox_description","Please rate SuperMechs if you like it!");
+    net.battleMechsMulti.managers.BMLanguageManager:1410: this.generateSpecificText(1,"rateBox_userRated","Thank you for rating SuperMechs!");
+    net.battleMechsMulti.managers.BMLanguageManager:1531: this.generateSpecificText(1,"tip_34","Check out the forum for the latest updates. You can use your SuperMechs account to log in.");
 
 ### Supersonic
     net.battleMechsMulti.managers.ads.BMSupersonicManager:155: TsLogger.log("BMSupersonicManager: loadInterstitial error: Supersonic not initialized");
@@ -1699,40 +1699,40 @@
     net.battleMechsMulti.managers.BMLanguageManager:8484: this.generateSpecificText(5,"clanWar_cantStartBattleWithBuild","<BR>Du brauchst ein Team mit 3 Mechs für eine Schlacht");
 
 ### The
-    net.tacticsoft.utils.cache.Cache:74: throw new ArgumentError("The object to store cannot be null");
+    skein.rest.utils.DateUtil:263: _loc6_ = _loc6_ + ("The internal error was: " + e.toString());
+    skein.rest.utils.DateUtil:394: _loc6_ = _loc6_ + ("The internal error was: " + e.toString());
     net.tacticsoft.remoting.RemotingCall:47: throw new ArgumentError("The RemotingService supplied to the remoting call was null.");
     net.tacticsoft.remoting.RemotingCall:51: throw new ArgumentError("The method cannot be null or empty");
-    net.battleMechsMulti.screens.BMScreenWelcomeLogin:396: this.txtError.text = "The session has expired";
-    net.battleMechsMulti.utils.NameGenerator:10: private static var $FULL_NAMES:Array = ["BB-8","C-3PO","R2-D2","K-2SO","V.I.N.CENT","C.H.O.M.P.S.","T-800","Rodney Copperbottom","Clank","Baymax","TARS","Deep T
-    net.battleMechsMulti.managers.BMSessionManager:123: screensM.screenConfirmation.displayCustomMessage("The game cannot connect to Facebook, refresh the page to reconnect.",this.onRefrash);
-    net.battleMechsMulti.managers.BMDataManager:9147: this.computerNamesDB.push("Executor","X-Ray","Ilona Mark V","Terminator","Garbage Collector","TK 4022","Behemoth Mark 8","Diesel","Engine","Mass Breaker","Torna
+    net.tacticsoft.utils.cache.Cache:74: throw new ArgumentError("The object to store cannot be null");
     net.battleMechsMulti.managers.BMLanguageManager:284: this.generateSpecificText(1,"battleInterfaceTop_actionPointsInfo","The number of actions you can perform in a single turn.");
     net.battleMechsMulti.managers.BMLanguageManager:408: this.generateSpecificText(1,"confirmation_packageNotReady","The package is not ready. Please try again later");
     net.battleMechsMulti.managers.BMLanguageManager:698: this.generateSpecificText(1,"campaignsMenu_campaign4Name","The face of extinction");
     net.battleMechsMulti.managers.BMLanguageManager:807: this.generateSpecificText(1,"inventory_unclaimedBoxDescription","The box will be stored in the store unclaimed tab until at least 1 free slot is avilable");
     net.battleMechsMulti.managers.BMLanguageManager:1442: this.generateSpecificText(1,"selectAccount_desc","You already have another mech linked to your account. Select which one you want to keep.<BR>%COLOR%Warning: Th
+    net.battleMechsMulti.managers.BMLanguageManager:1742: this.generateSpecificText(1,"campaignOpeningSequence_theWorldNeeds","The world needs...");
+    net.battleMechsMulti.managers.BMLanguageManager:1747: this.generateSpecificText(1,"campaignEndingSequence_3B","The world is safe once again");
 
 ### Tokens
-    net.battleMechsMulti.screens.missionDifficulty.BMScreenMissionDifficulty:31: private static const REWARD_TOKENS:String = "Tokens";
-    net.battleMechsMulti.managers.BMAndroidStoreKitManager:314: this.validProducts["com.supermechs.superapp.1"].title = "200 Tokens";
-    net.battleMechsMulti.managers.BMAndroidStoreKitManager:315: this.validProducts["com.supermechs.superapp.1"].description = "200 Tokens for use in game.";
-    net.battleMechsMulti.managers.BMAndroidStoreKitManager:321: this.validProducts["com.supermechs.superapp.2"].title = "400 Tokens";
-    net.battleMechsMulti.managers.BMAndroidStoreKitManager:322: this.validProducts["com.supermechs.superapp.2"].description = "400 Tokens for use in game.";
-    net.battleMechsMulti.managers.BMAndroidStoreKitManager:328: this.validProducts["com.supermechs.superapp.3"].title = "1000 Tokens";
-    net.battleMechsMulti.managers.BMAndroidStoreKitManager:329: this.validProducts["com.supermechs.superapp.3"].description = "1000 Tokens for use in game.";
     net.battleMechsMulti.managers.BMLanguageManager:425: this.generateSpecificText(1,"confirmation_buyItemsBoxMythical","Do you want to buy an %COLOR1%Item Box</FONT> for %COLOR2%%TOKENS%</FONT> Tokens?<BR>You will re
     net.battleMechsMulti.managers.BMLanguageManager:426: this.generateSpecificText(1,"confirmation_buyItemsBoxMythicals","Do you want to buy an %COLOR1%Item Box</FONT> for %COLOR2%%TOKENS%</FONT> Tokens?<BR>You will r
     net.battleMechsMulti.managers.BMLanguageManager:427: this.generateSpecificText(1,"confirmation_buyItemsBoxTokens","Do you want to buy an %COLOR1%Item Box</FONT> for %COLOR2%%TOKENS%</FONT> Tokens?<BR>You will rece
     net.battleMechsMulti.managers.BMLanguageManager:430: this.generateSpecificText(1,"confirmation_buySpecificItem","<BR>Buy %NAME% for %TOKENS% Tokens?");
     net.battleMechsMulti.managers.BMLanguageManager:432: this.generateSpecificText(1,"confirmation_buyTokensPackage","Do you want to buy %TOKENS% Tokens for %PRICE% ?");
+    net.battleMechsMulti.managers.BMLanguageManager:436: this.generateSpecificText(1,"confirmation_buyTokens_thankYou","<BR><BR>Thank you for buying SuperMechs Tokens!");
+    net.battleMechsMulti.managers.BMLanguageManager:443: this.generateSpecificText(1,"confirmation_changeNameForTokens","Change nickname to %NAME% for %TOKENS% Tokens?");
+    net.battleMechsMulti.managers.BMLanguageManager:467: this.generateSpecificText(1,"confirmation_goldBought","<BR>%GOLD% Credits bought for %TOKENS% Tokens");
+    net.battleMechsMulti.managers.BMLanguageManager:493: this.generateSpecificText(1,"confirmation_notEnoughTokens","<BR>This Package requires %COLOR%%TOKENS%</FONT> Tokens.");
+    net.battleMechsMulti.managers.BMLanguageManager:494: this.generateSpecificText(1,"confirmation_notEnoughTokens_noValue","<BR><BR>Not enough Tokens");
+    net.battleMechsMulti.managers.BMLanguageManager:495: this.generateSpecificText(1,"confirmation_notEnoughTokens_shopItem","<BR>This Item requires %COLOR%%TOKENS%</FONT> Tokens.");
+    net.battleMechsMulti.managers.BMLanguageManager:517: this.generateSpecificText(1,"confirmation_refreshBrowserForTokens","<BR>Waiting for new Tokens...<BR><BR><BR>(This might take up to a minute)");
 
 ### Tracking
-    net.battleMechsMulti.managers.BMLanguageManager:510: this.generateSpecificText(1,"confirmation_pleaseWaitFacebookWeb","Logging into Facebook<BR><BR><BR><BR>If you do not see a popup,<BR>please disable ad blockers,
-    net.battleMechsMulti.managers.BMLanguageManager:2304: this.generateSpecificText(2,"confirmation_pleaseWaitFacebookWeb","登录Facebook<BR><BR><BR><BR>如果你没有看到一个弹出窗口，<BR>请禁用广告拦截器<BR>Tracking Protection (Firefox)<BR>，然后刷新
-    net.battleMechsMulti.managers.BMLanguageManager:8784: this.generateSpecificText(6,"confirmation_pleaseWaitFacebookWeb","Accesso a Facebook in corso<BR><BR><BR><BR>Se non appare un popup,<BR>disattiva i blocchi per 
     skein.rest.core.ProgressTracker:36: tracks[param1] = new Tracking(param2,param3);
     skein.rest.core.ProgressTracker:59: class Tracking
     skein.rest.core.ProgressTracker:67: public function Tracking(param1:Number, param2:Number)
+    net.battleMechsMulti.managers.BMLanguageManager:510: this.generateSpecificText(1,"confirmation_pleaseWaitFacebookWeb","Logging into Facebook<BR><BR><BR><BR>If you do not see a popup,<BR>please disable ad blockers,
+    net.battleMechsMulti.managers.BMLanguageManager:2304: this.generateSpecificText(2,"confirmation_pleaseWaitFacebookWeb","登录Facebook<BR><BR><BR><BR>如果你没有看到一个弹出窗口，<BR>请禁用广告拦截器<BR>Tracking Protection (Firefox)<BR>，然后刷新
+    net.battleMechsMulti.managers.BMLanguageManager:8784: this.generateSpecificText(6,"confirmation_pleaseWaitFacebookWeb","Accesso a Facebook in corso<BR><BR><BR><BR>Se non appare un popup,<BR>disattiva i blocchi per 
 
 ### UPGRADABLE_ITEM_TYPES
     net.battleMechsMulti.mobiles.BMItemData:16: public static const UPGRADABLE_ITEM_TYPES:Array = [BMMechStructure.TORSO,BMMechStructure.LEG,BMMechStructure.SIDE_WEAPON,BMMechStructure.TOP_WEAPON,BMMechStruct
@@ -1747,22 +1747,22 @@
     net.battleMechsMulti.screens.baseBuilding.BMScreenBaseBuildingStructureInfo:254: _loc8_ = int(dataM.baseBuildingManager.getNumberOfStructuresAvailableAtHQLevel(_loc3_,UPGRADE_HQ_STRUCTURE_TYPES[_loc6_]));
 
 ### Unable
+    skein.rest.utils.DateUtil:262: _loc6_ = "Unable to parse the string [" + param1 + "] into a date. ";
+    skein.rest.utils.DateUtil:393: _loc6_ = "Unable to parse the string " + param1 + " into a date. ";
     net.tacticsoft.utils.PubSub:65: TsLogger.log("Unable to publish message: " + e);
     net.tacticsoft.utils.QueryString:92: TsLogger.log("QueryString :: Unable to parse query string.");
-    net.battleMechsMulti.utils.ExternalInterfaceWrapper:123: TsLogger.log("Unable to call smSetUserData");
-    net.battleMechsMulti.utils.ExternalInterfaceWrapper:142: TsLogger.log("Unable to call smSetUserData");
     net.battleMechsMulti.managers.BMSocketManager:5534: throw new Error("Unable to load items");
     net.battleMechsMulti.managers.BMSocketManager:5561: throw new Error("Unable to dump items");
     net.battleMechsMulti.managers.BMLanguageManager:859: this.generateSpecificText(1,"itunes_trans_restore_failed","Unable to restore iTunes transactions.");
     net.battleMechsMulti.managers.notifications.BMNotificationsManager:103: TsLogger.log("Unable to init Distriqt");
     net.battleMechsMulti.data.Serializer:41: TsLogger.log("Serializer :: Deserialize Unable to deserialize: " + err + " " + $data);
-    skein.rest.utils.DateUtil:262: _loc6_ = "Unable to parse the string [" + param1 + "] into a date. ";
-    skein.rest.utils.DateUtil:393: _loc6_ = "Unable to parse the string " + param1 + " into a date. ";
+    net.battleMechsMulti.utils.ExternalInterfaceWrapper:123: TsLogger.log("Unable to call smSetUserData");
+    net.battleMechsMulti.utils.ExternalInterfaceWrapper:142: TsLogger.log("Unable to call smSetUserData");
 
 ### Unknown
+    deng.fzip.FZip:287: throw new Error("Unknown record signature: 0x" + _loc2_.toString(16));
     net.battleMechsMulti.managers.BMLoginServicesManager:43: TsLogger.log("getServiceDisplayName() :: Unknown service " + param1);
     net.battleMechsMulti.managers.BMDataManager:9147: this.computerNamesDB.push("Executor","X-Ray","Ilona Mark V","Terminator","Garbage Collector","TK 4022","Behemoth Mark 8","Diesel","Engine","Mass Breaker","Torna
-    deng.fzip.FZip:287: throw new Error("Unknown record signature: 0x" + _loc2_.toString(16));
 
 ### Upgrades
     net.battleMechsMulti.managers.BMLanguageManager:511: this.generateSpecificText(1,"confirmation_powerKitLimitation","Power Kits can only be used as Upgrades.");
@@ -1771,17 +1771,17 @@
 
 ### Use
     net.battleMechsMulti.managers.BMLoginManager:69: throw new Error("Error: Instantiation failed: Use BMLoginManager.getInstance() instead of new.");
-    net.battleMechsMulti.managers.BMDataManager:1324: throw new Error("Error: Instantiation failed: Use BMDataManager.getInstance() instead of new.");
-    net.battleMechsMulti.managers.BMSoundManager:52: throw new Error("Error: Instantiation failed: Use BMSoundManager.getInstance() instead of new.");
-    net.battleMechsMulti.managers.BMKeyboardManager:110: throw new Error("Error: Instantiation failed: Use BMKeyboardManager.getInstance() instead of new.");
-    net.battleMechsMulti.managers.BMExternalAssetsManager:171: throw new Error("Error: Instantiation failed: Use BMExternalAssetsManager.getInstance() instead of new.");
-    net.battleMechsMulti.managers.BMScreensManager:902: throw new Error("Error: Instantiation failed: Use BMScreensManager.getInstance() instead of new.");
     net.battleMechsMulti.managers.BMLanguageManager:73: throw new Error("Error: Instantiation failed: Use BMLanguageManager.getInstance() instead of new.");
     net.battleMechsMulti.managers.BMLanguageManager:766: this.generateSpecificText(1,"help_harpoon","Use your Grappling Hook to pull your enemy closer");
     net.battleMechsMulti.managers.BMLanguageManager:781: this.generateSpecificText(1,"help_teleport","Use your Teleport to get anywhere on the battle field");
     net.battleMechsMulti.managers.BMLanguageManager:1342: this.generateSpecificText(1,"questsData_1140_body","Use %TARGET_PROGRESS% Mission Pickups");
     net.battleMechsMulti.managers.BMLanguageManager:1343: this.generateSpecificText(1,"questsData_1140_title","Use %TARGET_PROGRESS% Mission Pickups");
     net.battleMechsMulti.managers.BMLanguageManager:1503: this.generateSpecificText(1,"tip_6","Use the Premium Box to gain Epic and Legendary items!");
+    net.battleMechsMulti.managers.BMLanguageManager:1510: this.generateSpecificText(1,"tip_13","Use items of the same category (torso, legs, side weapons etc) for extra efficiency when Boosting!");
+    net.battleMechsMulti.managers.BMLanguageManager:1515: this.generateSpecificText(1,"tip_18","Use a long press to Inspect your enemy\'s weapons during battle.");
+    net.battleMechsMulti.managers.BMLanguageManager:1529: this.generateSpecificText(1,"tip_32","Use items of the same type (physical/Energy/Heat) for extra efficiency when Boosting!");
+    net.battleMechsMulti.managers.BMLanguageManager:10592: this.generateSpecificText(7,"help_charge","Use o Propulsor para ficar mais perto do oponente e causar mais dano");
+    net.battleMechsMulti.managers.BMLanguageManager:10600: this.generateSpecificText(7,"help_harpoon","Use o garra para puxar seu oponente para mais perto");
 
 ### WWW
     net.battleMechsMulti.screens.BMScreenConfirmation:456: this.btnSuperMechs.initialize("WWW.SUPERMECHS.COM","blue",null,[],_loc17_,dataM.runAsMobile);
