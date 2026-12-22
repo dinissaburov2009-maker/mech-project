@@ -3,7 +3,7 @@
 # Два коммита в tools/ подряд не делать: параллельные запуски конфликтуют при git push.
 # Workflow не следит за scripts/: после правки scripts/patch_code.py нужен коммит в tools/.
 # В отчёте reports/build_patched.txt должны быть и exit=0, и patch_exit=0.
-# Последняя пересборка: вырезки про награды и сборки противников.
+# Последняя пересборка: выгрузка игры по папкам.
 set -u
 mkdir -p reports out ffdec flex
 touch out/.keep
@@ -21,6 +21,34 @@ fi
 ls ffdec | head -30 >> reports/ffdec_status.txt 2>&1
 java -version >> reports/ffdec_status.txt 2>&1
 (java -Djava.awt.headless=true -jar ffdec/ffdec.jar -help 2>&1 | head -300) > reports/ffdec_help.txt
+
+# 2б) Выгрузка оригинала по папкам: out/game/<SWF>/<тип>. Делается один раз.
+# Чтобы выгрузить заново, удалить out/game/README.md.
+if [ ! -f out/game/README.md ] && [ -f ffdec/ffdec.jar ]; then
+  : > reports/export.txt
+  export_ok=1
+  for swf in raw_assets/*.swf; do
+    name=$(basename "$swf" .swf)
+    rm -rf "out/game/$name"
+    mkdir -p "out/game/$name"
+    timeout 600 java -Djava.awt.headless=true -Xmx4g -jar ffdec/ffdec.jar \
+      -export script,image,shape,morphshape,text,font,sound,binaryData,symbolClass \
+      "out/game/$name" "$swf" > /tmp/export.log 2>&1
+    code=$?
+    [ "$code" -eq 0 ] || export_ok=0
+    echo "$name exit=$code files=$(find "out/game/$name" -type f | wc -l) size=$(du -sh "out/game/$name" | cut -f1)" >> reports/export.txt
+    tail -5 /tmp/export.log >> reports/export.txt
+  done
+  # GitHub не принимает файлы больше 100 МБ
+  find out/game -type f -size +90M -print -delete >> reports/export.txt
+  if [ "$export_ok" -eq 1 ]; then
+    cat > out/game/README.md <<'EOF'
+# Оригинал Super Mechs по папкам (APK 7.628.4)
+out/game/<имя SWF>/<тип>: scripts, images, shapes, morphshapes, texts, fonts, sounds, binaryData, symbolClass.
+Выгружено из raw_assets/ без наших патчей. Правки здесь в игру пока НЕ попадают.
+EOF
+  fi
+fi
 
 # 3) Заглушки + out/patched.swf, затем правки байткода
 python3 tools/stubs_more.py > reports/build_patched.txt 2>&1
