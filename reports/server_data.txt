@@ -1,0 +1,452 @@
+символов: 535244
+разделы: source, experience, campaignMissionsData, generalSettings, equipmentUnlockDB, baseBuildingDB, playerSkillsDB, dailyLoginStreakData, missionBossData, questsData, boosts, gachaMachinesData, recordedMissions, recordedOpponents
+root: {14}
+  source = 'запись оригинала 22.12.2026, версия 7610'
+  experience: {250}
+    ключи: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
+    1 = 0
+    2 = 100
+  campaignMissionsData: {4}
+    0: {320}
+      ключи: 10118, 10295, 10294, 10296, 10291, 10290, 10293, 10292, 10215, 10217, 10216, 10109, 10108, 10213, 10212, 10105, 10104, 10107, 10106, 10101, 10100, 10103, 10102, 10185, 10184, 10187, 10186
+      10118: [3]
+        0: {8}
+          difficultyMultiplier = 1.0
+          min: {4}
+          max: {4}
+          mechsPerPlayer = 1
+          enemyPowerRating = 20
+          clanBossTickets = 0
+          firstClearRewardTokens: <скрыто>
+          battleCreditsCost = 9
+        1: {8}
+          difficultyMultiplier = 1.6
+          min: {4}
+          max: {4}
+          mechsPerPlayer = 1
+          enemyPowerRating = 20
+          clanBossTickets = 0
+          firstClearRewardTokens: <скрыто>
+          battleCreditsCost = 12
+      10295: [3]
+        0: {8}
+          difficultyMultiplier = 0.75
+          min: {4}
+          max: {4}
+          mechsPerPlayer = 1
+          enemyPowerRating = 31
+          clanBossTickets = 0
+          firstClearRewardTokens: <скрыто>
+          battleCreditsCost = 9
+        1: {8}
+          difficultyMultiplier = 2.0
+          min: {4}
+          max: {4}
+          mechsPerPlayer = 1
+          enemyPowerRating = 31
+          clanBossTickets = 0
+          firstClearRewardTokens: <скрыто>
+          battleCreditsCost = 12
+    1: {83}
+      ключи: 58, 30, 81, 28, 29, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 80, 34, 24, 25, 26, 27, 20, 21, 48, 49, 46, 23, 44, 45, 42
+      58: [3]
+        0: {8}
+          difficultyMultiplier = 1.0
+          min: {4}
+          max: {4}
+          mechsPerPlayer = 2
+          enemyPowerRating = 70
+          clanBossTickets = 8
+          firstClearRewardTokens: <скрыто>
+          battleCreditsCost = 6
+        1: {8}
+          difficultyMultiplier = 1.5
+          min: {4}
+          max: {4}
+          mechsPerPlayer = 2
+          enemyPowerRating = 70
+          clanBossTickets = 10
+          firstClearRewardTokens: <скрыто>
+          battleCreditsCost = 7
+      30: [3]
+        0: {8}
+          difficultyMultiplier = 1.0
+          min: {4}
+          max: {4}
+          mechsPerPlayer = 2
+          enemyPowerRating = 0
+          clanBossTickets = 0
+          firstClearRewardTokens: <скрыто>
+          battleCreditsCost = 0
+        1: {8}
+          difficultyMultiplier = 1.5
+          min: {4}
+          max: {4}
+          mechsPerPlayer = 2
+          enemyPowerRating = 0
+          clanBossTickets = 0
+          firstClearRewardTokens: <скрыто>
+          battleCreditsCost = 0
+    2: {42}
+      ключи: 20153, 20170, 20118, 20204, 20246, 20216, 20214, 20215, 20212, 20213, 20211, 20234, 20235, 20236, 20237, 20231, 20232, 20233, 20205, 20141, 20222, 20129, 20203, 20106, 20238, 20239, 20223
+      20153: [3]
+        0: {8}
+          difficultyMultiplier = 2.0
+          min: {4}
+          max: {4}
+          mechsPerPlayer = 1
+          enemyPowerRating = 50
+          clanBossTickets = 0
+          firstClearRewardTokens: <скрыто>
+          battleCreditsCost = 8
+        1: {8}
+          difficultyMultiplier = 2.4
+          min: {4}
+          max: {4}
+          mechsPerPlayer = 1
+          enemyPowerRating = 50
+          clanBossTickets = 0
+          firstClearRewardTokens: <скрыто>
+          battleCreditsCost = 10
+      20170: [3]
+        0: {8}
+          difficultyMultiplier = 2.0
+          min: {4}
+          max: {4}
+          mechsPerPlayer = 1
+          enemyPowerRating = 70
+          clanBossTickets = 0
+          firstClearRewardTokens: <скрыто>
+          battleCreditsCost = 9
+        1: {8}
+          difficultyMultiplier = 2.4
+          min: {4}
+          max: {4}
+          mechsPerPlayer = 1
+          enemyPowerRating = 70
+          clanBossTickets = 0
+          firstClearRewardTokens: <скрыто>
+          battleCreditsCost = 11
+    3: {83}
+      ключи: 58, 30, 81, 28, 29, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 80, 34, 24, 25, 26, 27, 20, 21, 48, 49, 46, 23, 44, 45, 42
+      58: [3]
+        0: {8}
+          difficultyMultiplier = 1.0
+          min: {4}
+          max: {4}
+          mechsPerPlayer = 3
+          enemyPowerRating = 106
+          clanBossTickets = 8
+          firstClearRewardTokens: <скрыто>
+          battleCreditsCost = 7
+        1: {8}
+          difficultyMultiplier = 1.5
+          min: {4}
+          max: {4}
+          mechsPerPlayer = 3
+          enemyPowerRating = 106
+          clanBossTickets = 10
+          firstClearRewardTokens: <скрыто>
+          battleCreditsCost = 8
+      30: [3]
+        0: {8}
+          difficultyMultiplier = 1.0
+          min: {4}
+          max: {4}
+          mechsPerPlayer = 3
+          enemyPowerRating = None
+          clanBossTickets = 0
+          firstClearRewardTokens: <скрыто>
+          battleCreditsCost = 0
+        1: {8}
+          difficultyMultiplier = 1.5
+          min: {4}
+          max: {4}
+          mechsPerPlayer = 3
+          enemyPowerRating = None
+          clanBossTickets = 0
+          firstClearRewardTokens: <скрыто>
+          battleCreditsCost = 0
+  generalSettings: {85}
+    ключи: raidEnabled, snowFlakesData, recommendBoostMaterialsMaxLevel, clanBossEnabled, clanWarsData, weightOverload, externalLibrarySwfSize, ascensionGlowEnabled, gameOfWhalesAndroidEnabled, gameOf
+    raidEnabled = 1
+    snowFlakesData = '{\n   "startTime":1516527632,\n   "durationInDays":0,\n   "effect":"snow"\n}'
+  equipmentUnlockDB: {25}
+    sideWeapon3: {3}
+      total = 3
+      name = 'sideWeapon'
+      level = 7
+    harpoon: {3}
+      total = 1
+      name = 'harpoon'
+      level = 11
+    topWeapon1: {3}
+      total = 1
+      name = 'topWeapon'
+      level = 2
+    teleport: {3}
+      total = 1
+      name = 'teleport'
+      level = 5
+    topWeapon2: {3}
+      total = 2
+      name = 'topWeapon'
+      level = 18
+    module8: {3}
+      total = 8
+      name = 'module'
+      level = 32
+    module7: {3}
+      total = 7
+      name = 'module'
+      level = 24
+    module6: {3}
+      total = 6
+      name = 'module'
+      level = 21
+    module5: {3}
+      total = 5
+      name = 'module'
+      level = 15
+    module4: {3}
+      total = 4
+      name = 'module'
+      level = 13
+    module3: {3}
+      total = 3
+      name = 'module'
+      level = 9
+    module2: {3}
+      total = 2
+      name = 'module'
+      level = 3
+    module1: {3}
+      total = 1
+      name = 'module'
+      level = 2
+    sideWeapon1: {3}
+      total = 1
+      name = 'sideWeapon'
+      level = 1
+    charge: {3}
+      total = 1
+      name = 'charge'
+      level = 29
+    drone: {3}
+      total = 1
+      name = 'drone'
+      level = 3
+    sideWeapon4: {3}
+      total = 4
+      name = 'sideWeapon'
+      level = 26
+    mech2: {3}
+      total = 2
+      name = 'mech1'
+      level = 11
+    mech3: {3}
+      total = 3
+      name = 'mech2'
+      level = 15
+    mech4: {3}
+      total = 4
+      name = 'mech1'
+      level = 148
+    mech5: {3}
+      total = 5
+      name = 'mech2'
+      level = 149
+    mech6: {3}
+      total = 6
+      name = 'mech3'
+      level = 150
+    leg: {3}
+      total = 1
+      name = 'leg'
+      level = 1
+    sideWeapon2: {3}
+      total = 2
+      name = 'sideWeapon'
+      level = 1
+    torso: {3}
+      total = 1
+      name = 'torso'
+      level = 1
+  baseBuildingDB: {4}
+    base_definition: {3}
+      1: {1}
+        levelsUnlocked: [1]
+          0 = 1
+      2: {1}
+        levelsUnlocked: [4]
+          0 = 1
+          1 = 2
+      3: {1}
+        levelsUnlocked: [4]
+          0 = 1
+          1 = 4
+    skipping_queues_config: [3]
+      0: {2}
+        skipCostTokens: <скрыто>
+        periodSeconds = 60
+      1: {2}
+        skipCostTokens: <скрыто>
+        periodSeconds = 3600
+    structures: {3}
+      1: [20]
+        0: {2}
+          upgradeCost = 0
+          upgradeSeconds = 0
+        1: {2}
+          upgradeCost = 3500
+          upgradeSeconds = 60
+      2: [20]
+        0: {4}
+          upgradeCost = 250
+          miningRate = 250
+          capacity = 1000
+          upgradeSeconds = 10
+        1: {4}
+          upgradeCost = 800
+          miningRate = 350
+          capacity = 2400
+          upgradeSeconds = 30
+      3: [20]
+        0: {7}
+          upgradeCost = 500
+          upgradeSeconds = 5
+          productionPrice = 1000
+          description = 'itemFactory_commonDescription'
+          title = 'itemFactory_commonTitle'
+          productionSeconds = 900
+          visualID = 1
+        1: {7}
+          upgradeCost = 800
+          upgradeSeconds = 30
+          productionPrice = 3500
+          description = 'itemFactory_commonRareDescription'
+          title = 'itemFactory_commonRareTitle'
+          productionSeconds = 1800
+          visualID = 2
+    skipping_upgrade_queue_grace_seconds = 300
+  playerSkillsDB: {1}
+    skills: [24]
+      0: {2}
+        levels: [10]
+          0: {2}
+          1: {2}
+        type = 'energyBase'
+      1: {2}
+        levels: [10]
+          0: {2}
+          1: {2}
+        type = 'energyAddon'
+  dailyLoginStreakData: {21}
+    ключи: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21
+    1: {5}
+      slot = 1
+      battleCredits = None
+      boxes = None
+      gold = 4000
+      items = None
+    2: {6}
+### ключи про кампанию и награды
+.campaignMissionsData = {"0": {"10118": [{"difficultyMultiplier": 1.0, "min": {"tokens": 0, "boxes": [], "xp": 250, "gold": 3700}, "max": {"tokens": 0, "boxes": [], "xp": 250, "gold": 
+.campaignMissionsData.#.#[].clanBossTickets = 0
+.campaignMissionsData.#.#[].firstClearRewardTokens = 15
+.generalSettings.recommendBoostMaterialsMaxLevel = 29
+.generalSettings.clanBossEnabled = 1
+.generalSettings.campaignChaptersReleaseData = "{\"levelRequiredForCampaignMenu\":12,\"storiesData\":{\"0\":{\"storyID\":0,\"levelRequired\":1,\"releaseDates\":[]},\"1\":{\"storyID\":1,\"levelRequired\":20,\
+.generalSettings.xpLevelToAutoflipItemBoxCardsBelowLegendary = 100
+.generalSettings.clanBossOnboardingMinXPLevel = 15
+.generalSettings.xpLevelToAutoflipItemBoxCardsBelowEpic = 30
+.generalSettings.allowRewardedVideosOnWeb = 1
+.generalSettings.xpLevelToAutoflipItemBoxCards = 20
+.generalSettings.pvpWinningRewardPredictionEnabled = 1
+.generalSettings.maxPlayerLevelToOnlyAllowBoostingEquippedItems = 10
+.generalSettings.eventPriority_Mission_web = 1
+.generalSettings.use3V3Campaign = 1
+.generalSettings.equipRecommendationMaxLevel = 20
+.generalSettings.clanBossCoinsToGoldRewardMultiplier = 200
+.generalSettings.mechBuildsMinXPLevel = 50
+.generalSettings.webRewardedVideoSupplier = 4
+.generalSettings.enableDynamicMissionDifficulty = 1
+.generalSettings.minPlayerLevelForPvPRewardsCounterInMainMenu = 10
+.generalSettings.ascensionGlowMinParticleLevel = 0
+.generalSettings.raidMinLevelForCallToActionBadge = 999
+.generalSettings.minPlayerLevelForMassSelection = 30
+.generalSettings.minPlayerLevelForMultipleBoxes = 30
+.generalSettings.showTauntBossesOnCampaignMap = 1
+.equipmentUnlockDB.sideWeapon3.level = 7
+.equipmentUnlockDB.harpoon.level = 11
+.equipmentUnlockDB.topWeapon1.level = 2
+.equipmentUnlockDB.teleport.level = 5
+.equipmentUnlockDB.topWeapon2.level = 18
+.equipmentUnlockDB.module8.level = 32
+.equipmentUnlockDB.module7.level = 24
+.equipmentUnlockDB.module6.level = 21
+.equipmentUnlockDB.module5.level = 15
+.equipmentUnlockDB.module4.level = 13
+.equipmentUnlockDB.module3.level = 9
+.equipmentUnlockDB.module2.level = 3
+.equipmentUnlockDB.module1.level = 2
+.equipmentUnlockDB.sideWeapon1.level = 1
+.equipmentUnlockDB.charge.level = 29
+.equipmentUnlockDB.drone.level = 3
+.equipmentUnlockDB.sideWeapon4.level = 26
+.equipmentUnlockDB.mech2.level = 11
+.equipmentUnlockDB.mech3.level = 15
+.equipmentUnlockDB.mech4.level = 148
+.equipmentUnlockDB.mech5.level = 149
+.equipmentUnlockDB.mech6.level = 150
+.equipmentUnlockDB.leg.level = 1
+.equipmentUnlockDB.sideWeapon2.level = 1
+.equipmentUnlockDB.torso.level = 1
+.baseBuildingDB.base_definition.#.levelsUnlocked = [1]
+.playerSkillsDB.skills[].levels = [{"bonus": 1, "cost": 2}, {"bonus": 3, "cost": 4}, {"bonus": 5, "cost": 16}, {"bonus": 7, "cost": 32}, {"bonus": 9, "cost": 52}, {"bonus": 11, "cost": 76}, {"bo
+.dailyLoginStreakData.#.items[].data.energyAddon = 0
+.dailyLoginStreakData.#.items[].data.energyPerBlock = 0
+.dailyLoginStreakData.#.items[].data.displayLevel = 1
+.dailyLoginStreakData.#.items[].data.damageEnergyAddon = 0
+.dailyLoginStreakData.#.items[].data.energyBase = 0
+.dailyLoginStreakData.#.items[].data.damageEnergyBase = 0
+.dailyLoginStreakData.#.items[].data.level = 1
+.dailyLoginStreakData.#.items[].data.damageEnergy = 0
+.dailyLoginStreakData.#.items[].data.costEnergy = 0
+.missionBossData = {"SIMO WHITEDEATH": {"color": 21, "harpoon": 15043, "topWeapon1": 19313, "teleport": 10043, "topWeapon2": 25254, "module7": 12123, "module6": 12123, "module5": 
+.missionBossData.CLAN BOSS PHYS 1 = {"topWeapon1": 28049, "topWeapon2": 28049, "name": "CLAN BOSS PHYS 1", "leg": 28045, "color": null, "sideWeapon1": 28047, "sideWeapon2": 28050, "sideWeapon3": 2
+.missionBossData.CLAN BOSS PHYS 4 = {"topWeapon1": 29187, "name": "CLAN BOSS PHYS 4", "leg": 29189, "color": null, "sideWeapon1": 29182, "sideWeapon2": 29182, "sideWeapon3": 29181, "sideWeapon4": 
+.missionBossData.CLAN BOSS PHYS 6 = {"topWeapon1": 29222, "topWeapon2": 29222, "name": "CLAN BOSS PHYS 6", "leg": 29218, "color": null, "sideWeapon1": 29220, "sideWeapon2": 29220, "sideWeapon4": 2
+.missionBossData.CLAN BOSS PHYS 3 = {"topWeapon2": 28262, "name": "CLAN BOSS PHYS 3", "leg": 28274, "color": null, "charge": 28271, "sideWeapon1": 28268, "sideWeapon2": 28267, "sideWeapon4": 28257
+.missionBossData.CLAN BOSS PHYS 2 = {"name": "CLAN BOSS PHYS 2", "leg": 27586, "color": null, "sideWeapon1": 28076, "sideWeapon2": 28076, "sideWeapon3": 28075, "sideWeapon4": 28074, "torso": 28067
+.missionBossData.CLAN BOSS PHYS 5 = {"topWeapon1": 29202, "topWeapon2": 29202, "name": "CLAN BOSS PHYS 5", "leg": 29209, "color": null, "sideWeapon1": 29206, "sideWeapon2": 29201, "sideWeapon3": 2
+.missionBossData.CLAN BOSS HEAT 6 = {"topWeapon1": 29223, "topWeapon2": 29223, "name": "CLAN BOSS HEAT 6", "leg": 29214, "color": null, "sideWeapon1": 29215, "sideWeapon2": 29215, "sideWeapon4": 2
+.missionBossData.CLAN BOSS HEAT 5 = {"topWeapon1": 29198, "topWeapon2": 29198, "name": "CLAN BOSS HEAT 5", "leg": 29208, "color": null, "sideWeapon1": 29205, "sideWeapon2": 29200, "sideWeapon3": 2
+.missionBossData.CLAN BOSS HEAT 4 = {"topWeapon1": 29188, "topWeapon2": 29183, "name": "CLAN BOSS HEAT 4", "leg": 29191, "color": null, "sideWeapon1": 29185, "sideWeapon2": 29185, "sideWeapon3": 2
+.missionBossData.CLAN BOSS HEAT 3 = {"topWeapon2": 28261, "name": "CLAN BOSS HEAT 3", "leg": 28273, "color": null, "charge": 28270, "sideWeapon1": 28266, "sideWeapon2": 28265, "sideWeapon4": 28258
+.missionBossData.CLAN BOSS HEAT 2 = {"name": "CLAN BOSS HEAT 2", "leg": 27586, "color": null, "sideWeapon1": 28073, "sideWeapon2": 28073, "sideWeapon3": 28072, "sideWeapon4": 28071, "torso": 28066
+.missionBossData.CLAN BOSS HEAT 1 = {"topWeapon1": 28052, "topWeapon2": 28052, "name": "CLAN BOSS HEAT 1", "leg": 28057, "color": null, "sideWeapon1": 28053, "sideWeapon2": 28055, "sideWeapon3": 2
+.missionBossData.EMP BOSS = {"topWeapon1": 19561, "teleport": 10031, "topWeapon2": 19561, "name": "EMP BOSS", "leg": 25796, "color": 21, "module6": 12111, "module5": 12111, "module4": 1256
+.missionBossData.CLAN BOSS ENERGY 3 = {"topWeapon2": 28260, "name": "CLAN BOSS ENERGY 3", "leg": 28272, "color": null, "charge": 28269, "sideWeapon1": 28264, "sideWeapon2": 28263, "sideWeapon4": 282
+.missionBossData.CLAN BOSS ENERGY 2 = {"name": "CLAN BOSS ENERGY 2", "leg": 27586, "color": null, "sideWeapon1": 28070, "sideWeapon2": 28070, "sideWeapon3": 28069, "sideWeapon4": 28068, "torso": 280
+.missionBossData.CLAN BOSS ENERGY 1 = {"topWeapon1": 28059, "topWeapon2": 28059, "name": "CLAN BOSS ENERGY 1", "leg": 28064, "color": null, "sideWeapon1": 28061, "sideWeapon2": 28062, "sideWeapon3":
+.missionBossData.CLAN BOSS ENERGY 6 = {"topWeapon1": 29224, "topWeapon2": 29224, "name": "CLAN BOSS ENERGY 6", "leg": 29219, "color": null, "sideWeapon1": 29221, "sideWeapon2": 29221, "sideWeapon4":
+.missionBossData.CLAN BOSS ENERGY 5 = {"topWeapon1": 29197, "topWeapon2": 29197, "name": "CLAN BOSS ENERGY 5", "leg": 29207, "color": null, "sideWeapon1": 29204, "sideWeapon2": 29199, "sideWeapon3":
+.missionBossData.CLAN BOSS ENERGY 4 = {"topWeapon1": 29186, "topWeapon2": 29180, "name": "CLAN BOSS ENERGY 4", "leg": 29190, "color": null, "sideWeapon1": 29179, "sideWeapon2": 29179, "sideWeapon3":
+.questsData.#.minLevel = -1
+.questsData.#.campaignLevel = 0
+.questsData.#.reward = {"nukes": 0, "gold": 0, "items": [], "battleCredits": 0, "boxFragments": null, "tokens": 10, "boxes": [], "clanCoins": 0, "clanBossTickets": 0, "xp": 0, "arenaC
+.questsData.#.reward.clanBossTickets = 0
+.questsData.#.maxLevel = -1
+.boosts.#.costGoldMaxLevel = 0
+.boosts.#.levelDifference = 0
+.boosts.#.goldAddonPerLevel = 0.0
+.recordedMissions = [{"missionData": {"mechsStats": [{"heatCooling": 16, "hp": 285, "heat": 42, "bullets": 0, "rockets": 0, "energy": 42, "energyRegeneration": 16}], "rows": 3, "la
+.recordedMissions[].missionData = {"mechsStats": [{"heatCooling": 16, "hp": 285, "heat": 42, "bullets": 0, "rockets": 0, "energy": 42, "energyRegeneration": 16}], "rows": 3, "layout": "M1_5|L1_1
+.recordedMissions[].missionData.mechsStats[].energy = 42
+.recordedMissions[].missionData.mechsStats[].energyRegeneration = 16
+.recordedMissions[].missionData.missionID = 1101649262.0
+.recordedMissions[].missionData.mapObjectsByPosition = {"1": "L1", "3": "L1", "5": "M1"}
+.recordedMissions[].missionData.mapObjectsByType = {"M1": [5], "L1": [1, 3]}
+.recordedMissions[].xpReward = 30
+.recordedMissions[].goldReward = 400
