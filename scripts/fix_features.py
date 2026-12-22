@@ -1,7 +1,10 @@
-"""Включает функции, которые раньше включал сервер через generalSettings.
+"""Включает функции, которые раньше включал сервер, и гасит отправку на сервер.
 
-В начало BMDataManager.initializeLocalMode добавляется
-this.generalSettings = {ключ: 1, ...}. Запускать после local_campaign.py.
+1. В начало BMDataManager.initializeLocalMode добавляется
+   this.generalSettings = {ключ: 1, ...}.
+2. BMSocketManager.sendObjectToSocket становится пустой: сокета нет, и обращение
+   к нему падало с #1009 (задания, настройки).
+Запускать после local_campaign.py.
 """
 import sys
 from pathlib import Path
@@ -9,24 +12,31 @@ from pathlib import Path
 sys.path.insert(0, str(Path('tools').resolve()))
 import local_campaign as game
 
+# useShopIconTabs убран: после включения падал BMShopManager.showPremium
 KEYS = ['enableAutopilot', 'newVisualEffectsEnabled', 'useItemComparison',
-        'showSingleItemStats', 'useShopIconTabs']
+        'showSingleItemStats']
+
+
+def read(abc, cls, method):
+    names, classes, bodies = game.parse(abc)
+    start, end, header = bodies[classes[cls][method][1]]
+    reader = game.Reader(abc, start)
+    reader.many(4)
+    length = reader.u()
+    return start, end, header, abc[reader.p:reader.p+length], abc[reader.p+length:end]
+
+
+def write(abc, start, end, header, code, rest):
+    body = b''.join(map(game.enc, header)) + game.enc(len(code)) + code + rest
+    return abc[:start] + body + abc[end:]
 
 
 def patch(abc):
-    names, classes, bodies = game.parse(abc)
+    names = game.parse(abc)[0]
     strings = game.string_ids(abc)
-    data = classes['BMDataManager']
-
-    def read(method):
-        start, end, header = bodies[data[method][1]]
-        reader = game.Reader(abc, start)
-        reader.many(4)
-        length = reader.u()
-        return start, end, header, abc[reader.p:reader.p+length], abc[reader.p+length:end]
 
     # Имя свойства берём из самого getGeneralSetting: this.generalSettings
-    getter = read('getGeneralSetting')[3]
+    getter = read(abc, 'BMDataManager', 'getGeneralSetting')[3]
     found = [i for i, info in names.items()
              if info[2] == 'generalSettings' and b'\x66' + game.enc(i) in getter]
     if len(found) != 1:
@@ -35,15 +45,16 @@ def patch(abc):
     if missing:
         raise ValueError("Нет строк в ABC: %s" % missing)
 
-    start, end, header, code, rest = read('initializeLocalMode')
+    start, end, header, code, rest = read(abc, 'BMDataManager', 'initializeLocalMode')
     if code[:2] != b'\xd0\x30' or rest[:1] != b'\x00':
         raise ValueError("Неожиданный initializeLocalMode")
     add = b'\xd0' + b''.join(b'\x2c' + game.enc(strings[k]) + b'\x24\x01' for k in KEYS)
     add += b'\x55' + game.enc(len(KEYS)) + b'\x61' + game.enc(found[0])
-    code = code[:2] + add + code[2:]
     header[0] = max(header[0], 1 + 2 * len(KEYS))
-    body = b''.join(map(game.enc, header)) + game.enc(len(code)) + code + rest
-    abc = abc[:start] + body + abc[end:]
+    abc = write(abc, start, end, header, code[:2] + add + code[2:], rest)
+
+    start, end, header, code, rest = read(abc, 'BMSocketManager', 'sendObjectToSocket')
+    abc = write(abc, start, end, header, b'\xd0\x30\x47', game.enc(0))
     game.parse(abc)
     return abc
 
@@ -65,3 +76,4 @@ body = b''.join(parts)
 path.write_bytes(b'CWS' + bytes([version]) + game.struct.pack('<I', len(body) + 8)
                  + game.zlib.compress(body, 9))
 print("включены настройки сервера:", len(KEYS), ", ".join(KEYS))
+print("отправка на сервер отключена: 1")
