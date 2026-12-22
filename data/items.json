@@ -1576,7 +1576,7 @@
 				"phyDmg": [120, 213]
 			},
 			"divine": {
-				"phyDmg": [126, 225]
+				"phyDmg": [126, 255]
 			}
 		},
 		{
@@ -7186,7 +7186,7 @@
 				"heaDmg": 177
 			},
 			"divine": {
-				"expDmg": [417, 669],
+				"expDmg": [417, 691],
 				"heaDmg": 187
 			},
 			"attachment": {"x": 71, "y": 41}
@@ -7224,7 +7224,7 @@
 				"eneDmg": 218
 			},
 			"divine": {
-				"eleDmg": [473, 703],
+				"eleDmg": [437, 703],
 				"eneDmg": 230
 			},
 			"attachment": {"x": 71, "y": 41}
@@ -8484,6 +8484,7 @@
 			"element": "EXPLOSIVE",
 			"transform_range": "M-D",
 			"mythical": {
+				"weight": 370,
 				"health": 1176,
 				"eneCap": 136,
 				"eneReg": 64,
@@ -8553,6 +8554,7 @@
 			"element": "PHYSICAL",
 			"transform_range": "M-D",
 			"mythical": {
+				"weight": 370,
 				"health": 1214,
 				"eneCap": 170,
 				"eneReg": 80,
