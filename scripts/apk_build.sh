@@ -9,15 +9,69 @@ mkdir -p "$T" out/apk
 cp out/patched.swf "$T/web.swf"
 trap 'cp "$T/web.swf" out/patched.swf' EXIT
 cp raw_assets/bmmClientCC.swf out/patched.swf
-# В AIR свойство cacheAsBitmapMatrix есть, браузерную замену строки не делаем
-sed 's/abc, c = air_props_fix(abc)$/abc, c = abc, 0/' scripts/patch_code.py > "$T/patch_code_apk.py"
-grep -q 'abc, c = abc, 0' "$T/patch_code_apk.py"
-for s in "$T/patch_code_apk.py" scripts/patch_unlock.py scripts/patch_trace.py tools/local_campaign.py \
+for s in scripts/patch_code.py scripts/patch_unlock.py scripts/patch_trace.py tools/local_campaign.py \
          scripts/fix_boss.py scripts/fix_upgrade.py scripts/fix_offers.py scripts/fix_menu.py \
          scripts/fix_tutorial.py scripts/fix_features.py; do
   echo "== $s"
   python3 "$s"
 done
+
+# В AIR свойство cacheAsBitmapMatrix есть: возвращаем строку, заменённую для браузера.
+# Делаем это после всех патчей, потому что local_campaign сверяет отпечаток клиента.
+python3 - <<'EOF'
+import struct, zlib
+src = open("tools/build_patched.py", encoding="utf-8").read()
+exec(src.split("usage_report()\nmake_interfaces()\ncompile_stubs()\ninject()")[0])
+OLD, NEW = b"cacheAsBitmapMatrix", b"cacheAsBitmap"
+
+def pool(abc):
+    p = 4
+    for _ in range(2):
+        n, p = u30(abc, p)
+        for _ in range(max(n - 1, 0)):
+            _, p = u30(abc, p)
+    n, p = u30(abc, p)
+    p += 8 * max(n - 1, 0)
+    n, p = u30(abc, p)
+    out = [None]
+    for _ in range(max(n - 1, 0)):
+        start = p
+        size, p = u30(abc, p)
+        out.append((start, p + size, abc[p:p + size]))
+        p += size
+    return out
+
+def abcs(path):
+    version, head, tags = read_swf(path)
+    return version, head, tags
+
+_, _, orig = abcs("raw_assets/bmmClientCC.swf")
+version, head, tags = abcs("out/patched.swf")
+orig = [d for c, _, d in orig if c == 82]
+parts, k, count = [head], 0, 0
+for code, whole, data in tags:
+    if code == 82:
+        old = orig[k]
+        k += 1
+        a = pool(old[old.index(b"\0", 4) + 1:])
+        start = data.index(b"\0", 4) + 1
+        abc = data[start:]
+        b = pool(abc)
+        ids = [i for i in range(1, len(a)) if a[i][2] == OLD]
+        for i in reversed(ids):
+            s, e, value = b[i]
+            assert value == NEW, value
+            abc = abc[:s] + bytes([len(OLD)]) + OLD + abc[e:]
+        if ids:
+            data = data[:start] + abc
+            whole = struct.pack("<HI", (82 << 6) | 63, len(data)) + data
+            count += len(ids)
+    parts.append(whole)
+body = b"".join(parts)
+with open("out/patched.swf", "wb") as f:
+    f.write(b"CWS" + bytes([version]) + struct.pack("<I", len(body) + 8) + zlib.compress(body, 9))
+print("возвращено cacheAsBitmapMatrix:", count)
+EOF
 cp out/patched.swf "$T/game.swf"
 
 # 2) Разбор оригинала
