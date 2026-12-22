@@ -38,7 +38,7 @@ public class NativeApplication extends EventDispatcher {
 public dynamic class FileStream extends EventDispatcher {
                      ^
 
-/home/runner/work/mech-project/mech-project/flex/stubs.swf (9761 bytes)
+/home/runner/work/mech-project/mech-project/flex/stubs.swf (9760 bytes)
 OK: out/patched.swf вшито блоков: 1 классов: 62
 exit=0
 правка languages[0]: мест 1
@@ -67,5 +67,10 @@ tutorial_exit=0
 включены настройки сервера: 4 enableAutopilot, newVisualEffectsEnabled, useItemComparison, showSingleItemStats
 отправка на сервер отключена: 1
 features_exit=0
-OK: entry, rewards, replay, energy, refill, levels, mode and save round trip
-campaign_exit=0
+Traceback (most recent call last):
+  File "/home/runner/work/mech-project/mech-project/tests/economy.py", line 131, in <module>
+    assert player['battleCredits']==16
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+campaign_exit=1
+СБОРКА УПАЛА: python3 tests/economy.py. out/patched.swf не менялся
