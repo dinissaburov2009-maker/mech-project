@@ -64,32 +64,8 @@ offers_exit=0
 menu_exit=0
 правка отката обучения (имя): 1
 tutorial_exit=0
-настройки из записи сервера: 24 из 76
-  + 1v1to2v2transitionRank = 15
-  + ascensionGlowEnabled = 1
-  + ascensionGlowMinParticleLevel = 0
-  + blockLegacyShieldsInCompetitivePlay = 1
-  + blockRepairDronesInCompetitivePlay = 1
-  + chickenShotChance = 0.005
-  + enableAutopilot = 1
-  + equipRecommendationMaxLevel = 20
-  + fpsToRemoveParticleEffects = 15
-  + itemPROffset = 22
-  + maxPlayerLevelToOnlyAllowBoostingEquippedItems = 10
-  + maxXPAllowed = 300000001.0
-  + mechBuildsMinXPLevel = 50
-  + minPlayerLevelForMassSelection = 30
-  + newVisualEffectsEnabled = 1
-  + noneMovableTorsoDataIDs = "BossTorso1,BossTorso2,BossTorso3,BossTorso11,BossTorso12,Bo
-  + nukesData = "{\n\t\"minXPLevel\":999,\n\t\"enabledTime\":1750000000,\n\t
-  + recommendBoostMaterialsMaxLevel = 29
-  + showSingleItemStats = 1
-  + snowFlakesData = "{\n   \"startTime\":1516527632,\n   \"durationInDays\":0,\n
-  + topRankBattlesMechsPerPlayer = 2
-  + useItemComparison = 1
-  + weightOverload = 10
-  + weightOverloadHPPenalty = 15
-позже: PvPWinsRequiredSlot19, PvPWinsRequiredSlot30, PvPWinsRequiredSlot7, adGeos, allowBannersHigh, allowBannersLow, allowMultiplayerCallToAction, allowRewardedVideosOnWeb, androidPurchaseEX, campaignChaptersReleaseData, clanBossCoinsToGoldRewardMultiplier, clanBossEnabled, clanBossOnboardingMinXPLevel, clanWarsData, clanWarsEnabled, coinHiveTokensPerHash, currentClanWarDayOfWeek, currentClanWarID, enableBaseBuilding, enableDynamicMissionDifficulty, eventPriority_Mission_web, externalLibrarySwfSize, externalLibraryURL, gameOfWhalesAndroidEnabled, gameOfWhalesEnabled, gameOfWhalesIOSEnabled, gameOfWhalesOffersEnabled, improveYourMechStarterPacksData, minPlayerLevelForMultipleBoxes, minPlayerLevelForPvPRewardsCounterInMainMenu, offerItemBoxExtraCard, paypalPurchaseEX, pveOnServerRequirements, pvpDoubleSpeedRequiredRank, pvpWinningRewardPredictionEnabled, raidEnabled, raidMinLevelForCallToActionBadge, secondsBetweenInterstitialHigh, secondsBetweenInterstitialLow, showClanButtonInMainMenu, showQuestProgress, showTauntBossesOnCampaignMap, showUnclaimedTimedItemBoxes, specialEventImagesData, use3V3Campaign, useMechsShop, useShopIconTabs, version_externalLibrary, vipTokensPerDay, webRewardedVideoSupplier, xpLevelToAutoflipItemBoxCards, xpLevelToAutoflipItemBoxCardsBelowEpic, xpLevelToAutoflipItemBoxCardsBelowLegendary
+настройки из записи сервера: 76 из 76
+таблица уровней из записи: 250, начало [0, 100, 200, 500, 1000, 2000, 3500, 5300]
 отправка на сервер отключена: 1
 isDisconnected всегда false (автобой): 1
 features_exit=0
