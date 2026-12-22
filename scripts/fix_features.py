@@ -2,7 +2,7 @@
 
 1. В начало BMDataManager.initializeLocalMode добавляется
    this.generalSettings = {...} из записи сервера (reports/capture.zip).
-   Ключи разделов, для которых данные ещё не подключены, пропускаются (LATER).
+   Ключи разделов без данных и всё сетевое (реклама, внешние файлы) пропускаются (LATER).
 2. BMSocketManager.sendObjectToSocket становится пустой: сокета нет, и обращение
    к нему падало с #1009 (задания, настройки).
 3. BMLoginManager.isDisconnected всегда false: без сервера клиент остаётся в
@@ -23,12 +23,13 @@ import local_campaign as game
 FORCED = ['enableAutopilot', 'newVisualEffectsEnabled', 'useItemComparison',
           'showSingleItemStats']
 
-# Подключаются позже, вместе с данными своих разделов
+# Подключаются позже вместе с данными своих разделов; сетевое офлайн не нужно
 LATER = re.compile(
     r'raid|clan|base|quest|arena|pvp|ladder|league|season|shop|offer|gacha|box|'
     r'daily|video|reward|kin|facebook|whales|tapjoy|ironsource|analytics|event|'
     r'tutorial|3v3|campaign|mission|boss|token|purchase|billing|social|chat|friend|'
-    r'notification|useShopIconTabs', re.I)
+    r'notification|useShopIconTabs|externalLibrary|adGeos|banner|interstitial|'
+    r'multiplayer|pveOnServer|starterPacks', re.I)
 
 
 def server_settings():
@@ -158,8 +159,7 @@ def patch(abc):
     print("настройки из записи сервера: %d из %d" % (len(settings), len(recorded)))
     for k in sorted(settings):
         print("  + %s = %s" % (k, json.dumps(settings[k], ensure_ascii=False)[:60]))
-    for k in sorted(set(recorded) - set(settings)):
-        print("  позже %s = %s" % (k, json.dumps(recorded[k], ensure_ascii=False)[:60]))
+    print("позже:", ", ".join(sorted(set(recorded) - set(settings))))
     return abc
 
 
