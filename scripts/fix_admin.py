@@ -59,7 +59,7 @@ public class MechAdmin extends Sprite {
             if (!questDisk) questDisk=SharedObject.getLocal("mechOfflineQuests1");
             var d:Object=questDisk.data;
             var day:int=Math.floor(new Date().time/86400000);
-            var count:int=profile.missionsCompleted, items:Number=data.player1playerItemIDCounter;
+            var count:int=profile.missionsCompleted, items:Number=data.myPlayerData.playerItemIDCounter;
             if (!d.paid) { d.paid={}; d.seen={}; }
             if (d.day==null || day>d.day) {
                 d.day=day; d.wins=0; d.items=0;
@@ -126,7 +126,108 @@ public class MechAdmin extends Sprite {
         } finally { syncing=false; }
     }
 
+    private static const MACHINES:String = __LOCAL_BOXES__;
+    private static var boxDisk:SharedObject;
+    private static var buying:Boolean;
+    private static function stock(dm:Object):void {
+        if (!boxDisk) boxDisk=SharedObject.getLocal("mechOfflineBoxes1");
+        var d:Object=boxDisk.data;
+        var now:Number=Math.floor(new Date().time/1000);
+        var period:int=dm.secondsForFreeItemBox;
+        if (period<=0) { period=14400; dm.secondsForFreeItemBox=period; }
+        if (!d.hasOwnProperty("count")) { d.count=1; d.next=now+period; d.bought=0; }
+        if (now>=d.next) {
+            var steps:int=1+int((now-d.next)/period);
+            d.count=Math.min(2,d.count+steps);
+            d.next+=steps*period;
+        }
+        if (d.count>=2) d.next=now+period;
+        dm.myProfile.freeItemBoxes=d.count;
+        dm.myProfile.gotFreeItemBox=dm.currentTime+d.next-now-period;
+        dm.myProfile.itemBoxesBought_guest=Math.max(dm.myProfile.itemBoxesBought_guest,d.bought);
+        dm.generalSettings.showUnclaimedTimedItemBoxes=1;
+        boxDisk.flush();
+    }
+    private static function catalog(dm:Object):void {
+        var G:Class=getDefinitionByName(PKG+"shop.BMGachaMachineData") as Class;
+        for each(var old:Object in dm.gachaMachinesArray) if (old) old.isInShop=false;
+        for each(var row:Object in JSON.parse(MACHINES)) {
+            var box:Object=new G(row.gachaMachineID,row.name,row.description,0,row.costTokens,
+                row.costTokensDefault,row.imageNumber,true,false,false,[],false);
+            dm.gachaMachinesDB[row.gachaMachineID]=box;
+            var found:Boolean=false;
+            for(var i:int=0;i<dm.gachaMachinesArray.length;i++) {
+                if(dm.gachaMachinesArray[i] && dm.gachaMachinesArray[i].gachaMachineID==row.gachaMachineID) {
+                    dm.gachaMachinesArray[i]=box; found=true; break;
+                }
+            }
+            if(!found) dm.gachaMachinesArray.push(box);
+        }
+    }
+    private static function shop(op:int,owner:Object,id:int,qty:int):void {
+        if (buying) return;
+        buying=true;
+        var screens:Object;
+        try {
+            var data:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+            screens=Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance();
+            if (Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive()) return;
+            stock(data);
+            if (op==11) { catalog(data); return; }
+            if (op==14) return;
+            var free:Boolean=op==13;
+            if (free) id=999;
+            else if ((id!=2 && id!=5) || qty!=1) throw new Error("Offer unavailable offline");
+            var prof:Object=data.myProfile, d:Object=boxDisk.data;
+            var cost:int=free ? 0 : data.getGacheMachine(id).costTokens;
+            if (free && d.count<1) throw new Error("No free box yet");
+            if (!free && (cost<=0 || prof.tokens<cost)) throw new Error("Not enough tokens");
+            var num:int=id==5 ? 5 : 1;
+            var limit:Object=prof.inventorySizeState;
+            if (limit && limit.maxSize>0 && !limit.isInGracePeriod() &&
+                data.getNumOfInventoryItemsForInventorySize()+num>limit.maxSize) throw new Error("Inventory full");
+            var pool:Array=[];
+            for each(var it:Object in data.itemsDB) {
+                if (!it || it.itemID<=0 || ["torso","leg","sideWeapon","topWeapon","module","drone","teleport","charge","hook"].indexOf(it.type)<0) continue;
+                if (free ? (it.specialStatus==0 || it.specialStatus==1) : (it.specialStatus==2 || it.specialStatus==3)) pool.push(it.itemID);
+            }
+            if (!pool.length) throw new Error("No matching items");
+            var player:Object=data.myPlayerData;
+            var length:int=player.items.length, counter:uint=player.playerItemIDCounter;
+            var oldNew:int=prof.newItemsPurchased.length;
+            var before:Array=[prof.tokens,prof.tokens_bonus,prof.tokens_supporter,d.count,d.bought,prof.itemBoxesBought_guest];
+            var cards:Array=[], ids:Array=[];
+            try {
+                for(var j:int=0;j<num;j++) {
+                    var itemID:int=pool[int(Math.random()*pool.length)];
+                    var added:uint=data.addPlayerItemDataToInventory(data.player1PlayerID,itemID,0,0,0,0);
+                    cards.push(itemID); ids.push(added);
+                }
+                if (free) { d.count--; prof.freeItemBoxes=d.count; }
+                else { prof.removeFromTokens(cost); d.bought=++prof.itemBoxesBought_guest; }
+                if (boxDisk.flush()!="flushed") throw new Error("Box storage unavailable");
+                saveLocal(data,"shop");
+            } catch (failure:Error) {
+                player.items.length=length; player.playerItemIDCounter=counter; player.updateExistingPlayerItemIDs();
+                prof.newItemsPurchased.length=oldNew;
+                prof.tokens=before[0]; prof.tokens_bonus=before[1]; prof.tokens_supporter=before[2];
+                prof.freeItemBoxes=d.count=before[3]; d.bought=before[4]; prof.itemBoxesBought_guest=before[5];
+                boxDisk.flush();
+                throw failure;
+            }
+            quests(null);
+            var screenClass:Object=getDefinitionByName(PKG+"BMScreensManager");
+            screens.addScreen(screenClass.SCR_ITEM_CARDS);
+            screens.screenItemCards.refreshScreen(cards,ids,free ? 1 : id);
+            owner.refresh();
+        } catch(e:Error) {
+            LocalBase.status="Shop: "+e.message;
+            if (screens && op!=14 && op!=11) screens.screenConfirmation.displayCustomMessage(e.message);
+        } finally { buying=false; }
+    }
+
     public static function localBase(op:int, menu:Object, p:int=0, a:int=0, n:int=0):void {
+        if (op>=11 && op<=14) { shop(op,menu,p,a); return; }
         if (op==9 || op==10) { quests(null,p); return; }
         if (op==8) {
             try {
@@ -145,7 +246,7 @@ public class MechAdmin extends Sprite {
         try {
             // initialize() can hide the buttons before offline settings arrive.
             var playing:Boolean = !Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive();
-            if (playing) quests(menu);
+            if (playing) { shop(14,menu,0,0); quests(menu); }
             menu.mcClanButton.visible=playing;
             menu.mcRaidButton.visible=playing;
             if (!playing) menu.mcRaidBadge.visible=false;
@@ -470,6 +571,9 @@ def compile_admin():
     with zipfile.ZipFile("reports/capture.zip") as capture:
         initial = json.loads(capture.read("original_capture_clean.json").decode("utf-8-sig"))["initial"]
     rules = initial["general"]["baseBuildingDB"]
+    boxes = [row for row in initial["gachaMachinesData"] if row["gachaMachineID"] in (2,5)]
+    if {b["gachaMachineID"]: b["costTokens"] for b in boxes} != {2:75,5:335}:
+        raise ValueError("Unexpected shop catalog")
     quest_ids = (1,3,1043,1044,1045,1049,1050,1051,1130,1131,1132)
     quests = {str(i): initial["questsData"][str(i)] for i in quest_ids}
     if any(v["reward"]["boxes"] or v["reward"]["items"] for v in quests.values()):
@@ -479,7 +583,7 @@ def compile_admin():
     local = Path("scripts/LocalBase.as").read_text(encoding="utf-8")
     Path(work + "/admin/LocalBase.as").write_text(
         local.replace("__BASE_RULES__", json.dumps(json.dumps(rules, separators=(",", ":")))), encoding="utf-8")
-    Path(source).write_text(ADMIN.replace('__LEVELS__', json.dumps(levels)).replace('__LOCAL_QUESTS__', json.dumps(json.dumps(quests,separators=(',',':')))), encoding='utf-8')
+    Path(source).write_text(ADMIN.replace('__LOCAL_BOXES__',json.dumps(json.dumps(boxes,separators=(',',':')))).replace('__LEVELS__', json.dumps(levels)).replace('__LOCAL_QUESTS__', json.dumps(json.dumps(quests,separators=(',',':')))), encoding='utf-8')
     if not os.path.isdir(tool['SDK']):
         tool['fetch'](tool['SDK_URLS'], work + '/sdk.tar.gz')
         tarfile.open(work + '/sdk.tar.gz').extractall(work)
@@ -612,6 +716,31 @@ def hook(abc):
         start,end,header,code,rest = method('BMQuestsManager',name)
         replace_method(start,end,header,b'\xd0\x30'+dispatch(op,argc)+ret,b'\x00')
     print("LocalQuests: load + claim")
+    # Keep tutorial purchases intact. Select the timed box by tutorial state
+    # rather than requiring an online game. No changes to the global game type.
+    shop = 'BMShopManager'
+    def symbol(i, label):
+        if names[i][2] != label:
+            raise ValueError("Unexpected shop symbol: "+label)
+        return game.enc(i)
+    tutorial = b'\x60'+symbol(5518,'tutorialM')+b'\x46'+symbol(8629,'isTutorialActive')+b'\x00'
+    start,end,header,code,rest = method(shop,'showItemBoxes')
+    test = bytes.fromhex('60852b66ab36600a66e4910114')
+    if code.count(test)!=1 or rest!=b'\x00':
+        raise ValueError("Unexpected timed box gate")
+    gate = tutorial + b'\x02'*(len(test)-len(tutorial)-1)+b'\x11'
+    replace_method(start,end,header,dispatch(11,0)+code.replace(test,gate),rest)
+    start,end,header,code,rest = method(shop,'tryToBuyGachaMachine')
+    if rest!=b'\x00' or not code.startswith(b'\xd0\x30'):
+        raise ValueError("Unexpected box purchase method")
+    # Pass the machine id and quantity. The remaining arguments are never prices.
+    buy = (b'\x60'+game.enc(cls)+b'\x24\x0c\xd0\xd1\x66'+symbol(433,'id')+
+           b'\xd2\x4f'+game.enc(cls+2)+b'\x04\x47')
+    prefix = tutorial+b'\x11'+len(buy).to_bytes(3,'little')+buy
+    replace_method(start,end,header,code[:2]+prefix+code[2:],rest)
+    start,end,header,code,rest = method(shop,'tryClaimFreeBox')
+    replace_method(start,end,header,b'\xd0\x30'+dispatch(13,0)+b'\x21\x48',b'\x00')
+    print("LocalShop: stock + catalog + paid + free")
     for start,end,body in sorted(edits,reverse=True):
         abc = abc[:start]+body+abc[end:]
     print("LocalBase: menu +",len(actions),"actions")
