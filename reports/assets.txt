@@ -1,0 +1,9 @@
+Папки предметов: [('boss', 112), ('kits_perks', 203), ('parts', 643), ('player/drone', 153), ('player/legs', 131), ('player/module', 293), ('player/side', 408), ('player/special', 73), ('player/top', 200), ('player/torso', 200), ('player/weapon_other', 87), ('test', 7), ('ui', 42)]
+Фонов: 12
+generalLibrary анимаций: 102 кадров: 842
+generalLibraryExt анимаций: 6 кадров: 172
+itemsLibrary1 анимаций: 0 кадров: 0
+itemsLibrary2 анимаций: 26 кадров: 178
+itemsLibrary3 анимаций: 0 кадров: 0
+Выгружено: 134 кадров: 1192 МБ: 11 пропущено: 0
+

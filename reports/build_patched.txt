@@ -29,30 +29,28 @@
 автозаглушка org.kin.sdk.enum.Environment
 качаю https://downloads.apache.org/flex/4.16.1/binaries/apache-flex-sdk-4.16.1-bin.tar.gz
 качаю https://raw.githubusercontent.com/nexussays/playerglobal/fef560243029214656d83fc673be0267a1ea0816/30.0/playerglobal.swc
-/home/runner/work/mech-project/mech-project/flex/stubs/flash/desktop/NativeApplication.as(3): col: 14 Warning: No constructor function was specified for class NativeApplication.
-
-public class NativeApplication extends EventDispatcher {
-             ^
-
-/home/runner/work/mech-project/mech-project/flex/stubs/flash/filesystem/FileStream.as(3): col: 22 Warning: No constructor function was specified for class FileStream.
-
-public dynamic class FileStream extends EventDispatcher {
-                     ^
-
-/home/runner/work/mech-project/mech-project/flex/stubs.swf (9760 bytes)
-OK: out/patched.swf вшито блоков: 1 классов: 62
-exit=0
-правка languages[0]: мест 1
+  не вышло: HTTP Error 429: Too Many Requests
+не скачалось: flex/playerglobal.swc
+exit=1
+правка languages[0]: мест 0
 правка doLogIn (вход без сервера): 1
-правка cacheAsBitmapMatrix: мест 1
+правка cacheAsBitmapMatrix: мест 0
 правка перетаскивания в мастерской: 1
 patch_exit=0
 правка замка слотов корпуса, ног и дрона: 1
 правка регистрации после обучения: 1
-правка силы бота в кампании: 1
+правка силы бота в кампании: 0
 unlock_exit=0
 метки мастерской: 11 ['onInventoryItemDown', 'dragItem', 'dropItemAtClosestEquipment', 'equipItem', 'refreshAfterEquip', 'onInventoryItemUp', 'onSlotUp', 'onMechItemHitAreaUp', 'onDragItemHitAreaUp', 'onDragMouseLeave', 'stopDraggingItem']
 trace_exit=0
-Local campaign methods: 36
-OK: entry, rewards, replay, energy, refill, levels, mode and save round trip
-campaign_exit=0
+Traceback (most recent call last):
+  File "/home/runner/work/mech-project/mech-project/tools/local_campaign.py", line 313, in <module>
+    build(Path(OUT_SWF))
+    ~~~~~^^^^^^^^^^^^^^^
+  File "/home/runner/work/mech-project/mech-project/tools/local_campaign.py", line 299, in build
+    data = data[:start]+patch(data[start:])
+                        ~~~~~^^^^^^^^^^^^^^
+  File "/home/runner/work/mech-project/mech-project/tools/local_campaign.py", line 40, in patch
+    raise ValueError("Unexpected client ABC. Check the build order and offsets.")
+ValueError: Unexpected client ABC. Check the build order and offsets.
+local_campaign failed
