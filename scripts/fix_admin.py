@@ -24,6 +24,9 @@ exec(Path('tools/build_patched.py').read_text(encoding='utf-8')
 
 ADMIN = r'''package {
 import flash.display.Sprite;
+import flash.display.DisplayObject;
+import flash.display.DisplayObjectContainer;
+import flash.display.InteractiveObject;
 import flash.events.Event;
 import flash.events.MouseEvent;
 import flash.events.TimerEvent;
@@ -40,7 +43,33 @@ public class MechAdmin extends Sprite {
     private static var inst:MechAdmin;
 
     public static function localBase(op:int, menu:Object, p:int=0, a:int=0, n:int=0):void {
+        if (op==8) {
+            try {
+                var dm:Object = Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+                try { dm.saveGuestData("hangar"); }
+                catch (arity:ArgumentError) { dm.saveGuestData(); }
+                trace("local hangar order saved");
+            } catch (saveError:Error) {
+                trace("local hangar save error",saveError.message);
+                LocalBase.status="Hangar save: "+saveError.message;
+            }
+            return;
+        }
         LocalBase.run(op,menu,p,a,n);
+        if (op!=0) return;
+        try {
+            // initialize() can hide the buttons before offline settings arrive.
+            var playing:Boolean = !Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive();
+            menu.mcClanButton.visible=playing;
+            menu.mcRaidButton.visible=playing;
+            if (!playing) menu.mcRaidBadge.visible=false;
+            for each (var badge:DisplayObject in [menu.mcBaseNotification_items,menu.mcBaseNotification_gold,
+                    menu.mcShopCounter,menu.mcUpgradeCounter,menu.mcPVPHighRewardsCounter,menu.mcRaidBadge]) {
+                if (badge is InteractiveObject) InteractiveObject(badge).mouseEnabled=false;
+                if (badge is DisplayObjectContainer) DisplayObjectContainer(badge).mouseChildren=false;
+            }
+            trace("local hangar buttons",playing);
+        } catch (err:Error) { trace("local hangar error",err.message); }
     }
 
     public static function start():void {
@@ -463,6 +492,31 @@ def hook(abc):
             raise ValueError("Unexpected method body: " + name)
         ret = b'\x47' if op <= 3 else b'\x21\x48'
         replace_method(start,end,header,b'\xd0\x30'+dispatch(op,argc)+ret,rest)
+    # Reuse the game's own equipment remapping. Only handle the exact
+    # pending hangar array here, keeping the separate order editor unchanged.
+    socket = 'BMSocketManager'
+    start,end,header,code,rest = method(socket,'inventory_changeMechsOrder')
+    if rest != b'\x00' or code[:5] != b'\xd0\x30\xd0\xd1\x68':
+        raise ValueError('Unexpected order method')
+    field = game.Reader(code,5)
+    if names[field.u()][2] != '_mechsNewLocations':
+        raise ValueError('Unexpected order field')
+    def public_name(key):
+        index, = [i for i,v in names.items() if v[2]==key and v[0]==7]
+        return game.enc(index)
+    ack = b'\x4f'+public_name('onMechOrderSaved')+b'\x00'
+    got = method(socket,'gotData')[3]
+    success = b'\xd0\x4f'+game.enc(classes[socket]['onChangeMechsOrderSuccess'][0])+b'\x00'
+    if got.count(ack+success)!=1:
+        raise ValueError('Unexpected order acknowledgement')
+    # Copy the socket's scoped screensM reference rather than guessing its namespace.
+    refs = [b'\x60'+game.enc(i)+b'\x66'+public_name('screenTransitionsManager')
+            for i,v in names.items() if v[2]=='screensM']
+    manager, = [ref for ref in refs if ref+ack+success in got]
+    local = success+dispatch(8,0)+manager+ack+b'\x47'
+    guard = manager+b'\x66'+public_name('mechOrderToSave')+b'\xd1\x1a'+len(local).to_bytes(3,'little')
+    replace_method(start,end,header,code[:field.p]+guard+local+code[field.p:],rest)
+    print("LocalHangar: buttons + local mech order")
     for start,end,body in sorted(edits,reverse=True):
         abc = abc[:start]+body+abc[end:]
     print("LocalBase: menu +",len(actions),"actions")
