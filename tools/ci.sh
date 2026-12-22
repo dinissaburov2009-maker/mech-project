@@ -65,6 +65,96 @@ for p, s in list(seen.items())[:120]:
     print(p, "=", s)
 EOF
 
+# 0б) Сравнение двух записей: original_server_data.json и reports/capture.zip
+python3 - > reports/server_compare.txt 2>&1 <<'EOF'
+import json, re, zipfile
+old = json.load(open("original_server_data.json", encoding="utf-8-sig"))
+with zipfile.ZipFile("reports/capture.zip") as z:
+    name = [n for n in z.namelist() if n.endswith(".json")][0]
+    new = json.loads(z.read(name).decode("utf-8-sig"))
+secret = re.compile(r"session|passw|e?mail|secret|auth|accesstoken|deviceid", re.I)
+def clip(v, n=120):
+    return json.dumps(v, ensure_ascii=False, sort_keys=True)[:n]
+def norm(v):
+    if isinstance(v, str):
+        try:
+            v = json.loads(v)
+        except ValueError:
+            return v
+    if isinstance(v, dict):
+        return {k: norm(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [norm(x) for x in v]
+    if isinstance(v, float) and v.is_integer():
+        return int(v)
+    return v
+def find(v, key):
+    if isinstance(v, dict):
+        if key in v:
+            return v[key]
+        v = list(v.values())
+    if isinstance(v, list):
+        for x in v:
+            r = find(x, key)
+            if r is not None:
+                return r
+    return None
+def diff(title, a, b):
+    print("\n### " + title)
+    if a is None or b is None:
+        print("json 7610:", "нет" if a is None else "есть", "| capture:", "нет" if b is None else "есть")
+        return
+    a, b = norm(a), norm(b)
+    if a == b:
+        print("совпадает")
+        return
+    if not (isinstance(a, dict) and isinstance(b, dict)):
+        print("РАЗНОЕ\n  json:   ", clip(a), "\n  capture:", clip(b))
+        return
+    only_a = sorted(set(a) - set(b))
+    only_b = sorted(set(b) - set(a))
+    changed = sorted(k for k in set(a) & set(b) if a[k] != b[k])
+    print("только в json (%d): %s" % (len(only_a), ", ".join(only_a[:60])))
+    print("только в capture (%d): %s" % (len(only_b), ", ".join(only_b[:60])))
+    print("расходятся (%d):" % len(changed))
+    for k in changed[:40]:
+        if not secret.search(k):
+            print("  %s: %s -> %s" % (k, clip(a[k], 70), clip(b[k], 70)))
+print("файл в архиве:", name)
+print("разделы capture:", ", ".join(new))
+for key in ("generalSettings", "experience", "questsData", "raidData", "gachaMachinesData", "boosts", "missionBossData", "tokenPackages"):
+    diff(key, find(old, key), find(new.get("initial", new), key))
+
+print("\n### структура capture (для подачи в клиент)")
+left = [300]
+def walk(v, key, d):
+    if left[0] <= 0:
+        return
+    left[0] -= 1
+    pad = "  " * d
+    if secret.search(key):
+        print(pad + key + ": <скрыто>")
+    elif isinstance(v, dict):
+        print("%s%s: {%d}" % (pad, key, len(v)))
+        if d < 4:
+            keys = list(v)
+            if len(keys) > 20 or all(k.isdigit() for k in keys):
+                keys = keys[:2]
+            for k in keys:
+                walk(v[k], k, d + 1)
+    elif isinstance(v, list):
+        print("%s%s: [%d]" % (pad, key, len(v)))
+        if d < 4:
+            for i, x in enumerate(v[:2]):
+                walk(x, str(i), d + 1)
+    else:
+        print("%s%s = %s" % (pad, key, clip(v, 80)))
+events = new.get("events", [])
+walk(events, "events", 0)
+left[0] = 120
+walk(new.get("initial"), "initial", 0)
+EOF
+
 # 1) Анализ недостающих классов
 python3 tools/analyze_imports.py > reports/analyze_log.txt 2>&1
 sed '/^## D\./,$d' reports/missing_classes.md > reports/missing_summary.md
