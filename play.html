@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Super Mechs</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font:16px system-ui,sans-serif}
+#stage{width:100%;height:100%}
+ruffle-player{display:block;width:100%;height:100%;touch-action:none;user-select:none}
+button{position:fixed;border:0;border-radius:8px;background:#c0fa57;color:#13200c;font:700 16px system-ui,sans-serif;padding:14px 22px}
+#go{left:50%;top:50%;transform:translate(-50%,-50%)}
+#log{right:4px;bottom:4px;padding:6px 10px;font-size:12px;opacity:.45}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<button id="go">Играть на весь экран</button>
+<button id="log">лог</button>
+<script>
+const lines = [];
+for (const key of ['log','info','warn','error']) {
+  const original = console[key];
+  console[key] = (...args) => {
+    original.apply(console, args);
+    if (lines.length > 50000) lines.splice(0, 1000);
+    lines.push(new Date().toLocaleTimeString('ru-RU') + ' ' + args.map(a => a?.stack || String(a)).join(' '));
+  };
+}
+window.RufflePlayer = {config:{quality:'high', deviceFontRenderer:'canvas', logLevel:'info', letterbox:'on',
+  unmuteOverlay:'hidden', warnOnUnsupportedContent:false, contextMenu:'off'}};
+const request = window.fetch.bind(window);
+window.fetch = (input, options) => {
+  const url = String(input?.url || input);
+  if (url.includes('supermechs.com/resources/general/generalLibraryExt.swf'))
+    input = new URL('raw_assets/generalLibraryExt.swf', location.href).href;
+  return request(input, options);
+};
+document.getElementById('log').onclick = () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob(['\ufeff', lines.join('\n')], {type:'text/plain;charset=utf-8'}));
+  link.download = 'mech-log-' + Date.now() + '.txt';
+  document.body.append(link);
+  link.click();
+  link.remove();
+};
+document.getElementById('go').onclick = async event => {
+  event.target.remove();
+  try { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } catch (e) {}
+  const script = document.createElement('script');
+  script.src = 'https://unpkg.com/@ruffle-rs/ruffle@0.8.0/ruffle.js';
+  script.onerror = () => alert('Не удалось загрузить Ruffle. Проверь интернет.');
+  script.onload = () => {
+    const player = window.RufflePlayer.newest().createPlayer();
+    document.getElementById('stage').replaceChildren(player);
+    player.load({url:'out/patched.swf?t=' + Date.now(), base:'raw_assets/', allowScriptAccess:true, autoplay:'on'});
+  };
+  document.head.append(script);
+};
+</script>
+</body>
+</html>
