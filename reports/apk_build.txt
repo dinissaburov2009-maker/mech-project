@@ -30,41 +30,42 @@ isDisconnected всегда false (автобой): 1
 возвращено cacheAsBitmapMatrix: 1
 == scripts/fix_admin_ui.py
 Stage17.1: missions 1458 min-only 7 gear 5 box 21600
-/home/runner/work/mech-project/mech-project/flex/admin/MechAdmin.as(445): col: 13 Error: Implicit coercion of a value of type flash.text:TextField to an unrelated type flash.display:Sprite.
-
-        put(label("Уровень "+p.level+"   •   Золото "+p.gold+"   •   Токены "+p.tokens,0,0,760,18,0xFFD166),20,58);
-            ^
-
-/home/runner/work/mech-project/mech-project/flex/admin/MechAdmin.as(449): col: 17 Error: Implicit coercion of a value of type flash.text:TextField to an unrelated type flash.display:Sprite.
-
-            put(label(titles[i],0,0,100,17),20,108+i*62);
-                ^
-
-/home/runner/work/mech-project/mech-project/flex/admin/MechAdmin.as(492): col: 17 Error: Implicit coercion of a value of type flash.text:TextField to an unrelated type flash.display:Sprite.
-
-            put(label(marks[rows[i][0]],0,0,200,13,tint[rows[i][0]]),20,56+i*29);
-                ^
-
-/home/runner/work/mech-project/mech-project/flex/admin/MechAdmin.as(493): col: 17 Error: Implicit coercion of a value of type flash.text:TextField to an unrelated type flash.display:Sprite.
-
-            put(label(rows[i][1],0,0,555,14),230,55+i*29);
-                ^
-
-Traceback (most recent call last):
-  File "/home/runner/work/mech-project/mech-project/scripts/fix_admin_ui.py", line 9, in <module>
-    exec(compile(src, 'scripts/fix_admin.py', 'exec'), {'__name__': '__main__'})
-    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "scripts/fix_admin.py", line 731, in <module>
-    exceptions += game.enc(reader.u()) + game.enc(reader.u())
-         ^^^^^^^^^^^^^^^
-  File "scripts/fix_admin.py", line 602, in compile_admin
-    put(e, "equipmentID", 0);
-    ^^^^^^^^^^^^^^^^^^^^^^^^^
-    ...<3 lines>...
-    put(dm, "player" + pid + "playerItemIDCounter", id + 1);
-    ^^^^^^^^^^^
-  File "/usr/lib/python3.14/subprocess.py", line 578, in run
-    raise CalledProcessError(retcode, process.args,
-                             output=stdout, stderr=stderr)
-subprocess.CalledProcessError: Command '['java', '-jar', 'flex/apache-flex-sdk-4.16.1-bin/lib/mxmlc.jar', '+flexlib=flex/apache-flex-sdk-4.16.1-bin/frameworks', '-load-config=', '-external-library-path=flex/playerglobal.swc', '-target-player=30.0', '-debug=false', '-source-path=flex/admin', '-output=flex/admin.swf', 'flex/admin/MechAdmin.as']' returned non-zero exit status 4.
-apk_exit=1
+/home/runner/work/mech-project/mech-project/flex/admin.swf (24069 bytes)
+LocalHangar: buttons + local mech order
+LocalQuests: load + claim
+LocalShop: stock + catalog + paid + free
+LocalBase: menu + 7 actions
+база и админка вшиты: 1
+I: Using Apktool 3.0.3 on air.com.supermechs.superapp_7.628.4_7628004.3.apk with 4 threads
+I: Copying raw classes.dex...
+I: Copying raw classes2.dex...
+I: Copying raw classes3.dex...
+I: Copying raw classes4.dex...
+I: Loading resource table...
+I: Decoding value resources...
+I: Loading resource table from file: /home/runner/.local/share/apktool/framework/1.apk
+I: Decoding file resources...
+I: Generating values XMLs...
+I: Decoding AndroidManifest.xml with resources...
+I: Copying original files...
+I: Copying assets...
+I: Copying lib...
+I: Copying unknown files...
+пакет: air.com.supermechs.offline
+I: Using Apktool 3.0.3 on air.com.supermechs.superapp_7.628.4_7628004.3.apk with 4 threads
+I: Copying raw classes.dex...
+I: Copying raw classes2.dex...
+I: Copying raw classes3.dex...
+I: Copying raw classes4.dex...
+I: Building resources with aapt2...
+I: Building apk file...
+I: Importing assets...
+I: Importing lib...
+I: Importing unknown files...
+I: Built apk into: /tmp/apkbuild/unsigned.apk
+package: name='air.com.supermechs.offline' versionCode='7628004' versionName='7.628.4' platformBuildVersionName='13' platformBuildVersionCode='33' compileSdkVersion='33' compileSdkVersionCodename='13'
+launchable-activity: name='air.com.supermechs.superapp.AIRAppEntry'  label='Mechs Offline' icon=''
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+-rw-r--r-- 1 runner runner 119778366 Dec 23 06:49 /tmp/apkbuild/mechs-offline.apk
+APK ГОТОВ
+apk_exit=0
