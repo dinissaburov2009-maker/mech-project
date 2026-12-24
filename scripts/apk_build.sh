@@ -84,6 +84,8 @@ echo "== tests/test_upgrade.py"
 python3 tests/test_upgrade.py out/patched.swf
 echo "== tests/test_air_cache.py"
 python3 tests/test_air_cache.py
+echo "== tests/test_base_rewards.py"
+python3 tests/test_base_rewards.py
 cp out/patched.swf "$T/game.swf"
 
 # 2) Разбор оригинала

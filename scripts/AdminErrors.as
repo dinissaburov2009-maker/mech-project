@@ -7,7 +7,10 @@
         var info:String="v__BUILD__ ";
         try {
             var dm:Object=manager("BMDataManager");
-            var pd:Object=dm.playersData[dm.player1PlayerID];
+            var pd:Object=dm && dm.playersData ? dm.playersData[dm.player1PlayerID] : null;
+            if (!pd || !pd.mechStructures) {
+                info+="ожидание профиля";
+            } else {
             var max:int=dm.inventoryMaxMechs;
             var have:int=0, made:int=0;
             for (var i:int=1;i<=max;i++) {
@@ -24,6 +27,7 @@
             info+="мехи "+have+"/"+max+" • gfx "+String(button.stage.quality);
             if (pd.mechStructures[1]) info+=" вес "+pd.mechStructures[1].mechWeight;
             info+=MechGraphics.diagnostic();
+            }
         } catch (e:Error) {
             info+=" нет данных: "+e.message;
         }

@@ -108,6 +108,39 @@ public class LocalBase {
         } finally { busy = false; }
     }
 
+    // Same production time as BMBaseBuildingManager's private native
+    // helper, so the visual ready-count and local queue use the same clock.
+    private static function productionSeconds(dm:Object,bm:Object,recipe:int):int {
+        var seconds:uint=bm.db.getItemFactoryProductionTimeSeconds(recipe);
+        var skills:Object=dm.playerSkillsManager;
+        var id:int=skills.getSkillIDByType("baseCraftingTime");
+        var bonus:Number=id>-1 ? skills.getSkillCurrentLevelBonus(dm.player1PlayerID,id) : 0;
+        return Math.max(1,int(Math.ceil(seconds*(100-bonus)/100)));
+    }
+
+    private static function checkAwardSpace(dm:Object,player:Object,take:Array):void {
+        var limit:Object=player.inventorySizeState;
+        if (!limit || limit.maxSize<=0 || limit.isInGracePeriod()) return;
+        var added:int=0;
+        var ignoreKits:Boolean=dm.getGeneralSetting("ignoreKitsForInventoryLimit",1)!=0;
+        for each (var id:int in take) {
+            if (!ignoreKits || dm.itemsDB[id].type!="kit") added++;
+        }
+        check(dm.getNumOfInventoryItemsForInventorySize()+added<=limit.maxSize,"Inventory full");
+    }
+
+    // The native BaseBuilding reward handler displays item cards. We have
+    // already awarded and saved these exact IDs, so show the cards only:
+    // never call handleGotRewardData again (would duplicate the inventory).
+    private static function showFactoryRewards(dm:Object,take:Array,ids:Array):void {
+        var C:Class=getDefinitionByName("net.battleMechsMulti.managers.BMScreensManager") as Class;
+        var D:Class=getDefinitionByName("net.battleMechsMulti.managers.BMDataManager") as Class;
+        var screens:Object=Object(C).getInstance();
+        screens.addScreen(Object(C).SCR_ITEM_CARDS);
+        screens.screenItemCards.refreshScreen(take,ids,Object(D).REGULAR_GACHA_MACHINE_ID,false,false);
+        if (screens.isScreenOpened(Object(C).SCR_HANGER_UPGRADE)) screens.screenHangerUpgrade.onInventoryChanged();
+    }
+
     private static function applyAction(dm:Object,bm:Object,op:int,p:int,a:int,n:int):void {
         var s:Object = JSON.parse(JSON.stringify(slots));
         var b:Object = s[p];
@@ -153,13 +186,13 @@ public class LocalBase {
                         && (!b.itemsInQueue || b.itemTypeInQueue==a),"invalid queue");
                     cost=bm.getItemFactoryProductionPriceForPlayer(a)*n;
                     b.itemTypeInQueue=a;
-                    b.queueFinishTime=Math.max(now,b.queueFinishTime)+db.getItemFactoryProductionTimeSeconds(a)*n;
+                    b.queueFinishTime=Math.max(now,b.queueFinishTime)+productionSeconds(dm,bm,a)*n;
                     b.itemsInQueue+=n;
                 } else if (op==5) {
                     check(a>0 && a<=b.itemsInQueue-ready,"cannot cancel");
                     cost=-int(bm.getItemFactoryProductionPriceForPlayer(b.itemTypeInQueue)*a);
                     b.itemsInQueue-=a;
-                    b.queueFinishTime=Math.max(now,b.queueFinishTime-db.getItemFactoryProductionTimeSeconds(b.itemTypeInQueue)*a);
+                    b.queueFinishTime=Math.max(now,b.queueFinishTime-productionSeconds(dm,bm,b.itemTypeInQueue)*a);
                 } else {
                     check(op==3 || op==6,"invalid operation");
                     if (op==6) {
@@ -175,6 +208,7 @@ public class LocalBase {
             }
         }
         check(cost<=player.gold && (!tokens || tokens<=player.tokens),"insufficient funds");
+        if (take.length) checkAwardSpace(dm,player,take);
         var oldGold:Number=player.gold;
         var oldTokens:Number=player.tokens;
         var bonus:Number=player.tokens_bonus;
@@ -184,13 +218,14 @@ public class LocalBase {
         var length:int=holder.items.length;
         var counter:uint=holder.playerItemIDCounter;
         var oldNew:int=player.newItemsPurchased.length;
+        var awardedIDs:Array=[];
         var previous:Object=slots;
         var before:String=disk.data.snapshot;
         try {
             player.gold-=cost;
             if (tokens) player.removeFromTokens(tokens);
             for each (var itemID:int in take)
-                dm.addPlayerItemDataToInventory(dm.player1PlayerID,itemID,0,0,0,0);
+                awardedIDs.push(dm.addPlayerItemDataToInventory(dm.player1PlayerID,itemID,0,0,0,0));
             slots=s;
             persist(now);
             try { dm.saveGuestData("base"); }
@@ -209,7 +244,13 @@ public class LocalBase {
         }
         status="saved " + op;
         bm.updateState(s);
-        if (take.length) bm.handleGenericError("Items +"+take.length);
+        if (take.length) {
+            try { showFactoryRewards(dm,take,awardedIDs); }
+            catch(uiError:Error) {
+                trace("Local factory reward display",uiError.message);
+                bm.handleGenericError("Items +"+take.length);
+            }
+        }
     }
 }
 }
