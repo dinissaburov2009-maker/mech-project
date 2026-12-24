@@ -35,11 +35,11 @@ Passed all original shop/factory pools and recipe checks.
 ADMIN tier counts: Counter({3: 217, 4: 206, 10: 206, 2: 138, 1: 72, 0: 39})
 Passed all original record, graphics, chains and stable-ID checks.
 == scripts/fix_admin_ui.py
-номер на экране: v41
+номер на экране: v42
 Stage17.1: missions 1458 min-only 7 box 21600
 Original loot pools: 111 free; 355 premium; factory [39, 111, 39, 39, 14, 14, 11, 39, 72, 210, 27, 24, 21, 39, 4, 138, 45, 59, 34, 355]
 Original ItemCache: 25261 active levels; 878 ADMIN variants; 924 remapped IDs
-/home/runner/work/mech-project/mech-project/flex/admin.swf (693906 bytes)
+/home/runner/work/mech-project/mech-project/flex/admin.swf (695081 bytes)
 LocalHangar: buttons + local mech order
 LocalQuests: load + claim
 LocalShop: stock + catalog + paid + free
@@ -50,7 +50,7 @@ LocalBase: menu + 7 actions
 ADMIN, магазин и фабрика используют ItemCache; старый пул не выдаётся
 мастерская: возвращено оригинальных методов 11
 == tests/test_graphics.py
-Native quality SWF checks passed: original settings, 6 UI coloring calls, thumbnail-only cache, original mech loading and LOW color branch retained.
+Native quality SWF checks passed: original settings, 6 UI coloring calls, native GPU icon draw refinement, thumbnail-only cache, original mech loading and LOW color branch retained.
 I: Using Apktool 3.0.3 on air.com.supermechs.superapp_7.628.4_7628004.3.apk with 4 threads
 I: Copying raw classes.dex...
 I: Copying raw classes2.dex...
@@ -67,7 +67,7 @@ I: Copying assets...
 I: Copying lib...
 I: Copying unknown files...
 пакет: air.com.supermechs.offline
-сборка: 41
+сборка: 42
 I: Using Apktool 3.0.3 on air.com.supermechs.superapp_7.628.4_7628004.3.apk with 4 threads
 I: Copying raw classes.dex...
 I: Copying raw classes2.dex...
@@ -79,9 +79,9 @@ I: Importing assets...
 I: Importing lib...
 I: Importing unknown files...
 I: Built apk into: /tmp/apkbuild/unsigned.apk
-package: name='air.com.supermechs.offline' versionCode='7628045' versionName='7.628.4-41' platformBuildVersionName='13' platformBuildVersionCode='33' compileSdkVersion='33' compileSdkVersionCodename='13'
+package: name='air.com.supermechs.offline' versionCode='7628046' versionName='7.628.4-42' platformBuildVersionName='13' platformBuildVersionCode='33' compileSdkVersion='33' compileSdkVersionCodename='13'
 launchable-activity: name='air.com.supermechs.superapp.AIRAppEntry'  label='Mechs Offline' icon=''
 native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
--rw-r--r-- 1 runner runner 120450110 Dec 24 17:43 /tmp/apkbuild/mechs-offline.apk
+-rw-r--r-- 1 runner runner 120450110 Dec 24 17:55 /tmp/apkbuild/mechs-offline.apk
 APK ГОТОВ
 apk_exit=0
