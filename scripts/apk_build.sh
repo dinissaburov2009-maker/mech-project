@@ -74,6 +74,8 @@ print("возвращено cacheAsBitmapMatrix:", count)
 EOF
 
 # Админка только для APK. Идёт последней: добавляет в SWF свой блок кода.
+echo "== tests/test_catalog.py"
+python3 tests/test_catalog.py
 echo "== scripts/fix_admin_ui.py"
 python3 scripts/fix_admin_ui.py
 cp out/patched.swf "$T/game.swf"
