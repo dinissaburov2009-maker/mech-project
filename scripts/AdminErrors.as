@@ -1,15 +1,26 @@
     private var watching:Boolean;
     private var toast:TextField;
     private var diag:TextField;
-    // Строка под кнопкой ADMIN: только читает данные, ничего не меняет.
+    // Игра считает вес по всем inventoryMaxMechs (6), а офлайн создаёт только 3 меха:
+    // updateMechsWeight падает на четвёртом. Создаём недостающих пустых.
     private function check():void {
-        var info:String="v28 ";
+        var info:String="v29 ";
         try {
             var dm:Object=manager("BMDataManager");
             var pd:Object=dm.playersData[dm.player1PlayerID];
             var max:int=dm.inventoryMaxMechs;
-            var have:int=0;
-            for (var i:int=1;i<=max;i++) if (pd.mechStructures[i]) have++;
+            var have:int=0, made:int=0;
+            for (var i:int=1;i<=max;i++) {
+                if (!pd.mechStructures[i]) {
+                    var C:Class=getDefinitionByName("net.battleMechsMulti.mobiles.BMMechStructure") as Class;
+                    var s:Object=new C("playerItemID");
+                    s.initialize(dm.player1PlayerID,i);
+                    pd.mechStructures[i]=s;
+                    made++;
+                }
+                have++;
+            }
+            if (made>0) pd.updateMechsWeight();
             info+="мехи "+have+"/"+max;
             if (pd.mechStructures[1]) info+=" вес "+pd.mechStructures[1].mechWeight;
         } catch (e:Error) {
