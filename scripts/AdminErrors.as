@@ -4,11 +4,12 @@
     // Игра считает вес по всем inventoryMaxMechs (6), а офлайн создаёт только 3 меха:
     // updateMechsWeight падает на четвёртом. Создаём недостающих пустых.
     private function check():void {
+        var info:String="v__BUILD__ ";
         try {
             var dm:Object=manager("BMDataManager");
             var pd:Object=dm.playersData[dm.player1PlayerID];
             var max:int=dm.inventoryMaxMechs;
-            var made:int=0;
+            var have:int=0, made:int=0;
             for (var i:int=1;i<=max;i++) {
                 if (!pd.mechStructures[i]) {
                     var C:Class=getDefinitionByName("net.battleMechsMulti.mobiles.BMMechStructure") as Class;
@@ -17,11 +18,27 @@
                     pd.mechStructures[i]=s;
                     made++;
                 }
+                have++;
             }
             if (made>0) pd.updateMechsWeight();
+            info+="мехи "+have+"/"+max;
+            if (pd.mechStructures[1]) info+=" вес "+pd.mechStructures[1].mechWeight;
         } catch (e:Error) {
-            trace("mechs check",e.message);
+            info+=" нет данных: "+e.message;
         }
+        if (!diag) {
+            diag=label("",0,0,420,12,0xFFE066);
+            diag.height=90;
+            diag.wordWrap=true;
+            diag.background=true;
+            diag.backgroundColor=0x000000;
+        }
+        diag.text=info;
+        diag.height=diag.textHeight+6;
+        diag.scaleX=diag.scaleY=button.scaleX;
+        diag.x=button.x-100*button.scaleX;
+        diag.y=36*button.scaleY;
+        if (button.stage) button.stage.addChild(diag);
     }
     private function watch():void {
         check();
