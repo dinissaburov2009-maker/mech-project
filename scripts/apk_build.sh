@@ -82,6 +82,8 @@ echo "== tests/test_graphics.py"
 python3 tests/test_graphics.py out/patched.swf
 echo "== tests/test_upgrade.py"
 python3 tests/test_upgrade.py out/patched.swf
+echo "== tests/test_air_cache.py"
+python3 tests/test_air_cache.py
 cp out/patched.swf "$T/game.swf"
 
 # 2) Разбор оригинала
@@ -125,6 +127,10 @@ p.write_text(s, encoding="utf-8")
 print("сборка:", build)
 EOF
 
+# AIR caches extracted content by activity metadata, not Android versionCode.
+# Update only this UUID; application ID, SWF filename and Local Store remain unchanged.
+python3 scripts/air_cache.py "$T/src/AndroidManifest.xml" "$T/game.swf" "$(tail -n 1 patches/rebuild.txt)"
+
 # 4) Сборка и подпись. Ключ один и тот же, чтобы новые версии ставились поверх
 java -jar "$T/apktool.jar" b "$T/src" -o "$T/unsigned.apk"
 BT=$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/* | sort -V | tail -1)
@@ -136,7 +142,7 @@ fi
 "$BT/apksigner" sign --ks out/apk/test.keystore --ks-pass pass:mechtest --out "$T/mechs-offline.apk" "$T/aligned.apk"
 "$BT/apksigner" verify "$T/mechs-offline.apk" > /dev/null
 echo "== tests/test_apk_art.py"
-python3 tests/test_apk_art.py "$ORIG" "$T/mechs-offline.apk"
+python3 tests/test_apk_art.py "$ORIG" "$T/mechs-offline.apk" "$BT/aapt2" "$(tail -n 1 patches/rebuild.txt)"
 "$BT/aapt" dump badging "$T/mechs-offline.apk" | grep -E "^package|launchable|native-code"
 ls -l "$T/mechs-offline.apk"
 

@@ -1,8 +1,11 @@
 """Audit original APK art/runtime against an offline APK (read-only).
-Usage: python3 tests/test_apk_art.py original.apk offline.apk
+Usage: python3 tests/test_apk_art.py original.apk offline.apk [aapt2 build]
 """
 import hashlib
 import struct
+import re
+import subprocess
+from pathlib import Path
 import sys
 import zipfile
 import zlib
@@ -57,6 +60,20 @@ def audit(original,offline):
         print('Original native libraries:',len(libs))
         print('Original window:',descriptor(a),'Offline window:',descriptor(b))
 
+def verify_cache(original,offline,aapt2,build):
+    sys.path.insert(0,str(Path('scripts').resolve()))
+    from air_cache import cache_id
+    def manifest(apk):
+        return subprocess.check_output([aapt2,'dump','xmltree',apk,'--file','AndroidManifest.xml'],text=True)
+    pattern=r'android:name[^\n]*="uniqueappversionid"[^\n]*\n[^\n]*android:value[^\n]*="([^"]+)"'
+    orig=re.findall(pattern,manifest(original))
+    updated=re.findall(pattern,manifest(offline))
+    with zipfile.ZipFile(offline) as z:
+        expected=cache_id(int(build),z.read('assets/bmmClientCC.swf'))
+    assert len(orig)==1 and updated==[expected] and updated!=orig,(orig,updated,expected)
+    print('Verified compiled AIR cache uniqueappversionid:',expected)
+
 if __name__=='__main__':
-    assert len(sys.argv)==3, __doc__
+    assert len(sys.argv) in (3,5), __doc__
     audit(sys.argv[1],sys.argv[2])
+    if len(sys.argv)==5:verify_cache(*sys.argv[1:])
