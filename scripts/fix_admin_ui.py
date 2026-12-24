@@ -45,7 +45,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     local = Path("scripts/LocalBase.as")""")
 src = once(src, '        if (op>=11', """        if (op==15) { OfflineCatalog.install(menu); return; }
         if (op==16) { saveLocal(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),"workshop"); return; }
-        if (op==17) { MechGraphics.prepare(menu); return; }
+        if (op==17) { MechGraphics.save(Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().stagePointer); return; }
         if (op>=11""")
 src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     # Install before guest inventory deserialization, not on opening ADMIN.
@@ -62,35 +62,56 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
         raise ValueError('Workshop save branch changed')
     save = dispatch(16,0)
     replace_method(start,end,header,code.replace(queue,b'\x11'+len(save).to_bytes(3,'little')+save),rest)
-    # Preserve the selected stage quality. The offline client skips the
-    # original server profile settings, so start at the native HIGH default.
-    stage_set = b'\x60'+game.enc(1246)+b'\x66'+game.enc(3243)
-    qual_set = b'\x60'+game.enc(21169)+b'\x66'
-    quality = b'\x61'+game.enc(21168)
-    low = stage_set+qual_set+game.enc(21170)+quality
-    high = stage_set+qual_set+game.enc(22997)+quality
-    medium = stage_set+qual_set+game.enc(21758)+quality
-    low_string = stage_set+b'\x2c'+game.enc(game.string_ids(abc)['low'])+quality
-    for owner,name,patterns in [
-        ('BMClient','addedToStage',[(low,high,1)]),
-        ('BMExternalAssetsManager','finalizeAsset',[(low,b'\x02'*len(low),2)]),
-        ('BMDataManager','colorItemGrp',[(medium,b'\x02'*len(medium),1),(low_string,b'\x02'*len(low_string),1)]),
+    # Keep the native graphics setting effective after new assets load.
+    # Only remove the permanent LOW assignment: the original temporary
+    # low/medium draw operations and all bitmap caches remain untouched.
+    start,end,header,code,rest=method('BMExternalAssetsManager','finalizeAsset')
+    low = b'\x60'+game.enc(1246)+b'\x66'+game.enc(3243)+b'\x60'+game.enc(21169)+b'\x66'+game.enc(21170)+b'\x61'+game.enc(21168)
+    if code.count(low)!=2: raise ValueError('Graphics quality anchor changed')
+    offset=code.rindex(low)
+    replace_method(start,end,header,code[:offset]+b'\x02'*len(low)+code[offset+len(low):],rest)
+
+    # Native profile/battle settings already contain both quality-button
+    # sizers, labels and handlers. Disable ONLY the mobile-hiding checks
+    # for them; initialize these two controls with their normal direct
+    # mouse-click callbacks. Other mobile settings and routing stay intact.
+    mobile=b'\x60'+game.enc(5509)+b'\x66'+game.enc(6746)
+    forced_false=b'\x27'+b'\x02'*(len(mobile)-1)
+    def fixed(code,pos,old,new):
+        if len(old)!=len(new) or code[pos:pos+len(old)]!=old:
+            raise ValueError('Native quality option anchor changed at '+str(pos))
+        return code[:pos]+new+code[pos+len(old):]
+    for owner,positions,locals_ in [
+        ('BMScreenProfileOptions',(82,593,631,668),(7,8)),
+        ('BMScreenBattleOptions',(68,588,629,666),(6,7)),
     ]:
-        start,end,header,code,rest=method(owner,name)
-        for old,new,count in patterns:
-            if len(old)!=len(new) or code.count(old)!=count:
-                raise ValueError('Graphics quality anchor changed: '+owner+'.'+name)
-            code=code.replace(old,new)
+        start,end,header,code,rest=method(owner,'refreshScreen')
+        for pos in positions: code=fixed(code,pos,mobile,forced_false)
+        # Keep the quality +/- function locals in the mobile branch.
+        for pos,local in zip((548,553),locals_):
+            old=bytes([0x20,0x80,0x08,0x63,local])
+            code=fixed(code,pos,old,b'\x02'*len(old))
         replace_method(start,end,header,code,rest)
-    # Prepare the cached vector part on both synchronous and asynchronous
-    # native mech loading paths. Do not edit the existing build/animation code.
-    for name,param in [('initLoadItemGrp',0xd2),('itemGrpDoneLoading',0xd1)]:
-        start,end,header,code,rest=method('BMMechView',name)
-        if not code.startswith(b'\xd0\x30') or rest!=b'\x00':
-            raise ValueError('Mech load hook changed: '+name)
-        hd=b'\x60'+game.enc(cls)+b'\x24\x11'+bytes([param])+b'\x4f'+game.enc(cls+2)+b'\x02'
-        replace_method(start,end,header,code[:2]+hd+code[2:],rest)
-    print("MechGraphics: HIGH default, preserve stage quality, two mech load hooks")
+        start,end,header,code,rest=method(owner,'refreshButtons')
+        replace_method(start,end,header,fixed(code,2,mobile,forced_false),rest)
+        start,end,header,code,rest=method(owner,'refreshQualityText')
+        code=fixed(code,5,mobile,forced_false)
+        if owner=='BMScreenProfileOptions':
+            # Fix the existing erroneous HIGH label in the medium/low cases.
+            strings=game.string_ids(abc)
+            for pos,level in [(58,'medium'),(76,'low')]:
+                code=fixed(code,pos,b'\x2c'+game.enc(strings['high']),b'\x2c'+game.enc(strings[level]))
+        replace_method(start,end,header,code,rest)
+        if owner=='BMScreenProfileOptions':
+            start,end,header,code,rest=method(owner,'languageUpdate')
+            replace_method(start,end,header,fixed(code,362,mobile,forced_false),rest)
+        # Save the real stage quality after either original click handler.
+        for name in ('qualityMinusClicked','qualityPlusClicked'):
+            start,end,header,code,rest=method(owner,name)
+            if not code.endswith(b'\x47') or rest!=b'\x00':
+                raise ValueError('Native quality click handler changed: '+name)
+            replace_method(start,end,header,code[:-1]+dispatch(17,0)+code[-1:],rest)
+    print("Native graphics setting: profile + battle quality buttons, local save")
     for start,end,body in sorted(edits,reverse=True):""")
 # Перехват скрытых ошибок игры (scripts/AdminErrors.as).
 ui = once(ui, 'if (!st) return;', 'if (!st) return; MechGraphics.apply(st);')
