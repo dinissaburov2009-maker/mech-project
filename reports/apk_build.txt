@@ -30,12 +30,13 @@ isDisconnected всегда false (автобой): 1
 возвращено cacheAsBitmapMatrix: 1
 == scripts/fix_admin_ui.py
 Stage17.1: missions 1458 min-only 7 gear 5 box 21600
-/home/runner/work/mech-project/mech-project/flex/admin.swf (25013 bytes)
+/home/runner/work/mech-project/mech-project/flex/admin.swf (24887 bytes)
 LocalHangar: buttons + local mech order
 LocalQuests: load + claim
 LocalShop: stock + catalog + paid + free
 LocalBase: menu + 7 actions
 база и админка вшиты: 1
+мастерская: возвращено оригинальных методов 11
 I: Using Apktool 3.0.3 on air.com.supermechs.superapp_7.628.4_7628004.3.apk with 4 threads
 I: Copying raw classes.dex...
 I: Copying raw classes2.dex...
@@ -66,6 +67,6 @@ I: Built apk into: /tmp/apkbuild/unsigned.apk
 package: name='air.com.supermechs.offline' versionCode='7628004' versionName='7.628.4' platformBuildVersionName='13' platformBuildVersionCode='33' compileSdkVersion='33' compileSdkVersionCodename='13'
 launchable-activity: name='air.com.supermechs.superapp.AIRAppEntry'  label='Mechs Offline' icon=''
 native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
--rw-r--r-- 1 runner runner 119778366 Dec 24 04:22 /tmp/apkbuild/mechs-offline.apk
+-rw-r--r-- 1 runner runner 119778366 Dec 24 04:34 /tmp/apkbuild/mechs-offline.apk
 APK ГОТОВ
 apk_exit=0
