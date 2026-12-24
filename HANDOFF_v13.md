@@ -15,8 +15,16 @@
 - 15. Обучение с нового профиля через базу.
 - 16. Повторная проверка SUPER_MECHS_VIDEO_COMPARISON_RU.md.
 
+## Этап 2: предмет фабрики не выдавался (сборка 30)
+- Замечание владельца: предмет готовится, но не выдаётся.
+- Вероятная причина: LocalBase писал в playerData1Inventory, а магазин использует addPlayerItemDataToInventory. Переделано на путь магазина (c229bce), patches/rebuild.txt 30 (2879d0a). apk_exit=0 (f8e3144).
+- На устройстве не проверено.
+
+## Этап 14: анимации
+- Замечание владельца: как будто не хватает анимаций из оригинала. Какие именно, ещё не уточнено.
+
 ## Новое меню ADMIN (только APK)
-- Файлы: scripts/AdminUI.as, scripts/AdminErrors.as (мехи, строка диагностики, окно ошибок), scripts/fix_admin_ui.py, scripts/apk_build.sh, patches/rebuild.txt (29).
+- Файлы: scripts/AdminUI.as, scripts/AdminErrors.as (мехи, строка диагностики, окно ошибок), scripts/fix_admin_ui.py, scripts/apk_build.sh, patches/rebuild.txt.
 - Замечание владельца 24.12: меню не актуально, выдаёт старые предметы с патронами и не все.
 
 ## Мастерская не обновлялась после надевания: причина найдена
