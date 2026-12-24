@@ -34,7 +34,7 @@ itemsLibrary1/2/3.swf, generalLibrary.swf, generalLibraryExt.swf, все 6 880
 - Локальная последовательность APK v41, mxmlc и тесты каталога/графики прошли:
   точные 6 вызовов UI, штатные кнопки, неизменные методы загрузки меха, все
   графические теги оригинала. Пулы магазина/фабрики, ID и сохранения v40 не
-  менялись. Actions и визуальная проверка v41 на Android ещё ожидаются.
+  менялись. [Actions 51636621632](https://github.com/dinissaburov2009-maker/mech-project/actions/runs/51636621632) завершился success, все exit=0 и apk_exit=0; versionCode 7628045, versionName 7.628.4-41. APK загружен, 120 450 110 байт, SHA-256 по GitHub c4ab9f368d623fbc2ec5367c1ea0c0c0a8c1fa5b56ee981228701ca0466a1134. Визуальная проверка v41 на Android ещё ожидается.
 - На Android сравнить те же иконки Nightmare/Grave Diggers на LOW и HIGH после
   полного перезапуска. Убедиться, что gfx HIGH сохраняется и мех выглядит
   как в v40. Если на слабом устройстве хуже FPS, выбрать прежний режим LOW.
