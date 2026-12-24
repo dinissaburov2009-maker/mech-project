@@ -3,15 +3,48 @@ import struct
 import zlib
 from pathlib import Path
 
+
+def once(text, old, new):
+    if text.count(old) != 1:
+        raise ValueError('Не найдено место для замены: ' + old)
+    return text.replace(old, new)
+
+
+# Старое, что не выдаём (ITEMS_AUDIT.md): склады и киты пуль и ракет, тестовые и вражеские детали.
+OLD_ITEMS = r'''package {
+public class OldItems {
+    private static const RANGES:Array=[
+        [56,56],[58,64],[83,90],[247,250],[273,278],[295,300],[309,314],[426,431],[722,722],
+        [966,969],[976,978],[1086,1086],[1098,1098],[1101,1105],[1181,1181],
+        [292,294],[718,721],[914,919],[1090,1090],[23071,24721]];
+    public static function has(id:int):Boolean {
+        for each (var r:Array in RANGES) if (id>=r[0] && id<=r[1]) return true;
+        return false;
+    }
+}
+}
+'''
+
 src = Path('scripts/fix_admin.py').read_text(encoding='utf-8')
+# Боксы магазина и фабрика базы не выдают старое.
+src = once(src, 'if (!it || it.itemID<=0 || [', 'if (!it || OldItems.has(it.itemID) || it.itemID<=0 || [')
+src = once(src, 'local.replace("__BASE_RULES__"',
+           'once(local, "if (!it || it.itemID<=0 || !it.type) continue;", '
+           '"if (!it || OldItems.has(it.itemID) || it.itemID<=0 || !it.type) continue;")'
+           '.replace("__BASE_RULES__"')
+src = once(src, 'Path(work + "/admin/LocalBase.as").write_text(',
+           'Path(work + "/admin/OldItems.as").write_text(OLD_ITEMS, encoding="utf-8")\n'
+           '    Path(work + "/admin/LocalBase.as").write_text(')
 ui = Path('scripts/AdminUI.as').read_text(encoding='utf-8')
 # put() принимает не только кнопки, но и текст.
 ui = ui.replace('put(c:Sprite,', 'put(c:DisplayObject,')
+# Меню без старого и со щитами.
+ui = once(ui, '"charge","hook"];', '"charge","hook","shield"];')
+ui = once(ui, '"Таран","Крюк"];', '"Таран","Крюк","Щиты"];')
+ui = once(ui, 'if (!d || d.itemID<=0 ||', 'if (!d || OldItems.has(d.itemID) || d.itemID<=0 ||')
 # Перехват скрытых ошибок игры (scripts/AdminErrors.as).
-hook_at = 'st.addChild(button);'
-if ui.count(hook_at) != 1:
-    raise ValueError('Не найдено место для перехвата ошибок')
-ui = ui.replace(hook_at, hook_at + ' watch(); if (toast && toast.parent) st.addChild(toast);')
+ui = once(ui, 'st.addChild(button);',
+          'st.addChild(button); watch(); if (toast && toast.parent) st.addChild(toast);')
 errors = Path('scripts/AdminErrors.as').read_text(encoding='utf-8')
 # Номер сборки на экране берётся из patches/rebuild.txt: по нему видно, обновилась ли игра.
 build = Path('patches/rebuild.txt').read_text(encoding='utf-8').split()[-1]
@@ -22,7 +55,9 @@ print('номер на экране: v' + build)
 start = src.index('    private var timer:Timer')
 end = src.index("\n'''\n\n\ndef compile_admin")
 src = src[:start] + ui + src[end:]
-exec(compile(src, 'scripts/fix_admin.py', 'exec'), {'__name__': '__main__'})
+exec(compile(src, 'scripts/fix_admin.py', 'exec'),
+     {'__name__': '__main__', 'once': once, 'OLD_ITEMS': OLD_ITEMS})
+print('старые предметы исключены из ADMIN, боксов и фабрики')
 
 # Мастерская как в оригинале: возвращаем тела методов, изменённые patch_code.drop_fix
 # и patch_trace.py. Их нельзя просто не запускать: local_campaign.py сверяет отпечаток.
