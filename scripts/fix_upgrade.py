@@ -5,8 +5,10 @@
 обучение. В начало doUpgarde добавляется:
     if (!tutorialM.isTutorialActive()) {
         _targetPlayerItemID = param1; _sourcePlayerItemIDs = param2;
-        onUpgardeComplete(); dataM.saveGuestData(...); return;
+        onUpgardeComplete(); return;
     }
+В onUpgardeComplete после изменения предмета и расходования материалов
+обновляем индекс предметов и фиксируем профиль до анимации результата.
 Ветка обучения остаётся как была. Запускать после local_campaign.
 """
 import sys
@@ -53,15 +55,32 @@ def patch(abc):
     active = used('isTutorialActive', (0x46,))[1]
 
     local = (b'\xd0\xd1\x61' + enc(target) + b'\xd0\xd2\x61' + enc(source)
-             + b'\xd0\x4f' + enc(complete) + b'\x00'
-             + getter('dataM') + b'\x2c' + enc(strings['saveGuestData'])
-             + b'\x4f' + enc(SAVE_GUEST_DATA) + b'\x01\x47')
+             + b'\xd0\x4f' + enc(complete) + b'\x00\x47')
     check = (getter('tutorialM') + b'\x46' + enc(active) + b'\x00'
              + b'\x11' + len(local).to_bytes(3, 'little'))  # iftrue: в оригинал
     new = b'\xd0\x30' + check + local + code[2:]
     header[0] = max(header[0], 2)
     body = b''.join(map(enc, header)) + enc(len(new)) + new + rest
-    abc = abc[:start] + body + abc[end:]
+    # The original updateUpgradeChanges removes each source before changing
+    # the target ID, so the existingItemsIDs index still points at the old
+    # target. Save after fixing it, before onUpgradeSuccess can throw in UI.
+    cstart,cend,cheader=bodies[classes['BMUpgradeManager']['onUpgardeComplete'][1]]
+    cr=game.Reader(abc,cstart);cr.many(4);clen=cr.u()
+    ccode=abc[cr.p:cr.p+clen];crest=abc[cr.p+clen:cend]
+    anchor=bytes.fromhex('d0d066fa45d066fb454ffe4502')
+    assert ccode.count(anchor)==1 and crest==b'\x00'
+    assert names[7284][2]=='myPlayerData'
+    assert names[9056][2]=='updateExistingPlayerItemIDs'
+    player=getter('dataM')+b'\x66'+enc(7284)
+    commit=(player+b'\x4f'+enc(9056)+b'\x00'
+            +getter('dataM')+b'\x2c'+enc(strings['saveGuestData'])
+            +b'\x4f'+enc(SAVE_GUEST_DATA)+b'\x01')
+    skip=getter('tutorialM')+b'\x46'+enc(active)+b'\x00\x11'+len(commit).to_bytes(3,'little')
+    ccode=ccode.replace(anchor,anchor+skip+commit)
+    cheader[0]=max(cheader[0],3)
+    cbody=b''.join(map(enc,cheader))+enc(len(ccode))+ccode+crest
+    for a,b,v in sorted([(start,end,body),(cstart,cend,cbody)],reverse=True):
+        abc=abc[:a]+v+abc[b:]
     game.parse(abc)
     return abc
 

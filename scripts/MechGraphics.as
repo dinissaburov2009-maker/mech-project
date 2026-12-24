@@ -15,7 +15,6 @@ public class MechGraphics {
     private static var loaded:Boolean;
     private static var selected:int=-1;
     private static var disk:SharedObject;
-    private static var lastStage:Object;
     private static var refined:uint;
     private static var failed:uint;
     private static var lastDensity:Number=1;
@@ -37,11 +36,13 @@ public class MechGraphics {
     }
 
     public static function apply(st:Object):void {
-        if (!st || lastStage===st) return;
+        if (!st) return;
         load();
         // Preserve the original startup quality until the player chooses.
-        if (selected>=0) st.quality=[StageQuality.LOW,StageQuality.MEDIUM,StageQuality.HIGH][selected];
-        lastStage=st;
+        if (selected>=0) {
+            var q:String=[StageQuality.LOW,StageQuality.MEDIUM,StageQuality.HIGH][selected];
+            if (String(st.quality).toLowerCase()!=q.toLowerCase()) st.quality=q;
+        }
     }
 
     public static function save(st:Object):void {

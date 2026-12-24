@@ -58,7 +58,7 @@ def verify(owner,method,changes):
 
 # Do not force HIGH/default or change mech loading, bitmap matrices, animation
 # or color drawing. Only remove the permanent stage quality reset.
-for owner,method in [('BMClient','addedToStage'),('BMMechView','initLoadItemGrp'),('BMMechView','itemGrpDoneLoading'),('BMMechView','buildItems')]:
+for owner,method in [('BMMechView','initLoadItemGrp'),('BMMechView','itemGrpDoneLoading'),('BMMechView','buildItems')]:
     verify(owner,method,[])
 low=b'\x60'+game.enc(1246)+b'\x66'+game.enc(3243)+b'\x60'+game.enc(21169)+b'\x66'+game.enc(21170)+b'\x61'+game.enc(21168)
 old,_=code(original,'BMExternalAssetsManager','finalizeAsset')
@@ -71,6 +71,12 @@ mobile=bytes.fromhex('60852b66da34')
 false=bytes.fromhex('270202020202')
 cls,=[i for i,v in patched[1].items() if v[2]=='MechAdmin']
 assert patched[1][cls+2][2]=='localBase'
+startup=bytes.fromhex('60de0966ab1960b1a50166b2a50161b0a501')
+early=b'\x60'+game.enc(cls)+b'\x24\x15\xd0\x4f'+game.enc(cls+2)+b'\x02'
+old,rest=code(original,'BMClient','addedToStage')
+actual,new_rest=code(patched,'BMClient','addedToStage')
+assert old.count(startup)==1 and actual==old.replace(startup,startup+early) and rest==new_rest
+
 save=b'\x60'+game.enc(cls)+b'\x24\x11\xd0\x4f'+game.enc(cls+2)+b'\x02'
 strings=game.string_ids(original[0])
 for screen,positions,locals_ in [

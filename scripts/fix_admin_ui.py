@@ -52,6 +52,7 @@ src = once(src, '        if (op>=11', """        if (op==15) { OfflineCatalog.in
         }
         if (op==19) { MechGraphics.smoothIcon(menu,Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().stagePointer); return; }
         if (op==20) { if (p) MechGraphics.refineColoredIcon(menu,Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().stagePointer); return; }
+        if (op==21) { MechGraphics.apply(menu.stage); return; }
         if (op>=11""")
 src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     # Install before guest inventory deserialization, not on opening ADMIN.
@@ -76,6 +77,14 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     if code.count(low)!=2: raise ValueError('Graphics quality anchor changed')
     offset=code.rindex(low)
     replace_method(start,end,header,code[:offset]+b'\x02'*len(low)+code[offset+len(low):],rest)
+
+    # Restore the chosen setting before AIR creates the first cached UI
+    # symbols, not only when the main menu's ADMIN timer eventually starts.
+    start,end,header,code,rest=method('BMClient','addedToStage')
+    startup=bytes.fromhex('60de0966ab1960b1a50166b2a50161b0a501')
+    if len(code)!=276 or code.count(startup)!=1 or rest!=b'\x00':
+        raise ValueError('Native startup quality anchor changed')
+    replace_method(start,end,header,code.replace(startup,startup+dispatch(21,0)),rest)
 
     # Native profile/battle settings already contain both quality-button
     # sizers, labels and handlers. Disable ONLY the mobile-hiding checks

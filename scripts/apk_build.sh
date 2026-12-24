@@ -80,6 +80,8 @@ echo "== scripts/fix_admin_ui.py"
 python3 scripts/fix_admin_ui.py
 echo "== tests/test_graphics.py"
 python3 tests/test_graphics.py out/patched.swf
+echo "== tests/test_upgrade.py"
+python3 tests/test_upgrade.py out/patched.swf
 cp out/patched.swf "$T/game.swf"
 
 # 2) Разбор оригинала
@@ -133,6 +135,8 @@ if [ ! -f out/apk/test.keystore ]; then
 fi
 "$BT/apksigner" sign --ks out/apk/test.keystore --ks-pass pass:mechtest --out "$T/mechs-offline.apk" "$T/aligned.apk"
 "$BT/apksigner" verify "$T/mechs-offline.apk" > /dev/null
+echo "== tests/test_apk_art.py"
+python3 tests/test_apk_art.py "$ORIG" "$T/mechs-offline.apk"
 "$BT/aapt" dump badging "$T/mechs-offline.apk" | grep -E "^package|launchable|native-code"
 ls -l "$T/mechs-offline.apk"
 
