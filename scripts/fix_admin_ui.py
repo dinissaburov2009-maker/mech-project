@@ -77,6 +77,15 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
         raise ValueError('Workshop save branch changed')
     save = dispatch(16,0)
     replace_method(start,end,header,code.replace(queue,b'\x11'+len(save).to_bytes(3,'little')+save),rest)
+    # Native reward recommendation directly equips a better item. The offline
+    # socket's immediate acknowledgement arrives before its later pleaseWait,
+    # leaving a modal forever and the equipped slot only in RAM. Save after
+    # native weight/slot updates, skip only that server round trip and modal.
+    start,end,header,code,rest=method('BMDataManager','equipSpecificItem')
+    wait=bytes.fromhex('60832b265600d046c8390027d34fa0400560862b66e63c2c98a4024f975b01')
+    if code.count(wait)!=1 or rest!=b'\x00' or names[8224][2]!='inventory_updateMechs' or names[11671][2]!='displayQuestionOrNotification':
+        raise ValueError('Unexpected direct equip server wait')
+    replace_method(start,end,header,code.replace(wait,dispatch(16,0)),rest)
     # Keep the native graphics setting effective after new assets load.
     # Only remove the permanent LOW assignment: the original temporary
     # low/medium draw operations and all bitmap caches remain untouched.
