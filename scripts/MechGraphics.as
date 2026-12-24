@@ -1,9 +1,12 @@
 package {
 import flash.display.StageQuality;
+import flash.display.DisplayObject;
+import flash.display.Bitmap;
+import flash.geom.Matrix;
 import flash.net.SharedObject;
 
-// Only persist the native quality control on the local offline installation.
-// No rendering, bitmap caching, custom scaling or replacement graphics.
+// Persist the native setting and let HIGH apply to thumbnails only.
+// No custom resolution multiplier, replacement graphics or mech changes.
 public class MechGraphics {
     private static var loaded:Boolean;
     private static var selected:int=-1;
@@ -38,6 +41,33 @@ public class MechGraphics {
         try {
             if (disk) { disk.data.quality=selected; disk.flush(); }
         } catch (e:Error) { trace("Offline quality save",e.message); }
+    }
+    private static function high(st:Object):Boolean {
+        if (!st) return false;
+        var q:String=String(st.quality).toLowerCase();
+        return q=="high" || q=="best";
+    }
+
+    // The AIR identity cache matrix fixes the bitmap at the unscaled asset
+    // resolution. At HIGH, let the native cache follow the displayed icon
+    // size instead. Keep cacheAsBitmap itself enabled, never scale the art.
+    // Called only for positive-size BMItem thumbnails, not full-size mechs.
+    public static function prepareIcon(value:Object, st:Object):void {
+        if (!high(st) || !(value is DisplayObject)) return;
+        try {
+            if (value.hasOwnProperty("loading") && value.loading) return;
+            var part:DisplayObject=value as DisplayObject;
+            if (!part.cacheAsBitmap) return;
+            var m:Matrix=Object(part)["cacheAsBitmapMatrix"] as Matrix;
+            if (m && m.a==1 && m.d==1 && m.b==0 && m.c==0 && m.tx==0 && m.ty==0) {
+                Object(part)["cacheAsBitmapMatrix"]=null;
+                part.cacheAsBitmap=true;
+            }
+        } catch (e:Error) { trace("Offline icon cache",e.message); }
+    }
+
+    public static function smoothIcon(value:Object, st:Object):void {
+        if (high(st) && value is Bitmap) Bitmap(value).smoothing=true;
     }
 }
 }
