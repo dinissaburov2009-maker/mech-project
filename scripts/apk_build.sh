@@ -104,6 +104,21 @@ for f in glob.glob(src + "/res/values*/strings.xml"):
 print("пакет:", NEW)
 EOF
 
+# Свой номер версии у каждой сборки (из patches/rebuild.txt), чтобы не брался старый кэш
+python3 - "$T/src" <<'EOF'
+import re, sys
+from pathlib import Path
+build = int(Path("patches/rebuild.txt").read_text(encoding="utf-8").split()[-1])
+p = Path(sys.argv[1]) / "apktool.yml"
+s = p.read_text(encoding="utf-8")
+s, a = re.subn(r"(versionCode:[ \t]*)[^\r\n]+", lambda m: m.group(1) + str(7628004 + build), s)
+s, b = re.subn(r"(versionName:[ \t]*)[^\r\n]+", lambda m: m.group(1) + "7.628.4-%d" % build, s)
+if (a, b) != (1, 1):
+    sys.exit("версия в apktool.yml не найдена")
+p.write_text(s, encoding="utf-8")
+print("сборка:", build)
+EOF
+
 # 4) Сборка и подпись. Ключ один и тот же, чтобы новые версии ставились поверх
 java -jar "$T/apktool.jar" b "$T/src" -o "$T/unsigned.apk"
 BT=$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/* | sort -V | tail -1)
