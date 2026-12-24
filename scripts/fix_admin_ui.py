@@ -30,6 +30,8 @@ src = once(src, '    private static const QUESTS:String', """    public static f
         return OfflineBosses.boss(story,location,name,mode);
     }
     public static function bossColor(name:String):int { return OfflineBosses.color(name); }
+    public static function tryCampaignOpponent(dm:Object,id:Number,mech:int):Boolean { return OfflineOpponents.prepare(dm,id,mech); }
+    public static function wrapLocalVS(screen:Object,callback:Function):Function { return LocalVS.wrap(screen,callback); }
     private static const QUESTS:String""")
 
 ui = Path('scripts/AdminUI.as').read_text(encoding='utf-8')
@@ -49,6 +51,8 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/OfflineCatalog.as").write_text(generate(), encoding="utf-8")
     from offline_bosses import generate as generate_bosses
     Path(work + "/admin/OfflineBosses.as").write_text(generate_bosses(), encoding="utf-8")
+    Path(work + "/admin/OfflineOpponents.as").write_text(Path("scripts/OfflineOpponents.as").read_text(encoding="utf-8"), encoding="utf-8")
+    Path(work + "/admin/LocalVS.as").write_text(Path("scripts/LocalVS.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/MechGraphics.as").write_text(Path("scripts/MechGraphics.as").read_text(encoding="utf-8"), encoding="utf-8")
     local = Path("scripts/LocalBase.as")""")
 src = once(src, '        if (op>=11', """        if (op==15) { OfflineCatalog.install(menu); OfflineBosses.install(menu); return; }
@@ -286,6 +290,31 @@ color_size=old_color.many(5)[-1]
 color_code=original[old_color.p:old_color.p+color_size]
 name,=[i for i,v in names.items() if v[0]==7 and v[2]=='name' and b'\x66'+game.enc(i) in color_code]
 rewrite('BMWorldMapBossData','getColor',lambda code:code[:2]+b'\x60'+game.enc(admin)+b'\xd0\x66'+game.enc(name)+b'\x46'+game.enc(admin+5)+b'\x01\x48')
+assert names[admin+7][2]=='tryCampaignOpponent'
+# Try the native, validated local procedural generator before the legacy
+# campaign fallback resets/creates the opponent inventory.
+find_opponent=b'\x60'+game.enc(admin)+b'\xd0\xd1\xd2\x46'+game.enc(admin+7)+b'\x03\x12\x01\x00\x00\x47'
+rewrite('BMDataManager','createComputerOpponentInventoryLocally',lambda code:code[:2]+find_opponent+code[2:])
+assert names[admin+8][2]=='wrapLocalVS'
+def wrap_vs(code):
+    # Original assignment: this._startPVEBattleFunction=param1.
+    field,=[i for i,v in names.items() if v[2]=='_startPVEBattleFunction' and b'\x68'+game.enc(i) in code]
+    assert code == b'\xd0\x30\xd0\xd1\x68'+game.enc(field)+b'\x47'
+    return code[:3]+b'\x60'+game.enc(admin)+b'\xd0\xd1\x46'+game.enc(admin+8)+b'\x02\x80'+game.enc(function_type)+code[4:]
+function_type,=[i for i,v in names.items() if v[0]==7 and v[2]=='Function']
+rewrite('BMScreenVS','addStartPVEBattleFunction',wrap_vs)
+# A skipped/completed tutorial must not grant the two original legacy reward
+# items after unrelated first/second regular campaign battles. Real tutorial
+# grants remain untouched. Clear only these native pending flags on cleanup.
+def no_late_tutorial_grants(code):
+    assert names[5518][2]=='tutorialM' and names[8629][2]=='isTutorialActive'
+    assert names[10589][2]=='_giveTutorialItemAfterBattle1' and names[10590][2]=='_giveTutorialItemAfterBattle2'
+    assert bytes.fromhex('d02768dd52d02768de52') in code
+    clear=bytes.fromhex('d02768dd52d02768de52')
+    guard=bytes.fromhex('608e2b46b54300')+game.jump(len(clear),0x11)+clear
+    return code[:2]+guard+code[2:]
+rewrite('BMScreenBattle','cleanBattle',no_late_tutorial_grants)
+
 for first, last, body in sorted(edits, reverse=True):
     abc = abc[:first] + body + abc[last:]
 game.parse(abc)
@@ -298,4 +327,5 @@ for tag, whole, data in tags:
 body = b''.join(parts)
 path.write_bytes(b'CWS' + bytes([version]) + struct.pack('<I', len(body) + 8) + zlib.compress(body, 9))
 print('мастерская: возвращено оригинальных методов', workshop_edits)
-print('боссы: оригинальные записи с безопасным локальным fallback',len(edits)-workshop_edits)
+print('боссы: оригинальные записи с безопасным локальным fallback',2)
+print('кампания: нативный процедурный генератор с сохранением fallback',len(edits)-workshop_edits-2)

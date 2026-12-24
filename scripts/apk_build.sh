@@ -94,6 +94,10 @@ echo "== tests/test_quest_claims.py"
 python3 tests/test_quest_claims.py out/patched.swf
 echo "== tests/test_direct_equip.py"
 python3 tests/test_direct_equip.py out/patched.swf
+echo "== tests/test_opponent_generator.py"
+python3 tests/test_opponent_generator.py out/patched.swf
+echo "== tests/test_vs_watchdog.py"
+python3 tests/test_vs_watchdog.py out/patched.swf
 cp out/patched.swf "$T/game.swf"
 
 # 2) Разбор оригинала
