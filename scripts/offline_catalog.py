@@ -1,100 +1,191 @@
-"""Generate ADMIN variants from the pinned pack and bundled symbol index. No network."""
+"""Install the original ItemCache records, with stable offline IDs.
+
+The payload is the exact compressed itemsDB string from ItemCache.sol
+(cache version 538ef3, code version 14). No player data or network access.
+CSV is the verified v37-name/type/rarity-to-original-ID crosswalk.
+"""
+import base64
 import csv
+import hashlib
 import json
 import re
+import struct
+import zlib
 from pathlib import Path
 
+SOURCE = Path('data/ItemCache-records.zlib')
+CROSSWALK = Path('data/ItemCache-v37.csv')
+CLIENT = Path('extracted/bmmClientCC/scripts/net/battleMechsMulti')
 TIERS = 'common rare epic legendary mythical divine'.split()
+RUSSIAN = 'Обычная Редкая Эпическая Легендарная Мифическая Божественная'.split()
+STATUSES = (0, 1, 2, 3, 4, 10)
 TYPES = dict(zip('TORSO LEGS SIDE_WEAPON TOP_WEAPON DRONE MODULE TELEPORTER CHARGE HOOK'.split(),
                  'torso leg sideWeapon topWeapon drone module teleport charge harpoon'.split()))
-FIELDS = dict(zip('weight health eneCap eneReg heaCap heaCol phyRes expRes eleRes walk jump eneCost heaCost uses heaDmg eneDmg'.split(),
-                  'weight HPBase energyBase energyAddon heatBase heatAddon resist1 resist2 resist3 stepsPerWalk stepsPerJump costEnergy costHeat uses damageHeat damageEnergy'.split()))
 
 
-def variants():
-    path = Path('extracted/bmmClientCC/scripts/net/battleMechsMulti/data/LocalItemsDB.as')
-    native = [json.loads('['+line+']') for line in re.findall(r'push\(new Array\((.*)\)\);', path.read_text())]
-    with open('out/game/items/list.csv', encoding='utf-8-sig') as source:
-        symbols = {i['name']:i['library'] for i in csv.DictReader(source) if i['picture']=='yes'}
-    used = {i[0] for i in native}
-    for item in json.loads(Path('data/items.json').read_text())['items']:
-        name = item['name']
-        typ = TYPES[item['type']]
-        element = ['COMBINED','PHYSICAL','EXPLOSIVE','ELECTRIC'].index(item['element'])
-        low, high = map('CRELMD'.index, item['transform_range'].split('-'))
-        base = {}
-        for rank in range(low, high+1):
-            tier = TIERS[rank]
-            base.update(item[tier])
-            if name=='Rusty Cyber Armor' and 'weight' not in base:
-                base['weight']=item['max_mythical']['weight']
-            stats = {**base, **item.get('max_'+tier,{})}
-            num = 40000 + item['id']*8 + rank
-            if num in used or num>=65536 or not stats.get('weight'):
-                raise ValueError((name,tier,num,stats))
-            used.add(num)
-            # Never assume that Workshop IDs are native IDs. Only bind existing SWF symbols.
-            lib = 1 if typ in ('leg','torso','drone') else 2 if typ.endswith('Weapon') else 3
-            matches = [r for r in native if r[38]==name and r[2]==typ and r[31]==rank]
-            roots = dict(torso={1:'torso62',2:'torso61',3:'torso60'},leg={1:'leg74',2:'leg60',3:'leg62'},
-                         module={0:'module_HP1',1:'module_HP1',2:'module_heat101',3:'module_energy101'})
-            e = str(element)
-            options = dict(drone=['superDroneBasic'+e,'droneBasic'+e],
-                           sideWeapon=['sideSuperMachineGun1','sideMachineGun1','machineGun3'] if element==1 else ['sideSuperBlaster'+e,'sideBlaster'+e],
-                           topWeapon=['topRocketLauncher'+e,'topBeam'+e,'rocketLauncher22'],
-                           teleport=['superTeleportBase3','teleportBase3','teleport1'],
-                           harpoon=['superHarpoonBase'+e,'harpoonBase'+e],
-                           charge=['chargeHighDamage1','chargeBase1'] if name.startswith('Superb') else ['chargeBase1'])
-            families = [re.sub('[A-E]$','',r[19]) for r in native if r[38]==name and r[2]==typ]
-            families += [roots[typ][element]] if typ in roots else options[typ]
-            candidates = [r[19] for r in matches]
-            candidates += [root+suffix for suffix in dict.fromkeys(['ABCDEE'[rank],'C','A','E','']) for root in families]
-            grp = next((g for g in candidates if symbols.get(g)=='itemsLibrary'+str(lib)),None)
-            if not grp:
-                raise ValueError((name,tier,candidates))
-            direct = any(r[19]==grp for r in matches)
-            subtype = ['','physical','explosive','electric'][element] if typ.endswith('Weapon') else typ
-            if typ=='module':
-                subtype = 'armor' if stats.get('health') else 'energyHeat'
-            anim = dict(leg='stomp'+e,sideWeapon=['','bullet1','heat1','laser1'][element],
-                        topWeapon='rocketBarrage1',drone='laser1' if element==3 else 'heat1').get(typ,'')
-            lo,hi = stats.get(['','phyDmg','expDmg','eleDmg'][element],[0,0])
-            first,last = stats.get('range',[1,1] if typ=='leg' else [0,0])
-            if hi<lo or last<first:
-                raise ValueError((name,tier,stats))
-            row = dict(itemID=num,fullName=name,type=typ,subType=subtype,grp=grp,animation=anim,
-                       sortID=num,finalSortID=num,chainID=num,damageType=element,
-                       specialStatus=[0,1,2,3,4,10][rank],displayLevel=[10,20,30,40,50,1][rank] if 'max_'+tier in item else 1,
-                       level=1,damageBase=lo,damageAddon=hi-lo,rangeBase=first,rangeAddon=last-first,
-                       push=stats.get('push',0)-stats.get('pull',0),
-                       **{field:stats.get(key,0) for key,field in FIELDS.items()})
-            yield row, direct, tier, base.copy(), stats
+def schema():
+    # The original client is the authority on field order and signedness.
+    source = (CLIENT / 'mobiles/BMItemData.as').read_text()
+    reader = source.split('public function readExternal', 1)[1].split('public function isMaxLevel', 1)[0]
+    fields = re.findall(r'this\.(\w+) = (?:this\.(readString)\(param1\)|param1\.(readInt|readBoolean)\(\));', reader)
+    result = [(key, a or b) for key, a, b in fields]
+    if len(result) != 58 or result[0] != ('itemID', 'readInt') or result[-1] != ('contentPackID', 'readInt'):
+        raise ValueError('BMItemData external format changed')
+    return result
+
+
+def decode(raw):
+    fields = schema()
+    position = 0
+    rows = []
+    while position < len(raw):
+        row = {}
+        for key, kind in fields:
+            if kind == 'readInt':
+                row[key], = struct.unpack_from('>i', raw, position)
+                position += 4
+            elif kind == 'readBoolean':
+                if raw[position] not in (0, 1):
+                    raise ValueError('Invalid Boolean')
+                row[key] = bool(raw[position])
+                position += 1
+            else:
+                size, = struct.unpack_from('>H', raw, position)
+                position += 2
+                row[key] = raw[position:position + size].decode('utf-8')
+                position += size
+        rows.append(row)
+    if position != len(raw):
+        raise ValueError('Truncated item record')
+    return rows
+
+
+def encode(rows):
+    fields = schema()
+    data = bytearray()
+    for row in rows:
+        for key, kind in fields:
+            value = row[key]
+            if kind == 'readInt':
+                data.extend(struct.pack('>i', value))
+            elif kind == 'readBoolean':
+                data.append(int(value))
+            else:
+                value = value.encode('utf-8')
+                data.extend(struct.pack('>H', len(value)))
+                data.extend(value)
+    return bytes(data)
+
+
+def original():
+    payload = SOURCE.read_bytes()
+    if hashlib.sha256(payload).hexdigest() != 'af2b0ed305df455e489dd5353d4941c9cac44004d858ef883f6c5cb011674bd8':
+        raise ValueError('Unexpected original ItemCache payload')
+    raw = zlib.decompress(payload)
+    rows = decode(raw)
+    if len(rows) != 36269 or len({r['itemID'] for r in rows}) != len(rows) or encode(rows) != raw:
+        raise ValueError('ItemCache format or coverage changed')
+    return {r['itemID']: r for r in rows if not r['isDeprecated']}
+
+
+def native_ids():
+    source = (CLIENT / 'data/LocalItemsDB.as').read_text()
+    return {json.loads('[' + line + ']')[0] for line in re.findall(r'push\(new Array\((.*)\)\);', source)}
+
+
+def v37_ids():
+    # Frozen once from the v37 pack; independent of future web data edits.
+    rows = json.loads(Path('data/ItemCache-v37-ids.json').read_text())
+    result = {(name, typ, status): ident for name, typ, status, ident in rows}
+    if len(result) != 735 or len(set(result.values())) != 735:
+        raise ValueError('v37 compatibility mapping changed')
+    return result
+
+
+def catalog():
+    """Return records, original-to-offline ID map and ADMIN max-tier IDs."""
+    active = original()
+    native = native_ids()
+    previous = v37_ids()
+    with CROSSWALK.open(encoding='utf-8-sig', newline='') as source:
+        compared = list(csv.DictReader(source, delimiter=';'))
+    # Determine maxima independently of the CSV, by chain and rarity.
+    maxima = {}
+    for row in active.values():
+        if row['type'] not in TYPES.values():
+            continue
+        key = (row['chainID'], row['specialStatus'])
+        if key not in maxima or row['displayLevel'] > maxima[key]['displayLevel']:
+            maxima[key] = row
+    if len(active) != 25261 or len(maxima) != 878:
+        raise ValueError('Unexpected original active catalog coverage')
+    max_ids = {row['itemID'] for row in maxima.values()}
+    mapping = {}
+    seen_old = set()
+    seen_original = set()
+    for entry in compared:
+        ident = int(entry['ID на максимуме'])
+        row = active[ident]
+        status = STATUSES[RUSSIAN.index(entry['Редкость'])]
+        if (ident not in max_ids or ident in seen_original or row['fullName'] != entry['Имя в кэше']
+            or row['type'] != entry['Тип'] or row['specialStatus'] != status
+            or row['chainID'] != int(entry['Цепочка']) or row['_grp'] != entry['Графика в кэше']
+            or row['animation'] != entry['Анимация в кэше']
+            or row['upgradeToItemID'] != int(entry['Следующий ID (-1 конец)'])):
+            raise ValueError(('crosswalk mismatch', entry))
+        seen_original.add(ident)
+        if entry['Имя v37']:
+            key = (entry['Имя v37'], row['type'], status)
+            mapping[ident] = previous[key]
+            seen_old.add(key)
+    if seen_original != max_ids or seen_old != previous.keys() or len(previous) != 735:
+        raise ValueError('Crosswalk does not preserve all v37 IDs')
+    # Never overwrite native tutorial/campaign/inventory IDs, even if the
+    # modern server used the same number for something completely different.
+    for index, ident in enumerate(sorted(set(active) & native - mapping.keys())):
+        mapping[ident] = 50000 + index
+    for ident in active:
+        mapping.setdefault(ident, ident)
+    if len(set(mapping.values())) != len(active) or set(mapping.values()) & native or max(mapping.values()) >= 65536:
+        raise ValueError('Offline ID collision or overflow')
+    records = []
+    for ident, original_row in active.items():
+        row = original_row.copy()
+        row['itemID'] = mapping[ident]
+        row['chainID'] = mapping[row['chainID']]
+        if row['upgradeToItemID'] > 0:
+            row['upgradeToItemID'] = mapping[row['upgradeToItemID']]
+        records.append(row)
+    return records, mapping, {mapping[i] for i in max_ids}
 
 
 def generate():
-    data = list(variants())
-    rows = [list(row.values())+[direct] for row,direct,*_ in data]
-    print('ADMIN catalog:',len(rows),'tiers for',len(set(r[1] for r in rows)),'items')
-    fields = list(data[0][0])
-    chunks = [json.dumps(json.dumps(rows[i:i+50], separators=(',',':'))) for i in range(0,len(rows),50)]
+    rows, mapping, admin = catalog()
+    encoded = base64.b64encode(zlib.compress(encode(rows), 9)).decode('ascii')
+    chunks = [encoded[i:i+16000] for i in range(0, len(encoded), 16000)]
+    print('Original ItemCache:',len(rows),'active levels;',len(admin),'ADMIN variants;',sum(k!=v for k,v in mapping.items()),'remapped IDs')
+    # Use the client's own ItemDBLoader / BMItemData deserializer, not a
+    # hand-written conversion of the stats. No runtime access to .sol.
     return """package {
 import flash.utils.getDefinitionByName;
 public class OfflineCatalog {
-    private static var known:Object={};
-    public static function has(id:int):Boolean { return known.hasOwnProperty(String(id)); }
-    public static function exact(id:int):Boolean { return known[id]===true; }
+    private static var all:Object={};
+    private static var maxima:Object={};
+    public static function has(id:int):Boolean { return maxima.hasOwnProperty(String(id)); }
+    public static function imported(id:int):Boolean { return all.hasOwnProperty(String(id)); }
     public static function install(db:Object):void {
-        var itemClass:Class=getDefinitionByName("net.battleMechsMulti.mobiles.BMItemData") as Class;
-        var keys:Array="""+json.dumps(fields)+""";
-        for each (var chunk:String in ["""+','.join(chunks)+"""]) {
-            for each (var row:Array in JSON.parse(chunk)) {
-                var part:Object=new itemClass();
-                part.initialize();
-                for (var i:int=0;i<keys.length;i++) part[keys[i]]=row[i];
-                db[part.itemID]=part;
-                known[part.itemID]=row[keys.length];
-            }
+        var loaderClass:Class=getDefinitionByName("net.battleMechsMulti.data.ItemDBLoader") as Class;
+        var loader:Object=new loaderClass([""" + ','.join(map(json.dumps,chunks)) + """].join(""));
+        while (!loader.process(1000)) {}
+        var count:int=0;
+        for each (var part:Object in loader.getResult()) {
+            if (db[part.itemID]!=null) throw new Error("Offline ItemCache ID collision "+part.itemID);
+            db[part.itemID]=part;
+            all[part.itemID]=true;
+            count++;
         }
+        if (count!="""+str(len(rows))+""") throw new Error("Offline ItemCache count "+count);
+        for each (var id:int in """+json.dumps(sorted(admin))+""") maxima[id]=true;
     }
 }
 }
