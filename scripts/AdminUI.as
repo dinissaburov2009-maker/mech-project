@@ -162,6 +162,11 @@
             saveLocal(manager("BMDataManager"),"admin");
             say("Обучение пропущено. Перезапусти игру.");
         }),20,300);
+        put(btn("Графика: "+MechGraphics.title(),250,44,0x236F8A,function():void {
+            MechGraphics.cycle(manager("BMScreensManager").stagePointer);
+            draw();
+            say("Графика: "+MechGraphics.title()+". Перезапусти игру для пересборки кэша меха.");
+        }),300,300);
     }
     private function profile():Object { return manager("BMDataManager").myProfile; }
     private function addButton(key:String,v:Number):Sprite {
@@ -184,7 +189,7 @@
             [1,"База: собрана, не проверена на телефоне"],
             [1,"Ангар и смена мехов: не проверены"],
             [1,"Задания: только часть, не проверены"],
-            [1,"Магазин: только боксы, шансы придуманы"],
+            [1,"Магазин: оригинальные детали; шансы локальные"],
             [1,"Кампания: новые цены и награды не проверены"],
             [1,"Это меню: не проверено на телефоне"]];
         try {
