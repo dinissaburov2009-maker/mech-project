@@ -1703,7 +1703,8 @@
 				"phyDmg": [132, 174]
 			},
 			"divine": {
-				"phyDmg": [137, 180]
+				"phyDmg": [137, 180],
+				"range": [2, 9]
 			}
 		},
 		{
@@ -1727,7 +1728,8 @@
 				"phyDmg": [143, 187]
 			},
 			"divine": {
-				"phyDmg": [154, 202]
+				"phyDmg": [154, 202],
+				"range": [2, 9]
 			}
 		},
 		{
@@ -2984,7 +2986,8 @@
 			},
 			"divine": {
 				"expDmg": [41, 60],
-				"heaDmg": 404
+				"heaDmg": 404,
+				"heaCost": 393
 			},
 			"attachment": {"x": 55, "y": 35}
 		},
@@ -3445,7 +3448,8 @@
 			},
 			"divine": {
 				"expDmg": [210, 323],
-				"heaDmg": 73
+				"heaDmg": 73,
+				"expResDmg": 11
 			},
 			"attachment": {"x": 50, "y": 67}
 		},
@@ -4190,7 +4194,8 @@
 			},
 			"divine": {
 				"expDmg": [119, 156],
-				"heaDmg": 41
+				"heaDmg": 41,
+				"range": [2, 9]
 			}
 		},
 		{
@@ -5079,7 +5084,8 @@
 			},
 			"divine": {
 				"eleDmg": [172, 225],
-				"eneDmg": 190
+				"eneDmg": 190,
+				"eneCapDmg": 44
 			},
 			"attachment": {"x": 54, "y": 40}
 		},
@@ -5249,7 +5255,8 @@
 			},
 			"divine": {
 				"eleDmg": [38, 63],
-				"eneDmg": 343
+				"eneDmg": 343,
+				"eneCost": 393
 			},
 			"attachment": {"x": 62, "y": 41}
 		},
@@ -6436,7 +6443,8 @@
 			},
 			"divine": {
 				"eleDmg": [108, 142],
-				"eneDmg": 50
+				"eneDmg": 50,
+				"range": [2, 9]
 			}
 		},
 		{
@@ -7080,7 +7088,9 @@
 			},
 			"divine": {
 				"expDmg": [143, 255],
-				"heaDmg": 46
+				"heaDmg": 46,
+				"advance": 0,
+				"retreat": 6
 			},
 			"attachment": {"x": 53, "y": 26}
 		},
@@ -7116,7 +7126,7 @@
 			},
 			"divine": {
 				"eleDmg": [143, 255],
-				"eneDmg": 73
+				"eneDmg": 61
 			},
 			"attachment": {"x": 53, "y": 26}
 		},
@@ -7486,7 +7496,8 @@
 				"phyDmg": [264, 345]
 			},
 			"divine": {
-				"phyDmg": [283, 370]
+				"phyDmg": [283, 370],
+				"range": [2, 9]
 			}
 		},
 		{
