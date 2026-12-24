@@ -12,7 +12,13 @@ hook_at = 'st.addChild(button);'
 if ui.count(hook_at) != 1:
     raise ValueError('Не найдено место для перехвата ошибок')
 ui = ui.replace(hook_at, hook_at + ' watch(); if (toast && toast.parent) st.addChild(toast);')
-ui = Path('scripts/AdminErrors.as').read_text(encoding='utf-8') + ui
+errors = Path('scripts/AdminErrors.as').read_text(encoding='utf-8')
+# Номер сборки на экране берётся из patches/rebuild.txt: по нему видно, обновилась ли игра.
+build = Path('patches/rebuild.txt').read_text(encoding='utf-8').split()[-1]
+if errors.count('__BUILD__') != 1 or not build.isdigit():
+    raise ValueError('Не подставлен номер сборки')
+ui = errors.replace('__BUILD__', build) + ui
+print('номер на экране: v' + build)
 start = src.index('    private var timer:Timer')
 end = src.index("\n'''\n\n\ndef compile_admin")
 src = src[:start] + ui + src[end:]
