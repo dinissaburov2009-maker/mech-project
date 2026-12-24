@@ -58,7 +58,7 @@ def verify(owner,method,changes):
 
 # Do not force HIGH/default or change mech loading, bitmap matrices, animation
 # or color drawing. Only remove the permanent stage quality reset.
-for owner,method in [('BMMechView','initLoadItemGrp'),('BMMechView','itemGrpDoneLoading'),('BMMechView','buildItems')]:
+for owner,method in [('BMMechView','initLoadItemGrp'),('BMMechView','itemGrpDoneLoading')]:
     verify(owner,method,[])
 low=b'\x60'+game.enc(1246)+b'\x66'+game.enc(3243)+b'\x60'+game.enc(21169)+b'\x66'+game.enc(21170)+b'\x61'+game.enc(21168)
 old,_=code(original,'BMExternalAssetsManager','finalizeAsset')
@@ -108,7 +108,7 @@ assert old.count(native_cache)==1
 expected=old.replace(medium,b'\x02'*len(medium))
 at=expected.index(native_cache)
 refine=b'\x60'+game.enc(cls)+b'\x24\x14\xd1\xd3\x4f'+game.enc(cls+2)+b'\x03'
-tail=native_cache+refine
+tail=native_cache+bytes.fromhex('60de0966ab19620461b0a501')+refine
 patched_color,patched_rest=code(patched,'BMDataManager','colorItemGrp')
 assert patched_rest==b'\x00'
 assert patched_color==(
@@ -161,10 +161,16 @@ helper=Path('scripts/MechGraphics.as').read_text()
 wrapper=Path('scripts/fix_admin_ui.py').read_text()
 assert 'p>0 && a>0' in wrapper
 assert '["cacheAsBitmapMatrix"]=null' in helper and 'Bitmap(value).smoothing=true' in helper
-assert 'if (p) MechGraphics.refineColoredIcon' in wrapper
+assert 'stagePointer,p==0' in wrapper
+assert 'MechGraphics.prepareMech' in wrapper
+original_mech,rest=code(original,'BMMechView','buildItems')
+actual_mech,new_rest=code(patched,'BMMechView','buildItems')
+hook=b'\x60'+game.enc(cls)+b'\x24\x1b\xd0\x4f'+game.enc(cls+2)+b'\x02'
+assert actual_mech==original_mech[:-1]+hook+original_mech[-1:] and rest==new_rest
+assert 'view.stage && high(view.stage)' in helper
 assert 'replacement.drawWithQuality(part,new Matrix(d,0,0,d),null,null,null,true,StageQuality.BEST)' in helper
 assert 'Event.ADDED_TO_STAGE' in helper and 'st.fullScreenWidth/st.stageWidth' in helper
 assert 'bitmap.width=w;' in helper and 'bitmap.height=h;' in helper
 assert 'if (!high(st)' in helper
 assert 'MechGraphics.title' not in Path('scripts/AdminUI.as').read_text()
-print('Native quality SWF checks passed: original settings, 6 UI coloring calls, native GPU icon draw refinement, thumbnail-only cache, original mech loading and LOW color branch retained.')
+print('Native quality SWF checks passed: original settings, 6 UI coloring calls, native GPU icon draw refinement, HIGH native mech cache and original loading/LOW branch retained.')

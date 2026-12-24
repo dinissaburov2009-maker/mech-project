@@ -75,7 +75,8 @@ src = once(src, '        if (op>=11', """        if (op==15) { OfflineCatalog.in
             return;
         }
         if (op==19) { MechGraphics.smoothIcon(menu,Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().stagePointer); return; }
-        if (op==20) { if (p) MechGraphics.refineColoredIcon(menu,Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().stagePointer); return; }
+        if (op==20) { MechGraphics.refineColoredIcon(menu,Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().stagePointer,p==0); return; }
+        if (op==27) { MechGraphics.prepareMech(menu,Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().stagePointer); return; }
         if (op==21) { MechGraphics.apply(menu.stage); return; }
         if (op==22) { LocalArena.enter(menu); return; }
         if (op==23) { LocalArenaMatch.begin(menu); return; }
@@ -226,7 +227,9 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
         raise ValueError('Native colored thumbnail GPU cache changed')
     at=code.index(native_cache); resume=at+4
     refine=b'\x60'+game.enc(cls)+b'\x24\x14\xd1\xd3\x4f'+game.enc(cls+2)+b'\x03'
-    tail=native_cache+refine
+    restore=bytes.fromhex('60de0966ab19620461b0a501')
+    assert code[at+len(native_cache):at+len(native_cache)+len(restore)]==restore
+    tail=native_cache+restore+refine
     code=(code[:at]+game.pad(game.jump(len(code)-resume)+b'\x09',len(native_cache))+
           code[at+len(native_cache):]+tail+game.jump(resume-len(code)-len(tail)-4))
     replace_method(start,end,header,code,rest)
@@ -276,7 +279,12 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
         idx,=[i for i,v in names.items() if v[2]==field and b'\xd0\x66'+game.enc(i) in code]
         smooth=b'\x60'+game.enc(cls)+b'\x24\x13\xd0\x66'+game.enc(idx)+b'\x4f'+game.enc(cls+2)+b'\x02'
         replace_method(start,end,header,code[:-1]+smooth+code[-1:],rest)
-    print("Native quality: inventory thumbnails follow HIGH, full mech cache unchanged")
+    # Full native mech art: set the cached vector density after the original
+    # equipment construction, without changing its layout or animations.
+    start,end,header,code,rest=method('BMMechView','buildItems')
+    assert code.endswith(b'\x47') and rest==b'\x00'
+    replace_method(start,end,header,code[:-1]+dispatch(27,0)+b'\x47',rest)
+    print("Native quality: thumbnails and original mech art follow HIGH")
     for start,end,body in sorted(edits,reverse=True):""")
 # Перехват скрытых ошибок игры (scripts/AdminErrors.as).
 ui = once(ui, 'if (!st) return;', 'if (!st) return; MechGraphics.apply(st);')
