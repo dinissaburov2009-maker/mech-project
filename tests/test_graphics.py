@@ -41,6 +41,11 @@ original,_=inspect('raw_assets/bmmClientCC.swf')
 patched,classes=inspect(path)
 assert {'MechAdmin','MechGraphics','OfflineCatalog'} <= classes
 assert 'OldItems' not in classes
+# All non-bytecode tags, including shapes, sprites, layouts and original
+# art, are preserved byte-for-byte; only ABC methods may change.
+def non_abc(path):
+    return [(kind,data) for kind,_,data in game.read_swf(path)[2] if kind not in (72,82)]
+assert non_abc('raw_assets/bmmClientCC.swf')==non_abc(path)
 
 def verify(owner,method,changes):
     old,rest=code(original,owner,method)
@@ -53,8 +58,7 @@ def verify(owner,method,changes):
 
 # Do not force HIGH/default or change mech loading, bitmap matrices, animation
 # or color drawing. Only remove the permanent stage quality reset.
-for owner,method in [('BMClient','addedToStage'),('BMDataManager','colorItemGrp'),
-                     ('BMMechView','initLoadItemGrp'),('BMMechView','itemGrpDoneLoading')]:
+for owner,method in [('BMClient','addedToStage'),('BMMechView','initLoadItemGrp'),('BMMechView','itemGrpDoneLoading'),('BMMechView','buildItems')]:
     verify(owner,method,[])
 low=b'\x60'+game.enc(1246)+b'\x66'+game.enc(3243)+b'\x60'+game.enc(21169)+b'\x66'+game.enc(21170)+b'\x61'+game.enc(21168)
 old,_=code(original,'BMExternalAssetsManager','finalizeAsset')
@@ -88,7 +92,57 @@ for screen,positions,locals_ in [
         old,rest=code(original,screen,method)
         actual,new_rest=code(patched,screen,method)
         assert old.endswith(b'\x47') and actual==old[:-1]+save+old[-1:] and new_rest==rest
+# Only the true (UI high-quality) branch retains the actual stage setting.
+# The false/default LOW branch called by the original full mech is unchanged.
+medium=b'\x60'+game.enc(1246)+b'\x66'+game.enc(3243)+b'\x60'+game.enc(21169)+b'\x66'+game.enc(21758)+b'\x61'+game.enc(21168)
+old,_=code(original,'BMDataManager','colorItemGrp')
+assert old.count(medium)==1
+verify('BMDataManager','colorItemGrp',[(old.index(medium),medium,b'\x02'*len(medium))])
+assert old.count(low)==0  # colorItemGrp uses the original literal "low", not StageQuality.LOW
+fallback=bytes.fromhex('60de0966ab192ca8c00261b0a501')
+assert fallback in code(patched,'BMDataManager','colorItemGrp')[0]
+
+# Check each actual UI dispatch retains its original args and now supplies
+# true. The jump and return label leave all original branch offsets valid.
+call=bytes.fromhex('4fce3902')
+for method,args_list in [
+    ('createInventoryTileListItem2Sub',['d062106213']),
+    ('createInventoryTileListItem',['d0620c620a66ed0b','d0620cd0d066a236d146aa3902']),
+    ('createItem_basedOnPlayerItemID',['d062096215']),
+    ('itemGrpLoaded',['d0d36204']),
+    ('createItemTileListItem',['d0620bd3']),
+]:
+    old,rest=code(original,'BMDataManager',method)
+    expected=bytearray(old)
+    for arg_hex in args_list:
+        args=bytes.fromhex(arg_hex)
+        old_call=args+call
+        assert bytes(expected).count(old_call)==1
+        at=expected.index(old_call);stop=at+len(old_call)
+        replacement=args+b'\x26'+call[:-1]+b'\x03'
+        tail=len(expected)
+        expected[at:stop]=bytes([0x10])+(tail-at-4).to_bytes(3,'little',signed=True)+b'\x09'+b'\x02'*(len(old_call)-5)
+        expected.extend(replacement)
+        expected.extend(bytes([0x10])+(at+4-tail-len(replacement)-4).to_bytes(3,'little',signed=True))
+    if method=='itemGrpLoaded':
+        hook=b'\x60'+game.enc(cls)+b'\x24\x12\xd1\x24\x01\x24\x01\x4f'+game.enc(cls+2)+b'\x04'
+        expected=expected[:2]+hook+expected[2:]
+    actual,new_rest=code(patched,'BMDataManager',method)
+    assert actual==bytes(expected) and rest==new_rest,method
+
+# The size guard prevents any full-size BMItem from changing its cache.
+old,rest=code(original,'BMItem','initialize')
+prep=b'\x60'+game.enc(cls)+b'\x24\x12\x62\x04\xd2\xd3\x4f'+game.enc(cls+2)+b'\x04'
+actual,new_rest=code(patched,'BMItem','initialize')
+assert actual==old[:2]+prep+old[2:] and rest==new_rest
+for method,idx in [('convertMeIntoBitmap',3574),('createAssetsBitmap',3572)]:
+    old,rest=code(original,'BMItem',method)
+    smooth=b'\x60'+game.enc(cls)+b'\x24\x13\xd0\x66'+game.enc(idx)+b'\x4f'+game.enc(cls+2)+b'\x02'
+    actual,new_rest=code(patched,'BMItem',method)
+    assert actual==old[:-1]+smooth+old[-1:] and rest==new_rest
 helper=Path('scripts/MechGraphics.as').read_text()
-assert 'cacheAsBitmap' not in helper and 'Matrix' not in helper
-assert 'MechGraphics.title' not in Path('scripts/AdminUI.as').read_text()
-print('Native quality SWF checks passed: original sizers, 2 screens, 4 click handlers, persistence, original mech rendering retained.')
+wrapper=Path('scripts/fix_admin_ui.py').read_text()
+assert 'p>0 && a>0' in wrapper
+assert '["cacheAsBitmapMatrix"]=null' in helper and 'Bitmap(value).smoothing=true' in helper
+assert 'new Matrix(' not in helper and 'MechGraphics.title' not in Path('scripts/AdminUI.as').read_text()
+print('Native quality SWF checks passed: original settings, 6 UI coloring calls, thumbnail-only cache, original mech loading and LOW color branch retained.')
