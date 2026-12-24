@@ -46,6 +46,11 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
 src = once(src, '        if (op>=11', """        if (op==15) { OfflineCatalog.install(menu); return; }
         if (op==16) { saveLocal(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),"workshop"); return; }
         if (op==17) { MechGraphics.save(Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().stagePointer); return; }
+        if (op==18) {
+            if (p>0 && a>0) MechGraphics.prepareIcon(menu,Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().stagePointer);
+            return;
+        }
+        if (op==19) { MechGraphics.smoothIcon(menu,Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().stagePointer); return; }
         if (op>=11""")
 src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     # Install before guest inventory deserialization, not on opening ADMIN.
@@ -112,6 +117,61 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
                 raise ValueError('Native quality click handler changed: '+name)
             replace_method(start,end,header,code[:-1]+dispatch(17,0)+code[-1:],rest)
     print("Native graphics setting: profile + battle quality buttons, local save")
+    # The original colorItemGrp accepts a high-quality flag. Only the item
+    # icons should use this native branch; the actual mech and drone use
+    # the old false/default path (temporarily LOW). Respect the current
+    # setting in the true branch instead of forcing MEDIUM.
+    start,end,header,code,rest=method('BMDataManager','colorItemGrp')
+    medium=b'\x60'+game.enc(1246)+b'\x66'+game.enc(3243)+b'\x60'+game.enc(21169)+b'\x66'+game.enc(21758)+b'\x61'+game.enc(21168)
+    if code.count(medium)!=1: raise ValueError('Native icon quality branch changed')
+    replace_method(start,end,header,code.replace(medium,b'\x02'*len(medium)),rest)
+
+    # Replace each straight-line icon color call with the original call
+    # plus its optional true argument. Redirect to a labelled tail, so
+    # existing switch/branch offsets and the original arguments are retained.
+    call=bytes.fromhex('4fce3902')
+    def high_color_call(code, args_hex):
+        args=bytes.fromhex(args_hex)
+        old=args+call
+        if code.count(old)!=1: raise ValueError('Icon color call changed: '+args_hex)
+        first=code.index(old);last=first+len(old)
+        new=args+b'\x26'+call[:-1]+b'\x03'
+        resume=first+4
+        return (code[:first]+game.pad(game.jump(len(code)-resume)+b'\x09',len(old))+
+                code[last:]+new+game.jump(resume-len(code)-len(new)-4))
+    for name,args_list in [
+        ('createInventoryTileListItem2Sub',['d062106213']),
+        ('createInventoryTileListItem',['d0620c620a66ed0b','d0620cd0d066a236d146aa3902']),
+        ('createItem_basedOnPlayerItemID',['d062096215']),
+        ('itemGrpLoaded',['d0d36204']),
+        ('createItemTileListItem',['d0620bd3']),
+    ]:
+        start,end,header,code,rest=method('BMDataManager',name)
+        if rest!=b'\x00': raise ValueError('Icon source exception table changed')
+        for args in args_list: code=high_color_call(code,args)
+        if name=='itemGrpLoaded':
+            # Real duplicate-loaded picture replaces the placeholder.
+            if not code.startswith(b'\xd0\x30'): raise ValueError('Icon loader changed')
+            prep=b'\x60'+game.enc(cls)+b'\x24\x12\xd1\x24\x01\x24\x01\x4f'+game.enc(cls+2)+b'\x04'
+            code=code[:2]+prep+code[2:]
+        header[0]+=1
+        replace_method(start,end,header,code,rest)
+
+    # All actual mech BMItem.initialize calls use width=height=0.
+    # Limit optional HIGH native cache adjustment to positive-size icons.
+    start,end,header,code,rest=method('BMItem','initialize')
+    if not code.startswith(b'\xd0\x30') or rest!=b'\x00': raise ValueError('Thumbnail initialization changed')
+    prep=b'\x60'+game.enc(cls)+b'\x24\x12\x62\x04\xd2\xd3\x4f'+game.enc(cls+2)+b'\x04'
+    replace_method(start,end,header,code[:2]+prep+code[2:],rest)
+    # The original reward card/helper thumbnails create explicit Bitmaps;
+    # choose their native smoothing flag only on HIGH.
+    for name,field in [('convertMeIntoBitmap','itemGlobalBitmap'),('createAssetsBitmap','assetsBitmap')]:
+        start,end,header,code,rest=method('BMItem',name)
+        if not code.endswith(b'\x47') or rest!=b'\x00': raise ValueError('Icon bitmap method changed')
+        idx,=[i for i,v in names.items() if v[2]==field and b'\xd0\x66'+game.enc(i) in code]
+        smooth=b'\x60'+game.enc(cls)+b'\x24\x13\xd0\x66'+game.enc(idx)+b'\x4f'+game.enc(cls+2)+b'\x02'
+        replace_method(start,end,header,code[:-1]+smooth+code[-1:],rest)
+    print("Native quality: inventory thumbnails follow HIGH, full mech cache unchanged")
     for start,end,body in sorted(edits,reverse=True):""")
 # Перехват скрытых ошибок игры (scripts/AdminErrors.as).
 ui = once(ui, 'if (!st) return;', 'if (!st) return; MechGraphics.apply(st);')
