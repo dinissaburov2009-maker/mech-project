@@ -35,6 +35,23 @@ def swf_tags(data):
     assert off==len(b)
     return header,result
 
+def symbol_names(data):
+    """Original SymbolClass linkage names, independent of graphical payload."""
+    b=zlib.decompress(data[8:]) if data[:3]==b'CWS' else data[8:]
+    off=(5+4*(b[0]>>3)+7)//8+4
+    names=set()
+    while off+2<=len(b):
+        t,=struct.unpack_from('<H',b,off);off+=2
+        n,t=t&63,t>>6
+        if n==63:
+            n,=struct.unpack_from('<I',b,off);off+=4
+        d=b[off:off+n];off+=n
+        if t==76:
+            count,=struct.unpack_from('<H',d);j=2
+            for _ in range(count):
+                j+=2;k=d.index(0,j);names.add(d[j:k].decode());j=k+1
+    return names
+
 def descriptor(z):
     root=ET.fromstring(z.read('assets/META-INF/AIR/application.xml'))
     ns={'air':root.tag.split('}')[0][1:]}
@@ -54,6 +71,21 @@ def audit(original,offline):
         h1,t1=swf_tags(a.read(p));h2,t2=swf_tags(b.read(p))
         assert h1==h2 and t1==t2,'original SWF frame or non-code graphic tags changed'
         print('Original non-ABC tags:',len(t1))
+        # Enemy-only records must have real original art; do not generate or
+        # substitute silhouettes. All 113 are sourced from the captured cache.
+        sys.path.insert(0,str(Path('scripts').resolve()))
+        from offline_bosses import data as boss_data
+        _,support=boss_data()
+        symbols=set()
+        for p in ['bmmClientCC.swf',*ASSETS]:
+            symbols.update(symbol_names(a.read('assets/'+p)))
+        short={name.rsplit('.',1)[-1] for name in symbols}
+        def available(grp):
+            return grp in short or {grp+'_front',grp+'_back'} <= short
+        missing=[(x['itemID'],x['_grp']) for x in support if not available(x['_grp'])]
+        assert not missing,('Missing original boss graphics',missing)
+        print('Original enemy-only item graphics:',len(support))
+
         libs=[n for n in a.namelist() if n.startswith('lib/') and n.endswith('.so')]
         for p in libs:
             assert digest(a.read(p))==digest(b.read(p)),('native library changed',p)

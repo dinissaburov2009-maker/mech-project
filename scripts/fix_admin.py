@@ -43,12 +43,12 @@ public class MechAdmin extends Sprite {
     private static const PKG:String = "net.battleMechsMulti.managers.";
     private static var inst:MechAdmin;
 
-    // Compact rows: fuel, low gold, high gold, XP, first clear tokens.
+    // Compact rows: fuel, low/high gold, XP, first-clear tokens, enemy power, difficulty.
     private static const CAMPAIGN:String=__CAMPAIGN__;
     private static var missions:Object;
     private static const BOX_PERIOD:int=__BOX_PERIOD__;
     private static const BOX_LIMIT:int=__BOX_LIMIT__;
-    public static function campaignValue(field:int, story:int=-1, location:int=-1, mode:int=0):uint {
+    public static function campaignValue(field:int, story:int=-1, location:int=-1, mode:int=0):Number {
         var row:Array;
         try {
             if (!missions) missions=JSON.parse(CAMPAIGN);
@@ -56,16 +56,18 @@ public class MechAdmin extends Sprite {
                 var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
                 mode=dm.myProfile.currentMissionMode;
                 story=dm.myProfile.currentStoryID;
-                location=dm.singlePlayerM.currentMissionDB.locationID;
+                location=dm.singlePlayerM.currentMissionDB.campaignID;
             }
             if (missions[story] && missions[story][location]) row=missions[story][location][mode];
         } catch (e:Error) { trace("Mission lookup",e.message); }
         if (!row) {
             var gold:int=1800+900*mode;
-            row=[2+mode,gold,gold,75+35*mode,5];
+            row=[2+mode,gold,gold,75+35*mode,5,1,1];
         }
         // No server roll weights in the recording. Only sample inside known bounds.
         if (field==5) return row[1]+Math.floor(Math.random()*(row[2]-row[1]+1));
+        if (field==6) return row[5] == null ? 0 : row[5];
+        if (field==7) return row[6];
         return row[field];
     }
 
@@ -270,6 +272,12 @@ public class MechAdmin extends Sprite {
         LocalBase.run(op,menu,p,a,n);
         if (op!=0) return;
         try {
+            // The native battle difficulty call needs an actual repository receiver.
+            var gameData:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+            if (!gameData.campaignMissionRewardsRepository) {
+                var Repository:Class=getDefinitionByName("net.battleMechsMulti.data.BMMissionDefinitionRepository") as Class;
+                gameData.campaignMissionRewardsRepository=new Repository();
+            }
             // initialize() can hide the buttons before offline settings arrive.
             var playing:Boolean = !Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive();
             if (playing) { shop(14,menu,0,0); quests(menu); }
@@ -617,7 +625,7 @@ def compile_admin():
                     hi = lo
                 if lo["xp"] != hi["xp"] or lo["gold"] > hi["gold"]:
                     raise ValueError("Review payout range")
-                rows.append([row["battleCreditsCost"],lo["gold"],hi["gold"],lo["xp"],row["firstClearRewardTokens"]])
+                rows.append([row["battleCreditsCost"],lo["gold"],hi["gold"],lo["xp"],row["firstClearRewardTokens"],row["enemyPowerRating"],row["difficultyMultiplier"]])
             if len(rows)!=3:
                 raise ValueError("Missing difficulty")
             campaign[group][location]=rows

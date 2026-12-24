@@ -74,7 +74,7 @@ def add_names(abc):
 
     names = parse(abc)[0]
     public = next(v[1] for v in names.values() if v[0] == 7 and v[2] == 'JSON')
-    new_strings = [b'MechAdmin', b'start', b'localBase', b'campaignValue']
+    new_strings = [b'MechAdmin', b'start', b'localBase', b'campaignValue', b'campaignBoss', b'bossColor']
     added_s = b''.join(enc(len(s)) + s for s in new_strings)
     added_m = b''.join(b'\x07' + enc(public) + enc(strings + i)
                        for i in range(len(new_strings)))
@@ -223,8 +223,8 @@ def patch(abc):
     limits = string('min')+reward(1)+string('max')+reward(2)+b'\x55\x02'
     for key, value in {
         'Rewards': b'\x5d'+enc(76)+limits+b'\x4a'+enc(76)+b'\x01',
-        'BattleCreditsCost': value_for(0,True), 'EnemyPowerRating': number(1),
-        'FirstClearRewardTokens': value_for(4,True), 'DifficultyMultiplier': number(1),
+        'BattleCreditsCost': value_for(0,True), 'EnemyPowerRating': value_for(6,True),
+        'FirstClearRewardTokens': value_for(4,True), 'DifficultyMultiplier': value_for(7,True),
         'ClanBossTickets': number(0), 'BoxFragmentsData': b'\x20',
     }.items():
         edit(R, 'getMission'+key, lambda z: b'\xd0\x30'+value+b'\x48', 12)

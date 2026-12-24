@@ -26,6 +26,12 @@ def apk_factory(local):
     return once(local, 'var pick:Object = pool[int(Math.random()*pool.length)];\n            result.push(pick.itemID);',
                 'var pick:int = pool[int(Math.random()*pool.length)];\n            check(dm.itemsDB[pick]!=null, "missing original factory item");\n            result.push(pick);')
 
+src = once(src, '    private static const QUESTS:String', """    public static function campaignBoss(story:int,location:int,name:String,mode:int):Object {
+        return OfflineBosses.boss(story,location,name,mode);
+    }
+    public static function bossColor(name:String):int { return OfflineBosses.color(name); }
+    private static const QUESTS:String""")
+
 ui = Path('scripts/AdminUI.as').read_text(encoding='utf-8')
 # put() принимает не только кнопки, но и текст.
 ui = ui.replace('put(c:Sprite,', 'put(c:DisplayObject,')
@@ -41,9 +47,11 @@ ui = once(ui, 'c.addChild(name);', """c.addChild(name);
 ui = once(ui, ' • нажми на карточку, чтобы получить', ' • ItemCache • нажми для выдачи')
 src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_catalog import generate
     Path(work + "/admin/OfflineCatalog.as").write_text(generate(), encoding="utf-8")
+    from offline_bosses import generate as generate_bosses
+    Path(work + "/admin/OfflineBosses.as").write_text(generate_bosses(), encoding="utf-8")
     Path(work + "/admin/MechGraphics.as").write_text(Path("scripts/MechGraphics.as").read_text(encoding="utf-8"), encoding="utf-8")
     local = Path("scripts/LocalBase.as")""")
-src = once(src, '        if (op>=11', """        if (op==15) { OfflineCatalog.install(menu); return; }
+src = once(src, '        if (op>=11', """        if (op==15) { OfflineCatalog.install(menu); OfflineBosses.install(menu); return; }
         if (op==16) { saveLocal(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),"workshop"); return; }
         if (op==17) { MechGraphics.save(Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().stagePointer); return; }
         if (op==18) {
@@ -246,6 +254,29 @@ for name in METHODS:
     new_start, new_end, _ = bodies[classes['BMScreenWorkshop'][name][1]]
     if abc[new_start:new_end] != original[old_start:old_end]:
         edits.append((new_start, new_end, original[old_start:old_end]))
+workshop_edits=len(edits)
+# Campaign bosses: use captured profiles if available, otherwise leave the
+# prior local fallback intact. Both hooks are APK-only.
+names=game.parse(abc)[0]
+admin,=[i for i,v in names.items() if v[2]=='MechAdmin']
+assert [names[admin+i][2] for i in (4,5)]==['campaignBoss','bossColor']
+def rewrite(owner,method,transform):
+    start,end,header=bodies[classes[owner][method][1]]
+    r=game.Reader(abc,start);r.many(4);size=r.u()
+    code=abc[r.p:r.p+size];rest=abc[r.p+size:end]
+    assert rest==b'\x00' and code.startswith(b'\xd0\x30')
+    code=transform(code)
+    header[0]=max(header[0],6)
+    edits.append((start,end,b''.join(map(game.enc,header))+game.enc(len(code))+code+rest))
+# Call returns null for an unavailable boss. Retain the old fallback then.
+find=b'\x60'+game.enc(admin)+b'\xd1\xd2\xd3\x62\x04\x46'+game.enc(admin+4)+b'\x04'
+find+=b'\x2a\x20'+game.jump(1,0x13)+b'\x48\x29'
+rewrite('BMSinglePlayerManager','getMissionBossData',lambda code:code[:2]+find+code[2:])
+old_color=game.Reader(original,old_bodies[old_classes['BMWorldMapBossData']['getColor'][1]][0])
+color_size=old_color.many(5)[-1]
+color_code=original[old_color.p:old_color.p+color_size]
+name,=[i for i,v in names.items() if v[0]==7 and v[2]=='name' and b'\x66'+game.enc(i) in color_code]
+rewrite('BMWorldMapBossData','getColor',lambda code:code[:2]+b'\x60'+game.enc(admin)+b'\xd0\x66'+game.enc(name)+b'\x46'+game.enc(admin+5)+b'\x01\x48')
 for first, last, body in sorted(edits, reverse=True):
     abc = abc[:first] + body + abc[last:]
 game.parse(abc)
@@ -257,4 +288,5 @@ for tag, whole, data in tags:
     parts.append(whole)
 body = b''.join(parts)
 path.write_bytes(b'CWS' + bytes([version]) + struct.pack('<I', len(body) + 8) + zlib.compress(body, 9))
-print('мастерская: возвращено оригинальных методов', len(edits))
+print('мастерская: возвращено оригинальных методов', workshop_edits)
+print('боссы: оригинальные записи с безопасным локальным fallback',len(edits)-workshop_edits)
