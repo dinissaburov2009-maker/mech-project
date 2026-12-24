@@ -1,28 +1,19 @@
     private var watching:Boolean;
     private var toast:TextField;
     private var diag:TextField;
-    private var repaired:int=0;
-    // Раз в секунду: создаёт недостающих пустых мехов и проверяет подсчёт веса.
+    // Строка под кнопкой ADMIN: только читает данные, ничего не меняет.
     private function check():void {
-        var info:String="v27 ";
+        var info:String="v28 ";
         try {
             var dm:Object=manager("BMDataManager");
             var pd:Object=dm.playersData[dm.player1PlayerID];
             var max:int=dm.inventoryMaxMechs;
             var have:int=0;
-            for (var i:int=1;i<=max;i++) {
-                if (pd.mechStructures[i]) { have++; continue; }
-                var C:Class=getDefinitionByName("net.battleMechsMulti.mobiles.BMMechStructure") as Class;
-                var s:Object=new C("playerItemID");
-                s.initialize(dm.player1PlayerID,i);
-                pd.mechStructures[i]=s;
-                repaired++;
-            }
-            info+="мехи "+have+"/"+max+" создано "+repaired;
-            pd.updateMechsWeight();
-            info+=" вес "+pd.mechStructures[1].mechWeight;
+            for (var i:int=1;i<=max;i++) if (pd.mechStructures[i]) have++;
+            info+="мехи "+have+"/"+max;
+            if (pd.mechStructures[1]) info+=" вес "+pd.mechStructures[1].mechWeight;
         } catch (e:Error) {
-            info+=" СБОЙ: "+e.message+" "+String(e.getStackTrace()).substr(0,250);
+            info+=" нет данных: "+e.message;
         }
         if (!diag) {
             diag=label("",0,0,420,12,0xFFE066);
