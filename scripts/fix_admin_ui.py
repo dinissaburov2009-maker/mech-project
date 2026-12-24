@@ -29,8 +29,8 @@ src = Path('scripts/fix_admin.py').read_text(encoding='utf-8')
 # Боксы магазина и фабрика базы не выдают старое.
 src = once(src, 'if (!it || it.itemID<=0 || [', 'if (!it || OldItems.has(it.itemID) || it.itemID<=0 || [')
 src = once(src, 'local.replace("__BASE_RULES__"',
-           'once(local, "if (!it || it.itemID<=0 || !it.type) continue;", '
-           '"if (!it || OldItems.has(it.itemID) || it.itemID<=0 || !it.type) continue;")'
+           'once(local, "if (!it || it.itemID <= 0 || !it.type) continue;", '
+           '"if (!it || OldItems.has(it.itemID) || it.itemID <= 0 || !it.type) continue;")'
            '.replace("__BASE_RULES__"')
 src = once(src, 'Path(work + "/admin/LocalBase.as").write_text(',
            'Path(work + "/admin/OldItems.as").write_text(OLD_ITEMS, encoding="utf-8")\n'
