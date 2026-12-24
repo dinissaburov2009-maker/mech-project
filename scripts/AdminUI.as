@@ -162,11 +162,6 @@
             saveLocal(manager("BMDataManager"),"admin");
             say("Обучение пропущено. Перезапусти игру.");
         }),20,300);
-        put(btn("Графика: "+MechGraphics.title(),250,44,0x236F8A,function():void {
-            MechGraphics.cycle(manager("BMScreensManager").stagePointer);
-            draw();
-            say("Графика: "+MechGraphics.title()+". Перезапусти игру для пересборки кэша меха.");
-        }),300,300);
     }
     private function profile():Object { return manager("BMDataManager").myProfile; }
     private function addButton(key:String,v:Number):Sprite {
