@@ -48,30 +48,6 @@ public class MechAdmin extends Sprite {
     private static var missions:Object;
     private static const BOX_PERIOD:int=__BOX_PERIOD__;
     private static const BOX_LIMIT:int=__BOX_LIMIT__;
-    private static const GEAR:String=__GEAR__;
-    private static var matched:int=0;
-    private static function applyGear(data:Object):void {
-        var specs:Object=JSON.parse(GEAR);
-        var seen:Object={};
-        for each (var part:Object in data.itemsDB) {
-            if (!part || !part.fullName) continue;
-            var key:String=String(part.fullName).toLowerCase().replace(/[^a-z0-9]/g,"");
-            if (!specs.hasOwnProperty(key)) continue;
-            var rule:Array=specs[key];
-            if (rule.length==1 && part.type=="torso") {
-                if (part.weight<=0) part.weight=rule[0];
-                if (part.weight==rule[0]) seen[key]=true;
-            } else if (rule.length==4 && part.specialStatus==10 &&
-                       (part.type=="sideWeapon" || part.type=="topWeapon")) {
-                if (part.damageBase==rule[0] && part.damageBase+part.damageAddon==rule[1]) {
-                    part.damageBase=rule[2]; part.damageAddon=rule[3]-rule[2];
-                }
-                if (part.damageBase==rule[2] && part.damageBase+part.damageAddon==rule[3]) seen[key]=true;
-            }
-        }
-        matched=0;
-        for (var k:String in seen) matched++;
-    }
     public static function campaignValue(field:int, story:int=-1, location:int=-1, mode:int=0):uint {
         var row:Array;
         try {
@@ -297,7 +273,6 @@ public class MechAdmin extends Sprite {
             // initialize() can hide the buttons before offline settings arrive.
             var playing:Boolean = !Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive();
             if (playing) { shop(14,menu,0,0); quests(menu); }
-            try { applyGear(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance()); } catch (gearError:Error) { trace(gearError.message); }
             menu.mcClanButton.visible=playing;
             menu.mcRaidButton.visible=playing;
             if (!playing) menu.mcRaidBadge.visible=false;
@@ -474,7 +449,7 @@ public class MechAdmin extends Sprite {
         var diag:String = "";
         try {
             var bm:Object = dm.baseBuildingManager;
-            diag = "Gear "+matched+"/5 BASE flag=" + dm.getGeneralSetting("enableBaseBuilding", 0)
+            diag = "BASE flag=" + dm.getGeneralSetting("enableBaseBuilding", 0)
                 + " count=" + bm.state.getPositionsWithStructures().length
                 + " enabled=" + bm.isEnabled;
             diag += " HQmax=" + bm.db.getStructureMaxLevel(1);
@@ -649,24 +624,14 @@ def compile_admin():
     count = sum(len(v)*3 for v in campaign.values())
     if count!=1458 or len(disputed)!=7:
         raise ValueError("Review mission coverage")
-    gear = {}
-    for item in json.loads(Path("data/items.json").read_text(encoding="utf-8"))["items"]:
-        name = item["name"]
-        key = name.lower().replace(" ","")
-        damage = {"Cockpit Burner":("expDmg",417,669),"Cockpit Electrocuter":("eleDmg",473,703),"DustMaker":("phyDmg",126,225)}
-        if name in damage:
-            stat,low,high = damage[name]
-            gear[key] = [low,high,*item["divine"][stat]]
-        elif name in ("Hollow Cyber Armor","Fractured Cyber Armor"):
-            gear[key] = [item["mythical"]["weight"]]
-    if len(gear)!=5 or (general["secondsForFreeItemBox"],general["maxFreeItemBoxes"])!=(21600,2):
-        raise ValueError("Review equipment or box settings")
+    if (general["secondsForFreeItemBox"],general["maxFreeItemBoxes"])!=(21600,2):
+        raise ValueError("Review box settings")
     def literal(value):
         return json.dumps(json.dumps(value,separators=(',',':')))
-    source_text = (ADMIN.replace("__CAMPAIGN__",literal(campaign)).replace("__GEAR__",literal(gear))
+    source_text = (ADMIN.replace("__CAMPAIGN__",literal(campaign))
                    .replace("__BOX_PERIOD__",str(general["secondsForFreeItemBox"]))
                    .replace("__BOX_LIMIT__",str(general["maxFreeItemBoxes"])))
-    print("Stage17.1: missions",count,"min-only",len(disputed),"gear",len(gear),"box",general["secondsForFreeItemBox"])
+    print("Stage17.1: missions",count,"min-only",len(disputed),"box",general["secondsForFreeItemBox"])
     boxes = [row for row in initial["gachaMachinesData"] if row["gachaMachineID"] in (2,5)]
     if {b["gachaMachineID"]: b["costTokens"] for b in boxes} != {2:75,5:335}:
         raise ValueError("Unexpected shop catalog")
