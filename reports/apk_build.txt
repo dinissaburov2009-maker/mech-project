@@ -35,11 +35,12 @@ Passed all original shop/factory pools and recipe checks.
 ADMIN tier counts: Counter({3: 217, 4: 206, 10: 206, 2: 138, 1: 72, 0: 39})
 Passed all original record, graphics, chains and stable-ID checks.
 == scripts/fix_admin_ui.py
-номер на экране: v45
+номер на экране: v47
 Stage17.1: missions 1458 min-only 7 box 21600
 Original loot pools: 111 free; 355 premium; factory [39, 111, 39, 39, 14, 14, 11, 39, 72, 210, 27, 24, 21, 39, 4, 138, 45, 59, 34, 355]
 Original ItemCache: 25261 active levels; 878 ADMIN variants; 924 remapped IDs
-/home/runner/work/mech-project/mech-project/flex/admin.swf (695715 bytes)
+Original boss loadouts: 58 enemy-only exact records: 113
+/home/runner/work/mech-project/mech-project/flex/admin.swf (707350 bytes)
 LocalHangar: buttons + local mech order
 LocalQuests: load + claim
 LocalShop: stock + catalog + paid + free
@@ -49,6 +50,7 @@ LocalBase: menu + 7 actions
 база и админка вшиты: 1
 ADMIN, магазин и фабрика используют ItemCache; старый пул не выдаётся
 мастерская: возвращено оригинальных методов 11
+боссы: оригинальные записи с безопасным локальным fallback 2
 == tests/test_graphics.py
 Native quality SWF checks passed: original settings, 6 UI coloring calls, native GPU icon draw refinement, thumbnail-only cache, original mech loading and LOW color branch retained.
 == tests/test_upgrade.py
@@ -59,6 +61,12 @@ Verified actual patched SWF: original calculations/UI preserved, local index/sav
 AIR cache UUID tests passed: build/SWF/variant changes; no other manifest fields changed.
 == tests/test_base_rewards.py
 Base reward card, one award, capacity, and native crafting time checks passed.
+== tests/test_campaign_table.py
+All 1458 compiled campaign power/difficulty rows and native lookup dispatch passed.
+== tests/test_boss_catalog.py
+Original boss loadouts: 58 enemy-only exact records: 113
+Original boss loadouts: 58 enemy-only exact records: 113
+All 58 boss loadouts, 113 exact enemy-only records, loot separation and APK dispatch passed.
 I: Using Apktool 3.0.3 on air.com.supermechs.superapp_7.628.4_7628004.3.apk with 4 threads
 I: Copying raw classes.dex...
 I: Copying raw classes2.dex...
@@ -75,8 +83,8 @@ I: Copying assets...
 I: Copying lib...
 I: Copying unknown files...
 пакет: air.com.supermechs.offline
-сборка: 45
-AIR asset cache uniqueappversionid: 8f8ac754-f88d-5553-82dc-38811c5671c7
+сборка: 47
+AIR asset cache uniqueappversionid: f129ffa9-305b-55cf-82f4-38d6f190cce6
 I: Using Apktool 3.0.3 on air.com.supermechs.superapp_7.628.4_7628004.3.apk with 4 threads
 I: Copying raw classes.dex...
 I: Copying raw classes2.dex...
@@ -95,12 +103,13 @@ assets/itemsLibrary3.swf 98aba9b8ce59a88cdc601072a1643dbb729c9d6a8b5056f1a8c4b73
 assets/generalLibrary.swf 0376b0e76baebe670c7952d345b9563dc62642a472465443dbb7b3fcf7235678
 assets/generalLibraryExt.swf ffea6f907855744f3bf97a3ce93ff464d10eff44f66974afde12692cba4711bc
 Original non-ABC tags: 6880
+Original enemy-only item graphics: 113
 Original native libraries: 18
 Original window: {'renderMode': 'gpu', 'requestedDisplayResolution': 'high', 'content': 'bmmClientCC.swf', 'aspectRatio': 'landscape'} Offline window: {'renderMode': 'gpu', 'requestedDisplayResolution': 'high', 'content': 'bmmClientCC.swf', 'aspectRatio': 'landscape'}
-Verified compiled AIR cache uniqueappversionid: 8f8ac754-f88d-5553-82dc-38811c5671c7
-package: name='air.com.supermechs.offline' versionCode='7628049' versionName='7.628.4-45' platformBuildVersionName='13' platformBuildVersionCode='33' compileSdkVersion='33' compileSdkVersionCodename='13'
+Verified compiled AIR cache uniqueappversionid: f129ffa9-305b-55cf-82f4-38d6f190cce6
+package: name='air.com.supermechs.offline' versionCode='7628051' versionName='7.628.4-47' platformBuildVersionName='13' platformBuildVersionCode='33' compileSdkVersion='33' compileSdkVersionCodename='13'
 launchable-activity: name='air.com.supermechs.superapp.AIRAppEntry'  label='Mechs Offline' icon=''
 native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
--rw-r--r-- 1 runner runner 120450110 Dec 24 19:13 /tmp/apkbuild/mechs-offline.apk
+-rw-r--r-- 1 runner runner 120450110 Dec 24 19:54 /tmp/apkbuild/mechs-offline.apk
 APK ГОТОВ
 apk_exit=0
