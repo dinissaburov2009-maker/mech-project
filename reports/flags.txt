@@ -1,25 +1,3 @@
-screens/BMScreenBattle.as:3198 [public function fireSuccess(param1:String, param2:Number) : void] if(_loc18_.effectType == "grenade" && Math.random() <= dataM.getGeneralSetting("chickenShotChance",0.002))
-screens/buyStarterPack/BMScreenBuyStarterPack.as:87 [public static function get showExtraValueBanner() : Boolean] if(int(_loc1_.getGeneralSetting("showExtraValueBanner",0)) == 0)
-screens/itemCards/BMScreenItemCards.as:1326 [private function get shouldAutoFlipCards() : Boolean] var _loc1_:uint = uint(int(dataM.getGeneralSetting("xpLevelToAutoflipItemBoxCardsBelowEpic",999)));
-screens/itemCards/BMScreenItemCards.as:1331 [private function get shouldAutoFlipCards() : Boolean] var _loc2_:uint = uint(int(dataM.getGeneralSetting("xpLevelToAutoflipItemBoxCardsBelowLegendary",999)));
-screens/itemCards/BMScreenItemCards.as:1341 [private function showItemInfo() : void] if(dataM.clientRunningLocally == false && int(dataM.getGeneralSetting("showSingleItemStats",0)) == 0)
-screens/clan/BMScreenClanBoss.as:229 [private function get clanBossCoinsToGoldRewardMultiplier() : Number] return Number(dataM.getGeneralSetting("clanBossCoinsToGoldRewardMultiplier","0"));
-screens/clan/BMScreenClanMenu.as:655 [private function get clanBossCoinsToGoldRewardMultiplier() : Number] return Number(dataM.getGeneralSetting("clanBossCoinsToGoldRewardMultiplier","0"));
-screens/clan/BMScreenClanWarJoin.as:116 [private function onJoinClicked(param1:Event) : void] _loc2_ = dataM.replaceStringInText(_loc2_,"%LEVEL%",_loc3_ + String(dataM.getGeneralSetting("mechBuildsMinXPLevel","999")) + "</FONT>");
-screens/multiplayerLadder/BMPVPWinningRewardPredictionData.as:95 [public function isEnabled() : Boolean] if(BMDataManager.getInstance().getGeneralSetting("pvpWinningRewardPredictionEnabled",0) == 0)
-screens/loadExternalLibrary/BMScreenLoadExternalLibrary.as:44 [public function initialize() : void] var _loc2_:String = String(dataM.getGeneralSetting("externalLibrarySwfSize","1MB"));
-screens/shop/BMShopItemView.as:208 [public function setData(param1:BMShopItemViewData) : void] if(int(dataM.getGeneralSetting("showExtraValueBanner",0)) == 1)
-screens/hanger/upgrade/BMScreenHangerUpgrade.as:259 [private function useMassSelection() : Boolean] _loc2_ = dataM.getGeneralSetting("minPlayerLevelForMassSelection",30);
-screens/workshop/BMScreenWorkshop.as:1841 [private function itemComparisonHandler() : void] _loc1_ = this.showItemComparison(_loc7_.item.ID,draggingM.item.ID);
-screens/workshop/BMScreenWorkshop.as:1856 [private function itemComparisonHandler() : void] _loc1_ = this.showItemComparison(_loc8_,draggingM.item.ID);
-screens/workshop/BMScreenWorkshop.as:1866 [private function showItemComparison(param1:uint, param2:uint) : Boolean] private function showItemComparison(param1:uint, param2:uint) : Boolean
-screens/workshop/BMScreenWorkshop.as:1868 [private function showItemComparison(param1:uint, param2:uint) : Boolean] if(int(dataM.getGeneralSetting("useItemComparison",0)) == 0)
-screens/levelUp/BMScreenLevelUpNew.as:189 [private function doFirstAnimSeq() : void] if(dataM.getGeneralSetting("giveHalfBattleCreditsOnLevelUp",false))
-screens/mainMenu/BMScreenMainMenu.as:228 [public function initialize() : void] if(tutorialM.isTutorialActive() || dataM.getGeneralSetting("showClanButtonInMainMenu",0) == 0)
-screens/mainMenu/BMScreenMainMenu.as:1031 [private function refreshPVPHighRewardsCounter() : void] _loc1_ = dataM.getGeneralSetting("minPlayerLevelForPvPRewardsCounterInMainMenu",-1);
-screens/mainMenu/BMScreenMainMenu.as:1311 [private function specialEventImageHandler() : void] var _loc1_:String = dataM.getGeneralSetting("specialEventImagesData","");
-screens/mainMenu/BMScreenMainMenu.as:1390 [private function initSnowFlakes() : void] var _loc1_:String = dataM.getGeneralSetting("snowFlakesData","");
-helpers/BMMultiplayerCallToActionHelper.as:31 [public static function shouldDirectPlayerToMultiplayer() : Boolean] if(_loc3_.getGeneralSetting("allowMultiplayerCallToAction",0) == 0)
 managers/BMAndroidStoreKitManager.as:128 [private function get useEXOrderFunctions() : Boolean] return BMDataManager.getInstance().getGeneralSetting("androidPurchaseEX",0) == 1;
 managers/BMDataManager.as:1015 [] public var useItemComparisonOnInventoryItemClick:Boolean = false;
 managers/BMDataManager.as:1017 [] public var useItemComparisonOnMechItemRollOver:Boolean = true;
@@ -75,10 +53,6 @@ managers/BMSocketManager.as:6282 [private function doGetInitialData_finalFunctio
 managers/BMSocketManager.as:6289 [private function doGetInitialData_finalFunctions(param1:Object) : void] _loc4_ = dataM.getGeneralSetting("singlePlayerHarvestingData",null);
 managers/BMSocketManager.as:6311 [private function doGetInitialData_finalFunctions(param1:Object) : void] if(dataM.getGeneralSetting("promptForWebNotifications",false))
 managers/BMTutorialManager.as:153 [public function completeLocalTutorialCheck() : void] if(dataM.getGeneralSetting("shouldAskUserToRegisterAfterTutorial",0,true) == 1)
-managers/chat/BMChatData.as:647 [public function get useCampaignChat() : Boolean] return int(dataM.getGeneralSetting("useCampaignChat",0)) == 1;
-managers/raid/BMRaidData.as:80 [public function areRaidsEnabled() : Boolean] return BMDataManager.getInstance().getGeneralSetting("raidEnabled",0) == 1;
-managers/raid/BMRaidData.as:185 [public function get showCallToActionBadge() : Boolean] var _loc1_:uint = uint(int(dataM.getGeneralSetting("raidMinLevelForCallToActionBadge",999)));
-managers/specialAbilities/BMMechSpecialAbilitiesResolver.as:104 [public static function enhancersEnabled() : Boolean] if(int(_loc1_.getGeneralSetting("useEnahcers",0)) == 1)
 managers/upgrade/BMUpgradeManager.as:574 [private function getMaterialPowerContributionMultiplier(param1:BMItemData, param2:BMItemDa] _loc3_ *= dataM.getGeneralSetting("materialPowerContributionMultiplier",1);
 managers/gameOfWhales/BMGameOfWhalesManager.as:154 [private function onGotOffers(param1:GameOfWhalesEvent) : void] if(int(this.dataM.getGeneralSetting("gameOfWhalesOffersEnabled","0")) == 0)
 managers/gameOfWhales/BMGameOfWhalesManager.as:188 [public function get isEnabled() : Boolean] if(int(this.dataM.getGeneralSetting("gameOfWhalesEnabled","0")) == 1)
@@ -91,14 +65,21 @@ managers/shop/BMShopManager.as:2432 [public function get useIconTabs() : Boolean
 managers/shop/BMShopManager.as:2448 [public function get useMechsShop() : Boolean] return int(dataM.getGeneralSetting("useMechsShop",0)) == 1;
 managers/shop/BMShopManager.as:2705 [public function showExtraCardInItemCardsScreen(param1:uint) : Boolean] if(dataM.getGeneralSetting("offerItemBoxExtraCard",0) == 0)
 managers/shop/BMVIPAccountData.as:59 [public function get dailyTokensForVIPAccount() : int] return this.dataM.getGeneralSetting("vipTokensPerDay",25);
+managers/specialAbilities/BMMechSpecialAbilitiesResolver.as:104 [public static function enhancersEnabled() : Boolean] if(int(_loc1_.getGeneralSetting("useEnahcers",0)) == 1)
 managers/navigatePlayerToRecommendedMission/BMNavigatePlayerToRecommendedMissionResolver.as:42 [public static function get isEnabled() : Boolean] var _loc1_:String = dataM.getGeneralSetting("navigatePlayerToPvERecommendedMissionData",null);
-managers/kin/BMKinManager.as:122 [private function get isKinTestEnvironment() : Boolean] return dataM.getGeneralSetting("kinIsTestEnvironment",0) == 1;
-managers/kin/BMKinManager.as:135 [private function get isEnabledOnServerAndOutOfTutorial() : Boolean] if(int(dataM.getGeneralSetting("kinEnabled","0")) == 0)
-managers/kin/BMKinManager.as:143 [private function get isEnabledOnServerAndOutOfTutorial() : Boolean] if(int(dataM.getGeneralSetting("kinAndroidEnabled","0")) == 1)
-managers/kin/BMKinManager.as:161 [private function get systemWallet() : String] return dataM.getGeneralSetting("kinSystemWalletAddress","");
-managers/kin/BMKinManager.as:166 [private function get challengeWallet() : String] return dataM.getGeneralSetting("kinChallengeWalletAddress","");
-managers/kin/BMKinManager.as:437 [private function get kinData() : Object] var _loc1_:String = dataM.getGeneralSetting("kinData","");
 managers/nukes/BMNukesResolver.as:43 [private function parseData() : void] var _loc1_:String = this.dataM.getGeneralSetting("nukesData",null);
+managers/basebuilding/BMBaseBuildingManager.as:51 [public function get isEnabled() : Boolean] if(BMDataManager.getInstance().getGeneralSetting("enableBaseBuilding",0) == 1)
+managers/basebuilding/BMBaseBuildingManager.as:71 [public function get isOptInAllowed() : Boolean] if(BMDataManager.getInstance().getGeneralSetting("enableBaseBuilding",0) == 1)
+managers/raid/BMRaidData.as:80 [public function areRaidsEnabled() : Boolean] return BMDataManager.getInstance().getGeneralSetting("raidEnabled",0) == 1;
+managers/raid/BMRaidData.as:185 [public function get showCallToActionBadge() : Boolean] var _loc1_:uint = uint(int(dataM.getGeneralSetting("raidMinLevelForCallToActionBadge",999)));
+managers/mechBuilds/BMMechBuildsManager.as:37 [public function get isEnabled() : Boolean] if(this.dataM.myProfile.level < int(this.dataM.getGeneralSetting("mechBuildsMinXPLevel","999")))
+managers/singlePlayer/BMForceBuyPremiumBoxTutorialManager.as:43 [public function shouldStartTutorial() : Boolean] if(this.dataM.getGeneralSetting("forceBuyPremiumBoxAfterClearingFirstChapter",0) == 0)
+managers/singlePlayer/BMSinglePlayerManager.as:194 [public static function get is3V3CampaignEnabled() : Boolean] if(int(BMDataManager.getInstance().getGeneralSetting("use3V3Campaign","0")) == 0)
+managers/singlePlayer/BMSinglePlayerManager.as:788 [public function getStoryDialog(param1:uint) : String] if(this.dataM.getGeneralSetting("showCampaignStory",0) == 0)
+managers/singlePlayer/BMSinglePlayerManager.as:1375 [private function get campaignChaptersReleaseData() : Object] var _loc1_:String = this.dataM.getGeneralSetting("campaignChaptersReleaseData",null);
+managers/singlePlayer/BMSinglePlayerManager.as:1499 [public function get tauntBossesOnCampaignMapEnabled() : Boolean] if(this.dataM.getGeneralSetting("showTauntBossesOnCampaignMap",0) == 1)
+managers/singlePlayer/BMSinglePlayerManager.as:1667 [public function get allowNextMissionButtonInBattleResult() : Boolean] return this.dataM.getGeneralSetting("allowNextMissionButtonInBattleResult",0) == 1;
+managers/chat/BMChatData.as:647 [public function get useCampaignChat() : Boolean] return int(dataM.getGeneralSetting("useCampaignChat",0)) == 1;
 managers/clanWars/BMClanWarsManager.as:169 [public function get didIJoin() : Boolean] var _loc1_:int = this.dataM.getGeneralSetting("currentClanWarID",-1);
 managers/clanWars/BMClanWarsManager.as:236 [public function get isFeatureEnabled() : Boolean] if(int(this.dataM.getGeneralSetting("clanWarsEnabled","0")) == 0)
 managers/clanWars/BMClanWarsManager.as:240 [public function get isFeatureEnabled() : Boolean] return this.dataM.getGeneralSetting("clanWarsData",null) != null;
@@ -107,15 +88,12 @@ managers/clanWars/BMClanWarsManager.as:277 [public function get currentDayOfWeek
 managers/clanWars/BMClanWarsManager.as:287 [public function get passedMinXPLevelToJoinAWar() : Boolean] if(this.dataM.myProfile.level < int(this.dataM.getGeneralSetting("mechBuildsMinXPLevel","999")))
 managers/clanWars/BMClanWarsManager.as:836 [public function joinWarSuccess(param1:Object) : void] var _loc2_:int = this.dataM.getGeneralSetting("currentClanWarID",-1);
 managers/clanWars/BMClanWarsManager.as:1077 [public function getTeamMaxScore(param1:Vector.<BMMechStructure>) : *] var _loc3_:uint = this.dataM.getGeneralSetting("itemPROffset",0);
-managers/singlePlayer/BMForceBuyPremiumBoxTutorialManager.as:43 [public function shouldStartTutorial() : Boolean] if(this.dataM.getGeneralSetting("forceBuyPremiumBoxAfterClearingFirstChapter",0) == 0)
-managers/singlePlayer/BMSinglePlayerManager.as:194 [public static function get is3V3CampaignEnabled() : Boolean] if(int(BMDataManager.getInstance().getGeneralSetting("use3V3Campaign","0")) == 0)
-managers/singlePlayer/BMSinglePlayerManager.as:788 [public function getStoryDialog(param1:uint) : String] if(this.dataM.getGeneralSetting("showCampaignStory",0) == 0)
-managers/singlePlayer/BMSinglePlayerManager.as:1375 [private function get campaignChaptersReleaseData() : Object] var _loc1_:String = this.dataM.getGeneralSetting("campaignChaptersReleaseData",null);
-managers/singlePlayer/BMSinglePlayerManager.as:1499 [public function get tauntBossesOnCampaignMapEnabled() : Boolean] if(this.dataM.getGeneralSetting("showTauntBossesOnCampaignMap",0) == 1)
-managers/singlePlayer/BMSinglePlayerManager.as:1667 [public function get allowNextMissionButtonInBattleResult() : Boolean] return this.dataM.getGeneralSetting("allowNextMissionButtonInBattleResult",0) == 1;
-managers/basebuilding/BMBaseBuildingManager.as:51 [public function get isEnabled() : Boolean] if(BMDataManager.getInstance().getGeneralSetting("enableBaseBuilding",0) == 1)
-managers/basebuilding/BMBaseBuildingManager.as:71 [public function get isOptInAllowed() : Boolean] if(BMDataManager.getInstance().getGeneralSetting("enableBaseBuilding",0) == 1)
-managers/mechBuilds/BMMechBuildsManager.as:37 [public function get isEnabled() : Boolean] if(this.dataM.myProfile.level < int(this.dataM.getGeneralSetting("mechBuildsMinXPLevel","999")))
+managers/kin/BMKinManager.as:122 [private function get isKinTestEnvironment() : Boolean] return dataM.getGeneralSetting("kinIsTestEnvironment",0) == 1;
+managers/kin/BMKinManager.as:135 [private function get isEnabledOnServerAndOutOfTutorial() : Boolean] if(int(dataM.getGeneralSetting("kinEnabled","0")) == 0)
+managers/kin/BMKinManager.as:143 [private function get isEnabledOnServerAndOutOfTutorial() : Boolean] if(int(dataM.getGeneralSetting("kinAndroidEnabled","0")) == 1)
+managers/kin/BMKinManager.as:161 [private function get systemWallet() : String] return dataM.getGeneralSetting("kinSystemWalletAddress","");
+managers/kin/BMKinManager.as:166 [private function get challengeWallet() : String] return dataM.getGeneralSetting("kinChallengeWalletAddress","");
+managers/kin/BMKinManager.as:437 [private function get kinData() : Object] var _loc1_:String = dataM.getGeneralSetting("kinData","");
 managers/quests/BMQuestsManager.as:356 [private function shouldShowProgressUpdate(param1:uint, param2:BMQuestData) : Boolean] if(dataM.getGeneralSetting("showQuestProgress",0) == 0)
 mobiles/BMItemData.as:190 [public function get grp() : String] return BMDataManager.getInstance().getGeneralSetting("grpOverride_" + this._grp,this._grp);
 mobiles/BMMechView.as:3697 [private function get weaponGlowRequirementsBlock() : Boolean] if(int(dataM.getGeneralSetting("ascensionGlowEnabled","1")) == 0)
@@ -127,9 +105,31 @@ mobiles/BMPlayerData.as:256 [public function getItemDisplayPowerRating(param1:ui
 mobiles/BMPlayerProfile.as:457 [public function get maxXPAllowed() : int] return dataM.getGeneralSetting("maxXPAllowed",-1);
 mobiles/BMPlayerProfile.as:527 [public function get hasClanBossPreview() : Boolean] var _loc1_:int = int(dataM.getGeneralSetting("clanBossOnboardingMinXPLevel",999));
 mobiles/BMPlayerProfile.as:666 [public function clan_collectBossCoins() : void] var _loc1_:Number = Number(dataM.getGeneralSetting("clanBossCoinsToGoldRewardMultiplier","0"));
+mobiles/worldMap/BMWorldMapLocationData.as:170 [public function get onlineWinsRequired() : uint] return BMDataManager.getInstance().getGeneralSetting(_loc1_,this._onlineWinsRequired);
 mobiles/itemComparison/BMItemComparisonPanel.as:339 [public function refreshScreen(param1:Number, param2:Number, param3:Boolean, param4:Sprite ] if(dataM.useItemComparisonOnInventoryItemClick)
 mobiles/itemComparison/BMMechEquipmentRecommender.as:47 [public function recommendEquippingBetterItems(param1:Array, param2:Function = null, param3] if(dataM.myProfile.level > dataM.getGeneralSetting("equipRecommendationMaxLevel",0))
 mobiles/itemComparison/BMMechEquipmentRecommender.as:100 [public function checkRecommendationForNextItem() : Boolean] if(this._blockEquipSequence == false && dataM.getGeneralSetting("equipRecommendationShowSequence",1) == 1 && screensM.isBattleOpened() == false && scr
-mobiles/worldMap/BMWorldMapLocationData.as:170 [public function get onlineWinsRequired() : uint] return BMDataManager.getInstance().getGeneralSetting(_loc1_,this._onlineWinsRequired);
 mobiles/unlockedMechSlotsResolver/BMUnlockedMechSlotsResolver.as:148 [private static function get unlockedMechsByMissionChapters() : Array] var _loc1_:String = BMDataManager.getInstance().getGeneralSetting("unlockedMechsByMissionChapters",null);
 data/BattleTypeResolver.as:30 [public static function shouldPvEBattleBeOnServer(param1:String, param2:uint = 0) : Boolean] var _loc3_:String = dataM.getGeneralSetting("pveOnServerRequirements","");
+screens/BMScreenBattle.as:3198 [public function fireSuccess(param1:String, param2:Number) : void] if(_loc18_.effectType == "grenade" && Math.random() <= dataM.getGeneralSetting("chickenShotChance",0.002))
+screens/clan/BMScreenClanBoss.as:229 [private function get clanBossCoinsToGoldRewardMultiplier() : Number] return Number(dataM.getGeneralSetting("clanBossCoinsToGoldRewardMultiplier","0"));
+screens/clan/BMScreenClanMenu.as:655 [private function get clanBossCoinsToGoldRewardMultiplier() : Number] return Number(dataM.getGeneralSetting("clanBossCoinsToGoldRewardMultiplier","0"));
+screens/clan/BMScreenClanWarJoin.as:116 [private function onJoinClicked(param1:Event) : void] _loc2_ = dataM.replaceStringInText(_loc2_,"%LEVEL%",_loc3_ + String(dataM.getGeneralSetting("mechBuildsMinXPLevel","999")) + "</FONT>");
+screens/shop/BMShopItemView.as:208 [public function setData(param1:BMShopItemViewData) : void] if(int(dataM.getGeneralSetting("showExtraValueBanner",0)) == 1)
+screens/hanger/upgrade/BMScreenHangerUpgrade.as:259 [private function useMassSelection() : Boolean] _loc2_ = dataM.getGeneralSetting("minPlayerLevelForMassSelection",30);
+screens/itemCards/BMScreenItemCards.as:1326 [private function get shouldAutoFlipCards() : Boolean] var _loc1_:uint = uint(int(dataM.getGeneralSetting("xpLevelToAutoflipItemBoxCardsBelowEpic",999)));
+screens/itemCards/BMScreenItemCards.as:1331 [private function get shouldAutoFlipCards() : Boolean] var _loc2_:uint = uint(int(dataM.getGeneralSetting("xpLevelToAutoflipItemBoxCardsBelowLegendary",999)));
+screens/itemCards/BMScreenItemCards.as:1341 [private function showItemInfo() : void] if(dataM.clientRunningLocally == false && int(dataM.getGeneralSetting("showSingleItemStats",0)) == 0)
+screens/levelUp/BMScreenLevelUpNew.as:189 [private function doFirstAnimSeq() : void] if(dataM.getGeneralSetting("giveHalfBattleCreditsOnLevelUp",false))
+screens/workshop/BMScreenWorkshop.as:1841 [private function itemComparisonHandler() : void] _loc1_ = this.showItemComparison(_loc7_.item.ID,draggingM.item.ID);
+screens/workshop/BMScreenWorkshop.as:1856 [private function itemComparisonHandler() : void] _loc1_ = this.showItemComparison(_loc8_,draggingM.item.ID);
+screens/workshop/BMScreenWorkshop.as:1866 [private function showItemComparison(param1:uint, param2:uint) : Boolean] private function showItemComparison(param1:uint, param2:uint) : Boolean
+screens/workshop/BMScreenWorkshop.as:1868 [private function showItemComparison(param1:uint, param2:uint) : Boolean] if(int(dataM.getGeneralSetting("useItemComparison",0)) == 0)
+screens/buyStarterPack/BMScreenBuyStarterPack.as:87 [public static function get showExtraValueBanner() : Boolean] if(int(_loc1_.getGeneralSetting("showExtraValueBanner",0)) == 0)
+screens/loadExternalLibrary/BMScreenLoadExternalLibrary.as:44 [public function initialize() : void] var _loc2_:String = String(dataM.getGeneralSetting("externalLibrarySwfSize","1MB"));
+screens/multiplayerLadder/BMPVPWinningRewardPredictionData.as:95 [public function isEnabled() : Boolean] if(BMDataManager.getInstance().getGeneralSetting("pvpWinningRewardPredictionEnabled",0) == 0)
+screens/mainMenu/BMScreenMainMenu.as:228 [public function initialize() : void] if(tutorialM.isTutorialActive() || dataM.getGeneralSetting("showClanButtonInMainMenu",0) == 0)
+screens/mainMenu/BMScreenMainMenu.as:1031 [private function refreshPVPHighRewardsCounter() : void] _loc1_ = dataM.getGeneralSetting("minPlayerLevelForPvPRewardsCounterInMainMenu",-1);
+screens/mainMenu/BMScreenMainMenu.as:1311 [private function specialEventImageHandler() : void] var _loc1_:String = dataM.getGeneralSetting("specialEventImagesData","");
+screens/mainMenu/BMScreenMainMenu.as:1390 [private function initSnowFlakes() : void] var _loc1_:String = dataM.getGeneralSetting("snowFlakesData","");
+helpers/BMMultiplayerCallToActionHelper.as:31 [public static function shouldDirectPlayerToMultiplayer() : Boolean] if(_loc3_.getGeneralSetting("allowMultiplayerCallToAction",0) == 0)
