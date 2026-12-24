@@ -15,6 +15,9 @@ src = Path('scripts/fix_admin.py').read_text(encoding='utf-8')
 shop_start = src.index('            var pool:Array=[];\n            for each(var it:Object in data.itemsDB)')
 shop_end = src.index('            if (!pool.length)', shop_start)
 src = src[:shop_start] + '            var pool:Array=OfflineCatalog.boxPool(free);\n' + src[shop_end:]
+# Choose rarity first using documented local estimate, then uniform ID.
+src = once(src, 'var itemID:int=pool[int(Math.random()*pool.length)];',
+    'var itemID:int=OfflineCatalog.boxPick(free,id==5,Math.random(),Math.random());')
 # Rewrite only the APK factory implementation. The web build keeps its
 # original --base-only implementation until its own catalog is migrated.
 src = once(src, 'local.replace("__BASE_RULES__"', 'apk_factory(local).replace("__BASE_RULES__"')

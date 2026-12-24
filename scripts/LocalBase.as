@@ -24,21 +24,29 @@ public class LocalBase {
         return Math.floor((new Date()).time / 1000) - now;
     }
 
-    private static function persist(now:Number):void {
-        var copy:Object = JSON.parse(JSON.stringify(slots));
+    private static function snapshot(now:Number):String {
+        var copy:Object=JSON.parse(JSON.stringify(slots));
         shift(copy,offset(now));
-        disk.data.snapshot = JSON.stringify(copy);
-        check(disk.flush() == "flushed", "storage pending");
+        return JSON.stringify(copy);
     }
-
+    private static function mirror(value:String):void {
+        try {disk.data.snapshot=value;disk.flush();}
+        catch(e:Error) {trace("Old base state mirror",e.message);}
+    }
     private static function init(dm:Object, bm:Object):void {
         bm.parseRules(JSON.parse(DB));
         dm.generalSettings.enableBaseBuilding = 1;
-        if (slots == null) {
-            disk = SharedObject.getLocal("mechOfflineBase1");
+        var root:Object=dm.guestSharedObject.data;
+        if(!disk) disk=SharedObject.getLocal("mechOfflineBase1");
+        if (slots == null || !root.mechBaseSnapshot) {
             var data:Object;
-            if (disk.data.snapshot) {
-                data = JSON.parse(disk.data.snapshot);
+            // Upgrade once from the previous independent storage. If the
+            // profile was explicitly reset during this app session, do not
+            // resurrect the earlier cached base.
+            var saved:String=root.mechBaseSnapshot ? String(root.mechBaseSnapshot) :
+                slots==null&&disk.data.snapshot ? String(disk.data.snapshot) : null;
+            if (saved) {
+                data = JSON.parse(saved);
                 check(data[0] != null && data[0].type == 1, "invalid HQ");
                 shift(data,-offset(bm.now));
             } else {
@@ -46,7 +54,9 @@ public class LocalBase {
                         "1":{type:2,level:1,upgradeFinishTime:0,lastCollectTime:bm.now}};
             }
             slots = data;
-            persist(bm.now);
+            root.mechBaseSnapshot=snapshot(bm.now);
+            check(dm.guestSharedObject.flush()=="flushed","base storage pending");
+            mirror(root.mechBaseSnapshot);
         }
         bm.state.updateFromData(slots);
         status = "ready";
@@ -220,16 +230,22 @@ public class LocalBase {
         var oldNew:int=player.newItemsPurchased.length;
         var awardedIDs:Array=[];
         var previous:Object=slots;
-        var before:String=disk.data.snapshot;
+        var before:String=dm.guestSharedObject.data.mechBaseSnapshot;
         try {
             player.gold-=cost;
             if (tokens) player.removeFromTokens(tokens);
             for each (var itemID:int in take)
                 awardedIDs.push(dm.addPlayerItemDataToInventory(dm.player1PlayerID,itemID,0,0,0,0));
             slots=s;
-            persist(now);
+            dm.guestSharedObject.data.mechBaseSnapshot=snapshot(now);
             try { dm.saveGuestData("base"); }
             catch (arity:ArgumentError) { dm.saveGuestData(); }
+            check(dm.guestSharedObject.flush()=="flushed" &&
+                  dm.guestSharedObject.data.profile.gold==player.gold &&
+                  dm.guestSharedObject.data.profile.tokens==player.tokens &&
+                  dm.guestSharedObject.data.items.length==holder.items.length,
+                  "base guest transaction unavailable");
+            mirror(dm.guestSharedObject.data.mechBaseSnapshot);
         } catch (err:Error) {
             slots=previous;
             player.gold=oldGold;
@@ -238,8 +254,10 @@ public class LocalBase {
             holder.playerItemIDCounter=counter;
             holder.updateExistingPlayerItemIDs();
             player.newItemsPurchased.length=oldNew;
-            disk.data.snapshot=before;
-            disk.flush();
+            dm.guestSharedObject.data.mechBaseSnapshot=before;
+            try {dm.saveGuestData("base-rollback");}
+            catch(arity:ArgumentError) {dm.saveGuestData();}
+            mirror(before);
             throw err;
         }
         status="saved " + op;

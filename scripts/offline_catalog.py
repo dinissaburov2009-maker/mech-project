@@ -197,6 +197,14 @@ def drop_pools(rows):
 def generate():
     rows, mapping, admin = catalog()
     free, premium, factory = drop_pools(rows)
+    weights = json.loads(Path('data/offline_drop_weights.json').read_text())
+    box_rate, pack_rate = weights['premium_box_legendary'], weights['premium_pack_legendary']
+    if not all(type(v) in (int,float) and 0 <= v <= 1 for v in (box_rate,pack_rate)):
+        raise ValueError('Invalid local estimate')
+    tiers = {r['itemID']: r['specialStatus'] for r in rows}
+    epic = [i for i in premium if tiers[i] == 2]
+    legendary = [i for i in premium if tiers[i] == 3]
+    assert len(epic)==138 and len(legendary)==217
     print("Original loot pools:",len(free),"free;",len(premium),"premium; factory", [len(p) for p in factory[1:]])
     encoded = base64.b64encode(zlib.compress(encode(rows), 9)).decode('ascii')
     chunks = [encoded[i:i+16000] for i in range(0, len(encoded), 16000)]
@@ -212,6 +220,14 @@ public class OfflineCatalog {
     public static function imported(id:int):Boolean { return all.hasOwnProperty(String(id)); }
     private static const FREE:Array="""+json.dumps(free)+""";
     private static const PREMIUM:Array="""+json.dumps(premium)+""";
+    private static const EPIC:Array="""+json.dumps(epic)+""";
+    private static const LEGENDARY:Array="""+json.dumps(legendary)+""";
+    private static const BOX_LEGENDARY:Number="""+json.dumps(box_rate)+""";
+    private static const PACK_LEGENDARY:Number="""+json.dumps(pack_rate)+""";
+    public static function boxPick(free:Boolean,pack:Boolean,rarityRoll:Number,itemRoll:Number):int {
+        var pool:Array=free?FREE:rarityRoll<(pack?PACK_LEGENDARY:BOX_LEGENDARY)?LEGENDARY:EPIC;
+        return pool[Math.max(0,Math.min(pool.length-1,int(itemRoll*pool.length)))];
+    }
     private static const FACTORY:Array="""+json.dumps(factory)+""";
     public static function boxPool(free:Boolean):Array { return (free ? FREE : PREMIUM).concat(); }
     public static function factoryPool(recipe:int):Array {

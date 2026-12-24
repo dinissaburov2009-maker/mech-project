@@ -89,6 +89,14 @@ assert any(offline[i]['type']=='harpoon' for i in factory[13])
 for name,expected in [('FREE',free),('PREMIUM',premium),('FACTORY',factory)]:
     literal=re.search(r'const '+name+r':Array=(.*?);',source).group(1)
     assert json.loads(literal)==expected
+for name,tier,count in [('EPIC',2,138),('LEGENDARY',3,217)]:
+    ids2=json.loads(re.search(r'const '+name+r':Array=(.*?);',source).group(1))
+    assert len(ids2)==count and set(ids2)=={i for i in premium if offline[i]['specialStatus']==tier}
+weights=json.loads(Path('data/offline_drop_weights.json').read_text())
+assert 0 <= weights['premium_box_legendary'] <= 1
+assert 0 <= weights['premium_pack_legendary'] <= 1
+assert 'rarityRoll<(pack?PACK_LEGENDARY:BOX_LEGENDARY)?LEGENDARY:EPIC' in source
+assert 'OfflineCatalog.boxPick(free,id==5,Math.random(),Math.random())' in Path('scripts/fix_admin_ui.py').read_text()
 with zipfile.ZipFile('reports/capture.zip') as archive:
     recorded=json.loads(archive.read("original_capture_clean.json"))["initial"]
 recipes=recorded['general']['baseBuildingDB']['structures']['3']

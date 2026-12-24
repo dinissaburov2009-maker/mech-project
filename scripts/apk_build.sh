@@ -98,6 +98,10 @@ echo "== tests/test_opponent_generator.py"
 python3 tests/test_opponent_generator.py out/patched.swf
 echo "== tests/test_vs_watchdog.py"
 python3 tests/test_vs_watchdog.py out/patched.swf
+echo "== tests/test_box_atomic.py"
+python3 tests/test_box_atomic.py
+echo "== tests/test_base_atomic.py"
+python3 tests/test_base_atomic.py
 cp out/patched.swf "$T/game.swf"
 
 # 2) Разбор оригинала
@@ -119,6 +123,11 @@ m = re.sub(r'android:name="\.', 'android:name="%s.' % OLD, m)
 m = m.replace('android:authorities="%s' % OLD, 'android:authorities="%s' % NEW)
 m = re.sub(r'"%s\.((permission\.)?(C2D_MESSAGE|DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION))"' % re.escape(OLD),
            r'"%s.\1"' % NEW, m)
+# The APK is deliberately offline: even native ad/analytics SDKs cannot
+# open sockets. Local game assets and guest saves remain unchanged.
+m, internet = re.subn(r'^\s*<uses-permission android:name="android.permission.INTERNET"\s*/>\s*\n','\n',m,flags=re.M)
+if internet != 1:
+    raise ValueError("Unexpected original INTERNET permission")
 open(p, "w", encoding="utf-8").write(m)
 for f in glob.glob(src + "/res/values*/strings.xml"):
     s = open(f, encoding="utf-8").read()

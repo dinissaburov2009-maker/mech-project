@@ -104,6 +104,11 @@ def verify_cache(original,offline,aapt2,build):
         expected=cache_id(int(build),z.read('assets/bmmClientCC.swf'))
     assert len(orig)==1 and updated==[expected] and updated!=orig,(orig,updated,expected)
     print('Verified compiled AIR cache uniqueappversionid:',expected)
+    permissions=lambda apk:subprocess.check_output([aapt2,'dump','permissions',apk],text=True)
+    assert 'android.permission.INTERNET' in permissions(original)
+    assert 'android.permission.INTERNET' not in permissions(offline)
+    print('Offline APK has no Android INTERNET permission.')
+
 
 if __name__=='__main__':
     assert len(sys.argv) in (3,5), __doc__

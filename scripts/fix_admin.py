@@ -196,13 +196,29 @@ public class MechAdmin extends Sprite {
     private static const MACHINES:String = __LOCAL_BOXES__;
     private static var boxDisk:SharedObject;
     private static var buying:Boolean;
+    // Stock lives in the same guest SOL as paid inventory and currencies.
+    // Read the old separate stock once, then mirror it only AFTER the guest
+    // transaction commits (for rollback to an older APK).
+    private static function mirrorBoxStock(d:Object):void {
+        try {
+            boxDisk.data.count=d.count;boxDisk.data.next=d.next;boxDisk.data.bought=d.bought;
+            boxDisk.flush();
+        } catch(e:Error) { trace("Old box stock mirror",e.message); }
+    }
     private static function stock(dm:Object):void {
         if (!boxDisk) boxDisk=SharedObject.getLocal("mechOfflineBoxes1");
-        var d:Object=boxDisk.data;
+        var root:Object=dm.guestSharedObject.data;
+        var d:Object=root.mechBoxState;
         var now:Number=Math.floor(new Date().time/1000);
         var period:int=BOX_PERIOD;
         dm.secondsForFreeItemBox=period;
-        if (!d.hasOwnProperty("count")) { d.count=1; d.next=now+period; d.bought=0; }
+        if(!d || d.version!=1) {
+            var old:Object=boxDisk.data;
+            d={version:1,count:old.hasOwnProperty("count")?Math.max(0,Math.min(BOX_LIMIT,int(old.count))):1,
+               next:old.hasOwnProperty("next")&&Number(old.next)>0?Number(old.next):now+period,
+               bought:dm.myProfile.itemBoxesBought_guest};
+            root.mechBoxState=d;
+        }
         if (now>=d.next) {
             var steps:int=1+int((now-d.next)/period);
             d.count=Math.min(BOX_LIMIT,d.count+steps);
@@ -211,9 +227,10 @@ public class MechAdmin extends Sprite {
         if (d.count>=BOX_LIMIT) d.next=now+period;
         dm.myProfile.freeItemBoxes=d.count;
         dm.myProfile.gotFreeItemBox=dm.currentTime+d.next-now-period;
-        dm.myProfile.itemBoxesBought_guest=Math.max(dm.myProfile.itemBoxesBought_guest,d.bought);
+        d.bought=dm.myProfile.itemBoxesBought_guest;
         dm.generalSettings.showUnclaimedTimedItemBoxes=1;
-        boxDisk.flush();
+        if(dm.guestSharedObject.flush()!="flushed") throw Error("Box storage unavailable");
+        mirrorBoxStock(d);
     }
     private static function catalog(dm:Object):void {
         var G:Class=getDefinitionByName(PKG+"shop.BMGachaMachineData") as Class;
@@ -245,7 +262,7 @@ public class MechAdmin extends Sprite {
             var free:Boolean=op==13;
             if (free) id=999;
             else if ((id!=2 && id!=5) || qty!=1) throw new Error("Offer unavailable offline");
-            var prof:Object=data.myProfile, d:Object=boxDisk.data;
+            var prof:Object=data.myProfile, d:Object=data.guestSharedObject.data.mechBoxState;
             var cost:int=free ? 0 : data.getGacheMachine(id).costTokens;
             if (free && d.count<1) throw new Error("No free box yet");
             if (!free && (cost<=0 || prof.tokens<cost)) throw new Error("Not enough tokens");
@@ -272,14 +289,20 @@ public class MechAdmin extends Sprite {
                 }
                 if (free) { d.count--; prof.freeItemBoxes=d.count; }
                 else { prof.removeFromTokens(cost); d.bought=++prof.itemBoxesBought_guest; }
-                if (boxDisk.flush()!="flushed") throw new Error("Box storage unavailable");
                 saveLocal(data,"shop");
+                if(data.guestSharedObject.flush()!="flushed" ||
+                   data.guestSharedObject.data.profile.tokens!=prof.tokens ||
+                   data.guestSharedObject.data.profile.itemBoxesBought!=prof.itemBoxesBought_guest ||
+                   data.guestSharedObject.data.items.length!=player.items.length)
+                    throw Error("Box guest transaction unavailable");
+                mirrorBoxStock(d);
             } catch (failure:Error) {
                 player.items.length=length; player.playerItemIDCounter=counter; player.updateExistingPlayerItemIDs();
                 prof.newItemsPurchased.length=oldNew;
                 prof.tokens=before[0]; prof.tokens_bonus=before[1]; prof.tokens_supporter=before[2];
                 prof.freeItemBoxes=d.count=before[3]; d.bought=before[4]; prof.itemBoxesBought_guest=before[5];
-                boxDisk.flush();
+                saveLocal(data,"shop-rollback");
+                mirrorBoxStock(d);
                 throw failure;
             }
             quests(null);
