@@ -56,9 +56,6 @@ public class LocalBase {
     private static function craft(dm:Object, recipe:int, count:int):Array {
         var pool:Array = [];
         var grade:int = recipe >= 16 ? 2 : (recipe >= 9 && recipe <= 13 ? 1 : 0);
-        var bag:Object = dm.playerData1Inventory;
-        var id:int = Math.max(1,int(dm.player1playerItemIDCounter));
-        for each (var old:Object in bag) id = Math.max(id, int(old.playerItemID)+1);
         for each (var it:Object in dm.itemsDB) {
             if (!it || it.itemID <= 0 || !it.type) continue;
             var t:String = it.type;
@@ -81,7 +78,7 @@ public class LocalBase {
         var result:Array = [];
         while (count-- > 0) {
             var pick:Object = pool[int(Math.random()*pool.length)];
-            result.push({itemID:pick.itemID,playerItemID:id++,power:pick.power,colorID:0});
+            result.push(pick.itemID);
         }
         return result;
     }
@@ -182,18 +179,18 @@ public class LocalBase {
         var oldTokens:Number=player.tokens;
         var bonus:Number=player.tokens_bonus;
         var supporter:Number=player.tokens_supporter;
-        var counter:Number=dm.player1playerItemIDCounter;
+        // Same inventory path as the local shop.
+        var holder:Object=dm.myPlayerData;
+        var length:int=holder.items.length;
+        var counter:uint=holder.playerItemIDCounter;
+        var oldNew:int=player.newItemsPurchased.length;
         var previous:Object=slots;
         var before:String=disk.data.snapshot;
-        var added:Array=[];
         try {
             player.gold-=cost;
             if (tokens) player.removeFromTokens(tokens);
-            for each (var item:Object in take) {
-                dm.player1playerItemIDCounter=item.playerItemID;
-                dm.addInventoryItem(1,dm.playerData1Inventory,item.itemID,0,dm.itemsDB[item.itemID].type,0,0,item.power);
-                added.push(item.playerItemID);
-            }
+            for each (var itemID:int in take)
+                dm.addPlayerItemDataToInventory(dm.player1PlayerID,itemID,0,0,0,0);
             slots=s;
             persist(now);
             try { dm.saveGuestData("base"); }
@@ -202,8 +199,10 @@ public class LocalBase {
             slots=previous;
             player.gold=oldGold;
             if (tokens) { player.tokens=oldTokens; player.tokens_bonus=bonus; player.tokens_supporter=supporter; }
-            for each (var index:int in added) delete dm.playerData1Inventory[index];
-            dm.player1playerItemIDCounter=counter;
+            holder.items.length=length;
+            holder.playerItemIDCounter=counter;
+            holder.updateExistingPlayerItemIDs();
+            player.newItemsPurchased.length=oldNew;
             disk.data.snapshot=before;
             disk.flush();
             throw err;
