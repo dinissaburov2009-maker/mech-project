@@ -159,8 +159,45 @@ def catalog():
     return records, mapping, {mapping[i] for i in max_ids}
 
 
+# Initial tier records only. One per chain and rarity, never all upgrade levels.
+# The factory descriptions and recorded recipe IDs define categories. Server
+# weights are NOT in ItemCache; callers retain the local uniform choice.
+BODY = {'torso', 'leg'}
+WEAPON = {'sideWeapon', 'topWeapon'}
+SPECIAL = {'drone', 'module', 'teleport', 'charge', 'harpoon'}
+EQUIPMENT = BODY | WEAPON | SPECIAL
+
+
+def drop_pools(rows):
+    starts = [r for r in rows if r['displayLevel'] == 1 and not r['isDeprecated']]
+    equip = [r for r in starts if r['type'] in EQUIPMENT]
+    if len({(r['chainID'],r['specialStatus']) for r in equip}) != len(equip):
+        raise ValueError('Duplicate initial tier in loot catalog')
+    def select(tiers, types=EQUIPMENT):
+        return sorted(r['itemID'] for r in equip if r['specialStatus'] in tiers and r['type'] in types)
+    free, premium = select({0,1}), select({2,3})
+    # Recipes 4/8/14 don't specify a rarity in the original text; keep the
+    # previous offline common-tier rule instead of inventing new probabilities.
+    groups = {
+        1:({0},EQUIPMENT), 2:({0,1},EQUIPMENT), 3:({0},EQUIPMENT),
+        4:({0},EQUIPMENT), 5:({0},BODY), 6:({0},WEAPON), 7:({0},SPECIAL),
+        8:({0},EQUIPMENT), 9:({1},EQUIPMENT), 10:({1,2},EQUIPMENT),
+        11:({1},BODY), 12:({1},WEAPON), 13:({1},SPECIAL), 14:({0},EQUIPMENT),
+        16:({2},EQUIPMENT), 17:({2},BODY), 18:({2},WEAPON), 19:({2},SPECIAL),
+        20:({2,3},EQUIPMENT),
+    }
+    factory = {recipe:select(tiers, types) for recipe,(tiers,types) in groups.items()}
+    factory[15] = sorted(r['itemID'] for r in starts if r['type']=='kit' and r['subType']=='power'
+                         and r['specialStatus'] in (0,1,2,3))
+    if not free or not premium or len(factory)!=20 or any(not v for v in factory.values()):
+        raise ValueError('Missing original loot pool')
+    return free, premium, [None]+[factory[i] for i in range(1,21)]
+
+
 def generate():
     rows, mapping, admin = catalog()
+    free, premium, factory = drop_pools(rows)
+    print("Original loot pools:",len(free),"free;",len(premium),"premium; factory", [len(p) for p in factory[1:]])
     encoded = base64.b64encode(zlib.compress(encode(rows), 9)).decode('ascii')
     chunks = [encoded[i:i+16000] for i in range(0, len(encoded), 16000)]
     print('Original ItemCache:',len(rows),'active levels;',len(admin),'ADMIN variants;',sum(k!=v for k,v in mapping.items()),'remapped IDs')
@@ -173,6 +210,14 @@ public class OfflineCatalog {
     private static var maxima:Object={};
     public static function has(id:int):Boolean { return maxima.hasOwnProperty(String(id)); }
     public static function imported(id:int):Boolean { return all.hasOwnProperty(String(id)); }
+    private static const FREE:Array="""+json.dumps(free)+""";
+    private static const PREMIUM:Array="""+json.dumps(premium)+""";
+    private static const FACTORY:Array="""+json.dumps(factory)+""";
+    public static function boxPool(free:Boolean):Array { return (free ? FREE : PREMIUM).concat(); }
+    public static function factoryPool(recipe:int):Array {
+        if (recipe<1 || recipe>=FACTORY.length) throw new Error("Unknown factory recipe "+recipe);
+        return FACTORY[recipe].concat();
+    }
     public static function install(db:Object):void {
         var loaderClass:Class=getDefinitionByName("net.battleMechsMulti.data.ItemDBLoader") as Class;
         var loader:Object=new loaderClass([""" + ','.join(map(json.dumps,chunks)) + """].join(""));
