@@ -35,12 +35,12 @@ Passed all original shop/factory pools and recipe checks.
 ADMIN tier counts: Counter({3: 217, 4: 206, 10: 206, 2: 138, 1: 72, 0: 39})
 Passed all original record, graphics, chains and stable-ID checks.
 == scripts/fix_admin_ui.py
-номер на экране: v47
+номер на экране: v48
 Stage17.1: missions 1458 min-only 7 box 21600
 Original loot pools: 111 free; 355 premium; factory [39, 111, 39, 39, 14, 14, 11, 39, 72, 210, 27, 24, 21, 39, 4, 138, 45, 59, 34, 355]
 Original ItemCache: 25261 active levels; 878 ADMIN variants; 924 remapped IDs
 Original boss loadouts: 58 enemy-only exact records: 113
-/home/runner/work/mech-project/mech-project/flex/admin.swf (707350 bytes)
+/home/runner/work/mech-project/mech-project/flex/admin.swf (707965 bytes)
 LocalHangar: buttons + local mech order
 LocalQuests: load + claim
 LocalShop: stock + catalog + paid + free
@@ -67,6 +67,8 @@ All 1458 compiled campaign power/difficulty rows and native lookup dispatch pass
 Original boss loadouts: 58 enemy-only exact records: 113
 Original boss loadouts: 58 enemy-only exact records: 113
 All 58 boss loadouts, 113 exact enemy-only records, loot separation and APK dispatch passed.
+== tests/test_quest_claims.py
+All 11 original local quest rewards; atomic guest marker, explicit reset retained, native popup guard verified.
 I: Using Apktool 3.0.3 on air.com.supermechs.superapp_7.628.4_7628004.3.apk with 4 threads
 I: Copying raw classes.dex...
 I: Copying raw classes2.dex...
@@ -83,8 +85,8 @@ I: Copying assets...
 I: Copying lib...
 I: Copying unknown files...
 пакет: air.com.supermechs.offline
-сборка: 47
-AIR asset cache uniqueappversionid: f129ffa9-305b-55cf-82f4-38d6f190cce6
+сборка: 48
+AIR asset cache uniqueappversionid: 961807e1-e0c7-5461-b911-8315bc6e0c43
 I: Using Apktool 3.0.3 on air.com.supermechs.superapp_7.628.4_7628004.3.apk with 4 threads
 I: Copying raw classes.dex...
 I: Copying raw classes2.dex...
@@ -106,10 +108,10 @@ Original non-ABC tags: 6880
 Original enemy-only item graphics: 113
 Original native libraries: 18
 Original window: {'renderMode': 'gpu', 'requestedDisplayResolution': 'high', 'content': 'bmmClientCC.swf', 'aspectRatio': 'landscape'} Offline window: {'renderMode': 'gpu', 'requestedDisplayResolution': 'high', 'content': 'bmmClientCC.swf', 'aspectRatio': 'landscape'}
-Verified compiled AIR cache uniqueappversionid: f129ffa9-305b-55cf-82f4-38d6f190cce6
-package: name='air.com.supermechs.offline' versionCode='7628051' versionName='7.628.4-47' platformBuildVersionName='13' platformBuildVersionCode='33' compileSdkVersion='33' compileSdkVersionCodename='13'
+Verified compiled AIR cache uniqueappversionid: 961807e1-e0c7-5461-b911-8315bc6e0c43
+package: name='air.com.supermechs.offline' versionCode='7628052' versionName='7.628.4-48' platformBuildVersionName='13' platformBuildVersionCode='33' compileSdkVersion='33' compileSdkVersionCodename='13'
 launchable-activity: name='air.com.supermechs.superapp.AIRAppEntry'  label='Mechs Offline' icon=''
 native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
--rw-r--r-- 1 runner runner 120450110 Dec 24 19:54 /tmp/apkbuild/mechs-offline.apk
+-rw-r--r-- 1 runner runner 120466494 Dec 24 20:12 /tmp/apkbuild/mechs-offline.apk
 APK ГОТОВ
 apk_exit=0
