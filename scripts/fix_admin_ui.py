@@ -10,35 +10,26 @@ def once(text, old, new):
     return text.replace(old, new)
 
 
-# Старое, что не выдаём (ITEMS_AUDIT.md): склады и киты пуль и ракет, тестовые и вражеские детали.
-OLD_ITEMS = r'''package {
-public class OldItems {
-    private static const RANGES:Array=[
-        [56,56],[58,64],[83,90],[247,250],[273,278],[295,300],[309,314],[426,431],[722,722],
-        [966,969],[976,978],[1086,1086],[1098,1098],[1101,1105],[1181,1181],
-        [292,294],[718,721],[914,919],[1090,1090],[23071,24721]];
-    public static function has(id:int):Boolean {
-        for each (var r:Array in RANGES) if (id>=r[0] && id<=r[1]) return true;
-        return false;
-    }
-}
-}
-'''
-
 src = Path('scripts/fix_admin.py').read_text(encoding='utf-8')
-# Боксы магазина и фабрика базы не выдают старое.
-src = once(src, 'if (!it || it.itemID<=0 || [', 'if (!it || (OfflineCatalog.imported(it.itemID) || OldItems.has(it.itemID)) || it.itemID<=0 || [')
-src = once(src, 'local.replace("__BASE_RULES__"',
-           'once(local, "if (!it || it.itemID <= 0 || !it.type) continue;", '
-           '"if (!it || (OfflineCatalog.imported(it.itemID) || (OldItems.has(it.itemID) && recipe!=15)) || it.itemID <= 0 || !it.type) continue;")'
-           '.replace("__BASE_RULES__"')
-src = once(src, 'Path(work + "/admin/LocalBase.as").write_text(',
-           'Path(work + "/admin/OldItems.as").write_text(OLD_ITEMS, encoding="utf-8")\n'
-           '    Path(work + "/admin/LocalBase.as").write_text(')
+# APK economy: exact initial-tier IDs, not the pre-v38 legacy pool.
+shop_start = src.index('            var pool:Array=[];\n            for each(var it:Object in data.itemsDB)')
+shop_end = src.index('            if (!pool.length)', shop_start)
+src = src[:shop_start] + '            var pool:Array=OfflineCatalog.boxPool(free);\n' + src[shop_end:]
+# Rewrite only the APK factory implementation. The web build keeps its
+# original --base-only implementation until its own catalog is migrated.
+src = once(src, 'local.replace("__BASE_RULES__"', 'apk_factory(local).replace("__BASE_RULES__"')
+
+def apk_factory(local):
+    first = local.index('        var pool:Array = [];', local.index('private static function craft('))
+    last = local.index('        check(pool.length>0,', first)
+    local = local[:first] + '        var pool:Array = OfflineCatalog.factoryPool(recipe);\n' + local[last:]
+    return once(local, 'var pick:Object = pool[int(Math.random()*pool.length)];\n            result.push(pick.itemID);',
+                'var pick:int = pool[int(Math.random()*pool.length)];\n            check(dm.itemsDB[pick]!=null, "missing original factory item");\n            result.push(pick);')
+
 ui = Path('scripts/AdminUI.as').read_text(encoding='utf-8')
 # put() принимает не только кнопки, но и текст.
 ui = ui.replace('put(c:Sprite,', 'put(c:DisplayObject,')
-# ADMIN lists original maximum-level variants; native IDs and drop balance stay separate.
+# ADMIN lists maximum-level variants; shop/factory use the initial tier.
 ui = once(ui, '"charge","hook"];', '"charge","harpoon"];')
 ui = once(ui, '"Прочие"', '"Божест."')
 ui = once(ui, 'if (!d || d.itemID<=0 ||', 'if (!d || !OfflineCatalog.has(d.itemID) ||')
@@ -48,14 +39,13 @@ ui = once(ui, 'c.addChild(name);', """c.addChild(name);
         else if (d.HPBase>0) stat+="  "+d.HPBase+" HP";
         c.addChild(label(stat,4,0,117,11,0xF5D17A));""")
 ui = once(ui, ' • нажми на карточку, чтобы получить', ' • ItemCache • нажми для выдачи')
-# The old fan-pack corrections must not overwrite exact cache records.
-src = once(src, 'if (!part || !part.fullName) continue;',
-           'if (!part || !part.fullName || OfflineCatalog.imported(part.itemID)) continue;')
 src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_catalog import generate
     Path(work + "/admin/OfflineCatalog.as").write_text(generate(), encoding="utf-8")
+    Path(work + "/admin/MechGraphics.as").write_text(Path("scripts/MechGraphics.as").read_text(encoding="utf-8"), encoding="utf-8")
     local = Path("scripts/LocalBase.as")""")
 src = once(src, '        if (op>=11', """        if (op==15) { OfflineCatalog.install(menu); return; }
         if (op==16) { saveLocal(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),"workshop"); return; }
+        if (op==17) { MechGraphics.prepare(menu); return; }
         if (op>=11""")
 src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     # Install before guest inventory deserialization, not on opening ADMIN.
@@ -72,8 +62,38 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
         raise ValueError('Workshop save branch changed')
     save = dispatch(16,0)
     replace_method(start,end,header,code.replace(queue,b'\x11'+len(save).to_bytes(3,'little')+save),rest)
+    # Preserve the selected stage quality. The offline client skips the
+    # original server profile settings, so start at the native HIGH default.
+    stage_set = b'\x60'+game.enc(1246)+b'\x66'+game.enc(3243)
+    qual_set = b'\x60'+game.enc(21169)+b'\x66'
+    quality = b'\x61'+game.enc(21168)
+    low = stage_set+qual_set+game.enc(21170)+quality
+    high = stage_set+qual_set+game.enc(22997)+quality
+    medium = stage_set+qual_set+game.enc(21758)+quality
+    low_string = stage_set+b'\x2c'+game.enc(game.string_ids(abc)['low'])+quality
+    for owner,name,patterns in [
+        ('BMClient','addedToStage',[(low,high,1)]),
+        ('BMExternalAssetsManager','finalizeAsset',[(low,b'\x02'*len(low),2)]),
+        ('BMDataManager','colorItemGrp',[(medium,b'\x02'*len(medium),1),(low_string,b'\x02'*len(low_string),1)]),
+    ]:
+        start,end,header,code,rest=method(owner,name)
+        for old,new,count in patterns:
+            if len(old)!=len(new) or code.count(old)!=count:
+                raise ValueError('Graphics quality anchor changed: '+owner+'.'+name)
+            code=code.replace(old,new)
+        replace_method(start,end,header,code,rest)
+    # Prepare the cached vector part on both synchronous and asynchronous
+    # native mech loading paths. Do not edit the existing build/animation code.
+    for name,param in [('initLoadItemGrp',0xd2),('itemGrpDoneLoading',0xd1)]:
+        start,end,header,code,rest=method('BMMechView',name)
+        if not code.startswith(b'\xd0\x30') or rest!=b'\x00':
+            raise ValueError('Mech load hook changed: '+name)
+        hd=b'\x60'+game.enc(cls)+b'\x24\x11'+bytes([param])+b'\x4f'+game.enc(cls+2)+b'\x02'
+        replace_method(start,end,header,code[:2]+hd+code[2:],rest)
+    print("MechGraphics: HIGH default, preserve stage quality, two mech load hooks")
     for start,end,body in sorted(edits,reverse=True):""")
 # Перехват скрытых ошибок игры (scripts/AdminErrors.as).
+ui = once(ui, 'if (!st) return;', 'if (!st) return; MechGraphics.apply(st);')
 ui = once(ui, 'st.addChild(button);',
           'st.addChild(button); watch(); if (toast && toast.parent) st.addChild(toast);')
 errors = Path('scripts/AdminErrors.as').read_text(encoding='utf-8')
@@ -87,8 +107,8 @@ start = src.index('    private var timer:Timer')
 end = src.index("\n'''\n\n\ndef compile_admin")
 src = src[:start] + ui + src[end:]
 exec(compile(src, 'scripts/fix_admin.py', 'exec'),
-     {'__name__': '__main__', 'once': once, 'OLD_ITEMS': OLD_ITEMS})
-print('старые предметы исключены из ADMIN, боксов и фабрики')
+     {'__name__': '__main__', 'once': once, 'apk_factory': apk_factory})
+print('ADMIN, магазин и фабрика используют ItemCache; старый пул не выдаётся')
 
 # Мастерская как в оригинале: возвращаем тела методов, изменённые patch_code.drop_fix
 # и patch_trace.py. Их нельзя просто не запускать: local_campaign.py сверяет отпечаток.
