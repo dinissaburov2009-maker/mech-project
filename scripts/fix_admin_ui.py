@@ -33,8 +33,13 @@ src = once(src, '    private static const QUESTS:String', """    public static f
         return OfflineBosses.boss(story,location,name,mode);
     }
     public static function bossColor(name:String):int { return OfflineBosses.color(name); }
-    public static function tryCampaignOpponent(dm:Object,id:Number,mech:int):Boolean { return OfflineOpponents.prepare(dm,id,mech); }
+    public static function tryCampaignOpponent(dm:Object,id:Number,mech:int):Boolean {
+        return LocalArenaMatch.wantsOpponent(dm,id,mech) ? LocalArenaMatch.prepareOpponent(dm,id,mech) : OfflineOpponents.prepare(dm,id,mech);
+    }
     public static function wrapLocalVS(screen:Object,callback:Function):Function { return LocalVS.wrap(screen,callback); }
+    public static function finishArenaLocal(screen:Object,result:String):Boolean { return LocalArenaMatch.finishLocally(screen,result); }
+    public static function returnArenaLobby(dm:Object):Boolean { return LocalArenaMatch.returnLobby(dm); }
+    public static function continueArenaResult(screen:Object):Boolean { return LocalArenaMatch.continueResult(screen); }
     private static const QUESTS:String""")
 
 ui = Path('scripts/AdminUI.as').read_text(encoding='utf-8')
@@ -55,6 +60,10 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     from offline_bosses import generate as generate_bosses
     Path(work + "/admin/OfflineBosses.as").write_text(generate_bosses(), encoding="utf-8")
     Path(work + "/admin/OfflineOpponents.as").write_text(Path("scripts/OfflineOpponents.as").read_text(encoding="utf-8"), encoding="utf-8")
+    Path(work + "/admin/LocalArena.as").write_text(Path("scripts/LocalArena.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalArenaGhost.as").write_text(Path("scripts/LocalArenaGhost.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalArenaMatch.as").write_text(Path("scripts/LocalArenaMatch.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalArenaGhostPanel.as").write_text(Path("scripts/LocalArenaGhostPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalVS.as").write_text(Path("scripts/LocalVS.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/MechGraphics.as").write_text(Path("scripts/MechGraphics.as").read_text(encoding="utf-8"), encoding="utf-8")
     local = Path("scripts/LocalBase.as")""")
@@ -68,6 +77,11 @@ src = once(src, '        if (op>=11', """        if (op==15) { OfflineCatalog.in
         if (op==19) { MechGraphics.smoothIcon(menu,Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().stagePointer); return; }
         if (op==20) { if (p) MechGraphics.refineColoredIcon(menu,Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().stagePointer); return; }
         if (op==21) { MechGraphics.apply(menu.stage); return; }
+        if (op==22) { LocalArena.enter(menu); return; }
+        if (op==23) { LocalArenaMatch.begin(menu); return; }
+        if (op==24) { LocalArenaMatch.prepare(menu,p); return; }
+        if (op==25) { LocalArenaMatch.showQuit(); return; }
+        if (op==26) { LocalArenaMatch.surrender(); return; }
         if (op>=11""")
 src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     # Install before guest inventory deserialization, not on opening ADMIN.
@@ -93,6 +107,51 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     if code.count(wait)!=1 or rest!=b'\x00' or names[8224][2]!='inventory_updateMechs' or names[11671][2]!='displayQuestionOrNotification':
         raise ValueError('Unexpected direct equip server wait')
     replace_method(start,end,header,code.replace(wait,dispatch(16,0)),rest)
+    # LAB only: use native Arena screen without official server login.
+    start,end,header,code,rest=method('BMScreenTransitionsManager','multiplayerLadderClicked')
+    if len(code)!=145 or names[16358][2]!='openMultiplayerLadderSub':
+        raise ValueError('Arena transition anchor changed')
+    replace_method(start,end,header,bytes.fromhex('d030d02768d17fd02768c37fd04f')+game.enc(16358)+b'\x00\x47',rest)
+    # The native screen has already initialized its artwork and handlers. Its
+    # refresh path asks missing online-only managers before reaching the end.
+    # Initialize only the local state and hide unavailable online controls.
+    start,end,header,code,rest=method('BMScreenMultiPlayerLadder','refreshScreen')
+    if len(code)!=1023 or not code.endswith(b'\x47'): raise ValueError('Arena screen anchor changed')
+    # Keep the original one-time language setup and button HIT handlers.
+    # The next native call starts the online winning-wall/skills/lobby path.
+    prefix=code[:code.index(bytes.fromhex('d04ff35f00'))]
+    assert prefix.startswith(bytes.fromhex('d030d066b15f12ca0200')) and prefix.endswith(bytes.fromhex('d04fc35f00'))
+    prefix=prefix+bytes.fromhex('d02768b15f')  # _firstRefresh=false
+    prefix=prefix[:7]+(len(prefix)-10).to_bytes(3,'little',signed=True)+prefix[10:]
+    replace_method(start,end,header,prefix+dispatch(22,0)+b'\x47',b'\x00')
+    start,end,header,code,rest=method('BMScreenMultiPlayerLadder','refreshPlayersInLobbyText')
+    replace_method(start,end,header,b'\xd0\x30\x47',b'\x00')
+    start,end,header,code,rest=method('BMScreenMultiPlayerLadder','onEnterFrameTrigger')
+    replace_method(start,end,header,b'\xd0\x30\x47',b'\x00')
+    start,end,header,code,rest=method('BMScreenMultiPlayerLadder','searchForBattleClicked')
+    replace_method(start,end,header,b'\xd0\x30'+dispatch(23,0)+b'\x47',rest)
+    # Do not open network replay banners from this local lobby.
+    start,end,header,code,rest=method('BMScreenMultiPlayerLadder','refreshSpecialOffers')
+    replace_method(start,end,header,b'\xd0\x30\x47',b'\x00')
+    # Stage local opponent data before native createPlayerData deserializes it.
+    start,end,header,code,rest=method('BMDataManager','createPlayerData')
+    pre=b'\x60'+game.enc(cls)+b'\x24\x18\xd0\xd1\x4f'+game.enc(cls+2)+b'\x03'
+    assert code.startswith(b'\xd0\x30')
+    replace_method(start,end,header,code[:2]+pre+code[2:],rest)
+    # Keep native quit confirmation and cleanup. Arena only exposes quit
+    # because the underlying local engine labels its game type tutorial-PVE.
+    start,end,header,code,rest=method('BMScreenBattle','enableTopInterfaceButtons')
+    assert code.endswith(b'\x47')
+    replace_method(start,end,header,code[:-1]+dispatch(25,0)+b'\x47',rest)
+    start,end,header,code,rest=method('BMScreenBattle','surrenderSuccess')
+    assert code.startswith(b'\xd0\x30')
+    replace_method(start,end,header,code[:2]+dispatch(26,0)+code[2:],rest)
+    # AIR ships generalLibraryExt.swf in the APK. The mobile after-init
+    # path instead tries an HTTP URL, unavailable in the offline package.
+    # Use the original local pre-init asset chain, same path as generalLibrary.
+    start,end,header,code,rest=method('BMExternalAssetsManager','shouldLoadGeneralLibraryExtensionAfterInit')
+    assert code==bytes.fromhex('d0302648') and rest==b'\x00'
+    replace_method(start,end,header,bytes.fromhex('d0302748'),rest)
     # Keep the native graphics setting effective after new assets load.
     # Only remove the permanent LOW assignment: the original temporary
     # low/medium draw operations and all bitmap caches remain untouched.
@@ -317,6 +376,17 @@ def no_late_tutorial_grants(code):
     guard=bytes.fromhex('608e2b46b54300')+game.jump(len(clear),0x11)+clear
     return code[:2]+guard+code[2:]
 rewrite('BMScreenBattle','cleanBattle',no_late_tutorial_grants)
+
+
+assert [names[admin+i][2] for i in [9,10]]==['finishArenaLocal','returnArenaLobby']
+assert names[10503][2]=='_battleResult'
+finish=b'\x60'+game.enc(admin)+b'\xd0\xd0\x66'+game.enc(10503)+b'\x46'+game.enc(admin+9)+b'\x02\x12\x01\x00\x00\x47'
+rewrite('BMScreenBattle','finishBattleVSComputerLocally',lambda code:code[:2]+finish+code[2:])
+ret=b'\x60'+game.enc(admin)+b'\xd0\x46'+game.enc(admin+10)+b'\x01\x12\x01\x00\x00\x47'
+rewrite('BMDataManager','battle_afterBattleFunctions',lambda code:code[:2]+ret+code[2:])
+assert names[admin+11][2]=='continueArenaResult'
+continue_local=b'\x60'+game.enc(admin)+b'\xd0\x46'+game.enc(admin+11)+b'\x01\x12\x01\x00\x00\x47'
+rewrite('BMScreenBattleResult','doContinue',lambda code:code[:2]+continue_local+code[2:])
 
 for first, last, body in sorted(edits, reverse=True):
     abc = abc[:first] + body + abc[last:]

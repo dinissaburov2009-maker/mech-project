@@ -74,7 +74,7 @@ def add_names(abc):
 
     names = parse(abc)[0]
     public = next(v[1] for v in names.values() if v[0] == 7 and v[2] == 'JSON')
-    new_strings = [b'MechAdmin', b'start', b'localBase', b'campaignValue', b'campaignBoss', b'bossColor', b'consumeQuestReward', b'tryCampaignOpponent', b'wrapLocalVS']
+    new_strings = [b'MechAdmin', b'start', b'localBase', b'campaignValue', b'campaignBoss', b'bossColor', b'consumeQuestReward', b'tryCampaignOpponent', b'wrapLocalVS', b'finishArenaLocal', b'returnArenaLobby', b'continueArenaResult']
     added_s = b''.join(enc(len(s)) + s for s in new_strings)
     added_m = b''.join(b'\x07' + enc(public) + enc(strings + i)
                        for i in range(len(new_strings)))

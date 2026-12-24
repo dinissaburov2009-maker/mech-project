@@ -98,6 +98,7 @@ echo "== tests/test_opponent_generator.py"
 python3 tests/test_opponent_generator.py out/patched.swf
 echo "== tests/test_vs_watchdog.py"
 python3 tests/test_vs_watchdog.py out/patched.swf
+python3 tests/test_arena_local.py out/patched.swf
 echo "== tests/test_box_atomic.py"
 python3 tests/test_box_atomic.py
 echo "== tests/test_base_atomic.py"

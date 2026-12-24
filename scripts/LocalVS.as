@@ -14,7 +14,7 @@ public class LocalVS {
     public static var status:String="VS idle";
     public static function wrap(screen:Object,callback:Function):Function {
         var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
-        if(!callback || dm.battleType!="mission" || dm.player1PlayerID!=dm.LOCAL_PLAYER_ID ||
+        if(!callback || (dm.battleType!="mission" && !(dm.battleType=="regular" && LocalArenaMatch.active)) || dm.player1PlayerID!=dm.LOCAL_PLAYER_ID ||
            dm.player2PlayerID!=dm.LOCAL_OPPONENT_ID || dm.raidData.isRaidInProgress()) return callback;
         var screens:Object=Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance();
         var sm:Object=getDefinitionByName(PKG+"BMScreensManager");
@@ -34,7 +34,7 @@ public class LocalVS {
             try {
                 if(pending[screen]!==state || !screen.parent || screens.screenVS!==screen ||
                    !screens.isScreenOpened(sm.SCR_VS) || screens.isScreenOpened(sm.SCR_BATTLE) ||
-                   dm.battleType!="mission" || dm.player1PlayerID!=dm.LOCAL_PLAYER_ID ||
+                   (dm.battleType!="mission" && !(dm.battleType=="regular" && LocalArenaMatch.active)) || dm.player1PlayerID!=dm.LOCAL_PLAYER_ID ||
                    dm.player2PlayerID!=dm.LOCAL_OPPONENT_ID || dm.raidData.isRaidInProgress()) {
                     state.done=true;delete pending[screen];return;
                 }

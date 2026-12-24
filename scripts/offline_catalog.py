@@ -218,6 +218,9 @@ public class OfflineCatalog {
     private static var maxima:Object={};
     public static function has(id:int):Boolean { return maxima.hasOwnProperty(String(id)); }
     public static function imported(id:int):Boolean { return all.hasOwnProperty(String(id)); }
+    // Native starter IDs remain valid for existing local profiles, but do not enter loot.
+    private static const NATIVE:Array="""+json.dumps(sorted(native_ids()))+""";
+    public static function nativeItem(id:int):Boolean { return NATIVE.indexOf(id)>=0; }
     private static const FREE:Array="""+json.dumps(free)+""";
     private static const PREMIUM:Array="""+json.dumps(premium)+""";
     private static const EPIC:Array="""+json.dumps(epic)+""";
