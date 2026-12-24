@@ -27,10 +27,10 @@ public class OldItems {
 
 src = Path('scripts/fix_admin.py').read_text(encoding='utf-8')
 # Боксы магазина и фабрика базы не выдают старое.
-src = once(src, 'if (!it || it.itemID<=0 || [', 'if (!it || (OfflineCatalog.has(it.itemID) || OldItems.has(it.itemID)) || it.itemID<=0 || [')
+src = once(src, 'if (!it || it.itemID<=0 || [', 'if (!it || (OfflineCatalog.imported(it.itemID) || OldItems.has(it.itemID)) || it.itemID<=0 || [')
 src = once(src, 'local.replace("__BASE_RULES__"',
            'once(local, "if (!it || it.itemID <= 0 || !it.type) continue;", '
-           '"if (!it || (OfflineCatalog.has(it.itemID) || (OldItems.has(it.itemID) && recipe!=15)) || it.itemID <= 0 || !it.type) continue;")'
+           '"if (!it || (OfflineCatalog.imported(it.itemID) || (OldItems.has(it.itemID) && recipe!=15)) || it.itemID <= 0 || !it.type) continue;")'
            '.replace("__BASE_RULES__"')
 src = once(src, 'Path(work + "/admin/LocalBase.as").write_text(',
            'Path(work + "/admin/OldItems.as").write_text(OLD_ITEMS, encoding="utf-8")\n'
@@ -38,17 +38,19 @@ src = once(src, 'Path(work + "/admin/LocalBase.as").write_text(',
 ui = Path('scripts/AdminUI.as').read_text(encoding='utf-8')
 # put() принимает не только кнопки, но и текст.
 ui = ui.replace('put(c:Sprite,', 'put(c:DisplayObject,')
-# ADMIN gets its own max-tier variants. Native IDs and drop balance stay separate.
+# ADMIN lists original maximum-level variants; native IDs and drop balance stay separate.
 ui = once(ui, '"charge","hook"];', '"charge","harpoon"];')
 ui = once(ui, '"Прочие"', '"Божест."')
 ui = once(ui, 'if (!d || d.itemID<=0 ||', 'if (!d || !OfflineCatalog.has(d.itemID) ||')
-ui = once(ui, 'String(d.fullName),4,112', '(OfflineCatalog.exact(d.itemID)?"":"≈ ")+String(d.fullName),4,112')
 ui = once(ui, 'c.addChild(name);', """c.addChild(name);
         var stat:String=d.weight+" кг";
         if (d.damageBase>0) stat+="  "+d.damageBase+"–"+(d.damageBase+d.damageAddon);
         else if (d.HPBase>0) stat+="  "+d.HPBase+" HP";
         c.addChild(label(stat,4,0,117,11,0xF5D17A));""")
-ui = once(ui, ' • нажми на карточку, чтобы получить', ' • ≈ вид не подтверждён • нажми для выдачи')
+ui = once(ui, ' • нажми на карточку, чтобы получить', ' • ItemCache • нажми для выдачи')
+# The old fan-pack corrections must not overwrite exact cache records.
+src = once(src, 'if (!part || !part.fullName) continue;',
+           'if (!part || !part.fullName || OfflineCatalog.imported(part.itemID)) continue;')
 src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_catalog import generate
     Path(work + "/admin/OfflineCatalog.as").write_text(generate(), encoding="utf-8")
     local = Path("scripts/LocalBase.as")""")
