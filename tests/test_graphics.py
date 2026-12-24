@@ -97,7 +97,18 @@ for screen,positions,locals_ in [
 medium=b'\x60'+game.enc(1246)+b'\x66'+game.enc(3243)+b'\x60'+game.enc(21169)+b'\x66'+game.enc(21758)+b'\x61'+game.enc(21168)
 old,_=code(original,'BMDataManager','colorItemGrp')
 assert old.count(medium)==1
-verify('BMDataManager','colorItemGrp',[(old.index(medium),medium,b'\x02'*len(medium))])
+native_cache=bytes.fromhex('d1d16691aa014f91960101d12cd6b9025d8198014a819801006193a901d12661b1a301')
+assert old.count(native_cache)==1
+expected=old.replace(medium,b'\x02'*len(medium))
+at=expected.index(native_cache)
+refine=b'\x60'+game.enc(cls)+b'\x24\x14\xd1\xd3\x4f'+game.enc(cls+2)+b'\x03'
+tail=native_cache+refine
+patched_color,patched_rest=code(patched,'BMDataManager','colorItemGrp')
+assert patched_rest==b'\x00'
+assert patched_color==(
+    expected[:at]+bytes([0x10])+(len(expected)-at-4).to_bytes(3,'little',signed=True)+
+    b'\x09'+b'\x02'*(len(native_cache)-5)+expected[at+len(native_cache):]+tail+
+    bytes([0x10])+(at+4-len(expected)-len(tail)-4).to_bytes(3,'little',signed=True))
 assert old.count(low)==0  # colorItemGrp uses the original literal "low", not StageQuality.LOW
 fallback=bytes.fromhex('60de0966ab192ca8c00261b0a501')
 assert fallback in code(patched,'BMDataManager','colorItemGrp')[0]
@@ -144,5 +155,10 @@ helper=Path('scripts/MechGraphics.as').read_text()
 wrapper=Path('scripts/fix_admin_ui.py').read_text()
 assert 'p>0 && a>0' in wrapper
 assert '["cacheAsBitmapMatrix"]=null' in helper and 'Bitmap(value).smoothing=true' in helper
-assert 'new Matrix(' not in helper and 'MechGraphics.title' not in Path('scripts/AdminUI.as').read_text()
-print('Native quality SWF checks passed: original settings, 6 UI coloring calls, thumbnail-only cache, original mech loading and LOW color branch retained.')
+assert 'if (p) MechGraphics.refineColoredIcon' in wrapper
+assert 'replacement.drawWithQuality(part,new Matrix(d,0,0,d),null,null,null,true,StageQuality.BEST)' in helper
+assert 'Event.ADDED_TO_STAGE' in helper and 'st.fullScreenWidth/st.stageWidth' in helper
+assert 'bitmap.width=w;' in helper and 'bitmap.height=h;' in helper
+assert 'if (!high(st)' in helper
+assert 'MechGraphics.title' not in Path('scripts/AdminUI.as').read_text()
+print('Native quality SWF checks passed: original settings, 6 UI coloring calls, native GPU icon draw refinement, thumbnail-only cache, original mech loading and LOW color branch retained.')

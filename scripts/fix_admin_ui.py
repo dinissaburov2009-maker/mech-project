@@ -51,6 +51,7 @@ src = once(src, '        if (op>=11', """        if (op==15) { OfflineCatalog.in
             return;
         }
         if (op==19) { MechGraphics.smoothIcon(menu,Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().stagePointer); return; }
+        if (op==20) { if (p) MechGraphics.refineColoredIcon(menu,Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().stagePointer); return; }
         if (op>=11""")
 src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     # Install before guest inventory deserialization, not on opening ADMIN.
@@ -124,7 +125,19 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     start,end,header,code,rest=method('BMDataManager','colorItemGrp')
     medium=b'\x60'+game.enc(1246)+b'\x66'+game.enc(3243)+b'\x60'+game.enc(21169)+b'\x66'+game.enc(21758)+b'\x61'+game.enc(21168)
     if code.count(medium)!=1: raise ValueError('Native icon quality branch changed')
-    replace_method(start,end,header,code.replace(medium,b'\x02'*len(medium)),rest)
+    code=code.replace(medium,b'\x02'*len(medium))
+    # The mobile color branch creates its own gpuImage AFTER thumbnail init.
+    # Run HIGH refinement after native addChild/cache assignment, while all
+    # native color/camo layers are still present. No full-mech false calls.
+    native_cache=bytes.fromhex('d1d16691aa014f91960101d12cd6b9025d8198014a819801006193a901d12661b1a301')
+    if code.count(native_cache)!=1 or rest!=b'\x00':
+        raise ValueError('Native colored thumbnail GPU cache changed')
+    at=code.index(native_cache); resume=at+4
+    refine=b'\x60'+game.enc(cls)+b'\x24\x14\xd1\xd3\x4f'+game.enc(cls+2)+b'\x03'
+    tail=native_cache+refine
+    code=(code[:at]+game.pad(game.jump(len(code)-resume)+b'\x09',len(native_cache))+
+          code[at+len(native_cache):]+tail+game.jump(resume-len(code)-len(tail)-4))
+    replace_method(start,end,header,code,rest)
 
     # Replace each straight-line icon color call with the original call
     # plus its optional true argument. Redirect to a labelled tail, so
