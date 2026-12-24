@@ -137,6 +137,14 @@ class Guarded:
 def patch(abc):
     data = recorded()
     settings = data['general']['generalSettings']
+    # Official campaign changes to server-side battles at level 150.
+    # This project has no server: keep the original local battle path at every
+    # supported player level, without changing raid/clan requirements.
+    requirements=json.loads(settings['pveOnServerRequirements'])
+    if requirements['minXPLevelForCampaign']!=150:
+        raise ValueError('Review captured campaign server threshold')
+    requirements['minXPLevelForCampaign']=2147483647
+    settings['pveOnServerRequirements']=json.dumps(requirements,separators=(',',':'))
     loader, argc = loader_method()
     labels = ['pointers', 'general', 'gacha', 'tokens', 'quests', 'base', 'raid', 'bosses', 'start']
     texts = {'data': json.dumps(data, separators=(',', ':')),

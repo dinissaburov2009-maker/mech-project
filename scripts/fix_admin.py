@@ -74,6 +74,17 @@ public class MechAdmin extends Sprite {
     private static const QUESTS:String = __LOCAL_QUESTS__;
     private static var questDisk:SharedObject;
     private static var syncing:Boolean;
+    private static var prepaidQuest:Object;
+    // Native display reward may animate after the guest balance has already
+    // been atomically saved. Skip exactly the one precredited quest reward.
+    public static function consumeQuestReward(owner:Object,row:Object):Boolean {
+        if (!prepaidQuest || !row || row.type!=prepaidQuest.type || row.amount!=prepaidQuest.amount) return false;
+        var screens:Object=Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance();
+        if (screens.screenDisplayReward!==owner || (prepaidQuest.owner && prepaidQuest.owner!==owner)) return false;
+        prepaidQuest=null;
+        if (screens.screenTopBar) screens.screenTopBar.refreshScreen(false,true);
+        return true;
+    }
     private static function saveLocal(data:Object,reason:String):void {
         try { data.saveGuestData(reason); }
         catch (arity:ArgumentError) { data.saveGuestData(); }
@@ -94,6 +105,12 @@ public class MechAdmin extends Sprite {
                 d.lastCount=count; d.lastItems=items;
                 delete d.paid[1]; delete d.paid[3];
                 delete d.seen[1]; delete d.seen[3];
+            }
+            // The guest save is authoritative for completed claims, even if
+            // the app stopped before the separate quest-counter store flushed.
+            var confirmed:Object=data.guestSharedObject.data.mechQuestClaims;
+            if (confirmed) for (var claimKey:String in confirmed) {
+                if (confirmed[claimKey]==-1 || confirmed[claimKey]==d.day) d.paid[claimKey]=true;
             }
             d.wins+=Math.max(0,count-d.lastCount);
             d.items+=Math.max(0,items-d.lastItems);
@@ -131,14 +148,36 @@ public class MechAdmin extends Sprite {
             if (claim) {
                 var player:Object=q.getPlayerQuest(claim);
                 if (player && player.isReadyToClaim && !d.paid[claim]) {
-                    d.paid[claim]=true;
-                    if (questDisk.flush()!="flushed") {
-                        delete d.paid[claim];
-                        throw new Error("Quest storage");
+                    var reward:Object=q.getQuest(claim).reward;
+                    // The captured local quests have exactly one currency reward.
+                    if (!reward || (reward.gold>0)==(reward.tokens>0) || reward.xp || reward.items.length || reward.boxes.length)
+                        throw new Error("Unsupported local quest reward");
+                    var oldGold:Number=profile.gold, oldTokens:Number=profile.tokens, oldBonus:Number=profile.tokens_bonus;
+                    var prior:Object=data.guestSharedObject.data.mechQuestClaims;
+                    var marks:Object=prior ? JSON.parse(JSON.stringify(prior)) : {};
+                    marks[claim]=rules[claim].type==1 ? d.day : -1;
+                    try {
+                        profile.gold+=reward.gold;
+                        profile.tokens+=reward.tokens;
+                        profile.tokens_bonus+=reward.tokens;
+                        data.guestSharedObject.data.mechQuestClaims=marks;
+                        saveLocal(data,"quests-prepaid");
+                        if (data.guestSharedObject.flush()!="flushed" || data.guestSharedObject.data.profile.gold!=profile.gold ||
+                            data.guestSharedObject.data.profile.tokens!=profile.tokens) throw new Error("Quest guest storage");
+                    } catch (failure:Error) {
+                        profile.gold=oldGold; profile.tokens=oldTokens; profile.tokens_bonus=oldBonus;
+                        data.guestSharedObject.data.mechQuestClaims=prior;
+                        saveLocal(data,"quests-rollback");
+                        throw failure;
                     }
-                    // onClaimReward calls giveRewardPopup which credits the profile.
-                    try { q.onClaimReward(claim,q.getQuest(claim).reward); }
-                    finally { saveLocal(data,"quests"); }
+                    d.paid[claim]=true;
+                    // The native popup only animates this already credited amount.
+                    prepaidQuest={type:reward.gold>0 ? "gold" : "tokens", amount:reward.gold>0 ? reward.gold : reward.tokens};
+                    try {
+                        q.onClaimReward(claim,reward);
+                        if (prepaidQuest) prepaidQuest.owner=Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().screenDisplayReward;
+                    } catch (uiFailure:Error) { prepaidQuest=null; trace("Quest reward popup",uiFailure.message); }
+                    questDisk.flush();
                 } else q.onQuestDataUpdated();
             } else {
                 q.onQuestDataUpdated();
@@ -766,6 +805,28 @@ def hook(abc):
     start,end,header,code,rest = method(shop,'tryClaimFreeBox')
     replace_method(start,end,header,b'\xd0\x30'+dispatch(13,0)+b'\x21\x48',b'\x00')
     print("LocalShop: stock + catalog + paid + free")
+    # Offline player already has the guest save. Suppress only the automatic
+    # world-map registration notice, not the explicit user account screen.
+    start,end,header,code,rest=method('BMDataManager','isNeedToSaveProgress')
+    if rest!=b'\x00' or not code.startswith(b'\xd0\x30'):
+        raise ValueError('Unexpected save progress notice')
+    replace_method(start,end,header,b'\xd0\x30\x27\x48',rest)
+    # Native saveGuestData used to clear/flush the whole SOL before writing
+    # the new snapshot. Keep the existing root fields and flush the new data
+    # once; explicit resetGuestSharedObject remains unchanged.
+    start,end,header,code,rest=method('BMDataManager','saveGuestData')
+    reset=bytes.fromhex('d02cbc3c4fd63a01')
+    if code.count(reset)!=1 or names[7510][2]!='resetGuestSharedObject':
+        raise ValueError('Unexpected guest clear before save')
+    replace_method(start,end,header,code.replace(reset,b'\x02'*len(reset)),rest)
+    # Native currency reward animation runs AFTER the saved claim. Preserve
+    # its original body for all other rewards, skipping just the prepaid one.
+    start,end,header,code,rest=method('BMScreenDisplayReward','addRewardToProfile')
+    loot=bytes.fromhex('d066e773d066e97366f0bd01')
+    if code.count(loot)<2 or rest!=b'\x00' or names[14823][2]!='_lootData' or names[14825][2]!='_lootSlot' or names[cls+6][2]!='consumeQuestReward':
+        raise ValueError('Unexpected native reward animation')
+    guard=b'\x60'+game.enc(cls)+b'\xd0'+loot+b'\x46'+game.enc(cls+6)+b'\x02\x12\x01\x00\x00\x47'
+    replace_method(start,end,header,code[:2]+guard+code[2:],rest)
     for start,end,body in sorted(edits,reverse=True):
         abc = abc[:start]+body+abc[end:]
     print("LocalBase: menu +",len(actions),"actions")
