@@ -1,0 +1,879 @@
+﻿Имя в кэше;Имя v37;Тип;Редкость;Уровней;Цепочка;ID на максимуме;Следующий ID (-1 конец);Графика в кэше;Графика v37;Проверка графики по коду;Анимация в кэше;Анимация v37;Расхождения полей на максимуме (v37 → кэш, без пересчёта механик)
+Abomination;Abomination;sideWeapon;Легендарная;40;17431;17470;17471;sideSuperRocketLauncher2D;sideSuperBlaster2D;Расхождение;rocketBarrage1;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 8, costEnergy 19 → 12, costHeat 44 → 28
+Abomination;Abomination;sideWeapon;Мифическая;50;17431;17520;31917;sideSuperRocketLauncher2E;sideSuperBlaster2E;Расхождение;rocketBarrage1;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 12
+Abomination;Abomination;sideWeapon;Божественная;1;17431;31917;-1;sideSuperRocketLauncher2E;sideSuperBlaster2E;Расхождение;rocketBarrage1;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 12
+Advanced Repulser;Advanced Repulser;sideWeapon;Легендарная;40;25164;25203;25204;topSuperPusher1D;sideSuperMachineGun1D;Расхождение;bulletCharge1;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3
+Advanced Repulser;Advanced Repulser;sideWeapon;Мифическая;50;25164;25253;31932;topSuperPusher1E;sideSuperMachineGun1E;Расхождение;bulletCharge1;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3
+Advanced Repulser;Advanced Repulser;sideWeapon;Божественная;1;25164;31932;-1;topSuperPusher1E;sideSuperMachineGun1E;Расхождение;bulletCharge1;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3
+Advanced Teleporter;Advanced Teleporter;teleport;Легендарная;40;10061;10100;10101;superTeleportBase3D;superTeleportBase3D;Совпадает;;;rangeAddon 0 → 1
+Advanced Teleporter;Advanced Teleporter;teleport;Мифическая;50;10061;10150;31842;superTeleportBase3E;superTeleportBase3E;Совпадает;;;rangeAddon 0 → 1
+Advanced Teleporter;Advanced Teleporter;teleport;Божественная;1;10061;31842;-1;superTeleportBase3E;superTeleportBase3E;Совпадает;;;rangeAddon 0 → 1
+Anguish;Anguish;drone;Легендарная;40;14921;14960;14961;droneRegenDamage3D;superDroneBasic3D;Расхождение;laser1;laser1;rangeAddon 0 → 999, damageEnergyAddon 0 → 5
+Anguish;Anguish;drone;Мифическая;50;14921;15010;31888;droneRegenDamage3E;superDroneBasic3E;Расхождение;laser1;laser1;rangeAddon 0 → 999, damageEnergyAddon 0 → 10
+Anguish;Anguish;drone;Божественная;1;14921;31888;-1;droneRegenDamage3E;superDroneBasic3E;Расхождение;laser1;laser1;rangeAddon 0 → 999, damageEnergyAddon 0 → 10
+Annihilation;Annihilation;sideWeapon;Эпическая;30;16961;16990;16991;sideSuperMachineGun1C;sideSuperMachineGun1C;Совпадает;machineGun1;bullet1;rangeBase 1 → 0, rangeAddon 1 → 2, resist1 0 → 5
+Annihilation;Annihilation;sideWeapon;Легендарная;40;16961;17030;17031;sideSuperMachineGun1D;sideSuperMachineGun1D;Совпадает;machineGun1;bullet1;rangeBase 1 → 0, rangeAddon 1 → 2, resist1 0 → 9
+Annihilation;Annihilation;sideWeapon;Мифическая;50;16961;17080;31914;sideSuperMachineGun1E;sideSuperMachineGun1E;Совпадает;machineGun1;bullet1;rangeBase 1 → 0, rangeAddon 1 → 2, resist1 0 → 15
+Annihilation;Annihilation;sideWeapon;Божественная;1;16961;31914;-1;sideSuperMachineGun1E;sideSuperMachineGun1E;Совпадает;machineGun1;bullet1;rangeBase 1 → 0, rangeAddon 1 → 2, resist1 0 → 15
+Anubis;;torso;Редкая;20;22461;22480;22481;torso80B;;Нет в ADMIN;;;
+Anubis;;torso;Эпическая;30;22461;22510;22511;torso80C;;Нет в ADMIN;;;
+Anubis;;torso;Легендарная;40;22461;22550;-1;torso80D;;Нет в ADMIN;;;
+Archimonde;Archimonde;torso;Легендарная;40;20891;20930;20931;torso67D;torso62D;Расхождение;;;
+Archimonde;Archimonde;torso;Мифическая;50;20891;20980;31984;torso67E;torso62E;Расхождение;;;
+Archimonde;Archimonde;torso;Божественная;1;20891;31984;-1;torso67E;torso62E;Расхождение;;;
+Armor Annihilator;Armor Annihilator;sideWeapon;Легендарная;40;25394;25433;25434;sideSuperResistanceBreaker1D;sideSuperMachineGun1D;Расхождение;bullet3;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 30
+Armor Annihilator;Armor Annihilator;sideWeapon;Мифическая;50;25394;25483;31933;sideSuperResistanceBreaker1E;sideSuperMachineGun1E;Расхождение;bullet3;bullet1;damageBase 39 → 41, damageAddon 13 → 14, rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 50
+Armor Annihilator;Armor Annihilator;sideWeapon;Божественная;1;25394;31933;-1;sideSuperResistanceBreaker1E;sideSuperMachineGun1E;Расхождение;bullet3;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 50
+Armor Destroyer;;sideWeapon;Редкая;20;25344;25363;25364;sideResistanceBreaker1B;;Нет в ADMIN;bullet3;;
+Armor Destroyer;;sideWeapon;Эпическая;30;25344;25393;-1;sideResistanceBreaker1C;;Нет в ADMIN;bullet3;;
+Arnold;;sideWeapon;Редкая;20;18331;18350;18351;sideBulletCannon1B;;Нет в ADMIN;bullet1;;
+Arnold;;sideWeapon;Эпическая;30;18331;18380;-1;sideBulletCannon1C;;Нет в ADMIN;bullet2;;
+Ash Creator;Ash Creator;sideWeapon;Легендарная;40;16391;16430;16431;sideSuperFlameThrower3D;sideSuperBlaster3D;Расхождение;flame2;laser1;rangeBase 1 → 0, rangeAddon 1 → 2, damageEnergyBase 0 → 24
+Ash Creator;Ash Creator;sideWeapon;Мифическая;50;16391;16480;31910;sideSuperFlameThrower3E;sideSuperBlaster3E;Расхождение;flame2;laser1;rangeBase 1 → 0, rangeAddon 1 → 2, damageEnergyBase 0 → 48
+Ash Creator;Ash Creator;sideWeapon;Божественная;1;16391;31910;-1;sideSuperFlameThrower3E;sideSuperBlaster3E;Расхождение;flame2;laser1;rangeBase 1 → 0, rangeAddon 1 → 2, damageEnergyBase 0 → 48
+Avenger;Avenger;torso;Эпическая;30;20981;21010;21011;torso82C;torso62C;Расхождение;;;
+Avenger;Avenger;torso;Легендарная;40;20981;21050;21051;torso82D;torso62D;Расхождение;;;
+Avenger;Avenger;torso;Мифическая;50;20981;21100;31985;torso82E;torso62E;Расхождение;;;
+Avenger;Avenger;torso;Божественная;1;20981;31985;-1;torso82E;torso62E;Расхождение;;;
+BackBreaker;BackBreaker;sideWeapon;Эпическая;30;16061;16090;16091;sideAxe1D;sideSuperMachineGun1C;Расхождение;sword1;bullet1;rangeBase 1 → 0, rangeAddon 0 → 1, damageHeatAddon 0 → 2, damageEnergyAddon 0 → 2
+BackBreaker;BackBreaker;sideWeapon;Легендарная;40;16061;16130;16131;sideAxe1D;sideSuperMachineGun1D;Расхождение;sword1;bullet1;rangeBase 1 → 0, rangeAddon 0 → 1, damageHeatAddon 0 → 5, damageEnergyAddon 0 → 5
+BackBreaker;BackBreaker;sideWeapon;Мифическая;50;16061;16180;31908;sideAxe1E;sideSuperMachineGun1E;Расхождение;sword1;bullet1;rangeBase 1 → 0, rangeAddon 0 → 1, damageHeatAddon 0 → 8, damageEnergyAddon 0 → 8
+BackBreaker;BackBreaker;sideWeapon;Божественная;1;16061;31908;-1;sideAxe1E;sideSuperMachineGun1E;Расхождение;sword1;bullet1;rangeBase 1 → 0, rangeAddon 0 → 1, damageHeatAddon 0 → 8, damageEnergyAddon 0 → 8
+Backstabber;Backstabber;drone;Легендарная;40;27286;27325;27326;dronePull1D;superDroneBasic1D;Расхождение;grenadePull1;heat1;rangeAddon 0 → 999
+Backstabber;Backstabber;drone;Мифическая;50;27286;27375;31892;dronePull1E;superDroneBasic1E;Расхождение;grenadePull1;heat1;rangeAddon 0 → 999
+Backstabber;Backstabber;drone;Божественная;1;27286;31892;-1;dronePull1E;superDroneBasic1E;Расхождение;grenadePull1;heat1;rangeAddon 0 → 999
+Backstabbing Guardian;Backstabbing Guardian;drone;Легендарная;40;33374;33413;33414;droneDamageSelfB2D;superDroneBasic2D;Расхождение;heat2;heat1;rangeAddon 0 → 999, resist2 0 → 4, HPAddon 0 → -69
+Backstabbing Guardian;Backstabbing Guardian;drone;Мифическая;50;33374;33463;33464;droneDamageSelfB2E;superDroneBasic2E;Расхождение;heat2;heat1;rangeAddon 0 → 999, resist2 0 → 6, HPAddon 0 → -101
+Backstabbing Guardian;Backstabbing Guardian;drone;Божественная;1;33374;33464;-1;droneDamageSelfB2E;superDroneBasic2E;Расхождение;heat2;heat1;damageBase 144 → 141, damageAddon 114 → 117, rangeAddon 0 → 999, resist2 0 → 6, HPAddon 0 → -101
+Backstabbing Protector;Backstabbing Protector;drone;Эпическая;30;33041;33070;33071;droneDamageSelf2C;superDroneBasic2C;Расхождение;heat1;heat1;rangeAddon 0 → 999, resist2 0 → 2, HPAddon 0 → -38
+Backstabbing Protector;Backstabbing Protector;drone;Легендарная;40;33041;33110;33111;droneDamageSelf2D;superDroneBasic2D;Расхождение;heat2;heat1;rangeAddon 0 → 999, resist2 0 → 3, HPAddon 0 → -59
+Backstabbing Protector;Backstabbing Protector;drone;Мифическая;50;33041;33160;33161;droneDamageSelf2E;superDroneBasic2E;Расхождение;heat2;heat1;rangeAddon 0 → 999, resist2 0 → 5, HPAddon 0 → -87
+Backstabbing Protector;Backstabbing Protector;drone;Божественная;1;33041;33161;-1;droneDamageSelf2E;superDroneBasic2E;Расхождение;heat2;heat1;rangeAddon 0 → 999, resist2 0 → 5, HPAddon 0 → -87
+Banshee;;torso;Эпическая;30;21761;21790;21791;torso71C;;Нет в ADMIN;;;
+Banshee;;torso;Легендарная;40;21761;21830;-1;torso71D;;Нет в ADMIN;;;
+Basalt Dissolver;Basalt Dissolver;sideWeapon;Эпическая;30;27714;27743;27744;sideResistanceBreaker2C;sideBlaster2C;Расхождение;heat2;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 14
+Basalt Dissolver;Basalt Dissolver;sideWeapon;Легендарная;40;27714;27783;27784;sideSuperResistanceBreaker2D;sideSuperBlaster2D;Расхождение;heat2;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 27
+Basalt Dissolver;Basalt Dissolver;sideWeapon;Мифическая;50;27714;27833;31941;sideSuperResistanceBreaker2E;sideSuperBlaster2E;Расхождение;heat3;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 45
+Basalt Dissolver;Basalt Dissolver;sideWeapon;Божественная;1;27714;31941;-1;sideSuperResistanceBreaker2E;sideSuperBlaster2E;Расхождение;heat3;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 45
+Basalt Polisher;Basalt Polisher;sideWeapon;Легендарная;40;36937;36976;36977;sideGrinder2D;sideSuperBlaster2D;Расхождение;sword2;heat1;rangeBase 1 → 0, rangeAddon 1 → 2, resist2 0 → 6, HPAddon 0 → -98
+Basalt Polisher;Basalt Polisher;sideWeapon;Мифическая;50;36937;37026;37027;sideGrinder2E;sideSuperBlaster2E;Расхождение;sword2;heat1;rangeBase 1 → 0, rangeAddon 1 → 2, resist2 0 → 10, HPAddon 0 → -144
+Basalt Polisher;Basalt Polisher;sideWeapon;Божественная;1;36937;37027;-1;sideGrinder2E;sideSuperBlaster2E;Расхождение;sword2;heat1;rangeBase 1 → 0, rangeAddon 1 → 2, resist2 0 → 10, HPAddon 0 → -144
+Basic Teleporter;Basic Teleporter;teleport;Обычная;10;10001;10010;10011;teleportBase3A;teleportBase3A;Совпадает;;;rangeAddon 0 → 1
+Basic Teleporter;Basic Teleporter;teleport;Редкая;20;10001;10030;10031;teleportBase3B;teleportBase3B;Совпадает;;;rangeAddon 0 → 1
+Basic Teleporter;Basic Teleporter;teleport;Эпическая;30;10001;10060;-1;teleportBase3C;teleportBase3C;Совпадает;;;rangeAddon 0 → 1, costEnergy 6 → 11
+Battery Armor;Battery Armor;torso;Эпическая;30;31482;31511;31512;torso94C;torso62C;Расхождение;;;
+Battery Armor;Battery Armor;torso;Легендарная;40;31482;31551;31552;torso94D;torso62D;Расхождение;;;
+Battery Armor;Battery Armor;torso;Мифическая;50;31482;31601;32007;torso94E;torso62E;Расхождение;;;
+Battery Armor;Battery Armor;torso;Божественная;1;31482;32007;-1;torso94E;torso62E;Расхождение;;;
+BigDaddy;BigDaddy;sideWeapon;Легендарная;40;17291;17330;17331;sideSuperBlaster3D;sideSuperBlaster3D;Совпадает;laser1;laser1;rangeBase 1 → 0, rangeAddon 1 → 2
+BigDaddy;BigDaddy;sideWeapon;Мифическая;50;17291;17380;31916;sideSuperBlaster3E;sideSuperBlaster3E;Совпадает;laser1;laser1;damageBase 202 → 203, damageAddon 63 → 62, rangeBase 1 → 0, rangeAddon 1 → 2
+BigDaddy;BigDaddy;sideWeapon;Божественная;1;17291;31916;-1;sideSuperBlaster3E;sideSuperBlaster3E;Совпадает;laser1;laser1;rangeBase 1 → 0, rangeAddon 1 → 2
+Blazing Legs;;leg;Эпическая;30;10791;10820;10821;leg65C;;Нет в ADMIN;stomp2;;
+Blazing Legs;;leg;Легендарная;40;10791;10860;-1;leg65D;;Нет в ADMIN;stomp2;;
+Blizzard Dissolver;Blizzard Dissolver;sideWeapon;Эпическая;30;27834;27863;27864;sideResistanceBreaker3C;sideBlaster3C;Расхождение;laser2;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 15
+Blizzard Dissolver;Blizzard Dissolver;sideWeapon;Легендарная;40;27834;27903;27904;sideSuperResistanceBreaker3D;sideSuperBlaster3D;Расхождение;laser2;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 30
+Blizzard Dissolver;Blizzard Dissolver;sideWeapon;Мифическая;50;27834;27953;31942;sideSuperResistanceBreaker3E;sideSuperBlaster3E;Расхождение;laser3;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 50
+Blizzard Dissolver;Blizzard Dissolver;sideWeapon;Божественная;1;27834;31942;-1;sideSuperResistanceBreaker3E;sideSuperBlaster3E;Расхождение;laser3;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 50
+Bloodweep;BloodWeep;sideWeapon;Легендарная;40;18381;18420;18421;sideSuperBulletCannon1D;sideSuperMachineGun1D;Расхождение;bullet2;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 18
+Bloodweep;BloodWeep;sideWeapon;Мифическая;50;18381;18470;31926;sideSuperBulletCannon1E;sideSuperMachineGun1E;Расхождение;bullet3;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 30
+Bloodweep;BloodWeep;sideWeapon;Божественная;1;18381;31926;-1;sideSuperBulletCannon1E;sideSuperMachineGun1E;Расхождение;bullet3;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 30
+Blue Madness;;topWeapon;Редкая;20;20121;20140;20141;topLaser3B;;Нет в ADMIN;laser1;;
+Blue Madness;;topWeapon;Эпическая;30;20121;20170;-1;topLaser3C;;Нет в ADMIN;laser1;;
+Boomwitch;;sideWeapon;Обычная;10;16931;16940;16941;sideMachineGun1A;;Нет в ADMIN;machineGun1;;
+Boomwitch;;sideWeapon;Редкая;20;16931;16960;-1;sideMachineGun1B;;Нет в ADMIN;machineGun1;;
+Brightroar;BrightRoar;sideWeapon;Легендарная;40;15791;15830;15831;sideSuperSword3D;sideSuperBlaster3D;Расхождение;sword3;laser1;rangeBase 1 → 0, rangeAddon 1 → 2, resist3 0 → 6
+Brightroar;BrightRoar;sideWeapon;Мифическая;50;15791;15880;31905;sideSuperSword3E;sideSuperBlaster3E;Расхождение;sword3;laser1;rangeBase 1 → 0, rangeAddon 1 → 2, resist3 0 → 9
+Brightroar;BrightRoar;sideWeapon;Божественная;1;15791;31905;-1;sideSuperSword3E;sideSuperBlaster3E;Расхождение;sword3;laser1;rangeBase 1 → 0, rangeAddon 1 → 2, resist3 0 → 9
+Broken Blizzard Annihilator;Broken Blizzard Annihilator;sideWeapon;Легендарная;40;36755;36794;36795;sideSuperBackfireResBreaker3D;sideSuperBlaster3D;Расхождение;laser2;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 36, HPAddon 0 → -123
+Broken Blizzard Annihilator;Broken Blizzard Annihilator;sideWeapon;Мифическая;50;36755;36844;36845;sideSuperBackfireResBreaker3E;sideSuperBlaster3E;Расхождение;laser3;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 60, HPAddon 0 → -180
+Broken Blizzard Annihilator;Broken Blizzard Annihilator;sideWeapon;Божественная;1;36755;36845;-1;sideSuperBackfireResBreaker3E;sideSuperBlaster3E;Расхождение;laser3;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 60, HPAddon 0 → -180
+Broken Blizzard Dissolver;Broken Blizzard Dissolver;sideWeapon;Эпическая;30;36452;36481;36482;sideBackfireResBreaker3C;sideBlaster3C;Расхождение;laser2;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 15, HPAddon 0 → -78
+Broken Blizzard Dissolver;Broken Blizzard Dissolver;sideWeapon;Легендарная;40;36452;36521;36522;sideBackfireResBreaker3D;sideSuperBlaster3D;Расхождение;laser2;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 30, HPAddon 0 → -123
+Broken Blizzard Dissolver;Broken Blizzard Dissolver;sideWeapon;Мифическая;50;36452;36571;36572;sideBackfireResBreaker3E;sideSuperBlaster3E;Расхождение;laser3;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 50, HPAddon 0 → -180
+Broken Blizzard Dissolver;Broken Blizzard Dissolver;sideWeapon;Божественная;1;36452;36572;-1;sideBackfireResBreaker3E;sideSuperBlaster3E;Расхождение;laser3;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 50, HPAddon 0 → -180
+Broken Devourer;Broken Devourer;sideWeapon;Эпическая;30;32131;32160;32161;cannon8A;sideBlaster2C;Расхождение;heat2;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 4, HPAddon 0 → -53
+Broken Devourer;Broken Devourer;sideWeapon;Легендарная;40;32131;32200;32201;cannon8B;sideSuperBlaster2D;Расхождение;heat2;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 8, HPAddon 0 → -84
+Broken Devourer;Broken Devourer;sideWeapon;Мифическая;50;32131;32250;32251;cannon8C;sideSuperBlaster2E;Расхождение;heat3;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 12, HPAddon 0 → -123
+Broken Devourer;Broken Devourer;sideWeapon;Божественная;1;32131;32251;-1;cannon8C;sideSuperBlaster2E;Расхождение;heat3;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 12, HPAddon 0 → -123
+Brutality;Brutality;torso;Эпическая;30;21641;21670;21671;torso69C;torso61C;Расхождение;;;
+Brutality;Brutality;torso;Легендарная;40;21641;21710;21711;torso69D;torso61D;Расхождение;;;
+Brutality;Brutality;torso;Мифическая;50;21641;21760;31987;torso52;torso61E;Расхождение;;;
+Brutality;Brutality;torso;Божественная;1;21641;31987;-1;torso52;torso61E;Расхождение;;;
+Bulldog;BullDog;sideWeapon;Легендарная;40;16841;16880;16881;sideSuperShotgun3D;sideSuperBlaster3D;Расхождение;shotgun3;laser1;rangeBase 1 → 0, rangeAddon 1 → 2, resist3 0 → 6
+Bulldog;BullDog;sideWeapon;Мифическая;50;16841;16930;31913;sideSuperShotgun3E;sideSuperBlaster3E;Расхождение;shotgun3;laser1;rangeBase 1 → 0, rangeAddon 1 → 2, resist3 0 → 10
+Bulldog;BullDog;sideWeapon;Божественная;1;16841;31913;-1;sideSuperShotgun3E;sideSuperBlaster3E;Расхождение;shotgun3;laser1;rangeBase 1 → 0, rangeAddon 1 → 2, resist3 0 → 10
+Bunker Shell;Bunker Shell;sideWeapon;Легендарная;40;17851;17890;17891;sideRPG3D;sideSuperBlaster3D;Расхождение;rocketBarrage2;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 8, damageEnergyBase 0 → 15, damageEnergyAddon 0 → 9
+Bunker Shell;Bunker Shell;sideWeapon;Мифическая;50;17851;17940;31921;sideRPG3E;sideSuperBlaster3E;Расхождение;rocketBarrage2;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 13, damageEnergyBase 0 → 30, damageEnergyAddon 0 → 17
+Bunker Shell;Bunker Shell;sideWeapon;Божественная;1;17851;31921;-1;sideRPG3E;sideSuperBlaster3E;Расхождение;rocketBarrage2;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 13, damageEnergyBase 0 → 30, damageEnergyAddon 0 → 17
+Burning Boots;;leg;Редкая;20;10981;11000;11001;leg72B;;Нет в ADMIN;stomp2;;
+Burning Boots;;leg;Эпическая;30;10981;11030;11031;leg72C;;Нет в ADMIN;stomp2;;
+Burning Boots;;leg;Легендарная;40;10981;11070;-1;leg72D;;Нет в ADMIN;stomp2;;
+Burning Shower;Burning Shower;topWeapon;Легендарная;40;28077;28116;28117;topDiagonalRocketLauncher2D;topBeam2D;Расхождение;artilleryDiagonal1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist2 0 → 8, damageHeatAddon 0 → 5
+Burning Shower;Burning Shower;topWeapon;Мифическая;50;28077;28166;31976;topDiagonalRocketLauncher2E;topBeam2E;Расхождение;artilleryDiagonal1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist2 0 → 12, damageHeatAddon 0 → 10
+Burning Shower;Burning Shower;topWeapon;Божественная;1;28077;31976;-1;topDiagonalRocketLauncher2E;topBeam2E;Расхождение;artilleryDiagonal1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist2 0 → 12, damageHeatAddon 0 → 10
+Buzz;;drone;Обычная;10;13811;13820;13821;droneBasic3A;;Нет в ADMIN;laser1;;
+Buzz;;drone;Редкая;20;13811;13840;-1;droneBasic3B;;Нет в ADMIN;laser1;;
+Chaos Bringer;Chaos Bringer;sideWeapon;Легендарная;40;17141;17180;17181;sideSuperBlaster2D;sideSuperBlaster2D;Совпадает;heat1;heat1;rangeBase 1 → 0, rangeAddon 1 → 2
+Chaos Bringer;Chaos Bringer;sideWeapon;Мифическая;50;17141;17230;31915;sideSuperBlaster2E;sideSuperBlaster2E;Совпадает;heat1;heat1;rangeBase 1 → 0, rangeAddon 1 → 2
+Chaos Bringer;Chaos Bringer;sideWeapon;Божественная;1;17141;31915;-1;sideSuperBlaster2E;sideSuperBlaster2E;Совпадает;heat1;heat1;rangeBase 1 → 0, rangeAddon 1 → 2
+Charged Walkers;Charged Walkers;leg;Обычная;10;11131;11140;11141;leg62A;leg62A;Совпадает;stomp3;stomp3;rangeBase 1 → 0, rangeAddon 0 → 1
+Charged Walkers;Charged Walkers;leg;Редкая;20;11131;11160;11161;leg62B;leg62B;Совпадает;stomp3;stomp3;rangeBase 1 → 0, rangeAddon 0 → 1
+Charged Walkers;Charged Walkers;leg;Эпическая;30;11131;11190;11191;leg62C;leg62C;Совпадает;stomp3;stomp3;rangeBase 1 → 0, rangeAddon 0 → 1
+Charged Walkers;Charged Walkers;leg;Легендарная;40;11131;11230;11231;leg62D;leg62D;Совпадает;stomp3;stomp3;rangeBase 1 → 0, rangeAddon 0 → 1
+Charged Walkers;Charged Walkers;leg;Мифическая;50;11131;11280;31847;leg62E;leg62E;Совпадает;stomp3;stomp3;rangeBase 1 → 0, rangeAddon 0 → 1
+Charged Walkers;Charged Walkers;leg;Божественная;1;11131;31847;-1;leg62E;leg62E;Совпадает;stomp3;stomp3;rangeBase 1 → 0, rangeAddon 0 → 1, HPBase 413 → 428
+Charge Engine;Charge Engine;charge;Эпическая;30;13391;13420;13421;charge2;chargeBase1C;Расхождение;;;rangeBase 0 → 1, rangeAddon 0 → 999, push 0 → 1
+Charge Engine;Charge Engine;charge;Легендарная;40;13391;13460;13461;charge3;chargeBase1D;Расхождение;;;rangeBase 0 → 1, rangeAddon 0 → 999, push 0 → 1
+Charge Engine;Charge Engine;charge;Мифическая;50;13391;13510;31876;charge4;chargeBase1E;Расхождение;;;rangeBase 0 → 1, rangeAddon 0 → 999, push 0 → 1
+Charge Engine;Charge Engine;charge;Божественная;1;13391;31876;-1;charge4;chargeBase1E;Расхождение;;;rangeBase 2 → 1, rangeAddon 7 → 999, push 0 → 1
+Chimaera;;torso;Редкая;20;22551;22570;22571;torso74B;;Нет в ADMIN;;;
+Chimaera;;torso;Эпическая;30;22551;22600;22601;torso74C;;Нет в ADMIN;;;
+Chimaera;;torso;Легендарная;40;22551;22640;-1;torso74D;;Нет в ADMIN;;;
+Chromium Crushers;;leg;Обычная;10;10451;10460;10461;leg74A;;Нет в ADMIN;stomp1;;
+Chromium Crushers;;leg;Редкая;20;10451;10480;10481;leg74B;;Нет в ADMIN;stomp1;;
+Chromium Crushers;;leg;Эпическая;30;10451;10510;10511;leg74C;;Нет в ADMIN;stomp1;;
+Chromium Crushers;;leg;Легендарная;40;10451;10550;-1;leg74D;;Нет в ADMIN;stomp1;;
+Clash;Clash;drone;Эпическая;30;13691;13720;13721;superDroneBasic2C;superDroneBasic2C;Совпадает;heat1;heat1;rangeAddon 0 → 999, resist2 0 → 2
+Clash;Clash;drone;Легендарная;40;13691;13760;13761;superDroneBasic2D;superDroneBasic2D;Совпадает;heat1;heat1;damageBase 78 → 70, damageAddon 22 → 21, rangeAddon 0 → 999, resist2 0 → 4
+Clash;Clash;drone;Мифическая;50;13691;13810;31878;superDroneBasic2E;superDroneBasic2E;Совпадает;heat1;heat1;rangeAddon 0 → 999, resist2 0 → 6
+Clash;Clash;drone;Божественная;1;13691;31878;-1;superDroneBasic2E;superDroneBasic2E;Совпадает;heat1;heat1;rangeAddon 0 → 999, resist2 0 → 6
+Cockpit Burner;Cockpit Burner;topWeapon;Легендарная;40;32737;32776;32777;topMegaSniperB2D;topBeam2D;Расхождение;heatCharge1;rocketBarrage1;rangeBase 7 → 6, rangeAddon 0 → 1, resist2 0 → 8
+Cockpit Burner;Cockpit Burner;topWeapon;Мифическая;50;32737;32826;32827;topMegaSniperB2E;topBeam2E;Расхождение;heatCharge1;rocketBarrage1;rangeBase 7 → 6, rangeAddon 0 → 1, resist2 0 → 12
+Cockpit Burner;Cockpit Burner;topWeapon;Божественная;1;32737;32827;-1;topMegaSniperB2E;topBeam2E;Расхождение;heatCharge1;rocketBarrage1;rangeBase 7 → 6, rangeAddon 0 → 1, resist2 0 → 12
+Cockpit Electrocuter;Cockpit Electrocuter;topWeapon;Легендарная;40;32828;32867;32868;topMegaSniperB3D;topBeam3D;Расхождение;laserCharge1;rocketBarrage1;rangeBase 7 → 6, rangeAddon 0 → 1, resist3 0 → 6
+Cockpit Electrocuter;Cockpit Electrocuter;topWeapon;Мифическая;50;32828;32917;32918;topMegaSniperB3E;topBeam3E;Расхождение;laserCharge1;rocketBarrage1;rangeBase 7 → 6, rangeAddon 0 → 1, resist3 0 → 10
+Cockpit Electrocuter;Cockpit Electrocuter;topWeapon;Божественная;1;32828;32918;-1;topMegaSniperB3E;topBeam3E;Расхождение;laserCharge1;rocketBarrage1;rangeBase 7 → 6, rangeAddon 0 → 1, resist3 0 → 10
+Cockpit Piercer;Cockpit Piercer;topWeapon;Легендарная;40;32646;32685;32686;topMegaSniperB1D;topBeam1D;Расхождение;bullet3;rocketBarrage1;rangeBase 7 → 6, rangeAddon 0 → 1, resist1 0 → 6
+Cockpit Piercer;Cockpit Piercer;topWeapon;Мифическая;50;32646;32735;32736;topMegaSniperB1E;topBeam1E;Расхождение;bullet3;rocketBarrage1;rangeBase 7 → 6, rangeAddon 0 → 1, resist1 0 → 10
+Cockpit Piercer;Cockpit Piercer;topWeapon;Божественная;1;32646;32736;-1;topMegaSniperB1E;topBeam1E;Расхождение;bullet3;rocketBarrage1;rangeBase 7 → 6, rangeAddon 0 → 1, resist1 0 → 10
+Combined Engine Unit;Combined Engine Unit;module;Легендарная;40;35907;35946;35947;module_superEnergyHeatCap4;module_HP1;Расхождение;;;
+Combined Engine Unit;Combined Engine Unit;module;Мифическая;50;35907;35996;35997;module_superEnergyHeatCap5;module_HP1;Расхождение;;;
+Combined Engine Unit;Combined Engine Unit;module;Божественная;1;35907;35997;-1;module_superEnergyHeatCap5;module_HP1;Расхождение;;;
+Combined Storage Unit;Combined Storage Unit;module;Эпическая;30;36089;36118;36119;module_regularEnergyHeatCap3;module_HP1;Расхождение;;;
+Combined Storage Unit;Combined Storage Unit;module;Легендарная;40;36089;36158;36159;module_regularEnergyHeatCap4;module_HP1;Расхождение;;;
+Combined Storage Unit;Combined Storage Unit;module;Мифическая;50;36089;36208;36209;module_regularEnergyHeatCap5;module_HP1;Расхождение;;;
+Combined Storage Unit;Combined Storage Unit;module;Божественная;1;36089;36209;-1;module_regularEnergyHeatCap5;module_HP1;Расхождение;;;
+Cooling Booster;;module;Обычная;10;12681;12690;12691;module_heat101;;Нет в ADMIN;;;
+Cooling Booster;;module;Редкая;20;12681;12710;-1;module_heat102;;Нет в ADMIN;;;
+Cooling Mass Booster;Cooling Mass Booster;module;Эпическая;30;12711;12740;12741;module_heat103;module_heat101;Расхождение;;;
+Cooling Mass Booster;Cooling Mass Booster;module;Легендарная;40;12711;12780;12781;module_heat104;module_heat101;Расхождение;;;
+Cooling Mass Booster;Cooling Mass Booster;module;Мифическая;50;12711;12830;31871;module_heat105;module_heat101;Расхождение;;;
+Cooling Mass Booster;Cooling Mass Booster;module;Божественная;1;12711;31871;-1;module_heat105;module_heat101;Расхождение;;;
+Copper Destroyers;;leg;Обычная;10;10301;10310;10311;leg63A;;Нет в ADMIN;stomp1;;
+Copper Destroyers;;leg;Редкая;20;10301;10330;-1;leg63B;;Нет в ADMIN;stomp1;;
+Corrupt Light;Corrupt Light;sideWeapon;Редкая;20;18801;18820;18821;laser30A;sideBlaster2B;Расхождение;beamRed1;heat1;rangeBase 3 → 2, rangeAddon 3 → 4
+Corrupt Light;Corrupt Light;sideWeapon;Эпическая;30;18801;18850;18851;laser30B;sideBlaster2C;Расхождение;beamRed1;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, damageHeatBase 0 → 3
+Corrupt Light;Corrupt Light;sideWeapon;Легендарная;40;18801;18890;18891;laser30B;sideSuperBlaster2D;Расхождение;beamRed2;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, damageHeat 86 → 66, damageHeatBase 0 → 12
+Corrupt Light;Corrupt Light;sideWeapon;Мифическая;50;18801;18940;31930;laser30C;sideSuperBlaster2E;Расхождение;beamRed2;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, damageHeatBase 0 → 24
+Corrupt Light;Corrupt Light;sideWeapon;Божественная;1;18801;31930;-1;laser30C;sideSuperBlaster2E;Расхождение;beamRed2;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, damageHeatBase 0 → 24
+Cosmos;;drone;Редкая;20;13961;13980;13981;droneTypeDamage1B;;Нет в ADMIN;machineGun1;;
+Cosmos;;drone;Эпическая;30;13961;14010;-1;droneTypeDamage1C;;Нет в ADMIN;machineGun1;;
+Cracked Plasma Cannon;Cracked Plasma Cannon;sideWeapon;Эпическая;30;34071;34100;34121;cannon11A1;sideBlaster2C;Расхождение;shockWaveRed1;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, pushSelf 0 → 1, HPAddon 0 → -31
+Cracked Plasma Cannon;Cracked Plasma Cannon;sideWeapon;Легендарная;40;34071;34160;34171;cannon11A2;sideSuperBlaster2D;Расхождение;shockWaveRed1;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, pushSelf 0 → 1, HPAddon 0 → -49
+Cracked Plasma Cannon;Cracked Plasma Cannon;sideWeapon;Мифическая;50;34071;34220;34221;cannon11A3;sideSuperBlaster2E;Расхождение;shockWaveRed1;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, pushSelf 0 → 1, HPAddon 0 → -72
+Cracked Plasma Cannon;Cracked Plasma Cannon;sideWeapon;Божественная;1;34071;34221;-1;cannon11A3;sideSuperBlaster2E;Расхождение;shockWaveRed1;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, pushSelf 0 → 1, HPAddon 0 → -72
+Crazed Repeater;;sideWeapon;Обычная;10;17231;17240;17241;sideBlaster3A;;Нет в ADMIN;laser1;;
+Crazed Repeater;;sideWeapon;Редкая;20;17231;17260;17261;sideBlaster3B;;Нет в ADMIN;laser1;;
+Crazed Repeater;;sideWeapon;Эпическая;30;17231;17290;-1;sideBlaster3C;;Нет в ADMIN;laser1;;
+Crimson Rapture;Crimson Rapture;sideWeapon;Легендарная;40;16241;16280;16281;sideSuperFlameThrower2D;sideSuperBlaster2D;Расхождение;flame1;heat1;rangeBase 1 → 0, rangeAddon 1 → 2, damageHeatBase 0 → 24
+Crimson Rapture;Crimson Rapture;sideWeapon;Мифическая;50;16241;16330;31909;sideSuperFlameThrower2E;sideSuperBlaster2E;Расхождение;flame1;heat1;rangeBase 1 → 0, rangeAddon 1 → 2, damageHeatBase 0 → 48
+Crimson Rapture;Crimson Rapture;sideWeapon;Божественная;1;16241;31909;-1;sideSuperFlameThrower2E;sideSuperBlaster2E;Расхождение;flame1;heat1;rangeBase 1 → 0, rangeAddon 1 → 2, damageHeatBase 0 → 48
+Crow;;drone;Редкая;20;14241;14260;14261;droneTypeDamage3B;;Нет в ADMIN;machineGun1;;
+Crow;;drone;Эпическая;30;14241;14290;-1;droneTypeDamage3C;;Нет в ADMIN;machineGun1;;
+Cyclone Feet;;leg;Редкая;20;11421;11440;11441;leg75B;;Нет в ADMIN;stomp3;;
+Cyclone Feet;;leg;Эпическая;30;11421;11470;-1;leg75C;;Нет в ADMIN;stomp3;;
+Damaged Armor Annihilator;Damaged Armor Annihilator;sideWeapon;Легендарная;40;36573;36612;36613;sideSuperBackfireResBreaker1D;sideSuperMachineGun1D;Расхождение;bullet3;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 36, HPAddon 0 → -123
+Damaged Armor Annihilator;Damaged Armor Annihilator;sideWeapon;Мифическая;50;36573;36662;36663;sideSuperBackfireResBreaker1E;sideSuperMachineGun1E;Расхождение;bullet3;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 60, HPAddon 0 → -180
+Damaged Armor Annihilator;Damaged Armor Annihilator;sideWeapon;Божественная;1;36573;36663;-1;sideSuperBackfireResBreaker1E;sideSuperMachineGun1E;Расхождение;bullet3;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 60, HPAddon 0 → -180
+Damaged Armor Dissolver;Damaged Armor Dissolver;sideWeapon;Эпическая;30;36210;36239;36240;sideBackfireResBreaker1C;sideSuperMachineGun1C;Расхождение;bullet3;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 15, HPAddon 0 → -78
+Damaged Armor Dissolver;Damaged Armor Dissolver;sideWeapon;Легендарная;40;36210;36279;36280;sideBackfireResBreaker1D;sideSuperMachineGun1D;Расхождение;bullet3;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 30, HPAddon 0 → -123
+Damaged Armor Dissolver;Damaged Armor Dissolver;sideWeapon;Мифическая;50;36210;36329;36330;sideBackfireResBreaker1E;sideSuperMachineGun1E;Расхождение;bullet3;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 50, HPAddon 0 → -180
+Damaged Armor Dissolver;Damaged Armor Dissolver;sideWeapon;Божественная;1;36210;36330;-1;sideBackfireResBreaker1E;sideSuperMachineGun1E;Расхождение;bullet3;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 50, HPAddon 0 → -180
+Dark Eagle;Dark Eagle;sideWeapon;Легендарная;40;31212;31251;31252;sideLongRangeShotgun1D;sideSuperMachineGun1D;Расхождение;shotgun1;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 6, pushSelf 0 → 1
+Dark Eagle;Dark Eagle;sideWeapon;Мифическая;50;31212;31301;31954;sideLongRangeShotgun1E;sideSuperMachineGun1E;Расхождение;shotgun1;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 10, pushSelf 0 → 1
+Dark Eagle;Dark Eagle;sideWeapon;Божественная;1;31212;31954;-1;sideLongRangeShotgun1E;sideSuperMachineGun1E;Расхождение;shotgun1;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 10, pushSelf 0 → 1
+DawnBlaze;DawnBlaze;sideWeapon;Эпическая;30;18471;18500;18501;sideLaser2C;sideBlaster2C;Расхождение;heat1;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, resist2 0 → 3
+DawnBlaze;DawnBlaze;sideWeapon;Легендарная;40;18471;18540;18541;sideLaser2D;sideSuperBlaster2D;Расхождение;heat1;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, resist2 0 → 6, damageHeat 33 → 50
+DawnBlaze;DawnBlaze;sideWeapon;Мифическая;50;18471;18590;31927;sideLaser2E;sideSuperBlaster2E;Расхождение;heat1;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, resist2 0 → 9
+DawnBlaze;DawnBlaze;sideWeapon;Божественная;1;18471;31927;-1;sideLaser2E;sideSuperBlaster2E;Расхождение;heat1;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, resist2 0 → 9
+Defence Matrix;Defence Matrix;module;Легендарная;40;35725;35764;35765;module_resistanceAllHP4;module_HP1;Расхождение;;;
+Defence Matrix;Defence Matrix;module;Мифическая;50;35725;35814;35815;module_resistanceAllHP5;module_HP1;Расхождение;;;
+Defence Matrix;Defence Matrix;module;Божественная;1;35725;35815;-1;module_resistanceAllHP5;module_HP1;Расхождение;;;
+Delerium;Delerium;topWeapon;Легендарная;40;20171;20210;20211;topSuperLaser3D;topBeam3D;Расхождение;laser1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist3 0 → 8
+Delerium;Delerium;topWeapon;Мифическая;50;20171;20260;31965;topSuperLaser3E;topBeam3E;Расхождение;laser1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist3 0 → 12
+Delerium;Delerium;topWeapon;Божественная;1;20171;31965;-1;topSuperLaser3E;topBeam3E;Расхождение;laser1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist3 0 → 12
+Desert Fury;Desert Fury;topWeapon;Легендарная;40;19801;19840;19841;topSniper1D;topBeam1D;Расхождение;bulletCharge1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist1 0 → 14
+Desert Fury;Desert Fury;topWeapon;Мифическая;50;19801;19890;31962;topSniper1E;topBeam1E;Расхождение;bulletCharge1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist1 0 → 23
+Desert Fury;Desert Fury;topWeapon;Божественная;1;19801;31962;-1;topSniper1E;topBeam1E;Расхождение;bulletCharge1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist1 0 → 23
+Desert Snake;Desert Snake;topWeapon;Легендарная;40;20711;20750;20751;blaster20A;topBeam2D;Расхождение;orbRed1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, damageHeatAddon 0 → 4
+Desert Snake;Desert Snake;topWeapon;Мифическая;50;20711;20800;31970;blaster20B;topBeam2E;Расхождение;orbRed1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, damageHeatAddon 0 → 7
+Desert Snake;Desert Snake;topWeapon;Божественная;1;20711;31970;-1;blaster20B;topBeam2E;Расхождение;orbRed1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, damageHeatAddon 0 → 7
+Desolation;Desolation;topWeapon;Эпическая;30;19681;19710;19711;topArtillery2C;topBeam2C;Расхождение;artilleryBarrage1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist2 0 → 3
+Desolation;Desolation;topWeapon;Легендарная;40;19681;19750;19751;topArtillery2D;topBeam2D;Расхождение;artilleryBarrage1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist2 0 → 6
+Desolation;Desolation;topWeapon;Мифическая;50;19681;19800;31961;topArtillery2E;topBeam2E;Расхождение;artilleryBarrage1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist2 0 → 10
+Desolation;Desolation;topWeapon;Божественная;1;19681;31961;-1;topArtillery2E;topBeam2E;Расхождение;artilleryBarrage1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist2 0 → 10
+Devouring Paws;Devouring Paws;leg;Эпическая;30;10861;10890;10891;leg70C;leg60C;Расхождение;stomp2;stomp2;damageBase 71 → 62, damageAddon 24 → 33, rangeBase 1 → 0, rangeAddon 0 → 1
+Devouring Paws;Devouring Paws;leg;Легендарная;40;10861;10930;10931;leg70D;leg60D;Расхождение;stomp2;stomp2;rangeBase 1 → 0, rangeAddon 0 → 1
+Devouring Paws;Devouring Paws;leg;Мифическая;50;10861;10980;31846;leg70E;leg60E;Расхождение;stomp2;stomp2;rangeBase 1 → 0, rangeAddon 0 → 1
+Devouring Paws;Devouring Paws;leg;Божественная;1;10861;31846;-1;leg70E;leg60E;Расхождение;stomp2;stomp2;rangeBase 1 → 0, rangeAddon 0 → 1
+Disintegration;Disintegration;sideWeapon;Легендарная;40;32373;32412;32413;machineGun8A;sideSuperMachineGun1D;Расхождение;machineGun1;bullet1;rangeBase 1 → 0, rangeAddon 1 → 2, resist1 0 → 9, HPAddon 0 → -68
+Disintegration;Disintegration;sideWeapon;Мифическая;50;32373;32462;32463;machineGun8B;sideSuperMachineGun1E;Расхождение;machineGun1;bullet1;rangeBase 1 → 0, rangeAddon 1 → 2, resist1 0 → 15, HPAddon 0 → -100
+Disintegration;Disintegration;sideWeapon;Божественная;1;32373;32463;-1;machineGun8B;sideSuperMachineGun1E;Расхождение;machineGun1;bullet1;rangeBase 1 → 0, rangeAddon 1 → 2, resist1 0 → 15, HPAddon 0 → -100
+Distance Controller;Distance Controller;sideWeapon;Легендарная;40;30762;30801;30802;laser48B3;sideSuperBlaster2D;Расхождение;heat2;heat1;rangeBase 1 → 0, rangeAddon 1 → 2, resist2 0 → 3, pushSelf 0 → 6
+Distance Controller;Distance Controller;sideWeapon;Мифическая;50;30762;30851;31952;laser48C3;sideSuperBlaster2E;Расхождение;heat3;heat1;rangeBase 1 → 0, rangeAddon 1 → 2, resist2 0 → 5, pushSelf 0 → 6
+Distance Controller;Distance Controller;sideWeapon;Божественная;1;30762;31952;-1;laser48C3;sideSuperBlaster2E;Расхождение;heat3;heat1;rangeBase 1 → 0, rangeAddon 1 → 2, resist2 0 → 5, pushSelf 0 → 6
+Distance Generator;Distance Generator;sideWeapon;Легендарная;40;30852;30891;30892;laser48B2;sideSuperBlaster3D;Расхождение;laser2;laser1;rangeBase 1 → 0, rangeAddon 1 → 2, resist3 0 → 3, pushSelf 0 → 6
+Distance Generator;Distance Generator;sideWeapon;Мифическая;50;30852;30941;31953;laser48C2;sideSuperBlaster3E;Расхождение;laser3;laser1;rangeBase 1 → 0, rangeAddon 1 → 2, resist3 0 → 5, damageEnergy 63 → 58, pushSelf 0 → 6
+Distance Generator;Distance Generator;sideWeapon;Божественная;1;30852;31953;-1;laser48C2;sideSuperBlaster3E;Расхождение;laser3;laser1;rangeBase 1 → 0, rangeAddon 1 → 2, resist3 0 → 5, pushSelf 0 → 6
+Distance Shredder;Distance Shredder;topWeapon;Легендарная;40;30942;30981;30982;sideDistanceCloser1D;topBeam1D;Расхождение;beamYellow2;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist1 0 → 3, pushSelf 0 → -3
+Distance Shredder;Distance Shredder;topWeapon;Мифическая;50;30942;31031;31981;sideDistanceCloser1E;topBeam1E;Расхождение;beamYellow2;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist1 0 → 5, pushSelf 0 → -3
+Distance Shredder;Distance Shredder;topWeapon;Божественная;1;30942;31981;-1;sideDistanceCloser1E;topBeam1E;Расхождение;beamYellow2;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist1 0 → 5, pushSelf 0 → -3
+Double Teleporter;Double Teleporter;teleport;Легендарная;40;27713;29944;-1;teleportTwoUsesD;superTeleportBase3D;Расхождение;;;
+Drunk Lightning;Drunk Lightning;sideWeapon;Эпическая;30;32252;32281;32282;cannon8A3;sideBlaster3C;Расхождение;laser1;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 4, HPAddon 0 → -53
+Drunk Lightning;Drunk Lightning;sideWeapon;Легендарная;40;32252;32321;32322;cannon8B3;sideSuperBlaster3D;Расхождение;laser2;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 8, HPAddon 0 → -84
+Drunk Lightning;Drunk Lightning;sideWeapon;Мифическая;50;32252;32371;32372;cannon8C3;sideSuperBlaster3E;Расхождение;laser3;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 12, HPAddon 0 → -123
+Drunk Lightning;Drunk Lightning;sideWeapon;Божественная;1;32252;32372;-1;cannon8C3;sideSuperBlaster3E;Расхождение;laser3;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 12, HPAddon 0 → -123
+Dual Heat Module;;module;Обычная;10;12381;12390;12391;module_heat1;;Нет в ADMIN;;;
+Dual Heat Module;;module;Редкая;20;12381;12410;-1;module_heat2;;Нет в ADMIN;;;
+Dustmaker;DustMaker;drone;Легендарная;40;14741;14780;14781;droneRegenDamage1D;superDroneBasic1D;Расхождение;heat1;heat1;rangeAddon 0 → 999, damageHeatAddon 0 → 2, damageEnergyAddon 0 → 2
+Dustmaker;DustMaker;drone;Мифическая;50;14741;14830;31886;droneRegenDamage1E;superDroneBasic1E;Расхождение;heat1;heat1;rangeAddon 0 → 999, damageHeatAddon 0 → 4, damageEnergyAddon 0 → 4
+Dustmaker;DustMaker;drone;Божественная;1;14741;31886;-1;droneRegenDamage1E;superDroneBasic1E;Расхождение;heat1;heat1;damageAddon 129 → 99, rangeAddon 0 → 999, damageHeatAddon 0 → 4, damageEnergyAddon 0 → 4
+Dynamic Stompers;Dynamic Stompers;leg;Редкая;20;11281;11300;11301;leg67B;leg62B;Расхождение;stomp3;stomp3;rangeBase 1 → 0, rangeAddon 0 → 1
+Dynamic Stompers;Dynamic Stompers;leg;Эпическая;30;11281;11330;11331;leg67C;leg62C;Расхождение;stomp3;stomp3;rangeBase 1 → 0, rangeAddon 0 → 1
+Dynamic Stompers;Dynamic Stompers;leg;Легендарная;40;11281;11370;11371;leg67D;leg62D;Расхождение;stomp3;stomp3;rangeBase 1 → 0, rangeAddon 0 → 1
+Dynamic Stompers;Dynamic Stompers;leg;Мифическая;50;11281;11420;31848;leg67E;leg62E;Расхождение;stomp3;stomp3;rangeBase 1 → 0, rangeAddon 0 → 1
+Dynamic Stompers;Dynamic Stompers;leg;Божественная;1;11281;31848;-1;leg67E;leg62E;Расхождение;stomp3;stomp3;rangeBase 1 → 0, rangeAddon 0 → 1
+Dynamite Boots;Dynamite Boots;leg;Эпическая;30;26956;26985;26986;leg78C;leg60C;Расхождение;stomp2;stomp2;rangeBase 1 → 0, rangeAddon 0 → 1
+Dynamite Boots;Dynamite Boots;leg;Легендарная;40;26956;27025;27026;leg78D;leg60D;Расхождение;stomp2;stomp2;rangeBase 1 → 0, rangeAddon 0 → 1
+Dynamite Boots;Dynamite Boots;leg;Мифическая;50;26956;27075;31859;leg78E;leg60E;Расхождение;stomp2;stomp2;rangeBase 1 → 0, rangeAddon 0 → 1
+Dynamite Boots;Dynamite Boots;leg;Божественная;1;26956;31859;-1;leg78E;leg60E;Расхождение;stomp2;stomp2;rangeBase 1 → 0, rangeAddon 0 → 1
+Ejection Blast;Ejection Blast;sideWeapon;Легендарная;40;30042;30081;30082;cannon3B;sideSuperMachineGun1D;Расхождение;bullet3;bullet1;rangeBase 3 → 2, rangeAddon 3 → 4, resist1 0 → 3, pushSelf 0 → 2
+Ejection Blast;Ejection Blast;sideWeapon;Мифическая;50;30042;30131;31945;cannon3C;sideSuperMachineGun1E;Расхождение;bullet3;bullet1;rangeBase 3 → 2, rangeAddon 3 → 4, resist1 0 → 5, pushSelf 0 → 2
+Ejection Blast;Ejection Blast;sideWeapon;Божественная;1;30042;31945;-1;cannon3C;sideSuperMachineGun1E;Расхождение;bullet3;bullet1;rangeBase 3 → 2, rangeAddon 3 → 4, resist1 0 → 5, pushSelf 0 → 2
+Electric Grappling Hook;;harpoon;Редкая;20;15291;15310;15311;harpoon1;;Нет в ADMIN;;;
+Electric Grappling Hook;;harpoon;Эпическая;30;15291;15340;-1;harpoon1;;Нет в ADMIN;;;
+Electrocuted Scope;Electrocuted Scope;topWeapon;Легендарная;40;34858;34897;34898;sideMegaBlaster3D;topBeam3D;Расхождение;laserCharge1;rocketBarrage1;rangeBase 8 → 7, rangeAddon 0 → 1, resist3 0 → 9, HPAddon 0 → -265
+Electrocuted Scope;Electrocuted Scope;topWeapon;Мифическая;50;34858;34947;34948;sideMegaBlaster3E;topBeam3E;Расхождение;laserCharge1;rocketBarrage1;rangeBase 8 → 7, rangeAddon 0 → 1, resist3 0 → 15, HPAddon 0 → -389
+Electrocuted Scope;Electrocuted Scope;topWeapon;Божественная;1;34858;34948;-1;sideMegaBlaster3E;topBeam3E;Расхождение;laserCharge1;rocketBarrage1;rangeBase 8 → 7, rangeAddon 0 → 1, resist3 0 → 15, HPAddon 0 → -389
+Electrolyte;Electrolyte;drone;Эпическая;30;28518;28547;28548;droneRanged3C;superDroneBasic3C;Расхождение;laser1;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 2
+Electrolyte;Electrolyte;drone;Легендарная;40;28518;28587;28588;droneRanged3D;superDroneBasic3D;Расхождение;laser1;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 4
+Electrolyte;Electrolyte;drone;Мифическая;50;28518;28637;31896;droneRanged3E;superDroneBasic3E;Расхождение;laser2;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 6
+Electrolyte;Electrolyte;drone;Божественная;1;28518;31896;-1;droneRanged3E;superDroneBasic3E;Расхождение;laser2;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 6
+EMP;EMP;sideWeapon;Эпическая;30;26406;26435;26436;sideEnergyBomb3C;sideBlaster3C;Расхождение;energyBomb1;laser1;rangeBase 2 → 1, rangeAddon 2 → 3
+EMP;EMP;sideWeapon;Легендарная;40;26406;26475;26476;sideEnergyBomb3D;sideSuperBlaster3D;Расхождение;energyBomb1;laser1;rangeBase 2 → 1, rangeAddon 2 → 3
+EMP;EMP;sideWeapon;Мифическая;50;26406;26525;31937;sideEnergyBomb3E;sideSuperBlaster3E;Расхождение;energyBomb1;laser1;rangeBase 2 → 1, rangeAddon 2 → 3
+EMP;EMP;sideWeapon;Божественная;1;26406;31937;-1;sideEnergyBomb3E;sideSuperBlaster3E;Расхождение;energyBomb1;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, costEnergy 393 → 404
+Energy Battery Armor;Energy Battery Armor;torso;Эпическая;30;31722;31751;31752;torso93C;torso60C;Расхождение;;;
+Energy Battery Armor;Energy Battery Armor;torso;Легендарная;40;31722;31791;31792;torso93D;torso60D;Расхождение;;;
+Energy Battery Armor;Energy Battery Armor;torso;Мифическая;50;31722;31841;32009;torso93E;torso60E;Расхождение;;;
+Energy Battery Armor;Energy Battery Armor;torso;Божественная;1;31722;32009;-1;torso93E;torso60E;Расхождение;;;
+Energy Booster;;module;Обычная;10;12231;12240;12241;module_energy101;;Нет в ADMIN;;;
+Energy Booster;;module;Редкая;20;12231;12260;-1;module_energy102;;Нет в ADMIN;;;
+Energy Capsule Unit;;module;Обычная;10;12081;12090;12091;module_energy10;;Нет в ADMIN;;;
+Energy Capsule Unit;;module;Редкая;20;12081;12110;12111;module_energy11;;Нет в ADMIN;;;
+Energy Capsule Unit;;module;Эпическая;30;12081;12140;-1;module_energy12;;Нет в ADMIN;;;
+Energy Engine;Energy Engine;module;Эпическая;30;11961;11990;11991;module_energy3;module_energy101;Расхождение;;;
+Energy Engine;Energy Engine;module;Легендарная;40;11961;12030;12031;module_energy4;module_energy101;Расхождение;;;
+Energy Engine;Energy Engine;module;Мифическая;50;11961;12080;31866;module_energy5;module_energy101;Расхождение;;;
+Energy Engine;Energy Engine;module;Божественная;1;11961;31866;-1;module_energy5;module_energy101;Расхождение;;;
+Energy Fortress;Energy Fortress;module;Легендарная;40;35634;35673;35674;module_resistanceElectricHP4;module_energy101;Расхождение;;;
+Energy Fortress;Energy Fortress;module;Мифическая;50;35634;35723;35724;module_resistanceElectricHP5;module_energy101;Расхождение;;;
+Energy Fortress;Energy Fortress;module;Божественная;1;35634;35724;-1;module_resistanceElectricHP5;module_energy101;Расхождение;;;
+Energy Free Armor;Energy Free Armor;torso;Легендарная;40;29950;29989;29990;torso96D;torso62D;Расхождение;;;
+Energy Free Armor;Energy Free Armor;torso;Мифическая;50;29950;30039;32006;torso96E;torso62E;Расхождение;;;
+Energy Free Armor;Energy Free Armor;torso;Божественная;1;29950;32006;-1;torso96E;torso62E;Расхождение;;;
+Energy Generator;;module;Обычная;10;11931;11940;11941;module_energy1;;Нет в ADMIN;;;
+Energy Generator;;module;Редкая;20;11931;11960;-1;module_energy2;;Нет в ADMIN;;;
+Energy Mass Booster;Energy Mass Booster;module;Эпическая;30;12261;12290;12291;module_energy103;module_energy101;Расхождение;;;
+Energy Mass Booster;Energy Mass Booster;module;Легендарная;40;12261;12330;12331;module_energy104;module_energy101;Расхождение;;;
+Energy Mass Booster;Energy Mass Booster;module;Мифическая;50;12261;12380;31868;module_energy105;module_energy101;Расхождение;;;
+Energy Mass Booster;Energy Mass Booster;module;Божественная;1;12261;31868;-1;module_energy105;module_energy101;Расхождение;;;
+Energy Protector;Energy Protector;module;Редкая;20;13111;13130;13131;module_resistanceElectric2;module_energy101;Расхождение;;;
+Energy Protector;Energy Protector;module;Эпическая;30;13111;13160;-1;module_resistanceElectric3;module_energy101;Расхождение;;;
+Energy Storage Unit;Energy Storage Unit;module;Легендарная;40;12141;12180;12181;module_energy13;module_energy101;Расхождение;;;
+Energy Storage Unit;Energy Storage Unit;module;Мифическая;50;12141;12230;31867;module_energy14;module_energy101;Расхождение;;;
+Energy Storage Unit;Energy Storage Unit;module;Божественная;1;12141;31867;-1;module_energy14;module_energy101;Расхождение;;;
+Ettin;;torso;Обычная;10;22791;22800;22801;torso63A;;Нет в ADMIN;;;
+Ettin;;torso;Редкая;20;22791;22820;-1;torso63B;;Нет в ADMIN;;;
+Evac Spark;Evac Spark;sideWeapon;Легендарная;40;30222;30261;30262;rocketLauncher29B3;sideSuperBlaster3D;Расхождение;rocketBarrage1;laser1;rangeBase 3 → 2, rangeAddon 3 → 4, resist3 0 → 3, pushSelf 0 → 2
+Evac Spark;Evac Spark;sideWeapon;Мифическая;50;30222;30311;31947;rocketLauncher29C3;sideSuperBlaster3E;Расхождение;rocketBarrage1;laser1;rangeBase 3 → 2, rangeAddon 3 → 4, resist3 0 → 5, pushSelf 0 → 2
+Evac Spark;Evac Spark;sideWeapon;Божественная;1;30222;31947;-1;rocketLauncher29C3;sideSuperBlaster3E;Расхождение;rocketBarrage1;laser1;rangeBase 3 → 2, rangeAddon 3 → 4, resist3 0 → 5, pushSelf 0 → 2
+Explosive Retreat;Explosive Retreat;sideWeapon;Легендарная;40;30132;30171;30172;rocketLauncher29B1;sideSuperBlaster2D;Расхождение;rocketBarrage1;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, resist2 0 → 3, pushSelf 0 → 2
+Explosive Retreat;Explosive Retreat;sideWeapon;Мифическая;50;30132;30221;31946;rocketLauncher29C1;sideSuperBlaster2E;Расхождение;rocketBarrage1;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, resist2 0 → 5, pushSelf 0 → 2
+Explosive Retreat;Explosive Retreat;sideWeapon;Божественная;1;30132;31946;-1;rocketLauncher29C1;sideSuperBlaster2E;Расхождение;rocketBarrage1;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, resist2 0 → 5, pushSelf 0 → 2
+Face Shocker;Face Shocker;drone;Эпическая;30;24993;25022;25023;droneHighDamage3C;superDroneBasic3C;Расхождение;laser2;laser1;rangeAddon 0 → 999, resist3 0 → 2
+Face Shocker;Face Shocker;drone;Легендарная;40;24993;25062;25063;droneHighDamage3D;superDroneBasic3D;Расхождение;laser2;laser1;rangeAddon 0 → 999, resist3 0 → 4
+Face Shocker;Face Shocker;drone;Мифическая;50;24993;25112;31890;droneHighDamage3E;superDroneBasic3E;Расхождение;laser2;laser1;rangeAddon 0 → 999, resist3 0 → 6
+Face Shocker;Face Shocker;drone;Божественная;1;24993;31890;-1;droneHighDamage3E;superDroneBasic3E;Расхождение;laser2;laser1;rangeAddon 0 → 999, resist3 0 → 6
+Faithful Steel;;sideWeapon;Обычная;10;16781;16790;16791;sideShotgun3A;;Нет в ADMIN;shotgun3;;
+Faithful Steel;;sideWeapon;Редкая;20;16781;16810;16811;sideShotgun3B;;Нет в ADMIN;shotgun3;;
+Faithful Steel;;sideWeapon;Эпическая;30;16781;16840;-1;sideShotgun3C;;Нет в ADMIN;shotgun3;;
+Falcon;Falcon;topWeapon;Легендарная;40;27076;27115;27116;topMegaSniper1D;topBeam1D;Расхождение;bullet3;rocketBarrage1;rangeBase 8 → 7, rangeAddon 0 → 1
+Falcon;Falcon;topWeapon;Мифическая;50;27076;27165;31975;topMegaSniper1E;topBeam1E;Расхождение;bullet3;rocketBarrage1;rangeBase 8 → 7, rangeAddon 0 → 1
+Falcon;Falcon;topWeapon;Божественная;1;27076;31975;-1;topMegaSniper1E;topBeam1E;Расхождение;bullet3;rocketBarrage1;rangeBase 8 → 7, rangeAddon 0 → 1
+Fenrir;;torso;Обычная;10;22821;22830;22831;torso66A;;Нет в ADMIN;;;
+Fenrir;;torso;Редкая;20;22821;22850;22851;torso66B;;Нет в ADMIN;;;
+Fenrir;;torso;Эпическая;30;22821;22880;-1;torso66C;;Нет в ADMIN;;;
+FireFly;FireFly;drone;Эпическая;30;28398;28427;28428;droneRanged2C;superDroneBasic2C;Расхождение;heat1;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 2, damageHeat 24 → 22
+FireFly;FireFly;drone;Легендарная;40;28398;28467;28468;droneRanged2D;superDroneBasic2D;Расхождение;heat1;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 3
+FireFly;FireFly;drone;Мифическая;50;28398;28517;31895;droneRanged2E;superDroneBasic2E;Расхождение;heat2;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 5
+FireFly;FireFly;drone;Божественная;1;28398;31895;-1;droneRanged2E;superDroneBasic2E;Расхождение;heat2;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 5
+FireStorm;;sideWeapon;Обычная;10;16181;16190;16191;sideFlameThrower2A;;Нет в ADMIN;flame1;;
+FireStorm;;sideWeapon;Редкая;20;16181;16210;16211;sideFlameThrower2B;;Нет в ADMIN;flame1;;
+FireStorm;;sideWeapon;Эпическая;30;16181;16240;-1;sideFlameThrower2C;;Нет в ADMIN;flame1;;
+Flame Battery Armor;Flame Battery Armor;torso;Эпическая;30;31602;31631;31632;torso95C;torso61C;Расхождение;;;
+Flame Battery Armor;Flame Battery Armor;torso;Легендарная;40;31602;31671;31672;torso95D;torso61D;Расхождение;;;
+Flame Battery Armor;Flame Battery Armor;torso;Мифическая;50;31602;31721;32008;torso95E;torso61E;Расхождение;;;
+Flame Battery Armor;Flame Battery Armor;torso;Божественная;1;31602;32008;-1;torso95E;torso61E;Расхождение;;;
+Flame Spear;Flame Spear;drone;Легендарная;40;28728;28767;28768;droneRangedB2D;superDroneBasic2D;Расхождение;heat1;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, resist2 0 → 5
+Flame Spear;Flame Spear;drone;Мифическая;50;28728;28817;31898;droneRangedB2E;superDroneBasic2E;Расхождение;heat2;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, resist2 0 → 7
+Flame Spear;Flame Spear;drone;Божественная;1;28728;31898;-1;droneRangedB2E;superDroneBasic2E;Расхождение;heat2;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, resist2 0 → 7
+FlameWave;FlameWave;drone;Легендарная;40;27376;27415;27416;dronePush2D;superDroneBasic2D;Расхождение;rocketBarrage1;heat1;rangeAddon 0 → 999
+FlameWave;FlameWave;drone;Мифическая;50;27376;27465;31893;dronePush2E;superDroneBasic2E;Расхождение;rocketBarrage1;heat1;rangeAddon 0 → 999
+FlameWave;FlameWave;drone;Божественная;1;27376;31893;-1;dronePush2E;superDroneBasic2E;Расхождение;rocketBarrage1;heat1;rangeAddon 0 → 999
+Flaminator;Flaminator;sideWeapon;Редкая;20;26006;26025;26026;sideEnergyHeatBlaster2B;sideBlaster2B;Расхождение;heat1;heat1;rangeBase 3 → 2, rangeAddon 3 → 4
+Flaminator;Flaminator;sideWeapon;Эпическая;30;26006;26055;26056;sideEnergyHeatBlaster2C;sideBlaster2C;Расхождение;heat2;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, damageHeatBase 0 → 3
+Flaminator;Flaminator;sideWeapon;Легендарная;40;26006;26095;26096;sideEnergyHeatBlaster2D;sideSuperBlaster2D;Расхождение;heat2;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, damageHeatBase 0 → 12
+Flaminator;Flaminator;sideWeapon;Мифическая;50;26006;26145;31934;sideEnergyHeatBlaster2E;sideSuperBlaster2E;Расхождение;heat3;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, damageHeatBase 0 → 24
+Flaminator;Flaminator;sideWeapon;Божественная;1;26006;31934;-1;sideEnergyHeatBlaster2E;sideSuperBlaster2E;Расхождение;heat3;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, damageHeatBase 0 → 24
+Flaming Grappling Hook;Flaming Grappling Hook;harpoon;Легендарная;40;15201;15240;15241;harpoon3;superHarpoonBase2D;Расхождение;;;rangeBase 0 → 1, rangeAddon 0 → 999
+Flaming Grappling Hook;Flaming Grappling Hook;harpoon;Мифическая;50;15201;15290;31901;harpoon6C;superHarpoonBase2E;Расхождение;;;rangeBase 0 → 1, rangeAddon 0 → 999
+Flaming Grappling Hook;Flaming Grappling Hook;harpoon;Божественная;1;15201;31901;-1;harpoon6C;superHarpoonBase2E;Расхождение;;;rangeBase 2 → 1, rangeAddon 7 → 999
+Flaming Hammer;Flaming Hammer;sideWeapon;Эпическая;30;26736;26765;26766;sideHammer2C;sideBlaster2C;Расхождение;sword1;heat1;rangeBase 1 → 0, rangeAddon 0 → 1, damageHeatAddon 0 → 3
+Flaming Hammer;Flaming Hammer;sideWeapon;Легендарная;40;26736;26805;26806;sideHammer2D;sideSuperBlaster2D;Расхождение;sword1;heat1;rangeBase 1 → 0, rangeAddon 0 → 1, costEnergy 32 → 8, costHeat 8 → 32, damageHeatAddon 0 → 11
+Flaming Hammer;Flaming Hammer;sideWeapon;Мифическая;50;26736;26855;31939;sideHammer2E;sideSuperBlaster2E;Расхождение;sword1;heat1;rangeBase 1 → 0, rangeAddon 0 → 1, damageHeatAddon 0 → 20
+Flaming Hammer;Flaming Hammer;sideWeapon;Божественная;1;26736;31939;-1;sideHammer2E;sideSuperBlaster2E;Расхождение;sword1;heat1;rangeBase 1 → 0, rangeAddon 0 → 1, damageHeatAddon 0 → 20
+Flaming Scope;Flaming Scope;topWeapon;Легендарная;40;25254;25293;25294;topMegaSniper2D;topBeam2D;Расхождение;heatCharge1;rocketBarrage1;rangeBase 8 → 7, rangeAddon 0 → 1, resist2 0 → 9
+Flaming Scope;Flaming Scope;topWeapon;Мифическая;50;25254;25343;31972;topMegaSniper2E;topBeam2E;Расхождение;heatCharge1;rocketBarrage1;rangeBase 8 → 7, rangeAddon 0 → 1, resist2 0 → 15
+Flaming Scope;Flaming Scope;topWeapon;Божественная;1;25254;31972;-1;topMegaSniper2E;topBeam2E;Расхождение;heatCharge1;rocketBarrage1;rangeBase 8 → 7, rangeAddon 0 → 1, resist2 0 → 15
+Fructured Basalt Annihilator;Fractured Basalt Annihilator;sideWeapon;Легендарная;40;36664;36703;36704;sideSuperBackfireResBreaker2D;sideSuperBlaster2D;Расхождение;heat2;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 36, HPAddon 0 → -123
+Fructured Basalt Annihilator;Fractured Basalt Annihilator;sideWeapon;Мифическая;50;36664;36753;36754;sideSuperBackfireResBreaker2E;sideSuperBlaster2E;Расхождение;heat3;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 60, HPAddon 0 → -180
+Fructured Basalt Annihilator;Fractured Basalt Annihilator;sideWeapon;Божественная;1;36664;36754;-1;sideSuperBackfireResBreaker2E;sideSuperBlaster2E;Расхождение;heat3;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 60, HPAddon 0 → -180
+Fructured Basalt Dissolver;Fractured Basalt Dissolver;sideWeapon;Эпическая;30;36331;36360;36361;sideBackfireResBreaker2C;sideBlaster2C;Расхождение;heat2;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 15, damageHeat 35 → 24, HPAddon 0 → -78
+Fructured Basalt Dissolver;Fractured Basalt Dissolver;sideWeapon;Легендарная;40;36331;36400;36401;sideBackfireResBreaker2D;sideSuperBlaster2D;Расхождение;heat2;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 30, HPAddon 0 → -123
+Fructured Basalt Dissolver;Fractured Basalt Dissolver;sideWeapon;Мифическая;50;36331;36450;36451;sideBackfireResBreaker2E;sideSuperBlaster2E;Расхождение;heat3;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 50, HPAddon 0 → -180
+Fructured Basalt Dissolver;Fractured Basalt Dissolver;sideWeapon;Божественная;1;36331;36451;-1;sideBackfireResBreaker2E;sideSuperBlaster2E;Расхождение;heat3;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 50, HPAddon 0 → -180
+Fractured Cyber Armor;Fractured Cyber Armor;torso;Мифическая;50;37352;37401;37402;torso98E;torso61E;Расхождение;;;
+Fractured Cyber Armor;Fractured Cyber Armor;torso;Божественная;1;37352;37402;-1;torso98E;torso61E;Расхождение;;;
+Fractured Heat Armor;Fractured Heat Armor;torso;Легендарная;40;29726;29765;29766;torso91D;torso61D;Расхождение;;;
+Fractured Heat Armor;Fractured Heat Armor;torso;Мифическая;50;29726;29815;32004;torso91E;torso61E;Расхождение;;;
+Fractured Heat Armor;Fractured Heat Armor;torso;Божественная;1;29726;32004;-1;torso91E;torso61E;Расхождение;;;
+Frantic Brute;Frantic Brute;topWeapon;Эпическая;30;29276;29305;29306;cannon7A2;topBeam1C;Расхождение;bullet3;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, resist1 0 → 4
+Frantic Brute;Frantic Brute;topWeapon;Легендарная;40;29276;29345;29346;cannon7B2;topBeam1D;Расхождение;bullet3;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, resist1 0 → 8
+Frantic Brute;Frantic Brute;topWeapon;Мифическая;50;29276;29395;31978;cannon7C2;topBeam1E;Расхождение;bullet3;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, resist1 0 → 12
+Frantic Brute;Frantic Brute;topWeapon;Божественная;1;29276;31978;-1;cannon7C2;topBeam1E;Расхождение;bullet3;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, resist1 0 → 12
+Frantic Flame;Frantic Flame;topWeapon;Эпическая;30;29396;29425;29426;cannon7A;topBeam2C;Расхождение;heat3;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, resist2 0 → 3, costEnergy 5 → 4
+Frantic Flame;Frantic Flame;topWeapon;Легендарная;40;29396;29465;29466;cannon7B;topBeam2D;Расхождение;heat3;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, resist2 0 → 6
+Frantic Flame;Frantic Flame;topWeapon;Мифическая;50;29396;29515;31979;cannon7C;topBeam2E;Расхождение;heat3;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, resist2 0 → 10
+Frantic Flame;Frantic Flame;topWeapon;Божественная;1;29396;31979;-1;cannon7C;topBeam2E;Расхождение;heat3;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, resist2 0 → 10
+Frantic Lightning;Frantic Lightning;topWeapon;Эпическая;30;29516;29545;29546;cannon7A3;topBeam3C;Расхождение;laser3;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, resist3 0 → 3
+Frantic Lightning;Frantic Lightning;topWeapon;Легендарная;40;29516;29585;29586;cannon7B3;topBeam3D;Расхождение;laser3;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, resist3 0 → 6
+Frantic Lightning;Frantic Lightning;topWeapon;Мифическая;50;29516;29635;31980;cannon7C3;topBeam3E;Расхождение;laser3;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, resist3 0 → 10
+Frantic Lightning;Frantic Lightning;topWeapon;Божественная;1;29516;31980;-1;cannon7C3;topBeam3E;Расхождение;laser3;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, resist3 0 → 10
+Golem;;torso;Эпическая;30;22001;22030;22031;torso81C;;Нет в ADMIN;;;
+Golem;;torso;Легендарная;40;22001;22070;-1;torso81D;;Нет в ADMIN;;;
+Grave Diggers;Grave Diggers;leg;Редкая;20;25776;25795;25796;leg76B;leg74B;Расхождение;stomp1;stomp1;rangeBase 1 → 0, rangeAddon 0 → 1
+Grave Diggers;Grave Diggers;leg;Эпическая;30;25776;25825;25826;leg76C;leg74C;Расхождение;stomp1;stomp1;rangeBase 1 → 0, rangeAddon 0 → 1
+Grave Diggers;Grave Diggers;leg;Легендарная;40;25776;25865;25866;leg76D;leg74D;Расхождение;stomp1;stomp1;rangeBase 1 → 0, rangeAddon 0 → 1
+Grave Diggers;Grave Diggers;leg;Мифическая;50;25776;25915;31857;leg76E;leg74C;Расхождение;stomp1;stomp1;damageBase 223 → 203, damageAddon 62 → 82, rangeBase 1 → 0, rangeAddon 0 → 1
+Grave Diggers;Grave Diggers;leg;Божественная;1;25776;31857;-1;leg76E;leg74C;Расхождение;stomp1;stomp1;damageBase 167 → 209, damageAddon 52 → 84, rangeBase 1 → 0, rangeAddon 0 → 1
+Greedy;Greedy;drone;Легендарная;40;14011;14050;14051;superDroneTypeDamage1D;superDroneBasic1D;Расхождение;machineGun1;heat1;rangeAddon 0 → 999, resist1 0 → 6
+Greedy;Greedy;drone;Мифическая;50;14011;14100;31880;superDroneTypeDamage1E;superDroneBasic1E;Расхождение;machineGun1;heat1;rangeAddon 0 → 999, resist1 0 → 10
+Greedy;Greedy;drone;Божественная;1;14011;31880;-1;superDroneTypeDamage1E;superDroneBasic1E;Расхождение;machineGun1;heat1;rangeAddon 0 → 999, resist1 0 → 10
+Grim Cobra;Grim Cobra;topWeapon;Эпическая;30;19421;19450;19451;topGrenadeLauncher3C;topBeam3C;Расхождение;grenadePull3;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, damageEnergyAddon 0 → 2
+Grim Cobra;Grim Cobra;topWeapon;Легендарная;40;19421;19490;19491;topGrenadeLauncher3D;topBeam3D;Расхождение;grenadePull3;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, damageEnergyAddon 0 → 7
+Grim Cobra;Grim Cobra;topWeapon;Мифическая;50;19421;19540;31959;topGrenadeLauncher3E;topBeam3E;Расхождение;grenadePull3;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, damageEnergyAddon 0 → 13
+Grim Cobra;Grim Cobra;topWeapon;Божественная;1;19421;31959;-1;topGrenadeLauncher3E;topBeam3E;Расхождение;grenadePull3;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, damageEnergyAddon 0 → 13
+GrimReaper;GrimReaper;torso;Редкая;20;22931;22950;22951;torso70B;torso60B;Расхождение;;;
+GrimReaper;GrimReaper;torso;Эпическая;30;22931;22980;22981;torso70C;torso60C;Расхождение;;;
+GrimReaper;GrimReaper;torso;Легендарная;40;22931;23020;23021;torso70D;torso60D;Расхождение;;;
+GrimReaper;GrimReaper;torso;Мифическая;50;22931;23070;31992;torso70E;torso60E;Расхождение;;;
+GrimReaper;GrimReaper;torso;Божественная;1;22931;31992;-1;torso70E;torso60E;Расхождение;;;
+Gumiho;;torso;Редкая;20;22881;22900;22901;torso68B;;Нет в ADMIN;;;
+Gumiho;;torso;Эпическая;30;22881;22930;-1;torso68C;;Нет в ADMIN;;;
+Half Burnt Scope;Half Burnt Scope;topWeapon;Легендарная;40;34767;34806;34807;sideMegaBlaster2D;topBeam2D;Расхождение;heatCharge1;rocketBarrage1;rangeBase 8 → 7, rangeAddon 0 → 1, resist2 0 → 9, HPAddon 0 → -319
+Half Burnt Scope;Half Burnt Scope;topWeapon;Мифическая;50;34767;34856;34857;sideMegaBlaster2E;topBeam2E;Расхождение;heatCharge1;rocketBarrage1;rangeBase 8 → 7, rangeAddon 0 → 1, resist2 0 → 15, HPAddon 0 → -468
+Half Burnt Scope;Half Burnt Scope;topWeapon;Божественная;1;34767;34857;-1;sideMegaBlaster2E;topBeam2E;Расхождение;heatCharge1;rocketBarrage1;rangeBase 8 → 7, rangeAddon 0 → 1, resist2 0 → 15, HPAddon 0 → -468
+Hardened Platinum Vest;Hardened Platinum Vest;torso;Легендарная;40;34949;34988;34999;torso87D2;torso62D;Расхождение;;;
+Hardened Platinum Vest;Hardened Platinum Vest;torso;Мифическая;50;34949;35048;35049;torso87E2;torso62E;Расхождение;;;
+Hardened Platinum Vest;Hardened Platinum Vest;torso;Божественная;1;34949;35049;-1;torso87E2;torso62E;Расхождение;;;
+Headhunter;;sideWeapon;Обычная;10;17081;17090;17091;sideBlaster2A;;Нет в ADMIN;heat1;;
+Headhunter;;sideWeapon;Редкая;20;17081;17110;17111;sideBlaster2B;;Нет в ADMIN;heat1;;
+Headhunter;;sideWeapon;Эпическая;30;17081;17140;-1;sideBlaster2C;;Нет в ADMIN;heat1;;
+Heat Bomb;Heat Bomb;sideWeapon;Эпическая;30;26286;26315;26316;sideHeatBomb2C;sideBlaster2C;Расхождение;heatBomb1;heat1;rangeBase 2 → 1, rangeAddon 2 → 3
+Heat Bomb;Heat Bomb;sideWeapon;Легендарная;40;26286;26355;26356;sideHeatBomb2D;sideSuperBlaster2D;Расхождение;heatBomb1;heat1;rangeBase 2 → 1, rangeAddon 2 → 3
+Heat Bomb;Heat Bomb;sideWeapon;Мифическая;50;26286;26405;31936;sideHeatBomb2E;sideSuperBlaster2E;Расхождение;heatBomb1;heat1;rangeBase 2 → 1, rangeAddon 2 → 3
+Heat Bomb;Heat Bomb;sideWeapon;Божественная;1;26286;31936;-1;sideHeatBomb2E;sideSuperBlaster2E;Расхождение;heatBomb1;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, costHeat 393 → 404
+Heat Capsule Unit;;module;Обычная;10;12531;12540;12541;module_heat10;;Нет в ADMIN;;;
+Heat Capsule Unit;;module;Редкая;20;12531;12560;12561;module_heat11;;Нет в ADMIN;;;
+Heat Capsule Unit;;module;Эпическая;30;12531;12590;-1;module_heat12;;Нет в ADMIN;;;
+Heat Engine;Heat Engine;module;Эпическая;30;12411;12440;12441;module_heat3;module_heat101;Расхождение;;;
+Heat Engine;Heat Engine;module;Легендарная;40;12411;12480;12481;module_heat4;module_heat101;Расхождение;;;
+Heat Engine;Heat Engine;module;Мифическая;50;12411;12530;31869;module_heat5;module_heat101;Расхождение;;;
+Heat Engine;Heat Engine;module;Божественная;1;12411;31869;-1;module_heat5;module_heat101;Расхождение;;;
+HeatPoint;HeatPoint;drone;Эпическая;30;24873;24902;24903;droneHighDamage2C;superDroneBasic2C;Расхождение;heat2;heat1;rangeAddon 0 → 999, resist2 0 → 2, costHeat 50 → 18
+HeatPoint;HeatPoint;drone;Легендарная;40;24873;24942;24943;droneHighDamage2D;superDroneBasic2D;Расхождение;heat2;heat1;rangeAddon 0 → 999, resist2 0 → 4
+HeatPoint;HeatPoint;drone;Мифическая;50;24873;24992;31889;droneHighDamage2E;superDroneBasic2E;Расхождение;heat2;heat1;rangeAddon 0 → 999, resist2 0 → 6
+HeatPoint;HeatPoint;drone;Божественная;1;24873;31889;-1;droneHighDamage2E;superDroneBasic2E;Расхождение;heat2;heat1;rangeAddon 0 → 999, resist2 0 → 6
+Heat Protector;Heat Protector;module;Редкая;20;12971;12990;12991;module_resistanceExplosive2;module_heat101;Расхождение;;;
+Heat Protector;Heat Protector;module;Эпическая;30;12971;13020;-1;module_resistanceExplosive3;module_heat101;Расхождение;;;
+Heat Storage Unit;Heat Storage Unit;module;Легендарная;40;12591;12630;12631;module_heat13;module_heat101;Расхождение;;;
+Heat Storage Unit;Heat Storage Unit;module;Мифическая;50;12591;12680;31870;module_heat14;module_heat101;Расхождение;;;
+Heat Storage Unit;Heat Storage Unit;module;Божественная;1;12591;31870;-1;module_heat14;module_heat101;Расхождение;;;
+HeronMark;HeronMark;sideWeapon;Легендарная;40;15641;15680;15681;sideSuperSword2D;sideSuperBlaster2D;Расхождение;sword2;heat1;rangeBase 1 → 0, rangeAddon 1 → 2, resist2 0 → 6
+HeronMark;HeronMark;sideWeapon;Мифическая;50;15641;15730;31904;sideSuperSword2E;sideSuperBlaster2E;Расхождение;sword2;heat1;rangeBase 1 → 0, rangeAddon 1 → 2, resist2 0 → 9
+HeronMark;HeronMark;sideWeapon;Божественная;1;15641;31904;-1;sideSuperSword2E;sideSuperBlaster2E;Расхождение;sword2;heat1;rangeBase 1 → 0, rangeAddon 1 → 2, resist2 0 → 9
+Hollow Cyber Armor;Hollow Cyber Armor;torso;Мифическая;50;37301;37350;37351;torso97E;torso62E;Расхождение;;;
+Hollow Cyber Armor;Hollow Cyber Armor;torso;Божественная;1;37301;37351;-1;torso97E;torso62E;Расхождение;;;
+Hollow Spectral Armor;Hollow Spectral Armor;torso;Легендарная;40;29636;29675;29676;torso90D;torso62D;Расхождение;;;
+Hollow Spectral Armor;Hollow Spectral Armor;torso;Мифическая;50;29636;29725;32003;torso90E;torso62E;Расхождение;;;
+Hollow Spectral Armor;Hollow Spectral Armor;torso;Божественная;1;29636;32003;-1;torso90E;torso62E;Расхождение;;;
+Homage;;sideWeapon;Обычная;10;16481;16490;16491;sideShotgun1A;;Нет в ADMIN;shotgun1;;
+Homage;;sideWeapon;Редкая;20;16481;16510;16511;sideShotgun1B;;Нет в ADMIN;shotgun1;;
+Homage;;sideWeapon;Эпическая;30;16481;16540;-1;sideShotgun1C;;Нет в ADMIN;shotgun1;;
+Horizon;;torso;Редкая;20;21171;21190;21191;torso72B;;Нет в ADMIN;;;
+Horizon;;torso;Эпическая;30;21171;21220;-1;torso72C;;Нет в ADMIN;;;
+Hot Flash;Hot Flash;sideWeapon;Редкая;20;26146;26165;26166;sideEnergyHeatBlaster3B;sideBlaster3B;Расхождение;laser1;laser1;damageAddon 24 → 21, rangeBase 3 → 2, rangeAddon 3 → 4
+Hot Flash;Hot Flash;sideWeapon;Эпическая;30;26146;26195;26196;sideEnergyHeatBlaster3C;sideBlaster3C;Расхождение;laser2;laser1;rangeBase 3 → 2, rangeAddon 3 → 4, damageEnergyBase 0 → 3
+Hot Flash;Hot Flash;sideWeapon;Легендарная;40;26146;26235;26236;sideEnergyHeatBlaster3D;sideSuperBlaster3D;Расхождение;laser2;laser1;rangeBase 3 → 2, rangeAddon 3 → 4, damageEnergyBase 0 → 12
+Hot Flash;Hot Flash;sideWeapon;Мифическая;50;26146;26285;31935;sideEnergyHeatBlaster3E;sideSuperBlaster3E;Расхождение;laser3;laser1;rangeBase 3 → 2, rangeAddon 3 → 4, damageEnergyBase 0 → 24
+Hot Flash;Hot Flash;sideWeapon;Божественная;1;26146;31935;-1;sideEnergyHeatBlaster3E;sideSuperBlaster3E;Расхождение;laser3;laser1;rangeBase 3 → 2, rangeAddon 3 → 4, damageEnergyBase 0 → 24
+Hungering Beam;;sideWeapon;Обычная;10;16331;16340;16341;sideFlameThrower3A;;Нет в ADMIN;flame2;;
+Hungering Beam;;sideWeapon;Редкая;20;16331;16360;16361;sideFlameThrower3B;;Нет в ADMIN;flame2;;
+Hungering Beam;;sideWeapon;Эпическая;30;16331;16390;-1;sideFlameThrower3C;;Нет в ADMIN;flame2;;
+Hurlbat;HurlBat;drone;Эпическая;30;14381;14410;14411;droneCapacityDamage1C;superDroneBasic1C;Расхождение;bullet1;heat1;rangeAddon 0 → 999, damageHeatBase 0 → 1, damageEnergyBase 0 → 1
+Hurlbat;HurlBat;drone;Легендарная;40;14381;14450;14451;droneCapacityDamage1D;superDroneBasic1D;Расхождение;bullet1;heat1;rangeAddon 0 → 999, damageHeatBase 0 → 3, damageEnergyBase 0 → 3
+Hurlbat;HurlBat;drone;Мифическая;50;14381;14500;31883;droneCapacityDamage1E;superDroneBasic1E;Расхождение;bullet1;heat1;rangeAddon 0 → 999, damageHeatBase 0 → 6, damageEnergyBase 0 → 6
+Hurlbat;HurlBat;drone;Божественная;1;14381;31883;-1;droneCapacityDamage1E;superDroneBasic1E;Расхождение;bullet1;heat1;rangeAddon 0 → 999, damageHeatBase 0 → 6, damageEnergyBase 0 → 6
+Hybrid Energy Cannon;Hybrid Energy Cannon;sideWeapon;Легендарная;40;29088;29127;29128;sideEnergyHeatBlasterB3D;sideSuperBlaster3D;Расхождение;laser2;laser1;rangeBase 3 → 2, rangeAddon 3 → 4, damageEnergyBase 0 → 20
+Hybrid Energy Cannon;Hybrid Energy Cannon;sideWeapon;Мифическая;50;29088;29177;31944;sideEnergyHeatBlasterB3E;sideSuperBlaster3E;Расхождение;laser3;laser1;rangeBase 3 → 2, rangeAddon 3 → 4, damageEnergyBase 0 → 39
+Hybrid Energy Cannon;Hybrid Energy Cannon;sideWeapon;Божественная;1;29088;31944;-1;sideEnergyHeatBlasterB3E;sideSuperBlaster3E;Расхождение;laser3;laser1;rangeBase 3 → 2, rangeAddon 3 → 4, damageEnergyBase 0 → 39
+Hybrid Heat Cannon;Hybrid Heat Cannon;sideWeapon;Легендарная;40;28998;29037;29038;sideEnergyHeatBlasterB2D;sideSuperBlaster2D;Расхождение;heat2;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, damageHeatBase 0 → 17
+Hybrid Heat Cannon;Hybrid Heat Cannon;sideWeapon;Мифическая;50;28998;29087;31943;sideEnergyHeatBlasterB2E;sideSuperBlaster2E;Расхождение;heat3;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, damageHeatBase 0 → 33
+Hybrid Heat Cannon;Hybrid Heat Cannon;sideWeapon;Божественная;1;28998;31943;-1;sideEnergyHeatBlasterB2E;sideSuperBlaster2E;Расхождение;heat3;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, damageHeatBase 0 → 33
+Hyperion;;torso;Редкая;20;21591;21610;21611;torso65B;;Нет в ADMIN;;;
+Hyperion;;torso;Эпическая;30;21591;21640;-1;torso65C;;Нет в ADMIN;;;
+Hysteria;Hysteria;topWeapon;Эпическая;30;20501;20530;20531;topBeam3C;topBeam3C;Совпадает;beamBlue1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, damageEnergyBase 0 → 3
+Hysteria;Hysteria;topWeapon;Легендарная;40;20501;20570;20571;topBeam3D;topBeam3D;Совпадает;beamBlue2;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, damageEnergyBase 0 → 12
+Hysteria;Hysteria;topWeapon;Мифическая;50;20501;20620;31968;topBeam3E;topBeam3E;Совпадает;beamBlue2;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, damageEnergyBase 0 → 24
+Hysteria;Hysteria;topWeapon;Божественная;1;20501;31968;-1;topBeam3E;topBeam3E;Совпадает;beamBlue2;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, damageEnergyBase 0 → 24
+Interceptor;Interceptor;torso;Обычная;10;21441;21450;21451;torso62A;torso62A;Совпадает;;;
+Interceptor;Interceptor;torso;Редкая;20;21441;21470;21471;torso62B;torso62B;Совпадает;;;
+Interceptor;Interceptor;torso;Эпическая;30;21441;21500;21501;torso62C;torso62C;Совпадает;;;
+Interceptor;Interceptor;torso;Легендарная;40;21441;21540;21541;torso62D;torso62D;Совпадает;;;
+Interceptor;Interceptor;torso;Мифическая;50;21441;21590;31986;torso62E;torso62E;Совпадает;;;
+Interceptor;Interceptor;torso;Божественная;1;21441;31986;-1;torso62E;torso62E;Совпадает;;;
+Ironbark;;sideWeapon;Обычная;10;16631;16640;16641;sideShotgun2A;;Нет в ADMIN;shotgun2;;
+Ironbark;;sideWeapon;Редкая;20;16631;16660;16661;sideShotgun2B;;Нет в ADMIN;shotgun2;;
+Ironbark;;sideWeapon;Эпическая;30;16631;16690;-1;sideShotgun2C;;Нет в ADMIN;shotgun2;;
+Iron Boots;Iron Boots;leg;Обычная;10;10151;10160;10161;leg61A;leg61A;Совпадает;stomp1;stomp1;rangeBase 1 → 0, rangeAddon 0 → 1
+Iron Boots;Iron Boots;leg;Редкая;20;10151;10180;10181;leg61B;leg61B;Совпадает;stomp1;stomp1;rangeBase 1 → 0, rangeAddon 0 → 1
+Iron Boots;Iron Boots;leg;Эпическая;30;10151;10210;10211;leg61C;leg61C;Совпадает;stomp1;stomp1;rangeBase 1 → 0, rangeAddon 0 → 1
+Iron Boots;Iron Boots;leg;Легендарная;40;10151;10250;10251;leg61D;leg61D;Совпадает;stomp1;stomp1;rangeBase 1 → 0, rangeAddon 0 → 1
+Iron Boots;Iron Boots;leg;Мифическая;50;10151;10300;31843;leg61E;leg61E;Совпадает;stomp1;stomp1;rangeBase 1 → 0, rangeAddon 0 → 1, HPBase 472 → 478
+Iron Boots;Iron Boots;leg;Божественная;1;10151;31843;-1;leg61E;leg61E;Совпадает;stomp1;stomp1;rangeBase 1 → 0, rangeAddon 0 → 1
+Iron Frenzy;Iron Frenzy;topWeapon;Легендарная;40;20031;20070;20071;topSuperLaser2D;topBeam2D;Расхождение;heat1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist2 0 → 3
+Iron Frenzy;Iron Frenzy;topWeapon;Мифическая;50;20031;20120;31964;topSuperLaser2E;topBeam2E;Расхождение;heat1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist2 0 → 5
+Iron Frenzy;Iron Frenzy;topWeapon;Божественная;1;20031;31964;-1;topSuperLaser2E;topBeam2E;Расхождение;heat1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist2 0 → 5
+Iron Grappling Hook;;harpoon;Редкая;20;15011;15030;15031;harpoon1;;Нет в ADMIN;;;
+Iron Grappling Hook;;harpoon;Эпическая;30;15011;15060;-1;harpoon1;;Нет в ADMIN;;;
+Iron Plating;Iron Plating;module;Обычная;10;11781;11790;11791;module_HP1;module_HP1;Совпадает;;;
+Iron Plating;Iron Plating;module;Редкая;20;11781;11810;11811;module_HP2;module_HP1;Расхождение;;;
+Iron Plating;Iron Plating;module;Эпическая;30;11781;11840;-1;module_HP3;module_HP1;Расхождение;;;
+Jab;;drone;Обычная;10;13511;13520;13521;droneBasic1A;;Нет в ADMIN;heat1;;
+Jab;;drone;Редкая;20;13511;13540;-1;droneBasic1B;;Нет в ADMIN;heat1;;
+Kraken;;torso;Эпическая;30;21931;21960;21961;torso75C;;Нет в ADMIN;;;
+Kraken;;torso;Легендарная;40;21931;22000;-1;torso75D;;Нет в ADMIN;;;
+Last Resort Teleporter;;teleport;Легендарная;40;32919;35088;-1;teleportDamageSelfD;;Нет в ADMIN;;;
+Last Resort Vulcan;Last Resort Vulcan;sideWeapon;Легендарная;40;34575;34614;34625;sideVulcanB1D;sideSuperMachineGun1D;Расхождение;machineGun1;bullet1;rangeBase 4 → 3, rangeAddon 4 → 5, resist1 0 → 12, HPAddon 0 → -123
+Last Resort Vulcan;Last Resort Vulcan;sideWeapon;Мифическая;50;34575;34674;34675;sideVulcanB1E;sideSuperMachineGun1E;Расхождение;machineGun1;bullet1;rangeBase 4 → 3, rangeAddon 4 → 5, resist1 0 → 20, HPAddon 0 → -180
+Last Resort Vulcan;Last Resort Vulcan;sideWeapon;Божественная;1;34575;34675;-1;sideVulcanB1E;sideSuperMachineGun1E;Расхождение;machineGun1;bullet1;rangeBase 4 → 3, rangeAddon 4 → 5, resist1 0 → 20, HPAddon 0 → -180
+Last words;Last Words;sideWeapon;Эпическая;30;17641;17670;17671;sideGrenadeLauncher3C;sideBlaster3C;Расхождение;grenade3;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, damageEnergyAddon 0 → 2
+Last words;Last Words;sideWeapon;Легендарная;40;17641;17710;17711;sideGrenadeLauncher3D;sideSuperBlaster3D;Расхождение;grenade3;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, damageEnergyAddon 0 → 7
+Last words;Last Words;sideWeapon;Мифическая;50;17641;17760;31919;sideGrenadeLauncher3E;sideSuperBlaster3E;Расхождение;grenade3;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, damageEnergyAddon 0 → 13
+Last words;Last Words;sideWeapon;Божественная;1;17641;31919;-1;sideGrenadeLauncher3E;sideSuperBlaster3E;Расхождение;grenade3;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, damageEnergyAddon 0 → 13
+Lazy Falcon;Lazy Falcon;topWeapon;Легендарная;40;34676;34715;34716;sideMegaBlaster1D;topBeam1D;Расхождение;bullet3;rocketBarrage1;rangeBase 8 → 7, rangeAddon 0 → 1, resist1 0 → 6, HPAddon 0 → -334
+Lazy Falcon;Lazy Falcon;topWeapon;Мифическая;50;34676;34765;34766;sideMegaBlaster1E;topBeam1E;Расхождение;bullet3;rocketBarrage1;rangeBase 8 → 7, rangeAddon 0 → 1, resist1 0 → 10, HPAddon 0 → -490
+Lazy Falcon;Lazy Falcon;topWeapon;Божественная;1;34676;34766;-1;sideMegaBlaster1E;topBeam1E;Расхождение;bullet3;rocketBarrage1;rangeBase 8 → 7, rangeAddon 0 → 1, resist1 0 → 10, HPAddon 0 → -490
+Lightning Cutter;Lightning Cutter;sideWeapon;Легендарная;40;37028;37067;37068;sideGrinder3D;sideSuperBlaster3D;Расхождение;sword3;laser1;rangeBase 1 → 0, rangeAddon 1 → 2, resist3 0 → 6, HPAddon 0 → -98
+Lightning Cutter;Lightning Cutter;sideWeapon;Мифическая;50;37028;37117;37118;sideGrinder3E;sideSuperBlaster3E;Расхождение;sword3;laser1;rangeBase 1 → 0, rangeAddon 1 → 2, resist3 0 → 10, HPAddon 0 → -144
+Lightning Cutter;Lightning Cutter;sideWeapon;Божественная;1;37028;37118;-1;sideGrinder3E;sideSuperBlaster3E;Расхождение;sword3;laser1;rangeBase 1 → 0, rangeAddon 1 → 2, resist3 0 → 10, HPAddon 0 → -144
+Lightning Platinum Vest;Lightning Platinum Vest;torso;Легендарная;40;28167;28206;28207;torso87D;torso60D;Расхождение;;;heatBase 141 → 140
+Lightning Platinum Vest;Lightning Platinum Vest;torso;Мифическая;50;28167;28256;32001;torso87E;torso60E;Расхождение;;;
+Lightning Platinum Vest;Lightning Platinum Vest;torso;Божественная;1;28167;32001;-1;torso87E;torso60E;Расхождение;;;
+Lightning Recoiler;Lightning Recoiler;sideWeapon;Эпическая;30;30552;30581;30582;pushSelfShotgun3C;sideBlaster3C;Расхождение;shotgun3;laser1;rangeBase 1 → 0, rangeAddon 1 → 2, resist3 0 → 3, pushSelf 0 → 1
+Lightning Recoiler;Lightning Recoiler;sideWeapon;Легендарная;40;30552;30621;30622;pushSelfShotgun3D;sideSuperBlaster3D;Расхождение;shotgun3;laser1;rangeBase 1 → 0, rangeAddon 1 → 2, resist3 0 → 6, pushSelf 0 → 1
+Lightning Recoiler;Lightning Recoiler;sideWeapon;Мифическая;50;30552;30671;31950;pushSelfShotgun3E;sideSuperBlaster3E;Расхождение;shotgun3;laser1;rangeBase 1 → 0, rangeAddon 1 → 2, resist3 0 → 10, pushSelf 0 → 1
+Lightning Recoiler;Lightning Recoiler;sideWeapon;Божественная;1;30552;31950;-1;pushSelfShotgun3E;sideSuperBlaster3E;Расхождение;shotgun3;laser1;rangeBase 1 → 0, rangeAddon 1 → 2, resist3 0 → 10, pushSelf 0 → 1
+Lightning Scope;Lightning Scope;topWeapon;Легендарная;40;26646;26685;26686;topMegaSniper3D;topBeam3D;Расхождение;laserCharge1;rocketBarrage1;rangeBase 8 → 7, rangeAddon 0 → 1, resist3 0 → 9
+Lightning Scope;Lightning Scope;topWeapon;Мифическая;50;26646;26735;31974;topMegaSniper3E;topBeam3E;Расхождение;laserCharge1;rocketBarrage1;rangeBase 8 → 7, rangeAddon 0 → 1, resist3 0 → 15
+Lightning Scope;Lightning Scope;topWeapon;Божественная;1;26646;31974;-1;topMegaSniper3E;topBeam3E;Расхождение;laserCharge1;rocketBarrage1;rangeBase 8 → 7, rangeAddon 0 → 1, resist3 0 → 15
+Lightning Supporters;Lightning Supporters;leg;Эпическая;30;11471;11500;11501;leg73C;leg62C;Расхождение;stomp3;stomp3;rangeBase 1 → 0, rangeAddon 0 → 1
+Lightning Supporters;Lightning Supporters;leg;Легендарная;40;11471;11540;11541;leg73D;leg62D;Расхождение;stomp3;stomp3;damageBase 97 → 87, damageAddon 33 → 43, rangeBase 1 → 0, rangeAddon 0 → 1
+Lightning Supporters;Lightning Supporters;leg;Мифическая;50;11471;11590;31849;leg73E;leg62E;Расхождение;stomp3;stomp3;rangeBase 1 → 0, rangeAddon 0 → 1
+Lightning Supporters;Lightning Supporters;leg;Божественная;1;11471;31849;-1;leg73E;leg62E;Расхождение;stomp3;stomp3;rangeBase 1 → 0, rangeAddon 0 → 1
+Magma Blast;Magma Blast;sideWeapon;Легендарная;40;17761;17800;17801;sideRPG2D;sideSuperBlaster2D;Расхождение;rocketBarrage2;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 8, damageHeatBase 0 → 15, damageHeatAddon 0 → 9
+Magma Blast;Magma Blast;sideWeapon;Мифическая;50;17761;17850;31920;sideRPG2E;sideSuperBlaster2E;Расхождение;rocketBarrage2;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 13, damageHeatBase 0 → 30, damageHeatAddon 0 → 17
+Magma Blast;Magma Blast;sideWeapon;Божественная;1;17761;31920;-1;sideRPG2E;sideSuperBlaster2E;Расхождение;rocketBarrage2;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 13, damageHeatBase 0 → 30, damageHeatAddon 0 → 17
+Magma Recoiler;Magma Recoiler;sideWeapon;Эпическая;30;30432;30461;30462;pushSelfShotgun2C;sideBlaster2C;Расхождение;shotgun2;heat1;rangeBase 1 → 0, rangeAddon 1 → 2, resist2 0 → 3, pushSelf 0 → 1
+Magma Recoiler;Magma Recoiler;sideWeapon;Легендарная;40;30432;30501;30502;pushSelfShotgun2D;sideSuperBlaster2D;Расхождение;shotgun2;heat1;rangeBase 1 → 0, rangeAddon 1 → 2, resist2 0 → 6, pushSelf 0 → 1
+Magma Recoiler;Magma Recoiler;sideWeapon;Мифическая;50;30432;30551;31949;pushSelfShotgun2E;sideSuperBlaster2E;Расхождение;shotgun2;heat1;rangeBase 1 → 0, rangeAddon 1 → 2, resist2 0 → 10, pushSelf 0 → 1
+Magma Recoiler;Magma Recoiler;sideWeapon;Божественная;1;30432;31949;-1;pushSelfShotgun2E;sideSuperBlaster2E;Расхождение;shotgun2;heat1;rangeBase 1 → 0, rangeAddon 1 → 2, resist2 0 → 10, pushSelf 0 → 1
+Malfunctioning Blaster;Malfunctioning Blaster;sideWeapon;Легендарная;40;33647;33686;33687;sideBeamCannon1D;sideSuperMachineGun1D;Расхождение;bullet2;bullet1;rangeBase 3 → 2, rangeAddon 3 → 4, resist1 0 → 8, HPAddon 0 → -108
+Malfunctioning Blaster;Malfunctioning Blaster;sideWeapon;Мифическая;50;33647;33736;33737;sideBeamCannon1E;sideSuperMachineGun1E;Расхождение;bullet3;bullet1;rangeBase 3 → 2, rangeAddon 3 → 4, resist1 0 → 13, HPAddon 0 → -159
+Malfunctioning Blaster;Malfunctioning Blaster;sideWeapon;Божественная;1;33647;33737;-1;sideBeamCannon1E;sideSuperMachineGun1E;Расхождение;bullet3;bullet1;rangeBase 3 → 2, rangeAddon 3 → 4, resist1 0 → 13, HPAddon 0 → -159
+Malice Beam;Malice Beam;sideWeapon;Редкая;20;18941;18960;18961;laser32A;sideBlaster3B;Расхождение;beamBlue1;laser1;rangeBase 3 → 2, rangeAddon 3 → 4
+Malice Beam;Malice Beam;sideWeapon;Эпическая;30;18941;18990;18991;laser32B;sideBlaster3C;Расхождение;beamBlue1;laser1;rangeBase 3 → 2, rangeAddon 3 → 4, damageEnergyBase 0 → 3
+Malice Beam;Malice Beam;sideWeapon;Легендарная;40;18941;19030;19031;laser32B;sideSuperBlaster3D;Расхождение;beamBlue2;laser1;rangeBase 3 → 2, rangeAddon 3 → 4, damageEnergyBase 0 → 12
+Malice Beam;Malice Beam;sideWeapon;Мифическая;50;18941;19080;31931;laser32C;sideSuperBlaster3E;Расхождение;beamBlue2;laser1;rangeBase 3 → 2, rangeAddon 3 → 4, damageEnergy 133 → 137, damageEnergyBase 0 → 24
+Malice Beam;Malice Beam;sideWeapon;Божественная;1;18941;31931;-1;laser32C;sideSuperBlaster3E;Расхождение;beamBlue2;laser1;rangeBase 3 → 2, rangeAddon 3 → 4, damageEnergyBase 0 → 24
+Massive Lava Feet;Massive Lava Feet;leg;Эпическая;30;35210;35239;35240;leg81C;leg60C;Расхождение;stomp2;stomp2;rangeBase 1 → 0, rangeAddon 0 → 1, resist2 0 → 3
+Massive Lava Feet;Massive Lava Feet;leg;Легендарная;40;35210;35279;35280;leg81D;leg60D;Расхождение;stomp2;stomp2;rangeBase 1 → 0, rangeAddon 0 → 1, resist2 0 → 6
+Massive Lava Feet;Massive Lava Feet;leg;Мифическая;50;35210;35329;35330;leg81E;leg60E;Расхождение;stomp2;stomp2;rangeBase 1 → 0, rangeAddon 0 → 1
+Massive Lava Feet;Massive Lava Feet;leg;Божественная;1;35210;35330;-1;leg81E;leg60E;Расхождение;stomp2;stomp2;rangeBase 1 → 0, rangeAddon 0 → 1
+Massive Shocker Feet;Massive Shocker Feet;leg;Эпическая;30;35331;35360;35361;leg82C;leg62C;Расхождение;stomp3;stomp3;rangeBase 1 → 0, rangeAddon 0 → 1, resist3 0 → 3
+Massive Shocker Feet;Massive Shocker Feet;leg;Легендарная;40;35331;35400;35401;leg82D;leg62D;Расхождение;stomp3;stomp3;rangeBase 1 → 0, rangeAddon 0 → 1, resist3 0 → 6
+Massive Shocker Feet;Massive Shocker Feet;leg;Мифическая;50;35331;35450;35451;leg82E;leg62E;Расхождение;stomp3;stomp3;rangeBase 1 → 0, rangeAddon 0 → 1
+Massive Shocker Feet;Massive Shocker Feet;leg;Божественная;1;35331;35451;-1;leg82E;leg62E;Расхождение;stomp3;stomp3;rangeBase 1 → 0, rangeAddon 0 → 1
+Massive Stone Feet;Massive Stone Feet;leg;Эпическая;30;35089;35118;35119;leg80C;leg74C;Расхождение;stomp1;stomp1;rangeBase 1 → 0, rangeAddon 0 → 1, resist1 0 → 3
+Massive Stone Feet;Massive Stone Feet;leg;Легендарная;40;35089;35158;35159;leg80D;leg74D;Расхождение;stomp1;stomp1;rangeBase 1 → 0, rangeAddon 0 → 1, resist1 0 → 6
+Massive Stone Feet;Massive Stone Feet;leg;Мифическая;50;35089;35208;35209;leg80E;leg74C;Расхождение;stomp1;stomp1;rangeBase 1 → 0, rangeAddon 0 → 1
+Massive Stone Feet;Massive Stone Feet;leg;Божественная;1;35089;35209;-1;leg80E;leg74C;Расхождение;stomp1;stomp1;rangeBase 1 → 0, rangeAddon 0 → 1
+Maximum Protector;Maximum Protector;module;Легендарная;40;13301;13340;13341;module_resistanceAll4;module_HP1;Расхождение;;;
+Maximum Protector;Maximum Protector;module;Мифическая;50;13301;13390;31875;module_resistanceAll5;module_HP1;Расхождение;;;
+Maximum Protector;Maximum Protector;module;Божественная;1;13301;31875;-1;module_resistanceAll5;module_HP1;Расхождение;;;
+Mercy;Mercy;sideWeapon;Легендарная;40;16541;16580;16581;sideSuperShotgun1D;sideSuperMachineGun1D;Расхождение;shotgun1;bullet1;rangeBase 1 → 0, rangeAddon 1 → 2, resist1 0 → 6
+Mercy;Mercy;sideWeapon;Мифическая;50;16541;16630;31911;sideSuperShotgun1E;sideSuperMachineGun1E;Расхождение;shotgun1;bullet1;rangeBase 1 → 0, rangeAddon 1 → 2, resist1 0 → 10
+Mercy;Mercy;sideWeapon;Божественная;1;16541;31911;-1;sideSuperShotgun1E;sideSuperMachineGun1E;Расхождение;shotgun1;bullet1;rangeBase 1 → 0, rangeAddon 1 → 2, resist1 0 → 10
+Metal Booster;;torso;Редкая;20;25606;25625;25626;torso64B;;Нет в ADMIN;;;
+Metal Booster;;torso;Эпическая;30;25606;25655;-1;torso64C;;Нет в ADMIN;;;
+Metal Maniacs;;leg;Редкая;20;10331;10350;10351;leg64B;;Нет в ADMIN;stomp1;;
+Metal Maniacs;;leg;Эпическая;30;10331;10380;-1;leg64C;;Нет в ADMIN;stomp1;;
+Metal Piercer;;sideWeapon;Обычная;10;19081;19090;19091;machineGun3A;;Нет в ADMIN;bullet1;;
+Metal Piercer;;sideWeapon;Редкая;20;19081;19110;19111;machineGun3B;;Нет в ADMIN;bullet1;;
+Metal Piercer;;sideWeapon;Эпическая;30;19081;19140;-1;machineGun3C;;Нет в ADMIN;bullet2;;
+Mighty Cannon;Mighty Cannon;topWeapon;Легендарная;40;20621;20660;20661;blaster19A;topBeam1D;Расхождение;orbOrange1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5
+Mighty Cannon;Mighty Cannon;topWeapon;Мифическая;50;20621;20710;31969;blaster19B;topBeam1E;Расхождение;orbOrange1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5
+Mighty Cannon;Mighty Cannon;topWeapon;Божественная;1;20621;31969;-1;blaster19B;topBeam1E;Расхождение;orbOrange1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5
+Mighty Protector;Mighty Protector;module;Легендарная;40;12881;12920;12921;module_resistancePhysical4;module_HP1;Расхождение;;;
+Mighty Protector;Mighty Protector;module;Мифическая;50;12881;12970;31872;module_resistancePhysical5;module_HP1;Расхождение;;;
+Mighty Protector;Mighty Protector;module;Божественная;1;12881;31872;-1;module_resistancePhysical5;module_HP1;Расхождение;;;
+Misguided Rocket Battery;Misguided Rocket Battery;sideWeapon;Легендарная;40;34474;34513;34524;rocketLauncher17B;sideSuperBlaster2D;Расхождение;rocketBarrage1;heat1;rangeBase 4 → 3, rangeAddon 4 → 5, resist2 0 → 9, pushSelf 0 → 1, HPAddon 0 → -123
+Misguided Rocket Battery;Misguided Rocket Battery;sideWeapon;Мифическая;50;34474;34573;34574;rocketLauncher17C;sideSuperBlaster2E;Расхождение;rocketBarrage1;heat1;rangeBase 4 → 3, rangeAddon 4 → 5, resist2 0 → 14, pushSelf 0 → 1, HPAddon 0 → -180
+Misguided Rocket Battery;Misguided Rocket Battery;sideWeapon;Божественная;1;34474;34574;-1;rocketLauncher17C;sideSuperBlaster2E;Расхождение;rocketBarrage1;heat1;rangeBase 4 → 3, rangeAddon 4 → 5, resist2 0 → 14, pushSelf 0 → 1, HPAddon 0 → -180
+Molten Platinum Vest;Molten Platinum Vest;torso;Легендарная;40;27954;27993;27994;torso86D;torso61D;Расхождение;;;HPBase 822 → 842
+Molten Platinum Vest;Molten Platinum Vest;torso;Мифическая;50;27954;28043;32000;torso86E;torso61E;Расхождение;;;
+Molten Platinum Vest;Molten Platinum Vest;torso;Божественная;1;27954;32000;-1;torso86E;torso61E;Расхождение;;;
+Mortalbullet;Mortal Bullet;sideWeapon;Легендарная;40;18241;18280;18281;sideRifle3D;sideSuperBlaster3D;Расхождение;laser1;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, damageEnergyBase 0 → 6
+Mortalbullet;Mortal Bullet;sideWeapon;Мифическая;50;18241;18330;31925;sideRifle3E;sideSuperBlaster3E;Расхождение;laser1;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, damageEnergyBase 0 → 12
+Mortalbullet;Mortal Bullet;sideWeapon;Божественная;1;18241;31925;-1;sideRifle3E;sideSuperBlaster3E;Расхождение;laser1;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, damageEnergyBase 0 → 12
+Murmur;Murmur;drone;Легендарная;40;14831;14870;14871;droneRegenDamage2D;superDroneBasic2D;Расхождение;heat1;heat1;rangeAddon 0 → 999, damageHeatAddon 0 → 4
+Murmur;Murmur;drone;Мифическая;50;14831;14920;31887;droneRegenDamage2E;superDroneBasic2E;Расхождение;heat1;heat1;rangeAddon 0 → 999, damageHeatAddon 0 → 7
+Murmur;Murmur;drone;Божественная;1;14831;31887;-1;droneRegenDamage2E;superDroneBasic2E;Расхождение;heat1;heat1;rangeAddon 0 → 999, damageHeatAddon 0 → 7
+Naga;Naga;torso;Эпическая;30;22341;22370;22371;torso78C;torso60C;Расхождение;;;
+Naga;Naga;torso;Легендарная;40;22341;22410;22411;torso78D;torso60D;Расхождение;;;
+Naga;Naga;torso;Мифическая;50;22341;22460;31990;torso78E;torso60E;Расхождение;;;
+Naga;Naga;torso;Божественная;1;22341;31990;-1;torso78E;torso60E;Расхождение;;;
+Nemo;Nemo;drone;Эпическая;30;14501;14530;14531;droneCapacityDamage2C;superDroneBasic2C;Расхождение;bullet1;heat1;rangeAddon 0 → 999, damageHeatBase 0 → 3
+Nemo;Nemo;drone;Легендарная;40;14501;14570;14571;droneCapacityDamage2D;superDroneBasic2D;Расхождение;bullet1;heat1;rangeAddon 0 → 999, damageHeatBase 0 → 10
+Nemo;Nemo;drone;Мифическая;50;14501;14620;31884;droneCapacityDamage2E;superDroneBasic2E;Расхождение;bullet1;heat1;rangeAddon 0 → 999, damageHeatBase 0 → 20
+Nemo;Nemo;drone;Божественная;1;14501;31884;-1;droneCapacityDamage2E;superDroneBasic2E;Расхождение;bullet1;heat1;rangeAddon 0 → 999, damageHeatBase 0 → 20
+Night Eagle;Night Eagle;topWeapon;Эпическая;30;19301;19330;19331;topGrenadeLauncher1C;topBeam1C;Расхождение;grenadePull1;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4
+Night Eagle;Night Eagle;topWeapon;Легендарная;40;19301;19370;19371;topGrenadeLauncher1D;topBeam1D;Расхождение;grenadePull1;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4
+Night Eagle;Night Eagle;topWeapon;Мифическая;50;19301;19420;31958;topGrenadeLauncher1E;topBeam1E;Расхождение;grenadePull1;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4
+Night Eagle;Night Eagle;topWeapon;Божественная;1;19301;31958;-1;topGrenadeLauncher1E;topBeam1E;Расхождение;grenadePull1;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4
+Nightfall;NightFall;sideWeapon;Эпическая;30;17941;17970;17971;sideVulcan1C;sideSuperMachineGun1C;Расхождение;machineGun2;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 4, uses 3 → 2
+Nightfall;NightFall;sideWeapon;Легендарная;40;17941;18010;18011;sideVulcan1D;sideSuperMachineGun1D;Расхождение;machineGun2;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 7
+Nightfall;NightFall;sideWeapon;Мифическая;50;17941;18060;31922;sideVulcan1E;sideSuperMachineGun1E;Расхождение;machineGun2;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 11
+Nightfall;NightFall;sideWeapon;Божественная;1;17941;31922;-1;sideVulcan1E;sideSuperMachineGun1E;Расхождение;machineGun2;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 11
+Nightmare;Nightmare;torso;Обычная;10;22071;22080;22081;torso61A;torso61A;Совпадает;;;
+Nightmare;Nightmare;torso;Редкая;20;22071;22100;22101;torso61B;torso61B;Совпадает;;;
+Nightmare;Nightmare;torso;Эпическая;30;22071;22130;22131;torso61C;torso61C;Совпадает;;;
+Nightmare;Nightmare;torso;Легендарная;40;22071;22170;22171;torso61D;torso61D;Совпадает;;;
+Nightmare;Nightmare;torso;Мифическая;50;22071;22220;31988;torso61E;torso61E;Совпадает;;;
+Nightmare;Nightmare;torso;Божественная;1;22071;31988;-1;torso61E;torso61E;Совпадает;;;
+Obsolete Energy Cannon;Obsolete Energy Cannon;sideWeapon;Эпическая;30;34222;34251;34272;cannon11B1;sideBlaster3C;Расхождение;shockWaveBlue1;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, pushSelf 0 → 1, HPAddon 0 → -31
+Obsolete Energy Cannon;Obsolete Energy Cannon;sideWeapon;Легендарная;40;34222;34311;34322;cannon11B2;sideSuperBlaster3D;Расхождение;shockWaveBlue1;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, pushSelf 0 → 1, HPAddon 0 → -49
+Obsolete Energy Cannon;Obsolete Energy Cannon;sideWeapon;Мифическая;50;34222;34371;34372;cannon11B3;sideSuperBlaster3E;Расхождение;shockWaveBlue1;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, pushSelf 0 → 1, HPAddon 0 → -72
+Obsolete Energy Cannon;Obsolete Energy Cannon;sideWeapon;Божественная;1;34222;34372;-1;cannon11B3;sideSuperBlaster3E;Расхождение;shockWaveBlue1;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, pushSelf 0 → 1, HPAddon 0 → -72
+Overcharged Rocket Battery;Overcharged Rocket Battery;sideWeapon;Легендарная;40;34373;34412;34423;rocketLauncher16B;sideSuperBlaster2D;Расхождение;rocketBarrage1;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, resist2 0 → 9, pushSelf 0 → 1, HPAddon 0 → -123
+Overcharged Rocket Battery;Overcharged Rocket Battery;sideWeapon;Мифическая;50;34373;34472;34473;rocketLauncher16C;sideSuperBlaster2E;Расхождение;rocketBarrage1;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, resist2 0 → 14, pushSelf 0 → 1, HPAddon 0 → -180
+Overcharged Rocket Battery;Overcharged Rocket Battery;sideWeapon;Божественная;1;34373;34473;-1;rocketLauncher16C;sideSuperBlaster2E;Расхождение;rocketBarrage1;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, resist2 0 → 14, pushSelf 0 → 1, HPAddon 0 → -180
+Overcooking Oven;Overcooking Oven;sideWeapon;Легендарная;40;32464;32503;32504;flameThrower8A;sideSuperBlaster2D;Расхождение;flame1;heat1;rangeBase 1 → 0, rangeAddon 1 → 2, HPAddon 0 → -103, damageHeatBase 0 → 24
+Overcooking Oven;Overcooking Oven;sideWeapon;Мифическая;50;32464;32553;32554;flameThrower8B;sideSuperBlaster2E;Расхождение;flame1;heat1;rangeBase 1 → 0, rangeAddon 1 → 2, HPAddon 0 → -152, damageHeatBase 0 → 48
+Overcooking Oven;Overcooking Oven;sideWeapon;Божественная;1;32464;32554;-1;flameThrower8B;sideSuperBlaster2E;Расхождение;flame1;heat1;rangeBase 1 → 0, rangeAddon 1 → 2, HPAddon 0 → -152, damageHeatBase 0 → 48
+Overheated Heat Bomb;Overheated Heat Bomb;topWeapon;Легендарная;40;37119;37158;37159;topHeatBombD;topBeam2D;Расхождение;heatBomb1;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, HPAddon 0 → -123
+Overheated Heat Bomb;Overheated Heat Bomb;topWeapon;Мифическая;50;37119;37208;37209;topHeatBombE;topBeam2E;Расхождение;heatBomb1;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, HPAddon 0 → -180
+Overheated Heat Bomb;Overheated Heat Bomb;topWeapon;Божественная;1;37119;37209;-1;topHeatBombE;topBeam2E;Расхождение;heatBomb1;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, HPAddon 0 → -180
+Overloaded EMP;Overloaded EMP;topWeapon;Легендарная;40;37210;37249;37250;topEMPD;topBeam3D;Расхождение;energyBomb1;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, HPAddon 0 → -123
+Overloaded EMP;Overloaded EMP;topWeapon;Мифическая;50;37210;37299;37300;topEMPE;topBeam3E;Расхождение;energyBomb1;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, HPAddon 0 → -180
+Overloaded EMP;Overloaded EMP;topWeapon;Божественная;1;37210;37300;-1;topEMPE;topBeam3E;Расхождение;energyBomb1;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, HPAddon 0 → -180
+Overload Preventor;Overload Preventor;module;Легендарная;40;35816;35855;35856;module_superEnergyHeatReg4;module_HP1;Расхождение;;;
+Overload Preventor;Overload Preventor;module;Мифическая;50;35816;35905;35906;module_superEnergyHeatReg5;module_HP1;Расхождение;;;
+Overload Preventor;Overload Preventor;module;Божественная;1;35816;35906;-1;module_superEnergyHeatReg5;module_HP1;Расхождение;;;
+Party Crasher;Party Crasher;topWeapon;Легендарная;40;31122;31161;31162;sideDistanceCloser3D;topBeam3D;Расхождение;beamBlue2;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist3 0 → 3, pushSelf 0 → -3
+Party Crasher;Party Crasher;topWeapon;Мифическая;50;31122;31211;31983;sideDistanceCloser3E;topBeam3E;Расхождение;beamBlue2;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist3 0 → 5, pushSelf 0 → -3
+Party Crasher;Party Crasher;topWeapon;Божественная;1;31122;31983;-1;sideDistanceCloser3E;topBeam3E;Расхождение;beamBlue2;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist3 0 → 5, pushSelf 0 → -3
+Perimeter Protector;Perimeter Protector;sideWeapon;Легендарная;40;30672;30711;30712;laser48B;sideSuperMachineGun1D;Расхождение;bullet2;bullet1;rangeBase 1 → 0, rangeAddon 1 → 2, resist1 0 → 3, pushSelf 0 → 6
+Perimeter Protector;Perimeter Protector;sideWeapon;Мифическая;50;30672;30761;31951;laser48C;sideSuperMachineGun1E;Расхождение;bullet3;bullet1;rangeBase 1 → 0, rangeAddon 1 → 2, resist1 0 → 5, pushSelf 0 → 6
+Perimeter Protector;Perimeter Protector;sideWeapon;Божественная;1;30672;31951;-1;laser48C;sideSuperMachineGun1E;Расхождение;bullet3;bullet1;rangeBase 1 → 0, rangeAddon 1 → 2, resist1 0 → 5, pushSelf 0 → 6
+Physical Protector;Physical Protector;module;Редкая;20;12831;12850;12851;module_resistancePhysical2;module_HP1;Расхождение;;;
+Physical Protector;Physical Protector;module;Эпическая;30;12831;12880;-1;module_resistancePhysical3;module_HP1;Расхождение;;;
+Piercing Fox;Piercing Fox;sideWeapon;Легендарная;40;31392;31431;31432;sideLongRangeShotgun3D;sideSuperBlaster3D;Расхождение;shotgun3;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 6, pushSelf 0 → 1
+Piercing Fox;Piercing Fox;sideWeapon;Мифическая;50;31392;31481;31956;sideLongRangeShotgun3E;sideSuperBlaster3E;Расхождение;shotgun3;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 10, pushSelf 0 → 1
+Piercing Fox;Piercing Fox;sideWeapon;Божественная;1;31392;31956;-1;sideLongRangeShotgun3E;sideSuperBlaster3E;Расхождение;shotgun3;laser1;rangeBase 2 → 1, rangeAddon 2 → 3, resist3 0 → 10, pushSelf 0 → 1
+Plasma Fortress;Plasma Fortress;module;Легендарная;40;35543;35582;35583;module_resistanceExplosiveHP4;module_heat101;Расхождение;;;
+Plasma Fortress;Plasma Fortress;module;Мифическая;50;35543;35632;35633;module_resistanceExplosiveHP5;module_heat101;Расхождение;;;
+Plasma Fortress;Plasma Fortress;module;Божественная;1;35543;35633;-1;module_resistanceExplosiveHP5;module_heat101;Расхождение;;;
+Platinum Fortress;Platinum Fortress;module;Легендарная;40;35452;35491;35492;module_resistancePhysicalHP4;module_HP1;Расхождение;;;
+Platinum Fortress;Platinum Fortress;module;Мифическая;50;35452;35541;35542;module_resistancePhysicalHP5;module_HP1;Расхождение;;;
+Platinum Fortress;Platinum Fortress;module;Божественная;1;35452;35542;-1;module_resistancePhysicalHP5;module_HP1;Расхождение;;;
+Platinum Grappling Hook;Platinum Grappling Hook;harpoon;Легендарная;40;15061;15100;15101;harpoon3;superHarpoonBase1D;Расхождение;;;rangeBase 0 → 1, rangeAddon 0 → 999
+Platinum Grappling Hook;Platinum Grappling Hook;harpoon;Мифическая;50;15061;15150;31900;harpoon6C;superHarpoonBase1E;Расхождение;;;rangeBase 0 → 1, rangeAddon 0 → 999
+Platinum Grappling Hook;Platinum Grappling Hook;harpoon;Божественная;1;15061;31900;-1;harpoon6C;superHarpoonBase1E;Расхождение;;;rangeBase 2 → 1, rangeAddon 7 → 999
+Platinum Plating;Platinum Plating;module;Легендарная;40;11841;11880;11881;module_HP4;module_HP1;Расхождение;;;
+Platinum Plating;Platinum Plating;module;Мифическая;50;11841;11930;31865;module_HP5;module_HP1;Расхождение;;;
+Platinum Plating;Platinum Plating;module;Божественная;1;11841;31865;-1;module_HP5;module_HP1;Расхождение;;;
+Power Bottoms;;leg;Эпическая;30;10381;10410;10411;leg71C;;Нет в ADMIN;stomp1;;
+Power Bottoms;;leg;Легендарная;40;10381;10450;-1;leg71D;;Нет в ADMIN;stomp1;;
+Punisher;;torso;Обычная;10;21221;21230;21231;torso79A;;Нет в ADMIN;;;
+Punisher;;torso;Редкая;20;21221;21250;-1;torso79B;;Нет в ADMIN;;;
+Purifier;Purifier;sideWeapon;Легендарная;40;18061;18100;18101;sideRifle1D;sideSuperMachineGun1D;Расхождение;heat1;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3
+Purifier;Purifier;sideWeapon;Мифическая;50;18061;18150;31923;sideRifle1E;sideSuperMachineGun1E;Расхождение;heat1;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3
+Purifier;Purifier;sideWeapon;Божественная;1;18061;31923;-1;sideRifle1E;sideSuperMachineGun1E;Расхождение;heat1;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3
+Quad Core Booster;Quad Core Booster;module;Легендарная;40;35998;36037;36038;module_superEnergyHeatCapReg4;module_HP1;Расхождение;;;
+Quad Core Booster;Quad Core Booster;module;Мифическая;50;35998;36087;36088;module_superEnergyHeatCapReg5;module_HP1;Расхождение;;;
+Quad Core Booster;Quad Core Booster;module;Божественная;1;35998;36088;-1;module_superEnergyHeatCapReg5;module_HP1;Расхождение;;;
+Rail Gun;Rail Gun;drone;Легендарная;40;28818;28857;28858;droneRangedB3D;superDroneBasic3D;Расхождение;laser1;laser1;rangeBase 3 → 2, rangeAddon 3 → 4, resist3 0 → 5
+Rail Gun;Rail Gun;drone;Мифическая;50;28818;28907;31899;droneRangedB3E;superDroneBasic3E;Расхождение;laser2;laser1;rangeBase 3 → 2, rangeAddon 3 → 4, resist3 0 → 7
+Rail Gun;Rail Gun;drone;Божественная;1;28818;31899;-1;droneRangedB3E;superDroneBasic3E;Расхождение;laser2;laser1;rangeBase 3 → 2, rangeAddon 3 → 4, resist3 0 → 7
+Rapid Destruction;;topWeapon;Редкая;20;19541;19560;19561;topMachineGun1B;;Нет в ADMIN;machineGun3;;
+Rapid Destruction;;topWeapon;Эпическая;30;19541;19590;-1;topMachineGun1C;;Нет в ADMIN;machineGun3;;
+Reckless Beam;Reckless Beam;topWeapon;Эпическая;30;20261;20290;20291;topBeam1C;topBeam1C;Совпадает;beamYellow1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5
+Reckless Beam;Reckless Beam;topWeapon;Легендарная;40;20261;20330;20331;topBeam1D;topBeam1D;Совпадает;beamYellow2;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5
+Reckless Beam;Reckless Beam;topWeapon;Мифическая;50;20261;20380;31966;topBeam1E;topBeam1E;Совпадает;beamYellow2;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5
+Reckless Beam;Reckless Beam;topWeapon;Божественная;1;20261;31966;-1;topBeam1E;topBeam1E;Совпадает;beamYellow2;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5
+Reckoning;Reckoning;sideWeapon;Легендарная;40;16691;16730;16731;sideSuperShotgun2D;sideSuperBlaster2D;Расхождение;shotgun2;heat1;rangeBase 1 → 0, rangeAddon 1 → 2, resist2 0 → 6
+Reckoning;Reckoning;sideWeapon;Мифическая;50;16691;16780;31912;sideSuperShotgun2E;sideSuperBlaster2E;Расхождение;shotgun2;heat1;rangeBase 1 → 0, rangeAddon 1 → 2, resist2 0 → 10
+Reckoning;Reckoning;sideWeapon;Божественная;1;16691;31912;-1;sideSuperShotgun2E;sideSuperBlaster2E;Расхождение;shotgun2;heat1;rangeBase 1 → 0, rangeAddon 1 → 2, resist2 0 → 10
+Recoil Stompers;Recoil Stompers;leg;Эпическая;30;27166;27195;27196;leg79C;leg62C;Расхождение;stomp3;stomp3;rangeBase 1 → 0, rangeAddon 0 → 1
+Recoil Stompers;Recoil Stompers;leg;Легендарная;40;27166;27235;27236;leg79D;leg62D;Расхождение;stomp3;stomp3;rangeBase 1 → 0, rangeAddon 0 → 1
+Recoil Stompers;Recoil Stompers;leg;Мифическая;50;27166;27285;31860;leg79E;leg62E;Расхождение;stomp3;stomp3;rangeBase 1 → 0, rangeAddon 0 → 1
+Recoil Stompers;Recoil Stompers;leg;Божественная;1;27166;31860;-1;leg79E;leg62E;Расхождение;stomp3;stomp3;damageBase 140 → 144, damageAddon 76 → 78, rangeBase 1 → 0, rangeAddon 0 → 1, HPBase 413 → 428, damageEnergy 38 → 39
+Redeemer;;torso;Эпическая;30;21101;21130;21131;torso64C;;Нет в ADMIN;;;
+Redeemer;;torso;Легендарная;40;21101;21170;-1;torso64D;;Нет в ADMIN;;;
+Red Rain;Red Rain;topWeapon;Легендарная;40;28908;28947;28948;topDiagonalRocketLauncherB2D;topBeam2D;Расхождение;artilleryDiagonal1;rocketBarrage1;rangeBase 2 → 1, rangeAddon 2 → 3, damageHeatAddon 0 → 10
+Red Rain;Red Rain;topWeapon;Мифическая;50;28908;28997;31977;topDiagonalRocketLauncherB2E;topBeam2E;Расхождение;artilleryDiagonal1;rocketBarrage1;rangeBase 2 → 1, rangeAddon 2 → 3, damageHeatAddon 0 → 19
+Red Rain;Red Rain;topWeapon;Божественная;1;28908;31977;-1;topDiagonalRocketLauncherB2E;topBeam2E;Расхождение;artilleryDiagonal1;rocketBarrage1;rangeBase 2 → 1, rangeAddon 2 → 3, damageHeatAddon 0 → 19
+Redwall;;sideWeapon;Обычная;10;15431;15440;15441;sideSword1A;;Нет в ADMIN;sword1;;
+Redwall;;sideWeapon;Редкая;20;15431;15460;15461;sideSword1B;;Нет в ADMIN;sword1;;
+Redwall;;sideWeapon;Эпическая;30;15431;15490;-1;sideSword1C;;Нет в ADMIN;sword1;;
+Red Wrath;;topWeapon;Редкая;20;19981;20000;20001;topLaser2B;;Нет в ADMIN;heat1;;
+Red Wrath;;topWeapon;Эпическая;30;19981;20030;-1;topLaser2C;;Нет в ADMIN;heat1;;
+Repulser;Repulser;sideWeapon;Редкая;20;25114;25133;25134;topPusher1B;sideMachineGun1B;Расхождение;bulletCharge1;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3
+Repulser;Repulser;sideWeapon;Эпическая;30;25114;25163;-1;topPusher1C;sideSuperMachineGun1C;Расхождение;bulletCharge1;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3
+Revenant;;torso;Обычная;10;21831;21840;21841;torso73A;;Нет в ADMIN;;;
+Revenant;;torso;Редкая;20;21831;21860;21861;torso73B;;Нет в ADMIN;;;
+Revenant;;torso;Эпическая;30;21831;21890;21891;torso73C;;Нет в ADMIN;;;
+Revenant;;torso;Легендарная;40;21831;21930;-1;torso73D;;Нет в ADMIN;;;
+Rocket Launcher;;topWeapon;Обычная;10;19141;19150;-1;rocketLauncher22A;;Нет в ADMIN;rocketBarrage1;;
+Rock Polisher;Rock Polisher;sideWeapon;Легендарная;40;36846;36885;36886;sideGrinder1D;sideSuperMachineGun1D;Расхождение;sword1;bullet1;rangeBase 1 → 0, rangeAddon 1 → 2, resist1 0 → 9, HPAddon 0 → -98
+Rock Polisher;Rock Polisher;sideWeapon;Мифическая;50;36846;36935;36936;sideGrinder1E;sideSuperMachineGun1E;Расхождение;sword1;bullet1;rangeBase 1 → 0, rangeAddon 1 → 2, resist1 0 → 15, HPAddon 0 → -144
+Rock Polisher;Rock Polisher;sideWeapon;Божественная;1;36846;36936;-1;sideGrinder1E;sideSuperMachineGun1E;Расхождение;sword1;bullet1;rangeBase 1 → 0, rangeAddon 1 → 2, resist1 0 → 15, HPAddon 0 → -144
+Rock Recoiler;Rock Recoiler;sideWeapon;Эпическая;30;30312;30341;30342;pushSelfShotgun1C;sideSuperMachineGun1C;Расхождение;shotgun1;bullet1;rangeBase 1 → 0, rangeAddon 1 → 2, resist1 0 → 3, pushSelf 0 → 1
+Rock Recoiler;Rock Recoiler;sideWeapon;Легендарная;40;30312;30381;30382;pushSelfShotgun1D;sideSuperMachineGun1D;Расхождение;shotgun1;bullet1;rangeBase 1 → 0, rangeAddon 1 → 2, resist1 0 → 6, pushSelf 0 → 1
+Rock Recoiler;Rock Recoiler;sideWeapon;Мифическая;50;30312;30431;31948;pushSelfShotgun1E;sideSuperMachineGun1E;Расхождение;shotgun1;bullet1;rangeBase 1 → 0, rangeAddon 1 → 2, resist1 0 → 10, pushSelf 0 → 1
+Rock Recoiler;Rock Recoiler;sideWeapon;Божественная;1;30312;31948;-1;pushSelfShotgun1E;sideSuperMachineGun1E;Расхождение;shotgun1;bullet1;rangeBase 1 → 0, rangeAddon 1 → 2, resist1 0 → 10, pushSelf 0 → 1
+Rolling Beasts;Rolling Beasts;leg;Легендарная;40;10551;10590;10591;wheels69D;leg74D;Расхождение;stomp1;stomp1;rangeBase 1 → 0, rangeAddon 0 → 1
+Rolling Beasts;Rolling Beasts;leg;Мифическая;50;10551;10640;31844;wheels69E;leg74C;Расхождение;stomp1;stomp1;rangeBase 1 → 0, rangeAddon 0 → 1
+Rolling Beasts;Rolling Beasts;leg;Божественная;1;10551;31844;-1;wheels69E;leg74C;Расхождение;stomp1;stomp1;rangeBase 1 → 0, rangeAddon 0 → 1
+Ronin;;torso;Редкая;20;21251;21270;21271;torso76B;;Нет в ADMIN;;;
+Ronin;;torso;Эпическая;30;21251;21300;21301;torso76C;;Нет в ADMIN;;;
+Ronin;;torso;Легендарная;40;21251;21340;-1;torso76D;;Нет в ADMIN;;;
+Royal Launcher;;topWeapon;Обычная;10;19151;19160;19161;topRocketLauncher2A;;Нет в ADMIN;rocketBarrage1;;
+Royal Launcher;;topWeapon;Редкая;20;19151;19180;-1;topRocketLauncher2B;;Нет в ADMIN;rocketBarrage1;;
+Rusty Cyber Armor;Rusty Cyber Armor;torso;Мифическая;50;37403;37452;37453;torso99E;torso60E;Расхождение;;;
+Rusty Cyber Armor;Rusty Cyber Armor;torso;Божественная;1;37403;37453;-1;torso99E;torso60E;Расхождение;;;
+Rusty Energy Armor;Rusty Energy Armor;torso;Легендарная;40;29816;29855;29856;torso89D;torso60D;Расхождение;;;
+Rusty Energy Armor;Rusty Energy Armor;torso;Мифическая;50;29816;29905;32005;torso89E;torso60E;Расхождение;;;
+Rusty Energy Armor;Rusty Energy Armor;torso;Божественная;1;29816;32005;-1;torso89E;torso60E;Расхождение;;;
+Rusty Heat Blaster;Rusty Heat Blaster;sideWeapon;Легендарная;40;33738;33777;33778;sideBeamCannon2D;sideSuperBlaster2D;Расхождение;heat2;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, resist2 0 → 5, HPAddon 0 → -118
+Rusty Heat Blaster;Rusty Heat Blaster;sideWeapon;Мифическая;50;33738;33827;33828;sideBeamCannon2E;sideSuperBlaster2E;Расхождение;heat3;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, resist2 0 → 7, HPAddon 0 → -173
+Rusty Heat Blaster;Rusty Heat Blaster;sideWeapon;Божественная;1;33738;33828;-1;sideBeamCannon2E;sideSuperBlaster2E;Расхождение;heat3;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, resist2 0 → 7, HPAddon 0 → -173
+Sabretooth;Sabretooth;torso;Мифическая;50;29225;29274;32002;torso88;torso61E;Расхождение;;;
+Sabretooth;Sabretooth;torso;Божественная;1;29225;32002;-1;torso88;torso61E;Расхождение;;;
+Sacrifice Cannon;Sacrifice Cannon;sideWeapon;Эпическая;30;32010;32039;32040;cannon8A2;sideSuperMachineGun1C;Расхождение;bullet2;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 4, HPAddon 0 → -53
+Sacrifice Cannon;Sacrifice Cannon;sideWeapon;Легендарная;40;32010;32079;32080;cannon8B2;sideSuperMachineGun1D;Расхождение;bullet2;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 8, HPAddon 0 → -84
+Sacrifice Cannon;Sacrifice Cannon;sideWeapon;Мифическая;50;32010;32129;32130;cannon8C2;sideSuperMachineGun1E;Расхождение;bullet3;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 12, HPAddon 0 → -123
+Sacrifice Cannon;Sacrifice Cannon;sideWeapon;Божественная;1;32010;32130;-1;cannon8C2;sideSuperMachineGun1E;Расхождение;bullet3;bullet1;damageAddon 306 → 319, rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 12, HPAddon 0 → -123
+Savagery;Savagery;topWeapon;Эпическая;30;20381;20410;20411;topBeam2C;topBeam2C;Совпадает;beamRed1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, damageHeatBase 0 → 4
+Savagery;Savagery;topWeapon;Легендарная;40;20381;20450;20451;topBeam2D;topBeam2D;Совпадает;beamRed2;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, damageHeatBase 0 → 15
+Savagery;Savagery;topWeapon;Мифическая;50;20381;20500;31967;topBeam2E;topBeam2E;Совпадает;beamRed2;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, damageHeatBase 0 → 30
+Savagery;Savagery;topWeapon;Божественная;1;20381;31967;-1;topBeam2E;topBeam2E;Совпадает;beamRed2;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, damageHeatBase 0 → 30
+Savior Resistance;Savior Resistance;module;Редкая;20;13251;13270;13271;module_resistanceAll2;module_HP1;Расхождение;;;
+Savior Resistance;Savior Resistance;module;Эпическая;30;13251;13300;-1;module_resistanceAll3;module_HP1;Расхождение;;;
+Scalpel;;sideWeapon;Обычная;10;15731;15740;15741;sideSword3A;;Нет в ADMIN;sword3;;
+Scalpel;;sideWeapon;Редкая;20;15731;15760;15761;sideSword3B;;Нет в ADMIN;sword3;;
+Scalpel;;sideWeapon;Эпическая;30;15731;15790;-1;sideSword3C;;Нет в ADMIN;sword3;;
+Scorching Feet;Scorching Feet;leg;Обычная;10;10641;10650;10651;leg60A;leg60A;Совпадает;stomp2;stomp2;rangeBase 1 → 0, rangeAddon 0 → 1
+Scorching Feet;Scorching Feet;leg;Редкая;20;10641;10670;10671;leg60B;leg60B;Совпадает;stomp2;stomp2;rangeBase 1 → 0, rangeAddon 0 → 1
+Scorching Feet;Scorching Feet;leg;Эпическая;30;10641;10700;10701;leg60C;leg60C;Совпадает;stomp2;stomp2;rangeBase 1 → 0, rangeAddon 0 → 1
+Scorching Feet;Scorching Feet;leg;Легендарная;40;10641;10740;10741;leg60D;leg60D;Совпадает;stomp2;stomp2;rangeBase 1 → 0, rangeAddon 0 → 1
+Scorching Feet;Scorching Feet;leg;Мифическая;50;10641;10790;31845;leg60E;leg60E;Совпадает;stomp2;stomp2;rangeBase 1 → 0, rangeAddon 0 → 1
+Scorching Feet;Scorching Feet;leg;Божественная;1;10641;31845;-1;leg60E;leg60E;Совпадает;stomp2;stomp2;rangeBase 1 → 0, rangeAddon 0 → 1
+Scrapped Energy Blaster;Scrapped Energy Blaster;sideWeapon;Легендарная;40;33829;33868;33869;sideBeamCannon3D;sideSuperBlaster3D;Расхождение;laser2;laser1;rangeBase 3 → 2, rangeAddon 3 → 4, resist3 0 → 5, HPAddon 0 → -118
+Scrapped Energy Blaster;Scrapped Energy Blaster;sideWeapon;Мифическая;50;33829;33918;33919;sideBeamCannon3E;sideSuperBlaster3E;Расхождение;laser3;laser1;rangeBase 3 → 2, rangeAddon 3 → 4, resist3 0 → 7, HPAddon 0 → -173
+Scrapped Energy Blaster;Scrapped Energy Blaster;sideWeapon;Божественная;1;33829;33919;-1;sideBeamCannon3E;sideSuperBlaster3E;Расхождение;laser3;laser1;rangeBase 3 → 2, rangeAddon 3 → 4, resist3 0 → 7, HPAddon 0 → -173
+Selfish Guardian;Selfish Guardian;drone;Легендарная;40;33283;33322;33323;droneDamageSelfB1D;superDroneBasic1D;Расхождение;bullet3;heat1;rangeAddon 0 → 999, resist1 0 → 5, HPAddon 0 → -89
+Selfish Guardian;Selfish Guardian;drone;Мифическая;50;33283;33372;33373;droneDamageSelfB1E;superDroneBasic1E;Расхождение;bullet3;heat1;rangeAddon 0 → 999, resist1 0 → 8, HPAddon 0 → -130
+Selfish Guardian;Selfish Guardian;drone;Божественная;1;33283;33373;-1;droneDamageSelfB1E;superDroneBasic1E;Расхождение;bullet3;heat1;rangeAddon 0 → 999, resist1 0 → 8, HPAddon 0 → -130
+Selfish Protector;Selfish Protector;drone;Эпическая;30;32920;32949;32950;droneDamageSelf1C;superDroneBasic1C;Расхождение;bullet2;heat1;rangeAddon 0 → 999, resist1 0 → 2, HPAddon 0 → -47
+Selfish Protector;Selfish Protector;drone;Легендарная;40;32920;32989;32990;droneDamageSelf1D;superDroneBasic1D;Расхождение;bullet3;heat1;rangeAddon 0 → 999, resist1 0 → 3, costEnergy 16 → 10, costHeat 16 → 10, HPAddon 0 → -74
+Selfish Protector;Selfish Protector;drone;Мифическая;50;32920;33039;33040;droneDamageSelf1E;superDroneBasic1E;Расхождение;bullet3;heat1;rangeAddon 0 → 999, resist1 0 → 5, HPAddon 0 → -108
+Selfish Protector;Selfish Protector;drone;Божественная;1;32920;33040;-1;droneDamageSelf1E;superDroneBasic1E;Расхождение;bullet3;heat1;rangeAddon 0 → 999, resist1 0 → 5, HPAddon 0 → -108
+SeraphBlade;SeraphBlade;sideWeapon;Легендарная;40;15491;15530;15531;sideSuperSword1D;sideSuperMachineGun1D;Расхождение;sword2;bullet1;rangeBase 1 → 0, rangeAddon 1 → 2, resist1 0 → 7
+SeraphBlade;SeraphBlade;sideWeapon;Мифическая;50;15491;15580;31903;sideSuperSword1E;sideSuperMachineGun1E;Расхождение;sword2;bullet1;rangeBase 1 → 0, rangeAddon 1 → 2, resist1 0 → 12
+SeraphBlade;SeraphBlade;sideWeapon;Божественная;1;15491;31903;-1;sideSuperSword1E;sideSuperMachineGun1E;Расхождение;sword2;bullet1;rangeBase 1 → 0, rangeAddon 1 → 2, resist1 0 → 12
+Shadow Wolf;Shadow Wolf;sideWeapon;Легендарная;40;31302;31341;31342;sideLongRangeShotgun2D;sideSuperBlaster2D;Расхождение;shotgun2;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 6, pushSelf 0 → 1
+Shadow Wolf;Shadow Wolf;sideWeapon;Мифическая;50;31302;31391;31955;sideLongRangeShotgun2E;sideSuperBlaster2E;Расхождение;shotgun2;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 10, pushSelf 0 → 1
+Shadow Wolf;Shadow Wolf;sideWeapon;Божественная;1;31302;31955;-1;sideLongRangeShotgun2E;sideSuperBlaster2E;Расхождение;shotgun2;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist2 0 → 10, pushSelf 0 → 1
+Shocking Grappling Hook;Shocking Grappling Hook;harpoon;Легендарная;40;15341;15380;15381;harpoon4;superHarpoonBase3D;Расхождение;;;rangeBase 0 → 1, rangeAddon 0 → 999
+Shocking Grappling Hook;Shocking Grappling Hook;harpoon;Мифическая;50;15341;15430;31902;harpoon6D;superHarpoonBase3E;Расхождение;;;rangeBase 0 → 1, rangeAddon 0 → 999
+Shocking Grappling Hook;Shocking Grappling Hook;harpoon;Божественная;1;15341;31902;-1;harpoon6D;superHarpoonBase3E;Расхождение;;;rangeBase 2 → 1, rangeAddon 7 → 999
+Shockwave;Shockwave;drone;Легендарная;40;26856;26895;26896;dronePush3D;superDroneBasic3D;Расхождение;laser2;laser1;rangeAddon 0 → 999
+Shockwave;Shockwave;drone;Мифическая;50;26856;26945;31891;dronePush3E;superDroneBasic3E;Расхождение;laser2;laser1;rangeAddon 0 → 999
+Shockwave;Shockwave;drone;Божественная;1;26856;31891;-1;dronePush3E;superDroneBasic3E;Расхождение;laser2;laser1;rangeAddon 0 → 999
+Sikanda;;sideWeapon;Обычная;10;15581;15590;15591;sideSword2A;;Нет в ADMIN;sword2;;
+Sikanda;;sideWeapon;Редкая;20;15581;15610;15611;sideSword2B;;Нет в ADMIN;sword2;;
+Sikanda;;sideWeapon;Эпическая;30;15581;15640;-1;sideSword2C;;Нет в ADMIN;sword2;;
+Sith;Sith;torso;Обычная;10;22641;22650;22651;torso60A;torso60A;Совпадает;;;weight 312 → 321
+Sith;Sith;torso;Редкая;20;22641;22670;22671;torso60B;torso60B;Совпадает;;;weight 312 → 321
+Sith;Sith;torso;Эпическая;30;22641;22700;22701;torso60C;torso60C;Совпадает;;;weight 312 → 321
+Sith;Sith;torso;Легендарная;40;22641;22740;22741;torso60D;torso60D;Совпадает;;;weight 312 → 321
+Sith;Sith;torso;Мифическая;50;22641;22790;31991;torso60E;torso60E;Совпадает;;;weight 312 → 321
+Sith;Sith;torso;Божественная;1;22641;31991;-1;torso60E;torso60E;Совпадает;;;weight 312 → 321, HPBase 910 → 963, energyBase 298 → 252
+Sizzling Rollers;;leg;Обычная;10;11071;11080;11081;wheels68A;;Нет в ADMIN;stomp2;;
+Sizzling Rollers;;leg;Редкая;20;11071;11100;11101;wheels68B;;Нет в ADMIN;stomp2;;
+Sizzling Rollers;;leg;Эпическая;30;11071;11130;-1;wheels68C;;Нет в ADMIN;stomp2;;
+Smoldering Grappling Hook;;harpoon;Редкая;20;15151;15170;15171;harpoon1;;Нет в ADMIN;;;
+Smoldering Grappling Hook;;harpoon;Эпическая;30;15151;15200;-1;harpoon1;;Нет в ADMIN;;;
+Snack;Snack;drone;Эпическая;30;13841;13870;13871;superDroneBasic3C;superDroneBasic3C;Совпадает;laser1;laser1;rangeAddon 0 → 999, resist3 0 → 2
+Snack;Snack;drone;Легендарная;40;13841;13910;13911;superDroneBasic3D;superDroneBasic3D;Совпадает;laser1;laser1;rangeAddon 0 → 999, resist3 0 → 4
+Snack;Snack;drone;Мифическая;50;13841;13960;31879;superDroneBasic3E;superDroneBasic3E;Совпадает;laser1;laser1;rangeAddon 0 → 999, resist3 0 → 6
+Snack;Snack;drone;Божественная;1;13841;31879;-1;superDroneBasic3E;superDroneBasic3E;Совпадает;laser1;laser1;rangeAddon 0 → 999, resist3 0 → 6
+Solar Torch;Solar Torch;drone;Легендарная;40;28638;28677;28678;droneRangedB1D;superDroneBasic1D;Расхождение;bullet1;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, resist1 0 → 6
+Solar Torch;Solar Torch;drone;Мифическая;50;28638;28727;31897;droneRangedB1E;superDroneBasic1E;Расхождение;bullet2;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, resist1 0 → 9
+Solar Torch;Solar Torch;drone;Божественная;1;28638;31897;-1;droneRangedB1E;superDroneBasic1E;Расхождение;bullet2;heat1;rangeBase 3 → 2, rangeAddon 3 → 4, resist1 0 → 9
+Sorrow;Sorrow;sideWeapon;Легендарная;40;18151;18190;18191;sideRifle2D;sideSuperBlaster2D;Расхождение;heat1;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, damageHeatBase 0 → 6
+Sorrow;Sorrow;sideWeapon;Мифическая;50;18151;18240;31924;sideRifle2E;sideSuperBlaster2E;Расхождение;heat1;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, damageHeatBase 0 → 12
+Sorrow;Sorrow;sideWeapon;Божественная;1;18151;31924;-1;sideRifle2E;sideSuperBlaster2E;Расхождение;heat1;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, damageHeatBase 0 → 12
+Space Invader;Space Invader;topWeapon;Легендарная;40;31032;31071;31072;sideDistanceCloser2D;topBeam2D;Расхождение;beamRed2;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist2 0 → 3, pushSelf 0 → -3
+Space Invader;Space Invader;topWeapon;Мифическая;50;31032;31121;31982;sideDistanceCloser2E;topBeam2E;Расхождение;beamRed2;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist2 0 → 5, pushSelf 0 → -3
+Space Invader;Space Invader;topWeapon;Божественная;1;31032;31982;-1;sideDistanceCloser2E;topBeam2E;Расхождение;beamRed2;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist2 0 → 5, pushSelf 0 → -3
+Sparked Runners;Sparked Runners;leg;Легендарная;40;11591;11630;11631;wheels66D;leg62D;Расхождение;stomp3;stomp3;rangeBase 1 → 0, rangeAddon 0 → 1
+Sparked Runners;Sparked Runners;leg;Мифическая;50;11591;11680;31850;wheels66E;leg62E;Расхождение;stomp3;stomp3;rangeBase 1 → 0, rangeAddon 0 → 1
+Sparked Runners;Sparked Runners;leg;Божественная;1;11591;31850;-1;wheels66E;leg62E;Расхождение;stomp3;stomp3;rangeBase 1 → 0, rangeAddon 0 → 1
+Spartan Carnage;Spartan Carnage;topWeapon;Легендарная;40;19591;19630;19631;topSuperMachineGun1D;topBeam1D;Расхождение;machineGun3;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, resist1 0 → 9
+Spartan Carnage;Spartan Carnage;topWeapon;Мифическая;50;19591;19680;31960;topSuperMachineGun1E;topBeam1E;Расхождение;machineGun3;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, resist1 0 → 15
+Spartan Carnage;Spartan Carnage;topWeapon;Божественная;1;19591;31960;-1;topSuperMachineGun1E;topBeam1E;Расхождение;machineGun3;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, resist1 0 → 15
+Spinefall;SpineFall;topWeapon;Легендарная;40;20801;20840;20841;blaster18A;topBeam3D;Расхождение;orbBlue1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, damageEnergyAddon 0 → 7
+Spinefall;SpineFall;topWeapon;Мифическая;50;20801;20890;31971;blaster18B;topBeam3E;Расхождение;orbBlue1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, damageEnergyAddon 0 → 13
+Spinefall;SpineFall;topWeapon;Божественная;1;20801;31971;-1;blaster18B;topBeam3E;Расхождение;orbBlue1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, damageEnergyAddon 0 → 13
+Squinch;;drone;Редкая;20;14101;14120;14121;droneTypeDamage2B;;Нет в ADMIN;machineGun1;;
+Squinch;;drone;Эпическая;30;14101;14150;-1;droneTypeDamage2C;;Нет в ADMIN;machineGun1;;
+StormWeaver;StormWeaver;sideWeapon;Легендарная;40;15971;16010;16011;sideAxe3D;sideSuperBlaster3D;Расхождение;sword3;laser1;rangeBase 1 → 0, rangeAddon 0 → 1, damageEnergy 78 → 79, damageEnergyBase 0 → 16
+StormWeaver;StormWeaver;sideWeapon;Мифическая;50;15971;16060;31907;sideAxe3E;sideSuperBlaster3E;Расхождение;sword3;laser1;rangeBase 1 → 0, rangeAddon 0 → 1, damageEnergyBase 0 → 32
+StormWeaver;StormWeaver;sideWeapon;Божественная;1;15971;31907;-1;sideAxe3E;sideSuperBlaster3E;Расхождение;sword3;laser1;rangeBase 1 → 0, rangeAddon 0 → 1, damageEnergyBase 0 → 32
+Striker;;drone;Обычная;10;13661;13670;13671;droneBasic2A;;Нет в ADMIN;heat1;;
+Striker;;drone;Редкая;20;13661;13690;-1;droneBasic2B;;Нет в ADMIN;heat1;;
+Superb Charge Engine;Superb Charge Engine;charge;Легендарная;40;33556;33595;33596;chargeHighDamage1D;chargeHighDamage1D;Совпадает;;;rangeBase 0 → 1, rangeAddon 0 → 999, push 0 → 1
+Superb Charge Engine;Superb Charge Engine;charge;Мифическая;50;33556;33645;33646;chargeHighDamage1E;chargeHighDamage1E;Совпадает;;;rangeBase 0 → 1, rangeAddon 0 → 999, push 0 → 1
+Superb Charge Engine;Superb Charge Engine;charge;Божественная;1;33556;33646;-1;chargeHighDamage1E;chargeHighDamage1E;Совпадает;;;rangeBase 2 → 1, rangeAddon 7 → 999, push 0 → 1
+SuperCharge Protector;SuperCharge Protector;module;Легендарная;40;13161;13200;13201;module_resistanceElectric4;module_energy101;Расхождение;;;
+SuperCharge Protector;SuperCharge Protector;module;Мифическая;50;13161;13250;31874;module_resistanceElectric5;module_energy101;Расхождение;;;
+SuperCharge Protector;SuperCharge Protector;module;Божественная;1;13161;31874;-1;module_resistanceElectric5;module_energy101;Расхождение;;;
+Supreme Cannon;Supreme Cannon;topWeapon;Эпическая;30;19181;19210;19211;topSuperRocketLauncher2C;topBeam2C;Расхождение;rocketBarrage1;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, resist2 0 → 4
+Supreme Cannon;Supreme Cannon;topWeapon;Легендарная;40;19181;19250;19251;topSuperRocketLauncher2D;topBeam2D;Расхождение;rocketBarrage1;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, resist2 0 → 8
+Supreme Cannon;Supreme Cannon;topWeapon;Мифическая;50;19181;19300;31957;topSuperRocketLauncher2E;topBeam2E;Расхождение;rocketBarrage1;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, resist2 0 → 12
+Supreme Cannon;Supreme Cannon;topWeapon;Божественная;1;19181;31957;-1;topSuperRocketLauncher2E;topBeam2E;Расхождение;rocketBarrage1;rocketBarrage1;rangeBase 3 → 2, rangeAddon 3 → 4, resist2 0 → 12
+Sweetie;Sweetie;sideWeapon;Легендарная;40;18711;18750;18751;sideBulletSprayer1D;sideSuperMachineGun1D;Расхождение;machineGun2;bullet1;rangeBase 3 → 2, rangeAddon 3 → 4, resist1 0 → 6
+Sweetie;Sweetie;sideWeapon;Мифическая;50;18711;18800;31929;sideBulletSprayer1E;sideSuperMachineGun1E;Расхождение;machineGun2;bullet1;rangeBase 3 → 2, rangeAddon 3 → 4, resist1 0 → 10
+Sweetie;Sweetie;sideWeapon;Божественная;1;18711;31929;-1;sideBulletSprayer1E;sideSuperMachineGun1E;Расхождение;machineGun2;bullet1;rangeBase 3 → 2, rangeAddon 3 → 4, resist1 0 → 10
+Swoop;Swoop;drone;Легендарная;40;14151;14190;14191;superDroneTypeDamage2D;superDroneBasic2D;Расхождение;machineGun1;heat1;rangeAddon 0 → 999, resist2 0 → 3
+Swoop;Swoop;drone;Мифическая;50;14151;14240;31881;superDroneTypeDamage2E;superDroneBasic2E;Расхождение;machineGun1;heat1;rangeAddon 0 → 999, resist2 0 → 5
+Swoop;Swoop;drone;Божественная;1;14151;31881;-1;superDroneTypeDamage2E;superDroneBasic2E;Расхождение;machineGun1;heat1;rangeAddon 0 → 999, resist2 0 → 5
+TerrorBlade;TerrorBlade;sideWeapon;Легендарная;40;15881;15920;15921;sideAxe2D;sideSuperBlaster2D;Расхождение;sword2;heat1;rangeBase 1 → 0, rangeAddon 0 → 1, damageHeatBase 0 → 26
+TerrorBlade;TerrorBlade;sideWeapon;Мифическая;50;15881;15970;31906;sideAxe2E;sideSuperBlaster2E;Расхождение;sword2;heat1;rangeBase 1 → 0, rangeAddon 0 → 1, damageHeatBase 0 → 51
+TerrorBlade;TerrorBlade;sideWeapon;Божественная;1;15881;31906;-1;sideAxe2E;sideSuperBlaster2E;Расхождение;sword2;heat1;rangeBase 1 → 0, rangeAddon 0 → 1, damageHeatBase 0 → 51
+Terror cry;Terror Cry;sideWeapon;Эпическая;30;17521;17550;17551;sideGrenadeLauncher1C;sideSuperMachineGun1C;Расхождение;grenade1;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3
+Terror cry;Terror Cry;sideWeapon;Легендарная;40;17521;17590;17591;sideGrenadeLauncher1D;sideSuperMachineGun1D;Расхождение;grenade1;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3
+Terror cry;Terror Cry;sideWeapon;Мифическая;50;17521;17640;31918;sideGrenadeLauncher1E;sideSuperMachineGun1E;Расхождение;grenade1;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3
+Terror cry;Terror Cry;sideWeapon;Божественная;1;17521;31918;-1;sideGrenadeLauncher1E;sideSuperMachineGun1E;Расхождение;grenade1;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3
+The Claw;The Claw;leg;Легендарная;40;25916;25955;25956;leg77D;leg74D;Расхождение;stomp1;stomp1;rangeBase 1 → 0, rangeAddon 0 → 1
+The Claw;The Claw;leg;Мифическая;50;25916;26005;31858;leg77E;leg74C;Расхождение;stomp1;stomp1;rangeBase 1 → 0, rangeAddon 0 → 1
+The Claw;The Claw;leg;Божественная;1;25916;31858;-1;leg77E;leg74C;Расхождение;stomp1;stomp1;rangeBase 1 → 0, rangeAddon 0 → 1
+Tonto;Tonto;drone;Эпическая;30;28278;28307;28308;droneRanged1C;superDroneBasic1C;Расхождение;bullet1;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 3
+Tonto;Tonto;drone;Легендарная;40;28278;28347;28348;droneRanged1D;superDroneBasic1D;Расхождение;bullet1;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 6
+Tonto;Tonto;drone;Мифическая;50;28278;28397;31894;droneRanged1E;superDroneBasic1E;Расхождение;bullet2;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 9
+Tonto;Tonto;drone;Божественная;1;28278;31894;-1;droneRanged1E;superDroneBasic1E;Расхождение;bullet2;heat1;rangeBase 2 → 1, rangeAddon 2 → 3, resist1 0 → 9
+Torment;Torment;drone;Эпическая;30;14621;14650;14651;droneCapacityDamage3C;superDroneBasic3C;Расхождение;bullet1;laser1;rangeAddon 0 → 999, damageEnergyBase 0 → 2
+Torment;Torment;drone;Легендарная;40;14621;14690;14691;droneCapacityDamage3D;superDroneBasic3D;Расхождение;bullet1;laser1;rangeAddon 0 → 999, damageEnergyBase 0 → 6
+Torment;Torment;drone;Мифическая;50;14621;14740;31885;droneCapacityDamage3E;superDroneBasic3E;Расхождение;bullet1;laser1;rangeAddon 0 → 999, damageEnergyBase 0 → 12
+Torment;Torment;drone;Божественная;1;14621;31885;-1;droneCapacityDamage3E;superDroneBasic3E;Расхождение;bullet1;laser1;rangeAddon 0 → 999, damageEnergyBase 0 → 12
+Twisted Flux;;sideWeapon;Редкая;20;17381;17400;17401;sideRocketLauncher2B;;Нет в ADMIN;rocketBarrage1;;
+Twisted Flux;;sideWeapon;Эпическая;30;17381;17430;-1;sideRocketLauncher2C;;Нет в ADMIN;rocketBarrage1;;
+Typhoon;;torso;Обычная;10;21341;21350;21351;torso77A;;Нет в ADMIN;;;
+Typhoon;;torso;Редкая;20;21341;21370;21371;torso77B;;Нет в ADMIN;;;
+Typhoon;;torso;Эпическая;30;21341;21400;21401;torso77C;;Нет в ADMIN;;;
+Typhoon;;torso;Легендарная;40;21341;21440;-1;torso77D;;Нет в ADMIN;;;
+Ultrabright;UltraBright;sideWeapon;Эпическая;30;18591;18620;18621;sideLaser3C;sideBlaster3C;Расхождение;laser1;laser1;rangeBase 3 → 2, rangeAddon 3 → 4, resist3 0 → 2
+Ultrabright;UltraBright;sideWeapon;Легендарная;40;18591;18660;18661;sideLaser3D;sideSuperBlaster3D;Расхождение;laser1;laser1;rangeBase 3 → 2, rangeAddon 3 → 4, resist3 0 → 3
+Ultrabright;UltraBright;sideWeapon;Мифическая;50;18591;18710;31928;sideLaser3E;sideSuperBlaster3E;Расхождение;laser1;laser1;rangeBase 3 → 2, rangeAddon 3 → 4, resist3 0 → 5
+Ultrabright;UltraBright;sideWeapon;Божественная;1;18591;31928;-1;sideLaser3E;sideSuperBlaster3E;Расхождение;laser1;laser1;rangeBase 3 → 2, rangeAddon 3 → 4, resist3 0 → 5
+UltraHot Protector;Ultrahot Protector;module;Легендарная;40;13021;13060;13061;module_resistanceExplosive4;module_heat101;Расхождение;;;
+UltraHot Protector;Ultrahot Protector;module;Мифическая;50;13021;13110;31873;module_resistanceExplosive5;module_heat101;Расхождение;;;
+UltraHot Protector;Ultrahot Protector;module;Божественная;1;13021;31873;-1;module_resistanceExplosive5;module_heat101;Расхождение;;;
+Unreliable Guardian;Unreliable Guardian;drone;Легендарная;40;33465;33504;33505;droneDamageSelfB3D;superDroneBasic3D;Расхождение;laser3;laser1;rangeAddon 0 → 999, resist3 0 → 3, damageEnergy 53 → 63, HPAddon 0 → -67
+Unreliable Guardian;Unreliable Guardian;drone;Мифическая;50;33465;33554;33555;droneDamageSelfB3E;superDroneBasic3E;Расхождение;laser3;laser1;rangeAddon 0 → 999, resist3 0 → 5, costEnergy 50 → 69, HPAddon 0 → -98
+Unreliable Guardian;Unreliable Guardian;drone;Божественная;1;33465;33555;-1;droneDamageSelfB3E;superDroneBasic3E;Расхождение;laser3;laser1;rangeAddon 0 → 999, resist3 0 → 5, costEnergy 50 → 69, HPAddon 0 → -98
+Unreliable Protector;Unreliable Protector;drone;Эпическая;30;33162;33191;33192;droneDamageSelf3C;superDroneBasic3C;Расхождение;laser2;laser1;rangeAddon 0 → 999, resist3 0 → 2, HPAddon 0 → -38
+Unreliable Protector;Unreliable Protector;drone;Легендарная;40;33162;33231;33232;droneDamageSelf3D;superDroneBasic3D;Расхождение;laser3;laser1;rangeAddon 0 → 999, resist3 0 → 3, HPAddon 0 → -59
+Unreliable Protector;Unreliable Protector;drone;Мифическая;50;33162;33281;33282;droneDamageSelf3E;superDroneBasic3E;Расхождение;laser3;laser1;rangeAddon 0 → 999, resist3 0 → 5, costEnergy 69 → 50, HPAddon 0 → -87
+Unreliable Protector;Unreliable Protector;drone;Божественная;1;33162;33282;-1;droneDamageSelf3E;superDroneBasic3E;Расхождение;laser3;laser1;rangeAddon 0 → 999, resist3 0 → 5, costEnergy 69 → 50, HPAddon 0 → -87
+Unrepaired Laser Cannon;Unrepaired Laser Cannon;sideWeapon;Эпическая;30;33920;33949;33970;cannon11C1;sideSuperMachineGun1C;Расхождение;shockWaveOrange1;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, pushSelf 0 → 1, HPAddon 0 → -31
+Unrepaired Laser Cannon;Unrepaired Laser Cannon;sideWeapon;Легендарная;40;33920;34009;34020;cannon11C2;sideSuperMachineGun1D;Расхождение;shockWaveOrange1;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, pushSelf 0 → 1, HPAddon 0 → -49
+Unrepaired Laser Cannon;Unrepaired Laser Cannon;sideWeapon;Мифическая;50;33920;34069;34070;cannon11C3;sideSuperMachineGun1E;Расхождение;shockWaveOrange1;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, pushSelf 0 → 1, HPAddon 0 → -72
+Unrepaired Laser Cannon;Unrepaired Laser Cannon;sideWeapon;Божественная;1;33920;34070;-1;cannon11C3;sideSuperMachineGun1E;Расхождение;shockWaveOrange1;bullet1;rangeBase 2 → 1, rangeAddon 2 → 3, pushSelf 0 → 1, HPAddon 0 → -72
+Unstable Power Cell;Unstable Power Cell;sideWeapon;Легендарная;40;32555;32594;32595;flameThrower8A2;sideSuperBlaster3D;Расхождение;flame2;laser1;rangeBase 1 → 0, rangeAddon 1 → 2, HPAddon 0 → -103, damageEnergyBase 0 → 24
+Unstable Power Cell;Unstable Power Cell;sideWeapon;Мифическая;50;32555;32644;32645;flameThrower8B2;sideSuperBlaster3E;Расхождение;flame2;laser1;rangeBase 1 → 0, rangeAddon 1 → 2, HPAddon 0 → -152, damageEnergyBase 0 → 48
+Unstable Power Cell;Unstable Power Cell;sideWeapon;Божественная;1;32555;32645;-1;flameThrower8B2;sideSuperBlaster3E;Расхождение;flame2;laser1;rangeBase 1 → 0, rangeAddon 1 → 2, HPAddon 0 → -152, damageEnergyBase 0 → 48
+Valiant Sniper;Valiant Sniper;topWeapon;Легендарная;40;19891;19930;19931;topSniper3D;topBeam3D;Расхождение;laserCharge1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist3 0 → 11, damageEnergyAddon 0 → 7
+Valiant Sniper;Valiant Sniper;topWeapon;Мифическая;50;19891;19980;31963;topSniper3E;topBeam3E;Расхождение;laserCharge1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist3 0 → 17, damageEnergy 181 → 189, damageEnergyAddon 0 → 13
+Valiant Sniper;Valiant Sniper;topWeapon;Божественная;1;19891;31963;-1;topSniper3E;topBeam3E;Расхождение;laserCharge1;rocketBarrage1;rangeBase 4 → 3, rangeAddon 4 → 5, resist3 0 → 17, damageEnergyAddon 0 → 13
+Vandal Rage;Vandal Rage;topWeapon;Эпическая;30;25656;25685;25686;topBlaster2C;topBeam2C;Расхождение;heat3;rocketBarrage1;rangeBase 4 → 3, rangeAddon 1 → 2, resist2 0 → 6, damageHeatAddon 0 → 7
+Vandal Rage;Vandal Rage;topWeapon;Легендарная;40;25656;25725;25726;topBlaster2D;topBeam2D;Расхождение;heat3;rocketBarrage1;rangeBase 4 → 3, rangeAddon 1 → 2, resist2 0 → 12, damageHeatAddon 0 → 25
+Vandal Rage;Vandal Rage;topWeapon;Мифическая;50;25656;25775;31973;topBlaster2E;topBeam2E;Расхождение;heat3;rocketBarrage1;rangeBase 4 → 3, rangeAddon 1 → 2, resist2 0 → 20, damageHeatAddon 0 → 46
+Vandal Rage;Vandal Rage;topWeapon;Божественная;1;25656;31973;-1;topBlaster2E;topBeam2E;Расхождение;heat3;rocketBarrage1;rangeBase 4 → 3, rangeAddon 1 → 2, resist2 0 → 20, damageHeatAddon 0 → 46
+Viking Hammer;Viking Hammer;sideWeapon;Эпическая;30;27466;27495;27496;sideHammer3C;sideBlaster3C;Расхождение;sword1;laser1;rangeBase 1 → 0, rangeAddon 0 → 1, damageEnergyAddon 0 → 3
+Viking Hammer;Viking Hammer;sideWeapon;Легендарная;40;27466;27535;27536;sideHammer3D;sideSuperBlaster3D;Расхождение;sword1;laser1;rangeBase 1 → 0, rangeAddon 0 → 1, damageEnergyAddon 0 → 10
+Viking Hammer;Viking Hammer;sideWeapon;Мифическая;50;27466;27585;31940;sideHammer3E;sideSuperBlaster3E;Расхождение;sword1;laser1;rangeBase 1 → 0, rangeAddon 0 → 1, damageEnergyAddon 0 → 17
+Viking Hammer;Viking Hammer;sideWeapon;Божественная;1;27466;31940;-1;sideHammer3E;sideSuperBlaster3E;Расхождение;sword1;laser1;rangeBase 1 → 0, rangeAddon 0 → 1, damageEnergyAddon 0 → 17
+Void;Void;drone;Эпическая;30;13541;13570;13571;superDroneBasic1C;superDroneBasic1C;Совпадает;heat1;heat1;rangeAddon 0 → 999, resist1 0 → 2
+Void;Void;drone;Легендарная;40;13541;13610;13611;superDroneBasic1D;superDroneBasic1D;Совпадает;heat1;heat1;rangeAddon 0 → 999, resist1 0 → 4
+Void;Void;drone;Мифическая;50;13541;13660;31877;superDroneBasic1E;superDroneBasic1E;Совпадает;heat1;heat1;rangeAddon 0 → 999, resist1 0 → 6
+Void;Void;drone;Божественная;1;13541;31877;-1;superDroneBasic1E;superDroneBasic1E;Совпадает;heat1;heat1;rangeAddon 0 → 999, resist1 0 → 6
+War Hammer;War Hammer;sideWeapon;Эпическая;30;26616;26645;26526;sideHammer1C;sideSuperMachineGun1C;Расхождение;sword1;bullet1;rangeBase 1 → 0, rangeAddon 0 → 1, damageHeatBase 0 → 3, damageEnergyBase 0 → 3
+War Hammer;War Hammer;sideWeapon;Легендарная;40;26616;26565;26566;sideHammer1D;sideSuperMachineGun1D;Расхождение;sword1;bullet1;rangeBase 1 → 0, rangeAddon 0 → 1, damageHeatBase 0 → 12, damageEnergyBase 0 → 12
+War Hammer;War Hammer;sideWeapon;Мифическая;50;26616;26615;31938;sideHammer1E;sideSuperMachineGun1E;Расхождение;sword1;bullet1;rangeBase 1 → 0, rangeAddon 0 → 1, damageHeatBase 0 → 24, damageEnergyBase 0 → 24
+War Hammer;War Hammer;sideWeapon;Божественная;1;26616;31938;-1;sideHammer1E;sideSuperMachineGun1E;Расхождение;sword1;bullet1;rangeBase 1 → 0, rangeAddon 0 → 1, damageHeatBase 0 → 24, damageEnergyBase 0 → 24
+Windforge;WindForge;drone;Легендарная;40;14291;14330;14331;superDroneTypeDamage3D;superDroneBasic3D;Расхождение;machineGun1;laser1;rangeAddon 0 → 999, resist3 0 → 3, damageEnergy 44 → 54
+Windforge;WindForge;drone;Мифическая;50;14291;14380;31882;superDroneTypeDamage3E;superDroneBasic3E;Расхождение;machineGun1;laser1;rangeAddon 0 → 999, resist3 0 → 5
+Windforge;WindForge;drone;Божественная;1;14291;31882;-1;superDroneTypeDamage3E;superDroneBasic3E;Расхождение;machineGun1;laser1;rangeAddon 0 → 999, resist3 0 → 5
+Windigo;Windigo;torso;Эпическая;30;22221;22250;22251;torso83C;torso61C;Расхождение;;;
+Windigo;Windigo;torso;Легендарная;40;22221;22290;22291;torso83D;torso61D;Расхождение;;;
+Windigo;Windigo;torso;Мифическая;50;22221;22340;31989;torso83E;torso61E;Расхождение;;;
+Windigo;Windigo;torso;Божественная;1;22221;31989;-1;torso83E;torso61E;Расхождение;;;
+Zarkares;Zarkares;torso;Эпическая;30;25484;25513;25514;torso84C;torso61C;Расхождение;;;
+Zarkares;Zarkares;torso;Легендарная;40;25484;25553;25554;torso84D;torso61D;Расхождение;;;
+Zarkares;Zarkares;torso;Мифическая;50;25484;25603;31999;torso84E;torso61E;Расхождение;;;
+Zarkares;Zarkares;torso;Божественная;1;25484;31999;-1;torso84E;torso61E;Расхождение;;;
