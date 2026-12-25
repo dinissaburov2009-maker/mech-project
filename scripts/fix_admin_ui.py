@@ -58,6 +58,18 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function localArenaFullCombat():Boolean {
         return LocalArenaMatch.fullCombat(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance());
     }
+    // The original first-five-win HP overrides are training-era values. A
+    // post-tutorial local team can be unlocked without those wins (e.g. ADMIN).
+    // Only the switch's read is normalized; the actual profile, mission damage
+    // reduction, native difficulty multiplier and every other mode stay intact.
+    public static function get winsVSComputer():uint {
+        var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+        var p:Object=dm.myProfile,wins:uint=uint(p.winsVSComputer);
+        if(wins<5&&dm.player1PlayerID==dm.LOCAL_PLAYER_ID&&dm.battleType=="mission"&&
+           !dm.raidData.isRaidInProgress()&&!Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive()&&
+           ((p.currentStoryID==1&&dm.battleMechsPerPlayer==2)||(p.currentStoryID==3&&dm.battleMechsPerPlayer==3)))return 5;
+        return wins;
+    }
     public static function localArenaSkipOpponentOverride():Boolean {
         return localArenaFullCombat() || Object(getDefinitionByName("net.battleMechsMulti.data.BattleTypeResolver")).isClanBoss;
     }
@@ -619,6 +631,16 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
         check=game.pad(check,len(anchor)-4)+b'\x11'+anchor[-3:]
         assert len(check)==len(anchor)
         patched=code[:2]+prefix+code[2:pos]+check+code[resume:]
+        if name=='createMechBattleData':
+            # Reuse the already cached MechAdmin class and native public
+            # winsVSComputer QName. Same-length receiver swap; all switch
+            # destinations, HP assignment and damaged-enemy reduction remain.
+            assert names[9083][2]=='winsVSComputer'
+            counter_read=bytes.fromhex('620966fb46631e')
+            assert patched.count(counter_read)==1
+            replacement=b'\\x62'+game.enc(extra)+counter_read[2:]
+            assert len(replacement)==len(counter_read)
+            patched=patched.replace(counter_read,replacement,1)
         replace_method(start,end,header,patched,rest)
     # Opponent HP must be the native setHPMax equipment value, not tutorial
     # win-count overrides or unrelated mission damaged-enemy reduction.
