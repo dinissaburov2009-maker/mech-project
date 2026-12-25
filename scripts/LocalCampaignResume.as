@@ -61,8 +61,6 @@ public class LocalCampaignResume {
             if(found.length==1)return {story:story,slot:slot,mode:int(found[0])};
             if(found.length>1&&p.currentMissionSlot==slot&&found.indexOf(int(p.currentMissionMode))>=0)
                 return {story:story,slot:slot,mode:int(p.currentMissionMode)};
-            if(!found.length&&p.currentMissionSlot==slot&&p.currentMissionMode<=2&&progress(p,loc,story,slot,int(p.currentMissionMode))=="v")
-                return {story:story,slot:slot,mode:int(p.currentMissionMode),terminal:true};
         }catch(e:Error){trace("Local campaign resume pending",e.message);}
         return {story:story,slot:slot,mode:-1};
     }
@@ -100,6 +98,7 @@ public class LocalCampaignResume {
             }catch(rollback:Error){trace("Campaign recovery rollback",rollback.message);}
             trace("Campaign recovery",e.message);return false;
         }
+        return false;
     }
     public static function blocked(dm:Object):Boolean {
         var saved:Object=pending(dm);
@@ -116,8 +115,8 @@ public class LocalCampaignResume {
         var layout:String=String(p.mission_layout);
         setTimeout(function():void {
             try {
-                if(!p||p.missionID!=id||p.mission_layout!=layout)return;
                 sm.removeScreen("screenConfirmation");
+                if(!p||p.missionID!=id||p.mission_layout!=layout)return;
                 if(dm.player1PlayerID==dm.LOCAL_PLAYER_ID&&!dm.raidData.isRaidInProgress()&&storyOK(story)&&slot+1==id&&mode>=0&&mode<=2){
                     var loc:Object=dm.singlePlayerM.getSpecificMissionDB(story,slot);
                     if(loc&&terminal(progress(p,loc,story,slot,mode))){
@@ -153,7 +152,7 @@ public class LocalCampaignResume {
         var sm:Object=screens(),p:Object=dm.myProfile;
         if(saved.terminal){if(discard(dm,saved,false))return false;offerRecovery(dm,saved);return true;}
         if(saved.mode<0||p.mission_rows<=0||p.mission_columns<=0){offerRecovery(dm,saved);return true;}
-        if(!LocalCampaignTeam.valid(p)||p.currentStoryID!=saved.story){
+        if(!LocalCampaignTeam.valid(p)||p.currentStoryID!=saved.story||p.currentMissionMode!=saved.mode){
             // Try the exact saved team snapshot after restoring its identity.
             var oldStory:int=p.currentStoryID,oldSlot:int=p.currentMissionSlot,oldMode:int=p.currentMissionMode;
             p.currentStoryID=saved.story;p.setCurrentMissionSlot(saved.slot);p.setCurrentMissionMode(saved.mode);LocalCampaignTeam.restore(dm);
