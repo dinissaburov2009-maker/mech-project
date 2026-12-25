@@ -30,11 +30,20 @@ def coverage():
             mode=source.get('mode') or ('0' if story==0 and chapter==1 and path=='main' and mission<=3 else 'unknown')
             src=source.get('source','')
             if src and not src.startswith('https://'):src=f"https://www.youtube.com/watch?v={src}&t={source['source_seconds']}s"
-            rows.append({'story':story,'chapter':chapter,'path':path,'mission':mission,'boss':int(boss),'map_evidence':confidence,'map_evidence_mode':mode,'map_source':src,'enemy_roster_evidence':'captured_boss_profile; companions unverified' if boss else ';'.join(rosters[key]) or 'unverified_exact_roster','loot_probability_evidence':';'.join(loot[key]) or 'unknown'})
+            fallback=''
+            if story in (1,3):
+                other=f'{3 if story==1 else 1}:{chapter}:{path}:{mission}'
+                candidate=observed.get(other)
+                own=observed.get(key)
+                if candidate:
+                    inferred=[m for m in range(3) if (not own or ('mode' in own and own['mode']!=m)) and ('mode' not in candidate or candidate['mode']==m)]
+                    if inferred:
+                        fallback=f'inferred_from={other};modes='+'/'.join(map(str,inferred))
+            rows.append({'story':story,'chapter':chapter,'path':path,'mission':mission,'boss':int(boss),'map_evidence':confidence,'map_evidence_mode':mode,'map_source':src,'inferred_team_map_fallback':fallback,'enemy_roster_evidence':'captured_boss_profile; companions unverified' if boss else ';'.join(rosters[key]) or 'unverified_exact_roster','loot_probability_evidence':';'.join(loot[key]) or 'unknown'})
     assert len(rows)==228
     return rows
 
 if __name__=='__main__':
     rows=coverage(); groups=collections.Counter(r['map_evidence'] for r in rows)
     print(dict(groups),file=sys.stderr)
-    writer=csv.DictWriter(sys.stdout,fieldnames=rows[0].keys());writer.writeheader();writer.writerows(rows)
+    writer=csv.DictWriter(sys.stdout,fieldnames=rows[0].keys(),lineterminator="\n");writer.writeheader();writer.writerows(rows)

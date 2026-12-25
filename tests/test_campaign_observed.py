@@ -12,6 +12,15 @@ sys.path.insert(0,str(Path('scripts').resolve()));from campaign_map_observations
 registry=layouts();assert len(registry)==50 and sum(k.startswith("0:") for k in registry)==4 and sum(k.startswith("1:") for k in registry)==24 and sum(k.startswith("3:") for k in registry)==22
 forum=registry['0:7:side:2'];assert (forum['rows'],forum['columns'],forum['startLocation'],forum['mode'])==(6,6,33,2) and 'M3_3_4_7_13' in forum['layout']
 assert 'int(layout.mode)!=mode' in team
+# The known matched teams have independently reconstructed equal grids,
+# including every native tile code. Never count borrowing as observation.
+def grid(v):
+    return (v['rows'],v['columns'],v['startLocation'],sorted((int(t),code) for g in v['layout'].split('|') for code,*pos in [g.split('_')] for t in pos))
+paired=[k for k in registry if k.startswith('1:') and '3:'+k[2:] in registry]
+assert len(paired)==9 and all(grid(registry[k])==grid(registry['3:'+k[2:]]) for k in paired)
+assert 'if(story==1||story==3)' in team and 'layout=observedLayout(story==1?3:1,loc,mode)' in team
+assert team.index('var layout:Object=observedLayout(story,loc,mode)')<team.index('layout=observedLayout(story==1?3:1,loc,mode)')
+
 # JamAnime January 2025 screenshots explicitly label 3v3 Hard; new
 # map rows must be mode-scoped, not silently extended to Normal/Insane.
 hard_keys={'3:5:main:8','3:6:main:9','3:6:main:11','3:7:main:4','3:7:main:5','3:7:main:6'}
@@ -52,6 +61,10 @@ from campaign_coverage import coverage
 cv={(r['story'],r['chapter'],r['path'],r['mission']):r for r in coverage()}
 assert cv[(0,7,'main',7)]['map_evidence']=='missing_original_map' and 'reported_count=7' in cv[(0,7,'main',7)]['enemy_roster_evidence']
 assert cv[(0,7,'side',2)]['map_evidence_mode']=='2'
+assert cv[(1,7,'main',5)]['map_evidence']=='missing_original_map' and cv[(1,7,'main',5)]['inferred_team_map_fallback']=='inferred_from=3:7:main:5;modes=1'
+assert cv[(3,4,'main',7)]['map_evidence']=='missing_original_map' and cv[(3,4,'main',7)]['inferred_team_map_fallback']=='inferred_from=1:4:main:7;modes=0/1/2'
+assert not any(r['inferred_team_map_fallback'] for r in cv.values() if r['story']==0)
+
 assert cv[(0,3,'main',4)]['map_evidence']=='missing_original_map' and cv[(0,3,'main',4)]['enemy_roster_evidence'].count('reported_count=6')==2
 assert 'loc.chapterID==3&&loc.displayNumber==4&&mode==0' in team and 'TK_2_3_6_7_10_11' in team
 

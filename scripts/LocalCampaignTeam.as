@@ -69,6 +69,16 @@ public class LocalCampaignTeam {
     public static function chooseLayout(story:int,loc:Object,layouts:Array,mode:int=-1):Object {
         var layout:Object=observedLayout(story,loc,mode);
         if(layout)return layout;
+        // All nine independently compared 2v2/3v3 maps of the same
+        // location match every visual tile, including element and boss marker.
+        // Borrow only geometry from the corresponding team mission when its
+        // own observed map is missing, respecting the source difficulty.
+        // This is an inferred fallback, NOT original evidence for this story.
+        // Native team size, boss profile, economy and roster remain story-specific.
+        if(story==1||story==3){
+            layout=observedLayout(story==1?3:1,loc,mode);
+            if(layout)return layout;
+        }
         layout=rosterConstrainedFallback(story,loc,mode);if(layout)return layout;
         // The original server geometry is still missing for other slots.
         // Fixed native fallback per mission: no random reshuffle on replay,

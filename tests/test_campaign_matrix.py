@@ -80,6 +80,8 @@ for story in (0,1,3):
    lay=observed.get(key)
    if lay and ('mode' in lay and mode!=lay['mode'] or story==0 and slot<=2 and mode!=0):lay=None
    if lay: origin='observed'
+   elif story in (1,3) and (team_lay:=observed.get(f'{3 if story==1 else 1}:{chapter}:{path}:{number}')) and ('mode' not in team_lay or team_lay['mode']==mode):
+    lay=team_lay;origin='inferred_team_map_fallback'
    elif story==0 and slot<=2:lay=tutorial[slot];origin='native_tutorial'
    elif story==0 and path=='main' and (chapter,number,mode) in constrained:lay=constrained[(chapter,number,mode)];origin='roster_constrained_fallback'
    else:lay=regular[diff][(slot+31*story+7*chapter)%len(regular[diff])];origin='native_fallback'
@@ -89,5 +91,5 @@ for story in (0,1,3):
    if origin=='roster_constrained_fallback' and number==7:assert c['M3']==3 and c['T3']==2 and c['J3']==2 and sum(n for k,n in c.items() if k.startswith('C'))==2
    if origin=='roster_constrained_fallback' and number==6:assert c['M2']==3
    if origin=='roster_constrained_fallback' and chapter==3:assert number==4 and c['TK']==6 and sum(n for k,n in c.items() if re.fullmatch(r'(?:[MTJ][123]|ME|TK|JP)',k))==6
-assert sum(tally.values())==684
+assert sum(tally.values())==684 and tally['observed']==130 and tally['inferred_team_map_fallback']>0
 print('All 684 local campaign combinations have valid layout occupancy, reachable enemies, one boss where required and captured economy rows:',dict(tally))
