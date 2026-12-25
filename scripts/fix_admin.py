@@ -763,7 +763,24 @@ def compile_admin():
             campaign[group][location]=rows
     count = sum(len(v)*3 for v in campaign.values())
     if count!=1458 or len(disputed)!=7:
-        raise ValueError("Review mission coverage")
+        raise ValueError("Review original mission coverage")
+    # New original source changes only event max ranges, which fluctuate;
+    # retain conservative minima in every newly disputed event mode.
+    from campaign_event_capture import validated
+    changed,_,new_disputes=validated(initial)
+    for _,location,mode in new_disputes:
+        row=campaign['0'][location][mode]
+        row[2]=row[1]
+    # New event reward metadata with exact equal bounds; no dungeon map
+    # or active event schedule is inferred from this data.
+    campaign['0']['10297']=[
+        [row['battleCreditsCost'],row['min']['gold'],row['max']['gold'],row['min']['xp'],row['firstClearRewardTokens'],row['enemyPowerRating'],row['difficultyMultiplier']]
+        for row in changed['10297']
+    ]
+    disputed=set(disputed)|new_disputes
+    count=sum(len(v)*3 for v in campaign.values())
+    if count!=1461 or len(disputed)!=13:
+        raise ValueError("Review event mission delta")
     if (general["secondsForFreeItemBox"],general["maxFreeItemBoxes"])!=(21600,2):
         raise ValueError("Review box settings")
     def literal(value):

@@ -1,0 +1,689 @@
+{
+  "source": "Original 2026-12-25 initial-data capture, game-only allowlisted delta vs prior public project capture; no account or traffic data. Not tested, not a campaign code change.",
+  "changed_story0_mission_values": {
+    "10297": [
+      {
+        "difficultyMultiplier": 0.75,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 250,
+          "gold": 12000
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 250,
+          "gold": 12000
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 31,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 140,
+        "battleCreditsCost": 9
+      },
+      {
+        "difficultyMultiplier": 2.0,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 400,
+          "gold": 18000
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 400,
+          "gold": 18000
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 31,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 160,
+        "battleCreditsCost": 12
+      },
+      {
+        "difficultyMultiplier": 3.5,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 500,
+          "gold": 24000
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 500,
+          "gold": 24000
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 31,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 180,
+        "battleCreditsCost": 15
+      }
+    ],
+    "10106": [
+      {
+        "difficultyMultiplier": 1.0,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 250,
+          "gold": 3700
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 250,
+          "gold": 4720
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 20,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 15,
+        "battleCreditsCost": 6
+      },
+      {
+        "difficultyMultiplier": 1.6,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 400,
+          "gold": 5550
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 400,
+          "gold": 12050
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 20,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 15,
+        "battleCreditsCost": 8
+      },
+      {
+        "difficultyMultiplier": 2.2,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 500,
+          "gold": 7400
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 500,
+          "gold": 25900
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 20,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 15,
+        "battleCreditsCost": 10
+      }
+    ],
+    "10101": [
+      {
+        "difficultyMultiplier": 1.0,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 250,
+          "gold": 3700
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 250,
+          "gold": 4720
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 20,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 12,
+        "battleCreditsCost": 6
+      },
+      {
+        "difficultyMultiplier": 1.6,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 400,
+          "gold": 5550
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 400,
+          "gold": 12050
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 20,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 12,
+        "battleCreditsCost": 8
+      },
+      {
+        "difficultyMultiplier": 2.2,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 500,
+          "gold": 7400
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 500,
+          "gold": 25900
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 20,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 12,
+        "battleCreditsCost": 10
+      }
+    ],
+    "10100": [
+      {
+        "difficultyMultiplier": 1.0,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 250,
+          "gold": 3700
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 250,
+          "gold": 4720
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 20,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 15,
+        "battleCreditsCost": 6
+      },
+      {
+        "difficultyMultiplier": 1.6,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 400,
+          "gold": 5550
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 400,
+          "gold": 12050
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 20,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 15,
+        "battleCreditsCost": 8
+      },
+      {
+        "difficultyMultiplier": 2.2,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 500,
+          "gold": 7400
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 500,
+          "gold": 67400
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 20,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 15,
+        "battleCreditsCost": 10
+      }
+    ],
+    "10119": [
+      {
+        "difficultyMultiplier": 1.0,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 250,
+          "gold": 3700
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 250,
+          "gold": 4720
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 20,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 15,
+        "battleCreditsCost": 9
+      },
+      {
+        "difficultyMultiplier": 1.6,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 400,
+          "gold": 5550
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 400,
+          "gold": 65550
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 20,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 15,
+        "battleCreditsCost": 12
+      },
+      {
+        "difficultyMultiplier": 2.2,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 500,
+          "gold": 7400
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 500,
+          "gold": 67400
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 20,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 15,
+        "battleCreditsCost": 15
+      }
+    ],
+    "10117": [
+      {
+        "difficultyMultiplier": 1.0,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 250,
+          "gold": 3700
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 250,
+          "gold": 4720
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 20,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 15,
+        "battleCreditsCost": 9
+      },
+      {
+        "difficultyMultiplier": 1.6,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 400,
+          "gold": 5550
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 400,
+          "gold": 12050
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 20,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 15,
+        "battleCreditsCost": 12
+      },
+      {
+        "difficultyMultiplier": 2.2,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 500,
+          "gold": 7400
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 500,
+          "gold": 25900
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 20,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 15,
+        "battleCreditsCost": 15
+      }
+    ],
+    "10115": [
+      {
+        "difficultyMultiplier": 1.0,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 250,
+          "gold": 3700
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 250,
+          "gold": 4720
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 20,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 15,
+        "battleCreditsCost": 9
+      },
+      {
+        "difficultyMultiplier": 1.6,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 400,
+          "gold": 5550
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 400,
+          "gold": 12050
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 20,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 15,
+        "battleCreditsCost": 12
+      },
+      {
+        "difficultyMultiplier": 2.2,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 500,
+          "gold": 7400
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 500,
+          "gold": 67400
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 20,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 15,
+        "battleCreditsCost": 15
+      }
+    ],
+    "10112": [
+      {
+        "difficultyMultiplier": 1.0,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 250,
+          "gold": 3700
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 250,
+          "gold": 4720
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 20,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 15,
+        "battleCreditsCost": 9
+      },
+      {
+        "difficultyMultiplier": 1.6,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 400,
+          "gold": 5550
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 400,
+          "gold": 12050
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 20,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 15,
+        "battleCreditsCost": 12
+      },
+      {
+        "difficultyMultiplier": 2.2,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 500,
+          "gold": 7400
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 500,
+          "gold": 25900
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 20,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 15,
+        "battleCreditsCost": 15
+      }
+    ],
+    "10278": [
+      {
+        "difficultyMultiplier": 1.0,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 250,
+          "gold": 4000
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [
+            25
+          ],
+          "xp": 250,
+          "gold": 4000
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 45,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 1,
+        "battleCreditsCost": 9
+      },
+      {
+        "difficultyMultiplier": 1.7,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 400,
+          "gold": 6000
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [
+            25
+          ],
+          "xp": 400,
+          "gold": 6000
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 45,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 1,
+        "battleCreditsCost": 12
+      },
+      {
+        "difficultyMultiplier": 2.9,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 500,
+          "gold": 8000
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 500,
+          "gold": 68000
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 45,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 1,
+        "battleCreditsCost": 15
+      }
+    ],
+    "10121": [
+      {
+        "difficultyMultiplier": 1.0,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 250,
+          "gold": 3700
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 250,
+          "gold": 4720
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 20,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 15,
+        "battleCreditsCost": 9
+      },
+      {
+        "difficultyMultiplier": 1.6,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 400,
+          "gold": 5550
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 400,
+          "gold": 12050
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 20,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 15,
+        "battleCreditsCost": 12
+      },
+      {
+        "difficultyMultiplier": 2.2,
+        "min": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 500,
+          "gold": 7400
+        },
+        "max": {
+          "tokens": 0,
+          "boxes": [],
+          "xp": 500,
+          "gold": 67400
+        },
+        "mechsPerPlayer": 1,
+        "enemyPowerRating": 20,
+        "clanBossTickets": 0,
+        "firstClearRewardTokens": 15,
+        "battleCreditsCost": 15
+      }
+    ]
+  },
+  "added_boss_gameplay_records": {
+    "KING CLAW": {
+      "topWeapon1": 19301,
+      "topWeapon2": 25254,
+      "name": "KING CLAW",
+      "leg": 25916,
+      "color": 21,
+      "module3": 12411,
+      "module2": 12411,
+      "perk": 1159,
+      "sideWeapon2": 18711,
+      "drone": 14381,
+      "sideWeapon4": 25134,
+      "sideWeapon1": 15491,
+      "harpoon": 15031,
+      "torso": 20981,
+      "sideWeapon3": 17941
+    },
+    "PUMPKINATOR": {
+      "color": 9,
+      "harpoon": 15045,
+      "topWeapon1": 19315,
+      "teleport": 10045,
+      "topWeapon2": 19315,
+      "module7": 12125,
+      "module6": 12125,
+      "module5": 12125,
+      "module4": 12575,
+      "module3": 12575,
+      "module2": 11825,
+      "module1": 11825,
+      "sideWeapon1": 15491,
+      "charge": 13405,
+      "sideWeapon3": 17955,
+      "sideWeapon4": 18711,
+      "leg": 11315,
+      "name": "PUMPKINATOR",
+      "sideWeapon2": 18711,
+      "perk": 1157,
+      "drone": 14395,
+      "torso": 20995
+    }
+  },
+  "event_dungeons": {
+    "10297": {
+      "startDate": 1798189200.0,
+      "name": "Christmas Special",
+      "campaignID": 10297,
+      "themeID": 5,
+      "location": [
+        2149,
+        87
+      ],
+      "duration": 24,
+      "bossID": [
+        "XMAS ENFORCER"
+      ],
+      "id": "10297"
+    }
+  }
+}
