@@ -1,0 +1,106 @@
+"""Arena-only regular combat: exact source/native branch and result checks.
+
+This verifies both bytecode paths against the original client. Actual AIR
+victory/defeat and equipped HP are checked separately in the Android lab.
+"""
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path("tools").resolve()))
+import local_campaign as g
+
+def game(path):
+    for tag,_,data in g.read_swf(path)[2]:
+        if tag!=82: continue
+        abc=data[data.index(b'\0',4)+1:]
+        names,classes,bodies=g.parse(abc)
+        if 'BMDataManager' not in classes: continue
+        def code(owner,method):
+            r=g.Reader(abc,bodies[classes[owner][method][1]][0])
+            n=r.many(5)[-1]
+            return abc[r.p:r.p+n]
+        return names,code
+    raise AssertionError("Missing game ABC")
+
+oldnames,original=game('raw_assets/bmmClientCC.swf')
+names,code=game(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)
+admin,=[i for i,v in names.items() if v[2]=='MechAdmin']
+assert names[admin+26][2]=='localArenaFullCombat'
+guard=b'\x60'+g.enc(admin)+b'\x46'+g.enc(admin+26)+b'\x00'
+
+def destination(c,branch):
+    return branch+4+int.from_bytes(c[branch+1:branch+4],'little',signed=True)
+
+# No appended code/backward jumps. Exactly one predicate is replaced by
+# a size-matched forward branch to the original native skip target. The
+# cached class closure is inserted before native locals are initialized.
+assert [names[admin+i][2] for i in range(27,31)]==[
+    'localArenaSkipOpponentOverride','localArenaSkipDefenderFloor',
+    'localArenaSkipDamageFloor','localArenaSkipForcedMove']
+for owner,method,raw,predicate,extra in [
+ ('BMScreenBattle','createMechBattleData','608e0a66d3890127148d0100',27,31),
+ ('BMScreenBattle','setNewDataForDefender','60852b66ab36600a66e3910114060000',28,8),
+ ('BMScreenBattle','fireLocallyCalculations','608e2b46b54300122b0000',29,54),
+ ('BMComputerManager','executeTurn','d066a44566fb46240014230000',30,8),
+]:
+    base=original(owner,method);patched=code(owner,method);anchor=bytes.fromhex(raw)
+    if method=='fireLocallyCalculations':
+        # Existing pre-v65 build already replaces the tutorial RNG branch
+        # predicate with false. Preserve that exact unrelated earlier edit.
+        assert base[621:625]==bytes.fromhex('46b54300')
+        base=base[:621]+bytes.fromhex('29260202')+base[625:]
+    assert base.count(anchor)==1
+    pos=base.index(anchor);resume=pos+len(anchor)
+    original_branch=resume-4;target=destination(base,original_branch)
+    prefix=b'\x60'+g.enc(admin)+b'\x63'+g.enc(extra)
+    assert patched[:2]==base[:2] and patched[2:2+len(prefix)]==prefix
+    p=pos+len(prefix);r=resume+len(prefix)
+    assert patched[2+len(prefix):p]==base[2:pos] and patched[r:]==base[resume:]
+    check=b'\x62'+g.enc(extra)+b'\x46'+g.enc(admin+predicate)+b'\x00'
+    assert patched[p:p+len(check)]==check
+    assert patched[p+len(check):r-4]==b'\x02'*(len(anchor)-4-len(check))
+    assert patched[r-4]==0x11 and destination(patched,r-4)==target+len(prefix)
+    assert r<destination(patched,r-4) and len(patched)==len(base)+len(prefix)
+    # False executes native training block; true takes original skip.
+    # No verifier-sensitive jumps backward into unlabelled original code.
+
+ui=Path('scripts/fix_admin_ui.py').read_text()
+assert '|| Object(getDefinitionByName("net.battleMechsMulti.data.BattleTypeResolver")).isClanBoss;' in ui
+assert 'LocalArenaMatch.fullCombat(dm) || dm.gameType!=2;' in ui
+assert '|| !Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive();' in ui
+assert 'LocalArenaMatch.fullCombat(dm) || dm.myProfile.winsVSComputer!=0;' in ui
+# Native AI pointer evidence: inside the preserved !userAutopilot path,
+# opponentPlayerID is player1 and opponentProfile is its exact myProfile.
+ai=Path('extracted/bmmClientCC/scripts/net/battleMechsMulti/managers/BMComputerManager.as').read_text()
+dm=Path('extracted/bmmClientCC/scripts/net/battleMechsMulti/managers/BMDataManager.as').read_text()
+assert 'this.opponentPlayerID = dataM.player1PlayerID;' in ai
+assert 'this.opponentProfile = dataM["player" + this.opponentPlayerID + "Profile"];' in ai
+assert 'return this["player" + this.player1PlayerID + "Profile"];' in dm
+
+m=original('BMDataManager','getMapTotalStepsAndPlayerPositions')
+patch=code('BMDataManager','getMapTotalStepsAndPlayerPositions')
+arg=bytes.fromhex('2405746304')
+assert patch[:2]==m[:2] and patch[2:2+len(guard)]==guard
+branch=2+len(guard); target=destination(patch,branch)
+assert patch[branch]==0x12 and patch[branch+4:target]==arg and patch[target:]==m[2:]
+# Native death evaluation remains untouched.
+assert code('BMScreenBattle','getPlayerLostID')==original('BMScreenBattle','getPlayerLostID')
+
+match=Path('scripts/LocalArenaMatch.as').read_text()
+arena=Path('scripts/LocalArena.as').read_text()
+full=match[match.index('public static function fullCombat'):match.index('public static function get rankedResult')]
+for token in ['(phase=="starting"||phase=="battle")','!raidPractice','dm.gameType==2',
+              'dm.battleType=="regular"','dm.battleSubType=="mech"',
+              'dm.player1PlayerID==dm.LOCAL_PLAYER_ID','dm.player2PlayerID==dm.LOCAL_OPPONENT_ID']:
+    assert token in full
+assert 'winsVSComputer' not in full
+# Loss is a single settlement, no currency award; ghost practice does not
+# modify ranked progress. Existing result/continue native seams are kept.
+assert 'if(phase=="settled")return true;' in match
+assert 'if(!LocalArena.settle(state,id,won?"win":"loss"))return true;' in match
+assert 'if(won)coinAward=LocalArenaEconomy.award(state);' in match
+assert 'coinAward=0;' in match
+assert 'if(!LocalArena.settle(state,id,"cancel"))return true;' in match
+assert 's.pending!=id' in arena and 's.pending=0;' in arena
+assert 's.losses++;s.streak=Math.min(0,s.streak)-1;s.progress=Math.max(1,s.progress-1);' in arena
+assert 'restore(dm.myProfile)' in match
+print("Arena combat: 4 exact native training bypasses, original fallback branches, native regular map argument and idempotent loss route verified.")

@@ -102,6 +102,7 @@ python3 tests/test_opponent_generator.py out/patched.swf
 echo "== tests/test_vs_watchdog.py"
 python3 tests/test_vs_watchdog.py out/patched.swf
 python3 tests/test_arena_local.py out/patched.swf
+python3 tests/test_arena_combat.py out/patched.swf
 python3 tests/test_daily_login.py
 python3 tests/test_arena_economy.py out/patched.swf
 python3 tests/test_local_league.py

@@ -53,6 +53,25 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function localArenaVSCancel(vs:Object):int { return LocalArenaMatch.vsCancel(vs); }
     public static function localArenaVSTip(dm:Object):String { return LocalArenaMatch.vsTip(dm); }
     public static function localArenaResultIsRanked():Boolean { return LocalArenaMatch.rankedResult; }
+    public static function localArenaFullCombat():Boolean {
+        return LocalArenaMatch.fullCombat(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance());
+    }
+    public static function localArenaSkipOpponentOverride():Boolean {
+        return localArenaFullCombat() || Object(getDefinitionByName("net.battleMechsMulti.data.BattleTypeResolver")).isClanBoss;
+    }
+    public static function localArenaSkipDefenderFloor():Boolean {
+        var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+        return LocalArenaMatch.fullCombat(dm) || dm.gameType!=2;
+    }
+    public static function localArenaSkipDamageFloor():Boolean {
+        return localArenaFullCombat() || !Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive();
+    }
+    public static function localArenaSkipForcedMove():Boolean {
+        // Native outer !userAutopilot branch has already checked that this
+        // is the computer opponent. Its opponentProfile is dm.myProfile.
+        var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+        return LocalArenaMatch.fullCombat(dm) || dm.myProfile.winsVSComputer!=0;
+    }
     public static function resumeLocalCampaign(screen:Object):Boolean { return LocalCampaignResume.open(screen); }
     public static function recordLocalCampaign(dm:Object):void { LocalBossMap.prepare(dm); LocalCampaignResume.record(dm); }
     private static const QUESTS:String""")
@@ -422,6 +441,57 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     hook=b'\x62'+game.enc(extra)+b'\x66'+game.enc(cls+19)
     assert len(hook)==len(native)
     replace_method(start,end,header,code[:2]+prefix+code[2:].replace(native,hook),rest)
+    # Arena shares the original guest tutorial-PVE item namespace, not
+    # tutorial combat rules. Each exact native condition retains its original
+    # behavior except when the active independent local Arena/ghost owns it.
+    assert names[cls+26][2]=='localArenaFullCombat'
+    arena_guard=b'\x60'+game.enc(cls)+b'\x46'+game.enc(cls+26)+b'\x00'
+    assert [names[cls+i][2] for i in range(27,31)]==[
+        'localArenaSkipOpponentOverride','localArenaSkipDefenderFloor',
+        'localArenaSkipDamageFloor','localArenaSkipForcedMove']
+    def skip_training_branch(owner, name, size, anchor, predicate):
+        start,end,header,code,rest=method(owner,name)
+        anchor=bytes.fromhex(anchor)
+        assert len(code)==size and rest==b'\x00' and code.count(anchor)==1
+        pos=code.index(anchor)
+        assert anchor[-4] in (0x12,0x14) and code.startswith(b'\xd0\x30')
+        resume=pos+len(anchor)
+        target=resume+int.from_bytes(anchor[-3:],'little',signed=True)
+        assert resume<target<len(code)
+        # No trampoline/backward jumps: AIR verifier requires a label at
+        # backward destinations, which arbitrary original instructions lack.
+        # Cache the admin closure in an unused register (same technique as
+        # refreshInterfaceType), evaluate a mode-specific predicate at the
+        # original condition, and keep the original forward skip distance.
+        extra=header[1];assert extra<128
+        header[1]+=1
+        prefix=b'\x60'+game.enc(cls)+b'\x63'+game.enc(extra)
+        check=b'\x62'+game.enc(extra)+b'\x46'+game.enc(cls+predicate)+b'\x00'
+        check=game.pad(check,len(anchor)-4)+b'\x11'+anchor[-3:]
+        assert len(check)==len(anchor)
+        patched=code[:2]+prefix+code[2:pos]+check+code[resume:]
+        replace_method(start,end,header,patched,rest)
+    # Opponent HP must be the native setHPMax equipment value, not tutorial
+    # win-count overrides or unrelated mission damaged-enemy reduction.
+    skip_training_branch('BMScreenBattle','createMechBattleData',2346,
+        '608e0a66d3890127148d0100',27)
+    # Native zero-HP defender must stay zero to settle loss naturally.
+    skip_training_branch('BMScreenBattle','setNewDataForDefender',703,
+        '60852b66ab36600a66e3910114060000',28)
+    # Skip only the tutorial fatal-shot floor; retain original damage.
+    skip_training_branch('BMScreenBattle','fireLocallyCalculations',2754,
+        '608e2b46b54300122b0000',29)
+    # Preserve the original !userAutopilot branch; only bypass forced
+    # tutorial movement for a real local Arena bot turn.
+    skip_training_branch('BMComputerManager','executeTurn',789,
+        'd066a44566fb46240014230000',30)
+    # Reuse the native non-tutorial map generator by passing its default
+    # win-count threshold in this invocation only. Actual profile counter,
+    # player level, and the original map randomization stay untouched.
+    start,end,header,code,rest=method('BMDataManager','getMapTotalStepsAndPlayerPositions')
+    assert len(code)==800 and code.startswith(b'\xd0\x30') and rest==b'\x00'
+    use_regular=bytes.fromhex('2405746304')
+    replace_method(start,end,header,code[:2]+arena_guard+game.jump(len(use_regular),0x12)+use_regular+code[2:],rest)
     # Keep native difficulty selection and chapter requirements; route taps
     # on the opened panel before the world-map drag surface can consume them.
     start,end,header,code,rest=method('BMScreenMissionDifficulty','show')

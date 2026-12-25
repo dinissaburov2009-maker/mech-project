@@ -48,6 +48,14 @@ public class LocalArenaMatch {
     public static var status:String="arena idle";
     public static function get active():Boolean { return phase!=""; }
     public static function get battleRunning():Boolean { return phase=="battle"; }
+    // The guest engine uses tutorial-PVE to preserve the local item namespace.
+    // These are independent Arena/ghost fights, never Raid or campaign.
+    // Starting is included solely for the native map initializer.
+    public static function fullCombat(dm:Object):Boolean {
+        return (phase=="starting"||phase=="battle") && !raidPractice &&
+            dm.gameType==2 && dm.battleType=="regular" && dm.battleSubType=="mech" &&
+            dm.player1PlayerID==dm.LOCAL_PLAYER_ID && dm.player2PlayerID==dm.LOCAL_OPPONENT_ID;
+    }
     public static function get rankedResult():Boolean { return phase=="settled" && ranked && !raidPractice; }
     private static function data():Object { return Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(); }
     private static function screens():Object { return Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance(); }
