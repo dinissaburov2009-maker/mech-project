@@ -29,7 +29,7 @@ def apk_factory(local):
     return once(local, 'var pick:Object = pool[int(Math.random()*pool.length)];\n            result.push(pick.itemID);',
                 'var pick:int = pool[int(Math.random()*pool.length)];\n            check(dm.itemsDB[pick]!=null, "missing original factory item");\n            result.push(pick);')
 
-src = once(src, '    private static const QUESTS:String', """    public static function localEarlyPveInterface():Boolean {
+src = once(src, '    private static const QUESTS:String', """    public static function get localEarlyPveInterface():Boolean {
         var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
         return dm.playingVSComputer && !(LocalArenaMatch.battleRunning && dm.player1PlayerID==dm.LOCAL_PLAYER_ID && dm.battleType=="regular");
     }
@@ -361,13 +361,17 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     assert rest==b'\x00' and names[cls+19][2]=='localEarlyPveInterface'
     native=bytes.fromhex('60852b66ef38')
     assert names[5509][2]=='dataM' and names[7279][2]=='playingVSComputer' and code.count(native)==4
-    # Equal-sized entry trampolines preserve all original native branches.
-    hook=b'\x60'+game.enc(cls)+b'\x46'+game.enc(cls+19)+b'\x00'
-    original=code
-    for pos in [i for i in range(len(original)) if original.startswith(native,i)]:
-        endpos=len(code)
-        code=code[:pos]+game.pad(game.jump(endpos-pos-4)+b'\x09',len(native))+code[pos+len(native):]+hook+game.jump(pos+len(native)-endpos-len(hook)-4)
-    replace_method(start,end,header,code,rest)
+    # New names have three-byte U30 indices, so cache the class closure
+    # in a fresh AVM2 local at method entry. getlocal (2) + getproperty (4)
+    # exactly matches the original getlex (3) + getproperty (3) sequence.
+    # Prefix follows pushscope; all native branch offsets and switch targets
+    # remain unchanged because no native branch targets the initial prologue.
+    extra=header[1];assert extra<128 and code.startswith(b'\xd0\x30')
+    header[1]+=1
+    prefix=b'\x60'+game.enc(cls)+b'\x63'+game.enc(extra)
+    hook=b'\x62'+game.enc(extra)+b'\x66'+game.enc(cls+19)
+    assert len(hook)==len(native)
+    replace_method(start,end,header,code[:2]+prefix+code[2:].replace(native,hook),rest)
     # Keep native difficulty selection and chapter requirements; route taps
     # on the opened panel before the world-map drag surface can consume them.
     start,end,header,code,rest=method('BMScreenMissionDifficulty','show')

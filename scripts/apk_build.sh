@@ -73,6 +73,9 @@ with open("out/patched.swf", "wb") as f:
 print("возвращено cacheAsBitmapMatrix:", count)
 EOF
 
+# Normalize native repeat defaults before AIR integer conversion.
+python3 scripts/fix_greensock_repeat.py out/patched.swf
+
 # Админка только для APK. Идёт последней: добавляет в SWF свой блок кода.
 echo "== tests/test_catalog.py"
 python3 tests/test_catalog.py
@@ -111,6 +114,7 @@ echo "== tests/test_box_atomic.py"
 python3 tests/test_box_atomic.py
 echo "== tests/test_base_atomic.py"
 python3 tests/test_base_atomic.py
+python3 tests/test_greensock_repeat.py out/patched.swf
 python3 tests/test_triple_eclipse.py out/patched.swf
 cp out/patched.swf "$T/game.swf"
 

@@ -140,24 +140,32 @@ if len(sys.argv)>1:
     for name in ['initialize','runFrame','removeMe']:
         assert method('BMEffectFireBeam',name)==orig('BMEffectFireBeam',name),name
     assert beam.endswith(orig('BMEffecstManager','createFireBeam')[2:])
-    # Only the four PVE early-training UI branches get replaced by scope-aware
-    # predicate. The real AI flag getter, turn mechanics and actions stay native.
+    # Exactly four native getlex/getproperty pairs become cached-class
+    # getlocal/getproperty pairs. One entry prefix, no relocated branches.
     native=bytes.fromhex('60852b66ef38')
     original=orig('BMScreenBattleInterfaceBottom','refreshInterfaceType')
     actual=method('BMScreenBattleInterfaceBottom','refreshInterfaceType')
     assert original.count(native)==4
-    hook=b'\x60'+g.enc(admin_name)+b'\x46'+g.enc(admin_name+19)+b'\x00'
-    assert actual.count(hook)==4 and actual.count(native)==0
-    positions=[i for i in range(len(original)) if original.startswith(native,i)]
-    reconstructed=bytearray(actual[:len(original)])
-    for i,pos in enumerate(positions):
-        assert actual[pos]==0x10
-        dest=pos+4+int.from_bytes(actual[pos+1:pos+4],'little',signed=True)
-        assert actual[dest:dest+len(hook)]==hook
-        ret=dest+len(hook)
-        assert actual[ret]==0x10 and ret+4+int.from_bytes(actual[ret+1:ret+4],'little',signed=True)==pos+len(native)
-        reconstructed[pos:pos+len(native)]=native
-    assert bytes(reconstructed)==original
+    x,y,original_header=bb[cc['BMScreenBattleInterfaceBottom']['refreshInterfaceType'][1]]
+    # Conservative raw-byte scan: checks all true AVM2 branch opcodes plus
+    # any operand bytes coincidentally resembling them. No true or potential
+    # branch/switch target enters the original pushscope prologue.
+    for i in range(len(original)-3):
+        if 0x0c<=original[i]<=0x1a:
+            target=i+4+int.from_bytes(original[i+1:i+4],'little',signed=True)
+            assert target not in (0,1)
+        if original[i]==0x1b:
+            try:
+                rr=g.Reader(original,i+4);count=rr.u()
+                if count>len(original):continue
+                offsets=[original[i+1:i+4]]+[original[rr.p+j*3:rr.p+(j+1)*3] for j in range(count+1) if rr.p+(j+1)*3<=len(original)]
+                assert all(i+int.from_bytes(v,'little',signed=True) not in (0,1) for v in offsets)
+            except (IndexError,ValueError):pass
+    extra=original_header[1]
+    hook=b'\x62'+g.enc(extra)+b'\x66'+g.enc(admin_name+19)
+    prefix=b'\x60'+g.enc(admin_name)+b'\x63'+g.enc(extra)
+    assert len(hook)==len(native) and actual.count(hook)==4 and actual.count(native)==0
+    assert actual==original[:2]+prefix+original[2:].replace(native,hook)
     assert method('BMDataManager','playingVSComputer')==orig('BMDataManager','playingVSComputer')
 
 print('Triple Eclipse: records, exact stats, native chain, original loot isolation, compiled vector linkage, sole primary beam callbacks passed.')
