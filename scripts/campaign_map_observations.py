@@ -1,5 +1,6 @@
 """Validate visually reconstructed maps, keyed to native mission order."""
 import csv,re
+from collections import deque
 from pathlib import Path
 
 def layouts():
@@ -13,10 +14,23 @@ def layouts():
         assert story in (0,1,3) and 1<=chapter<=7 and path in ('main','side') and number>0 and t>0 and key not in result
         assert r['source']=={0:'sx6dsr4YaEE',1:'NNuzNh0RHBg',3:'VeJ2p5u7zOc'}[story] and t%(5 if story==0 else 10)==0
         assert 1<=rs<=20 and 1<=cs<=20 and 1<=start<=rs*cs and r['confidence'].startswith('visual_')
-        coords=[];enemies=0
+        coords=[];enemies=set();blocked=set()
         for group in r['layout'].split('|'):
             code,*tiles=group.split('_'); assert code in codes and tiles
-            coords.extend(map(int,tiles)); enemies+=len(tiles) if re.fullmatch(r'[MTJ][123]',code) else 0
+            positions=set(map(int,tiles));coords.extend(map(int,tiles))
+            if re.fullmatch(r'[MTJ][123]',code):enemies.update(positions)
+            if re.fullmatch(r'X(?:X|\d+)',code):blocked.update(positions)
         assert enemies and len(coords)==len(set(coords)) and start not in coords and all(1<=n<=rs*cs for n in coords)
+        # Conservative four-neighbor reachability: destroyable structures
+        # are traversable once cleared, native regular/invisible blocks are not.
+        seen={start};todo=deque([start])
+        while todo:
+            pos=todo.popleft();x=(pos-1)%cs;y=(pos-1)//cs
+            for dx,dy in ((1,0),(-1,0),(0,1),(0,-1)):
+                xx,yy=x+dx,y+dy
+                if 0<=xx<cs and 0<=yy<rs:
+                    q=yy*cs+xx+1
+                    if q not in seen and q not in blocked:seen.add(q);todo.append(q)
+        assert enemies<=seen, (key, 'unreachable mandatory enemies', enemies-seen)
         result[key]={'rows':rs,'columns':cs,'startLocation':start,'layout':r['layout']}
     return result
