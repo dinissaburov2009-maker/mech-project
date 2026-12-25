@@ -70,6 +70,10 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalArenaGhostPanel.as").write_text(Path("scripts/LocalArenaGhostPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaLeague.as").write_text(Path("scripts/LocalArenaLeague.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalBattleRecovery.as").write_text(Path("scripts/LocalBattleRecovery.as").read_text(encoding="utf-8"),encoding="utf-8")
+    from offline_raid import generate as generate_raid
+    Path(work + "/admin/OfflineRaid.as").write_text(generate_raid(),encoding="utf-8")
+    Path(work + "/admin/LocalRaidPanel.as").write_text(Path("scripts/LocalRaidPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalDifficultyTouch.as").write_text(Path("scripts/LocalDifficultyTouch.as").read_text(encoding="utf-8"),encoding="utf-8")
     localRules=json.loads(Path("data/local_arena_economy.json").read_text(encoding="utf-8"))
     assert 0<localRules["daily_win_coins"]<=100 and 0<localRules["daily_win_limit"]<=10
     Path(work + "/admin/LocalArenaEconomy.as").write_text(Path("scripts/LocalArenaEconomy.as").read_text(encoding="utf-8").replace("__DAILY_COINS__",str(localRules["daily_win_coins"])).replace("__DAILY_LIMIT__",str(localRules["daily_win_limit"])),encoding="utf-8")
@@ -96,6 +100,8 @@ src = once(src, '        if (op>=11', """        if (op==15) { OfflineCatalog.in
         if (op==26) { LocalArenaMatch.surrender(); return; }
         if (op==28) { LocalDaily.claim(menu); return; }
         if (op==29) { MechGraphics.savePreference(String(menu)); return; }
+        if (op==30) { LocalRaidPanel.open(Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().screenMainMenu); return; }
+        if (op==32) { LocalDifficultyTouch.install(menu,p); return; }
         if (op>=11""")
 src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     # Install before guest inventory deserialization, not on opening ADMIN.
@@ -166,6 +172,18 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     start,end,header,code,rest=method('BMExternalAssetsManager','shouldLoadGeneralLibraryExtensionAfterInit')
     assert code==bytes.fromhex('d0302648') and rest==b'\x00'
     replace_method(start,end,header,bytes.fromhex('d0302748'),rest)
+    # The official raid requires a server. Open the single captured offline
+    # practice panel instead; leave campaign mission state untouched.
+    start,end,header,code,rest=method('BMScreenTransitionsManager','raidMenuClicked')
+    assert code.startswith(b'\xd0\x30') and rest==b'\x00'
+    replace_method(start,end,header,b'\xd0\x30'+dispatch(30,0)+b'\x47',rest)
+    # Keep native difficulty selection and chapter requirements; route taps
+    # on the opened panel before the world-map drag surface can consume them.
+    start,end,header,code,rest=method('BMScreenMissionDifficulty','show')
+    assert code.startswith(b'\xd0\x30') and code.endswith(b'\x47') and rest==b'\x00'
+    assert names[14613][2]=='_startX' and code.count(b'\xd0\x66'+game.enc(14613))==1
+    touch=b'\x60'+game.enc(cls)+b'\x24\x20\xd0\xd0\x66'+game.enc(14613)+b'\x4f'+game.enc(cls+2)+b'\x03'
+    replace_method(start,end,header,code[:-1]+touch+b'\x47',rest)
     start,end,header,code,rest=method('BMScreenDailyLoginStreakBonus','mouseHitAreaClickedSub')
     assert code.startswith(b'\xd0\x30')
     replace_method(start,end,header,b'\xd0\x30'+dispatch(28,0)+b'\x47',rest)

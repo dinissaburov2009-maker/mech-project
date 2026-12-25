@@ -26,6 +26,7 @@ public class LocalArenaMatch {
     private static var prepared:Boolean;
     private static var closing:Boolean;
     private static var coinAward:uint;
+    private static var raidPractice:Boolean;
     public static var status:String="arena idle";
     public static function get active():Boolean { return phase!=""; }
     public static function get battleRunning():Boolean { return phase=="battle"; }
@@ -58,8 +59,8 @@ public class LocalArenaMatch {
         overlay=new Sprite();overlay.graphics.beginFill(0,0.8);overlay.graphics.drawRect(0,0,800,500);overlay.graphics.endFill();
         var box:Sprite=new Sprite();box.graphics.lineStyle(3,0x1B9ED7);box.graphics.beginFill(0x0B2137);
         box.graphics.drawRoundRect(140,145,520,210,14);box.graphics.endFill();overlay.addChild(box);
-        overlay.addChild(text(ranked?"LOCAL ARENA":"FRIEND GHOST • OFFLINE",23,140,165,520,36));
-        overlay.addChild(text(ranked?"Searching for an offline bot...":"Loading friend-mech bot...",19,140,215,520,32));
+        overlay.addChild(text(ranked?"LOCAL ARENA":raidPractice?"RAID PRACTICE • OFFLINE":"FRIEND GHOST • OFFLINE",23,140,165,520,36));
+        overlay.addChild(text(ranked?"Searching for an offline bot...":raidPractice?"Loading captured raid mech...":"Loading friend-mech bot...",19,140,215,520,32));
         var cancel:Sprite=new Sprite();cancel.graphics.beginFill(0xA72D32);cancel.graphics.drawRoundRect(0,0,200,45,10);
         cancel.graphics.endFill();cancel.x=300;cancel.y=285;cancel.buttonMode=true;
         cancel.addChild(text("CANCEL",18,0,7,200,29));
@@ -90,17 +91,29 @@ public class LocalArenaMatch {
         }
         return result;
     }
+    // The original regular-PVE battle initializer clears mission data.
+    // Never enter an independent practice/ranked battle while an unfinished
+    // campaign is saved; completed stale result records may be cleared.
+    private static function unfinishedCampaign(dm:Object):Boolean {
+        var p:Object=dm.myProfile;
+        if(!p||!(p.missionID>0))return false;
+        try {return String(p.getCurrentMissionProgress(p.currentStoryID))!="v";}
+        catch(e:Error){return true;}
+        return true;
+    }
     public static function beginGhost(screen:Object,ghost:Object):void { begin(screen,ghost); }
-    public static function begin(screen:Object,ghost:Object=null):void {
+    public static function beginRaidPractice(screen:Object,ghost:Object):void { begin(screen,ghost,true); }
+    public static function begin(screen:Object,ghost:Object=null,raid:Boolean=false):void {
         if(active) return;
         var dm:Object=data();
         try {
             if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID || (dm.gameType!=1 && dm.gameType!=2)) throw Error("Local guest required");
+            if(unfinishedCampaign(dm)) {screens().screenConfirmation.displayCustomMessage("Finish or abort your current campaign mission first.");return;}
             if(!dm.isMechReadyForBattle(1)) { screens().screenConfirmation.displayQuestionOrNotification("mechIsNotReady",1);return; }
             var blocked:String=dm.myPlayerData.isBlockedFromPlayingInCompetitveBattles(1);
             if(blocked) { screens().screenConfirmation.displayQuestionOrNotification(blocked);return; }
             if(dm.mechIsOverWeight([1])>0) { screens().screenConfirmation.displayQuestionOrNotification("weightBlock",1);return; }
-            ranked=ghost==null;ghostNick=null;coinAward=0;
+            ranked=ghost==null;raidPractice=raid&&!ranked;ghostNick=null;coinAward=0;
             if(ranked) parts=choose(dm);
             else {var valid:Object=LocalArenaGhost.validate(dm,JSON.stringify(ghost));parts=ghostParts(valid);ghostNick=valid.nick;}
             if(!parts || parts.length<3) throw Error("No suitable local bot");
@@ -108,7 +121,7 @@ public class LocalArenaMatch {
             if(!state || state.version!=1) {state=LocalArena.fresh();dm.guestSharedObject.data.mechLocalArena=state;}
             id=LocalArena.reserve(state);if(!id) throw Error("A local match is already pending");
             saved=capture(dm.myProfile);
-            botName=ranked?"BOT: "+["Raven","Atlas","Copper","Echo","Nova","Valkyrie","Circuit","Granite"][id%8]+" "+id:"GHOST: "+ghostNick;
+            botName=ranked?"BOT: "+["Raven","Atlas","Copper","Echo","Nova","Valkyrie","Circuit","Granite"][id%8]+" "+id:raidPractice?"RAID BOT: Captured 1":"GHOST: "+ghostNick;
             phase="search";status="arena searching "+id;
             flush(dm);
             pending=screen;searching(screen);
@@ -121,7 +134,7 @@ public class LocalArenaMatch {
     private static function cancelSearch():void {
         clearTimeout(timer);closeOverlay();LocalBattleRecovery.stop();
         try {if(state && id && state.pending==id) { LocalArena.settle(state,id,"cancel");flush(data()); }} catch(e:Error) {}
-        phase="";id=0;parts=null;pending=null;prepared=false;saved=null;ranked=true;ghostNick=null;closing=false;
+        phase="";id=0;parts=null;pending=null;prepared=false;saved=null;ranked=true;raidPractice=false;ghostNick=null;closing=false;
     }
     private static function start():void {
         if(phase!="search"||!pending||!pending.parent) {cancelSearch();return;}
@@ -137,10 +150,11 @@ public class LocalArenaMatch {
                 // generalLibraryExt loads in the native pre-init sequence.
                 // If unavailable, only base-library themes 1/2 are safe.
                 var assets:Object=Object(getDefinitionByName(PKG+"BMExternalAssetsManager")).getInstance();
-                dm.battle_backgroundID=assets.generalLibraryExtensionLoaded?1+int(id%8):1+int(id%2);
+                dm.battle_backgroundID=raidPractice&&assets.generalLibraryExtensionLoaded?4:assets.generalLibraryExtensionLoaded?1+int(id%8):1+int(id%2);
                 sm.addScreen(C.SCR_VS,true,null,[false]);
                 sm.screenVS.addStartPVEBattleFunction(function():void {
                     if(sm.isScreenOpened(C.SCR_MULTIPLAYER_LADDER))sm.removeScreen(C.SCR_MULTIPLAYER_LADDER);
+                    if(raidPractice&&sm.isScreenOpened(C.SCR_MAIN_MENU))sm.removeScreen(C.SCR_MAIN_MENU);
                     if(sm.isScreenOpened(C.SCR_TOP_BAR))sm.removeScreen(C.SCR_TOP_BAR);
                     sm.addBattleScreens();
                     LocalBattleRecovery.start();
@@ -195,9 +209,15 @@ public class LocalArenaMatch {
             LocalArenaLeague.record(state,botName,won);
         } else {
             if(!LocalArena.settle(state,id,"cancel"))return true;
-            if(!(state.ghostHistory is Array))state.ghostHistory=[];
-            state.ghostHistory.push({id:id,nick:ghostNick,result:won?"win":"loss",at:Math.floor(new Date().time/1000)});
-            if(state.ghostHistory.length>30)state.ghostHistory.shift();
+            if(raidPractice) {
+                if(!(state.raidPracticeHistory is Array))state.raidPracticeHistory=[];
+                state.raidPracticeHistory.push({id:id,raidID:467,mech:1,result:won?"win":"loss",at:Math.floor(new Date().time/1000)});
+                if(state.raidPracticeHistory.length>30)state.raidPracticeHistory.shift();
+            }else{
+                if(!(state.ghostHistory is Array))state.ghostHistory=[];
+                state.ghostHistory.push({id:id,nick:ghostNick,result:won?"win":"loss",at:Math.floor(new Date().time/1000)});
+                if(state.ghostHistory.length>30)state.ghostHistory.shift();
+            }
         }
         phase="settled";LocalBattleRecovery.stop();
         restore(dm.myProfile);
@@ -233,7 +253,7 @@ public class LocalArenaMatch {
             if(!r||!r.parent)return;
             var c:DisplayObjectContainer=r as DisplayObjectContainer;
             if(c.getChildByName("localArenaResult"))return;
-            try{r.mcSubTitle.text=ranked?"LOCAL ARENA RESULT":"GHOST PRACTICE";}catch(e:Error){}
+            try{r.mcSubTitle.text=ranked?"LOCAL ARENA RESULT":raidPractice?"RAID PRACTICE":"GHOST PRACTICE";}catch(e:Error){}
             try{r.continueBtn.visible=false;}catch(e2:Error){}
             var card:Sprite=new Sprite();card.name="localArenaResult";
             card.graphics.beginFill(0x102B43);card.graphics.drawRoundRect(250,198,300,103,10);card.graphics.endFill();
@@ -242,7 +262,7 @@ public class LocalArenaMatch {
             card.addChild(text(ranked?"LOCAL COINS +"+coinAward+" • daily max 5 wins":"No ranked or coin rewards",13,252,270,296,23));
             var next:Sprite=new Sprite();next.graphics.lineStyle(3,0x4AB3ED);next.graphics.beginFill(0x075986);
             next.graphics.drawRoundRect(0,0,190,52,10);next.graphics.endFill();next.x=305;next.y=337;next.buttonMode=true;
-            next.addChild(text("BACK TO ARENA",16,0,12,190,28));
+            next.addChild(text(raidPractice?"BACK TO HANGAR":"BACK TO ARENA",16,0,12,190,28));
             next.addEventListener(MouseEvent.CLICK,function(event:MouseEvent):void {continueResult(r);});
             card.addChild(next);c.addChild(card);
         } catch(e3:Error) {status="arena result UI "+e3.message;}
@@ -258,8 +278,10 @@ public class LocalArenaMatch {
     public static function returnLobby(dm:Object):Boolean {
         if(phase!="settled") return false;
         restore(dm.myProfile);dm.myProfile.ladderProgress=state.progress;LocalArenaEconomy.sync(dm);dm.saveGuestData("local arena return");flush(dm);
-        phase="";id=0;parts=null;pending=null;saved=null;prepared=false;ranked=true;ghostNick=null;closing=false;
-        screens().screenTransitionsManager.multiplayerLadderClicked(true,false);
+        var wasRaid:Boolean=raidPractice;
+        phase="";id=0;parts=null;pending=null;saved=null;prepared=false;ranked=true;raidPractice=false;ghostNick=null;closing=false;
+        if(wasRaid)screens().screenTransitionsManager.mainMenu(true);
+        else screens().screenTransitionsManager.multiplayerLadderClicked(true,false);
         return true;
     }
 }
