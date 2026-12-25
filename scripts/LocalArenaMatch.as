@@ -831,6 +831,7 @@ public class LocalArenaMatch {
             LocalArenaSeason.credit(dm,state);
             if(won && LocalArenaEconomy.remainingWins(state)>0) {
                 coinAward=LocalArenaEconomy.award(state,beforeRank);mixAward=1;
+                LocalArenaEconomy.queueMix(state,beforeRank,id);
                 p.freePackages.push(1000);
             }
             // Quit/surrender is a ranked loss, not an earned payout.

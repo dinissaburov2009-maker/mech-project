@@ -17,15 +17,15 @@ shop_end = src.index('            if (!pool.length)', shop_start)
 src = src[:shop_start] + '            var pool:Array=OfflineCatalog.boxPool(free||unclaimed);\n' + src[shop_end:]
 # Choose rarity first using documented local estimate, then uniform ID.
 src = once(src, 'var itemID:int=pool[int(Math.random()*pool.length)];',
-    'var itemID:int=seasonCards?int(seasonCards[j]):OfflineCatalog.boxPick(free||unclaimed,id==5,Math.random(),Math.random());')
+    'var itemID:int=savedCards?int(savedCards[j]):OfflineCatalog.boxPick(free||unclaimed,id==5,Math.random(),Math.random());')
 # Extend only the APK's existing atomic native unclaimed-box transaction.
 # Predetermined cards are queued with the season close (no claim reroll).
 src = once(src, 'else if (unclaimed && id==1000) {}', 'else if (unclaimed && (id==1000||LocalArenaSeason.isRewardID(id))) {}')
 src = once(src, 'if (unclaimed && prof.getFreePackageAmount(1000)<1) throw Error("No unclaimed MIX box");',
     'if (unclaimed && prof.getFreePackageAmount(id)<1) throw Error("No unclaimed box");')
-src = once(src, 'var num:int=id==5 ? 5 : 1;', 'var seasonCards:Array=unclaimed&&LocalArenaSeason.isRewardID(id)?LocalArenaSeason.peekReward(data,id):null;\n            var seasonBackup:Array=seasonCards?LocalArenaSeason.backupRewards(data):null;\n            var num:int=seasonCards?seasonCards.length:unclaimed&&id==1000?3:id==5 ? 5 : 1;')
-src = once(src, 'if(int(prof.freePackages[k])==1000){prof.freePackages.splice(k,1);break;}', 'if(int(prof.freePackages[k])==id){prof.freePackages.splice(k,1);break;}\n                    if(seasonCards)LocalArenaSeason.consumeReward(data,id);')
-src = once(src, 'prof.newItemsPurchased.length=oldNew;prof.freePackages=packages;', 'prof.newItemsPurchased.length=oldNew;prof.freePackages=packages;\n                if(seasonBackup)LocalArenaSeason.restoreRewards(data,seasonBackup);')
+src = once(src, 'var num:int=id==5 ? 5 : 1;', 'var seasonCards:Array=unclaimed&&LocalArenaSeason.isRewardID(id)?LocalArenaSeason.peekReward(data,id):null;\n            var seasonBackup:Array=seasonCards?LocalArenaSeason.backupRewards(data):null;\n            var arenaMixCards:Array=unclaimed&&id==1000?LocalArenaEconomy.peekMix(data):null;\n            var mixBackup:Array=arenaMixCards?LocalArenaEconomy.backupMix(data):null;\n            var savedCards:Array=seasonCards?seasonCards:arenaMixCards;\n            var num:int=savedCards?savedCards.length:unclaimed&&id==1000?3:id==5 ? 5 : 1;')
+src = once(src, 'if(int(prof.freePackages[k])==1000){prof.freePackages.splice(k,1);break;}', 'if(int(prof.freePackages[k])==id){prof.freePackages.splice(k,1);break;}\n                    if(seasonCards)LocalArenaSeason.consumeReward(data,id);\n                    if(arenaMixCards)LocalArenaEconomy.consumeMix(data);')
+src = once(src, 'prof.newItemsPurchased.length=oldNew;prof.freePackages=packages;', 'prof.newItemsPurchased.length=oldNew;prof.freePackages=packages;\n                if(seasonBackup)LocalArenaSeason.restoreRewards(data,seasonBackup);\n                if(mixBackup)LocalArenaEconomy.restoreMix(data,mixBackup);')
 src = once(src, 'replace_method(start,end,header,code[:2]+guard+route+code[2:],rest)', """
     season=b''.join(b'\\xd1\\x25'+game.enc(i)+game.jump(len(route),0x14)+route for i in range(500,509))
     replace_method(start,end,header,code[:2]+guard+route+season+code[2:],rest)""".lstrip())
@@ -238,7 +238,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalGoldShop.as").write_text(Path("scripts/LocalGoldShop.as").read_text(encoding="utf-8"),encoding="utf-8")
     localRules=json.loads(Path("data/local_arena_economy.json").read_text(encoding="utf-8"))
     assert 0<localRules["daily_win_coins"]<=100 and 0<localRules["daily_win_limit"]<=10
-    Path(work + "/admin/LocalArenaEconomy.as").write_text(Path("scripts/LocalArenaEconomy.as").read_text(encoding="utf-8").replace("__DAILY_COINS__",str(localRules["daily_win_coins"])).replace("__DAILY_LIMIT__",str(localRules["daily_win_limit"])).replace("__HIGH_GOLD__",json.dumps(localRules["high_gold_by_rank"])).replace("__ORDINARY_GOLD__",json.dumps(localRules["ordinary_gold_by_rank"])).replace("__HIGH_XP__",json.dumps(localRules["high_xp_by_rank"])).replace("__COINS_BY_RANK__",json.dumps(localRules["coins_by_rank"])),encoding="utf-8")
+    Path(work + "/admin/LocalArenaEconomy.as").write_text(Path("scripts/LocalArenaEconomy.as").read_text(encoding="utf-8").replace("__DAILY_COINS__",str(localRules["daily_win_coins"])).replace("__DAILY_LIMIT__",str(localRules["daily_win_limit"])).replace("__HIGH_GOLD__",json.dumps(localRules["high_gold_by_rank"])).replace("__ORDINARY_GOLD__",json.dumps(localRules["ordinary_gold_by_rank"])).replace("__HIGH_XP__",json.dumps(localRules["high_xp_by_rank"])).replace("__COINS_BY_RANK__",json.dumps(localRules["coins_by_rank"])).replace("__MIX_CARDS_BY_RANK__",json.dumps(localRules["mix_cards_by_rank"])),encoding="utf-8")
     Path(work + "/admin/LocalDaily.as").write_text(Path("scripts/LocalDaily.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalVS.as").write_text(Path("scripts/LocalVS.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/MechGraphics.as").write_text(Path("scripts/MechGraphics.as").read_text(encoding="utf-8"), encoding="utf-8")

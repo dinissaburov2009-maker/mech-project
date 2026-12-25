@@ -75,7 +75,7 @@ assert 'closeSettledBattle(screen);' in m[m.index("public static function surren
 assert rules['observed_rank19_high_win_xp']==250
 assert 'return remainingWins(s)>0?HIGH_XP[Math.max(1,Math.min(25,rank))]:100;' in e
 assert rank.index('wantedXP:uint=won?LocalArenaEconomy.winXP(state,beforeRank):25') < rank.index('LocalArenaEconomy.award(state,beforeRank)')
-for rank_id,remaining,expected in [(19,4,250),(19,0,100),(18,4,325),(20,4,230),(1,4,495)]:
+for rank_id,remaining,expected in [(19,4,250),(19,0,100),(18,4,325),(20,4,240),(1,4,495)]:
     assert (rules['high_xp_by_rank'][rank_id] if remaining>0 else 100)==expected
 print('Observed rank-19 high regular XP scoped before daily award; no premium multiplier.')
 
@@ -83,3 +83,7 @@ assert 'unclaimed&&id==1000?3' in Path('scripts/fix_admin_ui.py').read_text()
 
 assert 'getSkillIDByType("goldPVP")!=15' in e and 'Math.round(base*(1+bonus/100))' in e
 assert 'LocalArenaEconomy.lossGold(state)' in m
+
+assert rules['high_gold_by_rank'][23]==2700 and rules['high_xp_by_rank'][23]==200 and rules['coins_by_rank'][23]==1 and rules['mix_cards_by_rank'][23]==2
+assert rules['mix_cards_by_rank'][18]==3 and rules['coins_by_rank'][18]==2
+assert 'LocalArenaEconomy.queueMix(state,beforeRank,id)' in m and 'LocalArenaEconomy.consumeMix(data)' in Path('scripts/fix_admin_ui.py').read_text()

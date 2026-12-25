@@ -12,6 +12,7 @@ public class LocalArenaEconomy {
     private static const ORDINARY_GOLD:Array=__ORDINARY_GOLD__;
     private static const HIGH_XP:Array=__HIGH_XP__;
     private static const COINS:Array=__COINS_BY_RANK__;
+    private static const MIX_CARDS:Array=__MIX_CARDS_BY_RANK__;
     private static function data():Object {return Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();}
     private static function day():int {return int(new Date().time/86400000);}
     public static var status:String="local perks idle";
@@ -169,6 +170,28 @@ public class LocalArenaEconomy {
     public static function winXP(s:Object,rank:int):uint {
         return remainingWins(s)>0?HIGH_XP[Math.max(1,Math.min(25,rank))]:100;
     }
+    // Actual prediction samples: R23 two items, R18 three. Freeze local
+    // item IDs in the same ranked settlement as the one visible MIX box.
+    public static function queueMix(s:Object,rank:int,id:uint):void {
+        if(!(s.mixClaims is Array))s.mixClaims=[];
+        var count:int=int(MIX_CARDS[Math.max(1,Math.min(25,rank))]),cards:Array=[];
+        for(var i:int=0;i<count;i++)cards.push(OfflineCatalog.boxPick(true,false,Math.random(),Math.random()));
+        s.mixClaims.push({match:id,cards:cards});
+    }
+    private static function mixQueue(dm:Object):Array {
+        var s:Object=dm.guestSharedObject.data.mechLocalArena;
+        return s&&s.mixClaims is Array?s.mixClaims:null;
+    }
+    public static function peekMix(dm:Object):Array {
+        if(!guest(dm))return null;
+        var q:Array=mixQueue(dm);if(!q||!q.length)return null;
+        var row:Object=q[0];if(!row||!(row.cards is Array)||row.cards.length<2||row.cards.length>3)throw Error("Invalid local MIX reward");
+        for each(var id:int in row.cards)if(!OfflineCatalog.imported(id)||!dm.itemsDB[id])throw Error("Unknown local MIX item");
+        return row.cards.concat();
+    }
+    public static function backupMix(dm:Object):Array {return mixQueue(dm).concat();}
+    public static function consumeMix(dm:Object):void {var q:Array=mixQueue(dm);if(!q||!q.length)throw Error("No saved MIX reward");q.shift();}
+    public static function restoreMix(dm:Object,old:Array):void {dm.guestSharedObject.data.mechLocalArena.mixClaims=old;}
     public static function remainingWins(s:Object):uint {init(s);return DAILY_LIMIT-s.dailyWins;}
     public static function nextCoins(s:Object,rank:int):uint {return remainingWins(s)>0?Math.min(COINS[Math.max(1,Math.min(25,rank))],2000000000-Number(s.coins)):0;}
     // Presentation reads the exact local UTC cycle. No server time, odds or
