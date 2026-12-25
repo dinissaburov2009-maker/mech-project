@@ -15,36 +15,96 @@ public class LocalArenaLeague {
     private static var panel:Sprite;
     private static function data():Object {return Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();}
     private static function bound(v:Number):int {return Math.max(1,Math.min(125,int(v)));}
+    private static const BOTS_PER_RANK:int=6;
+    private static function newKey(serial:int):String {
+        var digits:String="000"+String(serial);
+        return NAMES[(serial-1)%NAMES.length]+"-A"+digits.substr(digits.length-3);
+    }
+    private static function validProgress(v:*):Boolean {
+        var n:Number=Number(v);return v!=null&&isFinite(n)&&n==Math.floor(n)&&n>=1&&n<=125;
+    }
+    private static function validRow(row:Object):Boolean {
+        if(!row||!validProgress(row.progress)||row.seed==null)return false;
+        var seed:Number=Number(row.seed);
+        return isFinite(seed)&&seed==Math.floor(seed)&&seed>=0&&seed<NAMES.length+25*BOTS_PER_RANK;
+    }
+    // v1's eight local rivals keep their existing progress/history. Seed
+    // six stable new identities in each exact native rank band, once only.
+    // No fabricated background battles or real players; progress changes
+    // only through the existing actual guest-match result transaction.
     public static function ensure(s:Object):void {
-        if(s.rivals && s.rivals.version==1)return;
-        var rows:Object={};
-        for(var i:int=0;i<NAMES.length;i++)rows[NAMES[i]]={progress:bound(s.progress+2*(i-3)),wins:0,losses:0};
-        s.rivals={version:1,rows:rows};
-        if(s.history is Array)for each(var h:Object in s.history) {
-            if(h && (h.result=="win"||h.result=="loss"))applyResult(s,String(h.opponent),h.result=="win");
+        if(s.rivals&&s.rivals.version==2&&s.rivals.rows)return;
+        var dm:Object=data(),band:Array=[];
+        for(var rank:int=1;rank<=25;rank++){
+            var lo:uint=dm.getLadderProgressBaseByRank(rank),hi:uint=dm.getLadderProgressMaxByRank(rank);
+            if(lo<1||hi>125||lo>hi||dm.getLadderRankByProgress(lo)!=rank||dm.getLadderRankByProgress(hi)!=rank)
+                throw Error("Native local rank table unavailable");
+            band.push([lo,hi]);
+        }
+        var prior:Object=s.rivals&&s.rivals.rows?s.rivals.rows:null,rows:Object={};
+        if(prior)for(var old:String in prior)rows[old]=prior[old];
+        for(var i:int=0;i<NAMES.length;i++){
+            var legacy:String=NAMES[i];
+            if(!rows[legacy])rows[legacy]={progress:bound(s.progress+2*(i-3)),wins:0,losses:0};
+            rows[legacy].seed=i;
+        }
+        for(rank=1;rank<=25;rank++)for(var j:int=0;j<BOTS_PER_RANK;j++){
+            var serial:int=(rank-1)*BOTS_PER_RANK+j+1,key:String=newKey(serial);
+            var bounds:Array=band[rank-1];
+            var progress:int=int(bounds[0])+int(Math.round((Number(bounds[1])-Number(bounds[0]))*j/(BOTS_PER_RANK-1)));
+            if(!rows[key])rows[key]={progress:progress,wins:0,losses:0,seed:NAMES.length+serial-1};
+        }
+        s.rivals={version:2,rows:rows};
+        // A fresh ledger may have old history; v1 already includes it.
+        if(!prior&&s.history is Array)for each(var h:Object in s.history){
+            if(h&&(h.result=="win"||h.result=="loss"))applyResult(s,String(h.opponent),h.result=="win");
         }
     }
-    // Stable local rival roster; never copy the guest's rank to a bot.
+    private static function keyFor(s:Object,opponent:String):String {
+        if(!opponent||opponent.indexOf("BOT: ")!=0||!s.rivals||!s.rivals.rows)return null;
+        var key:String=opponent.substr(5);
+        if(s.rivals.rows.hasOwnProperty(key))return key;
+        // Resolve previous numeric match suffixes to the original legacy row.
+        var match:Array=/^BOT: ([A-Za-z]+)(?: \d+)?$/.exec(opponent);
+        return match&&NAMES.indexOf(match[1])>=0?String(match[1]):null;
+    }
     public static function rivalProgress(s:Object,opponent:String):uint {
         ensure(s);
-        var name:String=opponent.substr(5),rows:Object=s.rivals.rows;
-        if(opponent.indexOf("BOT: ")!=0||NAMES.indexOf(name)<0||!rows||!rows[name])return 0;
-        var progress:Number=Number(rows[name].progress);
-        if(!isFinite(progress)||progress!=Math.floor(progress)||progress<1||progress>125)return 0;
-        return uint(progress);
+        var key:String=keyFor(s,opponent),row:Object=key?s.rivals.rows[key]:null;
+        return validRow(row)?uint(row.progress):0;
+    }
+    // Prefer the actual same-rank rivals, nearest real rank band otherwise.
+    // Stable sorted keys + match sequence rotate them; avoid immediate repeat
+    // when at least two comparable rivals exist. No rank mutation to match.
+    public static function select(s:Object,dm:Object,sequence:uint):Object {
+        ensure(s);
+        if(!validProgress(s.progress))return null;
+        var ownRank:int=dm.getLadderRankByProgress(s.progress),best:int=25,pool:Array=[];
+        for(var key:String in s.rivals.rows){
+            var row:Object=s.rivals.rows[key];if(!validRow(row))continue;
+            var distance:int=Math.abs(dm.getLadderRankByProgress(row.progress)-ownRank);
+            if(distance<best){best=distance;pool=[];}
+            if(distance==best)pool.push({nick:"BOT: "+key,progress:uint(row.progress),seed:uint(row.seed)});
+        }
+        if(!pool.length)return null;
+        pool.sortOn("nick");
+        if(pool.length>1&&s.history is Array&&s.history.length){
+            var last:String=keyFor(s,String(s.history[s.history.length-1].opponent));
+            if(last)for(var i:int=0;i<pool.length;i++)if(pool[i].nick=="BOT: "+last){pool.splice(i,1);break;}
+        }
+        return pool[sequence%pool.length];
     }
     private static function applyResult(s:Object,opponent:String,playerWon:Boolean):void {
-        var match:Array=/^BOT: ([A-Za-z]+)(?: \d+)?$/.exec(opponent);
-        if(!match || NAMES.indexOf(match[1])<0)return;
-        var r:Object=s.rivals.rows[match[1]];
+        var key:String=keyFor(s,opponent),r:Object=key?s.rivals.rows[key]:null;
+        if(!validRow(r))return;
         if(playerWon){r.losses++;r.progress=bound(r.progress-1);}
         else {r.wins++;r.progress=bound(r.progress+1);}
     }
-    // Called after the existing high-water match ID guard, before guest save.
+    // Existing high-water match guard owns settlement. Migrate once without
+    // replaying an already-migrated v1 ledger or counting a fresh history twice.
     public static function record(s:Object,opponent:String,playerWon:Boolean):void {
-        // Initial migration includes the new last history row, so do not
-        // count it again when this is the first result after an upgrade.
-        if(!s.rivals||s.rivals.version!=1){ensure(s);return;}
+        var fresh:Boolean=!s.rivals||!s.rivals.rows;
+        ensure(s);if(fresh)return;
         applyResult(s,opponent,playerWon);
     }
     private static var localRows:Object={};
@@ -55,8 +115,9 @@ public class LocalArenaLeague {
         if(!s)return;
         ensure(s);dm.guestSharedObject.flush();
         var rows:Array=[{nick:"YOU",progress:int(s.progress),wins:int(s.wins),losses:int(s.losses),local:true}];
-        for each(var name:String in NAMES) {
-            var r:Object=s.rivals.rows[name];rows.push({nick:"BOT: "+name,progress:int(r.progress),wins:int(r.wins),losses:int(r.losses),local:false});
+        for(var name:String in s.rivals.rows) {
+            var r:Object=s.rivals.rows[name];if(!validRow(r))continue;
+            rows.push({nick:"BOT: "+name,progress:int(r.progress),wins:int(r.wins),losses:int(r.losses),seed:uint(r.seed),local:false});
         }
         rows.sort(function(a:Object,b:Object):Number {
             if(a.progress!=b.progress)return b.progress-a.progress;
@@ -66,7 +127,7 @@ public class LocalArenaLeague {
         var C:Class=getDefinitionByName("net.battleMechsMulti.mobiles.BMPlayerRankingListData") as Class;
         var list:Object={};localRows={};
         for(var i:int=0;i<rows.length;i++){
-            var row:Object=rows[i],item:Object=new C(),id:Number=row.local?dm.userID:91000+i;
+            var row:Object=rows[i],item:Object=new C(),id:Number=row.local?dm.userID:91000+row.seed;
             item.playerID=id;item.playerName=row.nick;item.overallRank=i+1;
             item.ladderProgress=row.progress;item.arenaPoints=row.progress;
             item.level=row.local?dm.myProfile.level:0;item.isOnline=false;

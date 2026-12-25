@@ -29,6 +29,7 @@ public class LocalArenaMatch {
     private static var pendingBattleStart:Function;
     private static var botName:String;
     private static var opponentProgress:uint;
+    private static var opponentSeed:uint;
     private static var ranked:Boolean=true;
     private static var ghostNick:String;
     private static var overlay:Sprite; // legacy Raid Practice only
@@ -465,7 +466,7 @@ public class LocalArenaMatch {
         return 1;
     }
     private static function choose(dm:Object,slot:int=1):Array {
-        return LocalArenaBots.choose(dm,slot,uint(state.sequence)+1,int(state.progress));
+        return LocalArenaBots.choose(dm,slot,opponentSeed,int(opponentProgress));
     }
     private static function ghostParts(ghost:Object):Array {
         var result:Array=[];
@@ -522,7 +523,13 @@ public class LocalArenaMatch {
             if(blocked) { screens().screenConfirmation.displayQuestionOrNotification(blocked);return; }
             var overweight:int=dm.mechIsOverWeight(teamCount>1?[1,2,3]:[1]);
             if(overweight>0) { screens().screenConfirmation.displayQuestionOrNotification("weightBlock",overweight);return; }
-            if(ranked) parts=choose(dm,1);
+            opponentProgress=0;opponentSeed=0;
+            if(ranked){
+                var rival:Object=LocalArenaLeague.select(state,dm,uint(state.sequence)+1);
+                if(!rival)throw Error("Local rival record unavailable");
+                botName=String(rival.nick);opponentProgress=uint(rival.progress);opponentSeed=uint(rival.seed);
+                parts=choose(dm,1);
+            }
             else {var valid:Object=LocalArenaGhost.validate(dm,JSON.stringify(ghost));parts=ghostParts(valid);ghostNick=valid.nick;}
             if(!parts || parts.length<3) throw Error("No suitable local bot");
             teamParts=[parts];ownPickSlots=teamSlots();enemyPickSlots=teamSlots();
@@ -537,11 +544,9 @@ public class LocalArenaMatch {
             }
             id=LocalArena.reserve(state);if(!id) throw Error("A local match is already pending");
             saved=capture(dm.myProfile);
-            botName=ranked?LocalArenaBots.botName(id):raidPractice?"RAID BOT: Captured 1":"GHOST: "+ghostNick;
-            // Prepare the actual selected stable rival record before the
-            // reservation flush. Existing local history/rank stays authoritative.
-            opponentProgress=ranked?LocalArenaLeague.rivalProgress(state,botName):0;
-            if(ranked&&!opponentProgress)throw Error("Local rival record unavailable");
+            if(!ranked)botName=raidPractice?"RAID BOT: Captured 1":"GHOST: "+ghostNick;
+            // Save exactly the stable selected local rival ledger with the
+            // reservation. Gear and HUD both use its pre-match progress.
             phase="search";status="arena searching "+id;
             flush(dm);
             pending=screen;
@@ -824,7 +829,7 @@ public class LocalArenaMatch {
         if(root.profile.gold!=p.gold || root.profile.XP!=p.XP || root.profile.freePackages!=p.getFreePackagesString())throw Error("Arena reward save mismatch");
         // Later native cleanup calls restore; retain committed economy fields.
         saved=capture(p);
-        phase="settled";LocalBattleRecovery.stop();detachExitInput();closeTransitionStarted=false;
+        phase="settled";LocalArenaTurnClock.clear();LocalBattleRecovery.stop();detachExitInput();closeTransitionStarted=false;
         }catch(e:Error){
             root.mechLocalArena=state=snapshot;
             for(var key:String in before)p[key]=before[key];
@@ -972,6 +977,7 @@ public class LocalArenaMatch {
     }
     public static function returnLobby(dm:Object):Boolean {
         if(phase!="settled") return false;
+        LocalArenaTurnClock.clear();
         restore(dm.myProfile);dm.myProfile.ladderProgress=state.progress;LocalArenaEconomy.sync(dm);dm.saveGuestData("local arena return");flush(dm);
         var wasRaid:Boolean=raidPractice;
         if(teamCount>1)dm.battleMechsPerPlayer=1;

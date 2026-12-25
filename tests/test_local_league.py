@@ -2,8 +2,9 @@ from pathlib import Path
 league=Path('scripts/LocalArenaLeague.as').read_text()
 assert 'screen.txtCountdown.text=""' in league and 'getLadderRankByProgress' in league
 assert 'screen.txtTitle.text="LOCAL LEAGUE"' not in league and 'nick:"BOT: "+name' in league
-assert 'if(!s.rivals||s.rivals.version!=1){ensure(s);return;}' in league
-assert 'if(!match || NAMES.indexOf(match[1])<0)return' in league
+assert 'var fresh:Boolean=!s.rivals||!s.rivals.rows;' in league and 'ensure(s);if(fresh)return;' in league
+assert 'if(prior)for(var old:String in prior)rows[old]=prior[old]' in league
+assert 'return match&&NAMES.indexOf(match[1])>=0?String(match[1]):null;' in league
 match=Path('scripts/LocalArenaMatch.as').read_text()
 assert 'LocalArenaLeague.record(state,botName,won);' in match
 panel=Path('scripts/LocalArenaGhostPanel.as').read_text()

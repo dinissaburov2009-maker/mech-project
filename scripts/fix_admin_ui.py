@@ -136,6 +136,10 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function localArenaVisualReward(r:Object):Boolean {return LocalArenaMatch.isVisualReward(r);}
     public static function localCampaignMapAssetName(library:String,name:String):String {return LocalCampaignTeam.mapAssetName(library,name);}
     public static function localArenaSkillAllowedID(pid:uint):uint {return LocalArenaEconomy.allowedPlayerID(pid);}
+    public static function localArenaWorkshopSummary(panel:Object,structure:Object):void {LocalArenaEconomy.showWorkshopMech(panel,structure);}
+    public static function localArenaTurnClockStart(battle:Object):void {LocalArenaTurnClock.start(battle);}
+    public static function localArenaTurnClockExpired(battle:Object):Boolean {return LocalArenaTurnClock.expired(battle);}
+    public static function localArenaTurnClockBoundary(battle:Object):Boolean {return LocalArenaTurnClock.boundary(battle);}
     private static const QUESTS:String""")
 
 src = once(src, '    public static function consumeQuestReward(owner:Object,row:Object):Boolean {',
@@ -172,6 +176,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalArenaOrder.as").write_text(Path("scripts/LocalArenaOrder.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaGhost.as").write_text(Path("scripts/LocalArenaGhost.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaMatch.as").write_text(Path("scripts/LocalArenaMatch.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalArenaTurnClock.as").write_text(Path("scripts/LocalArenaTurnClock.as").read_text(encoding="utf-8"),encoding="utf-8")
     from offline_arena_bots import generate as generate_arena_bots
     Path(work + "/admin/LocalArenaBotData.as").write_text(generate_arena_bots(),encoding="utf-8")
     Path(work + "/admin/LocalArenaBots.as").write_text(Path("scripts/LocalArenaBots.as").read_text(encoding="utf-8"),encoding="utf-8")
@@ -385,6 +390,30 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     start,end,header,code,rest=method('BMScreenMainMenu','onEnterFrameTrigger')
     assert len(code)==51 and code.startswith(b'\xd0\x30') and rest==b'\x00'
     replace_method(start,end,header,code[:2]+dispatch(91,0)+code[2:],rest)
+    # Native local PvP bot clock on the actual Arena guest turn. Reuse its
+    # original Timer display and shutDownLocally(AP) action, with a guarded
+    # native action boundary when time expires during an animation.
+    clk_start,clk_expired,clk_boundary=([i for i,v in names.items() if v[2]==n][0]
+        for n in ('localArenaTurnClockStart','localArenaTurnClockExpired','localArenaTurnClockBoundary'))
+    start,end,header,code,rest=method('BMScreenBattle','startNewTurn')
+    at=bytes.fromhex('d02cf5d4022c83cf022cc05455014fbc5302')
+    assert len(code)==552 and code.count(at)==1 and rest==b'\x00'
+    # Native switch branches converge at this exact boundary, after AP reset.
+    call=b'\x60'+game.enc(cls)+b'\xd0\x4f'+game.enc(clk_start)+b'\x01'
+    replace_method(start,end,header,code.replace(at,call+at),rest)
+    start,end,header,code,rest=method('BMScreenBattle','clientSideTimerEnded')
+    assert len(code)==91 and code.startswith(b'\xd0\x30') and rest==b'\x00'
+    call=b'\x60'+game.enc(cls)+b'\xd0\x46'+game.enc(clk_expired)+b'\x01'+game.jump(1,0x12)+b'\x47'
+    replace_method(start,end,header,code[:2]+call+code[2:],rest)
+    call=b'\x60'+game.enc(cls)+b'\xd0\x46'+game.enc(clk_boundary)+b'\x01'+game.jump(1,0x12)+b'\x47'
+    start,end,header,code,rest=method('BMScreenBattle','startNewActionSub')
+    at=bytes.fromhex('d066e25160852b66a23614320100')
+    assert len(code)==424 and code.count(at)==1 and rest==b'\x00'
+    # Retain native socket/animation allowed-status reset preceding this gate.
+    replace_method(start,end,header,code.replace(at,call+at),rest)
+    start,end,header,code,rest=method('BMScreenBattle','enableInterface')
+    assert len(code)==40 and code.startswith(b'\xd0\x30') and rest==b'\x00'
+    replace_method(start,end,header,code[:2]+call+code[2:],rest)
     # Native VS search (symbol3564). Replace only its shadow generator source,
     # cancel network edge and tip provider. Native visuals/tween timings and
     # actual PVE preparation/callback remain original.
@@ -1003,6 +1032,17 @@ assert code.count(array)==1
 code=code.replace(array,array[:-2]+extra+b'\x56\x05')
 header[0]=6
 edits.append((start,end,b''.join(map(game.enc,header))+game.enc(len(code))+code+rest))
+# Native Workshop initializes its summary before the opened-screen flag.
+# Wrap only this exact synchronous showMech call in a bounded preview scope.
+workshop_summary,=[i for i,v in names.items() if v[2]=='localArenaWorkshopSummary']
+assert names[13705][2]=='itemInfo' and names[15463][2]=='currentMechStructure' and names[4362][2]=='showMech'
+def scoped_workshop_summary(code):
+    assert code.hex()=='d030d066de772761cb8401d066896bd066e7784f8a220160ee0146ae88010024ff61f945d04fa6780047'
+    call=bytes.fromhex('d066896bd066e7784f8a2201')
+    scoped=b'\x60'+game.enc(admin)+bytes.fromhex('d066896bd066e778')+b'\x4f'+game.enc(workshop_summary)+b'\x02'
+    assert code.count(call)==1
+    return code.replace(call,scoped)
+rewrite('BMScreenWorkshop','showCurrentMechData',scoped_workshop_summary)
 resume=b'\x60'+game.enc(admin)+b'\xd0\x46'+game.enc(admin+13)+b'\x01\x12\x01\x00\x00\x47'
 rewrite('BMScreenMainMenu','onCampaignButtonHitSub',lambda code:code[:2]+resume+code[2:])
 

@@ -9,7 +9,7 @@ public class LocalArenaBots {
     public static var status:String="arena bot idle";
     private static function identity(sequence:uint):int{return int(sequence%NAMES.length);}
     public static function botName(sequence:uint):String{return "BOT: "+NAMES[identity(sequence)];}
-    public static function archetype(sequence:uint,slot:int):int{return (identity(sequence)+slot-1)%6;}
+    public static function archetype(sequence:uint,slot:int):int{return int((sequence+slot-1)%6);}
     // Local matching policy, not an official server ranking formula. At
     // bottom ranks no arbitrary top-tier items; the highest ranks permit
     // full native Divine gear including drone's original double PR weight.
@@ -22,7 +22,7 @@ public class LocalArenaBots {
         return [145+(5-rank)*4,151,110+(5-rank)*5];
     }
     private static function paint(dm:Object,sequence:uint,slot:int):int {
-        var want:int=PAINT[(identity(sequence)*2+slot-1)%PAINT.length];
+        var want:int=PAINT[(sequence*2+slot-1)%PAINT.length];
         if(dm.colorsDB && dm.colorsDB.hasOwnProperty(want))return want;
         for each(var color:int in PAINT)if(dm.colorsDB && dm.colorsDB.hasOwnProperty(color))return color;
         return 0;
@@ -71,26 +71,25 @@ public class LocalArenaBots {
     public static function choose(dm:Object,slot:int,sequence:uint,progress:int):Array {
         if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||slot<1||slot>3)return null;
         var rank:int=dm.getLadderRankByProgress(progress),limit:Array=caps(rank);
-        var own:Number=dm.myPlayerData.getMechPowerRating(slot,true),factor:Number=rank<=5?0.98+identity(sequence)*0.02:0.90+identity(sequence)*0.025;
-        if(!isFinite(own)||own<=0)own=limit[2];
-        var budget:int=int(Math.min(limit[0],Math.max(limit[2],Math.round(own*factor))));
+        // The build belongs to this stable identity and its saved rank, not
+        // to the guest's current equipment. High ranks use strong profiles;
+        // lower ranks retain six distinct deterministic strength bands.
+        var strength:Number=0.35+0.10*((sequence+slot-1)%7);
+        var budget:int=rank<=5?int(limit[0])-int((sequence+slot-1)%3):
+            int(Math.round(Number(limit[2])+(Number(limit[0])-Number(limit[2]))*strength));
         var color:int=paint(dm,sequence,slot),which:int=archetype(sequence,slot);
         // Prefer stable identity's theme, with other exact archetype profiles
-        // only if its DB cannot be resolved. Native bot generation is then a
-        // bounded last resort; it is not the common source of builds.
+        // only if its DB cannot be resolved. Never regenerate a random
+        // inventory for a ranked identity when the exact catalog is missing.
         for(var offset:int=0;offset<6;offset++){
             var rows:Array=profiles((which+offset)%6);
             for(var i:int=rows.length-1;i>=0;i--){
                 var row:Array=rows[i];
                 if(row[0]<=budget&&row[1]<=limit[1]&&row[2]<=dm.weightMax&&validate(dm,row[3],budget,limit[1])){
-                    status=botName(sequence)+" archetype "+((which+offset)%6)+" PR "+row[0]+" paint "+color;
+                    status="rival seed "+sequence+" archetype "+((which+offset)%6)+" PR "+row[0]+" paint "+color;
                     return colored(row[3],color);
                 }
             }
-        }
-        for(var attempt:int=0;attempt<6;attempt++){
-            var generated:Array=OfflineOpponents.make(dm,Math.max(1,Math.min(150,limit[1],budget-attempt)));
-            if(validate(dm,generated,budget,limit[1])){status="native local bot fallback";return colored(generated,color);}
         }
         // Never mirror a player's top-tier loadout into a low-rank bot, and
         // never grant custom/legacy weapons. A missing valid roster is safer

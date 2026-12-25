@@ -115,6 +115,7 @@ python3 tests/test_arena_economy.py out/patched.swf
 python3 tests/test_arena_perks.py out/patched.swf
 python3 tests/test_arena_daily_ui.py out/patched.swf
 python3 tests/test_arena_emotes.py out/patched.swf
+python3 tests/test_arena_turn_clock.py out/patched.swf
 python3 tests/test_arena_rank_admin.py out/patched.swf
 python3 tests/test_arena_rewards.py out/patched.swf
 python3 tests/test_local_league.py

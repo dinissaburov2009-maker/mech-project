@@ -12,33 +12,57 @@ public class LocalArenaEconomy {
     private static function day():int {return int(new Date().time/86400000);}
     public static var status:String="local perks idle";
     private static function guest(dm:Object):Boolean {return dm.player1PlayerID==dm.LOCAL_PLAYER_ID && dm.guestSharedObject && dm.myProfile;}
+    private static var workshopPreviewDepth:uint=0;
+    // Native addScreen calls initialize/showCurrentMechData BEFORE marking
+    // Workshop open. The only approved preview caller wraps its existing
+    // native panel invocation here; try/finally never leaks into campaign.
+    public static function showWorkshopMech(panel:Object,structure:Object):void {
+        var authorized:Boolean=false;
+        try {
+            var dm:Object=data(),C:Object=getDefinitionByName(PKG+"BMScreensManager"),sm:Object=C.getInstance();
+            if(guest(dm)&&!LocalArenaMatch.active&&(dm.gameType==1||dm.gameType==2)&&
+               sm.screenWorkshop!=null&&sm.screenBattle==null&&
+               !Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive()) {
+                // Native post-login/Arena sync already owns paid levels.
+                // The resolver validates the sidecar/profile without mutation.
+                authorized=true;
+            }
+        }catch(e:Error){}
+        if(authorized)workshopPreviewDepth++;
+        try {panel.showMech(structure);}
+        finally {if(authorized)workshopPreviewDepth--;}
+    }
+    private static function paidLevels(dm:Object):Array {
+        var s:Object=dm.guestSharedObject.data.mechLocalArena,m:Object=dm.playerSkillsManager;
+        if(!s||s.version!=1||!(s.skills is Array)||s.skills.length!=24||
+           !m||!m.arePlayerSkillsEnabled||!m.skillsData||m.skillsData.length!=24)return null;
+        var levels:Array=[],any:Boolean=false;
+        for(var i:int=0;i<24;i++) {
+            if(s.skills[i]===null||s.skills[i]===undefined)return null;
+            var v:Number=Number(s.skills[i]);
+            if(!isFinite(v)||v<0||v!=Math.floor(v)||v>m.skillsData[i].levelsTotal)return null;
+            levels.push(v);if(v>0)any=true;
+        }
+        return any?levels:null;
+    }
     // Admit the guest owner to the original native skill resolver only in
-    // independent Arena combat or a nonbattle Workshop preview. Map snapshots
-    // have pre-perk HP/origin semantics; do not change campaign/raid here.
+    // independent Arena combat or the exact native Workshop preview call.
+    // Map snapshots have pre-perk HP/origin semantics; do not change campaign.
     public static function allowedPlayerID(pid:uint):uint {
         var dm:Object=data(),fallback:uint=uint(dm.ONLINE_PLAYER_ID);
         if(pid!=dm.LOCAL_PLAYER_ID || !guest(dm))return fallback;
         try {
             if(Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive())return fallback;
             if(!LocalArenaMatch.fullCombat(dm)) {
-                if(LocalArenaMatch.active || (dm.gameType!=1 && dm.gameType!=2))return fallback;
-                var C:Object=getDefinitionByName(PKG+"BMScreensManager"),sm:Object=C.getInstance();
-                if(!sm.isScreenOpened(C.SCR_WORKSHOP)||sm.isBattleOpened())return fallback;
+                if(workshopPreviewDepth==0||LocalArenaMatch.active||(dm.gameType!=1&&dm.gameType!=2))return fallback;
             }
             // Read only: a paid, synchronized guest level is the authority.
-            // Never normalize the save, invent a bonus, or mutate profiles here.
-            var s:Object=dm.guestSharedObject.data.mechLocalArena,m:Object=dm.playerSkillsManager;
-            var levels:Array=dm.myProfile.skills as Array;
-            if(!s||s.version!=1||!(s.skills is Array)||!levels||levels.length!=24||s.skills.length!=24||
-               !m.skillsData||m.skillsData.length!=24)return fallback;
-            var any:Boolean=false;
+            var paid:Array=paidLevels(dm),levels:Array=dm.myProfile.skills as Array;
+            if(!paid||!levels||levels.length!=24)return fallback;
             for(var i:int=0;i<24;i++) {
-                if(levels[i]===null||levels[i]===undefined||s.skills[i]===null||s.skills[i]===undefined)return fallback;
-                var v:Number=Number(levels[i]);
-                if(!isFinite(v)||v<0||v!=Math.floor(v)||v>m.skillsData[i].levelsTotal||v!=Number(s.skills[i]))return fallback;
-                if(v>0)any=true;
+                if(levels[i]===null||levels[i]===undefined||Number(levels[i])!=paid[i])return fallback;
             }
-            return any?pid:fallback;
+            return pid;
         }catch(e:Error){return fallback;}
         return fallback;
     }

@@ -132,13 +132,14 @@ assert helper('localArenaHudListRank') in code('BMScreenBattleInterfaceTop','ref
 for n,early in [('isAutopilotAllowed',b'\x27\x48'),('setUserAutopilotOn',b'\x47'),('setGeneralSpeedRatioAsDouble',b'\x47')]:
  assert code('BMDataManager',n).startswith(b'\xd0\x30'+helper('localArenaFullCombat')+g.jump(len(early),0x12)+early)
 assert 'opponent.ladderProgress=state.progress' not in match
-assert 'opponentProgress=ranked?LocalArenaLeague.rivalProgress(state,botName):0;' in match
+assert 'LocalArenaLeague.select(state,dm,uint(state.sequence)+1)' in match
+assert 'opponentProgress=uint(rival.progress);opponentSeed=uint(rival.seed)' in match
 assert 'opponent.ladderProgress=opponentProgress' in match
 assert 'ranked && opponentProgress>0 && fullCombat(dm)' in match
-assert 'if(ranked&&!opponentProgress)throw Error("Local rival record unavailable")' in match
+assert 'if(!rival)throw Error("Local rival record unavailable")' in match
 league=Path('scripts/LocalArenaLeague.as').read_text()
-assert 'Number(rows[name].progress)' in league and 'progress<1||progress>125' in league
-assert 'opponent.indexOf("BOT: ")!=0' in league and 'NAMES.indexOf(name)<0' in league
+assert 'validProgress(row.progress)' in league and 'n>=1&&n<=125' in league
+assert 'opponent.indexOf("BOT: ")!=0' in league and 'NAMES.indexOf(match[1])>=0' in league
 # Different persisted rival vs guest progress must not collapse to guest rank.
 import json,zipfile
 with zipfile.ZipFile('reports/capture.zip') as archive:

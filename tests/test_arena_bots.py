@@ -43,29 +43,72 @@ assert len(set(paint))==len(paint) and all(1<=x<=21 and x in native_colors for x
 assert 'dm.colorsDB.hasOwnProperty(want)' in s and 'visible?color:0' in s
 assert 'score+=r.powerRating*r.weight*(type=="drone"?2:1)' in s
 assert 'weight>Math.min(1000,dm.weightMax)' in s and '!OfflineCatalog.imported(id)' in s and 'r.isDeprecated' in s
-assert 'if(ranked) parts=choose(dm,1);' in match and 'else {var valid:Object=LocalArenaGhost.validate' in match
-assert 'botName=ranked?LocalArenaBots.botName(id):raidPractice?' in match
+assert 'parts=choose(dm,1);' in match and 'else {var valid:Object=LocalArenaGhost.validate' in match
+assert 'LocalArenaLeague.select(state,dm,uint(state.sequence)+1)' in match
+assert 'LocalArenaBots.choose(dm,slot,opponentSeed,int(opponentProgress))' in match
+assert 'dm.myPlayerData.getMechPowerRating' not in s and 'OfflineOpponents.make' not in s
 assert 'LocalArenaGhost.localMirror' not in match and 'LocalArenaGhost.localMirror' not in s
 league=Path('scripts/LocalArenaLeague.as').read_text()
 assert r"/^BOT: ([A-Za-z]+)(?: \d+)?$/" in league
 legacy=re.compile(r"^BOT: ([A-Za-z]+)(?: \d+)?$")
-for who in ("Raven","Atlas","Copper","Echo","Nova","Valkyrie","Circuit","Granite"):
+names=("Raven","Atlas","Copper","Echo","Nova","Valkyrie","Circuit","Granite")
+for who in names:
  assert legacy.fullmatch(f"BOT: {who}").group(1)==legacy.fullmatch(f"BOT: {who} 123").group(1)==who
 
-# Every identity and slot always has a same-theme candidate at any rank and
-# rating. No native-generated or mirrored fallback needed in exact catalog.
+# Stable actual-rank roster independent of the player's items. This checks
+# the complete 158-seed population under every future rank after progression.
 for rank in range(1,26):
  lim=caps(rank)
- for own in (1,5,20,40,60,80,100,120,151,160):
-  for identity in range(8):
-   factor=(.98+identity*.02) if rank<=5 else (.9+identity*.025)
-   budget=min(lim[0],max(lim[2],math.floor(own*factor+.5)))
-   for slot in (1,2,3):
-    which=(identity+slot-1)%6
-    good=[r for r in profiles[which] if r[0]<=budget and r[1]<=lim[1]]
-    assert good,(rank,own,identity,slot,budget)
-    selected=good[-1];assert selected[0]<=lim[0] and selected[1]<=lim[1] and selected[2]<=1000
-    if rank>=21:assert all(db[i]['specialStatus']<=2 for i,_,_ in selected[3])
+ for seed in range(158):
+  for slot in (1,2,3):
+   strength=.35+.10*((seed+slot-1)%7)
+   budget=lim[0]-((seed+slot-1)%3) if rank<=5 else math.floor(lim[2]+(lim[0]-lim[2])*strength+.5)
+   which=(seed+slot-1)%6
+   good=[r for r in profiles[which] if r[0]<=budget and r[1]<=lim[1]]
+   assert good,(rank,seed,slot,budget)
+   selected=good[-1];assert selected[0]<=lim[0] and selected[1]<=lim[1] and selected[2]<=1000
+   if rank>=21:assert all(db[i]['specialStatus']<=2 for i,_,_ in selected[3])
+   if rank==1:assert selected==profiles[which][-1] and all(db[i]['specialStatus']==10 for i,_,_ in selected[3])
+# Captured rank bands, deterministic v1 migration and standard match outcomes.
+import json,zipfile,copy
+with zipfile.ZipFile('reports/capture.zip') as archive:
+ table=json.loads(archive.read('original_capture_clean.json'))['initial']['general']['rankPerLadderProgressList']
+legacy_rows={n:{'progress':1+i,'wins':i,'losses':2*i,'seed':i} for i,n in enumerate(names)}
+rows=copy.deepcopy(legacy_rows)
+for rank in range(1,26):
+ band=[p for p in range(1,126) if table[p]==rank];lo,hi=band[0],band[-1]
+ for j in range(6):
+  serial=(rank-1)*6+j+1;key=f'{names[(serial-1)%8]}-A{serial:03d}'
+  rows[key]={'progress':lo+math.floor((hi-lo)*j/5+.5),'wins':0,'losses':0,'seed':8+serial-1}
+assert len(rows)==158 and len({r['seed'] for r in rows.values()})==158
+assert all(rows[n]==legacy_rows[n] for n in names)
+for rank in range(1,26):
+ seeds=[v['seed'] for k,v in rows.items() if k not in names and table[v['progress']]==rank]
+ assert len(seeds)==6 and {x%6 for x in seeds}==set(range(6))
+def select(progress,sequence,last=None):
+ dist={k:abs(table[v['progress']]-table[progress]) for k,v in rows.items()}
+ pool=sorted(k for k,d in dist.items() if d==min(dist.values()))
+ if len(pool)>1 and last in pool:pool.remove(last)
+ return pool[sequence%len(pool)]
+for progress in range(1,126):
+ last=None;seen=set()
+ for sequence in range(1,25):
+  chosen=select(progress,sequence,last)
+  assert chosen!=last and table[rows[chosen]['progress']]==table[progress]
+  seen.add(chosen);last=chosen
+ assert len(seen)>=4,(progress,seen)
+# ADMIN rank jumps do not rewrite any existing rival. Win/loss updates only
+# its own persistent record and leaves all others unchanged.
+original=copy.deepcopy(rows);chosen=select(119,1);assert table[rows[chosen]['progress']]==1
+rows[chosen]['losses']+=1;rows[chosen]['progress']=max(1,rows[chosen]['progress']-1)
+assert all(rows[k]==original[k] for k in rows if k!=chosen)
+assert all(rows[n]==legacy_rows[n] for n in names)
+assert 's.rivals={version:2,rows:rows}' in league and 'if(!prior&&s.history is Array)' in league
+assert 'pool[sequence%pool.length]' in league and 'distance==best' in league
+assert 'if(pool.length>1&&s.history is Array&&s.history.length)' in league
+assert 'id:Number=row.local?dm.userID:91000+row.seed' in league
+assert 'item.isOnline=false' in league
+
 # The compiler includes the generated original IDs and public bot helpers.
 sys.path.insert(0,str(Path('tools').resolve()));import local_campaign as g
 if len(sys.argv)>1:
@@ -74,7 +117,7 @@ if len(sys.argv)>1:
   if tag!=82:continue
   abc=data[data.index(b'\0',4)+1:]; names,classes,bodies=g.parse(abc)
   if 'LocalArenaBots' in {x[2] for x in names.values()}:
-   assert {'LocalArenaBotData','getProfiles','botName','archetype','choose','validate'}<={x[2] for x in names.values()}
+   assert {'LocalArenaBotData','getProfiles','archetype','choose','validate','LocalArenaLeague','select'}<={x[2] for x in names.values()}
    found=True
  assert found,'missing compiled local bot helpers'
-print(f'Arena bot roster: {sum(map(len,profiles))} original validated profiles, 6 archetypes, 8 stable identities × 3 slots, 25 rank caps and {len(paint)} native paint IDs; no matching fallback needed.')
+print(f'Arena bot roster: {sum(map(len,profiles))} original validated profiles, 6 archetypes, 158 stable identities × 3 slots, all 25 rank caps and migration/matching and {len(paint)} native paint IDs; no matching fallback needed.')
