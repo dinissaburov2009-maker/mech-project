@@ -43,10 +43,14 @@ public class LocalCampaignTeam {
     // not by random template or the order in which the user plays.
     private static const OBSERVED_LAYOUTS:Object=__CAMPAIGN_LAYOUT_TABLE__;
     private static function observedLayout(story:int,loc:Object,mode:int=-1):Object {
-        if(!loc||loc.subType!=1||loc.bossID)return null;
+        if(!loc||loc.type!=1||loc.subType==3)return null;
         var key:String=story+":"+loc.chapterID+":"+(loc.mainPath?"main":"side")+":"+loc.displayNumber;
         var layout:Object=OBSERVED_LAYOUTS.hasOwnProperty(key)?OBSERVED_LAYOUTS[key]:null;
-        return layout&&(!layout.hasOwnProperty("mode")||int(layout.mode)==mode)?layout:null;
+        if(!layout||(!layout.hasOwnProperty("mode")?false:int(layout.mode)!=mode))return null;
+        // Only use a recovered boss layout when its native boss identity and one
+        // explicit boss tile agree. Regular captured grids cannot become boss maps.
+        if(Boolean(loc.bossID)!=/(^|\|)(BS|B[123])_\d+($|\|)/.test(layout.layout))return null;
+        return layout;
     }
     public static function chooseLayout(story:int,loc:Object,layouts:Array,mode:int=-1):Object {
         var layout:Object=observedLayout(story,loc,mode);
