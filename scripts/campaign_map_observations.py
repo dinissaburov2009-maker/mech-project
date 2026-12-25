@@ -11,6 +11,7 @@ def layouts():
         story,chapter,number,t,rs,cs,start=(int(r[x]) for x in ('story','chapter','mission','source_seconds','rows','columns','start'))
         path=r['path']; key=f'{story}:{chapter}:{path}:{number}'
         assert story in (0,1,3) and 1<=chapter<=7 and path in ('main','side') and number>0 and t>0 and key not in result
+        assert r['source']=={1:'NNuzNh0RHBg',3:'VeJ2p5u7zOc'}[story] and t%10==0
         assert 1<=rs<=20 and 1<=cs<=20 and 1<=start<=rs*cs and r['confidence'].startswith('visual_')
         coords=[];enemies=0
         for group in r['layout'].split('|'):
