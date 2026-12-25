@@ -46,6 +46,8 @@ public class LocalArenaEconomy {
         s.dailyWins++;s.coins=Math.min(2000000000,Number(s.coins)+DAILY_COINS);
         return DAILY_COINS;
     }
+    public static function remainingWins(s:Object):uint {init(s);return DAILY_LIMIT-s.dailyWins;}
+    public static function nextCoins(s:Object):uint {return remainingWins(s)>0?DAILY_COINS:0;}
     public static function summary(s:Object):String {
         init(s);return "LOCAL COINS "+s.coins+" • DAILY WINS "+s.dailyWins+"/"+DAILY_LIMIT;
     }

@@ -1,6 +1,10 @@
 package {
 import flash.display.Sprite;
 import flash.display.DisplayObjectContainer;
+import flash.display.DisplayObject;
+import flash.display.Stage;
+import flash.events.Event;
+import flash.events.TouchEvent;
 import flash.events.MouseEvent;
 import flash.text.TextField;
 import flash.text.TextFormat;
@@ -20,8 +24,22 @@ public class LocalArenaMatch {
     private static var botName:String;
     private static var ranked:Boolean=true;
     private static var ghostNick:String;
-    private static var overlay:Sprite;
+    private static var overlay:Sprite; // legacy Raid Practice only
+    private static var searchVS:Object;
+    private static var nativeVSOpening:Boolean;
+    // The mobile BMButtonCore deliberately skips its direct listeners and
+    // relies on the central screen router. Only local Arena's native Back
+    // receives this precise stage-coordinate fallback.
+    private static var searchInputVS:Object;
+    private static var searchInputStage:Stage;
+    private static var searchInputArea:DisplayObject;
+    private static var searchMouseArmed:Boolean;
+    private static var searchTouchID:int=-1;
+    private static const SEARCH_MIN_MS:uint=8000;
+    private static const SEARCH_RANGE_MS:uint=4000;
+    private static const LAB_CANCEL_DIAGNOSTIC:Boolean=false;
     private static var timer:uint;
+    private static var openWatchdog:uint;
     private static var saved:Object;
     private static var prepared:Boolean;
     private static var closing:Boolean;
@@ -30,6 +48,7 @@ public class LocalArenaMatch {
     public static var status:String="arena idle";
     public static function get active():Boolean { return phase!=""; }
     public static function get battleRunning():Boolean { return phase=="battle"; }
+    public static function get rankedResult():Boolean { return phase=="settled" && ranked && !raidPractice; }
     private static function data():Object { return Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(); }
     private static function screens():Object { return Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance(); }
     private static function screenClass():Object { return getDefinitionByName(PKG+"BMScreensManager"); }
@@ -54,6 +73,7 @@ public class LocalArenaMatch {
         t.text=value;t.x=x;t.y=y;t.width=w;t.height=h;t.mouseEnabled=false;return t;
     }
     private static function closeOverlay():void { if(overlay && overlay.parent) overlay.parent.removeChild(overlay);overlay=null; }
+    // Raid presentation is deliberately unchanged in this Arena-only stage.
     private static function searching(screen:Object):void {
         var c:DisplayObjectContainer=screen as DisplayObjectContainer;
         overlay=new Sprite();overlay.graphics.beginFill(0,0.8);overlay.graphics.drawRect(0,0,800,500);overlay.graphics.endFill();
@@ -66,6 +86,170 @@ public class LocalArenaMatch {
         cancel.addChild(text("CANCEL",18,0,7,200,29));
         cancel.addEventListener(MouseEvent.CLICK,function(event:MouseEvent):void { cancelSearch(); });
         overlay.addChild(cancel);c.addChild(overlay);
+    }
+    // Actual AIR mobile taps use the display object's global coordinate
+    // transform, never guessed stage/screen pixels or a replacement button.
+    private static function searchBackHit(x:Number,y:Number):Boolean {
+        if(phase!="search"||raidPractice||!timer||!searchInputVS||searchInputVS!==searchVS||
+           !searchVS.parent||!searchVS.visible||!searchInputArea||!searchInputArea.stage)return false;
+        var sm:Object=screens(), C:Object=screenClass(), b:Object=searchVS.btnCancel;
+        if(sm.screenVS!==searchVS||!sm.isScreenOpened(C.SCR_VS)||sm.screenBlack.isActive())return false;
+        // Never consume touches belonging to a visible independent modal.
+        if(sm.isScreenOpened(C.SCR_CONFIRMATION)&&sm.screenConfirmation.visible)return false;
+        if(sm.isScreenOpened(C.SCR_YES_NO_POPUP)&&sm.screenYesNoPopup.visible)return false;
+        return b.visible && b.buttonCore.isButtonEnabled() && searchInputArea.hitTestPoint(x,y,false);
+    }
+    private static function cancelFromInput():void {
+        if(phase!="search"||raidPractice||!searchInputVS||searchInputVS!==searchVS)return;
+        // This is the actual native cancelClicked, already guarded to settle
+        // exactly one local pending reservation and animate its normal close.
+        searchVS.cancelClicked();
+    }
+    private static function deferCancelFromInput():void {
+        var vs:Object=searchInputVS, match:uint=id;
+        setTimeout(function():void{
+            if(phase=="search"&&id==match&&vs===searchInputVS&&vs===searchVS)cancelFromInput();
+        },0);
+    }
+    private static function onSearchMouseDown(e:MouseEvent):void {
+        searchMouseArmed=searchBackHit(e.stageX,e.stageY);
+    }
+    private static function onSearchMouseUp(e:MouseEvent):void {
+        var armed:Boolean=searchMouseArmed;searchMouseArmed=false;
+        // Let the original mouse-up detector clear its visual down state.
+        // If AIR suppresses the subsequent CLICK, the same correct tap still
+        // reaches native cancel after the current event has fully dispatched.
+        if(armed&&searchBackHit(e.stageX,e.stageY))deferCancelFromInput();
+    }
+    private static function onSearchClick(e:MouseEvent):void {
+        if(!searchBackHit(e.stageX,e.stageY))return;
+        e.stopImmediatePropagation();cancelFromInput();
+    }
+    private static function onSearchTouchBegin(e:TouchEvent):void {
+        if(searchBackHit(e.stageX,e.stageY))searchTouchID=e.touchPointID;
+    }
+    private static function onSearchTouchEnd(e:TouchEvent):void {
+        if(searchTouchID!=e.touchPointID)return;
+        searchTouchID=-1;
+        if(searchBackHit(e.stageX,e.stageY))deferCancelFromInput();
+    }
+    private static function onSearchTouchTap(e:TouchEvent):void {
+        if(!searchBackHit(e.stageX,e.stageY))return;
+        e.stopImmediatePropagation();cancelFromInput();
+    }
+    private static function onSearchRemoved(e:Event):void {
+        if(e.target!==searchInputVS||searchInputVS!==searchVS||phase!="search")return;
+        cancelSearch(false);searchVS=null;
+    }
+    private static function attachSearchInput(vs:Object):void {
+        detachSearchInput();
+        searchInputVS=vs;searchInputStage=vs.stage as Stage;
+        searchInputArea=vs.btnCancel.mouseHitArea as DisplayObject;
+        if(!searchInputArea)searchInputArea=vs.btnCancel as DisplayObject;
+        if(!searchInputStage||!searchInputArea)throw Error("Native Back input unavailable");
+        // Capture at the Stage before mcMainHolder's mobile router; also
+        // listen at target/bubble for AIR events directly targeting Stage.
+        for each(var capture:Boolean in [true,false]){
+            searchInputStage.addEventListener(MouseEvent.MOUSE_DOWN,onSearchMouseDown,capture,10000,true);
+            searchInputStage.addEventListener(MouseEvent.MOUSE_UP,onSearchMouseUp,capture,10000,true);
+            searchInputStage.addEventListener(MouseEvent.CLICK,onSearchClick,capture,10000,true);
+            searchInputStage.addEventListener(TouchEvent.TOUCH_BEGIN,onSearchTouchBegin,capture,10000,true);
+            searchInputStage.addEventListener(TouchEvent.TOUCH_END,onSearchTouchEnd,capture,10000,true);
+            searchInputStage.addEventListener(TouchEvent.TOUCH_TAP,onSearchTouchTap,capture,10000,true);
+        }
+        searchInputArea.addEventListener(MouseEvent.CLICK,onSearchClick,false,10000,true);
+        searchInputArea.addEventListener(TouchEvent.TOUCH_TAP,onSearchTouchTap,false,10000,true);
+        vs.addEventListener(Event.REMOVED_FROM_STAGE,onSearchRemoved,false,0,true);
+    }
+    private static function detachSearchInput():void {
+        if(searchInputStage)for each(var capture:Boolean in [true,false]){
+            searchInputStage.removeEventListener(MouseEvent.MOUSE_DOWN,onSearchMouseDown,capture);
+            searchInputStage.removeEventListener(MouseEvent.MOUSE_UP,onSearchMouseUp,capture);
+            searchInputStage.removeEventListener(MouseEvent.CLICK,onSearchClick,capture);
+            searchInputStage.removeEventListener(TouchEvent.TOUCH_BEGIN,onSearchTouchBegin,capture);
+            searchInputStage.removeEventListener(TouchEvent.TOUCH_END,onSearchTouchEnd,capture);
+            searchInputStage.removeEventListener(TouchEvent.TOUCH_TAP,onSearchTouchTap,capture);
+        }
+        if(searchInputArea){
+            searchInputArea.removeEventListener(MouseEvent.CLICK,onSearchClick);
+            searchInputArea.removeEventListener(TouchEvent.TOUCH_TAP,onSearchTouchTap);
+        }
+        if(searchInputVS)searchInputVS.removeEventListener(Event.REMOVED_FROM_STAGE,onSearchRemoved);
+        searchInputStage=null;searchInputArea=null;searchInputVS=null;
+        searchMouseArmed=false;searchTouchID=-1;
+    }
+    // The original VS scene owns all PvP search artwork and animations.
+    // Its onlineBattle argument controls visual presentation only: no PVP
+    // game type, login, lobby callback, server or Kin bet is used.
+    private static function openNativeSearch(screen:Object):void {
+        var sm:Object=screens(), C:Object=screenClass();
+        if(sm.screenVS)sm.removeScreen(C.SCR_VS);
+        searchVS=null;nativeVSOpening=true;
+        LocalArena.setSearching(screen,true);
+        sm.addScreen(C.SCR_VS,true,null,[true]);
+        searchVS=sm.screenVS;nativeVSOpening=false;
+        if(!searchVS||!searchVS.parent)throw Error("Native search screen unavailable");
+        attachSearchInput(searchVS);
+        // Native open-animation completion, not the FIGHT tap, starts the
+        // actual search delay. Slow AIR renderers must still get time to cancel.
+        var vs:Object=searchVS, matchID:uint=id;
+        openWatchdog=setTimeout(function():void {
+            if(phase=="search" && id==matchID && searchVS===vs && !timer){
+                status="arena search opening timeout";
+                cancelSearch();sm.screenConfirmation.displayCustomMessage("Could not open the local search. Please try again.");
+            }
+        },20000);
+        searchVS.activateScreen(function():void{LocalArena.setSearching(screen,false);});
+    }
+    // Called after the original VS open animation has made the Back button
+    // interactive. No fake lobby callback, network, or Kin path is involved.
+    public static function vsOpened(vs:Object):void {
+        if(phase!="search"||raidPractice||searchVS!==vs||!vs.parent||timer)return;
+        if(!vs.btnCancel.buttonCore.isButtonEnabled())return;
+        clearTimeout(openWatchdog);openWatchdog=0;
+        status="arena visible search "+id;
+        timer=setTimeout(start,SEARCH_MIN_MS+int(Math.random()*SEARCH_RANGE_MS));
+        if(LAB_CANCEL_DIAGNOSTIC){
+            vs.txtTip.text="LAB BACK: "+vs.btnCancel.buttonCore.isButtonClickable()+" • "+String(screens().getTargetScreens());
+            screens().createMultipleTextsBitmap("vs_tip",[vs.txtTip],"",vs);
+        }
+    }
+    private static function removeNativeSearch():void {
+        var sm:Object=screens(), C:Object=screenClass();
+        if((searchVS && sm.screenVS===searchVS)||nativeVSOpening&&sm.screenVS)
+            try {sm.removeScreen(C.SCR_VS);}catch(e:Error) {}
+        searchVS=null;nativeVSOpening=false;
+    }
+    // Called at the exact native shadow preview generator boundary. Retain
+    // native slide/tint/rotation, but construct only catalog-validated parts.
+    public static function vsPreview(dm:Object,min:Number,max:Number):Object {
+        if((phase=="search"||phase=="starting"||phase=="battle")&&!raidPractice&&parts){
+            var C:Class=getDefinitionByName("net.battleMechsMulti.mobiles.BMMechStructure") as Class;
+            var mech:Object=new C("itemID");
+            mech.initialize(-1,0);
+            for each(var part:Array in parts){
+                var slot:String=String(part[1])+(int(part[2])>0?String(part[2]):"");
+                mech[slot]=part[0];
+                if(mech.hasOwnProperty(slot+"_colorID"))mech[slot+"_colorID"]=part.length>3?part[3]:0;
+            }
+            return mech;
+        }
+        return dm.createSpecificMechStructure_ItemBased(min,max);
+    }
+    public static function vsTip(dm:Object):String { return dm.tipsManager.getTip(); }
+    // 0 = original path, 1 = locally accepted cancel (native close animation),
+    // 2 = local search resolving/closing: suppress network and repeated hits.
+    public static function vsCancel(vs:Object):int {
+        if(!searchVS||vs!==searchVS)return 0;
+        if(phase!="search")return 2;
+        cancelSearch(false);
+        var sm:Object=screens(), C:Object=screenClass();
+        setTimeout(function():void{
+            if(sm.screenVS===vs && searchVS===vs && phase==""){
+                sm.removeScreen(C.SCR_VS);searchVS=null;
+            }
+        },1800);
+        return 1;
     }
     private static function choose(dm:Object):Array {
         var rating:Number=Math.max(1,Math.min(150,dm.myPlayerData.getMechPowerRating(1,true)));
@@ -120,26 +304,41 @@ public class LocalArenaMatch {
             botName=ranked?"BOT: "+["Raven","Atlas","Copper","Echo","Nova","Valkyrie","Circuit","Granite"][id%8]+" "+id:raidPractice?"RAID BOT: Captured 1":"GHOST: "+ghostNick;
             phase="search";status="arena searching "+id;
             flush(dm);
-            pending=screen;searching(screen);
-            timer=setTimeout(start,1800+int(Math.random()*1200));
+            pending=screen;
+            if(raidPractice){
+                searching(screen);
+                timer=setTimeout(start,1800+int(Math.random()*1200));
+            }else openNativeSearch(screen);
         } catch(e:Error) {
             status="arena begin "+e.message;cancelSearch();
             screens().screenConfirmation.displayCustomMessage("Local arena: "+e.message);
         }
     }
-    private static function cancelSearch():void {
-        clearTimeout(timer);closeOverlay();LocalBattleRecovery.stop();
+    private static function cancelSearch(removeVS:Boolean=true):void {
+        detachSearchInput();
+        clearTimeout(timer);timer=0;clearTimeout(openWatchdog);openWatchdog=0;
+        closeOverlay();LocalBattleRecovery.stop();
+        if(removeVS)removeNativeSearch();
+        if(!raidPractice)LocalArena.setSearching(pending,false);
         try {if(state && id && state.pending==id) { LocalArena.settle(state,id,"cancel");flush(data()); }} catch(e:Error) {}
         phase="";id=0;parts=null;pending=null;prepared=false;saved=null;ranked=true;raidPractice=false;ghostNick=null;closing=false;
     }
     private static function start():void {
+        detachSearchInput();
+        timer=0;clearTimeout(openWatchdog);openWatchdog=0;
         if(phase!="search"||!pending||!pending.parent) {cancelSearch();return;}
         closeOverlay();
         var dm:Object=data(), sm:Object=screens(), C:Object=screenClass();
         try {
             if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID || (dm.gameType!=1 && dm.gameType!=2)) throw Error("Local battle engine unavailable");
+            if(!raidPractice){
+                if(!searchVS||!searchVS.parent||sm.screenVS!==searchVS)throw Error("Local search screen closed");
+                searchVS.btnCancel.disableMe();
+            }
             phase="starting";status="arena native start "+id;prepared=false;dm.userAutopilot=false;
+            var matchID:uint=id;
             dm.startBattleVSComputer("regular","mech",-1,-1,-1,function(ok:Boolean):void {
+                if(id!=matchID||phase!="starting")return;
                 if(!ok||!prepared) { restore(dm.myProfile);cancelSearch();sm.screenConfirmation.displayCustomMessage("Local bot unavailable");return; }
                 restore(dm.myProfile);phase="battle";status="arena battle "+id;
                 // Match original regular themes 1..8 after the packaged
@@ -147,16 +346,21 @@ public class LocalArenaMatch {
                 // If unavailable, only base-library themes 1/2 are safe.
                 var assets:Object=Object(getDefinitionByName(PKG+"BMExternalAssetsManager")).getInstance();
                 dm.battle_backgroundID=raidPractice&&assets.generalLibraryExtensionLoaded?4:assets.generalLibraryExtensionLoaded?1+int(id%8):1+int(id%2);
-                sm.addScreen(C.SCR_VS,true,null,[false]);
+                if(raidPractice)sm.addScreen(C.SCR_VS,true,null,[false]);
                 sm.screenVS.addStartPVEBattleFunction(function():void {
-                    if(sm.isScreenOpened(C.SCR_MULTIPLAYER_LADDER))sm.removeScreen(C.SCR_MULTIPLAYER_LADDER);
+                    // The native Arena screen's cleanup owns the original
+                    // sun-ray tweens; keep Raid removal path untouched.
+                    if(sm.isScreenOpened(C.SCR_MULTIPLAYER_LADDER)){
+                        if(raidPractice)sm.removeScreen(C.SCR_MULTIPLAYER_LADDER);
+                        else sm.screenMultiPlayerLadder.removeMe();
+                    }
                     if(raidPractice&&sm.isScreenOpened(C.SCR_RAID_MENU))sm.removeScreen(C.SCR_RAID_MENU);
                     if(raidPractice&&sm.isScreenOpened(C.SCR_MAIN_MENU))sm.removeScreen(C.SCR_MAIN_MENU);
                     if(sm.isScreenOpened(C.SCR_TOP_BAR))sm.removeScreen(C.SCR_TOP_BAR);
                     sm.addBattleScreens();
                     LocalBattleRecovery.start();
                 });
-                sm.screenVS.activateScreen();
+                if(raidPractice)sm.screenVS.activateScreen();
                 sm.screenVS.battleStarted(dm.playersData[dm.LOCAL_OPPONENT_ID].mechStructures[1]);
             },false,0);
             restore(dm.myProfile);
@@ -235,13 +439,24 @@ public class LocalArenaMatch {
         // rewards. Restore the original campaign/tutorial/online counters after
         // native UI processing; only separately stored local rank changes.
         dm.myProfile.ladderProgress=previous;
-        screen.finishBattleVSComputerSuccess(0,0,0,0,null,state.progress,null);
+        // The native fourth argument feeds the displayed arena coin prize.
+        // Gold/XP/nukes remain zero; only finishState awarded local coins.
+        if(rankedResult)screen.finishBattleVSComputerSuccess(0,0,0,coinAward,null,state.progress,null);
+        else screen.finishBattleVSComputerSuccess(0,0,0,0,null,state.progress,null);
         restore(dm.myProfile);
         dm.myProfile.ladderProgress=state.progress;
         LocalArenaEconomy.sync(dm);
         dm.saveGuestData("local arena native result");flush(dm);
         decorateResult();setTimeout(decorateResult,600);setTimeout(decorateResult,1800);setTimeout(restoreNativeContinue,3500);setTimeout(restoreNativeContinue,8000);
         return true;
+    }
+    // Native result screen refresh runs after the original TextHolder titles
+    // are populated and before the prize animation. Do not rely on wall-clock
+    // timeouts (slow AIR may attach this card later).
+    public static function decorateRankedResult(r:Object):void {
+        if(!rankedResult||closing||!r)return;
+        // Original PvP result title localization; leave the stock tip.
+        r.mcSubTitle.text=LocalArena.stockText("battleResult_battleRewards");
     }
     private static function decorateResult():void {
         if(phase!="settled"||closing)return;
@@ -251,8 +466,11 @@ public class LocalArenaMatch {
             // Keep the original result artwork, subtitle, tip area and
             // animated native continue button; the patched doContinue routes
             // back to the local lobby without a server round trip.
-            r.mcSubTitle.text=ranked?"LOCAL ARENA RESULT":raidPractice?"RAID PRACTICE":"GHOST PRACTICE";
-            try{r.mcTip.text=ranked?"Rank "+data().getLadderRankByProgress(state.progress)+" • "+state.wins+" W / "+state.losses+" L • Coins +"+coinAward:"Practice only • No ranked or coin rewards";}catch(tipError:Error){}
+            if(rankedResult)decorateRankedResult(r);
+            else {
+                r.mcSubTitle.text=raidPractice?"RAID PRACTICE":"GHOST PRACTICE";
+                try{r.mcTip.text="Practice only • No ranked or coin rewards";}catch(tipError:Error){}
+            }
             try{r.continueBtn.visible=true;}catch(btnError:Error){}
             try{if(r.nextMissionBtn)r.nextMissionBtn.visible=false;}catch(nextError:Error){}
             try{if(r.worldMapBtn)r.worldMapBtn.visible=false;}catch(mapError:Error){}
@@ -292,7 +510,8 @@ public class LocalArenaMatch {
         if(phase!="settled") return false;
         restore(dm.myProfile);dm.myProfile.ladderProgress=state.progress;LocalArenaEconomy.sync(dm);dm.saveGuestData("local arena return");flush(dm);
         var wasRaid:Boolean=raidPractice;
-        phase="";id=0;parts=null;pending=null;saved=null;prepared=false;ranked=true;raidPractice=false;ghostNick=null;closing=false;
+        detachSearchInput();
+        phase="";id=0;parts=null;pending=null;saved=null;prepared=false;ranked=true;raidPractice=false;ghostNick=null;closing=false;searchVS=null;nativeVSOpening=false;
         if(wasRaid)screens().screenTransitionsManager.mainMenu(true);
         else screens().screenTransitionsManager.multiplayerLadderClicked(true,false);
         return true;

@@ -49,6 +49,10 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function returnArenaLobby(dm:Object):Boolean { return LocalArenaMatch.returnLobby(dm); }
     public static function continueArenaResult(screen:Object):Boolean { return LocalArenaMatch.continueResult(screen); }
     public static function upgradeLocalArenaSkill(id:uint,callback:Function):void { LocalArenaEconomy.upgrade(id,callback); }
+    public static function localArenaVSPreview(dm:Object,min:Number,max:Number):Object { return LocalArenaMatch.vsPreview(dm,min,max); }
+    public static function localArenaVSCancel(vs:Object):int { return LocalArenaMatch.vsCancel(vs); }
+    public static function localArenaVSTip(dm:Object):String { return LocalArenaMatch.vsTip(dm); }
+    public static function localArenaResultIsRanked():Boolean { return LocalArenaMatch.rankedResult; }
     public static function resumeLocalCampaign(screen:Object):Boolean { return LocalCampaignResume.open(screen); }
     public static function recordLocalCampaign(dm:Object):void { LocalBossMap.prepare(dm); LocalCampaignResume.record(dm); }
     private static const QUESTS:String""")
@@ -106,6 +110,8 @@ src = once(src, 'var gameData:Object=Object(getDefinitionByName(PKG+\"BMDataMana
 src = once(src, '        if (op>=11', """        if (op==15) { OfflineCatalog.install(menu); OfflineBosses.install(menu); return; }
         if (op==46) { TripleEclipse.install(menu[0],menu[1],menu[2]); return; }
         if (op==47) { TripleEclipse.removeFromOpponentPools(menu); return; }
+        if (op==48) { LocalArenaMatch.vsOpened(menu); return; }
+        if (op==49) { LocalArenaMatch.decorateRankedResult(menu); return; }
         if (op==16) { saveLocal(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),"workshop"); return; }
         if (op==22) { LocalArena.enter(menu); return; }
         if (op==23) { LocalArenaMatch.begin(menu); return; }
@@ -214,13 +220,59 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     # The next native call starts the online winning-wall/skills/lobby path.
     prefix=code[:code.index(bytes.fromhex('d04ff35f00'))]
     assert prefix.startswith(bytes.fromhex('d030d066b15f12ca0200')) and prefix.endswith(bytes.fromhex('d04fc35f00'))
-    prefix=prefix+bytes.fromhex('d02768b15f')  # _firstRefresh=false
+    # Restore only the native Arena one-time ray animation, not chat,
+    # bet requests, server-side rank/season counters or other online work.
+    ray=classes['BMScreenMultiPlayerLadder']['initSunRaysAnim'][0]
+    assert names[ray][2]=='initSunRaysAnim'
+    prefix=prefix+b'\xd0\x4f'+game.enc(ray)+b'\x00'+bytes.fromhex('d02768b15f')  # _firstRefresh=false
     prefix=prefix[:7]+(len(prefix)-10).to_bytes(3,'little',signed=True)+prefix[10:]
     replace_method(start,end,header,prefix+dispatch(22,0)+b'\x47',b'\x00')
     start,end,header,code,rest=method('BMScreenMultiPlayerLadder','refreshPlayersInLobbyText')
     replace_method(start,end,header,b'\xd0\x30\x47',b'\x00')
     start,end,header,code,rest=method('BMScreenMultiPlayerLadder','onEnterFrameTrigger')
-    replace_method(start,end,header,b'\xd0\x30\x47',b'\x00')
+    assert code==bytes.fromhex('d030609a960120130d0000d04fde5f00d066915f4f83050047')
+    # Keep original rank stripe animation; omit chatAlertsHandler.
+    stripes=code[16:-1]
+    replace_method(start,end,header,code[:8]+len(stripes).to_bytes(3,'little',signed=True)+stripes+b'\x47',rest)
+    # Native VS search (symbol3564). Replace only its shadow generator source,
+    # cancel network edge and tip provider. Native visuals/tween timings and
+    # actual PVE preparation/callback remain original.
+    preview, cancel, tip=(cls+22,cls+23,cls+24)
+    assert [names[i][2] for i in (preview,cancel,tip)]==['localArenaVSPreview','localArenaVSCancel','localArenaVSTip']
+    start,end,header,code,rest=method('BMScreenVS','createFakeMech')
+    source=bytes.fromhex('60852bd3620446893902')
+    assert len(code)==80 and rest==b'\x00' and code.count(source)==1 and names[7305][2]=='createSpecificMechStructure_ItemBased'
+    replacement=b'\x60'+game.enc(cls)+bytes.fromhex('60852bd3620446')+game.enc(preview)+b'\x03'
+    replace_method(start,end,header,code.replace(source,replacement),rest)
+    start,end,header,code,rest=method('BMScreenVS','cancelClicked')
+    assert len(code)==69 and rest==b'\x00'
+    assert names[15193][2]=='_searchAborted' and names[12247][2]=='cancelSearchForBattleSuccess'
+    # local helper result 0 -> original path, 1 -> mark aborted and native close,
+    # 2 -> already resolving/closing, swallow repeated back without network.
+    accepted=b'\x29\xd0\x26\x68'+game.enc(15193)+b'\xd0\x4f'+game.enc(12247)+b'\x00\x47'
+    guard=b'\x60'+game.enc(cls)+b'\xd0\x46'+game.enc(cancel)+b'\x01\x2a\x24\x01\x14'+len(accepted).to_bytes(3,'little',signed=True)+accepted+b'\x12\x01\x00\x00\x47'
+    replace_method(start,end,header,code[:2]+guard+code[2:],rest)
+    # Native animation-complete callback executes after cancel is enabled.
+    # This schedules only a local search; no server or Kin callback.
+    start,end,header,code,rest=method('BMScreenVS','openScreenAnimationsDone')
+    assert len(code)==183 and code.endswith(bytes.fromhex('d04ffa760047')) and rest==b'\x00'
+    replace_method(start,end,header,code[:-1]+dispatch(48,0)+b'\x47',rest)
+    # Keep refreshTip entirely original/localized; no custom search prose.
+    # Local ranked result uses native arena-coin prize animation, including
+    # zero at loss/daily cap. No zero-gold row or server/PvP game-type change.
+    ranked_result=cls+25
+    assert names[ranked_result][2]=='localArenaResultIsRanked'
+    start,end,header,code,rest=method('BMScreenBattleResult','setPrizes')
+    super_call=bytes.fromhex('d030d0d1d2d3620462054e837f05')
+    coin_only=bytes.fromhex('d0668c830160d395014ff395010147')
+    assert len(code)==298 and code.startswith(super_call) and rest==b'\x00'
+    assert names[16780][2]=='_prizesToShow' and names[19155][2]=='PRIZE_ARENA_COINS'
+    guard=b'\x60'+game.enc(cls)+b'\x46'+game.enc(ranked_result)+b'\x00\x12'+len(coin_only).to_bytes(3,'little',signed=True)+coin_only
+    replace_method(start,end,header,super_call+guard+code[len(super_call):],rest)
+    start,end,header,code,rest=method('BMScreenBattleResult','refreshScreen')
+    tip=bytes.fromhex('d066ff820160852b66ee3526d146e70b0261ef05')
+    assert len(code)==220 and rest==b'\x00' and code.count(tip)==1
+    replace_method(start,end,header,code.replace(tip,tip+dispatch(49,0)),rest)
     start,end,header,code,rest=method('BMScreenMultiPlayerLadder','searchForBattleClicked')
     replace_method(start,end,header,b'\xd0\x30'+dispatch(23,0)+b'\x47',rest)
     # Native Arena buttons retain original assets and open local features.

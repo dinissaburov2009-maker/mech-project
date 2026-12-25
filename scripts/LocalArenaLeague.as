@@ -68,8 +68,8 @@ public class LocalArenaLeague {
         screens().screenTransitionsManager.communityRankingListClicked(true,false);
     }
     public static function decorate(screen:Object):void {
-        screen.txtTitle.text="LOCAL LEAGUE";
-        screen.txtCountdown.text="SIMULATED RIVALS • Local progress";
+        // Native titleWeekly is already localized. No actual season timer.
+        screen.txtCountdown.text="";
         screen.btnClans.disableMe();screen.mcShowOnline.visible=false;
         screen.btnPrizeList.visible=false;screen.txtPrizeList.visible=false;
         if(data().runAsMobile){

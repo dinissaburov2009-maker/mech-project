@@ -1,6 +1,7 @@
 from pathlib import Path
 league=Path('scripts/LocalArenaLeague.as').read_text()
-assert 'SIMULATED RIVALS' in league and 'getLadderRankByProgress' in league
+assert 'screen.txtCountdown.text=""' in league and 'getLadderRankByProgress' in league
+assert 'screen.txtTitle.text="LOCAL LEAGUE"' not in league and 'nick:"BOT: "+name' in league
 assert 'if(!s.rivals||s.rivals.version!=1){ensure(s);return;}' in league
 assert 'if(!match || NAMES.indexOf(match[1])<0)return' in league
 match=Path('scripts/LocalArenaMatch.as').read_text()

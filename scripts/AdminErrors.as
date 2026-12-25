@@ -4,7 +4,8 @@
     // Игра считает вес по всем inventoryMaxMechs (6), а офлайн создаёт только 3 меха:
     // updateMechsWeight падает на четвёртом. Создаём недостающих пустых.
     private function check():void {
-        var info:String="v__BUILD__ ";
+        var version:String="v__BUILD__";
+        var info:String=version+" ";
         try {
             var dm:Object=manager("BMDataManager");
             var pd:Object=dm && dm.playersData ? dm.playersData[dm.player1PlayerID] : null;
@@ -38,7 +39,17 @@
             diag.background=true;
             diag.backgroundColor=0x000000;
         }
+        // The build marker stays visible and noninteractive. Keep the full
+        // repair/renderer information available in ADMIN or during error toast.
+        var expanded:Boolean=(panel&&panel.visible)||(toast&&toast.parent);
+        if(!expanded)info=version;
+        if(diag.wordWrap!=expanded)diag.wordWrap=expanded;
+        if(expanded&&diag.width!=420)diag.width=420;
         if(diag.text!=info){diag.text=info;diag.height=diag.textHeight+6;}
+        if(!expanded){
+            var compactWidth:Number=Math.max(30,Math.ceil(diag.textWidth+6));
+            if(diag.width!=compactWidth)diag.width=compactWidth;
+        }
         var k:Number=button.scaleX, x:Number=button.x-100*k,y:Number=36*button.scaleY;
         if(diag.scaleX!=k)diag.scaleX=k;
         if(diag.scaleY!=k)diag.scaleY=k;
