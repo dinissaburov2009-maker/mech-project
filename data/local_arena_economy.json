@@ -161,5 +161,12 @@
   "observed_rank23_high_win_gold_prediction": 2700,
   "observed_rank23_high_win_xp_prediction": 200,
   "observed_rank23_high_win_coins_prediction": 1,
-  "observed_rank23_high_win_items_prediction": 2
+  "observed_rank23_high_win_items_prediction": 2,
+  "mix_rarity_weights": [
+    72.5,
+    26,
+    1.5,
+    0
+  ],
+  "mix_rarity_note": "Approximation from sparse original rank18/rank23 predictions (7 common, 3 rare across ten preview cards) and community-sampled Campaign MIX; not a measured arena drop table. No legendary in ordinary MIX."
 }

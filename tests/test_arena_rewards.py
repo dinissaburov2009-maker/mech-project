@@ -87,3 +87,6 @@ assert 'LocalArenaEconomy.lossGold(state)' in m
 assert rules['high_gold_by_rank'][23]==2700 and rules['high_xp_by_rank'][23]==200 and rules['coins_by_rank'][23]==1 and rules['mix_cards_by_rank'][23]==2
 assert rules['mix_cards_by_rank'][18]==3 and rules['coins_by_rank'][18]==2
 assert 'LocalArenaEconomy.queueMix(state,beforeRank,id)' in m and 'LocalArenaEconomy.consumeMix(data)' in Path('scripts/fix_admin_ui.py').read_text()
+
+assert rules['mix_rarity_weights']==[72.5,26,1.5,0] and sum(rules['mix_rarity_weights'])==100
+assert 'OfflineCatalog.seasonPick(rarity,Math.random())' in e

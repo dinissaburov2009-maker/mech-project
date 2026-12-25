@@ -13,6 +13,7 @@ public class LocalArenaEconomy {
     private static const HIGH_XP:Array=__HIGH_XP__;
     private static const COINS:Array=__COINS_BY_RANK__;
     private static const MIX_CARDS:Array=__MIX_CARDS_BY_RANK__;
+    private static const MIX_RARITY:Array=__MIX_RARITY__;
     private static function data():Object {return Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();}
     private static function day():int {return int(new Date().time/86400000);}
     public static var status:String="local perks idle";
@@ -175,7 +176,13 @@ public class LocalArenaEconomy {
     public static function queueMix(s:Object,rank:int,id:uint):void {
         if(!(s.mixClaims is Array))s.mixClaims=[];
         var count:int=int(MIX_CARDS[Math.max(1,Math.min(25,rank))]),cards:Array=[];
-        for(var i:int=0;i<count;i++)cards.push(OfflineCatalog.boxPick(true,false,Math.random(),Math.random()));
+        for(var i:int=0;i<count;i++){
+            // Rarity-first MIX emphasizes common items, unlike the free
+            // pool's uniform IDs. The weight estimate is tunable.
+            var roll:Number=Math.random()*100;
+            var rarity:int=roll<MIX_RARITY[0]?0:roll<Number(MIX_RARITY[0])+Number(MIX_RARITY[1])?1:2;
+            cards.push(OfflineCatalog.seasonPick(rarity,Math.random()));
+        }
         s.mixClaims.push({match:id,cards:cards});
     }
     private static function mixQueue(dm:Object):Array {
