@@ -38,26 +38,10 @@ public class LocalArenaLeague {
         if(!s.rivals||s.rivals.version!=1){ensure(s);return;}
         applyResult(s,opponent,playerWon);
     }
-    private static function text(value:String,x:int,y:int,w:int,h:int,size:int=16,color:uint=0xFFFFFF):TextField {
-        var t:TextField=new TextField();t.defaultTextFormat=new TextFormat("_sans",size,color,true);
-        t.text=value;t.x=x;t.y=y;t.width=w;t.height=h;t.mouseEnabled=false;return t;
-    }
-    private static function button(value:String,x:int,y:int,w:int,fn:Function):Sprite {
-        var b:Sprite=new Sprite();b.graphics.lineStyle(2,0x4AB3ED);b.graphics.beginFill(0x075986);
-        b.graphics.drawRoundRect(0,0,w,38,10);b.graphics.endFill();b.x=x;b.y=y;b.buttonMode=true;
-        var t:TextField=text(value,0,7,w,25,15);
-        t.defaultTextFormat=new TextFormat("_sans",15,0xFFFFFF,true,null,null,null,null,"center");t.text=value;
-        b.addChild(t);b.addEventListener(MouseEvent.CLICK,function(event:MouseEvent):void {fn();});return b;
-    }
-    public static function install(screen:Object):void {
-        var c:DisplayObjectContainer=screen as DisplayObjectContainer;
-        var previous:DisplayObject=c.getChildByName("offlineLeagueButton");if(previous)c.removeChild(previous);
-        var b:Sprite=button("LOCAL LEAGUE",510,270,185,function():void{open(screen);});
-        b.name="offlineLeagueButton";c.addChild(b);
-    }
+    private static var localRows:Object={};
+    private static function screens():Object {return Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance();}
     public static function open(screen:Object):void {
         if(LocalArenaMatch.active)return;
-        close();
         var dm:Object=data(),s:Object=dm.guestSharedObject.data.mechLocalArena;
         if(!s)return;
         ensure(s);dm.guestSharedObject.flush();
@@ -69,27 +53,34 @@ public class LocalArenaLeague {
             if(a.progress!=b.progress)return b.progress-a.progress;
             return a.nick<b.nick?-1:a.nick>b.nick?1:0;
         });
-        panel=new Sprite();panel.graphics.beginFill(0,0.87);panel.graphics.drawRect(0,0,800,500);panel.graphics.endFill();
-        var box:Sprite=new Sprite();box.graphics.lineStyle(3,0x1B9ED7);box.graphics.beginFill(0x0B2137);box.graphics.drawRoundRect(35,42,730,416,10);box.graphics.endFill();panel.addChild(box);
-        panel.addChild(text("LOCAL LEAGUE  •  SIMULATED RIVALS",55,54,680,38,22,0x33C9E6));
-        panel.addChild(text("Original rank table; rival records are only matches against you.",55,88,680,26,15));
-        panel.addChild(text("POS",63,118,55,26,15,0xF5D17A));
-        panel.addChild(text("PILOT",120,118,224,26,15,0xF5D17A));
-        panel.addChild(text("RANK",350,118,100,26,15,0xF5D17A));
-        panel.addChild(text("PROGRESS",450,118,140,26,15,0xF5D17A));
-        panel.addChild(text("W / L",600,118,140,26,15,0xF5D17A));
+        // Native leaderboard renderer expects typed rows, in-memory only.
+        var C:Class=getDefinitionByName("net.battleMechsMulti.mobiles.BMPlayerRankingListData") as Class;
+        var list:Object={};localRows={};
         for(var i:int=0;i<rows.length;i++){
-            var row:Object=rows[i],y:int=145+i*28;
-            var bg:Sprite=new Sprite();bg.graphics.beginFill(row.local?0x176180:0x102F48);bg.graphics.drawRect(55,y,690,25);bg.graphics.endFill();panel.addChild(bg);
-            panel.addChild(text(String(i+1),63,y,55,26));
-            panel.addChild(text(row.nick,120,y,224,26));
-            panel.addChild(text(String(dm.getLadderRankByProgress(row.progress)),350,y,100,26));
-            panel.addChild(text(row.progress+"/125",450,y,140,26));
-            panel.addChild(text(row.wins+" / "+row.losses,600,y,140,26));
+            var row:Object=rows[i],item:Object=new C(),id:Number=row.local?dm.userID:91000+i;
+            item.playerID=id;item.playerName=row.nick;item.overallRank=i+1;
+            item.ladderProgress=row.progress;item.arenaPoints=row.progress;
+            item.level=row.local?dm.myProfile.level:0;item.isOnline=false;
+            list[id]=item;localRows[id]=row;
         }
-        panel.addChild(button("CLOSE",600,408,140,close));
-        (screen as DisplayObjectContainer).addChild(panel);
+        dm.rankingList_weekly=list;
+        dm.rankingList_online={};
+        screens().screenTransitionsManager.communityRankingListClicked(true,false);
     }
-    private static function close():void {if(panel&&panel.parent)panel.parent.removeChild(panel);panel=null;}
+    public static function decorate(screen:Object):void {
+        screen.txtTitle.text="LOCAL LEAGUE";
+        screen.txtCountdown.text="SIMULATED RIVALS • Local progress";
+        screen.btnClans.disableMe();screen.mcShowOnline.visible=false;
+        screen.btnPrizeList.visible=false;screen.txtPrizeList.visible=false;
+        if(data().runAsMobile){
+            var sm:Object=screens();
+            sm.createMultipleTextsBitmap("rankingList_title",[screen.txtTitle],"",screen);
+            sm.createMultipleTextsBitmap("rankingList_countdown",[screen.txtCountdown],"",screen);
+        }
+    }
+    public static function inspect(id:Number):void {
+        var r:Object=localRows[id];if(!r)return;
+        screens().screenConfirmation.displayCustomMessage(r.nick+"<BR>Rank "+data().getLadderRankByProgress(r.progress)+" • Progress "+r.progress+"/125<BR>"+r.wins+" W / "+r.losses+" L<BR>Local simulated records only.");
+    }
 }
 }

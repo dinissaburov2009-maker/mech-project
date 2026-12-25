@@ -112,7 +112,15 @@ def parse(abc):
         r.many(r.u())
         r.u()
         traits = r.traits()
-        classes[names.get(name, (0, 0, ""))[2]] = {names[n][2]: (n, m) for n, m in traits}
+        class_name = names.get(name, (0, 0, ""))[2]
+        methods = {names[n][2]: (n, m) for n, m in traits}
+        # Native raid base classes and their timeline linkage subclasses have
+        # identical short names. Preserve the native method traits when the
+        # linkage class is later encountered with no methods.
+        if class_name in ("BMScreenRaidMenu", "BMScreenRaidBattle"):
+            classes.setdefault(class_name, {}).update(methods)
+        else:
+            classes[class_name] = methods
     for _ in range(count):
         r.u()
         r.traits()

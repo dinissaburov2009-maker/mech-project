@@ -150,6 +150,7 @@ public class LocalArenaMatch {
                 sm.addScreen(C.SCR_VS,true,null,[false]);
                 sm.screenVS.addStartPVEBattleFunction(function():void {
                     if(sm.isScreenOpened(C.SCR_MULTIPLAYER_LADDER))sm.removeScreen(C.SCR_MULTIPLAYER_LADDER);
+                    if(raidPractice&&sm.isScreenOpened(C.SCR_RAID_MENU))sm.removeScreen(C.SCR_RAID_MENU);
                     if(raidPractice&&sm.isScreenOpened(C.SCR_MAIN_MENU))sm.removeScreen(C.SCR_MAIN_MENU);
                     if(sm.isScreenOpened(C.SCR_TOP_BAR))sm.removeScreen(C.SCR_TOP_BAR);
                     sm.addBattleScreens();
@@ -239,7 +240,7 @@ public class LocalArenaMatch {
         dm.myProfile.ladderProgress=state.progress;
         LocalArenaEconomy.sync(dm);
         dm.saveGuestData("local arena native result");flush(dm);
-        decorateResult();setTimeout(decorateResult,600);setTimeout(decorateResult,1800);
+        decorateResult();setTimeout(decorateResult,600);setTimeout(decorateResult,1800);setTimeout(restoreNativeContinue,3500);setTimeout(restoreNativeContinue,8000);
         return true;
     }
     private static function decorateResult():void {
@@ -247,21 +248,37 @@ public class LocalArenaMatch {
         try {
             var sm:Object=screens(), r:Object=sm.screenBattleResult;
             if(!r||!r.parent)return;
-            var c:DisplayObjectContainer=r as DisplayObjectContainer;
-            if(c.getChildByName("localArenaResult"))return;
-            try{r.mcSubTitle.text=ranked?"LOCAL ARENA RESULT":raidPractice?"RAID PRACTICE":"GHOST PRACTICE";}catch(e:Error){}
-            try{r.continueBtn.visible=false;}catch(e2:Error){}
-            var card:Sprite=new Sprite();card.name="localArenaResult";
-            card.graphics.beginFill(0x102B43);card.graphics.drawRoundRect(250,198,300,103,10);card.graphics.endFill();
-            card.addChild(text(ranked?"Rank "+data().getLadderRankByProgress(state.progress)+" • Progress "+state.progress+"/125":"Practice only • Rank unchanged",18,252,205,296,29));
-            card.addChild(text(state.wins+" W / "+state.losses+" L",17,252,241,296,27));
-            card.addChild(text(ranked?"LOCAL COINS +"+coinAward+" • daily max 5 wins":"No ranked or coin rewards",13,252,270,296,23));
-            var next:Sprite=new Sprite();next.graphics.lineStyle(3,0x4AB3ED);next.graphics.beginFill(0x075986);
-            next.graphics.drawRoundRect(0,0,190,52,10);next.graphics.endFill();next.x=305;next.y=337;next.buttonMode=true;
-            next.addChild(text(raidPractice?"BACK TO HANGAR":"BACK TO ARENA",16,0,12,190,28));
-            next.addEventListener(MouseEvent.CLICK,function(event:MouseEvent):void {continueResult(r);});
-            card.addChild(next);c.addChild(card);
+            // Keep the original result artwork, subtitle, tip area and
+            // animated native continue button; the patched doContinue routes
+            // back to the local lobby without a server round trip.
+            r.mcSubTitle.text=ranked?"LOCAL ARENA RESULT":raidPractice?"RAID PRACTICE":"GHOST PRACTICE";
+            try{r.mcTip.text=ranked?"Rank "+data().getLadderRankByProgress(state.progress)+" • "+state.wins+" W / "+state.losses+" L • Coins +"+coinAward:"Practice only • No ranked or coin rewards";}catch(tipError:Error){}
+            try{r.continueBtn.visible=true;}catch(btnError:Error){}
+            try{if(r.nextMissionBtn)r.nextMissionBtn.visible=false;}catch(nextError:Error){}
+            try{if(r.worldMapBtn)r.worldMapBtn.visible=false;}catch(mapError:Error){}
+
         } catch(e3:Error) {status="arena result UI "+e3.message;}
+    }
+    // The local zero-prize animation can finish with the native button still
+    // scaled out or covered by its skip hit area. Restore that same original
+    // button and route its normal click, without adding a replacement card.
+    private static function restoreNativeContinue():void {
+        if(phase!="settled"||closing)return;
+        try {
+            var r:Object=screens().screenBattleResult;
+            if(!r||!r.parent)return;
+            var b:Object=r.continueBtn;
+            if(!b)return;
+            b.visible=true;b.alpha=1;b.scaleX=1;b.scaleY=1;
+            b.text="CONTINUE";b.enableMe();
+            b.mouseEnabled=true;
+            if(b.parent)b.parent.setChildIndex(b,b.parent.numChildren-1);
+            b.addEventListener(MouseEvent.CLICK,onNativeContinue,false,0,true);
+            try{r.mcTip.alpha=1;r.mcTip.visible=true;}catch(e2:Error){}
+        }catch(e:Error){status="arena native continue "+e.message;}
+    }
+    private static function onNativeContinue(e:MouseEvent):void {
+        if(phase=="settled"&&!closing)continueResult(screens().screenBattleResult);
     }
     public static function continueResult(screen:Object):Boolean {
         if(phase!="settled")return false;

@@ -16,7 +16,8 @@ assert 'dm.startBattleVSComputer("regular","mech"' in match and 'screen.finishBa
 assert 'restore(dm.myProfile)' in match and 'lobby_searchForBattle' not in match
 assert 'LocalArenaMatch.prepareOpponent(dm,id,mech)' in Path('scripts/fix_admin_ui.py').read_text()
 assert 'LocalArena.settle(state,id,\"cancel\")' in match and 'ghostHistory' in match
-assert 'LocalArenaGhostPanel.install(screen)' in state
+assert 'screen.btnChatRoom.text="FRIENDS"' in state and 'screen.btnLeague.text="LEAGUE"' in state
+assert 'LocalArenaGhostPanel.install(screen)' not in state and 'screen.createWinningWallMobileBitmap()' in state
 assert 'generalLibraryExtensionLoaded?1+int(id%8):1+int(id%2)' in match
 ghost=Path('scripts/LocalArenaGhost.as').read_text()
 assert 'format:"MECH-GHOST-1",nick:nick,parts:parts' in ghost and 'OfflineCatalog.imported(id)' in ghost and 'OfflineCatalog.nativeItem(id)' in ghost
@@ -30,7 +31,7 @@ for tag,_,data in g.read_swf(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)[2]:
   r=g.Reader(abc,bodies[classes[cls][method][1]][0]);n=r.many(5)[-1];return abc[r.p:r.p+n]
  assert code('BMScreenTransitionsManager','multiplayerLadderClicked').endswith(b'\xd0\x4f'+g.enc(16358)+b'\x00\x47')
  assert code('BMScreenMultiPlayerLadder','refreshSpecialOffers')==b'\xd0\x30\x47'
- for cls,method,op in [('BMScreenMultiPlayerLadder','refreshScreen',22),('BMScreenMultiPlayerLadder','searchForBattleClicked',23),('BMScreenBattle','enableTopInterfaceButtons',25),('BMScreenBattle','surrenderSuccess',26)]:
+ for cls,method,op in [('BMScreenMultiPlayerLadder','refreshScreen',22),('BMScreenMultiPlayerLadder','searchForBattleClicked',23),('BMScreenMultiPlayerLadder','chatRoomClicked',34),('BMScreenMultiPlayerLadder','leagueClicked',35),('BMScreenBattle','enableTopInterfaceButtons',25),('BMScreenBattle','surrenderSuccess',26)]:
   assert b'\x60'+g.enc(admin)+b'\x24'+bytes([op])+b'\xd0\x4f'+g.enc(admin+2)+b'\x02' in code(cls,method)
  assert b'\x60'+g.enc(admin)+b'\x24\x18\xd0\xd1\x4f'+g.enc(admin+2)+b'\x03' in code('BMDataManager','createPlayerData')
  assert b'\x46'+g.enc(admin+9)+b'\x02' in code('BMScreenBattle','finishBattleVSComputerLocally')

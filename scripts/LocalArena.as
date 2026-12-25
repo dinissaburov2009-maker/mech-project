@@ -57,34 +57,39 @@ public class LocalArena {
             dm.myProfile.ladderProgress=state.progress;
             dm.myProfile.lastLadderProgress=state.progress;
             try {screen.enterMultiplayerLobbySuccess();}catch(buttonError:Error) {}
-            for each(var key:String in ["btnChatRoom","btnLeague","btnReplays","btnClan","btnMechBuilds","btn2V2","btn3V3",
-              "btnKinShop","mcKinBetPanel","mcKinClaimPanel","txtSeasonTitle","txtSeasonTimeLeft","winningRewardPredicationDisplay","mcTopRanksInfoButton",
-              "txtPlayersInLobby","mcArenaShopReminder","mcChatAlertsHolder","txtWinningWall",
-              "mcChatAlertBorderTop","mcChatAlertBorderBottom","btnChangeMechsOrder","btn1V1","btnSearchForBattle_withMechsPerBattle"])
+            // Use the original timeline controls and their existing artwork.
+            // Inapplicable network features stay disabled or hidden only where
+            // the original also hides them. No synthetic chat/online counters.
+            var sm:Object=screens();
+            for each(var key:String in ["btnClan","btnKinShop","mcKinBetPanel","mcKinClaimPanel","winningRewardPredicationDisplay","mcTopRanksInfoButton","mcArenaShopReminder","mcChatAlertsHolder","mcChatAlertBorderTop","mcChatAlertBorderBottom","btnChangeMechsOrder","btnMechBuilds","btnSearchForBattle"])
                 hide(screen,key);
-            var container:DisplayObjectContainer=screen as DisplayObjectContainer;
-            var old:DisplayObject=container.getChildByName("offlineArenaLabTitle");
-            if(old) container.removeChild(old);
-            var title:TextField=new TextField();
-            title.name="offlineArenaLabTitle";
-            title.defaultTextFormat=new TextFormat("_sans",15,0xF5D17A,true);
-            title.text="LOCAL 1 VS 1  •  Rank "+dm.getLadderRankByProgress(state.progress)+"  •  "+state.wins+" W / "+state.losses+" L"+"\n"+LocalArenaEconomy.summary(state);
+            screen.btnSearchForBattle_withMechsPerBattle.visible=true;
+            screen.btnSearchForBattle_withMechsPerBattle.text="FIGHT";
+            screen.btnSearchForBattle_withMechsPerBattle.subText="1 VS 1";
+            screen.btnSearchForBattle_withMechsPerBattle.enableMe();
+            try{screen.btnSearchForBattle_withMechsPerBattle.txtTopRanksSubTitle.text="";}catch(e1:Error){}
+            screen.btnChatRoom.visible=true;screen.btnChatRoom.text="FRIENDS";screen.btnChatRoom.enableMe();
+            screen.btnLeague.visible=true;screen.btnLeague.text="LEAGUE";screen.btnLeague.enableMe();
+            screen.btnShop.visible=true;screen.btnShop.text="SHOP";screen.btnShop.enableMe();
+            screen.btnReplays.visible=true;screen.btnReplays.disableMe();
+            screen.btnBack.enableMe();
+            screen.btn1V1.visible=true;screen.btn1V1.enableMe();screen.btn1V1.selected=true;
+            screen.btn2V2.visible=true;screen.btn2V2.selected=false;screen.btn2V2.disableMe();
+            screen.btn3V3.visible=true;screen.btn3V3.selected=false;screen.btn3V3.disableMe();
+            try{screen.btn2V2.lock();screen.btn3V3.lock();}catch(e2:Error){}
+            screen.txtPlayersInLobby.text="OFFLINE ARENA";screen.txtPlayersInLobby.visible=true;
+            screen.txtSeasonTitle.text="LOCAL COINS";screen.txtSeasonTitle.visible=true;
+            screen.txtSeasonTimeLeft.text=String(state.coins);screen.txtSeasonTimeLeft.visible=true;
+            var history:String="LOCAL 1 VS 1  •  "+state.wins+" W / "+state.losses+" L\n"+LocalArenaEconomy.summary(state);
             for(var i:int=state.history.length-1;i>=Math.max(0,state.history.length-2);i--) {
-                var h:Object=state.history[i];title.appendText("\n"+(h.result=="win"?"WIN":"LOSS")+"  •  "+(h.opponent||"OFFLINE BOT")+"  •  Rank "+dm.getLadderRankByProgress(h.progress));
+                var h:Object=state.history[i];history+="\n"+(h.result=="win"?"WIN":"LOSS")+"  •  "+(h.opponent||"OFFLINE BOT")+"  •  Rank "+dm.getLadderRankByProgress(h.progress);
             }
-            title.multiline=true;title.width=520; title.height=103; title.x=120; title.y=362; title.background=false;
-            title.mouseEnabled=false;container.addChild(title);
-            try {screen.btnSearchForBattle.visible=true;screen.btnSearchForBattle.text="LOCAL BOT";}catch(labelError:Error) {}
-            try {screen.btnShop.visible=true;screen.btnShop.text="PERKS";screen.btnShop.enableMe();}catch(shopError:Error) {}
+            screen.txtWinningWall.text=history;screen.txtWinningWall.visible=true;
+            if(dm.runAsMobile){
+                sm.createMultipleTextsBitmap("menuMultiPlayerLadder_txtPlayersInLobby",[screen.txtPlayersInLobby],"",screen);
+                screen.createWinningWallMobileBitmap();
+            }
             try {screen.mcLadderRankDisplay.addRank();}catch(rankError:Error) {hide(screen,"mcLadderRankDisplay");}
-            var header:TextField=new TextField();header.name="offlineArenaHeader";
-            header.defaultTextFormat=new TextFormat("_sans",16,0x33C9E6,true);
-            header.text="OFFLINE ARENA";header.width=190;header.height=27;header.x=180;header.y=23;
-            header.background=true;header.backgroundColor=0x17232C;header.mouseEnabled=false;
-            var prior:DisplayObject=container.getChildByName(header.name);if(prior)container.removeChild(prior);
-            container.addChild(header);
-            LocalArenaGhostPanel.install(screen);
-            LocalArenaLeague.install(screen);
             status="native rank "+dm.getLadderRankByProgress(state.progress)+" / 126";
         } catch(e:Error) { status="arena enter "+e.message; }
     }

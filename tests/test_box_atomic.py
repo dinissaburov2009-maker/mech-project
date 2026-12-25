@@ -11,3 +11,5 @@ assert 'data.guestSharedObject.data.items.length!=player.items.length' in buy
 assert 'saveLocal(data,"shop-rollback")' in buy
 assert 'boxDisk.flush()' not in buy
 print('Box stock, inventory, currency and paid counter share one guest transaction; legacy mirror after commit.')
+
+assert "screens.screenItemCards.refreshScreen(cards,ids,id);" in buy and "free ? 1 : id" not in buy

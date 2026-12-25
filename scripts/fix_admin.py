@@ -308,7 +308,7 @@ public class MechAdmin extends Sprite {
             quests(null);
             var screenClass:Object=getDefinitionByName(PKG+"BMScreensManager");
             screens.addScreen(screenClass.SCR_ITEM_CARDS);
-            screens.screenItemCards.refreshScreen(cards,ids,free ? 1 : id);
+            screens.screenItemCards.refreshScreen(cards,ids,id);
             owner.refresh();
         } catch(e:Error) {
             LocalBase.status="Shop: "+e.message;
