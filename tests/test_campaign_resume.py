@@ -40,6 +40,12 @@ reconcile=source[source.index('private static function discardStoredTerminal'):s
 for expected in ['row.id!=raw.missionID','raw.currentStoryID!=row.story','raw.currentMissionSlot!=row.slot','raw.currentMissionMode!=row.mode','!terminal(rawFlag','if(active(rawFlag','int(p.missionID)!=0','for(var key:String in raw)out[key]=raw[key]','root.profile=out','root.profile=raw','meta[k].story!=row.story']:
     assert expected in reconcile,expected
 assert 'dm.saveGuestData(' not in reconcile and 'root.items=' not in reconcile
+# A missing resume row may use the stronger exact abort marker, but a
+# present malformed row or missing/mismatched marker must still fail closed.
+assert 'if(!root.hasOwnProperty("mechCampaignResume"))' in reconcile
+assert 'if(!marker||marker.layout!==raw.mission_layout)return false;' in reconcile
+assert 'row=marker;' in reconcile and reconcile.index('row=marker;')<reconcile.index('if(!row||row.version!=1')
+assert 'if(had["mechCampaignAbort"]&&(meta["mechCampaignAbort"].slot!=row.slot||meta["mechCampaignAbort"].layout!=raw.mission_layout))return false' in reconcile
 assert 'if(raw&&raw.missionID>0&&raw.mission_layout)return !discardStoredTerminal(dm,raw);' in source
 opening=source[source.index('public static function open('):]
 assert 'if(discardStoredTerminal(dm,raw))return false;' in opening and 'No saved data was erased.' in opening

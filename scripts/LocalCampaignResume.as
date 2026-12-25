@@ -114,6 +114,15 @@ public class LocalCampaignResume {
     }
     private static function discardStoredTerminal(dm:Object,raw:Object):Boolean {
         var root:Object=dm.guestSharedObject.data,p:Object=dm.myProfile,row:Object=root.mechCampaignResume;
+        // A terminal abort marker contains the same identity plus the exact
+        // saved layout. If (and only if) the resume row is genuinely absent,
+        // accept that stronger proof. Never replace a malformed or conflicting
+        // existing resume row, nor infer a story/difficulty from a bare slot.
+        if(!root.hasOwnProperty("mechCampaignResume")){
+            var marker:Object=root.mechCampaignAbort;
+            if(!marker||marker.layout!==raw.mission_layout)return false;
+            row=marker;
+        }
         if(!row||row.version!=1||row.id!=raw.missionID||row.slot+1!=row.id||
            !storyOK(int(row.story))||row.mode<0||row.mode>2)return false;
         if(raw.currentStoryID!=row.story||raw.currentMissionSlot!=row.slot||raw.currentMissionMode!=row.mode)return false;
