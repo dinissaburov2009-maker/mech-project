@@ -5,7 +5,10 @@ sys.path.insert(0,str(Path('scripts').resolve()));import offline_catalog as c
 r,_,_=c.catalog();by={v['itemID']:v for v in r}
 m=json.loads(Path('data/shop_mech_observations.json').read_text());offers=m['mechs']
 assert m['source_commit']=='2d4884f988b3be3b390191507b469eba4157cc7e'
-assert [(x['name'],x['price_tokens'],len(x['cards'])) for x in offers]==[('Rock Demolisher',700,14),('Angry Blacksmith',950,14),('Lumberjack',1450,14),('Gushing Flame',700,14),('Heating Master',1150,15),('Molten Lava',1900,15),('Lightning Slicer',650,13),('Power Shortage',800,15),('Fierce Plasma',1400,13)]
+assert [(x['name'],x['price_tokens'],len(x['cards'])) for x in offers]==[('Rock Demolisher',700,14),('Angry Blacksmith',950,14),('Lumberjack',1450,14),('Gushing Flame',700,14),('Heating Master',1150,15),('Molten Lava',1900,15),('Lightning Slicer',650,13),('Power Shortage',800,15),('Fierce Plasma',1400,15)]
+# Independent full-grid audit: 15 possible border positions per screenshot, including row3 col4/5.
+assert sum(len(x['cards']) for x in offers)==129
+assert [(q['index'],q['slot_inferred'],q['level1_candidates'][0]['id']) for q in offers[8]['cards'][-2:]]==[(14,'module4',13131),(15,'module5',12561)]
 assert [sum(q['visible_rarity']==3 for q in x['cards']) for x in offers]==[0,0,2,0,1,2,0,0,1]
 assert sum(len(q['level1_candidates'])>1 for x in offers for q in x['cards'])==0
 assert {q['id'] for q in offers[1]['cards'][0]['level1_candidates']}=={25626}
@@ -38,4 +41,4 @@ if len(sys.argv)>1:
         for method,op in [('useMechsShop',110),('onMechSelect',111),('tryToBuyMech',112)]:assert prefix+bytes([op]) in code(method)
         break
     else:raise AssertionError('No native game ABC')
-print('127 observed item families/rarities; one exact L1, 126 inferred; local token purchase/pending/redeem preserves previous equipment.')
+print('129 observed item families/rarities; one exact L1, 128 inferred; local token purchase/pending/redeem preserves previous equipment.')
