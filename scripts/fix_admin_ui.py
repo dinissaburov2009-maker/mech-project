@@ -62,7 +62,7 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     // post-tutorial local team can be unlocked without those wins (e.g. ADMIN).
     // Only the switch's read is normalized; the actual profile, mission damage
     // reduction, native difficulty multiplier and every other mode stay intact.
-    // Only spawnMech reads this getter. The global native resolver remains
+    // Only the three active-mech selection/view call sites read this getter. The global native resolver remains
     // unchanged because local guest saves deliberately use tutorial-PVE type.
     public static function get isCampaign():Boolean {
         var nativeResolver:Object=Object(getDefinitionByName("net.battleMechsMulti.data.BattleTypeResolver"));
@@ -653,21 +653,24 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     # win-count overrides or unrelated mission damaged-enemy reduction.
     skip_training_branch('BMScreenBattle','createMechBattleData',2346,
         '608e0a66d3890127148d0100',27)
-    # The original spawnMech records the new active slot only for Campaign/Raid.
-    # Local offline guest uses tutorial-PVE internal type, so the global
-    # resolver reports false. Replace ONLY this getlex receiver and preserve
-    # all native branches, the player check, active slot assignment and spawn.
-    start,end,header,code,rest=method('BMScreenBattle','spawnMech')
-    assert len(code)==466 and rest==b'\x00' and code.startswith(b'\xd0\x30')
-    assert names[1294][2]=='BattleTypeResolver' and names[17615][2]=='isCampaign'
-    old=b'\x60'+game.enc(1294)+b'\x66'+game.enc(17615)
-    assert code.count(old)==1
-    extra=header[1];assert extra==8
-    header[1]+=1
-    prefix=b'\x60'+game.enc(cls)+b'\x63'+game.enc(extra)
-    new=b'\x62'+game.enc(extra)+b'\x02'+b'\x66'+game.enc(17615)
-    assert len(new)==len(old)
-    replace_method(start,end,header,code[:2]+prefix+code[2:].replace(old,new,1),rest)
+    # Original createMyMech/initPlayerData select the map's active mech,
+    # and spawnMech records a switch, only for Campaign/Raid. Local guest
+    # uses tutorial-PVE type, so the global classifier reports false.
+    # Replace ONLY these three getlex receivers; native branches, player
+    # identity check, slot assignment, rendering and global resolver stay.
+    for owner,name,size,expected_extra in [('BMScreenBattle','spawnMech',466,8),
+        ('BMScreenBattle','initPlayerData',218,5),('BMScreenVS','createMyMech',132,2)]:
+        start,end,header,code,rest=method(owner,name)
+        assert len(code)==size and rest==b'\x00' and code.startswith(b'\xd0\x30')
+        assert names[1294][2]=='BattleTypeResolver' and names[17615][2]=='isCampaign'
+        old=b'\x60'+game.enc(1294)+b'\x66'+game.enc(17615)
+        assert code.count(old)==1
+        extra=header[1];assert extra==expected_extra
+        header[1]+=1
+        prefix=b'\x60'+game.enc(cls)+b'\x63'+game.enc(extra)
+        new=b'\x62'+game.enc(extra)+b'\x02'+b'\x66'+game.enc(17615)
+        assert len(new)==len(old)
+        replace_method(start,end,header,code[:2]+prefix+code[2:].replace(old,new,1),rest)
     # Native zero-HP defender must stay zero to settle loss naturally.
     skip_training_branch('BMScreenBattle','setNewDataForDefender',703,
         '60852b66ab36600a66e3910114060000',28)
