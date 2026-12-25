@@ -8,13 +8,29 @@ NAME="Triple Eclipse"
 
 def lerp(a,b,t): return int(a+(b-a)*t+0.5)
 
-def records():
+def native_template():
     original=c.original()
     template=sorted((r for r in original.values() if r['fullName']=='Spartan Carnage'),
                     key=lambda r:(r['specialStatus'], r['displayLevel']))
     if len(template)!=91 or [(x['specialStatus'],x['displayLevel']) for x in template] != (
         [(3,i) for i in range(1,41)]+[(4,i) for i in range(1,51)]+[(10,1)]):
         raise ValueError('Native upgrade template changed')
+    return template
+
+def mirror_ids():
+    """Exact same rarity/level original Spartan Carnage; strictly lighter."""
+    rows,mapping,_=c.catalog()
+    by={r["itemID"]:r for r in rows}
+    result=[mapping[r["itemID"]] for r in native_template()]
+    assert len(result)==91 and len(set(result))==91
+    for i,r in enumerate(result):
+        native=by[r]
+        assert native["fullName"]=="Spartan Carnage" and native["type"]=="topWeapon"
+        assert native["damageType"]==1 and 0<=native["weight"]<=69 and not native["isDeprecated"]
+    return result
+
+def records():
+    template=native_template()
     assert set(range(FIRST,LAST+1)).isdisjoint(c.native_ids())
     assert set(range(FIRST,LAST+1)).isdisjoint(r['itemID'] for r in c.catalog()[0])
     rows=[]
@@ -45,6 +61,18 @@ import com.supermechs.itemsLibrary2.topTripleEclipseE;
 public class TripleEclipse {
     public static function isCustom(id:int):Boolean { return id>=60000 && id<=60090; }
     public static function admin(id:int):Boolean { return [60000,60039,60040,60089,60090].indexOf(id)>=0; }
+    // This table is only for the locally generated mirror opponent, not loot or ghosts.
+    private static const MIRROR_IDS:Array=''' + json.dumps(mirror_ids(),separators=(',',':')) + ''';
+    public static function localMirrorSubstitute(dm:Object,id:int):int {
+        if(!isCustom(id)) return id;
+        var replacement:int=MIRROR_IDS[id-60000];
+        var player:Object=dm.itemsDB[id], substitute:Object=dm.itemsDB[replacement];
+        if(!player || !substitute || !OfflineCatalog.imported(replacement) || substitute.isDeprecated ||
+           substitute.type!="topWeapon" || substitute.damageType!=1 || substitute.weight<0 || substitute.weight>player.weight ||
+           substitute.specialStatus!=player.specialStatus || substitute.displayLevel!=player.displayLevel)
+            throw Error("No suitable native mirror top weapon");
+        return replacement;
+    }
     public static function install(db:Object, animation:Object, forbidden:Object):void {
         // Explicit class references link both art variants into the main application's domain.
         var graphicsClasses:Array=[topTripleEclipseD,topTripleEclipseE];

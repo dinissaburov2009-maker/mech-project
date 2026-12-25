@@ -80,7 +80,7 @@ public class LocalArenaMatch {
         }
         // A safe local fallback is the user's own consenting test-built gear,
         // not an arbitrary copied online player. All IDs and weight validated.
-        var ghost:Object=LocalArenaGhost.validate(dm,LocalArenaGhost.exportMech(dm,1,"Local mirror"));
+        var ghost:Object=LocalArenaGhost.localMirror(dm,1);
         return ghostParts(ghost);
     }
     private static function ghostParts(ghost:Object):Array {

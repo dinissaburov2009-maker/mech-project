@@ -27,7 +27,31 @@ original,_,admin=c.catalog(); assert set(by).isdisjoint(r['itemID'] for r in ori
 assert set(by).isdisjoint(admin) and set(by).isdisjoint(c.native_ids())
 free,premium,factory=c.drop_pools(original)
 assert all(set(by).isdisjoint(p) for p in (free,premium,*factory[1:]))
+# The local Arena mirror replaces custom equipment with the matching original
+# tier/level physical top weapon, never weakens strict external ghost validation.
+mirror=t.mirror_ids()
+original_by={r['itemID']:r for r in original}
+assert len(mirror)==len(set(mirror))==91 and set(mirror).isdisjoint(by)
+for custom,mirror_id in zip(records,mirror):
+    native=original_by[mirror_id]
+    assert native['fullName']=='Spartan Carnage' and native['type']=='topWeapon'
+    assert native['damageType']==1 and not native['isDeprecated']
+    assert native['specialStatus']==custom['specialStatus'] and native['displayLevel']==custom['displayLevel']
+    assert native['weight']==51 and native['weight']<=custom['weight']
+ghost=Path('scripts/LocalArenaGhost.as').read_text()
+match=Path('scripts/LocalArenaMatch.as').read_text()
+assert 'selectedMech(dm,mechNo,nick,false)' in ghost
+assert 'selectedMech(dm,mechNo,"Local mirror",true)' in ghost
+assert 'if(mirror && TripleEclipse.isCustom(id))' in ghost
+assert 'id=TripleEclipse.localMirrorSubstitute(dm,id)' in ghost
+assert '(!OfflineCatalog.imported(id) && !OfflineCatalog.nativeItem(id))' in ghost
+assert 'weight>dm.weightMax' in ghost and 'LocalArenaGhost.localMirror(dm,1)' in match
+assert 'LocalArenaGhost.validate(dm,JSON.stringify(ghost))' in match
 src=t.generate()
+assert json.loads(re.search(r'MIRROR_IDS:Array=(.*?);',src).group(1))==mirror
+assert 'OfflineCatalog.imported(replacement)' in src
+assert 'substitute.weight>player.weight' in src
+
 assert c.decode(zlib.decompress(base64.b64decode(re.search(r'new loaderType\("([^"]+)"\)',src).group(1))))==records
 assert 'forbidden[part.itemID]=true;' in src and 'if(isCustom(bucket[i])) bucket.splice(i,1)' in src
 assert 'copy.effectShape="beamYellow2"' in src and 'animation.tripleEclipseBeam=copy' in src
@@ -50,6 +74,7 @@ if len(sys.argv)>1:
             if 'TripleEclipse' in classes:
                 compiled_payload=re.search(r'new loaderType\("([^"]+)"\)',src).group(1)
                 assert compiled_payload in g.string_ids(a), "Compiled custom payload differs from records"
+                assert "localMirrorSubstitute" in {v[2] for v in names.values()} and "localMirror" in {v[2] for v in names.values()}
             if 'BMDataManager' in classes: game_abc=a
     assert {'TripleEclipse','topTripleEclipseD','topTripleEclipseE','MechAdmin'}<=all_classes
     names,classes,bodies=g.parse(game_abc)

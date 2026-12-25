@@ -6,6 +6,14 @@ public class LocalArenaGhost {
     // Export only voluntarily selected equipment, as a ghost operated by a bot.
     // No user ID, currencies, credentials, history, progression or account data.
     public static function exportMech(dm:Object,mechNo:int,nick:String):String {
+        return selectedMech(dm,mechNo,nick,false);
+    }
+    // Private local Arena mirror only: never expose custom admin equipment to
+    // external ghost export/import, or hand the custom item to the opposing bot.
+    public static function localMirror(dm:Object,mechNo:int):Object {
+        return validate(dm,selectedMech(dm,mechNo,"Local mirror",true));
+    }
+    private static function selectedMech(dm:Object,mechNo:int,nick:String,mirror:Boolean):String {
         if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID || mechNo<1 || mechNo>dm.inventoryMaxMechs)
             throw Error("Local guest mech required");
         var mech:Object=dm.myPlayerData.mechStructures[mechNo];
@@ -16,7 +24,12 @@ public class LocalArenaGhost {
             if(!(playerItemID>0)) continue;
             var p:Object=dm.getPlayerItemData(dm.LOCAL_PLAYER_ID,playerItemID);
             if(!p) throw Error("Missing part "+slot);
-            parts.push({slot:slot,item:Number(p.itemID),color:Number(p.colorID)});
+            var id:Number=Number(p.itemID);
+            if(mirror && TripleEclipse.isCustom(id)) {
+                if(slot!="topWeapon1" && slot!="topWeapon2") throw Error("Invalid custom mirror slot");
+                id=TripleEclipse.localMirrorSubstitute(dm,id);
+            }
+            parts.push({slot:slot,item:id,color:Number(p.colorID)});
         }
         var code:String=JSON.stringify({format:"MECH-GHOST-1",nick:nick,parts:parts});
         validate(dm,code);
