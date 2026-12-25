@@ -29,7 +29,11 @@ def apk_factory(local):
     return once(local, 'var pick:Object = pool[int(Math.random()*pool.length)];\n            result.push(pick.itemID);',
                 'var pick:int = pool[int(Math.random()*pool.length)];\n            check(dm.itemsDB[pick]!=null, "missing original factory item");\n            result.push(pick);')
 
-src = once(src, '    private static const QUESTS:String', """    public static function localUpgradeTarget(manager:Object):Array { return LocalUpgradeResult.target(manager); }
+src = once(src, '    private static const QUESTS:String', """    public static function localEarlyPveInterface():Boolean {
+        var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+        return dm.playingVSComputer && !(LocalArenaMatch.battleRunning && dm.player1PlayerID==dm.LOCAL_PLAYER_ID && dm.battleType=="regular");
+    }
+    public static function localUpgradeTarget(manager:Object):Array { return LocalUpgradeResult.target(manager); }
     public static function localUpgradeClick(manager:Object,event:MouseEvent):Boolean { return LocalUpgradeResult.click(manager,event); }
     public static function tripleNoop():void {}
     public static function tripleFilteredBonus(db:Object):Object { return TripleEclipse.bonusData(db); }
@@ -349,6 +353,21 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
         body=body[:-1-len(game.enc(get('removeScreen')))-1]+local+b'\x4f'+game.enc(get('removeScreen'))+b'\x02'
         pos=code.index(gate)
         replace_method(start,end,header,code[:pos]+b'\x96'+game.jump(len(body),0x12)+body+b'\x47',rest)
+    # Independent local Arena/Raid uses regular-PVE mechanics but not its
+    # first-two-win training menu. That menu inserts sideWeapon1 even when
+    # absent (top-only mech), then dereferences the missing player item.
+    # Preserve genuine campaign/tutorial and every other AI/PVE predicate.
+    start,end,header,code,rest=method('BMScreenBattleInterfaceBottom','refreshInterfaceType')
+    assert rest==b'\x00' and names[cls+19][2]=='localEarlyPveInterface'
+    native=bytes.fromhex('60852b66ef38')
+    assert names[5509][2]=='dataM' and names[7279][2]=='playingVSComputer' and code.count(native)==4
+    # Equal-sized entry trampolines preserve all original native branches.
+    hook=b'\x60'+game.enc(cls)+b'\x46'+game.enc(cls+19)+b'\x00'
+    original=code
+    for pos in [i for i in range(len(original)) if original.startswith(native,i)]:
+        endpos=len(code)
+        code=code[:pos]+game.pad(game.jump(endpos-pos-4)+b'\x09',len(native))+code[pos+len(native):]+hook+game.jump(pos+len(native)-endpos-len(hook)-4)
+    replace_method(start,end,header,code,rest)
     # Keep native difficulty selection and chapter requirements; route taps
     # on the opened panel before the world-map drag surface can consume them.
     start,end,header,code,rest=method('BMScreenMissionDifficulty','show')
