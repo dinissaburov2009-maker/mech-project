@@ -91,6 +91,8 @@ echo "== tests/test_base_rewards.py"
 python3 tests/test_base_rewards.py
 echo "== tests/test_campaign_table.py"
 python3 tests/test_campaign_table.py out/patched.swf
+echo "== tests/test_weight_overload.py"
+python3 tests/test_weight_overload.py out/patched.swf
 echo "== tests/test_boss_catalog.py"
 python3 tests/test_boss_catalog.py out/patched.swf
 echo "== tests/test_quest_claims.py"
