@@ -20,3 +20,21 @@ else:raise AssertionError('No native skill manager')
 print('24 original perk tables unchanged; local daily coin cap and native skill transaction guarded.')
 
 assert "Number(s.coinDay)<day()" in s and "LAB: local coin cap" not in Path("scripts/AdminUI.as").read_text()
+
+# ADMIN adjusts only local arena coins, with an explicit bounded signed
+# amount and no mutation of daily win/history/rank, perk levels or inventory.
+admin_coins=s[s.index('public static function adjustAdminCoins'):s.index('public static function award')]
+assert 'LocalArenaMatch.active||sm.isBattleOpened()' in admin_coins
+assert 'Math.max(0,Math.min(2000000000,before+delta))' in admin_coins
+assert 'if(s.pending)throw Error' in admin_coins
+assert 'dm.myProfile.arenaCoins=uint(next)' in admin_coins and 'dm.myProfile.arenaCoins=priorNative' in admin_coins
+assert 'dm.guestSharedObject.flush()!="flushed"' in admin_coins
+assert 'if(hadCoins)s.coins=before;else delete s.coins' in admin_coins
+assert 'if(old)root.mechLocalArena=old;else delete root.mechLocalArena' in admin_coins
+assert all(x not in admin_coins for x in ('s.dailyWins=', 's.progress=', 's.skills=', 'dm.myProfile.gold=', 'dm.myProfile.tokens=', 'LocalArena.settle(', 'award('))
+ui=Path('scripts/AdminUI.as').read_text(encoding='utf-8')
+assert '"Монеты арены"' in ui and 'arenaCoinButton(-int(amounts[i]))' in ui
+assert 'LocalArenaEconomy.adjustAdminCoins(manager("BMDataManager"),delta)' in ui
+clamp=lambda before,delta:max(0,min(2000000000,before+delta))
+assert clamp(0,1000)==1000 and clamp(12,-100)==0 and clamp(1999999999,100)==2000000000
+print('Explicit ADMIN Arena coin plus/minus, bounded balance and rollback; original daily reward and perk transactions unchanged.')
