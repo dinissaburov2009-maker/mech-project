@@ -9,7 +9,7 @@ assert all(r["source"]=="NNuzNh0RHBg" and int(r["damage_type"]) in (1,2,3) and i
 team=Path("scripts/LocalCampaignTeam.as").read_text();opp=Path("scripts/OfflineOpponents.as").read_text()
 assert 'if(!loc||loc.bossID||loc.subType!=1)return 0;' in team
 sys.path.insert(0,str(Path('scripts').resolve()));from campaign_map_observations import layouts
-registry=layouts();assert len(registry)==43 and sum(k.startswith("0:") for k in registry)==4 and sum(k.startswith("1:") for k in registry)==23 and sum(k.startswith("3:") for k in registry)==16
+registry=layouts();assert len(registry)==44 and sum(k.startswith("0:") for k in registry)==4 and sum(k.startswith("1:") for k in registry)==24 and sum(k.startswith("3:") for k in registry)==16
 forum=registry['0:7:side:2'];assert (forum['rows'],forum['columns'],forum['startLocation'],forum['mode'])==(6,6,33,2) and 'M3_3_4_7_13' in forum['layout']
 assert 'int(layout.mode)!=mode' in team
 silent=registry['1:3:main:4'];assert (silent['rows'],silent['columns'],silent['startLocation'])==(3,7,18) and 'M2_8_14' in silent['layout']
@@ -33,7 +33,8 @@ for args in re.findall(r'this.createWorldMapMissionLocationData\((.*?)\);',manag
     path='side' if len(p)>3 and p[3]=='false' else 'main';counts[(chapter,path)]+=1
     for story in (0,1,3):native[f'{story}:{chapter}:{path}:{counts[(chapter,path)]}']='SUB_TYPE_MISSION_BOSS' in args
 assert all(k in native and native[k]==bool(re.search(r'(^|\|)(BS|B[123])_\d+($|\|)',registry[k]['layout'])) for k in registry)
-shared=registry['1:3:main:7'];assert shared==registry['3:3:main:7'] and (shared['rows'],shared['columns'],shared['startLocation'])==(7,7,46) and 'B1_11' in shared['layout']
+shared=registry['1:3:main:7'];assert shared==registry['3:3:main:7'] and (shared['rows'],shared['columns'],shared['startLocation'])==(7,7,46) and 'B1_11' in shared['layout'] and 'SB1_17_19' in shared['layout']
+frozen=registry['1:4:main:7'];assert (frozen['rows'],frozen['columns'],frozen['startLocation'])==(7,7,46) and 'B2_25' in frozen['layout']
 assert 'OBSERVED_LAYOUTS.hasOwnProperty(key)' in team and 'return layouts[(uint(loc.campaignID)+31*story+7*uint(loc.chapterID))%layouts.length];' in team
 assert 'Math.random()*layouts.length' not in team
 assert team.index('var layout:Object=chooseLayout(story,loc,layouts,mode)')<team.index('p.updateMissionData(mission)')<team.index('dm.saveGuestData("local campaign team create")')
@@ -57,4 +58,4 @@ for tag,_,data in g.read_swf(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)[2]:
  assert all(k in strings and v["layout"] in strings for k,v in registry.items())
  break
 else:raise AssertionError("Missing compiled campaign evidence")
-print("38 mission elements; 43 mission-specific visually reconstructed maps, stable native fallback; captured reward corroboration; no saved map rewrite.")
+print("38 mission elements; 44 mission-specific visually reconstructed maps, stable native fallback; captured reward corroboration; no saved map rewrite.")

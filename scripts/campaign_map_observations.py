@@ -23,7 +23,7 @@ def layouts():
             code,*tiles=group.split('_'); assert code in codes and tiles
             positions=set(map(int,tiles));coords.extend(map(int,tiles))
             if re.fullmatch(r'(?:[MTJ][123]|B[123]|BS)',code):enemies.update(positions)
-            if re.fullmatch(r'(?:B[123]|BS)',code):assert len(positions)==1 and r['confidence']=='visual_boss_grid_shared'
+            if re.fullmatch(r'(?:B[123]|BS)',code):assert len(positions)==1 and r['confidence'] in ('visual_boss_grid_shared','visual_boss_grid')
             if re.fullmatch(r'X(?:X|\d+)',code):blocked.update(positions)
         assert enemies and len(coords)==len(set(coords)) and start not in coords and all(1<=n<=rs*cs for n in coords)
         # Conservative four-neighbor reachability: destroyable structures
