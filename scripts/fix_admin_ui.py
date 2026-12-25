@@ -252,7 +252,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     assert [(r["premiumPackageID"],r["durationHours"],r["tokens"]) for r in premium]==[(1,720,1250),(2,168,300),(3,72,140),(4,24,50),(5,8,22)]
     Path(work + "/admin/LocalPremiumShop.as").write_text(Path("scripts/LocalPremiumShop.as").read_text(encoding="utf-8").replace("__PREMIUM_PACKAGES__",json.dumps(premium,separators=(",",":"))),encoding="utf-8")
     mech_observations=json.loads(Path("data/shop_mech_observations.json").read_text(encoding="utf-8"))["mechs"]
-    assert len(mech_observations)==9 and sum(len(r["cards"]) for r in mech_observations)==127
+    assert [len(r["cards"]) for r in mech_observations]==[14,14,14,14,15,15,13,15,15]
     Path(work + "/admin/LocalMechShop.as").write_text(Path("scripts/LocalMechShop.as").read_text(encoding="utf-8").replace("__OBSERVED_MECH_SHOP__",json.dumps(mech_observations,separators=(",",":"))),encoding="utf-8")
     localRules=json.loads(Path("data/local_arena_economy.json").read_text(encoding="utf-8"))
     assert 0<localRules["daily_win_coins"]<=100 and 0<localRules["daily_win_limit"]<=10
