@@ -47,8 +47,21 @@ for i in range(9117,9123):
  assert b'\x66'+enc(i)+b'\x61'+enc(i) in save
  assert b'\x66'+enc(i)+b'\x61'+enc(i) in load
 assert code('BMDataManager','startBattleVsComputer_phase2').count(dispatch(76))==1
-# Native battle switch/spawn and team stat settlement are not replaced.
-for c,m in [('BMScreenBattle','spawnMech'),('BMScreenMissionBaseMap','battleEnded'),('BMPlayerProfile','missionMechsAlive'),('BMPlayerProfile','getMissionLiveMechID')]:
+# Exact spawn patch: only use the scoped campaign recognition getter;
+# the native slot assignment, Raid check and every other opcode remain intact.
+spawn=original('BMScreenBattle','spawnMech')
+prefix=b'\x60'+enc(admin)+b'\x63\x08'
+old_receiver=b'\x60'+enc(1294)+b'\x66'+enc(17615)
+new_receiver=b'\x62\x08\x02'+b'\x66'+enc(17615)
+assert spawn.count(old_receiver)==1 and len(old_receiver)==len(new_receiver)
+assert code('BMScreenBattle','spawnMech')==spawn[:2]+prefix+spawn[2:].replace(old_receiver,new_receiver,1)
+ui=Path('scripts/fix_admin_ui.py').read_text()
+assert 'public static function get isCampaign():Boolean' in ui and 'if(nativeResolver.isCampaign)return true;' in ui
+assert 'return LocalCampaignTeam.isMissionBattle(' in ui
+assert 'public static function isMissionBattle(dm:Object):Boolean' in s
+assert 'dm.battleType!="mission"||dm.myProfile.missionID<=0||dm.raidData.isRaidInProgress()' in s
+assert 'return n>1&&n==dm.battleMechsPerPlayer;' in s
+for c,m in [('BMScreenMissionBaseMap','battleEnded'),('BMPlayerProfile','missionMechsAlive'),('BMPlayerProfile','getMissionLiveMechID')]:
  assert code(c,m)==original(c,m),(c,m)
 # Exact original numbered team assets exist in bundled SymbolClass table;
 # generic team symbols do not. Scope and preserve the native layout token.
