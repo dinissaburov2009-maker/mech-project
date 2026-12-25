@@ -20,3 +20,6 @@ for tag,_,data in g.read_swf(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)[2]:
  break
 else:raise AssertionError('No native game ABC')
 print('Original clan cost/capacity, local transaction and validated private ghost roster; no server transition.')
+
+assert "PASTE NAME" in s and "SAVE NAME" in s and "Clipboard.generalClipboard.getData(ClipboardFormats.TEXT_FORMAT)" in s
+rename=s[s.index("private static function saveName"):s.index("private static function close")];assert "s.name=name" in rename and "s.name=old" in rename and "p.gold" not in rename

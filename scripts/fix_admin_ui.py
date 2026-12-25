@@ -42,7 +42,7 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function continueArenaResult(screen:Object):Boolean { return LocalArenaMatch.continueResult(screen); }
     public static function upgradeLocalArenaSkill(id:uint,callback:Function):void { LocalArenaEconomy.upgrade(id,callback); }
     public static function resumeLocalCampaign(screen:Object):Boolean { return LocalCampaignResume.open(screen); }
-    public static function recordLocalCampaign(dm:Object):void { LocalCampaignResume.record(dm); }
+    public static function recordLocalCampaign(dm:Object):void { LocalBossMap.prepare(dm); LocalCampaignResume.record(dm); }
     private static const QUESTS:String""")
 
 src = once(src, '    public static function consumeQuestReward(owner:Object,row:Object):Boolean {',
@@ -78,6 +78,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalDifficultyTouch.as").write_text(Path("scripts/LocalDifficultyTouch.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalClanPanel.as").write_text(Path("scripts/LocalClanPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignResume.as").write_text(Path("scripts/LocalCampaignResume.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalBossMap.as").write_text(Path("scripts/LocalBossMap.as").read_text(encoding="utf-8"),encoding="utf-8")
     localRules=json.loads(Path("data/local_arena_economy.json").read_text(encoding="utf-8"))
     assert 0<localRules["daily_win_coins"]<=100 and 0<localRules["daily_win_limit"]<=10
     Path(work + "/admin/LocalArenaEconomy.as").write_text(Path("scripts/LocalArenaEconomy.as").read_text(encoding="utf-8").replace("__DAILY_COINS__",str(localRules["daily_win_coins"])).replace("__DAILY_LIMIT__",str(localRules["daily_win_limit"])),encoding="utf-8")
@@ -187,6 +188,12 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     start,end,header,code,rest=method('BMScreenTransitionsManager','communityClanClicked')
     assert code.startswith(b'\xd0\x30') and rest==b'\x00'
     replace_method(start,end,header,b'\xd0\x30'+dispatch(31,0)+b'\x47',rest)
+    # The original call-to-action waits for a real multiplayer game, which
+    # this offline APK deliberately never reports. Its arrow covers Clan.
+    # Leave ordinary tutorial arrows intact; omit only this online nudge.
+    start,end,header,code,rest=method('BMScreenMainMenu','refreshMultiplayerCallToActionTutorialArrow')
+    assert code.startswith(b'\xd0\x30') and rest==b'\x00'
+    replace_method(start,end,header,b'\xd0\x30\x47',rest)
     # Native clan name entry uses AIR's original input and mobile hit routing.
     start,end,header,code,rest=method('BMScreenClanCreate','createClicked')
     assert code.startswith(b'\xd0\x30') and rest==b'\x00'

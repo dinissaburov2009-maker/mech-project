@@ -6,6 +6,8 @@ import flash.events.MouseEvent;
 import flash.events.Event;
 import flash.events.KeyboardEvent;
 import flash.events.SoftKeyboardEvent;
+import flash.desktop.Clipboard;
+import flash.desktop.ClipboardFormats;
 import flash.text.TextField;
 import flash.text.TextFieldType;
 import flash.text.TextFormat;
@@ -24,6 +26,7 @@ public class LocalClanPanel {
     private static var picker:TextField;
     private static var index:int=-1;
     private static var page:int=0;
+    private static var previewName:String=null;
     private static function data():Object {return Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();}
     private static function screens():Object {return Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance();}
     private static function label(s:String,x:int,y:int,w:int,h:int,size:int=16,color:uint=0xFFFFFF):TextField {
@@ -54,7 +57,7 @@ public class LocalClanPanel {
         if(LocalArenaMatch.active||!screen||!screen.parent)return;
         var dm:Object=data();
         if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||!dm.guestSharedObject||!dm.myProfile)return;
-        close();owner=screen;page=0;index=-1;
+        close();owner=screen;page=0;index=-1;previewName=null;
         if(!state(dm)){
             var sm:Object=screens();
             sm.addScreen("screenClanCreate");sm.screenClanCreate.refreshScreen();sm.screenClanCreate.txtInputName.maxChars=24;
@@ -93,6 +96,7 @@ public class LocalClanPanel {
         });
     }
     private static function render():void {
+        previewName=null;
         if(panel&&panel.parent)panel.parent.removeChild(panel);
         panel=new Sprite();panel.graphics.beginFill(0,0.87);panel.graphics.drawRect(0,0,800,500);panel.graphics.endFill();
         var box:Sprite=new Sprite();box.graphics.lineStyle(3,0x1B9ED7);box.graphics.beginFill(0x0B2137);box.graphics.drawRoundRect(35,42,730,416,10);box.graphics.endFill();panel.addChild(box);
@@ -116,6 +120,10 @@ public class LocalClanPanel {
             panel.addChild(button(">",695,316,45,function():void{pick(1);}));
             refreshPicker();
             panel.addChild(button("ADD SAVED GHOST",360,363,245,addGhost));
+            // Old AIR keyboards can retain focus. Let the owner choose any
+            // local name via explicit clipboard paste and a separate save.
+            panel.addChild(button("PASTE NAME",60,363,135,pasteName));
+            panel.addChild(button("SAVE NAME",205,363,135,saveName));
         }
         message=label("",60,408,512,37,14,0xD6E4EE);panel.addChild(message);
         panel.addChild(button("CLOSE",600,408,140,close));
@@ -163,6 +171,30 @@ public class LocalClanPanel {
             render();message.text="Added "+member.nick+" as an offline ghost.";
         }catch(err:Error){s.members=before;dm.saveGuestData("local clan roster rollback");message.text=err.message;}
     }
-    private static function close():void {if(panel&&panel.parent)panel.parent.removeChild(panel);panel=null;owner=null;message=null;picker=null;}
+    private static function validName(name:String):Boolean {
+        return name.length>=3&&name.length<=24&&!/[\x00-\x1f<>&]/.test(name);
+    }
+    private static function pasteName():void {
+        previewName=null;
+        try {
+            var value:* = Clipboard.generalClipboard.getData(ClipboardFormats.TEXT_FORMAT);
+            if(!(value is String))throw Error("Copy a clan name from another app first.");
+            var name:String=String(value).replace(/^\s+|\s+$/g,"");
+            if(!validName(name))throw Error("Copy a valid 3–24 character clan name.");
+            previewName=name;message.text="New local name: "+name+". Tap SAVE NAME.";
+        }catch(e:Error){message.text=e.message;}
+    }
+    private static function saveName():void {
+        var dm:Object=data(),s:Object=state(dm);
+        if(!s||!previewName||!validName(previewName)){message.text="Use PASTE NAME first.";return;}
+        var old:String=String(s.name),name:String=previewName;
+        if(old==name){previewName=null;message.text="Name is already saved.";return;}
+        try {
+            s.name=name;dm.saveGuestData("local clan rename");
+            if(dm.guestSharedObject.flush()!="flushed")throw Error("Clan storage unavailable");
+            previewName=null;render();message.text="Local clan name saved. No gold spent.";
+        }catch(e:Error){s.name=old;dm.saveGuestData("local clan rename rollback");message.text=e.message;}
+    }
+    private static function close():void {if(panel&&panel.parent)panel.parent.removeChild(panel);panel=null;owner=null;message=null;picker=null;previewName=null;}
 }
 }
