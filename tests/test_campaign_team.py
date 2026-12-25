@@ -74,3 +74,41 @@ orig=original('BMExternalAssetsManager','getAsset')
 assert code('BMExternalAssetsManager','getAsset')==orig[:2]+pre+orig[2:]
 assert code('BMScreenMissionBaseMap','createMapObject')==original('BMScreenMissionBaseMap','createMapObject')
 print('Multi-campaign: guest-only 2/3 native map entry, per-slot stats/weight, durable fuel transaction, six progress maps, complete team save/restore, native switch/settlement retained.')
+
+# Visual-source-backed 3v3 third-slot approximation. Only ordinary local
+# mech encounters are affected; no claim about exact first/second rosters.
+assert 'sourceSlot:int=1' in s and 'sourceSlot<1||sourceSlot>=slot' in s
+assert 'if(pi.equipped!=sourceSlot)continue;' in s
+assert 'if(dm.myProfile.currentStoryID!=3||slot!=3)return false;' in s
+assert 'if(dm.battleSubType!="mech")return copyExtra(dm,id,slot);' in s
+assert 'if(!loc||loc.bossID' in s
+assert 'return copyExtra(dm,id,slot,sourceSlot)||copyExtra(dm,id,slot,3-sourceSlot);' in s
+assert 'return (chapter==3&&(main?(number==5||number==7):number==1))||' in s
+assert '(chapter==4&&(main?number==6:number==3))||' in s
+assert '(chapter==5&&!main&&number==2);' in s
+# Resolve the six guide exceptions against the original native chapter/side
+# display numbering (not global slot or arbitrary name offsets).
+import re
+from collections import Counter
+manager=Path('extracted/bmmClientCC/scripts/net/battleMechsMulti/managers/singlePlayer/BMSinglePlayerManager.as').read_text(encoding='utf-8')
+world=manager.split('_loc2_.push(["RAMBOY"',1)[1]
+world=world.split('private function createWorldMapMissionLocationData',1)[0]
+counts=Counter()
+observed=set()
+exception_bosses=set()
+expected={(3,True,5),(3,True,7),(3,False,1),(4,True,6),(4,False,3),(5,False,2)}
+chapter=1
+for line in world.splitlines():
+    m=re.match(r'\s*_loc5_ = (\d+);',line)
+    if m:chapter=int(m[1])
+    match=re.search(r'this\.createWorldMapMissionLocationData\((.*?)\);',line)
+    if not match:continue
+    args=match[1].split(',')
+    main=len(args)<4 or args[3].strip()=='true'
+    counts[chapter,main]+=1
+    key=(chapter,main,counts[chapter,main])
+    if key in expected:
+        if 'SUB_TYPE_MISSION_BOSS' in line: exception_bosses.add(key)
+        observed.add(key)
+assert observed==expected and exception_bosses=={(3,True,7)}
+print('3v3 third-slot evidence: six documented exceptions resolve (one boss, left untouched); validated source-slot copying is scoped to new local mech encounters.')
