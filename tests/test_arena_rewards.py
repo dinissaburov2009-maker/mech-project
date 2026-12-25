@@ -49,3 +49,16 @@ assert 'coinAward>0?"BMScreenBattleResultPremiumWithArenaCoins":"BMScreenBattleR
 assert 'Bonus videos and premium purchases are unavailable offline' in m
 assert 'if(rankedResult&&premiumResult(r))' in m and 'r.mcRegularPrizePanel.btnSkip' in m
 print('Original two-panel ranked reward screen, native skip and single reward transaction; offline ad/premium purchase blocked.')
+
+# Native mobile result/ladder input works even when the frame router consumes
+# nested button events, and closed results go through one native cleanup.
+assert b'\x60'+g.enc(admin)+b'\x24\x56\xd0\x4f'+g.enc(admin+2)+b'\x02\x47' in code('BMScreenBattleResultPremium','refreshScreen')
+q,=[i for i,v in names.items() if v[2]=='localArenaCloseSettled']
+assert code('BMScreenBattle','closeScreenSuccess').startswith(b'\xd0\x30\x60'+g.enc(admin)+b'\xd0\x46'+g.enc(q)+b'\x01\x12\x01\x00\x00\x47')
+assert 'exitArea.hitTestPoint(x,y,false)' in m and 'if(id==match&&screen===exitScreen&&kind==exitKind&&exitHit(x,y))exitAction();' in m
+assert 'phase!="settled"||closing||sm.screenBattleResult!==exitScreen' in m and 'detachExitInput();screen.closeClicked()' in m
+assert 'if(called||phase!="settled"||id!=match)return;' in m and 'screen.cleanBattle(false)' in m
+assert 'if(closeTransitionStarted)return true;' in m
+assert 'dm.myProfile.missionID>0&&!dm.raidData.isRaidInProgress()' in m and 'TUTORIAL' not in m[m.index('public static function showQuit'):m.index('// Mobile')]
+assert 'skip.enableMe()' in m and 'r.mcSkipHitArea.visible=false' in m
+print('Native Skip Bonus, rank OK, confirmed surrender cleanup and post-tutorial campaign quit routes verified; one settlement, native hit-test, timeout cleanup guard.')

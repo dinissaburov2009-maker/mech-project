@@ -129,6 +129,7 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     }
     public static function localArenaBlockBonus():Boolean {return LocalArenaMatch.blockOfflineBonus();}
     public static function localArenaHidePveControls():void {LocalArenaMatch.hidePveControls();}
+    public static function localArenaCloseSettled(screen:Object):Boolean {return LocalArenaMatch.closeSettledBattle(screen);}
 
     public static function localArenaVisualReward(r:Object):Boolean {return LocalArenaMatch.isVisualReward(r);}
     public static function localCampaignMapAssetName(library:String,name:String):String {return LocalCampaignTeam.mapAssetName(library,name);}
@@ -232,6 +233,7 @@ src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { Offlin
         if (op==81) { LocalCampaignRevive.arm(menu); return; }
         if (op==82) { LocalCampaignRevive.insufficient(menu); return; }
         if (op==84) { LocalCampaignResume.abortLocal(menu); return; }
+        if (op==86) { LocalArenaMatch.resultReady(menu); return; }
         if (op==31) { LocalClanPanel.open(Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().screenMainMenu); return; }
         if (op==32) { LocalDifficultyTouch.install(menu,p); return; }
         if (op==33) { LocalClanPanel.createNative(menu); return; }
@@ -498,6 +500,13 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     assert len(code)==298 and code.startswith(b'\xd0\x30') and rest==b'\x00'
     guard=b'\x60'+game.enc(cls)+b'\xd0\x46'+game.enc(earned)+b'\x01'+game.jump(1,0x12)+b'\x47'
     replace_method(start,end,header,code[:2]+guard+code[2:],rest)
+    start,end,header,code,rest=method('BMScreenBattle','closeScreenSuccess')
+    assert code.startswith(b'\xd0\x30') and rest==b'\x00'
+    guard=b'\x60'+game.enc(cls)+b'\xd0\x46'+game.enc(byname('localArenaCloseSettled'))+b'\x01'+game.jump(1,0x12)+b'\x47'
+    replace_method(start,end,header,code[:2]+guard+code[2:],rest)
+    start,end,header,code,rest=method('BMScreenBattleResultPremium','refreshScreen')
+    assert code.startswith(b'\xd0\x30') and code.endswith(b'\x47') and rest==b'\x00'
+    replace_method(start,end,header,code[:-1]+dispatch(86,0)+b'\x47',rest)
     # Display-only reward already credited to freePackages: avoid native grant twice.
     start,end,header,code,rest=method('BMDataManager','giveRewardPopup')
     assert code.startswith(b'\xd0\x30') and rest==b'\x00'
@@ -539,7 +548,7 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     pre=b'\x60'+game.enc(cls)+b'\x24\x18\xd0\xd1\x4f'+game.enc(cls+2)+b'\x03'
     assert code.startswith(b'\xd0\x30')
     replace_method(start,end,header,code[:2]+pre+code[2:],rest)
-    # Keep native quit confirmation and cleanup. Arena only exposes quit
+    # Keep native quit confirmation and cleanup. Local Arena and completed-tutorial campaign expose quit
     # because the underlying local engine labels its game type tutorial-PVE.
     start,end,header,code,rest=method('BMScreenBattle','enableTopInterfaceButtons')
     assert code.endswith(b'\x47')

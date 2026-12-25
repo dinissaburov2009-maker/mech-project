@@ -51,6 +51,13 @@ public class LocalArenaMatch {
     private static const SEARCH_MIN_MS:uint=8000;
     private static const SEARCH_RANGE_MS:uint=4000;
     private static const LAB_CANCEL_DIAGNOSTIC:Boolean=false;
+    private static var exitStage:Stage;
+    private static var exitScreen:Object,exitButton:Object;
+    private static var exitArea:DisplayObject;
+    private static var exitKind:String="";
+    private static var exitDown:Boolean=false;
+    private static var exitTouchID:int=-1;
+    private static var closeTransitionStarted:Boolean=false;
     private static var timer:uint;
     private static var openWatchdog:uint;
     private static var saved:Object;
@@ -642,7 +649,112 @@ public class LocalArenaMatch {
         try {var opponent:Object=dm["player"+pid+"Profile"];opponent.playerName=botName;if(ranked&&state)opponent.ladderProgress=state.progress;}catch(e:Error) {status="arena name "+e.message;}
     }
     public static function showQuit():void {
-        if(phase=="battle") {try {screens().screenBattleInterfaceTop.btnQuit.visible=true;}catch(e:Error) {}}
+        try {
+            var dm:Object=data(),top:Object=screens().screenBattleInterfaceTop;
+            if(fullCombat(dm)&&phase=="battle"){
+                top.btnQuit.visible=true;attachExitInput(top,top.btnQuit,"quit");return;
+            }
+            // Original tutorial-PVE type hides Quit unconditionally even
+            // after training. Expose the stock control for ordinary offline
+            // campaign battles only, never actual tutorial or Raid.
+            if(dm.player1PlayerID==dm.LOCAL_PLAYER_ID&&dm.battleType=="mission"&&
+               dm.myProfile.missionID>0&&!dm.raidData.isRaidInProgress()&&
+               !Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive())
+                top.btnQuit.visible=true;
+        }catch(e:Error){trace("Local quit button",e.message);}
+    }
+    // Mobile's display-list router can consume the stock nested result
+    // controls' HIT events. Capture only the actual visible native button's
+    // global bounds; defer release so native handlers may run first.
+    private static function exitHit(x:Number,y:Number):Boolean {
+        try {
+            if(!exitScreen||!exitButton||!exitArea||!exitArea.stage||!exitScreen.parent||!exitScreen.visible||!exitButton.visible)return false;
+            var sm:Object=screens(),C:Object=screenClass();
+            if(sm.screenBlack.isActive())return false;
+            if(sm.isScreenOpened(C.SCR_CONFIRMATION)&&sm.screenConfirmation.visible)return false;
+            if(sm.isScreenOpened(C.SCR_YES_NO_POPUP)&&sm.screenYesNoPopup.visible)return false;
+            if(sm.isScreenOpened(C.SCR_DISPLAY_REWARD)&&sm.screenDisplayReward.visible)return false;
+            if(exitKind=="quit"){
+                if(phase!="battle"||!fullCombat(data())||sm.screenBattleInterfaceTop!==exitScreen)return false;
+            }else if(exitKind=="reward"){
+                if(phase!="settled"||closing||sm.screenBattleResult!==exitScreen||!sm.isScreenOpened(C.SCR_BATTLE_RESULT))return false;
+            }else if(exitKind=="rank"){
+                if(phase!="settled"||!closing||sm.screenLadderStatus!==exitScreen||!sm.isScreenOpened(C.SCR_LADDER_STATUS))return false;
+            }else return false;
+            return exitButton.buttonCore.isButtonEnabled()&&exitArea.hitTestPoint(x,y,false);
+        }catch(e:Error){return false;}
+        return false;
+    }
+    private static function exitAction():void {
+        var sm:Object=screens(),kind:String=exitKind,screen:Object=exitScreen;
+        if(!screen)return;
+        if(kind=="quit"&&phase=="battle"&&sm.screenBattleInterfaceTop===screen)sm.screenBattle.quitClicked();
+        else if(kind=="reward"&&phase=="settled"&&!closing&&sm.screenBattleResult===screen)continueResult(screen);
+        else if(kind=="rank"&&phase=="settled"&&closing&&sm.screenLadderStatus===screen){
+            detachExitInput();screen.closeClicked();
+        }
+    }
+    private static function deferExit(x:Number,y:Number):void {
+        var match:uint=id,screen:Object=exitScreen,kind:String=exitKind;
+        setTimeout(function():void{if(id==match&&screen===exitScreen&&kind==exitKind&&exitHit(x,y))exitAction();},0);
+    }
+    private static function exitMouseDown(e:MouseEvent):void {exitDown=exitHit(e.stageX,e.stageY);}
+    private static function exitMouseUp(e:MouseEvent):void {var armed:Boolean=exitDown;exitDown=false;if(armed&&exitHit(e.stageX,e.stageY))deferExit(e.stageX,e.stageY);}
+    private static function exitClick(e:MouseEvent):void {if(exitHit(e.stageX,e.stageY)){e.stopImmediatePropagation();exitAction();}}
+    private static function exitTouchBegin(e:TouchEvent):void {if(exitHit(e.stageX,e.stageY))exitTouchID=e.touchPointID;}
+    private static function exitTouchEnd(e:TouchEvent):void {if(exitTouchID==e.touchPointID){exitTouchID=-1;if(exitHit(e.stageX,e.stageY))deferExit(e.stageX,e.stageY);}}
+    private static function exitTouchTap(e:TouchEvent):void {if(exitHit(e.stageX,e.stageY)){e.stopImmediatePropagation();exitAction();}}
+    private static function exitRemoved(e:Event):void {if(e.target===exitScreen)detachExitInput();}
+    private static function attachExitInput(screen:Object,button:Object,kind:String):void {
+        if(!screen||!button||!screen.stage)return;
+        if(exitScreen===screen&&exitButton===button&&exitKind==kind)return;
+        detachExitInput();
+        exitScreen=screen;exitButton=button;exitKind=kind;exitStage=screen.stage as Stage;
+        try{exitArea=button.mouseHitArea as DisplayObject;}catch(areaError:Error){}
+        if(!exitArea)exitArea=button as DisplayObject;
+        if(!exitStage||!exitArea){detachExitInput();return;}
+        for each(var capture:Boolean in [true,false]){
+            exitStage.addEventListener(MouseEvent.MOUSE_DOWN,exitMouseDown,capture,10000,true);
+            exitStage.addEventListener(MouseEvent.MOUSE_UP,exitMouseUp,capture,10000,true);
+            exitStage.addEventListener(MouseEvent.CLICK,exitClick,capture,10000,true);
+            exitStage.addEventListener(TouchEvent.TOUCH_BEGIN,exitTouchBegin,capture,10000,true);
+            exitStage.addEventListener(TouchEvent.TOUCH_END,exitTouchEnd,capture,10000,true);
+            exitStage.addEventListener(TouchEvent.TOUCH_TAP,exitTouchTap,capture,10000,true);
+        }
+        screen.addEventListener(Event.REMOVED_FROM_STAGE,exitRemoved,false,0,true);
+    }
+    private static function detachExitInput():void {
+        if(exitStage)for each(var capture:Boolean in [true,false]){
+            exitStage.removeEventListener(MouseEvent.MOUSE_DOWN,exitMouseDown,capture);
+            exitStage.removeEventListener(MouseEvent.MOUSE_UP,exitMouseUp,capture);
+            exitStage.removeEventListener(MouseEvent.CLICK,exitClick,capture);
+            exitStage.removeEventListener(TouchEvent.TOUCH_BEGIN,exitTouchBegin,capture);
+            exitStage.removeEventListener(TouchEvent.TOUCH_END,exitTouchEnd,capture);
+            exitStage.removeEventListener(TouchEvent.TOUCH_TAP,exitTouchTap,capture);
+        }
+        if(exitScreen)exitScreen.removeEventListener(Event.REMOVED_FROM_STAGE,exitRemoved);
+        exitStage=null;exitScreen=null;exitButton=null;exitArea=null;exitKind="";exitDown=false;exitTouchID=-1;
+    }
+    // Keep the native battle cleanup and its local lobby hook. If the
+    // original screen transition never calls back, hand over exactly once.
+    public static function closeSettledBattle(screen:Object):Boolean {
+        if(phase!="settled"||raidPractice||screens().screenBattle!==screen)return false;
+        if(closeTransitionStarted)return true;
+        closeTransitionStarted=true;detachExitInput();
+        var sm:Object=screens(),match:uint=id,called:Boolean=false;
+        var clean:Function=function():void {
+            if(called||phase!="settled"||id!=match)return;
+            called=true;
+            try{screen.cleanBattle(false);}
+            catch(e:Error){status="Arena cleanup: "+e.message;sm.screenBlack.unBlockOpeningScreen();sm.screenConfirmation.displayCustomMessage("Battle rewards are saved. Reopen the game if the lobby does not return.");}
+        };
+        try {
+            sm.removeScreen("screenConfirmation");
+            if(!sm.screenBlack.isActive())sm.screenBlack.activateBlackScreen(clean,true,true,null,0);
+            else {sm.screenBlack.unBlockOpeningScreen();setTimeout(clean,1);}
+            setTimeout(function():void{if(!called&&phase=="settled"&&id==match){sm.screenBlack.unBlockOpeningScreen();clean();}},12000);
+        }catch(e:Error){setTimeout(clean,1);}
+        return true;
     }
     private static function finishState(result:String):Boolean {
         if(phase=="settled")return true;
@@ -700,7 +812,7 @@ public class LocalArenaMatch {
         if(root.profile.gold!=p.gold || root.profile.XP!=p.XP || root.profile.freePackages!=p.getFreePackagesString())throw Error("Arena reward save mismatch");
         // Later native cleanup calls restore; retain committed economy fields.
         saved=capture(p);
-        phase="settled";LocalBattleRecovery.stop();
+        phase="settled";LocalBattleRecovery.stop();detachExitInput();closeTransitionStarted=false;
         }catch(e:Error){
             root.mechLocalArena=state=snapshot;
             for(var key:String in before)p[key]=before[key];
@@ -733,6 +845,14 @@ public class LocalArenaMatch {
     // Native result screen refresh runs after the original TextHolder titles
     // are populated and before the prize animation. Do not rely on wall-clock
     // timeouts (slow AIR may attach this card later).
+    public static function resultReady(r:Object):void {
+        if(phase!="settled"||closing||!r||!r.parent||screens().screenBattleResult!==r)return;
+        if(rankedResult&&premiumResult(r)){
+            attachExitInput(r,r.mcRegularPrizePanel.btnSkip,"reward");
+            var match:uint=id;
+            setTimeout(function():void{if(id==match&&screens().screenBattleResult===r)restoreNativeContinue();},8000);
+        }
+    }
     public static function decorateRankedResult(r:Object):void {
         if(!rankedResult||closing||!r||premiumResult(r))return;
         // Original PvP result title localization; leave the stock tip.
@@ -746,12 +866,12 @@ public class LocalArenaMatch {
             // Keep the original result artwork, subtitle, tip area and
             // animated native continue button; the patched doContinue routes
             // back to the local lobby without a server round trip.
-            if(rankedResult){if(premiumResult(r))return;decorateRankedResult(r);}
+            if(rankedResult){if(premiumResult(r)){attachExitInput(r,r.mcRegularPrizePanel.btnSkip,"reward");return;}decorateRankedResult(r);}
             else {
                 r.mcSubTitle.text=raidPractice?"RAID PRACTICE":"GHOST PRACTICE";
                 try{r.mcTip.text="Practice only • No ranked or coin rewards";}catch(tipError:Error){}
             }
-            try{r.continueBtn.visible=true;}catch(btnError:Error){}
+            try{r.continueBtn.visible=true;attachExitInput(r,r.continueBtn,"reward");}catch(btnError:Error){}
             try{if(r.nextMissionBtn)r.nextMissionBtn.visible=false;}catch(nextError:Error){}
             try{if(r.worldMapBtn)r.worldMapBtn.visible=false;}catch(mapError:Error){}
 
@@ -770,8 +890,11 @@ public class LocalArenaMatch {
             // mouse fallback for AIR's mobile dispatch.
             if(rankedResult&&premiumResult(r)){
                 var skip:Object=r.mcRegularPrizePanel.btnSkip;
-                if(skip&&skip.visible&&skip.scaleX>0.95&&skip.alpha>0.9){
+                if(skip){
+                    skip.visible=true;skip.alpha=1;skip.scaleX=1;skip.scaleY=1;skip.enableMe();skip.mouseEnabled=true;
+                    r.mcSkipHitArea.visible=false;
                     skip.addEventListener(MouseEvent.CLICK,onNativeContinue,false,0,true);
+                    attachExitInput(r,skip,"reward");
                 }
                 return;
             }
@@ -781,7 +904,7 @@ public class LocalArenaMatch {
             b.text="CONTINUE";b.enableMe();
             b.mouseEnabled=true;
             if(b.parent)b.parent.setChildIndex(b,b.parent.numChildren-1);
-            b.addEventListener(MouseEvent.CLICK,onNativeContinue,false,0,true);
+            b.addEventListener(MouseEvent.CLICK,onNativeContinue,false,0,true);attachExitInput(r,b,"reward");
             try{r.mcTip.alpha=1;r.mcTip.visible=true;}catch(e2:Error){}
         }catch(e:Error){status="arena native continue "+e.message;}
     }
@@ -790,7 +913,7 @@ public class LocalArenaMatch {
     }
     public static function continueResult(screen:Object):Boolean {
         if(phase!="settled")return false;
-        if(closing)return true;closing=true;
+        if(closing)return true;closing=true;detachExitInput();
         var sm:Object=screens(),C:Object=getDefinitionByName(PKG+"BMScreensManager");
         try {
             // Exactly the stock PvP victory/defeat ceremony. Its own OK
@@ -800,7 +923,15 @@ public class LocalArenaMatch {
                 p.lastLadderProgress=rankBefore;p.ladderProgress=state.progress;
                 sm.addScreen(C.SCR_LADDER_STATUS);
                 sm.screenLadderStatus.refreshScreen();
+                var rankScreen:Object=sm.screenLadderStatus;
                 if(screen && screen.parent)screen.removeMe();
+                attachExitInput(rankScreen,rankScreen.btnClose,"rank");
+                var match:uint=id;
+                setTimeout(function():void{
+                    if(id!=match||phase!="settled"||!closing||closeTransitionStarted||sm.screenLadderStatus!==rankScreen||!rankScreen.parent)return;
+                    var b:Object=rankScreen.btnClose;
+                    if(b){b.visible=true;b.alpha=1;b.scaleX=1;b.scaleY=1;b.enableMe();b.mouseEnabled=true;attachExitInput(rankScreen,b,"rank");}
+                },8000);
                 return true;
             }
             sm.screenBattle.closeScreen();if(screen && screen.parent)screen.removeMe();
@@ -818,7 +949,7 @@ public class LocalArenaMatch {
         restore(dm.myProfile);dm.myProfile.ladderProgress=state.progress;LocalArenaEconomy.sync(dm);dm.saveGuestData("local arena return");flush(dm);
         var wasRaid:Boolean=raidPractice;
         if(teamCount>1)dm.battleMechsPerPlayer=1;
-        detachSearchInput();
+        detachSearchInput();detachExitInput();closeTransitionStarted=false;
         phase="";id=0;parts=null;teamParts=null;ownPickSlots=null;enemyPickSlots=null;teamCount=1;transitionPractice=false;pendingBattleStart=null;pending=null;saved=null;prepared=false;ranked=true;raidPractice=false;ghostNick=null;closing=false;searchVS=null;nativeVSOpening=false;
         if(wasRaid)screens().screenTransitionsManager.mainMenu(true);
         else screens().screenTransitionsManager.multiplayerLadderClicked(true,false);

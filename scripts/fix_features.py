@@ -144,6 +144,12 @@ def patch(abc):
     for key, expected in weights.items():
         if general.get(key) != expected or (key != 'weightMax' and settings.get(key) != expected):
             raise ValueError('Review captured weight rule: ' + key)
+    # The real outer parser overwrites the client's provisional 0.5 with
+    # the captured numeric zero. Without this, Normal first clears scale
+    # up to half of the player's mech PR even in early chapters.
+    ratio = 'minimalCampaignOpponentPowerRatingRatio'
+    if general.get(ratio) != 0 or isinstance(general.get(ratio), bool):
+        raise ValueError('Review captured campaign opponent PR ratio')
     # Official campaign changes to server-side battles at level 150.
     # This project has no server: keep the original local battle path at every
     # supported player level, without changing raid/clan requirements.
@@ -153,7 +159,7 @@ def patch(abc):
     requirements['minXPLevelForCampaign']=2147483647
     settings['pveOnServerRequirements']=json.dumps(requirements,separators=(',',':'))
     loader, argc = loader_method()
-    labels = ['pointers', 'general', 'weights', 'ranks', 'gacha', 'tokens', 'quests', 'base', 'raid', 'bosses', 'start']
+    labels = ['pointers', 'general', 'weights', 'campaignScaling', 'ranks', 'gacha', 'tokens', 'quests', 'base', 'raid', 'bosses', 'start']
     texts = {'data': json.dumps(data, separators=(',', ':')),
              'settings': json.dumps(settings, separators=(',', ':')),
              'levels': json.dumps(server_levels(), separators=(',', ':'))}
@@ -212,6 +218,9 @@ def patch(abc):
     # continueGetInitialDataAfterItemLoad; do not bypass the weight/level/HP checks.
     g.step('weights', b''.join(data_m + field('general') + b'\x66' + mn(GET, key, socket)
                               + b'\x74\x61' + mn(SET, key, socket) for key in weights))
+    # Match the native Number assignment, including zero as a valid value.
+    g.step('campaignScaling', data_m + field('general') + b'\x66' + mn(GET, ratio, socket)
+           + b'\x75\x61' + mn(SET, ratio, socket))
     # The original outer initial-data parser (not setGeneralParameters)
     # assigns the complete ladder table and computes its base/max/star
     # indices. Local mode intentionally bypasses the rest of that online
