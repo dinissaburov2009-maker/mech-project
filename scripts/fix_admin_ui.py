@@ -74,6 +74,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/OfflineRaid.as").write_text(generate_raid(),encoding="utf-8")
     Path(work + "/admin/LocalRaidPanel.as").write_text(Path("scripts/LocalRaidPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalDifficultyTouch.as").write_text(Path("scripts/LocalDifficultyTouch.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalClanPanel.as").write_text(Path("scripts/LocalClanPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
     localRules=json.loads(Path("data/local_arena_economy.json").read_text(encoding="utf-8"))
     assert 0<localRules["daily_win_coins"]<=100 and 0<localRules["daily_win_limit"]<=10
     Path(work + "/admin/LocalArenaEconomy.as").write_text(Path("scripts/LocalArenaEconomy.as").read_text(encoding="utf-8").replace("__DAILY_COINS__",str(localRules["daily_win_coins"])).replace("__DAILY_LIMIT__",str(localRules["daily_win_limit"])),encoding="utf-8")
@@ -101,7 +102,9 @@ src = once(src, '        if (op>=11', """        if (op==15) { OfflineCatalog.in
         if (op==28) { LocalDaily.claim(menu); return; }
         if (op==29) { MechGraphics.savePreference(String(menu)); return; }
         if (op==30) { LocalRaidPanel.open(Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().screenMainMenu); return; }
+        if (op==31) { LocalClanPanel.open(Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().screenMainMenu); return; }
         if (op==32) { LocalDifficultyTouch.install(menu,p); return; }
+        if (op==33) { LocalClanPanel.createNative(menu); return; }
         if (op>=11""")
 src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     # Install before guest inventory deserialization, not on opening ADMIN.
@@ -177,6 +180,25 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     start,end,header,code,rest=method('BMScreenTransitionsManager','raidMenuClicked')
     assert code.startswith(b'\xd0\x30') and rest==b'\x00'
     replace_method(start,end,header,b'\xd0\x30'+dispatch(30,0)+b'\x47',rest)
+    # Offline roster, no official clan server transition.
+    start,end,header,code,rest=method('BMScreenTransitionsManager','communityClanClicked')
+    assert code.startswith(b'\xd0\x30') and rest==b'\x00'
+    replace_method(start,end,header,b'\xd0\x30'+dispatch(31,0)+b'\x47',rest)
+    # Native clan name entry uses AIR's original input and mobile hit routing.
+    start,end,header,code,rest=method('BMScreenClanCreate','createClicked')
+    assert code.startswith(b'\xd0\x30') and rest==b'\x00'
+    replace_method(start,end,header,b'\xd0\x30'+dispatch(33,0)+b'\x47',rest)
+    # Native mobile input routes through getTargetScreens. Clan creation is
+    # now above the hangar, not above the original online search screen.
+    start,end,header,code,rest=method('BMScreensManager','getTargetScreens')
+    assert code.startswith(b'\xd0\x30') and rest==b'\x00'
+    get=lambda n:next(i for i,v in names.items() if v[0]==7 and v[1]==1 and v[2]==n)
+    def opened(n):return b'\xd0\x60'+game.enc(get(n))+b'\x46'+game.enc(get('isScreenOpened'))+b'\x01'
+    target=b'\x60'+game.enc(get('SCR_CLAN_CREATE'))+b'\x56\x01\x48'
+    for n in ('SCR_CONFIRMATION','SCR_LOAD_EXTERNAL_LIBRARY','SCR_LOST_CONNECTION','SCR_SUPPORT_TICKET','SCR_RECONNECTING','SCR_DEBUGGER'):
+        target=opened(n)+game.jump(len(target),0x11)+target
+    target=opened('SCR_CLAN_CREATE')+game.jump(len(target),0x12)+target
+    replace_method(start,end,header,code[:2]+target+code[2:],rest)
     # Keep native difficulty selection and chapter requirements; route taps
     # on the opened panel before the world-map drag surface can consume them.
     start,end,header,code,rest=method('BMScreenMissionDifficulty','show')
