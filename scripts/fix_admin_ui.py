@@ -638,7 +638,7 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
             assert names[9083][2]=='winsVSComputer'
             counter_read=bytes.fromhex('620966fb46631e')
             assert patched.count(counter_read)==1
-            replacement=b'\\x62'+game.enc(extra)+counter_read[2:]
+            replacement=b'\x62'+game.enc(extra)+counter_read[2:]
             assert len(replacement)==len(counter_read)
             patched=patched.replace(counter_read,replacement,1)
         replace_method(start,end,header,patched,rest)
