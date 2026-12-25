@@ -120,3 +120,16 @@ assert 's.pending!=id' in arena and 's.pending=0;' in arena
 assert 's.losses++;s.streak=Math.min(0,s.streak)-1;s.progress=Math.max(1,s.progress-1);' in arena
 assert 'restore(dm.myProfile)' in match
 print("Arena combat: 4 exact native training bypasses, original fallback branches, native regular map argument and idempotent loss route verified.")
+
+# Native PvP HUD ranking and campaign-only button guard. No change of live
+# dataM.gameType or persisted campaign speed preference.
+def helper(n):
+ q,=[i for i,v in names.items() if v[2]==n]
+ return b'\x60'+g.enc(admin)+b'\x46'+g.enc(q)+b'\x00'
+assert helper('localArenaHudType') in code('BMScreenBattleInterfaceTop','refreshLevelAndRank')
+assert helper('localArenaHudListRank') in code('BMScreenBattleInterfaceTop','refreshLevelAndRank')
+for n,early in [('isAutopilotAllowed',b'\x27\x48'),('setUserAutopilotOn',b'\x47'),('setGeneralSpeedRatioAsDouble',b'\x47')]:
+ assert code('BMDataManager',n).startswith(b'\xd0\x30'+helper('localArenaFullCombat')+g.jump(len(early),0x12)+early)
+assert 'opponent.ladderProgress=state.progress' in match
+assert 'dm.setGeneralSpeedRatioAsNormal(false)' in match and 'top.btnOptions.visible=false' in match
+print('Stock arena ranks under both avatars; no speed/autoplay/pause controls, campaign preferences intact.')

@@ -32,3 +32,20 @@ for tag,_,data in g.read_swf(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)[2]:
  break
 else:raise AssertionError('No native game ABC')
 print('Arena gold/XP/coin/MIX committed once with rank; native Mix claim=1000 and presentation-only popup guard verified.')
+
+# The original competitive two-column native prize screen uses the existing
+# regular transaction; locked video/premium affordances cannot award extra.
+def helper(n):
+ q,=[i for i,v in names.items() if v[2]==n]
+ return b'\x60'+g.enc(admin)+b'\x46'+g.enc(q)+b'\x00'
+assert helper('localArenaRewardClass') in code('BMScreenBattle','finishBattleVSComputerSuccess')
+assert code('BMScreenBattleResultBase','setPrizes').startswith(b'\xd0\x30\x60'+g.enc(admin)+b'\xd0\x46'+g.enc(earned)+b'\x01\x12\x01\x00\x00\x47')
+assert b'\x46'+g.enc(admin+11)+b'\x01' in code('BMScreenBattleResultPremium','doContinue')
+for n in ('onVideoClick','onPremiumClick'):
+ assert code('BMScreenBattleResultPremium',n).startswith(b'\xd0\x30'+helper('localArenaBlockBonus')+b'\x12\x01\x00\x00\x47')
+for n in ('initialize','doAnim'):
+ assert helper('localArenaPremiumActive') in code('BMScreenBattleResultPremium',n)
+assert 'coinAward>0?"BMScreenBattleResultPremiumWithArenaCoins":"BMScreenBattleResultPremium"' in m
+assert 'Bonus videos and premium purchases are unavailable offline' in m
+assert 'if(rankedResult&&premiumResult(r))' in m and 'r.mcRegularPrizePanel.btnSkip' in m
+print('Original two-panel ranked reward screen, native skip and single reward transaction; offline ad/premium purchase blocked.')

@@ -88,6 +88,31 @@ public class LocalArenaMatch {
             dm.gameType==2 && dm.battleType=="regular" && dm.battleSubType=="mech" &&
             dm.player1PlayerID==dm.LOCAL_PLAYER_ID && dm.player2PlayerID==dm.LOCAL_OPPONENT_ID;
     }
+    // Only the local competitive battle uses PvP HUD presentation; never
+    // change the guest gameType that owns the save and AI engine.
+    public static function competitiveHud(dm:Object):Boolean {return ranked && fullCombat(dm);}
+    public static function resultClass():Class {
+        var prefix:String="net.battleMechsMulti.screens.battleResult.";
+        return getDefinitionByName(prefix+(rankedResult?(coinAward>0?"BMScreenBattleResultPremiumWithArenaCoins":"BMScreenBattleResultPremium"):"BMScreenBattleResult")) as Class;
+    }
+    private static function premiumResult(r:Object):Boolean {
+        var C:Class=getDefinitionByName("net.battleMechsMulti.screens.battleResult.BMScreenBattleResultPremium") as Class;
+        return r is C;
+    }
+    public static function blockOfflineBonus():Boolean {
+        if(!rankedResult)return false;
+        screens().screenConfirmation.displayCustomMessage("Bonus videos and premium purchases are unavailable offline. Regular rewards are saved.");
+        return true;
+    }
+    public static function hidePveControls():void {
+        var dm:Object=data();
+        if(!fullCombat(dm))return;
+        dm.userAutopilot=false;
+        dm.setGeneralSpeedRatioAsNormal(false);
+        var top:Object=screens().screenBattleInterfaceTop;
+        top.btnOptions.visible=false;top.btnOptions.disableMe();
+        top.btnPauseReplay.visible=false;top.btnPlayReplay.visible=false;
+    }
     public static function get rankedResult():Boolean { return phase=="settled" && ranked && !raidPractice && !transitionPractice; }
     private static function data():Object { return Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(); }
     private static function screens():Object { return Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance(); }
@@ -532,7 +557,7 @@ public class LocalArenaMatch {
                 if(!searchVS||!searchVS.parent||sm.screenVS!==searchVS)throw Error("Local search screen closed");
                 searchVS.btnCancel.disableMe();
             }
-            phase="starting";status="arena native start "+id;prepared=false;dm.userAutopilot=false;
+            phase="starting";status="arena native start "+id;prepared=false;dm.userAutopilot=false;if(!raidPractice)dm.setGeneralSpeedRatioAsNormal(false);
             var matchID:uint=id;
             dm.startBattleVSComputer("regular","mech",-1,-1,-1,function(ok:Boolean):void {
                 if(id!=matchID||phase!="starting")return;
@@ -614,7 +639,7 @@ public class LocalArenaMatch {
     public static function prepare(dm:Object,pid:int):void {
         if(!wantsOpponent(dm,pid,1))return;
         if(!prepared)prepareOpponent(dm,pid,1);
-        try {dm["player"+pid+"Profile"].playerName=botName;}catch(e:Error) {status="arena name "+e.message;}
+        try {var opponent:Object=dm["player"+pid+"Profile"];opponent.playerName=botName;if(ranked&&state)opponent.ladderProgress=state.progress;}catch(e:Error) {status="arena name "+e.message;}
     }
     public static function showQuit():void {
         if(phase=="battle") {try {screens().screenBattleInterfaceTop.btnQuit.visible=true;}catch(e:Error) {}}
@@ -709,7 +734,7 @@ public class LocalArenaMatch {
     // are populated and before the prize animation. Do not rely on wall-clock
     // timeouts (slow AIR may attach this card later).
     public static function decorateRankedResult(r:Object):void {
-        if(!rankedResult||closing||!r)return;
+        if(!rankedResult||closing||!r||premiumResult(r))return;
         // Original PvP result title localization; leave the stock tip.
         r.mcSubTitle.text=LocalArena.stockText("battleResult_battleRewards");
     }
@@ -721,7 +746,7 @@ public class LocalArenaMatch {
             // Keep the original result artwork, subtitle, tip area and
             // animated native continue button; the patched doContinue routes
             // back to the local lobby without a server round trip.
-            if(rankedResult)decorateRankedResult(r);
+            if(rankedResult){if(premiumResult(r))return;decorateRankedResult(r);}
             else {
                 r.mcSubTitle.text=raidPractice?"RAID PRACTICE":"GHOST PRACTICE";
                 try{r.mcTip.text="Practice only • No ranked or coin rewards";}catch(tipError:Error){}
@@ -740,6 +765,16 @@ public class LocalArenaMatch {
         try {
             var r:Object=screens().screenBattleResult;
             if(!r||!r.parent)return;
+            // Stock premium card uses Skip Bonus, not the campaign Continue.
+            // Keep its native click flow and attach one idempotent native
+            // mouse fallback for AIR's mobile dispatch.
+            if(rankedResult&&premiumResult(r)){
+                var skip:Object=r.mcRegularPrizePanel.btnSkip;
+                if(skip&&skip.visible&&skip.scaleX>0.95&&skip.alpha>0.9){
+                    skip.addEventListener(MouseEvent.CLICK,onNativeContinue,false,0,true);
+                }
+                return;
+            }
             var b:Object=r.continueBtn;
             if(!b)return;
             b.visible=true;b.alpha=1;b.scaleX=1;b.scaleY=1;

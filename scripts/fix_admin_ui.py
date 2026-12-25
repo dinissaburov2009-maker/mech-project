@@ -114,6 +114,22 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function resumeLocalCampaign(screen:Object):Boolean { return LocalCampaignResume.open(screen); }
     public static function recordLocalCampaign(dm:Object):void { LocalBossMap.prepare(dm); LocalCampaignResume.record(dm); }
     public static function localArenaEarnedPrizes(r:Object):Boolean {return LocalArenaMatch.showEarnedPrizes(r);}
+    public static function localArenaHudType():uint {
+        var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+        return LocalArenaMatch.competitiveHud(dm)?6:dm.gameType;
+    }
+    public static function localArenaHudListRank():Boolean {
+        var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+        return !LocalArenaMatch.competitiveHud(dm)&&dm.showRankingListPosition();
+    }
+    public static function localArenaRewardClass():Class {return LocalArenaMatch.resultClass();}
+    public static function localArenaPremiumActive():Boolean {
+        var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+        return !LocalArenaMatch.rankedResult&&dm.isPremiumAccountActive();
+    }
+    public static function localArenaBlockBonus():Boolean {return LocalArenaMatch.blockOfflineBonus();}
+    public static function localArenaHidePveControls():void {LocalArenaMatch.hidePveControls();}
+
     public static function localArenaVisualReward(r:Object):Boolean {return LocalArenaMatch.isVisualReward(r);}
     public static function localCampaignMapAssetName(library:String,name:String):String {return LocalCampaignTeam.mapAssetName(library,name);}
     private static const QUESTS:String""")
@@ -403,6 +419,67 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     prefix=b'\x60'+game.enc(cls)+b'\x63'+game.enc(extra)
     mapped=b'\x62'+game.enc(extra)+b'\xd1\xd3\x46'+game.enc(cls+36)+b'\x02'
     replace_method(start,end,header,code[:2]+prefix+code[2:].replace(original,game.pad(mapped,len(original))),rest)
+    # Arena HUD only: preserve the native avatar slot, rank icon, number
+    # and display geometry, substituting only its two local receiver reads.
+    def byname(n):
+        found=[i for i,v in names.items() if v[2]==n]
+        assert len(found)==1,(n,found)
+        return found[0]
+    def helper(n):
+        return b'\x60'+game.enc(cls)+b'\x46'+game.enc(byname(n))+b'\x00'
+    def cached_prefix(header,name):
+        i=header[1];header[1]+=1
+        return i,helper(name)+b'\x63'+game.enc(i)
+    def replace_read(code,old,local,count=1):
+        assert code.count(old)==count,(old.hex(),code.count(old),count)
+        new=game.pad(b'\x62'+game.enc(local),len(old))
+        return code.replace(old,new)
+    start,end,header,code,rest=method('BMScreenBattleInterfaceTop','refreshLevelAndRank')
+    assert len(code)==634 and rest==b'\x00'
+    i,prefix=cached_prefix(header,'localArenaHudType')
+    j,extra=cached_prefix(header,'localArenaHudListRank')
+    code=replace_read(code,bytes.fromhex('60852b66ab36'),i,2)
+    code=replace_read(code,bytes.fromhex('60852b46a33a00'),j)
+    replace_method(start,end,header,code[:2]+prefix+extra+code[2:],rest)
+    # No campaign-only speed/autoplay buttons or stale event access in Arena.
+    for owner,name,size,early in [
+        ('BMDataManager','isAutopilotAllowed',146,b'\x27\x48'),
+        ('BMDataManager','setUserAutopilotOn',18,b'\x47'),
+        ('BMDataManager','setGeneralSpeedRatioAsDouble',24,b'\x47')]:
+        start,end,header,code,rest=method(owner,name)
+        assert len(code)==size and rest==b'\x00'
+        guard=helper('localArenaFullCombat')+game.jump(len(early),0x12)+early
+        replace_method(start,end,header,code[:2]+guard+code[2:],rest)
+    start,end,header,code,rest=method('BMScreenBattle','initTopInterfaceButtons')
+    assert code.startswith(b'\xd0\x30') and code.endswith(b'\x47') and rest==b'\x00'
+    tail=b'\x60'+game.enc(cls)+b'\x4f'+game.enc(byname('localArenaHidePveControls'))+b'\x00'
+    replace_method(start,end,header,code[:-1]+tail+b'\x47',rest)
+    # Native original ranked/PvP prize card only. Native settlement still
+    # receives zero monetary deltas and never awards a second time.
+    start,end,header,code,rest=method('BMScreenBattle','finishBattleVSComputerSuccess')
+    assert len(code)==603 and rest==b'\x00'
+    assert names[16759][2]=='BMScreenBattleResult'
+    i,prefix=cached_prefix(header,'localArenaRewardClass')
+    code=replace_read(code,b'\x60'+game.enc(16759),i)
+    replace_method(start,end,header,code[:2]+prefix+code[2:],rest)
+    # Premium result inherits base setPrizes. Do not change any other card.
+    start,end,header,code,rest=method('BMScreenBattleResultBase','setPrizes')
+    assert len(code)==36 and rest==b'\x00'
+    guard=b'\x60'+game.enc(cls)+b'\xd0\x46'+game.enc(byname('localArenaEarnedPrizes'))+b'\x01'+game.jump(1,0x12)+b'\x47'
+    replace_method(start,end,header,code[:2]+guard+code[2:],rest)
+    # Keep the original two-column preview but never offer real ad or
+    # premium purchase on this offline path. Actual payout remains regular.
+    for name in ('initialize','doAnim'):
+        start,end,header,code,rest=method('BMScreenBattleResultPremium',name)
+        assert rest==b'\x00' and code.startswith(b'\xd0\x30')
+        i,prefix=cached_prefix(header,'localArenaPremiumActive')
+        code=replace_read(code,bytes.fromhex('60852b468f3b00'),i)
+        replace_method(start,end,header,code[:2]+prefix+code[2:],rest)
+    for name in ('onVideoClick','onPremiumClick'):
+        start,end,header,code,rest=method('BMScreenBattleResultPremium',name)
+        assert rest==b'\x00' and code.startswith(b'\xd0\x30')
+        guard=helper('localArenaBlockBonus')+game.jump(1,0x12)+b'\x47'
+        replace_method(start,end,header,code[:2]+guard+code[2:],rest)
     # Keep refreshTip entirely original/localized; no custom search prose.
     # Inject a UI-only native reward payload (recursion guard in helper).
     earned, = [i for i,v in names.items() if v[2]=='localArenaEarnedPrizes']
@@ -849,6 +926,7 @@ rewrite('BMDataManager','battle_afterBattleFunctions',lambda code:code[:2]+ret+c
 assert names[admin+11][2]=='continueArenaResult'
 continue_local=b'\x60'+game.enc(admin)+b'\xd0\x46'+game.enc(admin+11)+b'\x01\x12\x01\x00\x00\x47'
 rewrite('BMScreenBattleResult','doContinue',lambda code:code[:2]+continue_local+code[2:])
+rewrite('BMScreenBattleResultPremium','doContinue',lambda code:code[:2]+continue_local+code[2:])
 assert names[admin+12][2]=='upgradeLocalArenaSkill'
 rewrite('BMPlayerSkillsManager','upgradeSkill',lambda code:b'\xd0\x30\x60'+game.enc(admin)+b'\xd1\xd2\x4f'+game.enc(admin+12)+b'\x02\x47')
 assert [names[admin+i][2] for i in [13,14]]==['resumeLocalCampaign','recordLocalCampaign']
