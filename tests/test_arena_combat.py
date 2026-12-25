@@ -54,7 +54,7 @@ for owner,method,raw,predicate,extra in [
         # damage code intact. The helper is identical outside local teams.
         counter_read=bytes.fromhex('620966fb46631e')
         assert base.count(counter_read)==1 and oldnames[9083][2]=='winsVSComputer'
-        replacement=b'\\x62'+g.enc(extra)+counter_read[2:]
+        replacement=b'\x62'+g.enc(extra)+counter_read[2:]
         assert len(replacement)==len(counter_read)
         base=base.replace(counter_read,replacement,1)
     assert base.count(anchor)==1
