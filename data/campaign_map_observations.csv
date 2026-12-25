@@ -1,4 +1,7 @@
 story,chapter,path,mission,source,source_seconds,rows,columns,start,layout,confidence
+0,1,main,1,sx6dsr4YaEE,145,3,3,8,M1_5|L1_1_3,visual_grid_capture_confirmed
+0,1,main,2,sx6dsr4YaEE,255,4,3,11,M1_2|X1_7_9|CA1_5|J1_8|L1_1_3,visual_grid_native_confirmed
+0,1,main,3,sx6dsr4YaEE,405,5,4,18,CA1_13_16|SI2_5_8|L1_1_4|M1_2|SI1_9_12|J1_14|XX_17_20|T1_3,visual_grid_native_confirmed
 1,1,side,1,NNuzNh0RHBg,80,5,5,23,M1_1_6|SI1_2_3_7_8|L1_4_5|SC1_10_15_20|CA1_12_13|SB1_16|T1_17_19,visual_inner_grid
 1,2,main,1,NNuzNh0RHBg,100,4,5,18,SI1_1_5_6_10|CA1_2_4|L1_7_9|M2_8|T2_12_14,visual_grid
 1,2,main,2,NNuzNh0RHBg,110,4,6,21,L1_1_6|CA1_2_5|SH1_3_4|SB1_9_10|M1_14_17|XX_19_20_23_24,visual_inner_grid

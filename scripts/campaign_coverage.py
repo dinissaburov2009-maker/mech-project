@@ -1,0 +1,26 @@
+"""Report original campaign location coverage without equating a visual reconstruction with exact server data."""
+import collections,csv,re,sys
+from pathlib import Path
+from campaign_map_observations import layouts
+THEMES={'MAP_THEME_DESERT':1,'MAP_THEME_FOREST':2,'MAP_THEME_SEA':3,'MAP_THEME_SNOW':4,'MAP_THEME_LAVA':5,'MAP_THEME_WASTELAND':6,'MAP_THEME_TOWER':7}
+
+def coverage():
+    native=Path('extracted/bmmClientCC/scripts/net/battleMechsMulti/managers/singlePlayer/BMSinglePlayerManager.as').read_text()
+    count=collections.Counter();locs=[]
+    for args in re.findall(r'this.createWorldMapMissionLocationData\((.*?)\);',native):
+        p=args.split(','); chapter=1 if len(p)<5 else THEMES[p[5]]; path='side' if len(p)>3 and p[3]=='false' else 'main';count[(chapter,path)]+=1
+        locs.append((chapter,path,count[(chapter,path)],'SUB_TYPE_MISSION_BOSS' in args))
+    assert len(locs)==76
+    observed=layouts(); rows=[]
+    for story in (0,1,3):
+        for chapter,path,mission,boss in locs:
+            key=f'{story}:{chapter}:{path}:{mission}'
+            confidence='exact_server_capture' if key=='0:1:main:1' else 'visual_reconstruction' if key in observed else 'missing_original_map'
+            rows.append({'story':story,'chapter':chapter,'path':path,'mission':mission,'boss':int(boss),'map_evidence':confidence,'enemy_roster_evidence':'captured_boss_profile; companions unverified' if boss else 'unverified_exact_roster','loot_probability_evidence':'unknown'})
+    assert len(rows)==228
+    return rows
+
+if __name__=='__main__':
+    rows=coverage(); groups=collections.Counter(r['map_evidence'] for r in rows)
+    print(dict(groups),file=sys.stderr)
+    writer=csv.DictWriter(sys.stdout,fieldnames=rows[0].keys());writer.writeheader();writer.writerows(rows)

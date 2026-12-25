@@ -59,11 +59,16 @@ public class LocalCampaignTeam {
     public static function prepareSoloMap(dm:Object):void {
         try {
             var p:Object=dm.myProfile;
-            if(!guest(dm)||tutorial()||p.currentStoryID!=0||p.currentMissionSlot<=2||dm.raidData.isRaidInProgress()||
+            if(!guest(dm)||tutorial()||p.currentStoryID!=0||dm.raidData.isRaidInProgress()||
                p.missionID!=p.currentMissionSlot+1||!p.mission_layout||p.mission_progress.length||p.mission_playerPosition!=p.mission_startingPosition)return;
             var loc:Object=dm.singlePlayerM.getSpecificMissionDB(0,p.currentMissionSlot);
             if(!loc||loc.type!=1||loc.subType==3)return;
-            var layout:Object=chooseLayout(0,loc,dm.singlePlayerM.missionLayouts_regular[loc.difficulty]);
+            // The real tutorial is never altered. For post-tutorial replays
+            // of the first three Normal maps use the visual-confirmed native
+            // geometry and typed physical enemy art (first map also captured).
+            var layout:Object;
+            if(p.currentMissionSlot<=2){if(p.currentMissionMode!=0)return;layout=observedLayout(0,loc);}
+            else layout=chooseLayout(0,loc,dm.singlePlayerM.missionLayouts_regular[loc.difficulty]);
             if(!layout)return;
             p.mission_rows=layout.rows;p.mission_columns=layout.columns;p.mission_layout=layout.layout;
             p.mission_startingPosition=layout.startLocation;p.mission_playerPosition=layout.startLocation;

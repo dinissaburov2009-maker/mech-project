@@ -9,7 +9,7 @@ assert all(r["source"]=="NNuzNh0RHBg" and int(r["damage_type"]) in (1,2,3) and i
 team=Path("scripts/LocalCampaignTeam.as").read_text();opp=Path("scripts/OfflineOpponents.as").read_text()
 assert 'if(!loc||loc.bossID||loc.subType!=1)return 0;' in team
 sys.path.insert(0,str(Path('scripts').resolve()));from campaign_map_observations import layouts
-registry=layouts();assert len(registry)==36 and sum(k.startswith("1:") for k in registry)==21 and sum(k.startswith("3:") for k in registry)==15
+registry=layouts();assert len(registry)==39 and sum(k.startswith("0:") for k in registry)==3 and sum(k.startswith("1:") for k in registry)==21 and sum(k.startswith("3:") for k in registry)==15
 known=registry['1:5:main:5'];r,c,start=known['rows'],known['columns'],known['startLocation'];layout=known['layout'];assert (r,c,start)==(7,9,59)
 groups={x[0]:list(map(int,x[1:])) for x in (v.split("_") for v in layout.split("|"))}
 assert len(groups["SI1"])==24 and set(groups)=={"SI1","T2","M2","L1"}
@@ -28,7 +28,7 @@ for args in re.findall(r'this.createWorldMapMissionLocationData\((.*?)\);',manag
         theme=p[5]; chapter={'MAP_THEME_DESERT':1,'MAP_THEME_FOREST':2,'MAP_THEME_SEA':3,'MAP_THEME_SNOW':4,'MAP_THEME_LAVA':5,'MAP_THEME_WASTELAND':6,'MAP_THEME_TOWER':7}.get(theme)
     if chapter is None:continue
     path='side' if len(p)>3 and p[3]=='false' else 'main';counts[(chapter,path)]+=1
-    for story in (1,3):native[f'{story}:{chapter}:{path}:{counts[(chapter,path)]}']='SUB_TYPE_MISSION_BOSS' in args
+    for story in (0,1,3):native[f'{story}:{chapter}:{path}:{counts[(chapter,path)]}']='SUB_TYPE_MISSION_BOSS' in args
 assert all(k in native and not native[k] for k in registry)
 assert 'OBSERVED_LAYOUTS.hasOwnProperty(key)' in team and 'return layouts[(uint(loc.campaignID)+31*story+7*uint(loc.chapterID))%layouts.length];' in team
 assert 'Math.random()*layouts.length' not in team
@@ -53,4 +53,4 @@ for tag,_,data in g.read_swf(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)[2]:
  assert all(k in strings and v["layout"] in strings for k,v in registry.items())
  break
 else:raise AssertionError("Missing compiled campaign evidence")
-print("38 mission elements; 36 mission-specific visually reconstructed maps, stable native fallback; captured reward corroboration; no saved map rewrite.")
+print("38 mission elements; 39 mission-specific visually reconstructed maps, stable native fallback; captured reward corroboration; no saved map rewrite.")
