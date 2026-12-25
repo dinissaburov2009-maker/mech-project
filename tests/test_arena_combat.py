@@ -81,6 +81,7 @@ getter=ui.split('public static function get winsVSComputer():uint',1)[1].split('
 for token in ['wins<5','dm.player1PlayerID==dm.LOCAL_PLAYER_ID','dm.battleType=="mission"',
               '!dm.raidData.isRaidInProgress()','!Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive()',
               'p.currentStoryID==1&&dm.battleMechsPerPlayer==2','p.currentStoryID==3&&dm.battleMechsPerPlayer==3',
+              'p.currentStoryID==0&&p.level>4&&p.currentMissionSlot>2&&dm.battleMechsPerPlayer==1',
               'return 5;','return wins;']:
     assert token in getter
 assert 'p.winsVSComputer=' not in getter

@@ -59,7 +59,7 @@ src = once(src, '    private static const QUESTS:String', """    public static f
         return LocalArenaMatch.fullCombat(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance());
     }
     // The original first-five-win HP overrides are training-era values. A
-    // post-tutorial local team can be unlocked without those wins (e.g. ADMIN).
+    // post-tutorial local team or high-level 1v1 replay can lack those wins (e.g. ADMIN).
     // Only the switch's read is normalized; the actual profile, mission damage
     // reduction, native difficulty multiplier and every other mode stay intact.
     // Only the three active-mech selection/view call sites read this getter. The global native resolver remains
@@ -74,7 +74,8 @@ src = once(src, '    private static const QUESTS:String', """    public static f
         var p:Object=dm.myProfile,wins:uint=uint(p.winsVSComputer);
         if(wins<5&&dm.player1PlayerID==dm.LOCAL_PLAYER_ID&&dm.battleType=="mission"&&
            !dm.raidData.isRaidInProgress()&&!Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive()&&
-           ((p.currentStoryID==1&&dm.battleMechsPerPlayer==2)||(p.currentStoryID==3&&dm.battleMechsPerPlayer==3)))return 5;
+           ((p.currentStoryID==1&&dm.battleMechsPerPlayer==2)||(p.currentStoryID==3&&dm.battleMechsPerPlayer==3)||
+            (p.currentStoryID==0&&p.level>4&&p.currentMissionSlot>2&&dm.battleMechsPerPlayer==1)))return 5;
         return wins;
     }
     public static function localArenaSkipOpponentOverride():Boolean {
