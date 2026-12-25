@@ -208,10 +208,10 @@ def patch(abc):
     pointers = mn(CALL, 'generateSingletonClassesPointers', [bg])
     g.step('pointers', b'\xd0\x4f' + pointers + b'\x00')
     g.step('general', own('doGetInitialData_setGeneralParameters', R))
-    # Restore the three captured native \x66ields normally written by
-    # continueGetInitialDa\x74\x61A\x66terItemLoad; do not bypass the weight/level/HP checks.
-    g.step('weights', b''.join(da\x74\x61_m + \x66ield('general') + b'\x66' + mn(GET, key, socket)
-                              + b'\x74\x61' + mn(SET, key, socket) \x66or key in weights))
+    # Restore the three captured native fields normally written by
+    # continueGetInitialDataAfterItemLoad; do not bypass the weight/level/HP checks.
+    g.step('weights', b''.join(data_m + field('general') + b'\x66' + mn(GET, key, socket)
+                              + b'\x74\x61' + mn(SET, key, socket) for key in weights))
     # The original outer initial-data parser (not setGeneralParameters)
     # assigns the complete ladder table and computes its base/max/star
     # indices. Local mode intentionally bypasses the rest of that online
