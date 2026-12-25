@@ -28,6 +28,7 @@ public class LocalArenaMatch {
     private static var coinAward:uint;
     public static var status:String="arena idle";
     public static function get active():Boolean { return phase!=""; }
+    public static function get battleRunning():Boolean { return phase=="battle"; }
     private static function data():Object { return Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(); }
     private static function screens():Object { return Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance(); }
     private static function screenClass():Object { return getDefinitionByName(PKG+"BMScreensManager"); }
@@ -118,7 +119,7 @@ public class LocalArenaMatch {
         }
     }
     private static function cancelSearch():void {
-        clearTimeout(timer);closeOverlay();
+        clearTimeout(timer);closeOverlay();LocalBattleRecovery.stop();
         try {if(state && id && state.pending==id) { LocalArena.settle(state,id,"cancel");flush(data()); }} catch(e:Error) {}
         phase="";id=0;parts=null;pending=null;prepared=false;saved=null;ranked=true;ghostNick=null;closing=false;
     }
@@ -142,6 +143,7 @@ public class LocalArenaMatch {
                     if(sm.isScreenOpened(C.SCR_MULTIPLAYER_LADDER))sm.removeScreen(C.SCR_MULTIPLAYER_LADDER);
                     if(sm.isScreenOpened(C.SCR_TOP_BAR))sm.removeScreen(C.SCR_TOP_BAR);
                     sm.addBattleScreens();
+                    LocalBattleRecovery.start();
                 });
                 sm.screenVS.activateScreen();
                 sm.screenVS.battleStarted(dm.playersData[dm.LOCAL_OPPONENT_ID].mechStructures[1]);
@@ -190,13 +192,14 @@ public class LocalArenaMatch {
             if(!LocalArena.settle(state,id,won?"win":"loss"))return true;
             if(won)coinAward=LocalArenaEconomy.award(state);
             if(state.history.length){state.history[state.history.length-1].opponent=botName;state.history[state.history.length-1].coins=coinAward;}
+            LocalArenaLeague.record(state,botName,won);
         } else {
             if(!LocalArena.settle(state,id,"cancel"))return true;
             if(!(state.ghostHistory is Array))state.ghostHistory=[];
             state.ghostHistory.push({id:id,nick:ghostNick,result:won?"win":"loss",at:Math.floor(new Date().time/1000)});
             if(state.ghostHistory.length>30)state.ghostHistory.shift();
         }
-        phase="settled";
+        phase="settled";LocalBattleRecovery.stop();
         restore(dm.myProfile);
         dm.myProfile.lastLadderProgress=dm.myProfile.ladderProgress;
         dm.myProfile.ladderProgress=state.progress;

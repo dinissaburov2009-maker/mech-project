@@ -84,6 +84,7 @@ public class LocalArena {
             var prior:DisplayObject=container.getChildByName(header.name);if(prior)container.removeChild(prior);
             container.addChild(header);
             LocalArenaGhostPanel.install(screen);
+            LocalArenaLeague.install(screen);
             status="native rank "+dm.getLadderRankByProgress(state.progress)+" / 126";
         } catch(e:Error) { status="arena enter "+e.message; }
     }
