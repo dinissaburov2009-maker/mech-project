@@ -3,10 +3,17 @@ from pathlib import Path
 sys.path.insert(0,str(Path('tools').resolve()));import local_campaign as g
 source=Path('scripts/LocalCampaignResume.as').read_text()
 assert 'int(p.missionID)-1' in source and 'p.getMapProgress(story,mode)[slot]' in source and 'p.getDungeonProgress' in source
-assert 'found.length==1' in source and 'if(!found.length&&completed)return null;' in source
+assert 'found.length==1' in source and 'matched&&!found.length&&terminal' in source
+assert 's=="x"||s=="v"' in source and 'saved.terminal&&discard(dm,saved,false)' in source
+assert 'displayCustomYesNoQuestion' in source and 'if(!yes||p.missionID!=id||p.mission_layout!=layout)return;' in source
+assert 'if(!explicit&&(!saved||!saved.terminal))return false;' in source
+assert 'p.clearMissionData();' in source and 'p.updateMissionProgress(saved.story,saved.slot,previous=="r"?"v":"x",saved.mode)' in source
+assert 'setTimeout(function():void' in source and source.index('sm.removeScreen("screenConfirmation");',source.index('setTimeout(')) < source.index('map.missionAborted(0,0,null)')
+assert 'mechCampaignAbort' in source and 'root.profile.missionID!=0' in source
+assert 'return LocalCampaignResume.pending(dm)!=null;' in Path('scripts/LocalArenaMatch.as').read_text()
 assert 'p.setCurrentMissionSlot(saved.slot);p.setCurrentMissionMode(saved.mode)' in source
 assert 'sm.screenMissionBaseMap.refreshScreen(false)' in source and 'sm.addScreen("screenMissionBaseMap")' in source
-assert 'createMissionLocally(' not in source and 'battleCredits' not in source and 'clearMissionData' not in source
+assert 'createMissionLocally(' not in source and 'battleCredits' not in source
 for tag,_,data in g.read_swf(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)[2]:
  if tag!=82:continue
  abc=data[data.index(b'\0',4)+1:]; names,classes,bodies=g.parse(abc)
@@ -17,6 +24,8 @@ for tag,_,data in g.read_swf(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)[2]:
   r=g.Reader(abc,bodies[classes[c][m][1]][0]);n=r.many(5)[-1];return abc[r.p:r.p+n]
  assert code('BMScreenMainMenu','onCampaignButtonHitSub').startswith(b'\xd0\x30\x60'+g.enc(admin)+b'\xd0\x46'+g.enc(admin+13)+b'\x01\x12\x01\x00\x00\x47')
  assert b'\x60'+g.enc(admin)+b'\x60'+g.enc(5509)+b'\x4f'+g.enc(admin+14)+b'\x01' in code('BMScreenMissionWorldMap','enterMission')
+ abort=code('BMScreenMissionBaseMap','abortingMission')
+ assert abort.endswith(b'\x60'+g.enc(admin)+bytes([0x24,84,0xd0])+b'\x4f'+g.enc(admin+2)+b'\x02\x47')
  break
 else:raise AssertionError('No native game ABC')
 print('Native campaign button resumes the saved map and records its original slot/mode before saving; no second fuel debit or map creation.')
