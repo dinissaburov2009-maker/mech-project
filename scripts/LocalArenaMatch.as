@@ -519,7 +519,7 @@ public class LocalArenaMatch {
     // Never enter an independent practice/ranked battle while an unfinished
     // campaign is saved; completed stale result records may be cleared.
     private static function unfinishedCampaign(dm:Object):Boolean {
-        return LocalCampaignResume.pending(dm)!=null;
+        return LocalCampaignResume.blocked(dm); // only proven terminal records can be cleared
     }
     public static function beginGhost(screen:Object,ghost:Object):void { begin(screen,ghost); }
     public static function beginRaidPractice(screen:Object,ghost:Object):void { begin(screen,ghost,true); }

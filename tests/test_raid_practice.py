@@ -30,4 +30,4 @@ for tag,_,data in g.read_swf(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)[2]:
 else:raise AssertionError('No native game ABC')
 print('Captured raid snapshot and isolated native practice dispatch, no live raid or server reward.')
 
-assert 'unfinishedCampaign(dm)' in s and 'LocalCampaignResume.pending(dm)!=null' in s
+assert 'unfinishedCampaign(dm)' in s and 'LocalCampaignResume.blocked(dm)' in s

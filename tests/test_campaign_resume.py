@@ -10,7 +10,8 @@ assert 'if(!explicit&&(!saved||!saved.terminal))return false;' in source
 assert 'p.clearMissionData();' in source and 'p.updateMissionProgress(saved.story,saved.slot,previous=="r"?"v":"x",saved.mode)' in source
 assert 'setTimeout(function():void' in source and source.index('sm.removeScreen("screenConfirmation");',source.index('setTimeout(')) < source.index('map.missionAborted(0,0,null)')
 assert 'mechCampaignAbort' in source and 'root.profile.missionID!=0' in source
-assert 'return LocalCampaignResume.pending(dm)!=null;' in Path('scripts/LocalArenaMatch.as').read_text()
+assert 'return LocalCampaignResume.blocked(dm);' in Path('scripts/LocalArenaMatch.as').read_text()
+assert 'if(!explicit&&(!saved||!saved.terminal))return false;' in source and 'if(!saved)return false;' in source
 assert 'p.setCurrentMissionSlot(saved.slot);p.setCurrentMissionMode(saved.mode)' in source
 assert 'sm.screenMissionBaseMap.refreshScreen(false)' in source and 'sm.addScreen("screenMissionBaseMap")' in source
 assert 'createMissionLocally(' not in source and 'battleCredits' not in source
