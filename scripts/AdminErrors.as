@@ -26,7 +26,7 @@
             if (made>0) pd.updateMechsWeight();
             info+="мехи "+have+"/"+max;
             if (pd.mechStructures[1]) info+=" вес "+pd.mechStructures[1].mechWeight;
-            info+=MechGraphics.diagnostic();
+            info+=MechGraphics.diagnostic(button.stage);
             }
         } catch (e:Error) {
             info+=" нет данных: "+e.message;
