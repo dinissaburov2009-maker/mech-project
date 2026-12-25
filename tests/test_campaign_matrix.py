@@ -35,9 +35,10 @@ with zipfile.ZipFile('reports/capture.zip') as archive:
 # Parse the exact runtime constrained fallback constants rather than duplicating
 # their coordinates manually in this test.
 constrained={}
-for number,mode,r,c,st,l in re.findall(r'if\(loc.displayNumber==(\d+)&&mode==(\d+)\)return \{rows:(\d+),columns:(\d+),startLocation:(\d+),layout:"([^"]+)"\};',team):
- constrained[(int(number),int(mode))]={'rows':int(r),'columns':int(c),'startLocation':int(st),'layout':l}
-assert set(constrained)=={(7,0),(6,2)}
+for chapter,number,mode,r,c,st,l in re.findall(r'if\((?:loc.chapterID==(\d+)&&)?loc.displayNumber==(\d+)&&mode==(\d+)\)return \{rows:(\d+),columns:(\d+),startLocation:(\d+),layout:"([^"]+)"\};',team):
+ constrained[(int(chapter or 7),int(number),int(mode))]={'rows':int(r),'columns':int(c),'startLocation':int(st),'layout':l}
+assert set(constrained)=={(7,7,0),(7,6,2),(3,4,0)}
+assert constrained[(3,4,0)] in regular[1]  # Match count using an unchanged native template.
 def mark(layout):
  groups=[x.split('_') for x in layout.split('|')];best=None;rank=-1
  for i,g in enumerate(groups):
@@ -80,12 +81,13 @@ for story in (0,1,3):
    if lay and ('mode' in lay and mode!=lay['mode'] or story==0 and slot<=2 and mode!=0):lay=None
    if lay: origin='observed'
    elif story==0 and slot<=2:lay=tutorial[slot];origin='native_tutorial'
-   elif story==0 and chapter==7 and path=='main' and (number,mode) in constrained:lay=constrained[(number,mode)];origin='roster_constrained_fallback'
+   elif story==0 and path=='main' and (chapter,number,mode) in constrained:lay=constrained[(chapter,number,mode)];origin='roster_constrained_fallback'
    else:lay=regular[diff][(slot+31*story+7*chapter)%len(regular[diff])];origin='native_fallback'
    lay=lay.copy()
    if boss:lay['layout']=mark(lay['layout'])
    c=validate(lay,boss,case);tally[origin]+=1
    if origin=='roster_constrained_fallback' and number==7:assert c['M3']==3 and c['T3']==2 and c['J3']==2 and sum(n for k,n in c.items() if k.startswith('C'))==2
    if origin=='roster_constrained_fallback' and number==6:assert c['M2']==3
+   if origin=='roster_constrained_fallback' and chapter==3:assert number==4 and c['TK']==6 and sum(n for k,n in c.items() if re.fullmatch(r'(?:[MTJ][123]|ME|TK|JP)',k))==6
 assert sum(tally.values())==684
 print('All 684 local campaign combinations have valid layout occupancy, reachable enemies, one boss where required and captured economy rows:',dict(tally))

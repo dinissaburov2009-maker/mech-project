@@ -52,6 +52,8 @@ from campaign_coverage import coverage
 cv={(r['story'],r['chapter'],r['path'],r['mission']):r for r in coverage()}
 assert cv[(0,7,'main',7)]['map_evidence']=='missing_original_map' and 'reported_count=7' in cv[(0,7,'main',7)]['enemy_roster_evidence']
 assert cv[(0,7,'side',2)]['map_evidence_mode']=='2'
+assert cv[(0,3,'main',4)]['map_evidence']=='missing_original_map' and cv[(0,3,'main',4)]['enemy_roster_evidence'].count('reported_count=6')==2
+assert 'loc.chapterID==3&&loc.displayNumber==4&&mode==0' in team and 'TK_2_3_6_7_10_11' in team
 
 assert team.index('var layout:Object=chooseLayout(story,loc,layouts,mode)')<team.index('p.updateMissionData(mission)')<team.index('dm.saveGuestData("local campaign team create")')
 assert 'p.currentMissionSlot<=2' in team and 'p.mission_progress.length||p.mission_playerPosition!=p.mission_startingPosition' in team
@@ -76,6 +78,8 @@ for slot,mode,gold,xp,fuel,tokens in [
     v=capture['3'][str(slot)][mode]
     assert (v['min']['gold'],v['min']['xp'],v['battleCreditsCost'],v['firstClearRewardTokens'])==(gold,xp,fuel,tokens)
     assert v['min']['boxes']==[] and v['max']['boxes']==[25]
+sw4=capture['0']['24'][0]
+assert (sw4['min']['gold'],sw4['min']['xp'],sw4['battleCreditsCost'],sw4['max']['boxes'])==(1400,2900,3,[25])
 
 for tag,_,data in g.read_swf(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)[2]:
  if tag!=82:continue
