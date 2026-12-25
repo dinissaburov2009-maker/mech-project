@@ -197,6 +197,9 @@ public class LocalCampaignTeam {
                 if(oldFuel>=dm.battleCreditsMax)dm.lastBattleCreditAddon=Math.floor(new Date().time/1000);
                 dm.battleCreditsManager.setBattleCredits(oldFuel-cost);
             }
+            // Apply the original boss route only to this newly created map,
+            // before persisting it. Resumed missions retain their saved layout.
+            LocalBossMap.prepare(dm);
             LocalCampaignResume.record(dm);
             dm.saveGuestData("local campaign team create");
             if(dm.guestSharedObject.flush()!="flushed"||root.profile.battleCredits!=oldFuel-cost||
