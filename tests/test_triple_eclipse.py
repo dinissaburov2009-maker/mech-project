@@ -1,0 +1,79 @@
+"""Verify the admin-exclusive fictional item and exact native SWF integration."""
+import base64, json, re, sys, zlib
+from pathlib import Path
+sys.path[:0]=[str(Path('scripts').resolve()),str(Path('tools').resolve())]
+import triple_eclipse as t, offline_catalog as c, local_campaign as g
+records=t.records(); by={r['itemID']:r for r in records}
+assert len(by)==91 and set(by)==set(range(60000,60091))
+assert c.decode(c.encode(records))==records
+for i,r in by.items():
+    assert r['chainID']==60000 and r['fullName']=='Triple Eclipse'
+    assert r['upgradeToItemID']==(i+1 if i<60090 else -1)
+    assert (r['type'],r['subType'],r['damageType'])==('topWeapon','physical',1)
+    assert (r['weight'],r['rangeBase'],r['rangeAddon'],r['costHeat'],r['costEnergy'],r['resist1'],r['uses'])==(69,2,4,55,35,12,2)
+    assert (r["rangeBase"]+1,r["rangeBase"]+r["rangeAddon"])==(3,6)
+    # Native battle range is inclusive, calculated from attacker step +/-1.
+    for distance in range(1,10):
+        assert (r["rangeBase"] <= distance-1 <= r["rangeBase"]+r["rangeAddon"]-1)==(3<=distance<=6)
+    assert r['_grp']==('topTripleEclipseD' if i<60040 else 'topTripleEclipseE')
+    assert r['animation']=='tripleEclipseBeam' and not r['isDeprecated'] and not r['isInShop']
+    if i<60090:
+        n=by[i+1]; assert n['damageBase']>=r['damageBase'] and n['damageBase']+n['damageAddon']>=r['damageBase']+r['damageAddon']
+for i,lo,hi in [(60000,150,200),(60039,200,270),(60040,205,275),(60089,290,385),(60090,350,490)]:
+    r=by[i]; assert (r['damageBase'],r['damageBase']+r['damageAddon'])==(lo,hi)
+    assert i in t.ADMIN
+assert t.ADMIN==[60000,60039,60040,60089,60090]
+original,_,admin=c.catalog(); assert set(by).isdisjoint(r['itemID'] for r in original)
+assert set(by).isdisjoint(admin) and set(by).isdisjoint(c.native_ids())
+free,premium,factory=c.drop_pools(original)
+assert all(set(by).isdisjoint(p) for p in (free,premium,*factory[1:]))
+src=t.generate()
+assert c.decode(zlib.decompress(base64.b64decode(re.search(r'new loaderType\("([^"]+)"\)',src).group(1))))==records
+assert 'forbidden[part.itemID]=true;' in src and 'if(isCustom(bucket[i])) bucket.splice(i,1)' in src
+assert 'copy.effectShape="beamYellow2"' in src and 'animation.tripleEclipseBeam=copy' in src
+assert 'if(!isCustom(part.itemID)) result.push(part)' in src
+wrapper=Path('scripts/fix_admin_ui.py').read_text()
+assert 'OfflineCatalog.has(d.itemID) || TripleEclipse.admin(d.itemID)' in wrapper
+assert 'TripleEclipse.install(menu[0],menu[1],menu[2])' in wrapper
+assert 'TripleEclipse.removeFromOpponentPools(menu)' in wrapper
+for n in 'DE':
+    art=Path('scripts/triple_eclipse/topTripleEclipse'+n+'.as').read_text()
+    assert all(('mcFire'+str(i)+'=marker') in art for i in [1,2,3])
+    assert 'mcTorso=marker' in art and 'public var itemGfx:MovieClip' in art
+if len(sys.argv)>1:
+    tags=g.read_swf(sys.argv[1])[2]
+    all_classes=set()
+    for ctag,_,d in tags:
+        if ctag==82:
+            a=d[d.index(b'\0',4)+1:]; names,classes,bodies=g.parse(a)
+            all_classes.update(classes)
+            if 'TripleEclipse' in classes:
+                compiled_payload=re.search(r'new loaderType\("([^"]+)"\)',src).group(1)
+                assert compiled_payload in g.string_ids(a), "Compiled custom payload differs from records"
+            if 'BMDataManager' in classes: game_abc=a
+    assert {'TripleEclipse','topTripleEclipseD','topTripleEclipseE','MechAdmin'}<=all_classes
+    names,classes,bodies=g.parse(game_abc)
+    admin_name,= [i for i,v in names.items() if v[2]=='MechAdmin']
+    assert [names[admin_name+i][2] for i in [15,16]]==['tripleNoop','tripleFilteredBonus']
+    def method(owner,name):
+        a,b,h=bodies[classes[owner][name][1]]; r=g.Reader(game_abc,a);r.many(4);n=r.u();return game_abc[r.p:r.p+n]
+    init=method('BMDataManager','createItemsDataBaseLocally'); assert b'\x24\x2e' in init and b'\x56\x03' in init
+    cat=method('BMDataManager','createTierAndPowerRatingBasedData'); assert b'\x24\x2f' in cat
+    bonus=method('BMDataManager','getBonusItems'); assert b'\x46'+g.enc(admin_name+16)+b'\x01' in bonus
+    beam=method('BMEffecstManager','createFireBeam')
+    assert beam.startswith(b'\xd0\x30\xd2\x2c')
+    assert b'\x27\x63\x05' in beam
+    for i in [10,11]:
+        assert b'\x60'+g.enc(admin_name)+b'\x66'+g.enc(admin_name+15)+b'\x63'+bytes([i]) in beam
+    # Compare complete original beam effect class: untouched native timing, art,
+    # hit callback and sound lifecycle. Only manager call setup differs.
+    for ctag,_,d in g.read_swf('raw_assets/bmmClientCC.swf')[2]:
+        if ctag==82:
+            a=d[d.index(b'\0',4)+1:];_,cc,bb=g.parse(a)
+            if 'BMEffectFireBeam' in cc: break
+    def orig(owner,name):
+        x,y,h=bb[cc[owner][name][1]];r=g.Reader(a,x);r.many(4);n=r.u();return a[r.p:r.p+n]
+    for name in ['initialize','runFrame','removeMe']:
+        assert method('BMEffectFireBeam',name)==orig('BMEffectFireBeam',name),name
+    assert beam.endswith(orig('BMEffecstManager','createFireBeam')[2:])
+print('Triple Eclipse: records, exact stats, native chain, original loot isolation, compiled vector linkage, sole primary beam callbacks passed.')

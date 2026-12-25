@@ -111,6 +111,7 @@ echo "== tests/test_box_atomic.py"
 python3 tests/test_box_atomic.py
 echo "== tests/test_base_atomic.py"
 python3 tests/test_base_atomic.py
+python3 tests/test_triple_eclipse.py out/patched.swf
 cp out/patched.swf "$T/game.swf"
 
 # 2) Разбор оригинала

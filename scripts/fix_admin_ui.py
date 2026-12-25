@@ -29,7 +29,9 @@ def apk_factory(local):
     return once(local, 'var pick:Object = pool[int(Math.random()*pool.length)];\n            result.push(pick.itemID);',
                 'var pick:int = pool[int(Math.random()*pool.length)];\n            check(dm.itemsDB[pick]!=null, "missing original factory item");\n            result.push(pick);')
 
-src = once(src, '    private static const QUESTS:String', """    public static function campaignBoss(story:int,location:int,name:String,mode:int):Object {
+src = once(src, '    private static const QUESTS:String', """    public static function tripleNoop():void {}
+    public static function tripleFilteredBonus(db:Object):Object { return TripleEclipse.bonusData(db); }
+    public static function campaignBoss(story:int,location:int,name:String,mode:int):Object {
         return OfflineBosses.boss(story,location,name,mode);
     }
     public static function bossColor(name:String):int { return OfflineBosses.color(name); }
@@ -54,14 +56,21 @@ ui = ui.replace('put(c:Sprite,', 'put(c:DisplayObject,')
 # ADMIN lists maximum-level variants; shop/factory use the initial tier.
 ui = once(ui, '"charge","hook"];', '"charge","harpoon"];')
 ui = once(ui, '"Прочие"', '"Божест."')
-ui = once(ui, 'if (!d || d.itemID<=0 ||', 'if (!d || !OfflineCatalog.has(d.itemID) ||')
+ui = once(ui, 'if (!d || d.itemID<=0 ||', 'if (!d || !(OfflineCatalog.has(d.itemID) || TripleEclipse.admin(d.itemID)) ||')
 ui = once(ui, 'c.addChild(name);', """c.addChild(name);
+        if(TripleEclipse.admin(d.itemID)) name.text=String(d.fullName)+" Lv "+d.displayLevel;
         var stat:String=d.weight+" кг";
         if (d.damageBase>0) stat+="  "+d.damageBase+"–"+(d.damageBase+d.damageAddon);
         else if (d.HPBase>0) stat+="  "+d.HPBase+" HP";
         c.addChild(label(stat,4,0,117,11,0xF5D17A));""")
 ui = once(ui, ' • нажми на карточку, чтобы получить', ' • ItemCache • нажми для выдачи')
 src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_catalog import generate
+    from triple_eclipse import generate as generate_triple
+    Path(work + "/admin/TripleEclipse.as").write_text(generate_triple(), encoding="utf-8")
+    tripleArt=Path(work + "/admin/com/supermechs/itemsLibrary2")
+    tripleArt.mkdir(parents=True,exist_ok=True)
+    for symbol in ("topTripleEclipseD","topTripleEclipseE"):
+        (tripleArt / (symbol+".as")).write_text(Path("scripts/triple_eclipse/"+symbol+".as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/OfflineCatalog.as").write_text(generate(), encoding="utf-8")
     from offline_bosses import generate as generate_bosses
     Path(work + "/admin/OfflineBosses.as").write_text(generate_bosses(), encoding="utf-8")
@@ -88,6 +97,8 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     local = Path("scripts/LocalBase.as")""")
 src = once(src, 'var gameData:Object=Object(getDefinitionByName(PKG+\"BMDataManager\")).getInstance();', 'var gameData:Object=Object(getDefinitionByName(PKG+\"BMDataManager\")).getInstance();\n            MechGraphics.applyPreferences(gameData);\n            LocalArenaEconomy.sync(gameData);\n            LocalDaily.maybeOpen();')
 src = once(src, '        if (op>=11', """        if (op==15) { OfflineCatalog.install(menu); OfflineBosses.install(menu); return; }
+        if (op==46) { TripleEclipse.install(menu[0],menu[1],menu[2]); return; }
+        if (op==47) { TripleEclipse.removeFromOpponentPools(menu); return; }
         if (op==16) { saveLocal(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),"workshop"); return; }
         if (op==17) { MechGraphics.save(Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().stagePointer); return; }
         if (op==21) { MechGraphics.apply(menu.stage); return; }
@@ -119,7 +130,42 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     if not code.endswith(b'\x68'+game.enc(field)+b'\x47') or rest!=b'\x00':
         raise ValueError('Local DB initialization changed')
     init = b'\x60'+game.enc(cls)+b'\x24\x0f\xd0\x66'+game.enc(field)+b'\x4f'+game.enc(cls+2)+b'\x02'
-    replace_method(start,end,header,code[:-1]+init+code[-1:],rest)
+    # Custom record chain is separate from original catalog. Install before
+    # native categories and saved inventory are built, just like original items.
+    getfield=lambda n:next(i for i,v in names.items() if v[0]==7 and v[2]==n)
+    data=b''.join(b'\xd0\x66'+game.enc(getfield(n)) for n in ('itemsDB_local','animationDB','itemIDsForbiddenForPC'))
+    install=b'\x60'+game.enc(cls)+b'\x24\x2e'+data+b'\x56\x03\x4f'+game.enc(cls+2)+b'\x02'
+    replace_method(start,end,header,code[:-1]+init+install+code[-1:],rest)
+    # Native generator indexes types and power ratings separately from chain
+    # records. Remove only custom IDs from its type buckets after every rebuild.
+    start,end,header,code,rest=method('BMDataManager','createTierAndPowerRatingBasedData')
+    assert code.endswith(b'\x47') and rest==b'\x00'
+    remove=b'\x60'+game.enc(cls)+b'\x24\x2f\xd0\x66'+game.enc(getfield('itemsByTypeAndPowerRating'))+b'\x4f'+game.enc(cls+2)+b'\x02'
+    replace_method(start,end,header,code[:-1]+remove+b'\x47',rest)
+    # The legacy native bonus loop is not used by current local box/factory
+    # code. Still explicitly exclude custom IDs if it is ever reached.
+    start,end,header,code,rest=method('BMDataManager','getBonusItems')
+    assert names[cls+16][2]=='tripleFilteredBonus'
+    loop=b'\xd0\x66'+game.enc(getfield('itemsDB'))+b'\x82\x63\x1b'
+    assert code.count(loop)==1 and rest==b'\x00'
+    at=code.index(loop)
+    # Move the loop's whole setup to trampoline tail; existing branch offsets remain intact.
+    extra=b'\x60'+game.enc(cls)+b'\xd0\x66'+game.enc(getfield('itemsDB'))+b'\x46'+game.enc(cls+16)+b'\x01\x82\x63\x1b'
+    rewritten=code[:at]+game.pad(game.jump(len(code)-at-4)+b'\x09',len(loop))+code[at+len(loop):]+extra+game.jump(at+4-len(code)-len(extra)-4)
+    replace_method(start,end,header,rewritten,rest)
+    # Use the engine's complete beam animation for all three native muzzle
+    # markers only when the custom animation passes its distinct shape marker.
+    # Secondary beams get NOOP callbacks, so the primary is the sole damage,
+    # hit/sound/completion event. Existing weapon calls untouched.
+    start,end,header,code,rest=method('BMEffecstManager','createFireBeam')
+    assert len(code)==102 and code.startswith(b'\xd0\x30') and rest==b'\x00'
+    assert names[cls+15][2]=='tripleNoop'
+    strings=game.string_ids(abc)
+    # local2 shape, local5 chargeOnly, local10/11 callbacks.
+    secondary=b'\x27\x63\x05'+b''.join(b'\x60'+game.enc(cls)+b'\x66'+game.enc(cls+15)+b'\x63'+bytes([i]) for i in (10,11))
+    custom=b'\x2c'+game.enc(strings['straight'])+b'\xd6\x62\x05'+game.jump(len(secondary),0x12)+secondary
+    guard=b'\xd2\x2c'+game.enc(strings['beamYellow2'])+game.jump(len(custom),0x14)+custom
+    replace_method(start,end,header,code[:2]+guard+code[2:],rest)
     # Keep weight/leg validation, comparison and the original completion callback.
     start,end,header,code,rest = method('BMScreenWorkshop','updateMech')
     queue = bytes.fromhex('110a000060862b66c43dd261cb7f')
