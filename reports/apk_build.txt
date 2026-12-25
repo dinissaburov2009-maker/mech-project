@@ -35,7 +35,7 @@ Passed all original shop/factory pools and recipe checks.
 ADMIN tier counts: Counter({3: 217, 4: 206, 10: 206, 2: 138, 1: 72, 0: 39})
 Passed all original record, graphics, chains and stable-ID checks.
 == scripts/fix_admin_ui.py
-номер на экране: v55
+номер на экране: v56
 Stage17.1: missions 1458 min-only 7 box 21600
 Original loot pools: 111 free; 355 premium; factory [39, 111, 39, 39, 14, 14, 11, 39, 72, 210, 27, 24, 21, 39, 4, 138, 45, 59, 34, 355]
 Original ItemCache: 25261 active levels; 878 ADMIN variants; 924 remapped IDs
@@ -45,7 +45,7 @@ Original boss loadouts: 58 enemy-only exact records: 113
         if(!callback || (dm.battleType!="mission" && !(dm.battleType=="regular" && LocalArenaMatch.active)) || dm.player1PlayerID!=dm.LOCAL_PLAYER_ID ||
             ^
 
-/home/runner/work/mech-project/mech-project/flex/admin.swf (727923 bytes)
+/home/runner/work/mech-project/mech-project/flex/admin.swf (731679 bytes)
 LocalHangar: buttons + local mech order
 LocalQuests: load + claim
 LocalShop: stock + catalog + paid + free
@@ -85,6 +85,7 @@ Local Arena original rank table, guest-only native combat/result dispatch and gh
 Original 21-slot login calendar, exact fixed item and transactional local claim verified.
 Native claim dispatch, exact 21-day description, hangar presentation and no LAB controls verified.
 24 original perk tables unchanged; local daily coin cap and native skill transaction guarded.
+Local simulated rival records and saved ghost picker remain local, native item validation retained.
 == tests/test_box_atomic.py
 Box stock, inventory, currency and paid counter share one guest transaction; legacy mirror after commit.
 == tests/test_base_atomic.py
@@ -105,8 +106,8 @@ I: Copying assets...
 I: Copying lib...
 I: Copying unknown files...
 пакет: air.com.supermechs.offline
-сборка: 55
-AIR asset cache uniqueappversionid: a3ad6988-0ed5-5cab-8963-adf4ff87d966
+сборка: 56
+AIR asset cache uniqueappversionid: b9eb466e-b64e-52e3-8223-69493caf6099
 I: Using Apktool 3.0.3 on air.com.supermechs.superapp_7.628.4_7628004.3.apk with 4 threads
 I: Copying raw classes.dex...
 I: Copying raw classes2.dex...
@@ -128,11 +129,11 @@ Original non-ABC tags: 6880
 Original enemy-only item graphics: 113
 Original native libraries: 18
 Original window: {'renderMode': 'gpu', 'requestedDisplayResolution': 'high', 'content': 'bmmClientCC.swf', 'aspectRatio': 'landscape'} Offline window: {'renderMode': 'gpu', 'requestedDisplayResolution': 'high', 'content': 'bmmClientCC.swf', 'aspectRatio': 'landscape'}
-Verified compiled AIR cache uniqueappversionid: a3ad6988-0ed5-5cab-8963-adf4ff87d966
+Verified compiled AIR cache uniqueappversionid: b9eb466e-b64e-52e3-8223-69493caf6099
 Offline APK has no Android INTERNET permission.
-package: name='air.com.supermechs.offline' versionCode='7628059' versionName='7.628.4-55' platformBuildVersionName='13' platformBuildVersionCode='33' compileSdkVersion='33' compileSdkVersionCodename='13'
+package: name='air.com.supermechs.offline' versionCode='7628060' versionName='7.628.4-56' platformBuildVersionName='13' platformBuildVersionCode='33' compileSdkVersion='33' compileSdkVersionCodename='13'
 launchable-activity: name='air.com.supermechs.superapp.AIRAppEntry'  label='Mechs Offline' icon=''
 native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
--rw-r--r-- 1 runner runner 120482878 Dec 25 00:42 /tmp/apkbuild/mechs-offline.apk
+-rw-r--r-- 1 runner runner 120482878 Dec 25 01:10 /tmp/apkbuild/mechs-offline.apk
 APK ГОТОВ
 apk_exit=0
