@@ -17,7 +17,18 @@ shop_end = src.index('            if (!pool.length)', shop_start)
 src = src[:shop_start] + '            var pool:Array=OfflineCatalog.boxPool(free||unclaimed);\n' + src[shop_end:]
 # Choose rarity first using documented local estimate, then uniform ID.
 src = once(src, 'var itemID:int=pool[int(Math.random()*pool.length)];',
-    'var itemID:int=OfflineCatalog.boxPick(free||unclaimed,id==5,Math.random(),Math.random());')
+    'var itemID:int=seasonCards?int(seasonCards[j]):OfflineCatalog.boxPick(free||unclaimed,id==5,Math.random(),Math.random());')
+# Extend only the APK's existing atomic native unclaimed-box transaction.
+# Predetermined cards are queued with the season close (no claim reroll).
+src = once(src, 'else if (unclaimed && id==1000) {}', 'else if (unclaimed && (id==1000||LocalArenaSeason.isRewardID(id))) {}')
+src = once(src, 'if (unclaimed && prof.getFreePackageAmount(1000)<1) throw Error("No unclaimed MIX box");',
+    'if (unclaimed && prof.getFreePackageAmount(id)<1) throw Error("No unclaimed box");')
+src = once(src, 'var num:int=id==5 ? 5 : 1;', 'var seasonCards:Array=unclaimed&&LocalArenaSeason.isRewardID(id)?LocalArenaSeason.peekReward(data,id):null;\n            var seasonBackup:Array=seasonCards?LocalArenaSeason.backupRewards(data):null;\n            var num:int=seasonCards?seasonCards.length:unclaimed&&id==1000?3:id==5 ? 5 : 1;')
+src = once(src, 'if(int(prof.freePackages[k])==1000){prof.freePackages.splice(k,1);break;}', 'if(int(prof.freePackages[k])==id){prof.freePackages.splice(k,1);break;}\n                    if(seasonCards)LocalArenaSeason.consumeReward(data,id);')
+src = once(src, 'prof.newItemsPurchased.length=oldNew;prof.freePackages=packages;', 'prof.newItemsPurchased.length=oldNew;prof.freePackages=packages;\n                if(seasonBackup)LocalArenaSeason.restoreRewards(data,seasonBackup);')
+src = once(src, 'replace_method(start,end,header,code[:2]+guard+route+code[2:],rest)', """
+    season=b''.join(b'\\xd1\\x25'+game.enc(i)+game.jump(len(route),0x14)+route for i in range(500,509))
+    replace_method(start,end,header,code[:2]+guard+route+season+code[2:],rest)""".lstrip())
 # Rewrite only the APK factory implementation. The web build keeps its
 # original --base-only implementation until its own catalog is migrated.
 src = once(src, 'local.replace("__BASE_RULES__"', 'apk_factory(local).replace("__BASE_RULES__"')
@@ -188,6 +199,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalArena.as").write_text(Path("scripts/LocalArena.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaOrder.as").write_text(Path("scripts/LocalArenaOrder.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaReplay.as").write_text(Path("scripts/LocalArenaReplay.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalArenaChat.as").write_text(Path("scripts/LocalArenaChat.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaGhost.as").write_text(Path("scripts/LocalArenaGhost.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaMatch.as").write_text(Path("scripts/LocalArenaMatch.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaTurnClock.as").write_text(Path("scripts/LocalArenaTurnClock.as").read_text(encoding="utf-8"),encoding="utf-8")
@@ -196,7 +208,11 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalArenaBots.as").write_text(Path("scripts/LocalArenaBots.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaGhostPanel.as").write_text(Path("scripts/LocalArenaGhostPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaLeague.as").write_text(Path("scripts/LocalArenaLeague.as").read_text(encoding="utf-8"),encoding="utf-8")
-    Path(work + "/admin/LocalArenaSeason.as").write_text(Path("scripts/LocalArenaSeason.as").read_text(encoding="utf-8"),encoding="utf-8")
+    seasonRules=json.loads(Path("data/local_arena_season_rewards.json").read_text(encoding="utf-8"))
+    tiers=seasonRules["tiers"]
+    assert seasonRules["version"]==1 and len(tiers)==9
+    assert all(len(r)==5 and sum(r[2])==100 and sum(r[4])==100 and 0<=r[3]<=100 and min(r[2]+r[4])>=0 for r in tiers)
+    Path(work + "/admin/LocalArenaSeason.as").write_text(Path("scripts/LocalArenaSeason.as").read_text(encoding="utf-8").replace("__SEASON_REWARD_TIERS__",json.dumps(tiers,separators=(",",":"))),encoding="utf-8")
     Path(work + "/admin/LocalBattleRecovery.as").write_text(Path("scripts/LocalBattleRecovery.as").read_text(encoding="utf-8"),encoding="utf-8")
     from offline_raid import generate as generate_raid
     Path(work + "/admin/OfflineRaid.as").write_text(generate_raid(),encoding="utf-8")
@@ -222,7 +238,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalGoldShop.as").write_text(Path("scripts/LocalGoldShop.as").read_text(encoding="utf-8"),encoding="utf-8")
     localRules=json.loads(Path("data/local_arena_economy.json").read_text(encoding="utf-8"))
     assert 0<localRules["daily_win_coins"]<=100 and 0<localRules["daily_win_limit"]<=10
-    Path(work + "/admin/LocalArenaEconomy.as").write_text(Path("scripts/LocalArenaEconomy.as").read_text(encoding="utf-8").replace("__DAILY_COINS__",str(localRules["daily_win_coins"])).replace("__DAILY_LIMIT__",str(localRules["daily_win_limit"])),encoding="utf-8")
+    Path(work + "/admin/LocalArenaEconomy.as").write_text(Path("scripts/LocalArenaEconomy.as").read_text(encoding="utf-8").replace("__DAILY_COINS__",str(localRules["daily_win_coins"])).replace("__DAILY_LIMIT__",str(localRules["daily_win_limit"])).replace("__HIGH_GOLD__",json.dumps(localRules["high_gold_by_rank"])).replace("__ORDINARY_GOLD__",json.dumps(localRules["ordinary_gold_by_rank"])).replace("__HIGH_XP__",json.dumps(localRules["high_xp_by_rank"])).replace("__COINS_BY_RANK__",json.dumps(localRules["coins_by_rank"])),encoding="utf-8")
     Path(work + "/admin/LocalDaily.as").write_text(Path("scripts/LocalDaily.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalVS.as").write_text(Path("scripts/LocalVS.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/MechGraphics.as").write_text(Path("scripts/MechGraphics.as").read_text(encoding="utf-8"), encoding="utf-8")
@@ -270,6 +286,11 @@ src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { Offlin
         if (op==98) { LocalArenaSeason.rules(menu); return; }
         if (op==93) { LocalArenaReplay.open(); return; }
         if (op==94) { LocalArenaReplay.decorate(menu); return; }
+        if (op==100) { LocalArenaChat.open(menu); return; }
+        if (op==101) { LocalArenaChat.close(); return; }
+        if (op==102) { LocalArenaChat.decorate(menu); return; }
+        if (op==103) { LocalArenaChat.frame(menu); return; }
+        if (op==104) { LocalArenaChat.unavailable(); return; }
         if (op==31) { LocalClanPanel.open(Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().screenMainMenu); return; }
         if (op==32) { LocalDifficultyTouch.install(menu,p); return; }
         if (op==33) { LocalClanPanel.createNative(menu); return; }
@@ -607,10 +628,26 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
         assert code.startswith(b'\xd0\x30') and rest==b'\x00'
         replace_method(start,end,header,b'\xd0\x30'+dispatch(op,0)+b'\x47',rest)
     # Prevent hidden/disabled online routes; ordinary back and native shop stay.
-    for name in ['chatRoomClicked','btn2v2Clicked','btn3v3Clicked','kinShopClicked','mechBuildsClicked']:
+    for name in ['btn2v2Clicked','btn3v3Clicked','kinShopClicked','mechBuildsClicked']:
         start,end,header,code,rest=method('BMScreenMultiPlayerLadder',name)
         replace_method(start,end,header,b'\xd0\x30\x47',rest)
-    # Genuine local Arena 1v1 replay: capture typed native state and actions,
+    # Native chat screen, read-only and no socket/frame polling. Preserve
+    # stock refresh/art, buttons, channel dropdown and original search dialog.
+    start,end,header,code,rest=method('BMScreenMultiPlayerLadder','chatRoomClicked')
+    replace_method(start,end,header,b'\xd0\x30'+dispatch(100,0)+b'\x47',rest)
+    start,end,header,code,rest=method('BMScreenMultiPlayerChat','refreshScreen')
+    assert code.startswith(b'\xd0\x30') and code.endswith(b'\x47') and rest==b'\x00'
+    # Force native enterChat argument false (including native reload).
+    replace_method(start,end,header,code[:2]+b'\x27\xd5'+code[2:-1]+dispatch(102,0)+b'\x47',rest)
+    for name,op in [('onEnterFrameTrigger',103),('backToLadderClicked',101),('backClicked',101),('sendChatMessage',104),('findPlayerClicked',104),('battleInvitationsEnabledClicked',104),('battleInvitationsDisabledClicked',104)]:
+        start,end,header,code,rest=method('BMScreenMultiPlayerChat',name)
+        replace_method(start,end,header,b'\xd0\x30'+dispatch(op,0)+b'\x47',rest)
+    start,end,header,code,rest=method('BMScreenMultiPlayerChat','channelClickedSub')
+    assert code.startswith(b'\xd0\x30') and code.endswith(b'\x47')
+    replace_method(start,end,header,code[:-1]+dispatch(102,0)+b'\x47',rest)
+    start,end,header,code,rest=method('BMScreenSearchForPlayer','searchClicked')
+    replace_method(start,end,header,b'\xd0\x30'+dispatch(104,0)+b'\x47',rest)
+    # Genuine local Arena team replay: capture typed native state and actions,
     # never interpolate or recalculate damage. Keep the native renderer.
     start,end,header,code,rest=method('BMScreenBattle','initializeBattleReport')
     anchor=bytes.fromhex('d04ff2550047')
@@ -659,7 +696,7 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     target=classes['BMScreenTransitionsManager']['openCommunityRankingListSub'][0]
     assert names[target][2]=='openCommunityRankingListSub' and rest==b'\x00'
     replace_method(start,end,header,b'\xd0\x30\xd0\x4f'+game.enc(target)+b'\x00\x47',rest)
-    for name in ['getRankingList','activateWeeklyCountdown','showOnlineClickedSub','clansClicked']:
+    for name in ['getRankingList','activateWeeklyCountdown','showOnlineClickedSub']:
         start,end,header,code,rest=method('BMScreenRankingList',name)
         replace_method(start,end,header,b'\xd0\x30\x47',rest)
     # Native reference prize page; no online prize/claim routes.
@@ -670,11 +707,16 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     replace_method(start,end,header,code[:2]+dispatch(95,0)+code[2:],rest)
     start,end,header,code,rest=method('BMScreenLadderSeasonInfo','refreshTournamentCountdown')
     replace_method(start,end,header,b'\xd0\x30'+dispatch(97,0)+b'\x47',rest)
-    start,end,header,code,rest=method('BMScreenLadderSeasonInfo','tab2Clicked')
-    replace_method(start,end,header,b'\xd0\x30'+dispatch(98,0)+b'\x47',rest)
+    start,end,header,code,rest=method('BMScreenLadderSeasonInfo','showStructureAndRules')
+    assert code.startswith(b'\xd0\x30') and code.endswith(b'\x47') and rest==b'\x00'
+    replace_method(start,end,header,code[:-1]+dispatch(98,0)+b'\x47',rest)
     start,end,header,code,rest=method('BMScreenRankingList','refreshScreen')
     assert code.endswith(b'\x47') and rest==b'\x00'
     replace_method(start,end,header,code[:-1]+dispatch(36,0)+b'\x47',rest)
+    for name in ['playersClickedSub','clansClickedSub']:
+        start,end,header,code,rest=method('BMScreenRankingList',name)
+        assert code.endswith(b'\x47') and rest==b'\x00'
+        replace_method(start,end,header,code[:-1]+dispatch(36,0)+b'\x47',rest)
     start,end,header,code,rest=method('BMScreenRankingList','rankingListItemClicked')
     replace_method(start,end,header,b'\xd0\x30'+dispatch(37,2)+b'\x47',rest)
     # Do not open network replay banners from this local lobby.

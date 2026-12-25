@@ -48,29 +48,40 @@ public class LocalArena {
     public static var status:String="arena lab";
     private static const laidOut:Dictionary=new Dictionary(true);
     public static function fresh():Object {
-        return {version:1,progress:1,wins:0,losses:0,streak:0,sequence:0,pending:0,history:[],topFormat:3};
+        return {version:1,progress:1,wins:0,losses:0,streak:0,sequence:0,pending:0,history:[],topFormat:LocalArenaSeason.defaultTopFormat()};
     }
     public static function reserve(s:Object):uint {
         if(s.pending) return 0;
         s.pending=++s.sequence;return s.pending;
     }
-    public static function settle(s:Object,id:uint,result:String):Boolean {
+    public static function settle(s:Object,id:uint,result:String,eligible:Boolean=true):Boolean {
         if(!id || s.pending!=id || ["win","loss","cancel"].indexOf(result)<0) return false;
         s.pending=0;
         if(result=="cancel") return true;
         var completedAt:Number=new Date().time;LocalArenaSeason.observe(s,completedAt);
-        if(result=="win") { s.wins++;s.streak=Math.max(0,s.streak)+1;s.progress=Math.min(125,s.progress+1); }
-        else { s.losses++;s.streak=Math.min(0,s.streak)-1;s.progress=Math.max(1,s.progress-1); }
-        LocalArenaSeason.observe(s,completedAt);
+        if(result=="win") { s.wins++;s.streak=Math.max(0,s.streak)+1; }
+        else { s.losses++;s.streak=Math.min(0,s.streak)-1; }
+        s.progress=progressAfter(int(s.progress),int(s.streak),result=="win",formatOf(s));
+        LocalArenaSeason.observe(s,completedAt,eligible);
         s.history.push({id:id,result:result,progress:s.progress,at:Math.floor(completedAt/1000)});
         if(s.history.length>50) s.history.shift();
         return true;
     }
+    // Community-corroborated local ladder policy (not a captured server API).
+    // Native status screen already animates exact multi-star differences.
+    public static function progressAfter(before:int,streak:int,won:Boolean,format:int):int {
+        var dm:Object=data(),rank:int=dm.getLadderRankByProgress(before);
+        if(won)return Math.min(125,before+(streak>=3?2:1));
+        if(rank>=20)return before; // protected beginner league, loss still counts
+        if(rank<=5&&format!=2)return Math.max(dm.getLadderProgressBaseByRank(5),before-1);
+        return Math.max(1,before-1);
+    }
+    private static function formatOf(s:Object):int {return s&&(s.topFormat==1||s.topFormat==2||s.topFormat==3)?int(s.topFormat):LocalArenaSeason.defaultTopFormat();}
     private static function getState(dm:Object):Object {
         var root:Object=dm.guestSharedObject.data;
         var s:Object=root.mechLocalArena;
         if(!s || s.version!=1) { s=fresh();root.mechLocalArena=s; }
-        if(s.topFormat!=2 && s.topFormat!=3)s.topFormat=3;
+        if(s.topFormat!=1 && s.topFormat!=2 && s.topFormat!=3)s.topFormat=LocalArenaSeason.defaultTopFormat();
         if(s.pending && !LocalArenaMatch.active) { s.pending=0; } // restart cancels incomplete matches
         if(dm.guestSharedObject.flush()!="flushed") throw Error("Arena storage unavailable");
         return s;
@@ -112,8 +123,8 @@ public class LocalArena {
             var s:Object=LocalArenaEconomy.dailyState(data());
             if(!s)return;
             LocalArenaSeason.refreshLobby(screen);
-            var key:String=s.coinDay+":"+LocalArenaEconomy.remainingWins(s)+":"+s.progress;
-            if(dailyRowScreen!==screen||dailyRowKey!=key)rewardRow(screen,s);
+            var key:String=s.coinDay+":"+LocalArenaEconomy.remainingWins(s)+":"+s.progress+":"+formatOf(s);
+            if(dailyRowScreen!==screen||dailyRowKey!=key){refreshFormat(screen,data(),s);rewardRow(screen,s);}
         }catch(e:Error){trace("Local arena daily row",e.message);}
     }
     private static function rewardRow(screen:Object,state:Object):void {
@@ -121,7 +132,7 @@ public class LocalArena {
         row.visible=true;row.mouseEnabled=false;row.mouseChildren=false;
         var remaining:uint=LocalArenaEconomy.remainingWins(state);
         var high:Boolean=remaining>0;
-        dailyRowScreen=screen;dailyRowKey=state.coinDay+":"+remaining+":"+state.progress;
+        dailyRowScreen=screen;dailyRowKey=state.coinDay+":"+remaining+":"+state.progress+":"+formatOf(state);
         var rank:int=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance().getLadderRankByProgress(state.progress);
         row.mcReward3.visible=false;
         // Original timeline contains the native MIX sprite and plus glyph.
@@ -154,7 +165,7 @@ public class LocalArena {
             return;
         }
         row.mcReward1.setIconByType(high?"arenaCoins":"gold");
-        row.mcReward1.text=String(high?LocalArenaEconomy.nextCoins(state):LocalArenaEconomy.winGold(state,rank));
+        row.mcReward1.text=String(high?LocalArenaEconomy.nextCoins(state,rank):LocalArenaEconomy.winGold(state,rank));
         row.mcReward2.setIconByType("gold");
         row.mcReward2.text=String(LocalArenaEconomy.winGold(state,rank));
         row.mcCounter.text=String(remaining);
@@ -162,23 +173,23 @@ public class LocalArena {
     // Only the actual supported buttons are unlocked during a local search.
     public static function setSearching(screen:Object,search:Boolean):void {
         if(!screen||!screen.parent)return;
-        for each(var key:String in ["btnSearchForBattle_withMechsPerBattle","btnBack","btnChangeMechsOrder","btnLeague","btnShop","btnReplays"]){
+        for each(var key:String in ["btnSearchForBattle_withMechsPerBattle","btnBack","btnChangeMechsOrder","btnLeague","btnShop","btnReplays","btnChatRoom"]){
             var b:Object=screen[key];
             if(b) {if(search)b.disableMe();else b.enableMe();}
         }
     }
     // Original top ranks rotate formats weekly. The one captured server
     // format is 2v2; retain that original setting as evidence and use a
-    // separate persisted local top-rank format, default 3v3. Local weekly tracking is independent; no simulated remote reset,
-    // online count, format changes or season rewards.
+    // separate persisted local top-rank format, anchored to the observed 2v2 week.
+    // Local weekly format rotates 3→2→1 and never asserts a live server state.
     public static function localTopFormat(dm:Object):int {
         var s:Object=dm.guestSharedObject.data.mechLocalArena;
-        return s && s.topFormat==2?2:3;
+        return formatOf(s);
     }
     // Local configuration entry for a future Admin control; no new lobby
     // controls or fabricated live-season setting in this mechanics stage.
     public static function setLocalTopFormat(dm:Object,format:int):Boolean {
-        if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||LocalArenaMatch.active||(format!=2&&format!=3))return false;
+        if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||LocalArenaMatch.active||(format!=1&&format!=2&&format!=3))return false;
         var s:Object=getState(dm);s.topFormat=format;
         if(dm.guestSharedObject.flush()!="flushed")throw Error("Arena storage unavailable");
         return true;
@@ -222,6 +233,19 @@ public class LocalArena {
             if(slot>n||!dm.isMechReadyForBattle(slot,dm.player1PlayerID))return slot;
         return 0;
     }
+    private static function refreshFormat(screen:Object,dm:Object,state:Object):void {
+        var team:int=teamForRank(dm,state.progress);
+        screen.btnSearchForBattle_withMechsPerBattle.visible=true;
+        var mode:String=team==3?"3 VS 3":team==2?"2 VS 2":"1 VS 1";
+        var top:Boolean=dm.getLadderRankByProgress(state.progress)<=dm.getTopRankBattlesMinimumRank();
+        var fight:Object=screen.btnSearchForBattle_withMechsPerBattle;
+        fight.mcBattleTypeBackground.gotoAndStop(top?"topRanks":"default");
+        fight.subText=top?"":mode;
+        fight.txtTopRanksSubTitle.htmlText=top?"Top ranks:<BR>"+mode:"";
+        screen.mcTopRanksInfoButton.visible=top;
+        screen.mcTopRanksInfoButton.removeEventListener(MouseEvent.CLICK,topInfo);
+        if(top)screen.mcTopRanksInfoButton.addEventListener(MouseEvent.CLICK,topInfo,false,0,true);
+    }
     private static function topInfo(e:MouseEvent):void {
         if(LocalArenaMatch.active)return;
         var dm:Object=data();
@@ -260,6 +284,7 @@ public class LocalArena {
                 dm.getTopRankBattlesMinimumRank()!=5||dm.getTopRankBattlesMechsPerPlayer()!=2)
                 throw Error("Original rank table unavailable");
             var state:Object=getState(dm);
+            LocalArenaSeason.refreshLobby(screen); // reconcile the weekly format before display
             LocalArenaEconomy.sync(dm);
             var team:int=teamForRank(dm,state.progress);
             dm.myProfile.lastSelectedMechsPerBattle=team;
@@ -272,20 +297,11 @@ public class LocalArena {
             // refreshMechsPerBattleButtons does. Native rank-gated 1v1/2v2/local top format.
             for each(var key:String in ["btnClan","btnKinShop","mcKinBetPanel","mcKinClaimPanel","mcChatAlertsHolder","mcChatAlertBorderTop","mcChatAlertBorderBottom","btnMechBuilds","btnSearchForBattle","btn1V1","btn2V2","btn3V3"])
                 hide(screen,key);
-            screen.btnSearchForBattle_withMechsPerBattle.visible=true;
-            var mode:String=team==3?"3 VS 3":team==2?"2 VS 2":"1 VS 1";
-            var top:Boolean=dm.getLadderRankByProgress(state.progress)<=dm.getTopRankBattlesMinimumRank();
-            var fight:Object=screen.btnSearchForBattle_withMechsPerBattle;
-            fight.mcBattleTypeBackground.gotoAndStop(top?"topRanks":"default");
-            fight.subText=top?"":mode;
-            fight.txtTopRanksSubTitle.htmlText=top?"Top ranks:<BR>"+mode:"";
-            screen.mcTopRanksInfoButton.visible=top;
-            screen.mcTopRanksInfoButton.removeEventListener(MouseEvent.CLICK,topInfo);
-            if(top)screen.mcTopRanksInfoButton.addEventListener(MouseEvent.CLICK,topInfo,false,0,true);
-            // Stock CHAT stays inactive because the game has no live chat.
+            refreshFormat(screen,dm,state);
+            // Stock CHAT opens its original read-only offline screen.
             // Private ghost exchange is available via the ADMIN resources tab.
             screen.btnChatRoom.visible=true;screen.btnChatRoom.text=stockText("multiplayerLadder_chat");
-            screen.btnChatRoom.disableMe();screen.btnChatRoom.mouseEnabled=false;
+            screen.btnChatRoom.enableMe();screen.btnChatRoom.mouseEnabled=true;
             screen.btnChangeMechsOrder.visible=unlocked(dm)>=2;
             if(!screen.btnChangeMechsOrder.visible)screen.btnChangeMechsOrder.disableMe();
             // The original refreshScreen has already localized LEAGUE/SHOP.
@@ -340,7 +356,7 @@ public class LocalArena {
         var b:uint=reserve(s);
         if(!settle(s,b,"cancel") || s.progress!=2 || s.history.length!=1) return "state fail cancel";
         var c:uint=reserve(s);
-        if(!settle(s,c,"loss") || s.progress!=1 || s.losses!=1 || s.streak!=-1) return "state fail loss";
+        if(!settle(s,c,"loss") || s.progress!=2 || s.losses!=1 || s.streak!=-1) return "state fail loss";
         return "state PASS win, loss, cancel, duplicate";
     }
 }

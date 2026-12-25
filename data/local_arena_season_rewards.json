@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "source": "Captured native tiers; approximate rarity weights constrained by community observations, not official odds. Three equipment cards; optional one ascension relic. No leaderboard currency or clan item payouts.",
+  "tiers": [
+    [25,500,[75,25,0,0],0,[100,0,0,0]],
+    [20,501,[35,60,5,0],0,[100,0,0,0]],
+    [15,502,[0,83,16,1],10,[70,30,0,0]],
+    [12,506,[0,60,38,2],25,[40,45,15,0]],
+    [10,503,[0,35,62,3],50,[25,45,28,2]],
+    [7,507,[0,10,84,6],80,[10,35,45,10]],
+    [5,504,[0,0,90,10],100,[5,20,45,30]],
+    [3,508,[0,0,88,12],100,[3,15,42,40]],
+    [1,505,[0,0,85,15],100,[0,10,40,50]]
+  ]
+}

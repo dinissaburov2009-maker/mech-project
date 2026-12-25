@@ -36,6 +36,7 @@ public class LocalArenaLeague {
     private static function ensureLevel(row:Object):void {
         var level:Number=row.hasOwnProperty("level")?Number(row.level):0;
         if(!isFinite(level)||level<1||level>250||level!=Math.floor(level))row.level=levelFor(row);
+        if(!isFinite(Number(row.streak)))row.streak=0;
     }
     // v1's eight local rivals keep their existing progress/history. Seed
     // six stable new identities in each exact native rank band, once only.
@@ -110,8 +111,10 @@ public class LocalArenaLeague {
     private static function applyResult(s:Object,opponent:String,playerWon:Boolean):void {
         var key:String=keyFor(s,opponent),r:Object=key?s.rivals.rows[key]:null;
         if(!validRow(r))return;
-        if(playerWon){r.losses++;r.progress=bound(r.progress-1);}
-        else {r.wins++;r.progress=bound(r.progress+1);r.level=Math.max(uint(r.level),levelFor(r));}
+        if(playerWon){r.losses++;r.streak=Math.min(0,r.streak)-1;}
+        else {r.wins++;r.streak=Math.max(0,r.streak)+1;}
+        r.progress=LocalArena.progressAfter(int(r.progress),int(r.streak),!playerWon,int(s.topFormat));
+        if(!playerWon)r.level=Math.max(uint(r.level),levelFor(r));
     }
     // Existing high-water match guard owns settlement. Migrate once without
     // replaying an already-migrated v1 ledger or counting a fresh history twice.
@@ -148,13 +151,27 @@ public class LocalArenaLeague {
         }
         dm.rankingList_weekly=list;
         dm.rankingList_online={};
+        // Native CLANS list includes only an actually created offline clan.
+        // Ghosts are roster members, not fabricated ranked points or online users.
+        dm.clanMaxMembers=24; // current original capture and existing local clan cap
+        dm.clansRankingList={};
+        var clan:Object=dm.guestSharedObject.data.mechLocalClan;
+        if(clan&&clan.version==1&&clan.members is Array&&String(clan.name).length>=3){
+            var Clan:Class=getDefinitionByName("net.battleMechsMulti.mobiles.BMClanRankingListData") as Class;
+            var typed:Object=new Clan();typed.clanID=92000;typed.rank=1;typed.clanName=String(clan.name);
+            typed.leaderName="YOU";typed.leaderID=dm.userID;typed.members=Math.min(24,clan.members.length+1);
+            typed.arenaPoints=s.progress;typed.ladderProgress=s.progress;typed.flag="";
+            dm.clansRankingList[typed.clanID]=typed;
+            localRows[typed.clanID]={clan:true,nick:typed.clanName,progress:s.progress,members:typed.members};
+        }
         screens().screenTransitionsManager.communityRankingListClicked(true,false);
     }
     public static function decorate(screen:Object):void {
         // Local weekly countdown; neither remote reset nor official standings.
-        screen.txtTitle.text="LOCAL LEAGUE";
+        screen.txtTitle.text=screen.getRankingType()=="clans"?"LOCAL CLANS RANKING":"LOCAL PLAYERS RANKING";
         LocalArenaSeason.refreshLeague(screen);
-        screen.btnClans.disableMe();screen.mcShowOnline.visible=false;
+        screen.btnClans.enableMe();screen.mcShowOnline.visible=screen.getRankingType()!="clans";
+        screen.mcShowOnline.mouseEnabled=false;screen.mcShowOnline.mouseChildren=false;screen.mcShowOnline.alpha=0.5;
         screen.btnPrizeList.visible=true;screen.txtPrizeList.visible=true;
         if(data().runAsMobile){
             var sm:Object=screens();
@@ -164,6 +181,7 @@ public class LocalArenaLeague {
     }
     public static function inspect(id:Number):void {
         var r:Object=localRows[id];if(!r)return;
+        if(r.clan){screens().screenConfirmation.displayCustomMessage(r.nick+"<BR>"+r.members+"/24 local members<BR>Offline clan, no live ranking.");return;}
         screens().screenConfirmation.displayCustomMessage(r.nick+"<BR>Rank "+data().getLadderRankByProgress(r.progress)+" • Progress "+r.progress+"/125<BR>"+r.wins+" W / "+r.losses+" L<BR>Local simulated records only.");
     }
 }

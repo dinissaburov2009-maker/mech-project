@@ -168,10 +168,10 @@
             panel.visible=false;if(panel.parent)panel.parent.removeChild(panel);
             LocalArenaGhostPanel.open(sm.screenMultiPlayerLadder);
         }),290,300);
-        put(btn("Формат топ-рангов 2/3",260,44,0x23588C,function():void {
+        put(btn("Формат топ-рангов 1/2/3",260,44,0x23588C,function():void {
             var dm:Object=manager("BMDataManager"),sm:Object=manager("BMScreensManager"),C:Object=getDefinitionByName(PKG+"BMScreensManager");
             if(!sm.isScreenOpened(C.SCR_MULTIPLAYER_LADDER)||LocalArenaMatch.active)throw Error("Сначала открой арену.");
-            var next:int=LocalArena.localTopFormat(dm)==3?2:3;
+            var current:int=LocalArena.localTopFormat(dm),next:int=current==3?2:current==2?1:3;
             if(!LocalArena.setLocalTopFormat(dm,next))throw Error("Формат недоступен.");
             LocalArena.enter(sm.screenMultiPlayerLadder);
             say("Локальный формат топ-рангов: "+next+" VS "+next);

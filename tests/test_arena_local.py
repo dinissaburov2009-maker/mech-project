@@ -7,7 +7,8 @@ with zipfile.ZipFile('reports/capture.zip') as z:
 ranks=initial['general']['rankPerLadderProgressList']
 assert len(ranks)==126 and ranks[1]==25 and ranks[-1]==1
 state=Path('scripts/LocalArena.as').read_text()
-assert 's.pending!=id' in state and 'Math.min(125,s.progress+1)' in state and 'Math.max(1,s.progress-1)' in state
+assert 's.pending!=id' in state and 'Math.min(125,before+(streak>=3?2:1))' in state and 'Math.max(1,before-1)' in state
+assert 'if(rank>=20)return before;' in state and 'if(rank<=5&&format!=2)return Math.max(dm.getLadderProgressBaseByRank(5),before-1);' in state
 assert 'stockText("multiplayerLadder_playersInLobby")' in state and 'dm.guestSharedObject.data' in state
 assert 'replace(/%PLAYERS%/g,"")' in state and 'stockText("multiplayerLadder_seasonEndsIn")' in state
 match=Path('scripts/LocalArenaMatch.as').read_text()

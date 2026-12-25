@@ -5,7 +5,7 @@ sys.path.insert(0,str(Path('tools').resolve()))
 import local_campaign as g
 arena=Path('scripts/LocalArena.as').read_text();match=Path('scripts/LocalArenaMatch.as').read_text()
 order=Path('scripts/LocalArenaOrder.as').read_text();admin_ui=Path('scripts/AdminUI.as').read_text()
-for t in ['stockText("multiplayerLadder_chat")','screen.btnChatRoom.disableMe()',
+for t in ['stockText("multiplayerLadder_chat")','screen.btnChatRoom.enableMe()',
           'screen.btnReplays.alpha=1','stockText("multiplayerLadder_seasonEndsIn")',
           'screen.txtSeasonTimeLeft.text=""','fight.mcBattleTypeBackground.gotoAndStop(top?"topRanks":"default")',
           'screen.btnChangeMechsOrder.visible=unlocked(dm)>=2','newInterfaceSMTV2',
@@ -52,7 +52,19 @@ names,new=read(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)
 _,old=read('raw_assets/bmmClientCC.swf')
 a,=[i for i,v in names.items() if v[2]=='MechAdmin']
 assert names[a+35][2]=='localArenaOrder' and names[a+36][2]=='localArenaTooltipMech'
-assert new('BMScreenMultiPlayerLadder','chatRoomClicked')[1]==bytes.fromhex('d03047')
+def chat_route(op):return b'\x60'+g.enc(a)+b'\x24'+bytes([op])+b'\xd0\x4f'+g.enc(a+2)+b'\x02'
+assert new('BMScreenMultiPlayerLadder','chatRoomClicked')[1]==b'\xd0\x30'+chat_route(100)+b'\x47'
+for method,op in [('onEnterFrameTrigger',103),('backToLadderClicked',101),('backClicked',101),('sendChatMessage',104),('findPlayerClicked',104),('battleInvitationsEnabledClicked',104),('battleInvitationsDisabledClicked',104)]:
+    assert new('BMScreenMultiPlayerChat',method)[1]==b'\xd0\x30'+chat_route(op)+b'\x47'
+assert new('BMScreenSearchForPlayer','searchClicked')[1]==b'\xd0\x30'+chat_route(104)+b'\x47'
+raw=old('BMScreenMultiPlayerChat','refreshScreen')[1]
+assert new('BMScreenMultiPlayerChat','refreshScreen')[1]==raw[:2]+b'\x27\xd5'+raw[2:-1]+chat_route(102)+b'\x47'
+chat=Path('scripts/LocalArenaChat.as').read_text()
+assert 'screenMultiPlayerChat.refreshScreen(false)' in chat and 'screen.channelsList.onEnterFrameTrigger()' in chat
+assert 'remoteM' not in chat and 'screen.txtPlayersInLobby.text="Offline - no server"' in chat
+assert 'sm.removeScreen("screenMultiPlayerLadder")' in chat and 'sm.screenMultiPlayerLadder.refreshScreen(false)' in chat
+assert 'chat.disableAllButtons()' in chat and 'sm.screenMultiPlayerChat.removeMe()' in chat
+
 assert new('BMScreenMultiPlayerLadder','changeMechsOrderClicked')[1]==old('BMScreenMultiPlayerLadder','changeMechsOrderClicked')[1]
 order_code=new('BMSocketManager','inventory_changeMechsOrder')[1]
 guard=b'\x60'+g.enc(a)+b'\xd1\x46'+g.enc(a+35)+b'\x01\x12\x01\x00\x00\x47'

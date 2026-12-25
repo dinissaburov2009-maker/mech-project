@@ -10,7 +10,12 @@ assert rank.index('LocalArena.settle(state,id,won?') < rank.index('p.freePackage
 assert 'if(won && LocalArenaEconomy.remainingWins(state)>0)' in rank and 'root.mechLocalArena=state=snapshot' in rank and 'p.freePackages=packages' in rank
 assert 'result!="playerQuit"' in rank and 'ranked&&!transitionPractice' in rank
 assert 'visualReward!=null && r===visualReward' in m and 'screen.finishBattleVSComputerSuccess(0,0,0,0,null,state.progress,null)' in m
-assert 'remainingWins(s)>0 && rank==19?3450:1000' in e and 's.dailyWins>=DAILY_LIMIT' in e
+assert rules['observed_rank18_high_win_gold']==3750
+assert 'return goldWithPerk(s,uint(remainingWins(s)>0?HIGH_GOLD[rank]:ORDINARY_GOLD[rank]));' in e and 's.dailyWins>=DAILY_LIMIT' in e
+assert rules['high_gold_by_rank'][18:20]==[3750,3450] and rules['high_xp_by_rank'][19]==250 and rules['high_xp_by_rank'][18]==325
+for key in ('high_gold_by_rank','ordinary_gold_by_rank','high_xp_by_rank','coins_by_rank'):
+    values=rules[key][1:]; assert len(values)==25 and all(a>=b>0 for a,b in zip(values,values[1:]))
+assert all(a>=b for a,b in zip(rules['high_gold_by_rank'],rules['ordinary_gold_by_rank']))
 shop=s[s.index('private static function shop'):s.index('public static function localBase')]
 assert shop.index('prof.getFreePackageAmount(1000)<1') < shop.index('data.addPlayerItemDataToInventory') < shop.index('prof.freePackages.splice(k,1)') < shop.index('saveLocal(data,"shop")') < shop.index('refreshScreen(cards,ids,id)')
 assert 'prof.freePackages=packages' in shop and 'profile.freePackages!=prof.getFreePackagesString()' in shop
@@ -28,7 +33,7 @@ for tag,_,data in g.read_swf(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)[2]:
  assert code('BMScreenBattleResult','setPrizes').startswith(b'\xd0\x30\x60'+g.enc(admin)+b'\xd0\x46'+g.enc(earned)+b'\x01\x12\x01\x00\x00\x47')
  assert code('BMDataManager','giveRewardPopup').startswith(b'\xd0\x30\x60'+g.enc(admin)+b'\xd1\x46'+g.enc(visual)+b'\x01\x12\x02\x00\x00\x21\x48')
  route=b'\x60'+g.enc(admin)+b'\x24\x33\xd0\xd1\x4f'+g.enc(admin+2)+b'\x03\x47'
- assert code('BMShopManager','tryToClaimFreeBoost').startswith(b'\xd0\x30\xd1\x25'+g.enc(1000)+g.jump(len(route),0x14)+route)
+ assert code('BMShopManager','tryToClaimFreeBoost').startswith(b'\xd0\x30'+b''.join(b'\xd1\x25'+g.enc(i)+g.jump(len(route),0x14)+route for i in [1000,*range(500,509)]))
  break
 else:raise AssertionError('No native game ABC')
 print('Arena gold/XP/coin/MIX committed once with rank; native Mix claim=1000 and presentation-only popup guard verified.')
@@ -66,10 +71,15 @@ print('Native Skip Bonus, rank OK, confirmed surrender cleanup and post-tutorial
 assert "public static function surrenderConfirmed" in m and 'if(phase=="battle"&&!finishState("playerQuit"))return false;' in m
 assert 'closeSettledBattle(screen);' in m[m.index("public static function surrenderConfirmed"):m.index("public static function returnLobby")]
 
-# Original physical rank-19 observation; no extrapolated rank curve.
+# Original physical rank-19 observation; documented estimated rank curve.
 assert rules['observed_rank19_high_win_xp']==250
-assert 'return remainingWins(s)>0 && rank==19?250:100' in e
-assert rank.index('wantedXP:uint=won?LocalArenaEconomy.winXP(state,beforeRank):25') < rank.index('LocalArenaEconomy.award(state)')
-for rank_id,remaining,expected in [(19,4,250),(19,0,100),(18,4,100),(20,4,100),(1,4,100)]:
-    assert (250 if remaining>0 and rank_id==19 else 100)==expected
-print('Observed rank-19 high regular XP scoped before daily award; no premium extrapolation.')
+assert 'return remainingWins(s)>0?HIGH_XP[Math.max(1,Math.min(25,rank))]:100;' in e
+assert rank.index('wantedXP:uint=won?LocalArenaEconomy.winXP(state,beforeRank):25') < rank.index('LocalArenaEconomy.award(state,beforeRank)')
+for rank_id,remaining,expected in [(19,4,250),(19,0,100),(18,4,325),(20,4,230),(1,4,495)]:
+    assert (rules['high_xp_by_rank'][rank_id] if remaining>0 else 100)==expected
+print('Observed rank-19 high regular XP scoped before daily award; no premium multiplier.')
+
+assert 'unclaimed&&id==1000?3' in Path('scripts/fix_admin_ui.py').read_text()
+
+assert 'getSkillIDByType("goldPVP")!=15' in e and 'Math.round(base*(1+bonus/100))' in e
+assert 'LocalArenaEconomy.lossGold(state)' in m

@@ -1,7 +1,7 @@
 from pathlib import Path
 league=Path('scripts/LocalArenaLeague.as').read_text()
 assert 'LocalArenaSeason.refreshLeague(screen)' in league and 'getLadderRankByProgress' in league
-assert 'screen.txtTitle.text="LOCAL LEAGUE"' in league and 'nick:"BOT: "+name' in league
+assert 'LOCAL PLAYERS RANKING' in league and 'nick:"BOT: "+name' in league
 season=Path("scripts/LocalArenaSeason.as").read_text()
 assert 'screen.txtCountdown.text=txt' in season and 'Local season ends in' in season
 assert 'var fresh:Boolean=!s.rivals||!s.rivals.rows;' in league and 'ensure(s);if(fresh)return;' in league
@@ -28,3 +28,8 @@ assert 'opponent.level=opponentLevel' in match
 for seed in range(158):
  def level(p):return max(1,min(250,11+int(p*1.9)+seed%7))
  assert all(1<=level(p)<=250 and level(p)<=level(p+1) for p in range(1,125))
+
+assert "LocalArena.progressAfter(int(r.progress),int(r.streak),!playerWon,int(s.topFormat))" in league
+
+assert 'dm.clanMaxMembers=24' in league and 'dm.clansRankingList={};' in league and 'BMClanRankingListData' in league
+assert 'screen.btnClans.enableMe()' in league and 'LOCAL CLANS RANKING' in league

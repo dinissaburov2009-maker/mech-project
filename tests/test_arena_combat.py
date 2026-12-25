@@ -113,12 +113,12 @@ assert 'winsVSComputer' not in full
 # Loss is a single settlement, no currency award; ghost practice does not
 # modify ranked progress. Existing result/continue native seams are kept.
 assert 'if(phase=="settled")return true;' in match
-assert 'if(!LocalArena.settle(state,id,won?"win":"loss"))return true;' in match
-assert 'coinAward=LocalArenaEconomy.award(state);' in match
+assert 'if(!LocalArena.settle(state,id,won?"win":"loss",result!="playerQuit"))return true;' in match
+assert 'coinAward=LocalArenaEconomy.award(state,beforeRank);' in match
 assert 'coinAward=0;' in match
 assert 'if(!LocalArena.settle(state,id,"cancel"))return true;' in match
 assert 's.pending!=id' in arena and 's.pending=0;' in arena
-assert 's.losses++;s.streak=Math.min(0,s.streak)-1;s.progress=Math.max(1,s.progress-1);' in arena
+assert 's.losses++;s.streak=Math.min(0,s.streak)-1;' in arena and 's.progress=progressAfter(int(s.progress),int(s.streak),result=="win",formatOf(s));' in arena
 assert 'restore(dm.myProfile)' in match
 print("Arena combat: 4 exact native training bypasses, original fallback branches, native regular map argument and idempotent loss route verified.")
 

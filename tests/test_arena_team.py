@@ -119,8 +119,8 @@ assert 'dm.rankPerLadderProgressList.length!=126' in arena
 assert 'dm.getLadderRankByProgress(36)!=15' in arena and 'dm.getLadderProgressBaseByRank(15)!=36' in arena
 assert 'dm.getLadderProgressMaxByRank(15)!=40' in arena
 print("Native rank bootstrap: exact complete captured ladder table, native derived rank/stars and mode thresholds loaded.")
-assert 'topFormat:3' in arena and 's.topFormat!=2 && s.topFormat!=3' in arena
-assert 'return s && s.topFormat==2?2:3;' in arena
+assert 'topFormat:LocalArenaSeason.defaultTopFormat()' in arena and 's.topFormat!=1 && s.topFormat!=2 && s.topFormat!=3' in arena
+assert 'return formatOf(s);' in arena and 's.topFormat==1||s.topFormat==2||s.topFormat==3' in arena
 assert 'rank<=dm.getTopRankBattlesMinimumRank())return localTopFormat(dm);' in arena
 assert 'for(var slot:int=1;slot<=count;slot++)' in arena
 assert 'teamCount==3?[1,2,3]:[1,2]' in match

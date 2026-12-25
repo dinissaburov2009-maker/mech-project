@@ -8,6 +8,10 @@ public class LocalArenaEconomy {
     private static const PKG:String="net.battleMechsMulti.managers.";
     private static const DAILY_COINS:uint=__DAILY_COINS__;
     private static const DAILY_LIMIT:uint=__DAILY_LIMIT__;
+    private static const HIGH_GOLD:Array=__HIGH_GOLD__;
+    private static const ORDINARY_GOLD:Array=__ORDINARY_GOLD__;
+    private static const HIGH_XP:Array=__HIGH_XP__;
+    private static const COINS:Array=__COINS_BY_RANK__;
     private static function data():Object {return Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();}
     private static function day():int {return int(new Date().time/86400000);}
     public static var status:String="local perks idle";
@@ -130,26 +134,43 @@ public class LocalArenaEconomy {
         }
         return uint(before);
     }
-    public static function award(s:Object):uint {
+    public static function award(s:Object,rank:int):uint {
         init(s);
         if(s.dailyWins>=DAILY_LIMIT)return 0;
         var before:Number=s.coins;
-        s.dailyWins++;s.coins=Math.min(2000000000,Number(s.coins)+DAILY_COINS);
+        s.dailyWins++;s.coins=Math.min(2000000000,Number(s.coins)+COINS[Math.max(1,Math.min(25,rank))]);
         return uint(s.coins-before);
     }
-    // Captured base PvP win/loss values and one observed rank-19 high win.
-    // Outside rank 19 retain the captured base, rather than invent a curve.
+    // Captured base PvP win/loss and original rank-19 result, rank-18 preview.
+    // Other ranks use a conservative configurable reconstruction, not server odds.
     // One local MIX per first five wins is an explicit offline estimate.
     public static function winGold(s:Object,rank:int):uint {
-        return remainingWins(s)>0 && rank==19?3450:1000;
+        rank=Math.max(1,Math.min(25,rank));
+        return goldWithPerk(s,uint(remainingWins(s)>0?HIGH_GOLD[rank]:ORDINARY_GOLD[rank]));
     }
+    // Native captured goldPVP skill is a percentage increase (1..23%).
+    // Only the validated local paid level affects this own ranked payout.
+    private static function goldWithPerk(s:Object,base:uint):uint {
+        try {
+            var dm:Object=data(),m:Object=dm.playerSkillsManager;
+            if(!guest(dm)||m.getSkillIDByType("goldPVP")!=15)return base;
+            if(!s||!(s.skills is Array)||s.skills.length<=15)return base;
+            var level:Number=Number(s.skills[15]),skill:Object=m.skillsData[15];
+            if(!isFinite(level)||level<1||level!=Math.floor(level)||level>skill.levelsTotal)return base;
+            var bonus:Number=Number(skill.levelBonus[int(level)-1]);
+            if(!isFinite(bonus)||bonus<0||bonus>23)return base;
+            return uint(Math.round(base*(1+bonus/100)));
+        }catch(e:Error){return base;}
+        return base;
+    }
+    public static function lossGold(s:Object):uint {return goldWithPerk(s,250);}
     // Physically observed original rank-19 high win: 250 regular XP.
-    // Do not infer a rate for another rank or grant a premium multiplier.
+    // Other ranks are local balancing estimates; no premium multiplier.
     public static function winXP(s:Object,rank:int):uint {
-        return remainingWins(s)>0 && rank==19?250:100;
+        return remainingWins(s)>0?HIGH_XP[Math.max(1,Math.min(25,rank))]:100;
     }
     public static function remainingWins(s:Object):uint {init(s);return DAILY_LIMIT-s.dailyWins;}
-    public static function nextCoins(s:Object):uint {return remainingWins(s)>0?Math.min(DAILY_COINS,2000000000-Number(s.coins)):0;}
+    public static function nextCoins(s:Object,rank:int):uint {return remainingWins(s)>0?Math.min(COINS[Math.max(1,Math.min(25,rank))],2000000000-Number(s.coins)):0;}
     // Presentation reads the exact local UTC cycle. No server time, odds or
     // reward values are manufactured here; midnight only resets daily wins.
     public static function dailyState(dm:Object):Object {
@@ -176,9 +197,9 @@ public class LocalArenaEconomy {
             if(!badge)return;
             badge.visible=false;
             if(!guest(dm)||Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive())return;
-            // Captured settings omit this field. Respect explicit configured
-            // min level; otherwise show the real local reward badge post tutorial.
-            var minimum:int=dm.getGeneralSetting("minPlayerLevelForPvPRewardsCounterInMainMenu",-1);
+            // Original 25 Dec capture explicitly supplies level 10. Respect
+            // configured value; fallback to the captured threshold.
+            var minimum:int=dm.getGeneralSetting("minPlayerLevelForPvPRewardsCounterInMainMenu",10);
             if(minimum>=0&&dm.myProfile.level<minimum)return;
             var s:Object=dailyState(dm);
             var count:uint=s?remainingWins(s):0;

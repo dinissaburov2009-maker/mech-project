@@ -231,6 +231,14 @@ public class OfflineCatalog {
         var pool:Array=free?FREE:rarityRoll<(pack?PACK_LEGENDARY:BOX_LEGENDARY)?LEGENDARY:EPIC;
         return pool[Math.max(0,Math.min(pool.length-1,int(itemRoll*pool.length)))];
     }
+    // Season prize equipment starts use the same validated pools. Keep relics
+    // separate from equipment and use actual native imported ascension IDs.
+    private static const SEASON:Array="""+json.dumps([factory[1],factory[9],epic,legendary])+""";
+    private static const RELICS:Array="""+json.dumps([next(r['itemID'] for r in rows if r['type']=='kit' and r['subType']=='ascension' and r['specialStatus']==tier) for tier in range(4)])+""";
+    public static function seasonPick(tier:int,roll:Number):int {
+        var pool:Array=SEASON[tier];return pool[Math.max(0,Math.min(pool.length-1,int(roll*pool.length)))];
+    }
+    public static function relicPick(tier:int):int {return RELICS[tier];}
     private static const FACTORY:Array="""+json.dumps(factory)+""";
     public static function boxPool(free:Boolean):Array { return (free ? FREE : PREMIUM).concat(); }
     public static function factoryPool(recipe:int):Array {

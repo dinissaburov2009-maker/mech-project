@@ -825,11 +825,12 @@ public class LocalArenaMatch {
         try {
         if(ranked&&!transitionPractice) {
             var beforeRank:int=dm.getLadderRankByProgress(state.progress);
-            var wantedGold:uint=won?LocalArenaEconomy.winGold(state,beforeRank):250;
+            var wantedGold:uint=won?LocalArenaEconomy.winGold(state,beforeRank):LocalArenaEconomy.lossGold(state);
             var wantedXP:uint=won?LocalArenaEconomy.winXP(state,beforeRank):25;
-            if(!LocalArena.settle(state,id,won?"win":"loss"))return true;
+            if(!LocalArena.settle(state,id,won?"win":"loss",result!="playerQuit"))return true;
+            LocalArenaSeason.credit(dm,state);
             if(won && LocalArenaEconomy.remainingWins(state)>0) {
-                coinAward=LocalArenaEconomy.award(state);mixAward=1;
+                coinAward=LocalArenaEconomy.award(state,beforeRank);mixAward=1;
                 p.freePackages.push(1000);
             }
             // Quit/surrender is a ranked loss, not an earned payout.
