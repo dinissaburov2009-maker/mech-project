@@ -32,6 +32,23 @@ public class LocalCampaignTeam {
         if(dm.externalLibrarySharedObjectExists&&dm.externalLibrarySharedObject.data[name+".swf"]!=null)return name;
         return name.substr(0,name.length-3)+"_1"+name.substr(name.length-3);
     }
+    // Visually identified chapter-map label table, not a server roster.
+    private static const OBSERVED_ELEMENTS:Object=__CAMPAIGN_ELEMENT_TABLE__;
+    public static function observedElement(story:int,loc:Object):int {
+        if(!loc||loc.bossID||loc.subType!=1)return 0;
+        var key:String=story+":"+loc.chapterID+":"+(loc.mainPath?"main":"side")+":"+loc.displayNumber;
+        return OBSERVED_ELEMENTS.hasOwnProperty(key)?int(OBSERVED_ELEMENTS[key]):0;
+    }
+    // 2v2 Lost Valley main 5: JIYOON's 520s visual map (24 I1 structures
+    // corroborated by May 2024 and May 2026 players). Visible topology
+    // reconstructed with native tiles; outer margins are a local estimate.
+    // Only new instances of this known mission use this reconstructed map.
+    private static function observedLayout(story:int,loc:Object):Object {
+        if(story==1&&loc.chapterID==5&&loc.mainPath&&loc.displayNumber==5&&loc.subType==1&&!loc.bossID){
+            return {rows:7,columns:9,startLocation:59,layout:"SI1_3_4_5_6_7_12_13_14_15_16_21_25_30_34_39_40_41_42_43_48_49_50_51_52|T2_22_24|M2_32|L1_23_31_33"};
+        }
+        return null;
+    }
     private static function statsClass():Class{return getDefinitionByName("net.battleMechsMulti.screens.missionBaseMap.BMMissionMechStats") as Class;}
     private static function whole(v:*):Boolean {return v!=null && isFinite(Number(v)) && Number(v)>=0 && Number(v)==Math.floor(Number(v));}
     private static function notice(msg:String):void {status=msg;try{screens().screenConfirmation.displayCustomMessage(msg);}catch(e:Error){trace(msg,e.message);}}
@@ -210,7 +227,7 @@ public class LocalCampaignTeam {
             // early slots of a different story or aggregate all inventory HP.
             var layouts:Array=dm.singlePlayerM.missionLayouts_regular[loc.difficulty];
             if(!layouts||!layouts.length)throw Error("Native campaign layout unavailable.");
-            var layout:Object=layouts[int(Math.random()*layouts.length)];
+            var layout:Object=observedLayout(story,loc);if(!layout)layout=layouts[int(Math.random()*layouts.length)];
             var M:Class=getDefinitionByName("net.battleMechsMulti.screens.missionBaseMap.BMMissionServerToClientStats") as Class;
             var mission:Object=new M();
             mission.rows=layout.rows;mission.columns=layout.columns;mission.difficulty=loc.difficulty;

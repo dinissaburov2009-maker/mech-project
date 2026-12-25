@@ -178,7 +178,17 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalDifficultyTouch.as").write_text(Path("scripts/LocalDifficultyTouch.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalClanPanel.as").write_text(Path("scripts/LocalClanPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignResume.as").write_text(Path("scripts/LocalCampaignResume.as").read_text(encoding="utf-8"),encoding="utf-8")
-    Path(work + "/admin/LocalCampaignTeam.as").write_text(Path("scripts/LocalCampaignTeam.as").read_text(encoding="utf-8"),encoding="utf-8")
+    import csv
+    observed={}
+    with open("data/campaign_element_observations.csv",newline="",encoding="utf-8") as file:
+        for record in csv.DictReader(file):
+            story,chapter,number,element=(int(record[k]) for k in ("story","chapter","mission","damage_type"))
+            path=record["path"]
+            key=f"{story}:{chapter}:{path}:{number}"
+            assert story in (1,3) and 1<=chapter<=7 and path in ("main","side") and number>0 and element in (1,2,3) and key not in observed
+            observed[key]=element
+    team=Path("scripts/LocalCampaignTeam.as").read_text(encoding="utf-8")
+    Path(work + "/admin/LocalCampaignTeam.as").write_text(team.replace("__CAMPAIGN_ELEMENT_TABLE__",json.dumps(observed,separators=(",",":"))),encoding="utf-8")
     Path(work + "/admin/LocalBossMap.as").write_text(Path("scripts/LocalBossMap.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignRevive.as").write_text(Path("scripts/LocalCampaignRevive.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalGoldShop.as").write_text(Path("scripts/LocalGoldShop.as").read_text(encoding="utf-8"),encoding="utf-8")

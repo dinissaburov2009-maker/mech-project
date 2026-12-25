@@ -10,12 +10,13 @@ public class OfflineOpponents {
     private static var poolSource:Object;
     private static var activePool:Object;
     private static var modulePool:Array;
+    private static var elementPool:Object={};
     // The local client still contains its old tutorial items and deprecated
     // modules. Build an active-only view of its public generator categories.
     // Swap only for the synchronous native call, always restore afterwards.
     private static function activeCategories(dm:Object):Object {
         if(poolSource===dm.itemsByTypeAndPowerRating && activePool) return activePool;
-        poolSource=dm.itemsByTypeAndPowerRating; activePool={}; modulePool=[];
+        poolSource=dm.itemsByTypeAndPowerRating; activePool={}; modulePool=[];elementPool={};
         for(var type:String in poolSource) {
             activePool[type]={};
             for(var rate:String in poolSource[type]) {
@@ -31,6 +32,26 @@ public class OfflineOpponents {
             }
         }
         return activePool;
+    }
+    // The documented type restricts only this local campaign generator call.
+    // Cache category views, preserving original modules and utility items.
+    private static function withElement(dm:Object,pool:Object,element:int):Object {
+        if(element<1||element>3)return pool;
+        if(elementPool[element])return elementPool[element];
+        var filtered:Object={};
+        for(var type:String in pool){
+            if(["torso","leg","sideWeapon","topWeapon","drone"].indexOf(type)<0){filtered[type]=pool[type];continue;}
+            filtered[type]={};
+            for(var rate:String in pool[type]){
+                var ids:Array=[];
+                for each(var id:Number in pool[type][rate]){
+                    var r:Object=dm.itemsDB[id];
+                    if(r&&(r.damageType==0||r.damageType==element))ids.push(id);
+                }
+                filtered[type][rate]=ids;
+            }
+        }
+        elementPool[element]=filtered;return filtered;
     }
     // The native module chooser uses pre-reloaded level tables. If it selects
     // an old module record, use an active module with the same stat category
@@ -81,16 +102,23 @@ public class OfflineOpponents {
         return result.length>=2 ? result : null;
     }
     // Testable entry for repeated native generation, no inventory mutation.
-    public static function make(dm:Object,rating:Number):Array {
+    public static function make(dm:Object,rating:Number,element:int=0):Array {
         var range:Array=bounds(rating);
         if(!range) return null;
         var oldPool:Object=dm.itemsByTypeAndPowerRating;
-        var filtered:Object=activeCategories(dm);
+        var filtered:Object=withElement(dm,activeCategories(dm),element);
         for(var attempt:int=0;attempt<6;attempt++) {
             try {
                 dm.itemsByTypeAndPowerRating=filtered;
-                var result:Array=loadout(dm,dm.createSpecificMechStructure_ItemBased(range[0],range[1]));
-                if(result) return result;
+                var result:Array=loadout(dm,dm.createSpecificMechStructure_ItemBased(range[0],range[1],element));
+                if(result){
+                    if(element>0){
+                        var hasWeapon:Boolean=false;
+                        for each(var part:Array in result)if((part[1]=="sideWeapon"||part[1]=="topWeapon")&&dm.itemsDB[part[0]].damageType==element)hasWeapon=true;
+                        if(!hasWeapon)continue;
+                    }
+                    return result;
+                }
             } catch(e:Error) { status="native generator "+e.message; }
             finally { dm.itemsByTypeAndPowerRating=oldPool; }
         }
@@ -114,7 +142,8 @@ public class OfflineOpponents {
                 if(mult>0 && player) pr=Math.max(pr,Math.ceil(player.getMechPowerRating(1,true)/mult*dm.minimalCampaignOpponentPowerRatingRatio));
             }
             pr=Math.min(150,pr);
-            var parts:Array=make(dm,pr); if(!parts) { status="fallback PR "+pr; return false; }
+            var element:int=LocalCampaignTeam.observedElement(dm.myProfile.currentStoryID,mission);
+            var parts:Array=make(dm,pr,element); if(!parts&&element>0)parts=make(dm,pr); if(!parts) { status="fallback PR "+pr; return false; }
             // Stage only opponent inventory; commit it after every validated
             // item is successfully added through the native inventory method.
             var invKey:String="playerData"+opponent+"Inventory", counterKey:String="player"+opponent+"playerItemIDCounter";
