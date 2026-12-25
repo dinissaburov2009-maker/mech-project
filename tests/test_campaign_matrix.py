@@ -70,6 +70,18 @@ def validate(layout,boss,case):
     if n not in seen and n not in blocked:seen.add(n);q.append(n)
  assert enemy<=seen,(case,enemy-seen)
  return Counter(cells.values())
+# Specific donor/recipient regression. The 3v3 Hard screenshot documents
+# OD5 geometry, not the 2v2 balance. The two captured rows differ materially.
+# Lock the actual recipient's cost/PR/reward and mode before simulating selection.
+for story,expected in [(1,(6,6900,13800,3,96,1.5)),(3,(7,13050,9750,3,124,1.5))]:
+ row=capture[str(story)]['78'][1]
+ assert (row['battleCreditsCost'],row['min']['gold'],row['min']['xp'],row['firstClearRewardTokens'],row['enemyPowerRating'],row['difficultyMultiplier'])==expected
+assert '1:7:main:5' not in observed and observed['3:7:main:5']['mode']==1
+assert 'story:int=screen.storyID,n:int=count(story)' in team
+assert 'getSpecificMissionDB(story,slot)' in team and 'screen.getBattleCreditsCost(slot,mode)' in team
+assert 'mission.mechsStats=rows' in team and 'p.currentStoryID=story' in team
+assert 'private static function count(story:int):int{return story==1?2:story==3?3:0;}' in team
+
 tally=Counter()
 for story in (0,1,3):
  for slot,chapter,path,number,diff,boss in slots:
@@ -85,6 +97,11 @@ for story in (0,1,3):
    elif story==0 and slot<=2:lay=tutorial[slot];origin='native_tutorial'
    elif story==0 and path=='main' and (chapter,number,mode) in constrained:lay=constrained[(chapter,number,mode)];origin='roster_constrained_fallback'
    else:lay=regular[diff][(slot+31*story+7*chapter)%len(regular[diff])];origin='native_fallback'
+   if key=='1:7:main:5':
+    if mode==1:
+     assert origin=='inferred_team_map_fallback' and (lay['rows'],lay['columns'],lay['startLocation'])==(4,7,25)
+     assert lay==observed['3:7:main:5']
+    else:assert origin=='native_fallback' # hard-only screenshot is not other difficulties
    lay=lay.copy()
    if boss:lay['layout']=mark(lay['layout'])
    c=validate(lay,boss,case);tally[origin]+=1
