@@ -14,7 +14,15 @@ def layouts():
         assert story in (0,1,3) and 1<=chapter<=7 and path in ('main','side') and number>0 and key not in result
         mode=r.get('mode','')
         if r['source'].startswith('https://'):
-            assert r['source']=='https://community.supermechs.com/topic/2972-can-someone-point-out-hottest-city-for-most-ennemis/' and t==0 and key=='0:7:side:2' and mode=='2'
+            archive={
+                '3:5:main:8':'https://media.invisioncic.com/b306313/monthly_2025_01/LV81.thumb.jpg.6168c4c8e21ad6d201e0e4366f29335f.jpg',
+                '3:6:main:9':'https://media.invisioncic.com/b306313/monthly_2025_01/bandicam2025-01-1313-32-28-432.thumb.jpg.e717ecf58baacc9c8b97ddb11a6540ea.jpg',
+                '3:6:main:11':'https://media.invisioncic.com/b306313/monthly_2025_01/bandicam2025-01-1313-56-47-875.thumb.jpg.1169829a2cd18acbd45d0ec3eab8e8ec.jpg',
+                '3:7:main:4':'https://media.invisioncic.com/b306313/monthly_2025_01/OD4A.thumb.jpg.3a92ea9ed0835c16bbd40126df2b8da5.jpg',
+                '3:7:main:5':'https://media.invisioncic.com/b306313/monthly_2025_01/OD5A.thumb.jpg.05917c706510764219ae1faacba1c1e6.jpg',
+                '3:7:main:6':'https://media.invisioncic.com/b306313/monthly_2025_01/OD6A.thumb.jpg.0e2b0f7fb47f13ff69c20841872c5c1a.jpg',
+            }
+            assert t==0 and ((key=='0:7:side:2' and mode=='2' and r['source']=='https://community.supermechs.com/topic/2972-can-someone-point-out-hottest-city-for-most-ennemis/') or (mode=='1' and archive.get(key)==r['source']))
         else:
             assert r['source']=={0:'sx6dsr4YaEE',1:'NNuzNh0RHBg',3:'VeJ2p5u7zOc'}[story] and t>0 and t%(5 if story==0 else 10)==0 and mode==''
         assert 1<=rs<=20 and 1<=cs<=20 and 1<=start<=rs*cs and r['confidence'].startswith('visual_')

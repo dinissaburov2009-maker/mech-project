@@ -43,3 +43,9 @@ story,chapter,path,mission,source,source_seconds,rows,columns,start,layout,confi
 3,6,main,1,VeJ2p5u7zOc,630,5,3,14,L1_1_3|M1_2|SC1_4_6|T1_5_8|CA1_10_12|XX_13_15,visual_inner_grid,
 3,6,main,8,VeJ2p5u7zOc,700,3,3,8,L1_1_3|M2_2_5|SB1_4_6|CA3_7_9,visual_grid,
 3,6,side,4,VeJ2p5u7zOc,780,6,3,17,L1_1_2_3|M1_4_6|T1_5_8|SD1_11_14|CB1_10_12|CB2_13_15,visual_inner_grid,
+3,5,main,8,https://media.invisioncic.com/b306313/monthly_2025_01/LV81.thumb.jpg.6168c4c8e21ad6d201e0e4366f29335f.jpg,0,7,7,46,CA1_3_4_5|X1_9_13_16_17_19_20_24_25_26|L1_10_12_18|B2_11|M2_15_21|SG1_29_35_37_38_40_41|T2_32_39|SA1_36_42|XX_43_44_45_47_48_49,visual_boss_grid,1
+3,6,main,9,https://media.invisioncic.com/b306313/monthly_2025_01/bandicam2025-01-1313-32-28-432.thumb.jpg.e717ecf58baacc9c8b97ddb11a6540ea.jpg,0,4,3,11,L1_1_2_3|CA1_4_6|M3_5_8,visual_grid,1
+3,6,main,11,https://media.invisioncic.com/b306313/monthly_2025_01/bandicam2025-01-1313-56-47-875.thumb.jpg.1169829a2cd18acbd45d0ec3eab8e8ec.jpg,0,7,7,46,L1_1_2_3_5_6_7|X1_8_9_10_12_13_14_22_23_24_26_27_28|B3_11|CA1_15_16_20_21|M3_18_25|SI1_29_30_34_35_36_37_41_42|T3_38_40|XX_43_44_45_47_48_49,visual_boss_grid,1
+3,7,main,4,https://media.invisioncic.com/b306313/monthly_2025_01/OD4A.thumb.jpg.3a92ea9ed0835c16bbd40126df2b8da5.jpg,0,3,3,8,SE1_1_3|L3_2|CA1_4_6|M2_5|T2_7_9,visual_grid,1
+3,7,main,5,https://media.invisioncic.com/b306313/monthly_2025_01/OD5A.thumb.jpg.05917c706510764219ae1faacba1c1e6.jpg,0,4,7,25,CA1_1_2_6_7|L1_3_4_5|SI1_8_9_13_14_15_16_20_21|M1_11|T1_17_19|XX_22_23_24_26_27_28,visual_inner_grid,1
+3,7,main,6,https://media.invisioncic.com/b306313/monthly_2025_01/OD6A.thumb.jpg.0e2b0f7fb47f13ff69c20841872c5c1a.jpg,0,4,7,25,CA1_1_2_6_7|L1_3_4_5|SE1_8_9_13_14_15_16_20_21|M2_11|T2_17_19|XX_22_23_24_26_27_28,visual_inner_grid,1
