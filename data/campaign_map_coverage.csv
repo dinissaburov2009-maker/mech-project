@@ -5,7 +5,7 @@ story,chapter,path,mission,boss,map_evidence,enemy_roster_evidence,loot_probabil
 0,1,side,1,0,missing_original_map,unverified_exact_roster,unknown
 0,1,main,4,0,missing_original_map,unverified_exact_roster,unknown
 0,1,main,5,0,missing_original_map,unverified_exact_roster,unknown
-0,1,main,6,1,missing_original_map,captured_boss_profile; companions unverified,unknown
+0,1,main,6,1,missing_original_map,captured_boss_profile; companions unverified,player_estimate_or_secondary:FORTUNE:difficulty=0
 0,2,main,1,0,missing_original_map,unverified_exact_roster,unknown
 0,2,side,1,0,missing_original_map,unverified_exact_roster,unknown
 0,2,main,2,0,missing_original_map,unverified_exact_roster,unknown
@@ -26,7 +26,7 @@ story,chapter,path,mission,boss,map_evidence,enemy_roster_evidence,loot_probabil
 0,3,main,5,0,missing_original_map,unverified_exact_roster,unknown
 0,3,main,6,0,missing_original_map,unverified_exact_roster,unknown
 0,3,side,3,0,missing_original_map,unverified_exact_roster,unknown
-0,3,main,7,1,missing_original_map,captured_boss_profile; companions unverified,unknown
+0,3,main,7,1,missing_original_map,captured_boss_profile; companions unverified,player_estimate_or_secondary:FORTUNE:difficulty=unknown
 0,4,main,1,0,missing_original_map,unverified_exact_roster,unknown
 0,4,side,1,0,missing_original_map,unverified_exact_roster,unknown
 0,4,side,2,0,missing_original_map,unverified_exact_roster,unknown
@@ -71,10 +71,10 @@ story,chapter,path,mission,boss,map_evidence,enemy_roster_evidence,loot_probabil
 0,7,main,3,0,missing_original_map,unverified_exact_roster,unknown
 0,7,main,4,0,missing_original_map,unverified_exact_roster,unknown
 0,7,side,2,0,missing_original_map,unverified_exact_roster,unknown
-0,7,main,5,0,missing_original_map,unverified_exact_roster,unknown
+0,7,main,5,0,missing_original_map,unverified_exact_roster,player_sample:MIX:difficulty=unknown
 0,7,main,6,0,missing_original_map,unverified_exact_roster,unknown
 0,7,main,7,0,missing_original_map,unverified_exact_roster,unknown
-0,7,main,8,1,missing_original_map,captured_boss_profile; companions unverified,unknown
+0,7,main,8,1,missing_original_map,captured_boss_profile; companions unverified,player_estimate_or_secondary:FORTUNE:difficulty=2
 1,1,main,1,0,missing_original_map,unverified_exact_roster,unknown
 1,1,main,2,0,missing_original_map,unverified_exact_roster,unknown
 1,1,main,3,0,missing_original_map,unverified_exact_roster,unknown
@@ -97,7 +97,7 @@ story,chapter,path,mission,boss,map_evidence,enemy_roster_evidence,loot_probabil
 1,3,main,2,0,missing_original_map,unverified_exact_roster,unknown
 1,3,main,3,0,missing_original_map,unverified_exact_roster,unknown
 1,3,side,1,0,missing_original_map,unverified_exact_roster,unknown
-1,3,main,4,0,missing_original_map,unverified_exact_roster,unknown
+1,3,main,4,0,visual_reconstruction,unverified_exact_roster,unknown
 1,3,side,2,0,missing_original_map,unverified_exact_roster,unknown
 1,3,main,5,0,visual_reconstruction,unverified_exact_roster,unknown
 1,3,main,6,0,missing_original_map,unverified_exact_roster,unknown
@@ -150,7 +150,7 @@ story,chapter,path,mission,boss,map_evidence,enemy_roster_evidence,loot_probabil
 1,7,main,5,0,missing_original_map,unverified_exact_roster,unknown
 1,7,main,6,0,missing_original_map,unverified_exact_roster,unknown
 1,7,main,7,0,missing_original_map,unverified_exact_roster,unknown
-1,7,main,8,1,missing_original_map,captured_boss_profile; companions unverified,unknown
+1,7,main,8,1,missing_original_map,captured_boss_profile; companions unverified,player_estimate_or_secondary:FORTUNE:difficulty=1
 3,1,main,1,0,visual_reconstruction,unverified_exact_roster,unknown
 3,1,main,2,0,missing_original_map,unverified_exact_roster,unknown
 3,1,main,3,0,visual_reconstruction,unverified_exact_roster,unknown

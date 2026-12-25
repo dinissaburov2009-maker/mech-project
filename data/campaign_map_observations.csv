@@ -11,6 +11,7 @@ story,chapter,path,mission,source,source_seconds,rows,columns,start,layout,confi
 1,2,main,6,NNuzNh0RHBg,150,7,7,46,CA3_1_7|CA2_2_6|SG1_3_4_5_29_35|SA1_11_36_42|L1_10_12|M3_16_20|T3_17_19|SI1_30_31_33_34_37_38_40_41,visual_inner_grid
 1,2,side,1,NNuzNh0RHBg,180,5,7,32,L1_1_7|SI1_2_6_8_9_13_14_15_21|SH1_16_20|M3_3_5_11|CA3_22_28|CA1_23_27|T3_25,visual_inner_grid
 1,3,main,1,NNuzNh0RHBg,230,5,6,27,L1_1_2_7|SD1_4_10_16|CB1_6_12|M1_9|T1_20_23,visual_grid
+1,3,main,4,NNuzNh0RHBg,260,3,7,18,CB1_1_7|SI1_2_3_5_6_9_10_12_13|L3_4|M2_8_14|XX_15_16_17_19_20_21,visual_inner_grid
 1,3,main,5,NNuzNh0RHBg,270,3,5,13,SH1_1_5_6_10_11_15|L1_2_4|CA3_3|CA2_8|M1_7_9,visual_grid
 1,3,side,3,NNuzNh0RHBg,330,7,3,20,L1_1_2_3|X1_4_6_10_12|CB1_7_9|M3_5_8_11|SC1_13_15_16_18|T3_17,visual_inner_grid
 1,4,main,2,NNuzNh0RHBg,360,3,3,8,SD1_1_3_4_6|M3_2|T3_5|L1_7_9,visual_grid

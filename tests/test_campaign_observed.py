@@ -9,7 +9,8 @@ assert all(r["source"]=="NNuzNh0RHBg" and int(r["damage_type"]) in (1,2,3) and i
 team=Path("scripts/LocalCampaignTeam.as").read_text();opp=Path("scripts/OfflineOpponents.as").read_text()
 assert 'if(!loc||loc.bossID||loc.subType!=1)return 0;' in team
 sys.path.insert(0,str(Path('scripts').resolve()));from campaign_map_observations import layouts
-registry=layouts();assert len(registry)==39 and sum(k.startswith("0:") for k in registry)==3 and sum(k.startswith("1:") for k in registry)==21 and sum(k.startswith("3:") for k in registry)==15
+registry=layouts();assert len(registry)==40 and sum(k.startswith("0:") for k in registry)==3 and sum(k.startswith("1:") for k in registry)==22 and sum(k.startswith("3:") for k in registry)==15
+silent=registry['1:3:main:4'];assert (silent['rows'],silent['columns'],silent['startLocation'])==(3,7,18) and 'M2_8_14' in silent['layout']
 known=registry['1:5:main:5'];r,c,start=known['rows'],known['columns'],known['startLocation'];layout=known['layout'];assert (r,c,start)==(7,9,59)
 groups={x[0]:list(map(int,x[1:])) for x in (v.split("_") for v in layout.split("|"))}
 assert len(groups["SI1"])==24 and set(groups)=={"SI1","T2","M2","L1"}
@@ -53,4 +54,4 @@ for tag,_,data in g.read_swf(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)[2]:
  assert all(k in strings and v["layout"] in strings for k,v in registry.items())
  break
 else:raise AssertionError("Missing compiled campaign evidence")
-print("38 mission elements; 39 mission-specific visually reconstructed maps, stable native fallback; captured reward corroboration; no saved map rewrite.")
+print("38 mission elements; 40 mission-specific visually reconstructed maps, stable native fallback; captured reward corroboration; no saved map rewrite.")

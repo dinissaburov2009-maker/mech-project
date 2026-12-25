@@ -12,11 +12,16 @@ def coverage():
         locs.append((chapter,path,count[(chapter,path)],'SUB_TYPE_MISSION_BOSS' in args))
     assert len(locs)==76
     observed=layouts(); rows=[]
+    loot=collections.defaultdict(list)
+    for r in csv.DictReader(Path('data/campaign_loot_observations.csv').open()):
+        key=f"{r['story']}:{r['chapter']}:{r['path']}:{r['mission']}"
+        grade='player_sample' if r['runs'] else 'player_estimate_or_secondary'
+        loot[key].append(f"{grade}:{r['box_type']}:difficulty={r['mode']}")
     for story in (0,1,3):
         for chapter,path,mission,boss in locs:
             key=f'{story}:{chapter}:{path}:{mission}'
             confidence='exact_server_capture' if key=='0:1:main:1' else 'visual_reconstruction' if key in observed else 'missing_original_map'
-            rows.append({'story':story,'chapter':chapter,'path':path,'mission':mission,'boss':int(boss),'map_evidence':confidence,'enemy_roster_evidence':'captured_boss_profile; companions unverified' if boss else 'unverified_exact_roster','loot_probability_evidence':'unknown'})
+            rows.append({'story':story,'chapter':chapter,'path':path,'mission':mission,'boss':int(boss),'map_evidence':confidence,'enemy_roster_evidence':'captured_boss_profile; companions unverified' if boss else 'unverified_exact_roster','loot_probability_evidence':';'.join(loot[key]) or 'unknown'})
     assert len(rows)==228
     return rows
 
