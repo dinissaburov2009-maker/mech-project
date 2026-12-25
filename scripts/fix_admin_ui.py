@@ -42,6 +42,9 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function continueArenaResult(screen:Object):Boolean { return LocalArenaMatch.continueResult(screen); }
     private static const QUESTS:String""")
 
+src = once(src, '    public static function consumeQuestReward(owner:Object,row:Object):Boolean {',
+    '    public static function consumeQuestReward(owner:Object,row:Object):Boolean {\n        if(LocalDaily.consume(owner,row))return true;')
+
 ui = Path('scripts/AdminUI.as').read_text(encoding='utf-8')
 # put() принимает не только кнопки, но и текст.
 ui = ui.replace('put(c:Sprite,', 'put(c:DisplayObject,')
@@ -64,9 +67,11 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalArenaGhost.as").write_text(Path("scripts/LocalArenaGhost.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaMatch.as").write_text(Path("scripts/LocalArenaMatch.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaGhostPanel.as").write_text(Path("scripts/LocalArenaGhostPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalDaily.as").write_text(Path("scripts/LocalDaily.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalVS.as").write_text(Path("scripts/LocalVS.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/MechGraphics.as").write_text(Path("scripts/MechGraphics.as").read_text(encoding="utf-8"), encoding="utf-8")
     local = Path("scripts/LocalBase.as")""")
+src = once(src, 'var gameData:Object=Object(getDefinitionByName(PKG+\"BMDataManager\")).getInstance();', 'var gameData:Object=Object(getDefinitionByName(PKG+\"BMDataManager\")).getInstance();\n            MechGraphics.applyPreferences(gameData);\n            LocalDaily.maybeOpen();')
 src = once(src, '        if (op>=11', """        if (op==15) { OfflineCatalog.install(menu); OfflineBosses.install(menu); return; }
         if (op==16) { saveLocal(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),"workshop"); return; }
         if (op==17) { MechGraphics.save(Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().stagePointer); return; }
@@ -83,6 +88,8 @@ src = once(src, '        if (op>=11', """        if (op==15) { OfflineCatalog.in
         if (op==24) { LocalArenaMatch.prepare(menu,p); return; }
         if (op==25) { LocalArenaMatch.showQuit(); return; }
         if (op==26) { LocalArenaMatch.surrender(); return; }
+        if (op==28) { LocalDaily.claim(menu); return; }
+        if (op==29) { MechGraphics.savePreference(String(menu)); return; }
         if (op>=11""")
 src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     # Install before guest inventory deserialization, not on opening ADMIN.
@@ -153,6 +160,21 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     start,end,header,code,rest=method('BMExternalAssetsManager','shouldLoadGeneralLibraryExtensionAfterInit')
     assert code==bytes.fromhex('d0302648') and rest==b'\x00'
     replace_method(start,end,header,bytes.fromhex('d0302748'),rest)
+    start,end,header,code,rest=method('BMScreenDailyLoginStreakBonus','mouseHitAreaClickedSub')
+    assert code.startswith(b'\xd0\x30')
+    replace_method(start,end,header,b'\xd0\x30'+dispatch(28,0)+b'\x47',rest)
+    # The captured calendar is a Dictionary, not an Array. Its native
+    # description reads .length (undefined); the exact capture has 21 days.
+    start,end,header,code,rest=method('BMScreenDailyLoginStreakBonus','languageUpdate')
+    length=bytes.fromhex('60852b66843766d4b701')
+    if code.count(length)!=1 or rest!=b'\x00' or names[7044][2]!='dailyLoginStreakData' or names[23508][2]!='length':
+        raise ValueError('Native calendar description changed')
+    replace_method(start,end,header,code.replace(length,game.pad(b'\x24\x15',len(length))),rest)
+    # Persist original visual toggles after their native profile setter.
+    start,end,header,code,rest=method('BMScreenProfileOptions','refreshGameSettings')
+    assert code.startswith(b'\xd0\x30') and code.endswith(b'\x47')
+    pref=b'\x60'+game.enc(cls)+b'\x24\x1d\xd1\x4f'+game.enc(cls+2)+b'\x02'
+    replace_method(start,end,header,code[:-1]+pref+b'\x47',rest)
     # Keep the native graphics setting effective after new assets load.
     # Only remove the permanent LOW assignment: the original temporary
     # low/medium draw operations and all bitmap caches remain untouched.

@@ -174,3 +174,10 @@ assert 'bitmap.width=w;' in helper and 'bitmap.height=h;' in helper
 assert 'if (!high(st)' in helper
 assert 'MechGraphics.title' not in Path('scripts/AdminUI.as').read_text()
 print('Native quality SWF checks passed: original settings, 6 UI coloring calls, native GPU icon draw refinement, HIGH native mech cache and original loading/LOW branch retained.')
+
+# Visual preference persistence preserves native setter and original values.
+old_pref,rest=code(original,'BMScreenProfileOptions','refreshGameSettings')
+actual_pref,new_rest=code(patched,'BMScreenProfileOptions','refreshGameSettings')
+pref=b'\x60'+game.enc(cls)+b'\x24\x1d\xd1\x4f'+game.enc(cls+2)+b'\x02'
+assert actual_pref==old_pref[:-1]+pref+old_pref[-1:] and rest==new_rest
+assert 'savePreference(key:String)' in helper and 'applyPreferences(gameData)' in wrapper
