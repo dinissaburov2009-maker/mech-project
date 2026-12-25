@@ -14,7 +14,8 @@ public class LocalTokenReferenceShop {
         ["5","2,900","1290 RUB",1,""],
         ["6","6,500","2599 RUB",2,""]
     ];
-    public static function show(manager:Object,view:Object):void {
+    public static function show(view:Object):void {
+        var manager:Object=Object(getDefinitionByName(PKG+"managers.shop.BMShopManager")).gi();
         var dm:Object=Object(getDefinitionByName(PKG+"managers.BMDataManager")).getInstance();
         if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||!dm.guestSharedObject)return;
         var C:Class=getDefinitionByName(PKG+"screens.shop.BMShopItemViewData") as Class;
@@ -22,8 +23,8 @@ public class LocalTokenReferenceShop {
         for(var i:int=0;i<OFFERS.length;i++){
             var row:Array=OFFERS[i],card:Object=new C();
             card.id=i;card.currency=2;card.imagePath="general";card.imageName="globalShop_tokens"+row[0];
-            card.bodyText=row[1];card.price=row[2];card.specialBanner=row[3];card.titleTop=row[4];
-            card.titleBottom="OFFLINE";
+            card.bodyText=row[1];card.price=row[2];card.specialBanner=row[3];
+            card.titleTop=i==0?"30 DAY PASS • OFFLINE":"OFFLINE";
             if(i==0)card.bodyTextSize=27;
             if(i==1){card.timerEnd=dm.currentTime;card.timerCompleteText="COME LATER";}
             cards.push(card);

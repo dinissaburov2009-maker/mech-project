@@ -1,0 +1,2004 @@
+{
+  "source_commit": "2d4884f988b3be3b390191507b469eba4157cc7e",
+  "source": "Owner-supplied original game-only shop screenshots; native sprite edge matching and card-background damage type; no original IDs/levels or hidden slots",
+  "mechs": [
+    {
+      "name": "Rock Demolisher",
+      "description": "Short range Mech",
+      "price_tokens": 700,
+      "source_file": "rock_demolisher.jpg",
+      "source_sha256": "40fcfef047c5066daa929bc90d374ded44e7ae05b2319d70445ff9c8fc9e240f",
+      "cards": [
+        {
+          "index": 1,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "torso76C",
+          "match_score": 0.715,
+          "slot_inferred": "torso",
+          "level1_candidates": [
+            {
+              "name": "Ronin",
+              "id": 21271
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 2,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "leg74C",
+          "match_score": 0.79,
+          "slot_inferred": "leg",
+          "level1_candidates": [
+            {
+              "name": "Chromium Crushers",
+              "id": 10481
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 3,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "sideSword1C",
+          "match_score": 0.887,
+          "slot_inferred": "sideWeapon1",
+          "level1_candidates": [
+            {
+              "name": "Redwall",
+              "id": 15461
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 4,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "sideVulcan1C",
+          "match_score": 0.752,
+          "slot_inferred": "sideWeapon2",
+          "level1_candidates": [
+            {
+              "name": "Nightfall",
+              "id": 17941
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 5,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "sideShotgun1C",
+          "match_score": 0.795,
+          "slot_inferred": "sideWeapon3",
+          "level1_candidates": [
+            {
+              "name": "Homage",
+              "id": 16511
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 6,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "topMachineGun1C",
+          "match_score": 0.841,
+          "slot_inferred": "topWeapon1",
+          "level1_candidates": [
+            {
+              "name": "Rapid Destruction",
+              "id": 19561
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 7,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "droneTypeDamage1C",
+          "match_score": 0.802,
+          "slot_inferred": "drone",
+          "level1_candidates": [
+            {
+              "name": "Cosmos",
+              "id": 13981
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 8,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "teleportBase3C",
+          "match_score": 0.861,
+          "slot_inferred": "teleport",
+          "level1_candidates": [
+            {
+              "name": "Basic Teleporter",
+              "id": 10031
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 9,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "charge2",
+          "match_score": 0.525,
+          "slot_inferred": "charge",
+          "level1_candidates": [
+            {
+              "name": "Charge Engine",
+              "id": 13391
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 10,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "harpoon1",
+          "match_score": 0.734,
+          "slot_inferred": "harpoon",
+          "level1_candidates": [
+            {
+              "name": "Iron Grappling Hook",
+              "id": 15031
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 11,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "module_HP3",
+          "match_score": 0.664,
+          "slot_inferred": "module1",
+          "level1_candidates": [
+            {
+              "name": "Iron Plating",
+              "id": 11811
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 12,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "module_heat3",
+          "match_score": 0.792,
+          "slot_inferred": "module2",
+          "level1_candidates": [
+            {
+              "name": "Heat Engine",
+              "id": 12411
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 13,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "module_energy3",
+          "match_score": 0.89,
+          "slot_inferred": "module3",
+          "level1_candidates": [
+            {
+              "name": "Energy Engine",
+              "id": 11961
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 14,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "module_resistancePhysical3",
+          "match_score": 0.767,
+          "slot_inferred": "module4",
+          "level1_candidates": [
+            {
+              "name": "Physical Protector",
+              "id": 12851
+            }
+          ],
+          "level_verified": false
+        }
+      ]
+    },
+    {
+      "name": "Angry Blacksmith",
+      "description": "Overall range Mech",
+      "price_tokens": 950,
+      "source_file": "angry_blacksmith.jpg",
+      "source_sha256": "d60cb88c41bf7f59bc98cabacaac53b4fbfb78c07659b7c3d3bc27d95c999d0e",
+      "cards": [
+        {
+          "index": 1,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "torso64C",
+          "match_score": 0.663,
+          "slot_inferred": "torso",
+          "level1_candidates": [
+            {
+              "name": "Metal Booster",
+              "id": 25626
+            }
+          ],
+          "level_verified": true,
+          "direct_details_source": "Owner original detailed card via Issue #2 8074891816 / 8074895453",
+          "verified_stats": {
+            "weight": 318,
+            "HPBase": 342,
+            "energyBase": 64,
+            "energyAddon": 28,
+            "heatBase": 64,
+            "heatAddon": 28,
+            "resist1": 5,
+            "resist2": 6,
+            "resist3": 6
+          }
+        },
+        {
+          "index": 2,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "leg61C",
+          "match_score": 0.801,
+          "slot_inferred": "leg",
+          "level1_candidates": [
+            {
+              "name": "Iron Boots",
+              "id": 10181
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 3,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "sideHammer1C",
+          "match_score": 0.835,
+          "slot_inferred": "sideWeapon1",
+          "level1_candidates": [
+            {
+              "name": "War Hammer",
+              "id": 26616
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 4,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "sideGrenadeLauncher1C",
+          "match_score": 0.717,
+          "slot_inferred": "sideWeapon2",
+          "level1_candidates": [
+            {
+              "name": "Terror cry",
+              "id": 17521
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 5,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "sideSuperMachineGun1C",
+          "match_score": 0.787,
+          "slot_inferred": "sideWeapon3",
+          "level1_candidates": [
+            {
+              "name": "Annihilation",
+              "id": 16961
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 6,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "topMachineGun1C",
+          "match_score": 0.841,
+          "slot_inferred": "topWeapon1",
+          "level1_candidates": [
+            {
+              "name": "Rapid Destruction",
+              "id": 19561
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 7,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "superDroneBasic1C",
+          "match_score": 0.632,
+          "slot_inferred": "drone",
+          "level1_candidates": [
+            {
+              "name": "Void",
+              "id": 13541
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 8,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "teleportBase3C",
+          "match_score": 0.861,
+          "slot_inferred": "teleport",
+          "level1_candidates": [
+            {
+              "name": "Basic Teleporter",
+              "id": 10031
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 9,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "charge2",
+          "match_score": 0.525,
+          "slot_inferred": "charge",
+          "level1_candidates": [
+            {
+              "name": "Charge Engine",
+              "id": 13391
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 10,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "harpoon1",
+          "match_score": 0.734,
+          "slot_inferred": "harpoon",
+          "level1_candidates": [
+            {
+              "name": "Iron Grappling Hook",
+              "id": 15031
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 11,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "module_HP3",
+          "match_score": 0.664,
+          "slot_inferred": "module1",
+          "level1_candidates": [
+            {
+              "name": "Iron Plating",
+              "id": 11811
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 12,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "module_heat3",
+          "match_score": 0.792,
+          "slot_inferred": "module2",
+          "level1_candidates": [
+            {
+              "name": "Heat Engine",
+              "id": 12411
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 13,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "module_energy3",
+          "match_score": 0.89,
+          "slot_inferred": "module3",
+          "level1_candidates": [
+            {
+              "name": "Energy Engine",
+              "id": 11961
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 14,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "module_resistancePhysical3",
+          "match_score": 0.767,
+          "slot_inferred": "module4",
+          "level1_candidates": [
+            {
+              "name": "Physical Protector",
+              "id": 12851
+            }
+          ],
+          "level_verified": false
+        }
+      ]
+    },
+    {
+      "name": "Lumberjack",
+      "description": "Highly armored overall range Mech",
+      "price_tokens": 1450,
+      "source_file": "lumberjack.jpg",
+      "source_sha256": "45c9e675271317190030efa8dc759bddff6d17a82c83deeaa57b9666fd1e607c",
+      "cards": [
+        {
+          "index": 1,
+          "visible_rarity": 3,
+          "visible_element": 1,
+          "graphic": "torso82D",
+          "match_score": 0.761,
+          "slot_inferred": "torso",
+          "level1_candidates": [
+            {
+              "name": "Avenger",
+              "id": 21011
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 2,
+          "visible_rarity": 3,
+          "visible_element": 1,
+          "graphic": "leg71D",
+          "match_score": 0.666,
+          "slot_inferred": "leg",
+          "level1_candidates": [
+            {
+              "name": "Power Bottoms",
+              "id": 10411
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 3,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "sideShotgun1C",
+          "match_score": 0.792,
+          "slot_inferred": "sideWeapon1",
+          "level1_candidates": [
+            {
+              "name": "Homage",
+              "id": 16511
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 4,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "sideAxe1D",
+          "match_score": 0.795,
+          "slot_inferred": "sideWeapon2",
+          "level1_candidates": [
+            {
+              "name": "BackBreaker",
+              "id": 16061
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 5,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "sideBulletCannon1C",
+          "match_score": 0.752,
+          "slot_inferred": "sideWeapon3",
+          "level1_candidates": [
+            {
+              "name": "Arnold",
+              "id": 18351
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 6,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "topGrenadeLauncher1C",
+          "match_score": 0.757,
+          "slot_inferred": "topWeapon1",
+          "level1_candidates": [
+            {
+              "name": "Night Eagle",
+              "id": 19301
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 7,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "droneCapacityDamage1C",
+          "match_score": 0.719,
+          "slot_inferred": "drone",
+          "level1_candidates": [
+            {
+              "name": "Hurlbat",
+              "id": 14381
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 8,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "teleportBase3C",
+          "match_score": 0.861,
+          "slot_inferred": "teleport",
+          "level1_candidates": [
+            {
+              "name": "Basic Teleporter",
+              "id": 10031
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 9,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "charge2",
+          "match_score": 0.525,
+          "slot_inferred": "charge",
+          "level1_candidates": [
+            {
+              "name": "Charge Engine",
+              "id": 13391
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 10,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "harpoon1",
+          "match_score": 0.734,
+          "slot_inferred": "harpoon",
+          "level1_candidates": [
+            {
+              "name": "Iron Grappling Hook",
+              "id": 15031
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 11,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "module_HP3",
+          "match_score": 0.664,
+          "slot_inferred": "module1",
+          "level1_candidates": [
+            {
+              "name": "Iron Plating",
+              "id": 11811
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 12,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "module_heat103",
+          "match_score": 0.865,
+          "slot_inferred": "module2",
+          "level1_candidates": [
+            {
+              "name": "Cooling Mass Booster",
+              "id": 12711
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 13,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "module_energy103",
+          "match_score": 0.751,
+          "slot_inferred": "module3",
+          "level1_candidates": [
+            {
+              "name": "Energy Mass Booster",
+              "id": 12261
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 14,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "module_resistancePhysical3",
+          "match_score": 0.767,
+          "slot_inferred": "module4",
+          "level1_candidates": [
+            {
+              "name": "Physical Protector",
+              "id": 12851
+            }
+          ],
+          "level_verified": false
+        }
+      ]
+    },
+    {
+      "name": "Gushing Flame",
+      "description": "Overheating short and mid range Mech",
+      "price_tokens": 700,
+      "source_file": "gushing_flame.jpg",
+      "source_sha256": "c55a900e66995b2551b99f6b6854d6508770b20f4f83694cc56ba3e13881a31c",
+      "cards": [
+        {
+          "index": 1,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "torso73C",
+          "match_score": 0.722,
+          "slot_inferred": "torso",
+          "level1_candidates": [
+            {
+              "name": "Revenant",
+              "id": 21861
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 2,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "leg72C",
+          "match_score": 0.81,
+          "slot_inferred": "leg",
+          "level1_candidates": [
+            {
+              "name": "Burning Boots",
+              "id": 11001
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 3,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "laser30B",
+          "match_score": 0.787,
+          "slot_inferred": "sideWeapon1",
+          "level1_candidates": [
+            {
+              "name": "Corrupt Light",
+              "id": 18821
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 4,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "sideFlameThrower2C",
+          "match_score": 0.611,
+          "slot_inferred": "sideWeapon2",
+          "level1_candidates": [
+            {
+              "name": "FireStorm",
+              "id": 16211
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 5,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "sideFlameThrower2C",
+          "match_score": 0.612,
+          "slot_inferred": "sideWeapon3",
+          "level1_candidates": [
+            {
+              "name": "FireStorm",
+              "id": 16211
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 6,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "topBeam2C",
+          "match_score": 0.833,
+          "slot_inferred": "topWeapon1",
+          "level1_candidates": [
+            {
+              "name": "Savagery",
+              "id": 20381
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 7,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "superDroneBasic2C",
+          "match_score": 0.682,
+          "slot_inferred": "drone",
+          "level1_candidates": [
+            {
+              "name": "Clash",
+              "id": 13691
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 8,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "teleportBase3C",
+          "match_score": 0.861,
+          "slot_inferred": "teleport",
+          "level1_candidates": [
+            {
+              "name": "Basic Teleporter",
+              "id": 10031
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 9,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "charge2",
+          "match_score": 0.525,
+          "slot_inferred": "charge",
+          "level1_candidates": [
+            {
+              "name": "Charge Engine",
+              "id": 13391
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 10,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "harpoon1",
+          "match_score": 0.763,
+          "slot_inferred": "harpoon",
+          "level1_candidates": [
+            {
+              "name": "Smoldering Grappling Hook",
+              "id": 15171
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 11,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "module_HP3",
+          "match_score": 0.664,
+          "slot_inferred": "module1",
+          "level1_candidates": [
+            {
+              "name": "Iron Plating",
+              "id": 11811
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 12,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "module_heat3",
+          "match_score": 0.792,
+          "slot_inferred": "module2",
+          "level1_candidates": [
+            {
+              "name": "Heat Engine",
+              "id": 12411
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 13,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "module_resistanceExplosive3",
+          "match_score": 0.75,
+          "slot_inferred": "module3",
+          "level1_candidates": [
+            {
+              "name": "Heat Protector",
+              "id": 12991
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 14,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "module_energy12",
+          "match_score": 0.804,
+          "slot_inferred": "module4",
+          "level1_candidates": [
+            {
+              "name": "Energy Capsule Unit",
+              "id": 12111
+            }
+          ],
+          "level_verified": false
+        }
+      ]
+    },
+    {
+      "name": "Heating Master",
+      "description": "Overheating mid and long range Mech",
+      "price_tokens": 1150,
+      "source_file": "heating_master.jpg",
+      "source_sha256": "4835069e74cdf0d53bf71a97388c2a8decae1d36bf58c9feebfdfe3f576c86b8",
+      "cards": [
+        {
+          "index": 1,
+          "visible_rarity": 3,
+          "visible_element": 2,
+          "graphic": "torso75D",
+          "match_score": 0.723,
+          "slot_inferred": "torso",
+          "level1_candidates": [
+            {
+              "name": "Kraken",
+              "id": 21961
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 2,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "leg70C",
+          "match_score": 0.816,
+          "slot_inferred": "leg",
+          "level1_candidates": [
+            {
+              "name": "Devouring Paws",
+              "id": 10861
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 3,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "sideRocketLauncher2C",
+          "match_score": 0.698,
+          "slot_inferred": "sideWeapon1",
+          "level1_candidates": [
+            {
+              "name": "Twisted Flux",
+              "id": 17401
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 4,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "sideHeatBomb2C",
+          "match_score": 0.783,
+          "slot_inferred": "sideWeapon2",
+          "level1_candidates": [
+            {
+              "name": "Heat Bomb",
+              "id": 26286
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 5,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "sideRocketLauncher2C",
+          "match_score": 0.695,
+          "slot_inferred": "sideWeapon3",
+          "level1_candidates": [
+            {
+              "name": "Twisted Flux",
+              "id": 17401
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 6,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "topSuperRocketLauncher2C",
+          "match_score": 0.787,
+          "slot_inferred": "topWeapon1",
+          "level1_candidates": [
+            {
+              "name": "Supreme Cannon",
+              "id": 19181
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 7,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "droneTypeDamage2C",
+          "match_score": 0.83,
+          "slot_inferred": "drone",
+          "level1_candidates": [
+            {
+              "name": "Squinch",
+              "id": 14121
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 8,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "teleportBase3C",
+          "match_score": 0.861,
+          "slot_inferred": "teleport",
+          "level1_candidates": [
+            {
+              "name": "Basic Teleporter",
+              "id": 10031
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 9,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "charge2",
+          "match_score": 0.525,
+          "slot_inferred": "charge",
+          "level1_candidates": [
+            {
+              "name": "Charge Engine",
+              "id": 13391
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 10,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "harpoon1",
+          "match_score": 0.763,
+          "slot_inferred": "harpoon",
+          "level1_candidates": [
+            {
+              "name": "Smoldering Grappling Hook",
+              "id": 15171
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 11,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "module_HP3",
+          "match_score": 0.664,
+          "slot_inferred": "module1",
+          "level1_candidates": [
+            {
+              "name": "Iron Plating",
+              "id": 11811
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 12,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "module_heat3",
+          "match_score": 0.792,
+          "slot_inferred": "module2",
+          "level1_candidates": [
+            {
+              "name": "Heat Engine",
+              "id": 12411
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 13,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "module_heat103",
+          "match_score": 0.913,
+          "slot_inferred": "module3",
+          "level1_candidates": [
+            {
+              "name": "Cooling Mass Booster",
+              "id": 12711
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 14,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "module_resistanceExplosive3",
+          "match_score": 0.651,
+          "slot_inferred": "module4",
+          "level1_candidates": [
+            {
+              "name": "Heat Protector",
+              "id": 12991
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 15,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "module_energy12",
+          "match_score": 0.848,
+          "slot_inferred": "module5",
+          "level1_candidates": [
+            {
+              "name": "Energy Capsule Unit",
+              "id": 12111
+            }
+          ],
+          "level_verified": false
+        }
+      ]
+    },
+    {
+      "name": "Molten Lava",
+      "description": "Highly armored cooling drainer Mech",
+      "price_tokens": 1900,
+      "source_file": "molten_lava.jpg",
+      "source_sha256": "74169b2c7aa1b3a5fcde81f6492ac891ad27011aa2c80b60307ea486c3d600a7",
+      "cards": [
+        {
+          "index": 1,
+          "visible_rarity": 3,
+          "visible_element": 2,
+          "graphic": "torso69D",
+          "match_score": 0.628,
+          "slot_inferred": "torso",
+          "level1_candidates": [
+            {
+              "name": "Brutality",
+              "id": 21671
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 2,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "wheels68C",
+          "match_score": 0.795,
+          "slot_inferred": "leg",
+          "level1_candidates": [
+            {
+              "name": "Sizzling Rollers",
+              "id": 11101
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 3,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "sideSword2C",
+          "match_score": 0.88,
+          "slot_inferred": "sideWeapon1",
+          "level1_candidates": [
+            {
+              "name": "Sikanda",
+              "id": 15611
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 4,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "sideLaser2C",
+          "match_score": 0.831,
+          "slot_inferred": "sideWeapon2",
+          "level1_candidates": [
+            {
+              "name": "DawnBlaze",
+              "id": 18471
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 5,
+          "visible_rarity": 3,
+          "visible_element": 2,
+          "graphic": "sideSuperFlameThrower2D",
+          "match_score": 0.731,
+          "slot_inferred": "sideWeapon3",
+          "level1_candidates": [
+            {
+              "name": "Crimson Rapture",
+              "id": 16241
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 6,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "topBlaster2C",
+          "match_score": 0.789,
+          "slot_inferred": "topWeapon1",
+          "level1_candidates": [
+            {
+              "name": "Vandal Rage",
+              "id": 25656
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 7,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "droneCapacityDamage2C",
+          "match_score": 0.744,
+          "slot_inferred": "drone",
+          "level1_candidates": [
+            {
+              "name": "Nemo",
+              "id": 14501
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 8,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "teleportBase3C",
+          "match_score": 0.861,
+          "slot_inferred": "teleport",
+          "level1_candidates": [
+            {
+              "name": "Basic Teleporter",
+              "id": 10031
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 9,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "charge2",
+          "match_score": 0.525,
+          "slot_inferred": "charge",
+          "level1_candidates": [
+            {
+              "name": "Charge Engine",
+              "id": 13391
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 10,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "harpoon1",
+          "match_score": 0.763,
+          "slot_inferred": "harpoon",
+          "level1_candidates": [
+            {
+              "name": "Smoldering Grappling Hook",
+              "id": 15171
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 11,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "module_HP3",
+          "match_score": 0.664,
+          "slot_inferred": "module1",
+          "level1_candidates": [
+            {
+              "name": "Iron Plating",
+              "id": 11811
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 12,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "module_heat3",
+          "match_score": 0.792,
+          "slot_inferred": "module2",
+          "level1_candidates": [
+            {
+              "name": "Heat Engine",
+              "id": 12411
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 13,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "module_heat103",
+          "match_score": 0.913,
+          "slot_inferred": "module3",
+          "level1_candidates": [
+            {
+              "name": "Cooling Mass Booster",
+              "id": 12711
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 14,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "module_resistanceExplosive3",
+          "match_score": 0.651,
+          "slot_inferred": "module4",
+          "level1_candidates": [
+            {
+              "name": "Heat Protector",
+              "id": 12991
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 15,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "module_energy12",
+          "match_score": 0.848,
+          "slot_inferred": "module5",
+          "level1_candidates": [
+            {
+              "name": "Energy Capsule Unit",
+              "id": 12111
+            }
+          ],
+          "level_verified": false
+        }
+      ]
+    },
+    {
+      "name": "Lightning Slicer",
+      "description": "Overall range energy drainer Mech",
+      "price_tokens": 650,
+      "source_file": "lightning_slicer.jpg",
+      "source_sha256": "4663128eb407b57b14c1f8eb3d21dc89afb338dbc5551008909375a1e5b2156f",
+      "cards": [
+        {
+          "index": 1,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "torso80C",
+          "match_score": 0.788,
+          "slot_inferred": "torso",
+          "level1_candidates": [
+            {
+              "name": "Anubis",
+              "id": 22481
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 2,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "leg75C",
+          "match_score": 0.707,
+          "slot_inferred": "leg",
+          "level1_candidates": [
+            {
+              "name": "Cyclone Feet",
+              "id": 11441
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 3,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "sideSword3C",
+          "match_score": 0.806,
+          "slot_inferred": "sideWeapon1",
+          "level1_candidates": [
+            {
+              "name": "Scalpel",
+              "id": 15761
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 4,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "laser32B",
+          "match_score": 0.742,
+          "slot_inferred": "sideWeapon2",
+          "level1_candidates": [
+            {
+              "name": "Malice Beam",
+              "id": 18961
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 5,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "sideEnergyBomb3C",
+          "match_score": 0.705,
+          "slot_inferred": "sideWeapon3",
+          "level1_candidates": [
+            {
+              "name": "EMP",
+              "id": 26406
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 6,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "topBeam3C",
+          "match_score": 0.796,
+          "slot_inferred": "topWeapon1",
+          "level1_candidates": [
+            {
+              "name": "Hysteria",
+              "id": 20501
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 7,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "droneTypeDamage3C",
+          "match_score": 0.802,
+          "slot_inferred": "drone",
+          "level1_candidates": [
+            {
+              "name": "Crow",
+              "id": 14261
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 8,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "charge2",
+          "match_score": 0.571,
+          "slot_inferred": "charge",
+          "level1_candidates": [
+            {
+              "name": "Charge Engine",
+              "id": 13391
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 9,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "harpoon1",
+          "match_score": 0.747,
+          "slot_inferred": "harpoon",
+          "level1_candidates": [
+            {
+              "name": "Electric Grappling Hook",
+              "id": 15311
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 10,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "module_HP3",
+          "match_score": 0.798,
+          "slot_inferred": "module1",
+          "level1_candidates": [
+            {
+              "name": "Iron Plating",
+              "id": 11811
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 11,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "module_energy3",
+          "match_score": 0.768,
+          "slot_inferred": "module2",
+          "level1_candidates": [
+            {
+              "name": "Energy Engine",
+              "id": 11961
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 12,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "module_resistanceElectric3",
+          "match_score": 0.792,
+          "slot_inferred": "module3",
+          "level1_candidates": [
+            {
+              "name": "Energy Protector",
+              "id": 13131
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 13,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "module_heat12",
+          "match_score": 0.888,
+          "slot_inferred": "module4",
+          "level1_candidates": [
+            {
+              "name": "Heat Capsule Unit",
+              "id": 12561
+            }
+          ],
+          "level_verified": false
+        }
+      ]
+    },
+    {
+      "name": "Power Shortage",
+      "description": "High damage energy drainer Mech",
+      "price_tokens": 800,
+      "source_file": "power_shortage.jpg",
+      "source_sha256": "9fd791e0bb9d38ec7ead23a8c78f87db523ebc50bd09ae767f296ca46d37fc51",
+      "cards": [
+        {
+          "index": 1,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "torso78C",
+          "match_score": 0.72,
+          "slot_inferred": "torso",
+          "level1_candidates": [
+            {
+              "name": "Naga",
+              "id": 22341
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 2,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "leg67C",
+          "match_score": 0.802,
+          "slot_inferred": "leg",
+          "level1_candidates": [
+            {
+              "name": "Dynamic Stompers",
+              "id": 11301
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 3,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "sideShotgun3C",
+          "match_score": 0.79,
+          "slot_inferred": "sideWeapon1",
+          "level1_candidates": [
+            {
+              "name": "Faithful Steel",
+              "id": 16811
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 4,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "sideShotgun3C",
+          "match_score": 0.746,
+          "slot_inferred": "sideWeapon2",
+          "level1_candidates": [
+            {
+              "name": "Faithful Steel",
+              "id": 16811
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 5,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "sideGrenadeLauncher3C",
+          "match_score": 0.766,
+          "slot_inferred": "sideWeapon3",
+          "level1_candidates": [
+            {
+              "name": "Last words",
+              "id": 17641
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 6,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "topLaser3C",
+          "match_score": 0.805,
+          "slot_inferred": "topWeapon1",
+          "level1_candidates": [
+            {
+              "name": "Blue Madness",
+              "id": 20141
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 7,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "topLaser3C",
+          "match_score": 0.794,
+          "slot_inferred": "topWeapon2",
+          "level1_candidates": [
+            {
+              "name": "Blue Madness",
+              "id": 20141
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 8,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "droneCapacityDamage3C",
+          "match_score": 0.775,
+          "slot_inferred": "drone",
+          "level1_candidates": [
+            {
+              "name": "Torment",
+              "id": 14621
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 9,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "teleportBase3C",
+          "match_score": 0.847,
+          "slot_inferred": "teleport",
+          "level1_candidates": [
+            {
+              "name": "Basic Teleporter",
+              "id": 10031
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 10,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "charge2",
+          "match_score": 0.585,
+          "slot_inferred": "charge",
+          "level1_candidates": [
+            {
+              "name": "Charge Engine",
+              "id": 13391
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 11,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "harpoon1",
+          "match_score": 0.694,
+          "slot_inferred": "harpoon",
+          "level1_candidates": [
+            {
+              "name": "Electric Grappling Hook",
+              "id": 15311
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 12,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "module_HP3",
+          "match_score": 0.673,
+          "slot_inferred": "module1",
+          "level1_candidates": [
+            {
+              "name": "Iron Plating",
+              "id": 11811
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 13,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "module_energy3",
+          "match_score": 0.89,
+          "slot_inferred": "module2",
+          "level1_candidates": [
+            {
+              "name": "Energy Engine",
+              "id": 11961
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 14,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "module_resistanceElectric3",
+          "match_score": 0.807,
+          "slot_inferred": "module3",
+          "level1_candidates": [
+            {
+              "name": "Energy Protector",
+              "id": 13131
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 15,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "module_heat12",
+          "match_score": 0.893,
+          "slot_inferred": "module4",
+          "level1_candidates": [
+            {
+              "name": "Heat Capsule Unit",
+              "id": 12561
+            }
+          ],
+          "level_verified": false
+        }
+      ]
+    },
+    {
+      "name": "Fierce Plasma",
+      "description": "Highly armored energy drainer Mech",
+      "price_tokens": 1400,
+      "source_file": "fierce_plasma.jpg",
+      "source_sha256": "97160c061f1e6c863b3c0a2e0970bb52ee36dd833882a61513ff9f95b9dc1b41",
+      "cards": [
+        {
+          "index": 1,
+          "visible_rarity": 3,
+          "visible_element": 3,
+          "graphic": "torso70D",
+          "match_score": 0.633,
+          "slot_inferred": "torso",
+          "level1_candidates": [
+            {
+              "name": "GrimReaper",
+              "id": 22981
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 2,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "leg73C",
+          "match_score": 0.701,
+          "slot_inferred": "leg",
+          "level1_candidates": [
+            {
+              "name": "Lightning Supporters",
+              "id": 11471
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 3,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "sideFlameThrower3C",
+          "match_score": 0.571,
+          "slot_inferred": "sideWeapon1",
+          "level1_candidates": [
+            {
+              "name": "Hungering Beam",
+              "id": 16361
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 4,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "sideLaser3C",
+          "match_score": 0.804,
+          "slot_inferred": "sideWeapon2",
+          "level1_candidates": [
+            {
+              "name": "Ultrabright",
+              "id": 18591
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 5,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "sideLaser3C",
+          "match_score": 0.827,
+          "slot_inferred": "sideWeapon3",
+          "level1_candidates": [
+            {
+              "name": "Ultrabright",
+              "id": 18591
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 6,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "topGrenadeLauncher3C",
+          "match_score": 0.765,
+          "slot_inferred": "topWeapon1",
+          "level1_candidates": [
+            {
+              "name": "Grim Cobra",
+              "id": 19421
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 7,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "superDroneBasic3C",
+          "match_score": 0.647,
+          "slot_inferred": "drone",
+          "level1_candidates": [
+            {
+              "name": "Snack",
+              "id": 13841
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 8,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "teleportBase3C",
+          "match_score": 0.861,
+          "slot_inferred": "teleport",
+          "level1_candidates": [
+            {
+              "name": "Basic Teleporter",
+              "id": 10031
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 9,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "charge2",
+          "match_score": 0.525,
+          "slot_inferred": "charge",
+          "level1_candidates": [
+            {
+              "name": "Charge Engine",
+              "id": 13391
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 10,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "harpoon1",
+          "match_score": 0.734,
+          "slot_inferred": "harpoon",
+          "level1_candidates": [
+            {
+              "name": "Electric Grappling Hook",
+              "id": 15311
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 11,
+          "visible_rarity": 2,
+          "visible_element": 1,
+          "graphic": "module_HP3",
+          "match_score": 0.664,
+          "slot_inferred": "module1",
+          "level1_candidates": [
+            {
+              "name": "Iron Plating",
+              "id": 11811
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 12,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "module_energy3",
+          "match_score": 0.818,
+          "slot_inferred": "module2",
+          "level1_candidates": [
+            {
+              "name": "Energy Engine",
+              "id": 11961
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 13,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "module_energy103",
+          "match_score": 0.751,
+          "slot_inferred": "module3",
+          "level1_candidates": [
+            {
+              "name": "Energy Mass Booster",
+              "id": 12261
+            }
+          ],
+          "level_verified": false
+        }
+      ]
+    }
+  ]
+}

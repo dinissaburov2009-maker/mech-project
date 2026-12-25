@@ -11,7 +11,7 @@ assert 'p.clearMissionData();' in source and 'p.updateMissionProgress(saved.stor
 assert 'setTimeout(function():void' in source and source.index('sm.removeScreen("screenConfirmation");',source.index('setTimeout(')) < source.index('map.missionAborted(0,0,null)')
 assert 'mechCampaignAbort' in source and 'root.profile.missionID!=0' in source
 assert 'return LocalCampaignResume.blocked(dm);' in Path('scripts/LocalArenaMatch.as').read_text()
-assert 'if(!explicit&&(!saved||!saved.terminal))return false;' in source and 'if(!saved)return false;' in source
+assert 'if(!explicit&&(!saved||!saved.terminal))return false;' in source and 'if(!saved){' in source
 assert 'p.setCurrentMissionSlot(saved.slot);p.setCurrentMissionMode(saved.mode)' in source
 assert 'sm.screenMissionBaseMap.refreshScreen(false)' in source and 'sm.addScreen("screenMissionBaseMap")' in source
 assert 'createMissionLocally(' not in source and 'battleCredits' not in source
@@ -37,7 +37,10 @@ ghost=Path("scripts/LocalArenaGhostPanel.as").read_text();assert "PASTE CODE" in
 # The additional guard must prove the same terminal mission in saved metadata,
 # reject any active variant, and keep wallet/package/progress/inventory intact.
 reconcile=source[source.index('private static function discardStoredTerminal'):source.index('public static function blocked')]
-for expected in ['row.id!=raw.missionID','raw.currentStoryID!=row.story','raw.currentMissionSlot!=row.slot','raw.currentMissionMode!=row.mode','!terminal(rawFlag','if(active(rawFlag','out.gold!=raw.gold','out.XP!=raw.XP','out.tokens!=raw.tokens','out.freePackages!=raw.freePackages','root.items.length!=oldItems.length','root.profile=raw;root.items=oldItems']:
+for expected in ['row.id!=raw.missionID','raw.currentStoryID!=row.story','raw.currentMissionSlot!=row.slot','raw.currentMissionMode!=row.mode','!terminal(rawFlag','if(active(rawFlag','int(p.missionID)!=0','for(var key:String in raw)out[key]=raw[key]','root.profile=out','root.profile=raw','meta[k].story!=row.story']:
     assert expected in reconcile,expected
+assert 'dm.saveGuestData(' not in reconcile and 'root.items=' not in reconcile
 assert 'if(raw&&raw.missionID>0&&raw.mission_layout)return !discardStoredTerminal(dm,raw);' in source
+opening=source[source.index('public static function open('):]
+assert 'if(discardStoredTerminal(dm,raw))return false;' in opening and 'No saved data was erased.' in opening
 print("Stored terminal tail requires matching story/slot/mode and no active difficulty, paid queue and profile preserved.")

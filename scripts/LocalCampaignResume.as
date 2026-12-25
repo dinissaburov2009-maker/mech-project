@@ -121,24 +121,36 @@ public class LocalCampaignResume {
         if(!loc||int(loc.subType)==3||!terminal(rawFlag(raw,int(row.story),int(row.slot),int(row.mode))))return false;
         for(var mode:int=0;mode<3;mode++)if(active(rawFlag(raw,int(row.story),int(row.slot),mode)))return false;
         if(LocalArenaMatch.active||screens().isBattleOpened()||screens().isScreenOpened("screenMissionBaseMap"))return false;
-        var before:Object={},meta:Object={},had:Object={},oldItems:Array=root.items as Array;
+        // A raw-only stale tail must never invoke native saveGuestData: it
+        // rewrites the entire profile and can normalize unrelated native rows.
+        // p is already cleared by the native loader; modify only serialized
+        // transient keys, preserving all other profile and root references.
+        if(!p||int(p.missionID)!=0||String(p.mission_layout)!="")return false;
+        var out:Object={},meta:Object={},had:Object={},changed:Boolean=false;
+        var zeros:Array=["missionID","mission_hp","mission_energy","mission_energyRegeneration","mission_heat","mission_heatCooling","mission_bullets","mission_rockets","mission_startingPosition","mission_playerPosition","mission_themeID","mission_rows","mission_columns","mission_gold","mission_xp","mission_colorID"];
+        var strings:Array=["mission_layout","mission_flag"],arrays:Array=["mission_progress","mission_upgrades","mission_loot"];
         try {
-            for each(var k:String in TRANSIENT)before[k]=p[k];
-            for each(k in META){had[k]=root.hasOwnProperty(k);meta[k]=root[k];}
-            p.clearMissionData();p.mission_gold=0;p.mission_xp=0;p.mission_upgrades=[];p.missionCurrentMechID=1;
-            for each(k in META)delete root[k];
-            dm.saveGuestData("local arena stored terminal recovery");
-            var out:Object=root.profile;
-            if(dm.guestSharedObject.flush()!="flushed"||out.missionID!=0||out.mission_layout!=""||
-               out.gold!=raw.gold||out.XP!=raw.XP||out.tokens!=raw.tokens||out.freePackages!=raw.freePackages||
-               !oldItems||!root.items||root.items.length!=oldItems.length||
-               rawFlag(out,int(row.story),int(row.slot),int(row.mode))!=rawFlag(raw,int(row.story),int(row.slot),int(row.mode)))
-                throw Error("Stored mission reconciliation did not preserve the profile");
+            // Reject unrelated or malformed recovery metadata rather than
+            // deleting it. Only the exact proved terminal map is discarded.
+            for each(var k:String in META){
+                had[k]=root.hasOwnProperty(k);meta[k]=root[k];
+                if(had[k]&&(!meta[k]||meta[k].version!=1||meta[k].id!=row.id||meta[k].story!=row.story||meta[k].mode!=row.mode))return false;
+            }
+            if(had["mechCampaignAbort"]&&(meta["mechCampaignAbort"].slot!=row.slot||meta["mechCampaignAbort"].layout!=raw.mission_layout))return false;
+            for(var key:String in raw)out[key]=raw[key];
+            // Reset precisely the native serialized mission tail. Missing
+            // optional fields remain missing, and difficulty/selection stay.
+            for each(k in zeros)if(raw.hasOwnProperty(k))out[k]=0;
+            for each(k in strings)if(raw.hasOwnProperty(k))out[k]="";
+            for each(k in arrays)if(raw.hasOwnProperty(k))out[k]=[];
+            if(out.missionID!=0||out.mission_layout!="")return false;
+            changed=true;root.profile=out;
+            for each(k in META)if(had[k])delete root[k];
+            if(dm.guestSharedObject.flush()!="flushed")throw Error("Stored mission recovery storage unavailable");
             return true;
         }catch(e:Error){
-            try{
-                for each(k in TRANSIENT)if(before.hasOwnProperty(k))p[k]=before[k];
-                root.profile=raw;root.items=oldItems;
+            if(changed)try{
+                root.profile=raw;
                 for each(k in META){if(had[k])root[k]=meta[k];else delete root[k];}
                 dm.guestSharedObject.flush();
             }catch(rollback:Error){}
@@ -198,8 +210,16 @@ public class LocalCampaignResume {
         if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||!dm.guestSharedObject||LocalArenaMatch.active)return false;
         if(opening)return true;
         var saved:Object=pending(dm);
-        if(!saved)return false;
         var sm:Object=screens(),p:Object=dm.myProfile;
+        if(!saved){
+            var raw:Object=dm.guestSharedObject.data.profile;
+            if(raw&&raw.missionID>0&&raw.mission_layout){
+                if(discardStoredTerminal(dm,raw))return false;
+                sm.screenConfirmation.displayCustomMessage("A saved mission could not be recovered safely. Campaign and Arena are blocked to prevent losing progress. No saved data was erased.");
+                return true;
+            }
+            return false;
+        }
         if(saved.terminal){if(discard(dm,saved,false))return false;offerRecovery(dm,saved);return true;}
         if(saved.mode<0||p.mission_rows<=0||p.mission_columns<=0){offerRecovery(dm,saved);return true;}
         if(!LocalCampaignTeam.valid(p)||p.currentStoryID!=saved.story||p.currentMissionMode!=saved.mode){

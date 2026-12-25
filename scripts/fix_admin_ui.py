@@ -252,6 +252,9 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     premium=sorted(premium.values(), key=lambda row:row["sortID"])
     assert [(r["premiumPackageID"],r["durationHours"],r["tokens"]) for r in premium]==[(1,720,1250),(2,168,300),(3,72,140),(4,24,50),(5,8,22)]
     Path(work + "/admin/LocalPremiumShop.as").write_text(Path("scripts/LocalPremiumShop.as").read_text(encoding="utf-8").replace("__PREMIUM_PACKAGES__",json.dumps(premium,separators=(",",":"))),encoding="utf-8")
+    mech_observations=json.loads(Path("data/shop_mech_observations.json").read_text(encoding="utf-8"))["mechs"]
+    assert len(mech_observations)==9 and sum(len(r["cards"]) for r in mech_observations)==127
+    Path(work + "/admin/LocalMechShop.as").write_text(Path("scripts/LocalMechShop.as").read_text(encoding="utf-8").replace("__OBSERVED_MECH_SHOP__",json.dumps(mech_observations,separators=(",",":"))),encoding="utf-8")
     localRules=json.loads(Path("data/local_arena_economy.json").read_text(encoding="utf-8"))
     assert 0<localRules["daily_win_coins"]<=100 and 0<localRules["daily_win_limit"]<=10
     Path(work + "/admin/LocalArenaEconomy.as").write_text(Path("scripts/LocalArenaEconomy.as").read_text(encoding="utf-8").replace("__DAILY_COINS__",str(localRules["daily_win_coins"])).replace("__DAILY_LIMIT__",str(localRules["daily_win_limit"])).replace("__HIGH_GOLD__",json.dumps(localRules["high_gold_by_rank"])).replace("__ORDINARY_GOLD__",json.dumps(localRules["ordinary_gold_by_rank"])).replace("__HIGH_XP__",json.dumps(localRules["high_xp_by_rank"])).replace("__COINS_BY_RANK__",json.dumps(localRules["coins_by_rank"])).replace("__MIX_CARDS_BY_RANK__",json.dumps(localRules["mix_cards_by_rank"])).replace("__MIX_RARITY__",json.dumps(localRules["mix_rarity_weights"])),encoding="utf-8")
@@ -288,10 +291,15 @@ src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { Offlin
         if (op==106) { LocalPremiumShop.buy(menu,p); return; }
         if (op==107) { LocalPremiumShop.insufficient(p); return; }
         if (op==108) { LocalPremiumShop.boostFreshStats(menu); return; }
-        if (op==109) { LocalTokenReferenceShop.show(menu,p); return; }
+        if (op==109) { LocalTokenReferenceShop.show(menu); return; }
+        if (op==110) { LocalMechShop.prepare(); return; }
+        if (op==111) { LocalMechShop.annotate(menu); return; }
+        if (op==112) { LocalMechShop.buy(menu); return; }
+        if (op==113) { LocalMechShop.restore(menu); return; }
+        if (op==114) { LocalMechShop.manual(menu,p); return; }
         if (op==73) { LocalCampaignTeam.enter(menu); return; }
         if (op==74) { LocalCampaignTeam.save(menu); return; }
-        if (op==75) { LocalCampaignTeam.restore(menu); return; }
+        if (op==75) { LocalCampaignTeam.restore(menu); LocalMechShop.restore(menu); return; }
         if (op==76) { LocalCampaignTeam.completeOpponent(menu); return; }
         if (op==80) { LocalCampaignRevive.buy(menu); return; }
         if (op==81) { LocalCampaignRevive.arm(menu); return; }
@@ -826,9 +834,27 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
         assert names[q][2]==name
     start,end,header,code,rest=method('BMShopManager','showTokens')
     assert len(code)==1067 and code.startswith(b'\xd0\x30') and rest==b'\x00'
-    handled=(b'\x60'+game.enc(cls)+b'\x24\x6d\xd0\xd0\x66'+game.enc(9405)+b'\x4f'+game.enc(cls+2)+b'\x03'
+    handled=(b'\x60'+game.enc(cls)+b'\x24\x6d\xd0\x66'+game.enc(9405)+b'\x4f'+game.enc(cls+2)+b'\x02'
              +b'\xd0\xd0\x66'+game.enc(9515)+b'\x68'+game.enc(9399)
              +b'\xd0\x20\x68'+game.enc(9401)+b'\x47')
+    replace_method(start,end,header,code[:2]+local+game.jump(len(handled),0x14)+handled+code[2:],rest)
+    # Observed Mechs native preview: no server purchase/redeem or fabricated grant.
+    start,end,header,code,rest=method('BMShopManager','useMechsShop')
+    assert len(code)==56 and code.startswith(b'\xd0\x30') and rest==b'\x00'
+    prep=dispatch(110,0)
+    replace_method(start,end,header,code[:2]+local+game.jump(len(prep),0x14)+prep+code[2:],rest)
+    start,end,header,code,rest=method('BMShopManager','onMechSelect')
+    assert len(code)==17 and code.startswith(b'\xd0\x30') and rest==b'\x00'
+    prep=b'\x60'+game.enc(cls)+b'\x24\x6f\xd1\x4f'+game.enc(cls+2)+b'\x02'
+    replace_method(start,end,header,code[:2]+local+game.jump(len(prep),0x14)+prep+code[2:],rest)
+    start,end,header,code,rest=method('BMShopManager','tryToBuyMech')
+    assert len(code)==185 and code.startswith(b'\xd0\x30') and rest==b'\x00'
+    handled=b'\x60'+game.enc(cls)+b'\x24\x70\xd1\x4f'+game.enc(cls+2)+b'\x02\x47'
+    replace_method(start,end,header,code[:2]+local+game.jump(len(handled),0x14)+handled+code[2:],rest)
+    # Native workshop pending starter mech redeem: local only, old items preserved.
+    start,end,header,code,rest=method('BMScreenWorkshop','onRedeemMechClicked')
+    assert len(code)==31 and code.startswith(b'\xd0\x30') and rest==b'\x00' and names[15350][2]=='_currentMechID'
+    handled=b'\x60'+game.enc(cls)+b'\x24\x72\xd0\xd0\x66'+game.enc(15350)+b'\x4f'+game.enc(cls+2)+b'\x03\x47'
     replace_method(start,end,header,code[:2]+local+game.jump(len(handled),0x14)+handled+code[2:],rest)
     # Original campaign revive: keep the native confirmation/dialog and
     # saving deferral. Replace only the old free local tutorial shortcut.
