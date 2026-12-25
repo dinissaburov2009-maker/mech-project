@@ -3,6 +3,7 @@ import flash.display.DisplayObject;
 import flash.display.DisplayObjectContainer;
 import flash.display.Shape;
 import flash.display.MovieClip;
+import flash.events.MouseEvent;
 import flash.text.TextField;
 import flash.text.TextFormat;
 import flash.utils.getDefinitionByName;
@@ -46,7 +47,7 @@ public class LocalArena {
     public static var status:String="arena lab";
     private static const laidOut:Dictionary=new Dictionary(true);
     public static function fresh():Object {
-        return {version:1,progress:1,wins:0,losses:0,streak:0,sequence:0,pending:0,history:[]};
+        return {version:1,progress:1,wins:0,losses:0,streak:0,sequence:0,pending:0,history:[],topFormat:3};
     }
     public static function reserve(s:Object):uint {
         if(s.pending) return 0;
@@ -66,6 +67,7 @@ public class LocalArena {
         var root:Object=dm.guestSharedObject.data;
         var s:Object=root.mechLocalArena;
         if(!s || s.version!=1) { s=fresh();root.mechLocalArena=s; }
+        if(s.topFormat!=2 && s.topFormat!=3)s.topFormat=3;
         if(s.pending && !LocalArenaMatch.active) { s.pending=0; } // restart cancels incomplete matches
         if(dm.guestSharedObject.flush()!="flushed") throw Error("Arena storage unavailable");
         return s;
@@ -96,20 +98,17 @@ public class LocalArena {
     private static function rewardRow(screen:Object,state:Object):void {
         var row:Object=screen.winningRewardPredicationDisplay;
         row.visible=true;row.mouseEnabled=false;row.mouseChildren=false;
-        row.mcReward2.visible=false;row.mcReward3.visible=false;
-        // Exact native timeline symbol 2348: unnamed MIX sprite 2079
-        // is placed at (158.15, 50.65), independent of reward rows.
-        // Never show a box when local Arena grants coins only.
+        var high:Boolean=LocalArenaEconomy.remainingWins(state)>0;
+        var rank:int=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance().getLadderRankByProgress(state.progress);
+        row.mcReward3.visible=false;
+        // Original timeline contains the native MIX sprite and plus glyph.
         var bonus:DisplayObject=null;
         for(var i:int=0;i<row.numChildren;i++){
             var child:DisplayObject=row.getChildAt(i);
             if(child is MovieClip && Math.abs(child.x-158.15)<0.1 && Math.abs(child.y-50.65)<0.1){bonus=child;break;}
         }
         if(!bonus)throw Error("Native reward timeline changed");
-        bonus.visible=false;
-        // The small yellow plus is a baked part of the border/background
-        // shape 2340; conceal only that glyph with its original flat fill.
-        // Preserve the artwork itself, coin icon and native counter.
+        bonus.visible=high;
         var cover:Shape=row.getChildByName("localCoinOnlyCover") as Shape;
         if(!cover){
             cover=new Shape();cover.name="localCoinOnlyCover";
@@ -117,60 +116,143 @@ public class LocalArena {
             cover.graphics.drawRect(98,22,28,38);cover.graphics.endFill();
             row.addChildAt(cover,1);
         }
+        cover.visible=!high;
         row.mcTimer.visible=false;
         row.mcCounter.visible=true;
         row.mcReward1.visible=true;
-        row.mcReward1.setIconByType("arenaCoins");
-        row.mcReward1.text=String(LocalArenaEconomy.nextCoins(state));
+        row.mcReward2.visible=high;
+        row.mcReward1.setIconByType(high?"arenaCoins":"gold");
+        row.mcReward1.text=String(high?LocalArenaEconomy.nextCoins(state):LocalArenaEconomy.winGold(state,rank));
+        row.mcReward2.setIconByType("gold");
+        row.mcReward2.text=String(LocalArenaEconomy.winGold(state,rank));
         row.mcCounter.text=String(LocalArenaEconomy.remainingWins(state));
     }
     // Only the actual supported buttons are unlocked during a local search.
     public static function setSearching(screen:Object,search:Boolean):void {
         if(!screen||!screen.parent)return;
-        for each(var key:String in ["btnSearchForBattle_withMechsPerBattle","btnBack","btnChatRoom","btnLeague","btnShop"]){
+        for each(var key:String in ["btnSearchForBattle_withMechsPerBattle","btnBack","btnChangeMechsOrder","btnLeague","btnShop"]){
             var b:Object=screen[key];
             if(b) {if(search)b.disableMe();else b.enableMe();}
         }
+    }
+    // Original top ranks rotate formats weekly. The one captured server
+    // format is 2v2; retain that original setting as evidence and use a
+    // separate persisted local top-rank format, default 3v3. No simulated
+    // remote weekly reset, countdown, online count or season rewards.
+    public static function localTopFormat(dm:Object):int {
+        var s:Object=dm.guestSharedObject.data.mechLocalArena;
+        return s && s.topFormat==2?2:3;
+    }
+    // Local configuration entry for a future Admin control; no new lobby
+    // controls or fabricated live-season setting in this mechanics stage.
+    public static function setLocalTopFormat(dm:Object,format:int):Boolean {
+        if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||LocalArenaMatch.active||(format!=2&&format!=3))return false;
+        var s:Object=getState(dm);s.topFormat=format;
+        if(dm.guestSharedObject.flush()!="flushed")throw Error("Arena storage unavailable");
+        return true;
+    }
+    public static function teamForRank(dm:Object,progress:int):int {
+        var rank:int=dm.getLadderRankByProgress(progress);
+        var transition:int=dm.get1v1to2v2TransitionRank();
+        if(rank<=dm.getTopRankBattlesMinimumRank())return localTopFormat(dm);
+        return transition>0 && rank<=transition?2:1;
+    }
+    public static function unlocked(dm:Object):int {
+        return int(Object(getDefinitionByName("net.battleMechsMulti.mobiles.unlockedMechSlotsResolver.BMUnlockedMechSlotsResolver")).getNumberOfMechsUnlocked());
+    }
+    public static function pairReady(dm:Object):Boolean {
+        return unlocked(dm)>=2 && dm.isMechReadyForBattle(2,dm.player1PlayerID);
+    }
+    public static function firstUnavailable(dm:Object,count:int):int {
+        var n:int=unlocked(dm);
+        for(var slot:int=1;slot<=count;slot++)
+            if(slot>n||!dm.isMechReadyForBattle(slot,dm.player1PlayerID))return slot;
+        return 0;
+    }
+    private static function topInfo(e:MouseEvent):void {
+        if(LocalArenaMatch.active)return;
+        var dm:Object=data();
+        screens().screenConfirmation.displayCustomMessage("Competitive Seasons<BR>Top ranks use local "+localTopFormat(dm)+" VS "+localTopFormat(dm)+". No live season or online reset.");
+    }
+    // With no eligible captured active offer, the stock lobby instead uses
+    // its original SuperMechs TV artwork. Keep only the authored inactive
+    // frame: no replay thumbnails, external links, ad price or countdown.
+    private static function inactiveBottomArt(screen:Object):void {
+        if(screen.getChildByName("localInactiveSMTV"))return;
+        try{
+            var assets:Object=Object(getDefinitionByName(PKG+"BMExternalAssetsManager")).getInstance();
+            var art:MovieClip=assets.getAsset("general","newInterfaceSMTV2",0,0,false,false) as MovieClip;
+            if(!art)return;
+            art.name="localInactiveSMTV";art.mouseEnabled=false;art.mouseChildren=false;
+            art.x=screen.mcSizer_SMTV.x;art.y=screen.mcSizer_SMTV.y;
+            art.width=screen.mcSizer_SMTV.width;art.height=screen.mcSizer_SMTV.height;
+            if(art.mcMouseEffect)art.mcMouseEffect.alpha=0;
+            if(art.mcHitAreaGeneral)art.mcHitAreaGeneral.visible=false;
+            if(art.mcScreens)art.mcScreens.gotoAndStop("vsBattles");
+            if(art.mcMechsHolder)art.mcMechsHolder.visible=false;
+            screen.addChild(art);
+        }catch(e:Error){}
     }
     public static function enter(screen:Object):void {
         try {
             var dm:Object=data();
             if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID) throw Error("Local guest required");
-            var nativeRank:int=dm.getLadderRankByProgress(1);
-            if(nativeRank!=25) throw Error("Original rank table unavailable");
+            // The native getter returns 25 when its table is absent, so
+            // checking only rank(1) silently accepted a missing table.
+            if(!(dm.rankPerLadderProgressList is Array)||dm.rankPerLadderProgressList.length!=126||
+                dm.getLadderRankByProgress(1)!=25||dm.getLadderRankByProgress(36)!=15||
+                dm.getLadderRankByProgress(91)!=5||dm.getLadderRankByProgress(125)!=1||
+                dm.getLadderProgressBaseByRank(15)!=36||dm.getLadderProgressBaseByRank(5)!=91||
+                dm.getLadderProgressMaxByRank(15)!=40||dm.get1v1to2v2TransitionRank()!=15||
+                dm.getTopRankBattlesMinimumRank()!=5||dm.getTopRankBattlesMechsPerPlayer()!=2)
+                throw Error("Original rank table unavailable");
             var state:Object=getState(dm);
             LocalArenaEconomy.sync(dm);
-            dm.myProfile.lastSelectedMechsPerBattle=1;
+            var team:int=teamForRank(dm,state.progress);
+            dm.myProfile.lastSelectedMechsPerBattle=team;
             dm.myProfile.ladderProgress=state.progress;
             dm.myProfile.lastLadderProgress=state.progress;
             try {screen.enterMultiplayerLobbySuccess();}catch(buttonError:Error) {}
             var sm:Object=screens();
             nativeLayout(screen);
             // Capture uses forced rank mode; hide selectors, just as native
-            // refreshMechsPerBattleButtons does. Only local 1 vs 1 works.
-            for each(var key:String in ["btnClan","btnKinShop","mcKinBetPanel","mcKinClaimPanel","mcTopRanksInfoButton","mcChatAlertsHolder","mcChatAlertBorderTop","mcChatAlertBorderBottom","btnChangeMechsOrder","btnMechBuilds","btnSearchForBattle","btn1V1","btn2V2","btn3V3"])
+            // refreshMechsPerBattleButtons does. Native rank-gated 1v1/2v2/local top format.
+            for each(var key:String in ["btnClan","btnKinShop","mcKinBetPanel","mcKinClaimPanel","mcChatAlertsHolder","mcChatAlertBorderTop","mcChatAlertBorderBottom","btnMechBuilds","btnSearchForBattle","btn1V1","btn2V2","btn3V3"])
                 hide(screen,key);
             screen.btnSearchForBattle_withMechsPerBattle.visible=true;
-            screen.btnSearchForBattle_withMechsPerBattle.subText="1 VS 1";
-            try{screen.btnSearchForBattle_withMechsPerBattle.txtTopRanksSubTitle.text="";}catch(e1:Error){}
-            screen.btnChatRoom.visible=true;screen.btnChatRoom.text="FRIENDS";
+            var mode:String=team==3?"3 VS 3":team==2?"2 VS 2":"1 VS 1";
+            var top:Boolean=dm.getLadderRankByProgress(state.progress)<=dm.getTopRankBattlesMinimumRank();
+            var fight:Object=screen.btnSearchForBattle_withMechsPerBattle;
+            fight.mcBattleTypeBackground.gotoAndStop(top?"topRanks":"default");
+            fight.subText=top?"":mode;
+            fight.txtTopRanksSubTitle.htmlText=top?"Top ranks:<BR>"+mode:"";
+            screen.mcTopRanksInfoButton.visible=top;
+            screen.mcTopRanksInfoButton.removeEventListener(MouseEvent.CLICK,topInfo);
+            if(top)screen.mcTopRanksInfoButton.addEventListener(MouseEvent.CLICK,topInfo,false,0,true);
+            // Stock CHAT stays inactive because the game has no live chat.
+            // Private ghost exchange is available via the ADMIN resources tab.
+            screen.btnChatRoom.visible=true;screen.btnChatRoom.text=stockText("multiplayerLadder_chat");
+            screen.btnChatRoom.disableMe();screen.btnChatRoom.mouseEnabled=false;
+            screen.btnChangeMechsOrder.visible=unlocked(dm)>=2;
+            if(!screen.btnChangeMechsOrder.visible)screen.btnChangeMechsOrder.disableMe();
             // The original refreshScreen has already localized LEAGUE/SHOP.
             screen.btnLeague.visible=true;
             screen.btnShop.visible=true;
             // Native Replay disabled/up frames share the same blue artwork.
             // Dim it explicitly, and also prevent direct mouse events.
             screen.btnReplays.visible=true;screen.btnReplays.disableMe();
-            screen.btnReplays.alpha=0.5;screen.btnReplays.mouseEnabled=false;
+            screen.btnReplays.alpha=1;screen.btnReplays.mouseEnabled=false;
             try {screen.mcArenaShopReminder.visible=dm.playerSkillsManager.canPlayerBuyHighestLevelAvailableSkill();}catch(skillError:Error) {hide(screen,"mcArenaShopReminder");}
             setSearching(screen,LocalArenaMatch.active);
+            if(!screen.btnChangeMechsOrder.visible)screen.btnChangeMechsOrder.disableMe();
             // Original localized heading with the unobserved online count
             // omitted; no false player counts or season timer. Local balance
             // uses the client's own arena-coins localization.
             var heading:String=stockText("multiplayerLadder_playersInLobby").replace(/%PLAYERS%/g,"").replace(/[:\s]+$/,"");
             screen.txtPlayersInLobby.htmlText=heading;screen.txtPlayersInLobby.visible=true;
-            var coinTitle:String=stockText("general_arenaCoins");
-            screen.txtSeasonTitle.text=coinTitle;screen.txtSeasonTitle.visible=true;
-            screen.txtSeasonTimeLeft.text=coinTitle?String(state.coins):"";screen.txtSeasonTimeLeft.visible=true;
+            screen.txtSeasonTitle.text=stockText("multiplayerLadder_seasonEndsIn");screen.txtSeasonTitle.visible=true;
+            screen.txtSeasonTimeLeft.text="";screen.txtSeasonTimeLeft.visible=true;
+            inactiveBottomArt(screen);
             try {rewardRow(screen,state);}catch(rewardError:Error) {hide(screen,"winningRewardPredicationDisplay");}
             winningWall(screen,dm,state);
             if(dm.runAsMobile){

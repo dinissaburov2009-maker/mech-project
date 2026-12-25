@@ -65,7 +65,21 @@ public class LocalRaidPanel {
         catch(e:Error){notice(e.message);}
     }
     public static function leaderboard():void {notice("Offline practice has no online leaderboard.");}
-    public static function rules():void {notice("Practice one captured raid mech offline. No actual six-day raid, online score or rewards.");}
+    public static function rules():void {
+        // Original rule text remains intact; only its first-line title marks
+        // this display as reference rather than a live raid promise.
+        var dm:Object=data(),sm:Object=screens();
+        if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID || !sm.isScreenOpened("screenRaidRules"))return;
+        try {
+            var field:Object=sm.screenRaidRules.txtRules;
+            var end:int=String(field.text).search(/[\r\n]/);
+            var label:String="OFFLINE RULES REFERENCE";
+            if(end<=0 || String(field.text).substr(0,end)==label)return;
+            var fmt:Object=field.getTextFormat(0,1);
+            field.replaceText(0,end,label);
+            field.setTextFormat(fmt,0,label.length);
+        } catch(e:Error) {trace("Offline raid rules label: "+e.message);}
+    }
     public static function close():void {
         if(LocalArenaMatch.active)return;
         screens().screenTransitionsManager.mainMenu(true);

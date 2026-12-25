@@ -43,11 +43,18 @@ public class LocalArenaEconomy {
     public static function award(s:Object):uint {
         init(s);
         if(s.dailyWins>=DAILY_LIMIT)return 0;
+        var before:Number=s.coins;
         s.dailyWins++;s.coins=Math.min(2000000000,Number(s.coins)+DAILY_COINS);
-        return DAILY_COINS;
+        return uint(s.coins-before);
+    }
+    // Captured base PvP win/loss values and one observed rank-19 high win.
+    // Outside rank 19 retain the captured base, rather than invent a curve.
+    // One local MIX per first five wins is an explicit offline estimate.
+    public static function winGold(s:Object,rank:int):uint {
+        return remainingWins(s)>0 && rank==19?3450:1000;
     }
     public static function remainingWins(s:Object):uint {init(s);return DAILY_LIMIT-s.dailyWins;}
-    public static function nextCoins(s:Object):uint {return remainingWins(s)>0?DAILY_COINS:0;}
+    public static function nextCoins(s:Object):uint {return remainingWins(s)>0?Math.min(DAILY_COINS,2000000000-Number(s.coins)):0;}
     public static function summary(s:Object):String {
         init(s);return "LOCAL COINS "+s.coins+" • DAILY WINS "+s.dailyWins+"/"+DAILY_LIMIT;
     }

@@ -2,5 +2,12 @@
   "daily_win_coins": 2,
   "daily_win_limit": 5,
   "day_boundary": "UTC",
-  "note": "Local estimate only: community describes coins for first five daily wins; exact original coin amount was not captured. Original skill costs and bonuses are not modified. No coins for ghost practice, losses, cancel or surrender."
+  "note": "Offline estimate: captured base PvP win/loss gold and XP; one rank 19 observation (2 arena coins + 3450 gold + MIX, counter 5). Only rank 19 gets that observed high gold. Other ranks retain base gold. First five daily wins receive local coins and one unclaimed MIX; losses receive base defeat reward, quit/ghost/raid/transition practice none. Not a complete official rate table. Native perk costs and bonuses unchanged.",
+  "base_win_gold": 1000,
+  "base_win_xp": 100,
+  "base_loss_gold": 250,
+  "base_loss_xp": 25,
+  "observed_rank19_high_win_gold": 3450,
+  "high_win_mix_boxes": 1,
+  "mix_unclaimed_id": 1000
 }

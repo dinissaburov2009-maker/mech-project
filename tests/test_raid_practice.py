@@ -18,6 +18,12 @@ for tag,_,data in g.read_swf(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)[2]:
  r=g.Reader(abc,bodies[classes['BMScreenTransitionsManager']['raidMenuClicked'][1]][0]);n=r.many(5)[-1];code=abc[r.p:r.p+n]
  assert code==b'\xd0\x30\x60'+g.enc(admin)+b'\x24\x1e\xd0\x4f'+g.enc(admin+2)+b'\x02\xd0\x4f'+g.enc(16362)+b'\x00\x47'
  assert names[16362][2]=='openRaidMenuSub'
+ r=g.Reader(abc,bodies[classes['BMScreenRaidMenu']['tab3Clicked'][1]][0]);n=r.many(5)[-1];code=abc[r.p:r.p+n]
+ assert code==bytes.fromhex('d030d04fe67e00')+b'\x60'+g.enc(admin)+b'\x24\x2c\xd0\x4f'+g.enc(admin+2)+b'\x02\x47'
+ assert names[16230][2]=='selectRulesTab'
+ assert 'OFFLINE RULES REFERENCE' in Path('scripts/LocalRaidPanel.as').read_text()
+ assert 'field.replaceText(0,end,label)' in Path('scripts/LocalRaidPanel.as').read_text()
+
  r=g.Reader(abc,bodies[classes['BMScreenRaidBattle']['battleClicked'][1]][0]);n=r.many(5)[-1];code=abc[r.p:r.p+n]
  assert code==b'\xd0\x30\x60'+g.enc(admin)+b'\x24\x2a\xd0\x4f'+g.enc(admin+2)+b'\x02\x47'
  break

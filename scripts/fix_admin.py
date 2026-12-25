@@ -260,12 +260,15 @@ public class MechAdmin extends Sprite {
             if (op==11) { catalog(data); return; }
             if (op==14) return;
             var free:Boolean=op==13;
+            var unclaimed:Boolean=op==51;
             if (free) id=999;
+            else if (unclaimed && id==1000) {}
             else if ((id!=2 && id!=5) || qty!=1) throw new Error("Offer unavailable offline");
             var prof:Object=data.myProfile, d:Object=data.guestSharedObject.data.mechBoxState;
-            var cost:int=free ? 0 : data.getGacheMachine(id).costTokens;
+            var cost:int=(free||unclaimed) ? 0 : data.getGacheMachine(id).costTokens;
             if (free && d.count<1) throw new Error("No free box yet");
-            if (!free && (cost<=0 || prof.tokens<cost)) throw new Error("Not enough tokens");
+            if (unclaimed && prof.getFreePackageAmount(1000)<1) throw Error("No unclaimed MIX box");
+            if (!free && !unclaimed && (cost<=0 || prof.tokens<cost)) throw new Error("Not enough tokens");
             var num:int=id==5 ? 5 : 1;
             var limit:Object=prof.inventorySizeState;
             if (limit && limit.maxSize>0 && !limit.isInGracePeriod() &&
@@ -273,14 +276,14 @@ public class MechAdmin extends Sprite {
             var pool:Array=[];
             for each(var it:Object in data.itemsDB) {
                 if (!it || it.itemID<=0 || ["torso","leg","sideWeapon","topWeapon","module","drone","teleport","charge","hook"].indexOf(it.type)<0) continue;
-                if (free ? (it.specialStatus==0 || it.specialStatus==1) : (it.specialStatus==2 || it.specialStatus==3)) pool.push(it.itemID);
+                if ((free||unclaimed) ? (it.specialStatus==0 || it.specialStatus==1) : (it.specialStatus==2 || it.specialStatus==3)) pool.push(it.itemID);
             }
             if (!pool.length) throw new Error("No matching items");
             var player:Object=data.myPlayerData;
             var length:int=player.items.length, counter:uint=player.playerItemIDCounter;
             var oldNew:int=prof.newItemsPurchased.length;
             var before:Array=[prof.tokens,prof.tokens_bonus,prof.tokens_supporter,d.count,d.bought,prof.itemBoxesBought_guest];
-            var cards:Array=[], ids:Array=[];
+            var cards:Array=[], ids:Array=[], packages:Array=prof.freePackages.concat();
             try {
                 for(var j:int=0;j<num;j++) {
                     var itemID:int=pool[int(Math.random()*pool.length)];
@@ -288,17 +291,21 @@ public class MechAdmin extends Sprite {
                     cards.push(itemID); ids.push(added);
                 }
                 if (free) { d.count--; prof.freeItemBoxes=d.count; }
+                else if (unclaimed) {
+                    for(var k:int=0;k<prof.freePackages.length;k++)if(int(prof.freePackages[k])==1000){prof.freePackages.splice(k,1);break;}
+                }
                 else { prof.removeFromTokens(cost); d.bought=++prof.itemBoxesBought_guest; }
                 saveLocal(data,"shop");
                 if(data.guestSharedObject.flush()!="flushed" ||
                    data.guestSharedObject.data.profile.tokens!=prof.tokens ||
+                   data.guestSharedObject.data.profile.freePackages!=prof.getFreePackagesString() ||
                    data.guestSharedObject.data.profile.itemBoxesBought!=prof.itemBoxesBought_guest ||
                    data.guestSharedObject.data.items.length!=player.items.length)
                     throw Error("Box guest transaction unavailable");
                 mirrorBoxStock(d);
             } catch (failure:Error) {
                 player.items.length=length; player.playerItemIDCounter=counter; player.updateExistingPlayerItemIDs();
-                prof.newItemsPurchased.length=oldNew;
+                prof.newItemsPurchased.length=oldNew;prof.freePackages=packages;
                 prof.tokens=before[0]; prof.tokens_bonus=before[1]; prof.tokens_supporter=before[2];
                 prof.freeItemBoxes=d.count=before[3]; d.bought=before[4]; prof.itemBoxesBought_guest=before[5];
                 saveLocal(data,"shop-rollback");
@@ -317,7 +324,7 @@ public class MechAdmin extends Sprite {
     }
 
     public static function localBase(op:int, menu:Object, p:int=0, a:int=0, n:int=0):void {
-        if (op>=11 && op<=14) { shop(op,menu,p,a); return; }
+        if (op==51 || (op>=11 && op<=14)) { shop(op,menu,p,a); return; }
         if (op==9 || op==10) { quests(null,p); return; }
         if (op==8) {
             try {
@@ -827,7 +834,13 @@ def hook(abc):
     replace_method(start,end,header,code[:2]+prefix+code[2:],rest)
     start,end,header,code,rest = method(shop,'tryClaimFreeBox')
     replace_method(start,end,header,b'\xd0\x30'+dispatch(13,0)+b'\x21\x48',b'\x00')
-    print("LocalShop: stock + catalog + paid + free")
+    start,end,header,code,rest=method(shop,'tryToClaimFreeBoost')
+    if not code.startswith(b'\xd0\x30') or rest!=b'\x00':raise ValueError('Unclaimed claim path changed')
+    # Only the native unclaimed MIX ID; all other boosts retain their original route.
+    route=dispatch(51,1)+b'\x47'
+    guard=b'\xd1\x25'+game.enc(1000)+game.jump(len(route),0x14)
+    replace_method(start,end,header,code[:2]+guard+route+code[2:],rest)
+    print("LocalShop: stock + catalog + paid + free + atomic MIX claim")
     # Offline player already has the guest save. Suppress only the automatic
     # world-map registration notice, not the explicit user account screen.
     start,end,header,code,rest=method('BMDataManager','isNeedToSaveProgress')

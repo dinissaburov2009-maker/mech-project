@@ -162,6 +162,20 @@
             saveLocal(manager("BMDataManager"),"admin");
             say("Обучение пропущено. Перезапусти игру.");
         }),20,300);
+        put(btn("Мехи друзей",215,44,0x23588C,function():void {
+            var sm:Object=manager("BMScreensManager"), C:Object=getDefinitionByName(PKG+"BMScreensManager");
+            if(!sm.isScreenOpened(C.SCR_MULTIPLAYER_LADDER)||LocalArenaMatch.active)throw Error("Сначала открой арену.");
+            panel.visible=false;if(panel.parent)panel.parent.removeChild(panel);
+            LocalArenaGhostPanel.open(sm.screenMultiPlayerLadder);
+        }),290,300);
+        put(btn("Формат топ-рангов 2/3",260,44,0x23588C,function():void {
+            var dm:Object=manager("BMDataManager"),sm:Object=manager("BMScreensManager"),C:Object=getDefinitionByName(PKG+"BMScreensManager");
+            if(!sm.isScreenOpened(C.SCR_MULTIPLAYER_LADDER)||LocalArenaMatch.active)throw Error("Сначала открой арену.");
+            var next:int=LocalArena.localTopFormat(dm)==3?2:3;
+            if(!LocalArena.setLocalTopFormat(dm,next))throw Error("Формат недоступен.");
+            LocalArena.enter(sm.screenMultiPlayerLadder);
+            say("Локальный формат топ-рангов: "+next+" VS "+next);
+        }),515,300);
     }
     private function profile():Object { return manager("BMDataManager").myProfile; }
     private function addButton(key:String,v:Number):Sprite {

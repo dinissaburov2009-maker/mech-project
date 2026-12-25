@@ -146,7 +146,7 @@ def patch(abc):
     requirements['minXPLevelForCampaign']=2147483647
     settings['pveOnServerRequirements']=json.dumps(requirements,separators=(',',':'))
     loader, argc = loader_method()
-    labels = ['pointers', 'general', 'gacha', 'tokens', 'quests', 'base', 'raid', 'bosses', 'start']
+    labels = ['pointers', 'general', 'ranks', 'gacha', 'tokens', 'quests', 'base', 'raid', 'bosses', 'start']
     texts = {'data': json.dumps(data, separators=(',', ':')),
              'settings': json.dumps(settings, separators=(',', ':')),
              'levels': json.dumps(server_levels(), separators=(',', ':'))}
@@ -201,6 +201,15 @@ def patch(abc):
     pointers = mn(CALL, 'generateSingletonClassesPointers', [bg])
     g.step('pointers', b'\xd0\x4f' + pointers + b'\x00')
     g.step('general', own('doGetInitialData_setGeneralParameters', R))
+    # The original outer initial-data parser (not setGeneralParameters)
+    # assigns the complete ladder table and computes its base/max/star
+    # indices. Local mode intentionally bypasses the rest of that online
+    # parser, so initialize just these native rank fields from the same
+    # captured JSON. No account, season, or synthetic rank data is loaded.
+    rank_field = mn(SET, 'rankPerLadderProgressList', socket)
+    g.step('ranks', data_m + field('general') + b'\x66' + mn(GET, 'rankPerLadderProgressList', socket)
+           + b'\x61' + rank_field + data_m + b'\x4f'
+           + mn(CALL, 'createLadderProgressData', socket) + b'\x00')
     g.step('gacha', own('setGachaMachinesData', field('gachaMachinesData')))
     g.step('tokens', own('setTokenPackages', field('tokenPackages')))
     g.step('quests', own('doGetInitialData_loadQuests', R))

@@ -96,7 +96,7 @@ weights=json.loads(Path('data/offline_drop_weights.json').read_text())
 assert 0 <= weights['premium_box_legendary'] <= 1
 assert 0 <= weights['premium_pack_legendary'] <= 1
 assert 'rarityRoll<(pack?PACK_LEGENDARY:BOX_LEGENDARY)?LEGENDARY:EPIC' in source
-assert 'OfflineCatalog.boxPick(free,id==5,Math.random(),Math.random())' in Path('scripts/fix_admin_ui.py').read_text()
+assert 'OfflineCatalog.boxPick(free||unclaimed,id==5,Math.random(),Math.random())' in Path('scripts/fix_admin_ui.py').read_text()
 with zipfile.ZipFile('reports/capture.zip') as archive:
     recorded=json.loads(archive.read("original_capture_clean.json"))["initial"]
 recipes=recorded['general']['baseBuildingDB']['structures']['3']
@@ -106,7 +106,7 @@ assert [(r['visualID'],r['title']) for r in recipes] == [(i,'itemFactory_'+name+
 ],1)]
 assert {g['gachaMachineID']:g['costTokens'] for g in recorded['gachaMachinesData'] if g['gachaMachineID'] in (2,5)}=={2:75,5:335}
 wrapper=Path('scripts/fix_admin_ui.py').read_text()
-assert 'OfflineCatalog.boxPool(free)' in wrapper and 'OfflineCatalog.factoryPool(recipe)' in wrapper
+assert 'OfflineCatalog.boxPool(free||unclaimed)' in wrapper and 'OfflineCatalog.factoryPool(recipe)' in wrapper
 assert 'OldItems.as' not in wrapper
 assert 'applyGear' not in Path('scripts/fix_admin.py').read_text()
 print('Passed all original shop/factory pools and recipe checks.')

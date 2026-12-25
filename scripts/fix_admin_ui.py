@@ -14,10 +14,10 @@ src = Path('scripts/fix_admin.py').read_text(encoding='utf-8')
 # APK economy: exact initial-tier IDs, not the pre-v38 legacy pool.
 shop_start = src.index('            var pool:Array=[];\n            for each(var it:Object in data.itemsDB)')
 shop_end = src.index('            if (!pool.length)', shop_start)
-src = src[:shop_start] + '            var pool:Array=OfflineCatalog.boxPool(free);\n' + src[shop_end:]
+src = src[:shop_start] + '            var pool:Array=OfflineCatalog.boxPool(free||unclaimed);\n' + src[shop_end:]
 # Choose rarity first using documented local estimate, then uniform ID.
 src = once(src, 'var itemID:int=pool[int(Math.random()*pool.length)];',
-    'var itemID:int=OfflineCatalog.boxPick(free,id==5,Math.random(),Math.random());')
+    'var itemID:int=OfflineCatalog.boxPick(free||unclaimed,id==5,Math.random(),Math.random());')
 # Rewrite only the APK factory implementation. The web build keeps its
 # original --base-only implementation until its own catalog is migrated.
 src = once(src, 'local.replace("__BASE_RULES__"', 'apk_factory(local).replace("__BASE_RULES__"')
@@ -72,8 +72,28 @@ src = once(src, '    private static const QUESTS:String', """    public static f
         var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
         return LocalArenaMatch.fullCombat(dm) || dm.myProfile.winsVSComputer!=0;
     }
+    public static function localArenaTeamCount(dm:Object,type:String,subType:String):uint {
+        return LocalArenaMatch.nativeTeamCount(dm,type,subType);
+    }
+    public static function localArenaPickSlots(vs:Object,player:int):Array {
+        return LocalArenaMatch.pickSlots(vs,player);
+    }
+    public static function localArenaConfirmPick(dm:Object,slots:Array):Boolean {
+        return LocalArenaMatch.confirmPick(dm,slots);
+    }
+    public static function localArenaSetPickLimit(vs:Object,count:int):Boolean {
+        return LocalArenaMatch.setNativePickLimit(vs,count);
+    }
+    public static function localArenaOrder(positions:Array):Boolean {
+        return LocalArenaOrder.reorder(positions);
+    }
+    public static function localArenaTooltipMech(pid:Number,player:Object):Object {
+        return LocalArenaMatch.tooltipMech(pid,player);
+    }
     public static function resumeLocalCampaign(screen:Object):Boolean { return LocalCampaignResume.open(screen); }
     public static function recordLocalCampaign(dm:Object):void { LocalBossMap.prepare(dm); LocalCampaignResume.record(dm); }
+    public static function localArenaEarnedPrizes(r:Object):Boolean {return LocalArenaMatch.showEarnedPrizes(r);}
+    public static function localArenaVisualReward(r:Object):Boolean {return LocalArenaMatch.isVisualReward(r);}
     private static const QUESTS:String""")
 
 src = once(src, '    public static function consumeQuestReward(owner:Object,row:Object):Boolean {',
@@ -105,6 +125,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/OfflineBosses.as").write_text(generate_bosses(), encoding="utf-8")
     Path(work + "/admin/OfflineOpponents.as").write_text(Path("scripts/OfflineOpponents.as").read_text(encoding="utf-8"), encoding="utf-8")
     Path(work + "/admin/LocalArena.as").write_text(Path("scripts/LocalArena.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalArenaOrder.as").write_text(Path("scripts/LocalArenaOrder.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaGhost.as").write_text(Path("scripts/LocalArenaGhost.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaMatch.as").write_text(Path("scripts/LocalArenaMatch.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaGhostPanel.as").write_text(Path("scripts/LocalArenaGhostPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
@@ -117,6 +138,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalClanPanel.as").write_text(Path("scripts/LocalClanPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignResume.as").write_text(Path("scripts/LocalCampaignResume.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalBossMap.as").write_text(Path("scripts/LocalBossMap.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalGoldShop.as").write_text(Path("scripts/LocalGoldShop.as").read_text(encoding="utf-8"),encoding="utf-8")
     localRules=json.loads(Path("data/local_arena_economy.json").read_text(encoding="utf-8"))
     assert 0<localRules["daily_win_coins"]<=100 and 0<localRules["daily_win_limit"]<=10
     Path(work + "/admin/LocalArenaEconomy.as").write_text(Path("scripts/LocalArenaEconomy.as").read_text(encoding="utf-8").replace("__DAILY_COINS__",str(localRules["daily_win_coins"])).replace("__DAILY_LIMIT__",str(localRules["daily_win_limit"])),encoding="utf-8")
@@ -126,11 +148,12 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalUpgradeResult.as").write_text(Path("scripts/LocalUpgradeResult.as").read_text(encoding="utf-8"), encoding="utf-8")
     local = Path("scripts/LocalBase.as")""")
 src = once(src, 'var gameData:Object=Object(getDefinitionByName(PKG+\"BMDataManager\")).getInstance();', 'var gameData:Object=Object(getDefinitionByName(PKG+\"BMDataManager\")).getInstance();\n            MechGraphics.applyPreferences(gameData);\n            LocalArenaEconomy.sync(gameData);\n            LocalDaily.maybeOpen();')
-src = once(src, '        if (op>=11', """        if (op==15) { OfflineCatalog.install(menu); OfflineBosses.install(menu); return; }
+src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { OfflineCatalog.install(menu); OfflineBosses.install(menu); return; }
         if (op==46) { TripleEclipse.install(menu[0],menu[1],menu[2]); return; }
         if (op==47) { TripleEclipse.removeFromOpponentPools(menu); return; }
         if (op==48) { LocalArenaMatch.vsOpened(menu); return; }
         if (op==49) { LocalArenaMatch.decorateRankedResult(menu); return; }
+        if (op==50) { LocalArenaMatch.transitionFallback(menu); return; }
         if (op==16) { saveLocal(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),"workshop"); return; }
         if (op==22) { LocalArena.enter(menu); return; }
         if (op==23) { LocalArenaMatch.begin(menu); return; }
@@ -145,6 +168,9 @@ src = once(src, '        if (op>=11', """        if (op==15) { OfflineCatalog.in
         if (op==43) { LocalRaidPanel.leaderboard(); return; }
         if (op==44) { LocalRaidPanel.rules(); return; }
         if (op==45) { LocalRaidPanel.close(); return; }
+        if (op==70) { LocalGoldShop.buy(menu,p); return; }
+        if (op==71) { LocalGoldShop.insufficient(p); return; }
+        if (op==72) { LocalGoldShop.prepare(); return; }
         if (op==31) { LocalClanPanel.open(Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().screenMainMenu); return; }
         if (op==32) { LocalDifficultyTouch.install(menu,p); return; }
         if (op==33) { LocalClanPanel.createNative(menu); return; }
@@ -152,7 +178,11 @@ src = once(src, '        if (op>=11', """        if (op==15) { OfflineCatalog.in
         if (op==35) { LocalArenaLeague.open(menu); return; }
         if (op==36) { LocalArenaLeague.decorate(menu); return; }
         if (op==37) { LocalArenaLeague.inspect(a); return; }
-        if (op>=11""")
+        if (op==51 || (op>=11""")
+src = once(src, '    replace_method(start,end,header,code[:field.p]+guard+local+code[field.p:],rest)', """
+    assert names[cls+35][2]=='localArenaOrder'
+    editor=b'\\x60'+game.enc(cls)+b'\\xd1\\x46'+game.enc(cls+35)+b'\\x01\\x12\\x01\\x00\\x00\\x47'
+    replace_method(start,end,header,code[:field.p]+editor+guard+local+code[field.p:],rest)""")
 src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     # Install before guest inventory deserialization, not on opening ADMIN.
     start,end,header,code,rest = method('BMDataManager','createItemsDataBaseLocally')
@@ -276,18 +306,60 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     start,end,header,code,rest=method('BMScreenVS','openScreenAnimationsDone')
     assert len(code)==183 and code.endswith(bytes.fromhex('d04ffa760047')) and rest==b'\x00'
     replace_method(start,end,header,code[:-1]+dispatch(48,0)+b'\x47',rest)
+    # Native team pick and combat initialization. No PVP game-type or
+    # official pick/search callback for an active local ranked team.
+    assert [names[cls+i][2] for i in (31,32,33)]==[
+        'localArenaTeamCount','localArenaPickSlots','localArenaConfirmPick']
+    start,end,header,code,rest=method('BMDataManager','startBattleVSComputer')
+    native_count=bytes.fromhex('d02401689808')
+    assert len(code)==1510 and code.count(native_count)==1 and rest==b'\x00' and code.startswith(b'\xd0\x30')
+    assert names[1048][2]=='battleMechsPerPlayer'
+    extra=header[1];assert extra<128;header[1]+=1
+    # Cache requested count before original game-type setup.
+    prefix=b'\x60'+game.enc(cls)+b'\xd0\xd1\xd2\x46'+game.enc(cls+31)+b'\x03\x74\x63'+game.enc(extra)
+    count=b'\xd0\x62'+game.enc(extra)+b'\x68'+game.enc(1048)
+    assert len(count)==len(native_count)
+    replace_method(start,end,header,code[:2]+prefix+code[2:].replace(native_count,count),rest)
+    # Native max picker is private and defaults to 2. Its authored
+    # selection/center logic is generic; change only for local active team.
+    assert names[cls+34][2]=='localArenaSetPickLimit' and names[15213][2]=='_maxMechs'
+    start,end,header,code,rest=method('BMScreenVS','addSearchForBattleFunction')
+    assert code==bytes.fromhex('d030d0d168de76d0d268e17647') and rest==b'\x00'
+    set_max=bytes.fromhex('d0d268ed76')
+    max_guard=b'\x60'+game.enc(cls)+b'\xd0\xd2\x46'+game.enc(cls+34)+b'\x02'+game.jump(len(set_max),0x12)
+    replace_method(start,end,header,code[:-1]+max_guard+set_max+b'\x47',rest)
+    start,end,header,code,rest=method('BMScreenVS','getReadyForBattleMechIDs')
+    assert len(code)==72 and code.startswith(b'\xd0\x30') and rest==b'\x00'
+    pick=b'\x60'+game.enc(cls)+b'\xd0\xd1\x46'+game.enc(cls+32)+b'\x02\x2a\x20'+game.jump(1,0x13)+b'\x48\x29'
+    replace_method(start,end,header,code[:2]+pick+code[2:],rest)
+    start,end,header,code,rest=method('BMDataManager','pickMechs')
+    assert code==bytes.fromhex('d03060832bd0669535d14f8d400247') and rest==b'\x00'
+    handled=b'\x60'+game.enc(cls)+b'\xd0\xd1\x46'+game.enc(cls+33)+b'\x02\x12\x01\x00\x00\x47'
+    replace_method(start,end,header,code[:2]+handled+code[2:],rest)
+    start,end,header,code,rest=method('BMScreenMultiPlayerLadder','transitionWarningPlay1V1')
+    assert code==bytes.fromhex('d03060862b602566e692014f943f01d04fcf5f0047') and rest==b'\x00'
+    replace_method(start,end,header,b'\xd0\x30'+dispatch(50,0)+b'\x47',rest)
+    assert names[cls+36][2]=='localArenaTooltipMech'
+    start,end,header,code,rest=method('BMToolTip','displayMechEquipmentText')
+    original=bytes.fromhex('d366a706d3669e27668cac01')
+    assert len(code)==1063 and rest==b'\x00' and code.startswith(b'\xd0\x30') and code.count(original)==1
+    extra=header[1];assert extra<128;header[1]+=1
+    prefix=b'\x60'+game.enc(cls)+b'\x63'+game.enc(extra)
+    mapped=b'\x62'+game.enc(extra)+b'\xd1\xd3\x46'+game.enc(cls+36)+b'\x02'
+    replace_method(start,end,header,code[:2]+prefix+code[2:].replace(original,game.pad(mapped,len(original))),rest)
     # Keep refreshTip entirely original/localized; no custom search prose.
-    # Local ranked result uses native arena-coin prize animation, including
-    # zero at loss/daily cap. No zero-gold row or server/PvP game-type change.
-    ranked_result=cls+25
-    assert names[ranked_result][2]=='localArenaResultIsRanked'
+    # Inject a UI-only native reward payload (recursion guard in helper).
+    earned, = [i for i,v in names.items() if v[2]=='localArenaEarnedPrizes']
+    visual, = [i for i,v in names.items() if v[2]=='localArenaVisualReward']
     start,end,header,code,rest=method('BMScreenBattleResult','setPrizes')
-    super_call=bytes.fromhex('d030d0d1d2d3620462054e837f05')
-    coin_only=bytes.fromhex('d0668c830160d395014ff395010147')
-    assert len(code)==298 and code.startswith(super_call) and rest==b'\x00'
-    assert names[16780][2]=='_prizesToShow' and names[19155][2]=='PRIZE_ARENA_COINS'
-    guard=b'\x60'+game.enc(cls)+b'\x46'+game.enc(ranked_result)+b'\x00\x12'+len(coin_only).to_bytes(3,'little',signed=True)+coin_only
-    replace_method(start,end,header,super_call+guard+code[len(super_call):],rest)
+    assert len(code)==298 and code.startswith(b'\xd0\x30') and rest==b'\x00'
+    guard=b'\x60'+game.enc(cls)+b'\xd0\x46'+game.enc(earned)+b'\x01'+game.jump(1,0x12)+b'\x47'
+    replace_method(start,end,header,code[:2]+guard+code[2:],rest)
+    # Display-only reward already credited to freePackages: avoid native grant twice.
+    start,end,header,code,rest=method('BMDataManager','giveRewardPopup')
+    assert code.startswith(b'\xd0\x30') and rest==b'\x00'
+    guard=b'\x60'+game.enc(cls)+b'\xd1\x46'+game.enc(visual)+b'\x01'+game.jump(2,0x12)+b'\x21\x48'
+    replace_method(start,end,header,code[:2]+guard+code[2:],rest)
     start,end,header,code,rest=method('BMScreenBattleResult','refreshScreen')
     tip=bytes.fromhex('d066ff820160852b66ee3526d146e70b0261ef05')
     assert len(code)==220 and rest==b'\x00' and code.count(tip)==1
@@ -295,12 +367,12 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     start,end,header,code,rest=method('BMScreenMultiPlayerLadder','searchForBattleClicked')
     replace_method(start,end,header,b'\xd0\x30'+dispatch(23,0)+b'\x47',rest)
     # Native Arena buttons retain original assets and open local features.
-    for name,op in [('chatRoomClicked',34),('leagueClicked',35)]:
+    for name,op in [('leagueClicked',35)]:
         start,end,header,code,rest=method('BMScreenMultiPlayerLadder',name)
         assert code.startswith(b'\xd0\x30') and rest==b'\x00'
         replace_method(start,end,header,b'\xd0\x30'+dispatch(op,0)+b'\x47',rest)
     # Prevent hidden/disabled online routes; ordinary back and native shop stay.
-    for name in ['replaysClicked','btn2v2Clicked','btn3v3Clicked','kinShopClicked','mechBuildsClicked','changeMechsOrderClicked']:
+    for name in ['chatRoomClicked','replaysClicked','btn2v2Clicked','btn3v3Clicked','kinShopClicked','mechBuildsClicked']:
         start,end,header,code,rest=method('BMScreenMultiPlayerLadder',name)
         replace_method(start,end,header,b'\xd0\x30\x47',rest)
     # Native league screen receives only locally typed rows, no network query.
@@ -338,6 +410,27 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     start,end,header,code,rest=method('BMExternalAssetsManager','shouldLoadGeneralLibraryExtensionAfterInit')
     assert code==bytes.fromhex('d0302648') and rest==b'\x00'
     replace_method(start,end,header,bytes.fromhex('d0302748'),rest)
+
+    # Original gold storefront, local currency only; keep nonlocal native methods.
+    for q,name in [(5509,'dataM'),(6946,'player1PlayerID'),(7187,'LOCAL_PLAYER_ID'),
+                   (9406,'currentCategory'),(9517,'category_gold')]:
+        assert names[q][2]==name
+    dm=b'\x60'+game.enc(5509)
+    local=dm+b'\x66'+game.enc(6946)+dm+b'\x66'+game.enc(7187)
+    start,end,header,code,rest=method('BMShopManager','buyGold')
+    assert len(code)==95 and code.startswith(b'\xd0\x30') and rest==b'\x00'
+    handled=b'\x60'+game.enc(cls)+b'\x24\x46\xd1\xd2\x4f'+game.enc(cls+2)+b'\x03\x47'
+    replace_method(start,end,header,code[:2]+local+game.jump(len(handled),0x14)+handled+code[2:],rest)
+    start,end,header,code,rest=method('BMShopManager','showBuyMoreTokensYesNoPopup')
+    assert len(code)==131 and code.startswith(b'\xd0\x30') and rest==b'\x00'
+    category=b'\xd0\x66'+game.enc(9406)+b'\xd0\x66'+game.enc(9517)
+    handled=dispatch(71,1)+b'\x47'
+    guard=local+game.jump(len(category)+4+len(handled),0x14)+category+game.jump(len(handled),0x14)+handled
+    replace_method(start,end,header,code[:2]+guard+code[2:],rest)
+    start,end,header,code,rest=method('BMShopManager','showGoldPackages')
+    assert len(code)==257 and code.startswith(b'\xd0\x30') and rest==b'\x00'
+    prep=dispatch(72,0)
+    replace_method(start,end,header,code[:2]+local+game.jump(len(prep),0x14)+prep+code[2:],rest)
     # Original RAID menu artwork and native transition; never switch servers.
     start,end,header,code,rest=method('BMScreenTransitionsManager','raidMenuClicked')
     assert len(code)==47 and names[16362][2]=='openRaidMenuSub' and rest==b'\x00'
@@ -351,7 +444,12 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     start,end,header,code,rest=method('BMScreenRaidMenu','tab1Clicked')
     assert len(code)==45 and code.endswith(battle_tab)
     replace_method(start,end,header,b'\xd0\x30'+battle_tab,rest)
-    for name,length,op in [('tab2Clicked',8,43),('tab3Clicked',8,44),('closeClickedSub',27,45)]:
+    # Rules are native static localized content: open the original tab and
+    # retain its complete rules/layout, only mark the captured rules as reference.
+    start,end,header,code,rest=method('BMScreenRaidMenu','tab3Clicked')
+    assert code==bytes.fromhex('d030d04fe67e0047') and names[16230][2]=='selectRulesTab' and rest==b'\x00'
+    replace_method(start,end,header,code[:-1]+dispatch(44,0)+b'\x47',rest)
+    for name,length,op in [('tab2Clicked',8,43),('closeClickedSub',27,45)]:
         start,end,header,code,rest=method('BMScreenRaidMenu',name)
         assert len(code)==length and rest==b'\x00'
         replace_method(start,end,header,b'\xd0\x30'+dispatch(op,0)+b'\x47',rest)

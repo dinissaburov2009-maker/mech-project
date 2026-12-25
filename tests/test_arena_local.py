@@ -9,15 +9,15 @@ assert len(ranks)==126 and ranks[1]==25 and ranks[-1]==1
 state=Path('scripts/LocalArena.as').read_text()
 assert 's.pending!=id' in state and 'Math.min(125,s.progress+1)' in state and 'Math.max(1,s.progress-1)' in state
 assert 'stockText("multiplayerLadder_playersInLobby")' in state and 'dm.guestSharedObject.data' in state
-assert 'replace(/%PLAYERS%/g,"")' in state and 'stockText("general_arenaCoins")' in state
+assert 'replace(/%PLAYERS%/g,"")' in state and 'stockText("multiplayerLadder_seasonEndsIn")' in state
 match=Path('scripts/LocalArenaMatch.as').read_text()
 assert 'dm.gameType!=1 && dm.gameType!=2' in match
-assert 'pid==dm.LOCAL_OPPONENT_ID' in match and 'mech==1' in match and 'dm.player1PlayerID!=dm.LOCAL_PLAYER_ID' in match
+assert 'pid==dm.LOCAL_OPPONENT_ID' in match and 'mech>=1 && mech<=teamCount' in match and 'dm.player1PlayerID!=dm.LOCAL_PLAYER_ID' in match
 assert 'dm.startBattleVSComputer("regular","mech"' in match and 'screen.finishBattleVSComputerSuccess(0,0,0,0' in match
 assert 'restore(dm.myProfile)' in match and 'lobby_searchForBattle' not in match
 assert 'LocalArenaMatch.prepareOpponent(dm,id,mech)' in Path('scripts/fix_admin_ui.py').read_text()
 assert 'LocalArena.settle(state,id,\"cancel\")' in match and 'ghostHistory' in match
-assert 'screen.btnChatRoom.text="FRIENDS"' in state and 'screen.btnLeague.visible=true;' in state
+assert 'screen.btnChatRoom.text=stockText("multiplayerLadder_chat")' in state and 'screen.btnLeague.visible=true;' in state
 assert 'screen.btnLeague.text="LEAGUE"' not in state and 'screen.btnShop.text="SHOP"' not in state
 assert 'LocalArenaGhostPanel.install(screen)' not in state and 'screen.createWinningWallMobileBitmap()' in state
 assert 'generalLibraryExtensionLoaded?1+int(id%8):1+int(id%2)' in match
@@ -33,7 +33,7 @@ for tag,_,data in g.read_swf(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)[2]:
   r=g.Reader(abc,bodies[classes[cls][method][1]][0]);n=r.many(5)[-1];return abc[r.p:r.p+n]
  assert code('BMScreenTransitionsManager','multiplayerLadderClicked').endswith(b'\xd0\x4f'+g.enc(16358)+b'\x00\x47')
  assert code('BMScreenMultiPlayerLadder','refreshSpecialOffers')==b'\xd0\x30\x47'
- for cls,method,op in [('BMScreenMultiPlayerLadder','refreshScreen',22),('BMScreenMultiPlayerLadder','searchForBattleClicked',23),('BMScreenMultiPlayerLadder','chatRoomClicked',34),('BMScreenMultiPlayerLadder','leagueClicked',35),('BMScreenBattle','enableTopInterfaceButtons',25),('BMScreenBattle','surrenderSuccess',26)]:
+ for cls,method,op in [('BMScreenMultiPlayerLadder','refreshScreen',22),('BMScreenMultiPlayerLadder','searchForBattleClicked',23),('BMScreenMultiPlayerLadder','leagueClicked',35),('BMScreenBattle','enableTopInterfaceButtons',25),('BMScreenBattle','surrenderSuccess',26)]:
   assert b'\x60'+g.enc(admin)+b'\x24'+bytes([op])+b'\xd0\x4f'+g.enc(admin+2)+b'\x02' in code(cls,method)
  assert b'\x60'+g.enc(admin)+b'\x24\x18\xd0\xd1\x4f'+g.enc(admin+2)+b'\x03' in code('BMDataManager','createPlayerData')
  assert b'\x46'+g.enc(admin+9)+b'\x02' in code('BMScreenBattle','finishBattleVSComputerLocally')
@@ -53,8 +53,8 @@ assert 'if(raidPractice)sm.screenVS.activateScreen();' in match
 assert 'cancelSearch(false)' in match and 'if(phase!="search")return 2' in match
 assert 'if(id!=matchID||phase!="starting")return;' in match
 assert 'searchVS=sm.screenVS' in match and 'sm.screenMultiPlayerLadder.removeMe()' in match
-assert 'mech.initialize(-1,0)' in match and 'parts){' in match
-assert 'row.mcReward1.setIconByType("arenaCoins")' in state
+assert 'mech.initialize(-1,0)' in match and 'return itemStructure(parts)' in match
+assert 'row.mcReward1.setIconByType(high?"arenaCoins":"gold")' in state
 assert 'screen.btnSearchForBattle_withMechsPerBattle.y+=34' in state
 assert '"btnSearchForBattle","btn1V1","btn2V2","btn3V3"' in state
 assert 'screen.btnReplays.disableMe()' in state
@@ -73,27 +73,26 @@ print('Native VS shadow search, offline-only cancel guard, native reward row and
 # Exact authored reward-only view: omit unearned MIX bonus and baked plus,
 # preserve native coin/counter and visibly disable unavailable Replay.
 assert 'Math.abs(child.x-158.15)<0.1' in state and 'Math.abs(child.y-50.65)<0.1' in state
-assert 'bonus.visible=false' in state and 'cover.graphics.beginFill(0x0C2D42)' in state
+assert 'bonus.visible=high' in state and 'cover.graphics.beginFill(0x0C2D42)' in state
 assert 'cover.graphics.drawRect(98,22,28,38)' in state
-assert 'screen.btnReplays.alpha=0.5;screen.btnReplays.mouseEnabled=false' in state
+assert 'screen.btnReplays.alpha=1;screen.btnReplays.mouseEnabled=false' in state
 assert 'vs.btnCancel.buttonCore.isButtonEnabled()' in match
 assert 'timer=setTimeout(start,SEARCH_MIN_MS+int(Math.random()*SEARCH_RANGE_MS))' in match
 assert 'SEARCH_MIN_MS:uint=8000' in match and 'SEARCH_RANGE_MS:uint=4000' in match
 assert 'clearTimeout(openWatchdog);openWatchdog=0' in match
 assert b'\x60'+g.enc(admin)+b'\x24\x30\xd0\x4f'+g.enc(admin+2)+b'\x02' in code('BMScreenVS','openScreenAnimationsDone')
-print('Native search timer begins only after visible open; exact unearned MIX/plus omitted, Replay visibly unavailable.')
+print('Native search timer begins only after visible open; MIX/plus only for earned daily win eligibility, Replay visibly unavailable.')
 
 # Only the already-settled local ranked match displays local currency via the
 # native coin prize. Campaign/Raid/ghost result paths keep original arguments.
-assert 'get rankedResult():Boolean { return phase=="settled" && ranked && !raidPractice; }' in match
-assert 'if(rankedResult)screen.finishBattleVSComputerSuccess(0,0,0,coinAward' in match
-assert 'else screen.finishBattleVSComputerSuccess(0,0,0,0' in match
+assert 'get rankedResult():Boolean { return phase=="settled" && ranked && !raidPractice && !transitionPractice; }' in match
+assert 'screen.finishBattleVSComputerSuccess(0,0,0,0' in match
 assert 'r.mcSubTitle.text=LocalArena.stockText("battleResult_battleRewards")' in match
 assert names[admin+25][2]=='localArenaResultIsRanked'
-assert b'\x60'+g.enc(admin)+b'\x46'+g.enc(admin+25)+b'\x00\x12' in code('BMScreenBattleResult','setPrizes')
-assert bytes.fromhex('d0668c830160d395014ff395010147') in code('BMScreenBattleResult','setPrizes')
+earned,=[i for i,v in names.items() if v[2]=='localArenaEarnedPrizes']
+assert b'\x60'+g.enc(admin)+b'\xd0\x46'+g.enc(earned)+b'\x01\x12' in code('BMScreenBattleResult','setPrizes')
 assert b'\x60'+g.enc(admin)+b'\x24\x31\xd0\x4f'+g.enc(admin+2)+b'\x02' in code('BMScreenBattleResult','refreshScreen')
-print('Ranked-only original coin prize/title; zero campaign rewards, no duplicate currency award.')
+print('Ranked-only native earned reward presentation; no duplicate currency award.')
 
 # Direct mobile Back fallback is installed only for the active local VS.
 # Mouse/Touch coordinates use the actual native hit area, no global routing
