@@ -58,6 +58,13 @@ assert 'copy.effectShape="beamYellow2"' in src and 'animation.tripleEclipseBeam=
 assert 'if(!isCustom(part.itemID)) result.push(part)' in src
 wrapper=Path('scripts/fix_admin_ui.py').read_text()
 assert 'OfflineCatalog.has(d.itemID) || TripleEclipse.admin(d.itemID)' in wrapper
+touch=Path('scripts/LocalUpgradeResult.as').read_text()
+assert 'SCR_HANGER_TRANSFORM_COMPLETE' in touch and 'SCR_HANGER_BOOST_COMPLETE' in touch
+assert 'dm.player1PlayerID==dm.LOCAL_PLAYER_ID && dm.runAsMobile' in touch
+assert 'modal.backClicked();' in touch and 'b.isEnabled()' in touch
+assert 'event.stopImmediatePropagation()' in touch and 'bounds.contains(event.stageX,event.stageY)' in touch
+assert 'sm.disableNextClickForMobile=false' in touch
+
 assert 'TripleEclipse.install(menu[0],menu[1],menu[2])' in wrapper
 assert 'TripleEclipse.removeFromOpponentPools(menu)' in wrapper
 for n in 'DE':
@@ -87,6 +94,7 @@ if len(sys.argv)>1:
     names,classes,bodies=g.parse(game_abc)
     admin_name,= [i for i,v in names.items() if v[2]=='MechAdmin']
     assert [names[admin_name+i][2] for i in [15,16]]==['tripleNoop','tripleFilteredBonus']
+    assert [names[admin_name+i][2] for i in [17,18]]==['localUpgradeTarget','localUpgradeClick']
     def method(owner,name):
         a,b,h=bodies[classes[owner][name][1]]; r=g.Reader(game_abc,a);r.many(4);n=r.u();return game_abc[r.p:r.p+n]
     # Fix server-only mech builds for local guest without touching real
@@ -97,6 +105,13 @@ if len(sys.argv)>1:
     guard=dm+b'\x66'+g.enc(prop('player1PlayerID'))+dm+b'\x66'+g.enc(prop('LOCAL_PLAYER_ID'))+g.jump(2,0x14)+b'\x27\x48'
     build_gate=method('BMMechBuildsManager','isEnabled')
     assert build_gate.startswith(b'\xd0\x30'+guard)
+    assert b'\x46'+g.enc(admin_name+17)+b'\x01' in method('BMScreensManager','getTargetScreens')[:35]
+    assert b'\x46'+g.enc(admin_name+18)+b'\x02' in method('BMScreensManager','mouseClickDetector')[:35]
+    for owner in ('BMScreenHangerTransformComplete','BMScreenHangerBoostComplete'):
+        result_close=method(owner,'backClicked')
+        assert result_close.endswith(b'\x4f'+g.enc(prop('removeScreen'))+b'\x02\x47')
+        assert b'\x66'+g.enc(prop('player1PlayerID')) in result_close
+        assert b'\x66'+g.enc(prop('LOCAL_PLAYER_ID')) in result_close
     init=method('BMDataManager','createItemsDataBaseLocally'); assert b'\x24\x2e' in init and b'\x56\x03' in init
     cat=method('BMDataManager','createTierAndPowerRatingBasedData'); assert b'\x24\x2f' in cat
     bonus=method('BMDataManager','getBonusItems'); assert b'\x46'+g.enc(admin_name+16)+b'\x01' in bonus
@@ -114,6 +129,11 @@ if len(sys.argv)>1:
     def orig(owner,name):
         x,y,h=bb[cc[owner][name][1]];r=g.Reader(a,x);r.many(4);n=r.u();return a[r.p:r.p+n]
     assert build_gate[2+len(guard):]==orig('BMMechBuildsManager','isEnabled')[2:]
+    for owner in ('BMScreenHangerTransformComplete','BMScreenHangerBoostComplete'):
+        for name in ('onUpgradeSuccess','onAnimComplete'):
+            assert method(owner,name)==orig(owner,name),name
+    assert method('BMScreenHangerUpgrade','onUpgradeComplete')==orig('BMScreenHangerUpgrade','onUpgradeComplete')
+
     for owner,name in [('BMMechBuildsManager','parseData'),('BMMechBuildsManager','createLocalBuildsDataIfNeeded'),
                        ('BMMechBuildData','buildMechStructuresFromArray'),('BMDataManager','getPlayerItemData')]:
         assert method(owner,name)==orig(owner,name),name

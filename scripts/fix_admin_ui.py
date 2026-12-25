@@ -29,7 +29,9 @@ def apk_factory(local):
     return once(local, 'var pick:Object = pool[int(Math.random()*pool.length)];\n            result.push(pick.itemID);',
                 'var pick:int = pool[int(Math.random()*pool.length)];\n            check(dm.itemsDB[pick]!=null, "missing original factory item");\n            result.push(pick);')
 
-src = once(src, '    private static const QUESTS:String', """    public static function tripleNoop():void {}
+src = once(src, '    private static const QUESTS:String', """    public static function localUpgradeTarget(manager:Object):Array { return LocalUpgradeResult.target(manager); }
+    public static function localUpgradeClick(manager:Object,event:MouseEvent):Boolean { return LocalUpgradeResult.click(manager,event); }
+    public static function tripleNoop():void {}
     public static function tripleFilteredBonus(db:Object):Object { return TripleEclipse.bonusData(db); }
     public static function campaignBoss(story:int,location:int,name:String,mode:int):Object {
         return OfflineBosses.boss(story,location,name,mode);
@@ -94,6 +96,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalDaily.as").write_text(Path("scripts/LocalDaily.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalVS.as").write_text(Path("scripts/LocalVS.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/MechGraphics.as").write_text(Path("scripts/MechGraphics.as").read_text(encoding="utf-8"), encoding="utf-8")
+    Path(work + "/admin/LocalUpgradeResult.as").write_text(Path("scripts/LocalUpgradeResult.as").read_text(encoding="utf-8"), encoding="utf-8")
     local = Path("scripts/LocalBase.as")""")
 src = once(src, 'var gameData:Object=Object(getDefinitionByName(PKG+\"BMDataManager\")).getInstance();', 'var gameData:Object=Object(getDefinitionByName(PKG+\"BMDataManager\")).getInstance();\n            MechGraphics.applyPreferences(gameData);\n            LocalArenaEconomy.sync(gameData);\n            LocalDaily.maybeOpen();')
 src = once(src, '        if (op>=11', """        if (op==15) { OfflineCatalog.install(menu); OfflineBosses.install(menu); return; }
@@ -322,7 +325,30 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     for n in ('SCR_CONFIRMATION','SCR_LOAD_EXTERNAL_LIBRARY','SCR_LOST_CONNECTION','SCR_SUPPORT_TICKET','SCR_RECONNECTING','SCR_DEBUGGER'):
         target=opened(n)+game.jump(len(target),0x11)+target
     target=opened('SCR_CLAN_CREATE')+game.jump(len(target),0x12)+target
-    replace_method(start,end,header,code[:2]+target+code[2:],rest)
+    # Modal results must monopolize local AIR touch routing. Otherwise taps
+    # are dispatched to the hidden upgrade screen, possibly re-running UI.
+    assert names[cls+17][2]=='localUpgradeTarget' and names[cls+18][2]=='localUpgradeClick'
+    result_target=b'\x60'+game.enc(cls)+b'\xd0\x46'+game.enc(cls+17)+b'\x01\x2a\x20'+game.jump(1,0x13)+b'\x48\x29'
+    replace_method(start,end,header,code[:2]+result_target+target+code[2:],rest)
+    start,end,header,code,rest=method('BMScreensManager','mouseClickDetector')
+    assert code.startswith(b'\xd0\x30') and rest==b'\x00'
+    result_click=b'\x60'+game.enc(cls)+b'\xd0\xd1\x46'+game.enc(cls+18)+b'\x02'+game.jump(1,0x12)+b'\x47'
+    replace_method(start,end,header,code[:2]+result_click+code[2:],rest)
+    # A direct BMBasicButton event can run the original backClicked before
+    # the manager's bubbling click. Set native removeScreen's optional
+    # disable-next-click flag only for the local guest (online false as before).
+    for owner in ('BMScreenHangerBoostComplete','BMScreenHangerTransformComplete'):
+        start,end,header,code,rest=method(owner,'backClicked')
+        gate=b'\x96\x12\x14\x00\x00'
+        assert code.count(gate)==1 and code.endswith(b'\x47') and rest==b'\x00'
+        body=code[code.index(gate)+len(gate):-1]
+        assert body.endswith(b'\x4f'+game.enc(get('removeScreen'))+b'\x01') and len(body)==20
+        dm=b'\x60'+game.enc(5509)
+        assert names[5509][2]=='dataM'
+        local=dm+b'\x66'+game.enc(get('player1PlayerID'))+dm+b'\x66'+game.enc(get('LOCAL_PLAYER_ID'))+b'\xab'
+        body=body[:-1-len(game.enc(get('removeScreen')))-1]+local+b'\x4f'+game.enc(get('removeScreen'))+b'\x02'
+        pos=code.index(gate)
+        replace_method(start,end,header,code[:pos]+b'\x96'+game.jump(len(body),0x12)+body+b'\x47',rest)
     # Keep native difficulty selection and chapter requirements; route taps
     # on the opened panel before the world-map drag surface can consume them.
     start,end,header,code,rest=method('BMScreenMissionDifficulty','show')
