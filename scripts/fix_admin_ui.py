@@ -30,6 +30,15 @@ src = once(src, 'for(var k:int=0;k<prof.freePackages.length;k++)if(int(prof.free
     'for(var k:int=0;k<prof.freePackages.length;k++)if(int(prof.freePackages[k])==1000){prof.freePackages.splice(k,1);break;}\n                    if(earnedCampaign)LocalCampaignLoot.consume(data,id);')
 src = once(src, 'prof.newItemsPurchased.length=oldNew;prof.freePackages=packages;',
     'prof.newItemsPurchased.length=oldNew;prof.freePackages=packages;\n                if(queueBefore===undefined)delete data.guestSharedObject.data.mechCampaignBoxQueue;else data.guestSharedObject.data.mechCampaignBoxQueue=queueBefore;')
+# Only an earned campaign FORTUNE queue is locally claimable. Other boosts
+# including Arena and daily routes do not acquire a new local shortcut.
+src = once(src, 'else if (unclaimed && id==1000) {}',
+    'else if (unclaimed && (id==1000||LocalCampaignLoot.claimable(data,id))) {}')
+src = once(src, 'prof.getFreePackageAmount(1000)<1', 'prof.getFreePackageAmount(id)<1')
+src = once(src, 'int(prof.freePackages[k])==1000', 'int(prof.freePackages[k])==id')
+src = once(src, "    replace_method(start,end,header,code[:2]+guard+route+code[2:],rest)", r"""    q,=[i for i,v in names.items() if v[2]=='localCampaignLootClaimable']
+    fortune=b'\x60'+game.enc(cls)+b'\xd1\x46'+game.enc(q)+b'\x01'+game.jump(len(route),0x12)+route
+    replace_method(start,end,header,code[:2]+guard+route+fortune+code[2:],rest)""")
 # Rewrite only the APK factory implementation. The web build keeps its
 # original --base-only implementation until its own catalog is migrated.
 src = once(src, 'local.replace("__BASE_RULES__"', 'apk_factory(local).replace("__BASE_RULES__"')
@@ -149,6 +158,7 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function localCampaignLootBefore(dm:Object,story:int,loot:Array):void {LocalCampaignLoot.beforeCompletion(dm,story,loot);}
     public static function localCampaignLootStage(reward:Object):void {LocalCampaignLoot.stage(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),reward);}
     public static function localCampaignLootVisual(dm:Object,reward:Object):void {LocalCampaignLoot.addVisualPackages(dm,reward);}
+    public static function localCampaignLootClaimable(id:int):Boolean {return LocalCampaignLoot.claimable(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),id);}
 
     public static function localCampaignMapAssetName(library:String,name:String):String {return LocalCampaignTeam.mapAssetName(library,name);}
     private static const QUESTS:String""")

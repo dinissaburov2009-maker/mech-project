@@ -11,14 +11,22 @@ assert (mix['story'],mix['chapter'],mix['mission'],mix['mode'])==('0','7','5','u
 assert abs(float(mix['estimated_drop_rate'])-234/557)<1e-12
 assert [float(mix[k]) for k in ('common','rare','epic','legendary')]==[.725,.26,.015,0]
 source=Path('scripts/LocalCampaignLoot.as').read_text(); ui=Path('scripts/fix_admin_ui.py').read_text()
-assert 'story!=0' in source and 'loc.chapterID!=7||loc.displayNumber!=5' in source
+assert '(story!=0&&story!=1)' in source and 'loc.chapterID!=7' in source and 'loc.displayNumber==5' in source
 assert 'progress!="c"&&progress!="r"' in source and 'p.missionID!=slot+1' in source
 assert 'isRaidInProgress()' in source and 'isTutorialActive()' in source
 assert '234/557' in source and 'Math.random()<0.5?2:3' in source
-assert 'root.mechCampaignBoxQueue=q' in source and 'dm.myProfile.freePackages.push(MIX)' in source
+assert 'root.mechCampaignBoxQueue=q' in source and 'dm.myProfile.freePackages.push(earned.id)' in source
 assert 'if(!credited[reward])dm.myProfile.addFreePackages(reward.boxes)' in source
 assert 'earnedCampaign?int(earnedCampaign[j])' in ui and 'queueBefore===undefined' in ui
 assert 'if(earnedCampaign)LocalCampaignLoot.consume(data,id)' in ui
+assert 'progress=="r"&&loc.isBossMission()&&loc.displayNumber==8' in source
+assert 'story==0&&mode==2' in source and 'rate=0.12' in source
+assert 'story==1&&mode==1' in source and 'rate=0.09' in source
+assert 'id!=FORTUNE||!local(dm)' in source and 'count>dm.myProfile.getFreePackageAmount(id)' in source
+assert 'campaignFortunePick' in source and 'campaignFortuneContains' in source
+catalog_source=Path('scripts/offline_catalog.py').read_text()
+assert 'rarityRoll<0.053?COMMON:rarityRoll<0.683?RARE:rarityRoll<0.963?EPIC:LEGENDARY' in catalog_source
+
 catalog_rows,_,_=catalog();free,premium,_=drop_pools(catalog_rows)
 status={r['itemID']:r['specialStatus'] for r in catalog_rows}
 assert len([i for i in free if status[i]==0])==39
@@ -40,6 +48,7 @@ for tag,_,data in g.read_swf(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)[2]:
  assert code('BMDataManager','giveRewardPopup').count(grant)==1
  assert bytes.fromhex('d066f238d16682044f8e4801') not in code('BMDataManager','giveRewardPopup')
  assert code('BMDataManager','giveRewardPopup').startswith(b'\xd0\x30\x60'+cls+b'\xd1\x46'+sym('localArenaVisualReward'))
+ assert b'\x60'+cls+b'\xd1\x46'+sym('localCampaignLootClaimable')+b'\x01' in code('BMShopManager','tryToClaimFreeBoost')
  break
 else:raise AssertionError('No game ABC')
-print('OD5 empirical MIX scope, initial-tier pools, pending card queue, native payout and double-grant guard verified.')
+print('OD5/OD8 empirical MIX/FORTUNE scope, initial-tier pools, pending card queue, native payout and double-grant guard verified.')

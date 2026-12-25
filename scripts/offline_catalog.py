@@ -242,6 +242,15 @@ public class OfflineCatalog {
     public static function campaignMixContains(id:int):Boolean {
         return COMMON.indexOf(id)>=0||RARE.indexOf(id)>=0||EPIC.indexOf(id)>=0;
     }
+    // 2021 player study of 120 boxes, per-item combined-source sample.
+    // These are estimates; independent cards are a local approximation.
+    public static function campaignFortunePick(rarityRoll:Number,itemRoll:Number):int {
+        var pool:Array=rarityRoll<0.053?COMMON:rarityRoll<0.683?RARE:rarityRoll<0.963?EPIC:LEGENDARY;
+        return pool[Math.max(0,Math.min(pool.length-1,int(itemRoll*pool.length)))];
+    }
+    public static function campaignFortuneContains(id:int):Boolean {
+        return campaignMixContains(id)||LEGENDARY.indexOf(id)>=0;
+    }
     private static const FACTORY:Array="""+json.dumps(factory)+""";
     public static function boxPool(free:Boolean):Array { return (free ? FREE : PREMIUM).concat(); }
     public static function factoryPool(recipe:int):Array {
