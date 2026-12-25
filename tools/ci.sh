@@ -218,6 +218,7 @@ step tutorial_exit python3 scripts/fix_tutorial.py
 step features_exit python3 scripts/fix_features.py
 step base_exit python3 scripts/fix_admin.py --base-only
 step campaign_exit python3 tests/economy.py
+step weight_exit python3 tests/test_weight_overload.py out/patched.swf
 
 # 4) Вырезки: награды и сборки противников
 python3 - > reports/extract.txt 2>&1 <<'EOF'
