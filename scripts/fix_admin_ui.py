@@ -41,6 +41,8 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function returnArenaLobby(dm:Object):Boolean { return LocalArenaMatch.returnLobby(dm); }
     public static function continueArenaResult(screen:Object):Boolean { return LocalArenaMatch.continueResult(screen); }
     public static function upgradeLocalArenaSkill(id:uint,callback:Function):void { LocalArenaEconomy.upgrade(id,callback); }
+    public static function resumeLocalCampaign(screen:Object):Boolean { return LocalCampaignResume.open(screen); }
+    public static function recordLocalCampaign(dm:Object):void { LocalCampaignResume.record(dm); }
     private static const QUESTS:String""")
 
 src = once(src, '    public static function consumeQuestReward(owner:Object,row:Object):Boolean {',
@@ -75,6 +77,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalRaidPanel.as").write_text(Path("scripts/LocalRaidPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalDifficultyTouch.as").write_text(Path("scripts/LocalDifficultyTouch.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalClanPanel.as").write_text(Path("scripts/LocalClanPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalCampaignResume.as").write_text(Path("scripts/LocalCampaignResume.as").read_text(encoding="utf-8"),encoding="utf-8")
     localRules=json.loads(Path("data/local_arena_economy.json").read_text(encoding="utf-8"))
     assert 0<localRules["daily_win_coins"]<=100 and 0<localRules["daily_win_limit"]<=10
     Path(work + "/admin/LocalArenaEconomy.as").write_text(Path("scripts/LocalArenaEconomy.as").read_text(encoding="utf-8").replace("__DAILY_COINS__",str(localRules["daily_win_coins"])).replace("__DAILY_LIMIT__",str(localRules["daily_win_limit"])),encoding="utf-8")
@@ -465,6 +468,9 @@ continue_local=b'\x60'+game.enc(admin)+b'\xd0\x46'+game.enc(admin+11)+b'\x01\x12
 rewrite('BMScreenBattleResult','doContinue',lambda code:code[:2]+continue_local+code[2:])
 assert names[admin+12][2]=='upgradeLocalArenaSkill'
 rewrite('BMPlayerSkillsManager','upgradeSkill',lambda code:b'\xd0\x30\x60'+game.enc(admin)+b'\xd1\xd2\x4f'+game.enc(admin+12)+b'\x02\x47')
+assert [names[admin+i][2] for i in [13,14]]==['resumeLocalCampaign','recordLocalCampaign']
+resume=b'\x60'+game.enc(admin)+b'\xd0\x46'+game.enc(admin+13)+b'\x01\x12\x01\x00\x00\x47'
+rewrite('BMScreenMainMenu','onCampaignButtonHitSub',lambda code:code[:2]+resume+code[2:])
 
 for first, last, body in sorted(edits, reverse=True):
     abc = abc[:first] + body + abc[last:]

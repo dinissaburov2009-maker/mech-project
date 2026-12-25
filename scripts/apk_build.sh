@@ -105,6 +105,7 @@ python3 tests/test_local_league.py
 python3 tests/test_raid_practice.py out/patched.swf
 python3 tests/test_difficulty_touch.py out/patched.swf
 python3 tests/test_local_clan.py out/patched.swf
+python3 tests/test_campaign_resume.py out/patched.swf
 echo "== tests/test_box_atomic.py"
 python3 tests/test_box_atomic.py
 echo "== tests/test_base_atomic.py"

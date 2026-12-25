@@ -95,11 +95,7 @@ public class LocalArenaMatch {
     // Never enter an independent practice/ranked battle while an unfinished
     // campaign is saved; completed stale result records may be cleared.
     private static function unfinishedCampaign(dm:Object):Boolean {
-        var p:Object=dm.myProfile;
-        if(!p||!(p.missionID>0))return false;
-        try {return String(p.getCurrentMissionProgress(p.currentStoryID))!="v";}
-        catch(e:Error){return true;}
-        return true;
+        return LocalCampaignResume.pending(dm)!=null;
     }
     public static function beginGhost(screen:Object,ghost:Object):void { begin(screen,ghost); }
     public static function beginRaidPractice(screen:Object,ghost:Object):void { begin(screen,ghost,true); }

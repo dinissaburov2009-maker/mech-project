@@ -68,13 +68,22 @@ public class LocalArenaGhostPanel {
         savedLabel=label("",113,292,565,28,15);panel.addChild(savedLabel);
         panel.addChild(button(">",695,285,45,function():void {pickSaved(1);}));
         refreshSavedLabel();
-        info=label("Paste a friend's code or select a mech to export.",60,326,680,36);panel.addChild(info);
+        info=label("Paste a friend's code or select a mech to export.",60,326,510,36);panel.addChild(info);
+        panel.addChild(button("PASTE CODE",585,319,155,pasteCode));
         panel.addChild(button("EXPORT MY MECH",60,365,160,function():void {try {code.text=LocalArenaGhost.exportMech(data(),exportMechNo,nick.text);info.text="Code ready. Copy it and send it yourself.";selected=null;savedIndex=-1;refreshSavedLabel();}catch(e:Error){info.text=e.message;}}));
         panel.addChild(button("COPY",230,365,100,function():void {try {if(code.text.length)Clipboard.generalClipboard.setData(ClipboardFormats.TEXT_FORMAT,code.text);info.text="Code copied to clipboard.";}catch(e:Error){info.text="Select and copy the code manually.";}}));
         panel.addChild(button("IMPORT CODE",341,365,140,importCode));
         panel.addChild(button("PLAY VS GHOST",492,365,180,play));
         panel.addChild(button("CLOSE",600,408,140,close));
         (screen as DisplayObjectContainer).addChild(panel);
+    }
+    private static function pasteCode():void {
+        try {
+            var value:* = Clipboard.generalClipboard.getData(ClipboardFormats.TEXT_FORMAT);
+            if(!(value is String)||String(value).length==0||String(value).length>8192)throw Error("Clipboard does not contain a valid-length mech code.");
+            code.text=String(value);selected=null;savedIndex=-1;refreshSavedLabel();
+            info.text="Code pasted. Tap IMPORT CODE to validate and save.";
+        }catch(e:Error){info.text=e.message;}
     }
     private static function pickMech(delta:int):void {
         var max:int=int(data().inventoryMaxMechs);
