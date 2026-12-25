@@ -218,6 +218,22 @@ def patch(abc):
         return z[:-17]+setup+z[-17:-9]+b'\x47'
     edit(D,'createMissionLocally',create)
 
+    # The original local mission caller passes the entire inventory to this
+    # legacy helper, whose loop sums even unequipped items. Once the captured
+    # overload penalty is restored that would subtract HP for other mech slots
+    # and spare items. Only this one native caller uses the helper.
+    def selected_overload(z):
+        assert len(z)==69 and z.startswith(b'\xd0\x30') and z.endswith(b'\x48')
+        assert [names[i][2] for i in (7284,807,5022,7607,7312)]==[
+            'myPlayerData','mechStructures','selectedMechID','mechWeight','getOverloadHPPenaltyForWeight']
+        # The array's public runtime multiname is the original one used in
+        # doesMechHaveInvalidHPDueToOverload. Select the active native structure.
+        index=bytes.fromhex('6693a901')
+        body=(this+this+get(7284)+get(807)+this+get(7284)+get(5022)+
+              index+get(7607)+call(7312,1)+b'\x48')
+        return b'\xd0\x30\xd2'+jump(len(body),0x12)+body+b'\x24\x00\x48'
+    edit(D,'getOverloadHPPenalty',selected_overload,4)
+
     # Persist clearMissionData even on abort, before the map transition.
     edit(M,'exitScreenSub',lambda z: z[:12]+save_profile+z[12:])
 
