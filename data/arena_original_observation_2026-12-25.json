@@ -1,0 +1,9 @@
+{
+  "source": "Owner-provided original client network capture 25 Dec 2026; two server initial-data responses matched. Only allowlisted gameplay values retained.",
+  "rank18": {"gold":3750,"xp":325,"arenaCoins":2,"highRewardsLeftToday":3,"predictionItemCount":3,"predictionRaritySamples":[[1,0,0],[0,1,1]],"rewardBoxesFieldCount":0},
+  "baseRewards":{"winGold":1000,"winXP":100,"lossGold":250,"lossXP":25},
+  "generalSettings":{"1v1to2v2transitionRank":15,"topRankBattlesMechsPerPlayer":2,"minLadderRankForTopRankBattles":5,"pvpWinningRewardPredictionEnabled":1,"minPlayerLevelForPvPRewardsCounterInMainMenu":10,"pvpDoubleSpeedRequiredRank":15},
+  "season":{"referenceWeekEndUTC":1798243200,"durationDays":7,"topClanPreviewItemIDs":[13691,18591,11711],"tierRanks":[25,20,15,12,10,7,5,3,1],"tierGachaIDs":[500,501,502,506,503,507,504,508]},
+  "dailyTiming":{"nextPredictionCycleMinusDailyQuestLastResetSeconds":86400,"dayBoundaryIsNotNecessarilyUTCMidnight":true},
+  "limitations":"Prediction only, not a completed battle or season close; actual payout/claim route, other ranks and odds not captured. No account data, chat, real player names, IDs, sessions, inventory, addresses or packet payloads retained here."
+}
