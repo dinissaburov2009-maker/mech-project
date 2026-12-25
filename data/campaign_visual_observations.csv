@@ -14,3 +14,91 @@ mode,chapter,mission,enemy_1_max_hp,enemy_2_max_hp,difficulty,source,source_seco
 3v3,2,1,825,825,unknown,VeJ2p5u7zOc,120,visual,Black Mirror shown twice
 3v3,2,3,1455,1513,unknown,VeJ2p5u7zOc,140,visual,Metalcrusher shown twice
 3v3,2,5,988,1174,unknown,VeJ2p5u7zOc,160,visual,Bunker shown twice
+2v2,2,6,836,892,unknown,NNuzNh0RHBg,150,visual,Meteor
+2v2,2,7,766,790,unknown,NNuzNh0RHBg,170,visual,Hellhound
+2v2,2,side2,833,814,unknown,NNuzNh0RHBg,200,visual,Garbage Collector
+2v2,2,side3,867,834,unknown,NNuzNh0RHBg,210,visual,The Unknown
+2v2,2,side4,800,748,unknown,NNuzNh0RHBg,220,visual,Mass Breaker
+2v2,3,2,860,860,unknown,NNuzNh0RHBg,250,visual,Rocket Slayer
+2v2,3,6,628,628,unknown,NNuzNh0RHBg,280,visual,Tank
+2v2,3,7,1034,1034,unknown,NNuzNh0RHBg,300,visual,Meta Blaster boss
+2v2,3,side1,553,553,unknown,NNuzNh0RHBg,310,visual,Tank
+2v2,3,side2,460,460,unknown,NNuzNh0RHBg,320,visual,Tank
+2v2,4,1,527,527,unknown,NNuzNh0RHBg,350,visual,Tank
+2v2,4,3,1015,1158,unknown,NNuzNh0RHBg,380,visual,BigBang VI
+2v2,4,7,875,875,unknown,NNuzNh0RHBg,420,visual,Behemoth Mark II; regular encounter
+2v2,4,side1,896,896,unknown,NNuzNh0RHBg,430,visual,Master of Metal
+2v2,4,side2,497,497,unknown,NNuzNh0RHBg,440,visual,Tank
+2v2,4,side3,658,658,unknown,NNuzNh0RHBg,450,visual,Tank
+2v2,5,1,980,983,unknown,NNuzNh0RHBg,480,visual,Magnificus
+2v2,5,2,541,541,unknown,NNuzNh0RHBg,490,visual,Tank
+2v2,5,3,619,619,unknown,NNuzNh0RHBg,500,visual,Tank
+2v2,5,5,951,951,unknown,NNuzNh0RHBg,530,visual,Black Mirror
+2v2,5,6,1275,1419,unknown,NNuzNh0RHBg,540,visual,Deefus
+2v2,5,7,1015,1009,unknown,NNuzNh0RHBg,550,visual,Diesel
+2v2,5,8,535,535,unknown,NNuzNh0RHBg,560,visual,Tank; regular encounter
+2v2,5,8,1201,1201,unknown,NNuzNh0RHBg,570,visual,HAVOC boss
+2v2,5,side1,822,792,unknown,NNuzNh0RHBg,580,visual,HardCoded
+2v2,5,side2,566,566,unknown,NNuzNh0RHBg,590,visual,Tank
+2v2,5,side3,419,419,unknown,NNuzNh0RHBg,600,visual,Tank
+2v2,6,1,1298,1445,unknown,NNuzNh0RHBg,620,visual,Kane
+2v2,6,2,620,620,unknown,NNuzNh0RHBg,630,visual,Tank
+2v2,6,3,618,618,unknown,NNuzNh0RHBg,640,visual,Tank
+2v2,6,4,617,617,unknown,NNuzNh0RHBg,650,visual,Tank
+2v2,6,10,596,596,unknown,NNuzNh0RHBg,700,visual,Tank
+2v2,6,11,863,863,unknown,NNuzNh0RHBg,720,visual,STORM boss
+2v2,6,side1,493,493,unknown,NNuzNh0RHBg,730,visual,Tank
+2v2,6,side2,596,596,unknown,NNuzNh0RHBg,740,visual,Tank
+2v2,6,side4,1293,1264,unknown,NNuzNh0RHBg,770,visual,McEvil
+2v2,6,side5,579,579,unknown,NNuzNh0RHBg,780,visual,Tank
+2v2,7,1,1380,1537,unknown,NNuzNh0RHBg,800,visual,Explosive Turret
+2v2,7,2,1307,1443,unknown,NNuzNh0RHBg,810,visual,Explosive Dust
+2v2,7,3,1586,1524,unknown,NNuzNh0RHBg,820,visual,Alexander
+2v2,7,4,624,624,unknown,NNuzNh0RHBg,830,visual,Tank
+2v2,7,6,1516,1592,unknown,NNuzNh0RHBg,860,visual,BigBang VI
+2v2,7,7,893,955,unknown,NNuzNh0RHBg,870,visual,Garbage Collector
+2v2,7,8,611,611,unknown,NNuzNh0RHBg,880,visual,Tank; regular encounter
+3v3,2,6,1119,942,unknown,VeJ2p5u7zOc,170,visual,Glorious
+3v3,2,7,426,426,unknown,VeJ2p5u7zOc,180,visual,Tank
+3v3,2,side1,802,802,unknown,VeJ2p5u7zOc,200,visual,Sparks
+3v3,2,side2,1070,1130,unknown,VeJ2p5u7zOc,210,visual,Named mech
+3v3,2,side3,482,482,unknown,VeJ2p5u7zOc,220,visual,Tank
+3v3,2,side4,1149,988,unknown,VeJ2p5u7zOc,230,visual,Bio-HV
+3v3,3,2,1163,1074,unknown,VeJ2p5u7zOc,260,visual,Desert hunter
+3v3,3,3,807,807,unknown,VeJ2p5u7zOc,270,visual,BeanBag
+3v3,3,side2,922,916,unknown,VeJ2p5u7zOc,340,visual,Desolator
+3v3,3,side3,1130,950,unknown,VeJ2p5u7zOc,350,visual,Tornado
+3v3,4,1,960,960,unknown,VeJ2p5u7zOc,370,visual,Death V-II
+3v3,4,2,959,953,unknown,VeJ2p5u7zOc,380,visual,Mythical Theory
+3v3,4,3,640,640,unknown,VeJ2p5u7zOc,390,visual,Tank
+3v3,4,4,1036,871,unknown,VeJ2p5u7zOc,400,visual,Deefus
+3v3,4,5,1025,1110,unknown,VeJ2p5u7zOc,410,visual,Disintegrator
+3v3,4,7,620,620,unknown,VeJ2p5u7zOc,430,visual,Tank; regular encounter
+3v3,4,7,1064,1064,unknown,VeJ2p5u7zOc,440,visual,Molten Beast boss
+3v3,4,side2,1388,1335,unknown,VeJ2p5u7zOc,460,visual,ShotGun
+3v3,4,side4,830,981,unknown,VeJ2p5u7zOc,480,visual,The Machine
+3v3,5,2,1312,1210,unknown,VeJ2p5u7zOc,510,visual,Joebot
+3v3,5,3,1401,1340,unknown,VeJ2p5u7zOc,520,visual,Heat Blast
+3v3,5,4,1398,1545,unknown,VeJ2p5u7zOc,530,visual,BT model IV
+3v3,5,5,1417,1536,unknown,VeJ2p5u7zOc,540,visual,Desolator
+3v3,5,7,688,688,unknown,VeJ2p5u7zOc,570,visual,Tank
+3v3,5,8,1448,1448,unknown,VeJ2p5u7zOc,580,visual,OutDated Model; regular encounter
+3v3,5,side3,642,642,unknown,VeJ2p5u7zOc,620,visual,Tank
+3v3,6,2,1513,1690,unknown,VeJ2p5u7zOc,640,visual,Named mech
+3v3,6,2,1571,1571,unknown,VeJ2p5u7zOc,650,visual,Solomon Miner; different encounter
+3v3,6,4,745,745,unknown,VeJ2p5u7zOc,660,visual,Tank
+3v3,6,7,857,857,unknown,VeJ2p5u7zOc,690,visual,Tank
+3v3,6,9,1040,1182,unknown,VeJ2p5u7zOc,710,visual,TK 9022
+3v3,6,10,727,727,unknown,VeJ2p5u7zOc,720,visual,Tank
+3v3,6,11,611,611,unknown,VeJ2p5u7zOc,730,visual,Tank; regular encounter
+3v3,6,side1,1356,1356,unknown,VeJ2p5u7zOc,750,visual,Defence Magnet
+3v3,6,side2,827,827,unknown,VeJ2p5u7zOc,760,visual,Tank
+3v3,6,side3,836,836,unknown,VeJ2p5u7zOc,770,visual,Tank
+3v3,6,side5,736,736,unknown,VeJ2p5u7zOc,800,visual,Tank
+3v3,7,2,1914,1914,unknown,VeJ2p5u7zOc,830,visual,Napalm Strike
+3v3,7,3,951,951,unknown,VeJ2p5u7zOc,840,visual,Tank
+3v3,7,4,769,769,unknown,VeJ2p5u7zOc,850,visual,Tank
+3v3,7,5,921,921,unknown,VeJ2p5u7zOc,860,visual,Tank
+3v3,7,7,1322,1322,unknown,VeJ2p5u7zOc,890,visual,Talok the Decayed
+3v3,7,8,1615,1615,unknown,VeJ2p5u7zOc,900,visual,TS 2K; regular encounter
+3v3,7,side2,785,785,unknown,VeJ2p5u7zOc,920,visual,Tank
