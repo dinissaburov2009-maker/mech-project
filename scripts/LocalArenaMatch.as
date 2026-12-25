@@ -67,6 +67,8 @@ public class LocalArenaMatch {
     private static var prepared:Boolean;
     private static var closing:Boolean;
     private static var coinAward:uint;
+    private static var premiumPaid:Boolean=false;
+    public static function get paidPremium():Boolean {return rankedResult&&premiumPaid;}
     private static var rankBefore:uint=1;
     private static var goldAward:uint, xpAward:uint, mixAward:uint;
     private static var visualReward:Object;
@@ -146,7 +148,7 @@ public class LocalArenaMatch {
     }
     public static function blockOfflineBonus():Boolean {
         if(!rankedResult)return false;
-        screens().screenConfirmation.displayCustomMessage("Bonus videos and premium purchases are unavailable offline. Regular rewards are saved.");
+        screens().screenConfirmation.displayCustomMessage("Bonus videos and premium purchases are unavailable on a settled battle. Rewards are saved. Open Shop to buy Premium for future battles.");
         return true;
     }
     public static function hidePveControls():void {
@@ -535,7 +537,7 @@ public class LocalArenaMatch {
             if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID || (dm.gameType!=1 && dm.gameType!=2)) throw Error("Local guest required");
             if(unfinishedCampaign(dm)) {screens().screenConfirmation.displayCustomMessage("Finish or abort your current campaign mission first.");return;}
             if(!dm.isMechReadyForBattle(1)) { screens().screenConfirmation.displayQuestionOrNotification("mechIsNotReady",1);return; }
-            ranked=ghost==null;raidPractice=raid&&!ranked;ghostNick=null;coinAward=0;goldAward=xpAward=mixAward=0;visualReward=null;transitionPractice=false;teamCount=1;
+            ranked=ghost==null;raidPractice=raid&&!ranked;ghostNick=null;coinAward=0;goldAward=xpAward=mixAward=0;premiumPaid=false;visualReward=null;transitionPractice=false;teamCount=1;
             state=dm.guestSharedObject.data.mechLocalArena;
             if(!state || state.version!=1) {state=LocalArena.fresh();dm.guestSharedObject.data.mechLocalArena=state;}
             var rank:int=dm.getLadderRankByProgress(state.progress);
@@ -827,10 +829,13 @@ public class LocalArenaMatch {
             var beforeRank:int=dm.getLadderRankByProgress(state.progress);
             var wantedGold:uint=won?LocalArenaEconomy.winGold(state,beforeRank):LocalArenaEconomy.lossGold(state);
             var wantedXP:uint=won?LocalArenaEconomy.winXP(state,beforeRank):25;
+            premiumPaid=result!="playerQuit"&&LocalArenaEconomy.premiumActive();
+            wantedGold=LocalArenaEconomy.premiumAmount(wantedGold,won,premiumPaid);
+            wantedXP=LocalArenaEconomy.premiumAmount(wantedXP,won,premiumPaid);
             if(!LocalArena.settle(state,id,won?"win":"loss",result!="playerQuit"))return true;
             LocalArenaSeason.credit(dm,state);
             if(won && LocalArenaEconomy.remainingWins(state)>0) {
-                coinAward=LocalArenaEconomy.award(state,beforeRank);mixAward=1;
+                coinAward=LocalArenaEconomy.award(state,beforeRank,premiumPaid);mixAward=1;
                 LocalArenaEconomy.queueMix(state,beforeRank,id);
                 p.freePackages.push(1000);
             }
@@ -844,7 +849,7 @@ public class LocalArenaMatch {
                 p.totalXPGained=Math.min(2147483647,Number(p.totalXPGained)+xpAward);
                 if(xpAward>0)p.level=Math.max(p.level,dm.getLevelForXp(p.XP,p.level));
             }
-            if(state.history.length){state.history[state.history.length-1].opponent=botName;state.history[state.history.length-1].coins=coinAward;state.history[state.history.length-1].gold=goldAward;state.history[state.history.length-1].xp=xpAward;state.history[state.history.length-1].mix=mixAward;}
+            if(state.history.length){state.history[state.history.length-1].opponent=botName;state.history[state.history.length-1].coins=coinAward;state.history[state.history.length-1].gold=goldAward;state.history[state.history.length-1].xp=xpAward;state.history[state.history.length-1].mix=mixAward;state.history[state.history.length-1].premium=premiumPaid;}
             LocalArenaLeague.record(state,botName,won);
             if(result=="youWon"||result=="youLost")LocalArenaReplay.attach(dm,state,id,won?"win":"loss");
         } else if(transitionPractice){
@@ -876,7 +881,7 @@ public class LocalArenaMatch {
             root.mechLocalArena=state=snapshot;
             for(var key:String in before)p[key]=before[key];
             p.freePackages=packages;p.ladderProgress=priorProgress;p.lastLadderProgress=priorLast;
-            goldAward=xpAward=coinAward=mixAward=0;
+            goldAward=xpAward=coinAward=mixAward=0;premiumPaid=false;
             try{LocalArenaEconomy.sync(dm);dm.saveGuestData("arena reward rollback");flush(dm);}catch(rollback:Error){}
             throw e;
         }
@@ -907,7 +912,7 @@ public class LocalArenaMatch {
     public static function resultReady(r:Object):void {
         if(phase!="settled"||closing||!r||!r.parent||screens().screenBattleResult!==r)return;
         if(rankedResult&&premiumResult(r)){
-            attachExitInput(r,r.mcRegularPrizePanel.btnSkip,"reward");
+            attachExitInput(r,paidPremium?r.mcBonusPrizePanel.btnClaim:r.mcRegularPrizePanel.btnSkip,"reward");
             var match:uint=id;
             setTimeout(function():void{if(id==match&&screens().screenBattleResult===r)restoreNativeContinue();},8000);
         }
@@ -925,7 +930,7 @@ public class LocalArenaMatch {
             // Keep the original result artwork, subtitle, tip area and
             // animated native continue button; the patched doContinue routes
             // back to the local lobby without a server round trip.
-            if(rankedResult){if(premiumResult(r)){attachExitInput(r,r.mcRegularPrizePanel.btnSkip,"reward");return;}decorateRankedResult(r);}
+            if(rankedResult){if(premiumResult(r)){attachExitInput(r,paidPremium?r.mcBonusPrizePanel.btnClaim:r.mcRegularPrizePanel.btnSkip,"reward");return;}decorateRankedResult(r);}
             else {
                 r.mcSubTitle.text=raidPractice?"RAID PRACTICE":"GHOST PRACTICE";
                 try{r.mcTip.text="Practice only • No ranked or coin rewards";}catch(tipError:Error){}
@@ -948,7 +953,7 @@ public class LocalArenaMatch {
             // Keep its native click flow and attach one idempotent native
             // mouse fallback for AIR's mobile dispatch.
             if(rankedResult&&premiumResult(r)){
-                var skip:Object=r.mcRegularPrizePanel.btnSkip;
+                var skip:Object=paidPremium?r.mcBonusPrizePanel.btnClaim:r.mcRegularPrizePanel.btnSkip;
                 if(skip){
                     skip.visible=true;skip.alpha=1;skip.scaleX=1;skip.scaleY=1;skip.enableMe();skip.mouseEnabled=true;
                     r.mcSkipHitArea.visible=false;

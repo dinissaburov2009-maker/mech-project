@@ -60,7 +60,14 @@ assert ids[10105] != 10105 and 10105 in c.native_ids()  # Energy Capsule Unit mu
 # Round trip the precise binary string compiled into the SWF.
 source = c.generate()
 chunks = json.loads(re.search(r'new loaderClass\((\[.*?\])\.join',source).group(1))
-assert c.decode(zlib.decompress(base64.b64decode(''.join(chunks)))) == rows
+colors=c.customization_records(rows)
+assert c.decode(zlib.decompress(base64.b64decode(''.join(chunks)))) == rows+colors
+assert len(colors)==18 and 913 in {r['itemID'] for r in colors}
+assert all((r['_grp'],'itemsLibrary3') in symbols and symbols[(r['_grp'],'itemsLibrary3')]=='yes' for r in colors)
+assert all(r['costTokens']>0 or r['costGold']==300 for r in colors)
+assert next(r for r in colors if r['itemID']==913)['costTokens']==0
+assert not {r['itemID'] for r in colors}&admin
+assert 'if (!part.isDeprecated) all[part.itemID]=true;' in source
 # Validate generated loot tables against recorded recipe descriptions, and
 # independently against source level-1 rows. Never draw old IDs, high-level
 # upgrade records, relics or deprecated items.

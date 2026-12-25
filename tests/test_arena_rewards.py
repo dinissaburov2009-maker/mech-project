@@ -51,7 +51,7 @@ for n in ('onVideoClick','onPremiumClick'):
 for n in ('initialize','doAnim'):
  assert helper('localArenaPremiumActive') in code('BMScreenBattleResultPremium',n)
 assert 'coinAward>0?"BMScreenBattleResultPremiumWithArenaCoins":"BMScreenBattleResultPremium"' in m
-assert 'Bonus videos and premium purchases are unavailable offline' in m
+assert 'Bonus videos and premium purchases are unavailable on a settled battle' in m
 assert 'if(rankedResult&&premiumResult(r))' in m and 'r.mcRegularPrizePanel.btnSkip' in m
 print('Original two-panel ranked reward screen, native skip and single reward transaction; offline ad/premium purchase blocked.')
 
@@ -74,10 +74,10 @@ assert 'closeSettledBattle(screen);' in m[m.index("public static function surren
 # Original physical rank-19 observation; documented estimated rank curve.
 assert rules['observed_rank19_high_win_xp']==250
 assert 'return remainingWins(s)>0?HIGH_XP[Math.max(1,Math.min(25,rank))]:100;' in e
-assert rank.index('wantedXP:uint=won?LocalArenaEconomy.winXP(state,beforeRank):25') < rank.index('LocalArenaEconomy.award(state,beforeRank)')
+assert rank.index('wantedXP:uint=won?LocalArenaEconomy.winXP(state,beforeRank):25') < rank.index('LocalArenaEconomy.award(state,beforeRank,premiumPaid)')
 for rank_id,remaining,expected in [(19,4,250),(19,0,100),(18,4,325),(20,4,240),(1,4,495)]:
     assert (rules['high_xp_by_rank'][rank_id] if remaining>0 else 100)==expected
-print('Observed rank-19 high regular XP scoped before daily award; no premium multiplier.')
+print('Observed rank-19 high regular XP scoped before daily award; premium applied separately at settlement.')
 
 assert 'unclaimed&&id==1000?3' in Path('scripts/fix_admin_ui.py').read_text()
 
@@ -90,3 +90,24 @@ assert 'LocalArenaEconomy.queueMix(state,beforeRank,id)' in m and 'LocalArenaEco
 
 assert rules['mix_rarity_weights']==[72.5,26,1.5,0] and sum(rules['mix_rarity_weights'])==100
 assert 'OfflineCatalog.seasonPick(rarity,Math.random())' in e
+
+# Premium shop effect is native +50% win/+100% played-loss ceil. Freeze
+# membership before local irreversible settlement, no retroactive purchase,
+# no duplicate bonus, no daily MIX multiplier, native Claim when paid.
+from math import ceil
+native_premium=Path('extracted/bmmClientCC/scripts/net/battleMechsMulti/screens/battleResult/BMScreenBattleResultPremium.as').read_text()
+assert 'var _loc7_:Number = 1.5;' in native_premium and '_loc7_ = 2;' in native_premium
+assert 'Math.ceil(_xp * _loc7_)' in native_premium and 'Math.ceil(_gold * _loc7_)' in native_premium and 'Math.ceil(_arenaCoins * _loc7_)' in native_premium
+assert 'return premium?uint(Math.ceil(Number(base)*(won?1.5:2))):base;' in e
+assert 'premiumPaid=result!="playerQuit"&&LocalArenaEconomy.premiumActive();' in m
+assert m.index('premiumPaid=result!="playerQuit"')<m.index('LocalArena.settle(state,id,won?')
+assert 'wantedGold=LocalArenaEconomy.premiumAmount(wantedGold,won,premiumPaid);' in m
+assert 'wantedXP=LocalArenaEconomy.premiumAmount(wantedXP,won,premiumPaid);' in m
+assert 'premiumAmount(COINS[Math.max(1,Math.min(25,rank))],true,premium)' in e
+assert 'state.history[state.history.length-1].premium=premiumPaid' in m
+assert 'paidPremium?r.mcBonusPrizePanel.btnClaim:r.mcRegularPrizePanel.btnSkip' in m
+assert 'return LocalArenaMatch.rankedResult?LocalArenaMatch.paidPremium:dm.isPremiumAccountActive();' in Path('scripts/fix_admin_ui.py').read_text()
+assert tuple(ceil(n*1.5) for n in (2700,200,1))==(4050,300,2)
+assert tuple(ceil(n*1.5) for n in (3750,325,2))==(5625,488,3)
+assert tuple(ceil(n*2) for n in (250,25,0))==(500,50,0)
+print('Native premium multiplier and settled-state snapshot: R23 4050/300/2, R18 5625/488/3, played-loss 500/50/0; no bonus on quit.')

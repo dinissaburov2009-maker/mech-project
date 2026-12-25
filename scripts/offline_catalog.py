@@ -194,6 +194,22 @@ def drop_pools(rows):
     return free, premium, [None]+[factory[i] for i in range(1,21)]
 
 
+def customization_records(rows):
+    # The original cache flags these legacy-looking records explicitly FOR
+    # SALE. Unlike ordinary equipment, every captured paint kit is marked
+    # deprecated, but the native Customize filter checks isInShop, not that
+    # bit. Preserve exact IDs, prices, art and deprecated flag. Do not revive
+    # other old items, enemy-only perks, or inject these into loot/ADMIN.
+    source = decode(zlib.decompress(SOURCE.read_bytes()))
+    colors = [r for r in source if r['type'] == 'kit' and
+              r['subType'] == 'color' and r['isInShop']]
+    expected = {904,906,907,908,910,911,912,913,*range(26946,26956)}
+    assert {r['itemID'] for r in colors} == expected
+    assert all(r['isDeprecated'] and r['chainID']==r['itemID'] and
+               r['upgradeToItemID']<=0 for r in colors)
+    assert not expected & (native_ids() | {r['itemID'] for r in rows})
+    return colors
+
 def generate():
     rows, mapping, admin = catalog()
     free, premium, factory = drop_pools(rows)
@@ -208,7 +224,9 @@ def generate():
     rare = [i for i in free if tiers[i] == 1]
     assert len(epic)==138 and len(legendary)==217
     print("Original loot pools:",len(free),"free;",len(premium),"premium; factory", [len(p) for p in factory[1:]])
-    encoded = base64.b64encode(zlib.compress(encode(rows), 9)).decode('ascii')
+    colors = customization_records(rows)
+    installed = rows + colors
+    encoded = base64.b64encode(zlib.compress(encode(installed), 9)).decode('ascii')
     chunks = [encoded[i:i+16000] for i in range(0, len(encoded), 16000)]
     print('Original ItemCache:',len(rows),'active levels;',len(admin),'ADMIN variants;',sum(k!=v for k,v in mapping.items()),'remapped IDs')
     # Use the client's own ItemDBLoader / BMItemData deserializer, not a
@@ -274,10 +292,10 @@ public class OfflineCatalog {
         for each (var part:Object in loader.getResult()) {
             if (db[part.itemID]!=null) throw new Error("Offline ItemCache ID collision "+part.itemID);
             db[part.itemID]=part;
-            all[part.itemID]=true;
+            if (!part.isDeprecated) all[part.itemID]=true;
             count++;
         }
-        if (count!="""+str(len(rows))+""") throw new Error("Offline ItemCache count "+count);
+        if (count!="""+str(len(installed))+""") throw new Error("Offline ItemCache count "+count);
         for each (var id:int in """+json.dumps(sorted(admin))+""") maxima[id]=true;
     }
 }

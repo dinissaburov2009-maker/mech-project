@@ -114,7 +114,7 @@ assert 'winsVSComputer' not in full
 # modify ranked progress. Existing result/continue native seams are kept.
 assert 'if(phase=="settled")return true;' in match
 assert 'if(!LocalArena.settle(state,id,won?"win":"loss",result!="playerQuit"))return true;' in match
-assert 'coinAward=LocalArenaEconomy.award(state,beforeRank);' in match
+assert 'coinAward=LocalArenaEconomy.award(state,beforeRank,premiumPaid);' in match
 assert 'coinAward=0;' in match
 assert 'if(!LocalArena.settle(state,id,"cancel"))return true;' in match
 assert 's.pending!=id' in arena and 's.pending=0;' in arena

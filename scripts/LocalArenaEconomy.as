@@ -136,11 +136,22 @@ public class LocalArenaEconomy {
         }
         return uint(before);
     }
-    public static function award(s:Object,rank:int):uint {
+    // Exact native result card uses ceil, +50% for wins and +100%
+    // for played losses. Premium is snapshotted at settlement; surrender
+    // remains unpaid, and the MIX item count is not multiplied.
+    public static function premiumAmount(base:uint,won:Boolean,premium:Boolean):uint {
+        return premium?uint(Math.ceil(Number(base)*(won?1.5:2))):base;
+    }
+    public static function premiumActive():Boolean {
+        try { var dm:Object=data(); return guest(dm)&&dm.isPremiumAccountActive(); }
+        catch(e:Error){ return false; }
+        return false;
+    }
+    public static function award(s:Object,rank:int,premium:Boolean=false):uint {
         init(s);
         if(s.dailyWins>=DAILY_LIMIT)return 0;
         var before:Number=s.coins;
-        s.dailyWins++;s.coins=Math.min(2000000000,Number(s.coins)+COINS[Math.max(1,Math.min(25,rank))]);
+        s.dailyWins++;s.coins=Math.min(2000000000,Number(s.coins)+premiumAmount(COINS[Math.max(1,Math.min(25,rank))],true,premium));
         return uint(s.coins-before);
     }
     // Captured base PvP win/loss and original rank-19 result, rank-18 preview.
@@ -167,7 +178,7 @@ public class LocalArenaEconomy {
     }
     public static function lossGold(s:Object):uint {return goldWithPerk(s,250);}
     // Physically observed original rank-19 high win: 250 regular XP.
-    // Other ranks are local balancing estimates; no premium multiplier.
+    // Other ranks are local balancing estimates; this is the regular base.
     public static function winXP(s:Object,rank:int):uint {
         return remainingWins(s)>0?HIGH_XP[Math.max(1,Math.min(25,rank))]:100;
     }
@@ -200,7 +211,7 @@ public class LocalArenaEconomy {
     public static function consumeMix(dm:Object):void {var q:Array=mixQueue(dm);if(!q||!q.length)throw Error("No saved MIX reward");q.shift();}
     public static function restoreMix(dm:Object,old:Array):void {dm.guestSharedObject.data.mechLocalArena.mixClaims=old;}
     public static function remainingWins(s:Object):uint {init(s);return DAILY_LIMIT-s.dailyWins;}
-    public static function nextCoins(s:Object,rank:int):uint {return remainingWins(s)>0?Math.min(COINS[Math.max(1,Math.min(25,rank))],2000000000-Number(s.coins)):0;}
+    public static function nextCoins(s:Object,rank:int,premium:Boolean=false):uint {return remainingWins(s)>0?Math.min(premiumAmount(COINS[Math.max(1,Math.min(25,rank))],true,premium),2000000000-Number(s.coins)):0;}
     // Presentation reads the exact local UTC cycle. No server time, odds or
     // reward values are manufactured here; midnight only resets daily wins.
     public static function dailyState(dm:Object):Object {

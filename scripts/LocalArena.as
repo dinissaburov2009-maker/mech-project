@@ -165,9 +165,10 @@ public class LocalArena {
             return;
         }
         row.mcReward1.setIconByType(high?"arenaCoins":"gold");
-        row.mcReward1.text=String(high?LocalArenaEconomy.nextCoins(state,rank):LocalArenaEconomy.winGold(state,rank));
+        var premium:Boolean=LocalArenaEconomy.premiumActive();
+        row.mcReward1.text=String(high?LocalArenaEconomy.nextCoins(state,rank,premium):LocalArenaEconomy.premiumAmount(LocalArenaEconomy.winGold(state,rank),true,premium));
         row.mcReward2.setIconByType("gold");
-        row.mcReward2.text=String(LocalArenaEconomy.winGold(state,rank));
+        row.mcReward2.text=String(LocalArenaEconomy.premiumAmount(LocalArenaEconomy.winGold(state,rank),true,premium));
         row.mcCounter.text=String(remaining);
     }
     // Only the actual supported buttons are unlocked during a local search.

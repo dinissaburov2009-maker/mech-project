@@ -139,6 +139,7 @@ public class LocalCampaignTeam {
             }
             if(weight>dm.weightMax+dm.weightOverload)throw Error("Mech "+slot+" exceeds the weight limit.");
             row.hp-=dm.getOverloadHPPenaltyForWeight(weight);row.hpMax=row.hp;
+            LocalPremiumShop.boostFreshStats(row);
             if(row.hp<=0)throw Error("Mech "+slot+" has no HP.");
             for each(var k:String in STATS)if(!whole(row[k]))throw Error("Invalid campaign stats "+slot+" "+k);
             out.push(row);
