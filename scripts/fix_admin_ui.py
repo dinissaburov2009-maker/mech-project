@@ -159,6 +159,7 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function localCampaignLootStage(reward:Object):void {LocalCampaignLoot.stage(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),reward);}
     public static function localCampaignLootVisual(dm:Object,reward:Object):void {LocalCampaignLoot.addVisualPackages(dm,reward);}
     public static function localCampaignLootClaimable(id:int):Boolean {return LocalCampaignLoot.claimable(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),id);}
+    public static function localCampaignWorldBox(screen:Object,loc:Object):Boolean {return LocalCampaignLoot.worldBox(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),screen,loc);}
 
     public static function localCampaignMapAssetName(library:String,name:String):String {return LocalCampaignTeam.mapAssetName(library,name);}
     private static const QUESTS:String""")
@@ -529,6 +530,12 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     # Inject a UI-only native reward payload (recursion guard in helper).
     earned, = [i for i,v in names.items() if v[2]=='localArenaEarnedPrizes']
     visual, = [i for i,v in names.items() if v[2]=='localArenaVisualReward']
+    start,end,header,code,rest=method('BMScreenMissionWorldMap','tryToOpenItemBox')
+    loc=bytes.fromhex('d066987946af7901')
+    assert len(code)==215 and code.count(loc)==1 and code.startswith(b'\xd0\x30') and rest==b'\x00'
+    assert names[15512][2]=='_clickedItemBoxSlot' and names[15535][2]=='getMissionDB'
+    checked=b'\x60'+game.enc(cls)+b'\xd0'+loc+b'\x46'+game.enc(byname('localCampaignWorldBox'))+b'\x02'+game.jump(1,0x12)+b'\x47'
+    replace_method(start,end,header,code[:2]+checked+code[2:],rest)
     start,end,header,code,rest=method('BMDataManager','missionCompletedSuccess')
     assert code.startswith(b'\xd0\x30') and rest==b'\x00'
     pre=b'\x60'+game.enc(cls)+b'\xd0\xd1\xd2\x4f'+game.enc(byname('localCampaignLootBefore'))+b'\x03'

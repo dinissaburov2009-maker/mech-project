@@ -24,6 +24,10 @@ assert 'story==0&&mode==2' in source and 'rate=0.12' in source
 assert 'story==1&&mode==1' in source and 'rate=0.09' in source
 assert 'id!=FORTUNE||!local(dm)' in source and 'count>dm.myProfile.getFreePackageAmount(id)' in source
 assert 'campaignFortunePick' in source and 'campaignFortuneContains' in source
+world=source[source.index('public static function worldBox'):source.index('public static function beforeCompletion')]
+assert 'ladderWins<loc.onlineWinsRequired' in world and 'Your progress is unchanged.' in world
+assert 'updateMissionProgress' not in world and 'freePackages' not in world
+
 catalog_source=Path('scripts/offline_catalog.py').read_text()
 assert 'rarityRoll<0.053?COMMON:rarityRoll<0.683?RARE:rarityRoll<0.963?EPIC:LEGENDARY' in catalog_source
 
@@ -49,6 +53,7 @@ for tag,_,data in g.read_swf(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)[2]:
  assert bytes.fromhex('d066f238d16682044f8e4801') not in code('BMDataManager','giveRewardPopup')
  assert code('BMDataManager','giveRewardPopup').startswith(b'\xd0\x30\x60'+cls+b'\xd1\x46'+sym('localArenaVisualReward'))
  assert b'\x60'+cls+b'\xd1\x46'+sym('localCampaignLootClaimable')+b'\x01' in code('BMShopManager','tryToClaimFreeBoost')
+ assert code('BMScreenMissionWorldMap','tryToOpenItemBox').startswith(b'\xd0\x30\x60'+cls+b'\xd0'+bytes.fromhex('d066987946af7901')+b'\x46'+sym('localCampaignWorldBox')+b'\x02\x12\x01\x00\x00\x47')
  break
 else:raise AssertionError('No game ABC')
 print('OD5/OD8 empirical MIX/FORTUNE scope, initial-tier pools, pending card queue, native payout and double-grant guard verified.')

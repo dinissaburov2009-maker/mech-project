@@ -15,6 +15,15 @@ public class LocalCampaignLoot {
         return dm&&dm.myProfile&&dm.guestSharedObject&&dm.player1PlayerID==dm.LOCAL_PLAYER_ID&&
             !dm.raidData.isRaidInProgress()&&!Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive();
     }
+    // Original chapter box uses a server response whose content was not
+    // captured. Until its reward is verified, keep the earned box available
+    // and avoid the native permanently waiting/mark-complete server route.
+    public static function worldBox(dm:Object,screen:Object,loc:Object):Boolean {
+        if(!local(dm)||!screen||!loc||loc.type!=2||[0,1,3].indexOf(int(screen.storyID))<0)return false;
+        if(dm.myProfile.ladderWins<loc.onlineWinsRequired)return false; // native wins-required dialog
+        Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().screenConfirmation.displayCustomMessage("Chapter reward is not available offline yet. Your progress is unchanged.");
+        return true;
+    }
     public static function beforeCompletion(dm:Object,story:int,loot:Array):void {
         pending=null;
         if(!local(dm)||!loot||(story!=0&&story!=1))return;
