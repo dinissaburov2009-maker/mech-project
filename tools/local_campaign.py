@@ -74,7 +74,7 @@ def add_names(abc):
 
     names = parse(abc)[0]
     public = next(v[1] for v in names.values() if v[0] == 7 and v[2] == 'JSON')
-    new_strings = [b'MechAdmin', b'start', b'localBase', b'campaignValue', b'campaignBoss', b'bossColor', b'consumeQuestReward', b'tryCampaignOpponent', b'wrapLocalVS', b'finishArenaLocal', b'returnArenaLobby', b'continueArenaResult', b'upgradeLocalArenaSkill', b'resumeLocalCampaign', b'recordLocalCampaign', b'tripleNoop', b'tripleFilteredBonus', b'localUpgradeTarget', b'localUpgradeClick', b'localEarlyPveInterface', b'localColoredBitmap', b'localColorQuality', b'localArenaVSPreview', b'localArenaVSCancel', b'localArenaVSTip', b'localArenaResultIsRanked', b'localArenaFullCombat', b'localArenaSkipOpponentOverride', b'localArenaSkipDefenderFloor', b'localArenaSkipDamageFloor', b'localArenaSkipForcedMove', b'localArenaTeamCount', b'localArenaPickSlots', b'localArenaConfirmPick', b'localArenaSetPickLimit', b'localArenaOrder', b'localArenaTooltipMech', b'localArenaEarnedPrizes', b'localArenaVisualReward']
+    new_strings = [b'MechAdmin', b'start', b'localBase', b'campaignValue', b'campaignBoss', b'bossColor', b'consumeQuestReward', b'tryCampaignOpponent', b'wrapLocalVS', b'finishArenaLocal', b'returnArenaLobby', b'continueArenaResult', b'upgradeLocalArenaSkill', b'resumeLocalCampaign', b'recordLocalCampaign', b'tripleNoop', b'tripleFilteredBonus', b'localUpgradeTarget', b'localUpgradeClick', b'localEarlyPveInterface', b'localColoredBitmap', b'localColorQuality', b'localArenaVSPreview', b'localArenaVSCancel', b'localArenaVSTip', b'localArenaResultIsRanked', b'localArenaFullCombat', b'localArenaSkipOpponentOverride', b'localArenaSkipDefenderFloor', b'localArenaSkipDamageFloor', b'localArenaSkipForcedMove', b'localArenaTeamCount', b'localArenaPickSlots', b'localArenaConfirmPick', b'localArenaSetPickLimit', b'localArenaOrder', b'localArenaTooltipMech', b'localArenaEarnedPrizes', b'localArenaVisualReward', b'localCampaignMapAssetName']
     added_s = b''.join(enc(len(s)) + s for s in new_strings)
     added_m = b''.join(b'\x07' + enc(public) + enc(strings + i)
                        for i in range(len(new_strings)))
@@ -182,6 +182,11 @@ def patch(abc):
                 +manager+capacity+call(9259,1,True)+save_profile+b'\x47')
     edit('BMScreenFillBattleCredits','onRefillButtonHit',refill,6)
 
+    # Local native multi-story creation has a separate validated transaction.
+    # No new QName; existing MechAdmin.localBase carries operations 73–75.
+    def team_dispatch(op):
+        return b'\x60'+enc(admin)+number(op)+this+call(admin+2,2,True)
+
     def enter(z):
         # The first three slots are free until the mode picker is unlocked.
         # Both normal selection and auto-start go through this guard.
@@ -195,7 +200,14 @@ def patch(abc):
         # Preserve hasClanBossReward, local creation and the replay flag.
         # No branch in this method spans either insertion point.
         record = b'\x60'+enc(admin)+dm+call(admin+14,1,True)
-        return z[:89]+guard+z[89:211]+record+save_profile+z[211:]
+        ordinary=z[:89]+guard+z[89:211]+record+save_profile+z[211:]
+        # Native storyID QName is the one already used by enterMission.
+        assert names[410][2]=='storyID' and names[6946][2]=='player1PlayerID' and names[7187][2]=='LOCAL_PLAYER_ID' and z.count(this+get(410))==5
+        handled=team_dispatch(73)+b'\x47'
+        second=this+get(410)+number(3)+jump(len(handled),0x14)
+        stories=this+get(410)+number(1)+jump(len(second),0x13)+second+handled
+        local=dm+get(6946)+dm+get(7187)+jump(len(stories),0x14)
+        return ordinary[:2]+local+stories+ordinary[2:]
     edit('BMScreenMissionWorldMap','enterMission',enter,7)
     # Save once, after the new map and its progress flag have both been set.
     def create(z):
@@ -258,6 +270,15 @@ def patch(abc):
         return (z[:582]+pad(z[484:504],21)+z[603:611]+local+z[615:658]
                 +pad(guns,55)+z[713:])
     edit(D, 'createComputerOpponentInventoryLocally', opponent)
+    def complete_opponent(z):
+        anchor=bytes.fromhex('d0d12c813b4ff83802')
+        assert z.count(anchor)==1 and names[7288][2]=='createPlayerData'
+        at=z.index(anchor)
+        # Native boss branch creates only equipped=1. Complete missing local
+        # campaign companion slots immediately before native playerData build.
+        return extend_at(z,at,at+len(anchor),team_dispatch(76),before=True)
+    edit(D,'startBattleVsComputer_phase2',complete_opponent)
+
 
     def boss(z):
         # Keep the null-name fallback, construct BMWorldMapBossData and use
@@ -293,10 +314,10 @@ def patch(abc):
 
     # SharedObject.profile is dynamic, guestProfile is a typed BMPlayerProfile.
     # Completed count, pending XP, story, mode and the two extra 1v1 maps.
-    fields = [9101, 9143, 9125, 9271, 9115, 9116]
+    fields = [9101, 9143, 9125, 9271, 9115, 9116, 9117, 9118, 9119, 9120, 9121, 9122]
     def save(z):
         extra = b''.join(z[1464:1479]+b'\x66'+enc(i)+b'\x61'+enc(i) for i in fields)
-        return extend_at(z,1464,1486,extra)
+        return extend_at(z,1464,1486,extra+team_dispatch(74))
     edit(D, 'saveGuestData', save)
 
     def sync_level(profile):
@@ -329,7 +350,7 @@ def patch(abc):
                      +enc(17408)+jump(len(clear),0x14)+clear)
         extra += b'\xd2\x66'+enc(1870)+jump(len(completed),0x12)+completed
         extra += b'\xd2\xd2'+get(506)+put(9075)
-        return extend_at(z,1017,1027,extra+sync_level(b'\xd2'))
+        return extend_at(z,1017,1027,extra+sync_level(b'\xd2')+team_dispatch(75))
     edit(D, 'loadSharedObjectGuestData', load)
     for start, end, body in sorted(changes, reverse=True):
         abc = abc[:start]+body+abc[end:]

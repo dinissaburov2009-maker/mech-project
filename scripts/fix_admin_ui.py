@@ -42,7 +42,9 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     }
     public static function bossColor(name:String):int { return OfflineBosses.color(name); }
     public static function tryCampaignOpponent(dm:Object,id:Number,mech:int):Boolean {
-        return LocalArenaMatch.wantsOpponent(dm,id,mech) ? LocalArenaMatch.prepareOpponent(dm,id,mech) : OfflineOpponents.prepare(dm,id,mech);
+        if(LocalArenaMatch.wantsOpponent(dm,id,mech))return LocalArenaMatch.prepareOpponent(dm,id,mech);
+        if(LocalCampaignTeam.beforeOpponent(dm,id,mech))return true;
+        return OfflineOpponents.prepare(dm,id,mech)||LocalCampaignTeam.copyExtra(dm,id,mech);
     }
     public static function wrapLocalVS(screen:Object,callback:Function):Function { return LocalVS.wrap(screen,callback); }
     public static function finishArenaLocal(screen:Object,result:String):Boolean { return LocalArenaMatch.finishLocally(screen,result); }
@@ -94,6 +96,7 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function recordLocalCampaign(dm:Object):void { LocalBossMap.prepare(dm); LocalCampaignResume.record(dm); }
     public static function localArenaEarnedPrizes(r:Object):Boolean {return LocalArenaMatch.showEarnedPrizes(r);}
     public static function localArenaVisualReward(r:Object):Boolean {return LocalArenaMatch.isVisualReward(r);}
+    public static function localCampaignMapAssetName(library:String,name:String):String {return LocalCampaignTeam.mapAssetName(library,name);}
     private static const QUESTS:String""")
 
 src = once(src, '    public static function consumeQuestReward(owner:Object,row:Object):Boolean {',
@@ -140,7 +143,9 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalDifficultyTouch.as").write_text(Path("scripts/LocalDifficultyTouch.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalClanPanel.as").write_text(Path("scripts/LocalClanPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignResume.as").write_text(Path("scripts/LocalCampaignResume.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalCampaignTeam.as").write_text(Path("scripts/LocalCampaignTeam.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalBossMap.as").write_text(Path("scripts/LocalBossMap.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalCampaignRevive.as").write_text(Path("scripts/LocalCampaignRevive.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalGoldShop.as").write_text(Path("scripts/LocalGoldShop.as").read_text(encoding="utf-8"),encoding="utf-8")
     localRules=json.loads(Path("data/local_arena_economy.json").read_text(encoding="utf-8"))
     assert 0<localRules["daily_win_coins"]<=100 and 0<localRules["daily_win_limit"]<=10
@@ -174,6 +179,13 @@ src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { Offlin
         if (op==70) { LocalGoldShop.buy(menu,p); return; }
         if (op==71) { LocalGoldShop.insufficient(p); return; }
         if (op==72) { LocalGoldShop.prepare(); return; }
+        if (op==73) { LocalCampaignTeam.enter(menu); return; }
+        if (op==74) { LocalCampaignTeam.save(menu); return; }
+        if (op==75) { LocalCampaignTeam.restore(menu); return; }
+        if (op==76) { LocalCampaignTeam.completeOpponent(menu); return; }
+        if (op==80) { LocalCampaignRevive.buy(menu); return; }
+        if (op==81) { LocalCampaignRevive.arm(menu); return; }
+        if (op==82) { LocalCampaignRevive.insufficient(menu); return; }
         if (op==31) { LocalClanPanel.open(Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().screenMainMenu); return; }
         if (op==32) { LocalDifficultyTouch.install(menu,p); return; }
         if (op==33) { LocalClanPanel.createNative(menu); return; }
@@ -258,6 +270,18 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     if code.count(wait)!=1 or rest!=b'\x00' or names[8224][2]!='inventory_updateMechs' or names[11671][2]!='displayQuestionOrNotification':
         raise ValueError('Unexpected direct equip server wait')
     replace_method(start,end,header,code.replace(wait,dispatch(16,0)),rest)
+    # Native mini panel used an unconditional transparent-text bitmap swap
+    # after hiding the CLAIM label. On AIR the bitmap can remain visible.
+    # Use the actual completed/unrewarded player record, not full bar ratio.
+    start,end,header,code,rest=method('BMQuestsMiniPanelItem','setData')
+    assert len(code)==259 and rest==b'\x00'
+    assert [names[i][2] for i in (425,926,6051)]==['getPlayerQuestData','isReadyToClaim','setCompletedState']
+    old=bytes.fromhex('d0d146ad03002401ab4fa32f01')
+    swap=bytes.fromhex('262a110200002927120d000060f908d066b92ad04fef87010247')
+    assert code.count(old)==1 and code.endswith(swap)
+    prop=b'\x66'+game.enc(926)
+    claimable=b'\xd0\xd1\x46'+game.enc(425)+b'\x00\x2a'+game.jump(len(prop),0x12)+prop+b'\x76\x4f'+game.enc(6051)+b'\x01'
+    replace_method(start,end,header,code[:-len(swap)].replace(old,claimable)+b'\x47',rest)
     # LAB only: use native Arena screen without official server login.
     start,end,header,code,rest=method('BMScreenTransitionsManager','multiplayerLadderClicked')
     if len(code)!=145 or names[16358][2]!='openMultiplayerLadderSub':
@@ -443,6 +467,21 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     assert len(code)==257 and code.startswith(b'\xd0\x30') and rest==b'\x00'
     prep=dispatch(72,0)
     replace_method(start,end,header,code[:2]+local+game.jump(len(prep),0x14)+prep+code[2:],rest)
+    # Original campaign revive: keep the native confirmation/dialog and
+    # saving deferral. Replace only the old free local tutorial shortcut.
+    start,end,header,code,rest=method('BMScreenMissionBaseMap','reviveClicked')
+    saving=bytes.fromhex('d030d066f86f12060000d02668a57047')
+    assert len(code)==78 and code.startswith(saving) and rest==b'\x00'
+    replace_method(start,end,header,saving+dispatch(80,0)+b'\x47',rest)
+    start,end,header,code,rest=method('BMScreenMissionBaseMap','openReviveDialog')
+    assert len(code)==193 and code.endswith(bytes.fromhex('4fbc510947')) and rest==b'\x00'
+    replace_method(start,end,header,code[:-1]+dispatch(81,0)+b'\x47',rest)
+    # Native buy dialog otherwise redirects insufficient funds to tokens
+    # store. Preserve affordability test and affordable original callback.
+    start,end,header,code,rest=method('BMScreenBuyConfirmation','buyClicked')
+    assert code==bytes.fromhex('d030d046fe5900d066f4590c11000060852b602566e092014fd83901100a0000d04ff55900d04fff590047') and rest==b'\x00'
+    insufficient=dispatch(82,0)+b'\x47'
+    replace_method(start,end,header,bytes.fromhex('d030d046fe5900d066f459')+game.jump(len(insufficient),0x0c)+insufficient+bytes.fromhex('d04ff55900d04fff590047'),rest)
     # Original RAID menu artwork and native transition; never switch servers.
     start,end,header,code,rest=method('BMScreenTransitionsManager','raidMenuClicked')
     assert len(code)==47 and names[16362][2]=='openRaidMenuSub' and rest==b'\x00'
@@ -759,6 +798,11 @@ rewrite('BMScreenBattleResult','doContinue',lambda code:code[:2]+continue_local+
 assert names[admin+12][2]=='upgradeLocalArenaSkill'
 rewrite('BMPlayerSkillsManager','upgradeSkill',lambda code:b'\xd0\x30\x60'+game.enc(admin)+b'\xd1\xd2\x4f'+game.enc(admin+12)+b'\x02\x47')
 assert [names[admin+i][2] for i in [13,14]]==['resumeLocalCampaign','recordLocalCampaign']
+# The native createMapObject passes generic team symbol names to getAsset.
+# Only this lookup argument changes; keep the map parser, tokens and physics native.
+map_asset,=[i for i,v in names.items() if v[2]=='localCampaignMapAssetName']
+map_name=b'\x60'+game.enc(admin)+b'\xd1\xd2\x46'+game.enc(map_asset)+b'\x02\xd6'
+rewrite('BMExternalAssetsManager','getAsset',lambda code:code[:2]+map_name+code[2:])
 resume=b'\x60'+game.enc(admin)+b'\xd0\x46'+game.enc(admin+13)+b'\x01\x12\x01\x00\x00\x47'
 rewrite('BMScreenMainMenu','onCampaignButtonHitSub',lambda code:code[:2]+resume+code[2:])
 

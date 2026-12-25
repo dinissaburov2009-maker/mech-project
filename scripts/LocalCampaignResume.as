@@ -55,6 +55,9 @@ public class LocalCampaignResume {
         if(saved.mode<0||p.mission_rows<=0||p.mission_columns<=0){
             sm.screenConfirmation.displayCustomMessage("Saved campaign mission could not be identified. Your progress has not been overwritten.");return true;
         }
+        if(!LocalCampaignTeam.valid(p)){
+            sm.screenConfirmation.displayCustomMessage("Saved campaign team stats are incomplete. Your progress has not been overwritten.");return true;
+        }
         // Match the native world-map enterNewMission transition, without
         // invoking createMissionLocally, subtracting fuel or recreating loot.
         try {

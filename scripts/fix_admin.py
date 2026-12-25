@@ -72,6 +72,7 @@ public class MechAdmin extends Sprite {
     }
 
     private static const QUESTS:String = __LOCAL_QUESTS__;
+    private static const QUEST_LAB:Boolean=false; // diagnostic build only, never production
     private static var questDisk:SharedObject;
     private static var syncing:Boolean;
     private static var prepaidQuest:Object;
@@ -115,23 +116,74 @@ public class MechAdmin extends Sprite {
             d.wins+=Math.max(0,count-d.lastCount);
             d.items+=Math.max(0,items-d.lastItems);
             d.lastCount=count; d.lastItems=items;
-            var stars:int=0;
-            for each(var field:String in ["mapProgress","mapProgressHard","mapProgressInsane",
-                    "mapProgress1Normal","mapProgress1Hard","mapProgress1Insane",
-                    "mapProgress3Normal","mapProgress3Hard","mapProgress3Insane"]) {
-                for each(var state:String in profile[field]) if(state=="v" || state=="r") stars++;
+            // The authored world-map mission table excludes loot/chest tiles.
+            // Count each actually completed mission in each difficulty once;
+            // replay flags describe an already completed slot, not extra stars.
+            var stars:int=0, hard:int=0, insane:int=0, chapters:Object={}, chapterBoss:Object={};
+            // Explicit fields exactly as BMPlayerProfile.getMapProgress maps
+            // story IDs/difficulties. Never alias one story to another.
+            var fields:Object={"0":["mapProgress","mapProgressHard","mapProgressInsane"],
+                "1":["mapProgress1Normal","mapProgress1Hard","mapProgress1Insane"],
+                "3":["mapProgress3Normal","mapProgress3Hard","mapProgress3Insane"]};
+            var questDiag:Object=QUEST_LAB?{flags:{},getter:{},map:{},rows:{}}:null;
+            if(data.singlePlayerM)for each(var story:int in [0,1,3]) {
+                var db:Object=data.singlePlayerM.getMissionsDB(story);
+                if(!db)continue;
+                for(var mode:int=0;mode<3;mode++) {
+                    var flags:Array=profile[fields[String(story)][mode]] as Array;
+                    if(QUEST_LAB){
+                        var diagnosticKey:String=story+":"+mode;
+                        questDiag.flags[diagnosticKey]=flags?flags.concat():null;
+                        var nativeFlags:Array=profile.getMapProgress(story,mode);
+                        questDiag.getter[diagnosticKey]=nativeFlags?nativeFlags.concat():null;
+                        if(mode==0){
+                            var mapRows:Array=[];
+                            for(var k:int=0;k<Math.min(db.length,12);k++)if(db[k])mapRows.push([k,db[k].type,db[k].subType,db[k].mainPath,db[k].chapterID,db[k].campaignID]);
+                            questDiag.map[String(story)]=mapRows;
+                        }
+                    }
+                    if(!flags)continue;
+                    for(var slot:int=0;slot<db.length;slot++) {
+                        var loc:Object=db[slot];
+                        // BMWorldMapLocationData.TYPE_MISSION=1; dungeon has separate progress.
+                        if(!loc || loc.type!=1 || loc.subType==3)continue;
+                        if(flags[slot]!="v" && flags[slot]!="r")continue;
+                        stars++;
+                        if(story==0 && mode==1)hard=1;
+                        if(story==0 && mode==2)insane=1;
+                        if(loc.mainPath) {
+                            var chapterKey:String=story+":"+(mode+1)+":"+loc.chapterID;
+                            // AIR can coerce undefined to the int-max sentinel. Never
+                            // read a missing counter through an integer cast.
+                            chapters[chapterKey]=chapters.hasOwnProperty(chapterKey) ? Number(chapters[chapterKey])+1 : 1;
+                            if(loc.subType==2)chapterBoss[chapterKey]=true; // native boss mission only
+                        }
+                    }
+                }
             }
             var values:Object={missionsCompleted:d.wins,itemsAcquired:d.items,
                 goldGained:profile.totalGoldGained,buyItemBoxes:profile.itemBoxesBought_guest,
-                completeMissionsAny:stars};
+                completeMissionsAny:stars,completedFirstMissionInDifficulty2:hard,completedFirstMissionInDifficulty3:insane};
             var rules:Object=JSON.parse(QUESTS);
-            var daily:Object={}, achievements:Object={}, progress:Object={};
+            var daily:Object={}, achievements:Object={}, progress:Object={}, readyByID:Object={};
             var alertID:int=0;
             for each(var rule:Object in rules) {
                 var id:int=rule.questID;
-                var amount:int=Math.min(rule.requiredProgress,values[rule.subType]);
-                var open:Boolean=!rule.previousQuestID || d.paid[rule.previousQuestID];
-                var finished:Boolean=open && amount>=rule.requiredProgress;
+                var key:String=rule.storyID+":"+rule.difficulty+":"+rule.campaignLevel;
+                var isChapter:Boolean=rule.subType=="completeChapter";
+                var rawValue:Number=isChapter ? (chapters.hasOwnProperty(key) ? Number(chapters[key]) : 0) :
+                    (values.hasOwnProperty(rule.subType) ? Number(values[rule.subType]) : 0);
+                if(!isFinite(rawValue)||rawValue<0)rawValue=0;
+                var raw:int=int(Math.min(2147483647,Math.floor(rawValue)));
+                var amount:int=Math.min(rule.requiredProgress,raw);
+                var open:Boolean=(!rule.previousQuestID || d.paid[rule.previousQuestID]) &&
+                    (rule.minLevel<0 || profile.level>=rule.minLevel) && (rule.maxLevel<0 || profile.level<=rule.maxLevel);
+                // Captured chapter achievement is a boss victory, not just
+                // enough flags. Require the exact completed native boss node.
+                var bossVerified:Boolean=!isChapter || chapterBoss[key]===true;
+                var finished:Boolean=open && amount>=rule.requiredProgress && bossVerified;
+                readyByID[id]=finished && !d.paid[id];
+                if(QUEST_LAB && (id==1001||id==5001||id==1130))questDiag.rows[id]={key:key,raw:raw,amount:amount,required:rule.requiredProgress,open:open,bossVerified:bossVerified,finished:finished,ready:readyByID[id]};
                 var row:Object={questID:id,created:day*86400,completed:finished,rewarded:Boolean(d.paid[id])};
                 if (rule.type==1) daily[id]=row; else achievements[id]=row;
                 progress[id]=amount;
@@ -139,6 +191,17 @@ public class MechAdmin extends Sprite {
             }
             q.parseQuestData(rules);
             q.parsePlayerQuestData(progress,daily,achievements,null);
+            if(QUEST_LAB) {
+                questDiag.chapters=chapters;questDiag.chapterBoss=chapterBoss;questDiag.alertID=alertID;
+                for each(var labID:int in [1001,5001,1130]) {
+                    var labPlayer:Object=q.getPlayerQuest(labID);
+                    questDiag.rows[labID].nativeProgress=q.getQuestProgress(labID);
+                    questDiag.rows[labID].nativeReady=Boolean(labPlayer && labPlayer.isReadyToClaim);
+                }
+                var lab:SharedObject=SharedObject.getLocal("mechQuestDiagnosticLab1");
+                lab.data.report=questDiag;lab.flush();
+                trace("QUEST LAB",JSON.stringify(questDiag));
+            }
             q.dailyQuestsLastResetTime=int(data.currentTime)-int(new Date().time/1000%86400);
             if (menu) {
                 if (!menu.mcQuestsMiniPanel.visible) menu.mcQuestsMiniPanel.initialize();
@@ -147,7 +210,7 @@ public class MechAdmin extends Sprite {
             }
             if (claim) {
                 var player:Object=q.getPlayerQuest(claim);
-                if (player && player.isReadyToClaim && !d.paid[claim]) {
+                if (readyByID[claim]===true && player && player.isReadyToClaim && !d.paid[claim]) {
                     var reward:Object=q.getQuest(claim).reward;
                     // The captured local quests have exactly one currency reward.
                     if (!reward || (reward.gold>0)==(reward.tokens>0) || reward.xp || reward.items.length || reward.boxes.length)
@@ -181,7 +244,7 @@ public class MechAdmin extends Sprite {
                 } else q.onQuestDataUpdated();
             } else {
                 q.onQuestDataUpdated();
-                if (menu && alertID) {
+                if (menu && alertID && readyByID[alertID]===true && q.getPlayerQuest(alertID).isReadyToClaim) {
                     q.handleQuestCompleted(alertID);
                     d.seen[alertID]=true;
                 }
@@ -712,10 +775,15 @@ def compile_admin():
     boxes = [row for row in initial["gachaMachinesData"] if row["gachaMachineID"] in (2,5)]
     if {b["gachaMachineID"]: b["costTokens"] for b in boxes} != {2:75,5:335}:
         raise ValueError("Unexpected shop catalog")
-    quest_ids = (1,3,1043,1044,1045,1049,1050,1051,1130,1131,1132)
+    quest_ids = (1,3,1043,1044,1045,1049,1050,1051,1130,1131,1132,1023,1024) + tuple(range(1001,1022)) + tuple(range(5001,5043))
     quests = {str(i): initial["questsData"][str(i)] for i in quest_ids}
-    if any(v["reward"]["boxes"] or v["reward"]["items"] for v in quests.values()):
+    if any(v["isActive"] != 1 or ((v["reward"]["gold"]>0)==(v["reward"]["tokens"]>0)) or any(x for k,x in v["reward"].items() if k not in ("gold","tokens")) for v in quests.values()):
         raise ValueError("Unexpected quest reward")
+    chapter_counts=(6,7,7,7,8,11,8)
+    observed={(v["storyID"],v["campaignLevel"],v["difficulty"]):v["requiredProgress"] for v in quests.values() if v["subType"]=="completeChapter"}
+    expected={(story,ch,mode):chapter_counts[ch-1] for story in (0,1,3) for ch in range(1,8) for mode in range(1,4)}
+    if len(quests)!=76 or observed!=expected:
+        raise ValueError("Unexpected captured campaign achievements")
     if set(rules["structures"]) != {"1", "2", "3"}:
         raise ValueError("Unexpected base rules")
     local = Path("scripts/LocalBase.as").read_text(encoding="utf-8")

@@ -1,4 +1,5 @@
 package {
+import flash.utils.getDefinitionByName;
 // The offline client's original regular templates contain ME/TK/JP, never
 // the server's missing boss map. Keep the chosen original geometry and all
 // tile coordinates, but mark one existing enemy tile BS when a captured 1v1
@@ -10,6 +11,13 @@ public class LocalBossMap {
             var p:Object=dm.myProfile;
             if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||!p||p.currentStoryID!=0||!p.mission_layout||p.missionID<=0)return;
             if(dm.raidData.isRaidInProgress())return;
+            // Original capture contains the same first mission map twice.
+            // Its enemy art is M1 (mech_1), not the legacy tutorial ME;
+            // the geometry, entry and both loot positions are identical.
+            if(!Object(getDefinitionByName("net.battleMechsMulti.managers.BMTutorialManager")).gi().isTutorialActive()&&
+                p.currentMissionSlot==0&&p.currentMissionMode==0&&p.missionID==1&&
+                p.mission_rows==3&&p.mission_columns==3&&p.mission_startingPosition==8&&p.mission_playerPosition==8&&
+                p.mission_progress.length==0&&p.mission_layout=="ME_5|L1_1_3")p.mission_layout="M1_5|L1_1_3";
             var loc:Object=dm.singlePlayerM.getSpecificMissionDB(p.currentStoryID,p.currentMissionSlot);
             if(!loc||!loc.bossID||!dm.missionBossData[loc.bossID]||!dm.missionMapObjectDB["BS"])return;
             if(!OfflineBosses.boss(p.currentStoryID,loc.campaignID,String(loc.bossID),p.currentMissionMode))return;
