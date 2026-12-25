@@ -72,9 +72,23 @@ public class LocalMechShop {
     private static function sameItems(dm:Object):Boolean {
         var a:Array=dm.guestSharedObject.data.items as Array,b:Array=dm.myPlayerData.items;
         if(!a||!b||a.length!=b.length)return false;
-        for(var i:int=0;i<a.length;i++)for each(var k:String in ["playerItemID","itemID","equipmentType","equipmentID","equipped","colorID","power","weight"])
-            if(a[i][k]!=b[i][k])return false;
-        return true;
+        // Native guest load reconstructs playerItemID sequentially from the
+        // saved row order (including after a user consumed/removed items).
+        // Accept this one exact reindex only when every ordered semantic row
+        // matches. Any other identity or content discrepancy fails closed.
+        var exact:Boolean=true,nativeReindex:Boolean=true,rawIDs:Object={},liveIDs:Object={};
+        for(var i:int=0;i<a.length;i++){
+            if(!a[i]||!b[i])return false;
+            for each(var k:String in ["itemID","equipmentType","equipmentID","equipped","colorID","power","weight"])
+                if(a[i][k]!=b[i][k])return false;
+            var rawID:Number=Number(a[i].playerItemID),liveID:Number=Number(b[i].playerItemID);
+            if(!isFinite(rawID)||rawID<=0||rawID>4294967295||Math.floor(rawID)!=rawID||rawIDs[String(rawID)]||
+               !isFinite(liveID)||liveID<=0||liveID>4294967295||Math.floor(liveID)!=liveID||liveIDs[String(liveID)])return false;
+            rawIDs[String(rawID)]=true;liveIDs[String(liveID)]=true;
+            if(rawID!=liveID)exact=false;
+            if(liveID!=i+1)nativeReindex=false;
+        }
+        return exact||nativeReindex;
     }
     public static function annotate(item:Object):void {
         if(!guest(data())||!item||!observed(int(item.id)))return;

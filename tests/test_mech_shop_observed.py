@@ -25,6 +25,21 @@ assert 'remoteM' not in s and 'socketM' not in s and 'saveGuestData(' not in s
 assert 'root[STATE]=next' in s and 'raw.tokens=p.tokens' in s and 'if(s.bought[String(id)])' in s and 'next.pending=0' in s
 assert 'm.row.equipped=m.equipped;m.row.equipmentID=m.equipmentID' in s and 'holder.items.length=len' in s
 assert 'root.items=holder.items.concat()' in s and 'dm.addPlayerItemDataToInventory' in s and 'sameItems(dm)' in s
+# Native guest load assigns sequential IDs from serialized row order; accept
+# only exact semantic equality with unique IDs, or the exact native reindex.
+assert 'if(a[i][k]!=b[i][k])return false' in s and 'rawIDs[String(rawID)]' in s and 'liveIDs[String(liveID)]' in s
+assert 'if(liveID!=i+1)nativeReindex=false' in s and 'return exact||nativeReindex' in s
+# Independent scenario: gapped raw [6..86], native [1..81], unchanged
+# semantic contents; duplicate/raw conflict or arbitrary live order disallowed.
+def native_identity(raw,live):
+    if len(raw)!=len(live): return False
+    ar=[x[0] for x in raw]; br=[x[0] for x in live]
+    return all(x[1:]==y[1:] for x,y in zip(raw,live)) and all(isinstance(n,int) and 0<n<=4294967295 for n in ar+br) and len(set(ar))==len(ar) and len(set(br))==len(br) and (ar==br or br==list(range(1,len(br)+1)))
+raw=[(i+6,'same-item',0,0) for i in range(81)];live=[(i+1,*x[1:]) for i,x in enumerate(raw)]
+assert native_identity(raw,live) and native_identity(raw,raw)
+assert not native_identity([raw[0],raw[0],*raw[2:]],live)
+assert not native_identity(raw,[(i+2,*x[1:]) for i,x in enumerate(raw)])
+assert not native_identity(raw,[(*live[0][:1],'different-item',0,0),*live[1:]])
 assert 'displayCustomYesNoQuestion' in s and 'Existing equipment stays in your inventory.' in s and 'Inventory full.' in s
 assert 'LocalMechShop.restore(menu)' in Path('scripts/fix_admin_ui.py').read_text()
 # Native hooks preserve the original visual shop and its real item preview grid.
