@@ -49,12 +49,13 @@ for i in range(9117,9123):
 assert code('BMDataManager','startBattleVsComputer_phase2').count(dispatch(76))==1
 # Exact spawn patch: only use the scoped campaign recognition getter;
 # the native slot assignment, Raid check and every other opcode remain intact.
-spawn=original('BMScreenBattle','spawnMech')
-prefix=b'\x60'+enc(admin)+b'\x63\x08'
-old_receiver=b'\x60'+enc(1294)+b'\x66'+enc(17615)
-new_receiver=b'\x62\x08\x02'+b'\x66'+enc(17615)
-assert spawn.count(old_receiver)==1 and len(old_receiver)==len(new_receiver)
-assert code('BMScreenBattle','spawnMech')==spawn[:2]+prefix+spawn[2:].replace(old_receiver,new_receiver,1)
+for owner,method,extra in [('BMScreenBattle','spawnMech',8),('BMScreenBattle','initPlayerData',5),('BMScreenVS','createMyMech',2)]:
+    base=original(owner,method)
+    prefix=b'\x60'+enc(admin)+b'\x63'+enc(extra)
+    old_receiver=b'\x60'+enc(1294)+b'\x66'+enc(17615)
+    new_receiver=b'\x62'+enc(extra)+b'\x02'+b'\x66'+enc(17615)
+    assert base.count(old_receiver)==1 and len(old_receiver)==len(new_receiver)
+    assert code(owner,method)==base[:2]+prefix+base[2:].replace(old_receiver,new_receiver,1)
 ui=Path('scripts/fix_admin_ui.py').read_text()
 assert 'public static function get isCampaign():Boolean' in ui and 'if(nativeResolver.isCampaign)return true;' in ui
 assert 'return LocalCampaignTeam.isMissionBattle(' in ui
