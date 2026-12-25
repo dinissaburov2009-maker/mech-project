@@ -58,9 +58,11 @@ public class LocalArena {
         if(!id || s.pending!=id || ["win","loss","cancel"].indexOf(result)<0) return false;
         s.pending=0;
         if(result=="cancel") return true;
+        var completedAt:Number=new Date().time;LocalArenaSeason.observe(s,completedAt);
         if(result=="win") { s.wins++;s.streak=Math.max(0,s.streak)+1;s.progress=Math.min(125,s.progress+1); }
         else { s.losses++;s.streak=Math.min(0,s.streak)-1;s.progress=Math.max(1,s.progress-1); }
-        s.history.push({id:id,result:result,progress:s.progress,at:Math.floor(new Date().time/1000)});
+        LocalArenaSeason.observe(s,completedAt);
+        s.history.push({id:id,result:result,progress:s.progress,at:Math.floor(completedAt/1000)});
         if(s.history.length>50) s.history.shift();
         return true;
     }
@@ -109,6 +111,7 @@ public class LocalArena {
         try{
             var s:Object=LocalArenaEconomy.dailyState(data());
             if(!s)return;
+            LocalArenaSeason.refreshLobby(screen);
             var key:String=s.coinDay+":"+LocalArenaEconomy.remainingWins(s)+":"+s.progress;
             if(dailyRowScreen!==screen||dailyRowKey!=key)rewardRow(screen,s);
         }catch(e:Error){trace("Local arena daily row",e.message);}
@@ -159,15 +162,15 @@ public class LocalArena {
     // Only the actual supported buttons are unlocked during a local search.
     public static function setSearching(screen:Object,search:Boolean):void {
         if(!screen||!screen.parent)return;
-        for each(var key:String in ["btnSearchForBattle_withMechsPerBattle","btnBack","btnChangeMechsOrder","btnLeague","btnShop"]){
+        for each(var key:String in ["btnSearchForBattle_withMechsPerBattle","btnBack","btnChangeMechsOrder","btnLeague","btnShop","btnReplays"]){
             var b:Object=screen[key];
             if(b) {if(search)b.disableMe();else b.enableMe();}
         }
     }
     // Original top ranks rotate formats weekly. The one captured server
     // format is 2v2; retain that original setting as evidence and use a
-    // separate persisted local top-rank format, default 3v3. No simulated
-    // remote weekly reset, countdown, online count or season rewards.
+    // separate persisted local top-rank format, default 3v3. Local weekly tracking is independent; no simulated remote reset,
+    // online count, format changes or season rewards.
     public static function localTopFormat(dm:Object):int {
         var s:Object=dm.guestSharedObject.data.mechLocalArena;
         return s && s.topFormat==2?2:3;
@@ -222,7 +225,7 @@ public class LocalArena {
     private static function topInfo(e:MouseEvent):void {
         if(LocalArenaMatch.active)return;
         var dm:Object=data();
-        screens().screenConfirmation.displayCustomMessage("Competitive Seasons<BR>Top ranks use local "+localTopFormat(dm)+" VS "+localTopFormat(dm)+". No live season or online reset.");
+        screens().screenConfirmation.displayCustomMessage("Competitive Seasons<BR>Top ranks use local "+localTopFormat(dm)+" VS "+localTopFormat(dm)+". Local weekly ledger only; no online reset.");
     }
     // With no eligible captured active offer, the stock lobby instead uses
     // its original SuperMechs TV artwork. Keep only the authored inactive
@@ -288,10 +291,10 @@ public class LocalArena {
             // The original refreshScreen has already localized LEAGUE/SHOP.
             screen.btnLeague.visible=true;
             screen.btnShop.visible=true;
-            // Native Replay disabled/up frames share the same blue artwork.
-            // Dim it explicitly, and also prevent direct mouse events.
-            screen.btnReplays.visible=true;screen.btnReplays.disableMe();
-            screen.btnReplays.alpha=1;screen.btnReplays.mouseEnabled=false;
+            // Original Replay list opens even when it is empty; it contains
+            // only genuine validated local recordings, never legacy/fake rows.
+            screen.btnReplays.visible=true;screen.btnReplays.enableMe();
+            screen.btnReplays.alpha=1;screen.btnReplays.mouseEnabled=true;
             try {screen.mcArenaShopReminder.visible=dm.playerSkillsManager.canPlayerBuyHighestLevelAvailableSkill();}catch(skillError:Error) {hide(screen,"mcArenaShopReminder");}
             setSearching(screen,LocalArenaMatch.active);
             if(!screen.btnChangeMechsOrder.visible)screen.btnChangeMechsOrder.disableMe();
@@ -302,6 +305,7 @@ public class LocalArena {
             screen.txtPlayersInLobby.htmlText=heading;screen.txtPlayersInLobby.visible=true;
             screen.txtSeasonTitle.text=stockText("multiplayerLadder_seasonEndsIn");screen.txtSeasonTitle.visible=true;
             screen.txtSeasonTimeLeft.text="";screen.txtSeasonTimeLeft.visible=true;
+            LocalArenaSeason.refreshLobby(screen);
             inactiveBottomArt(screen);
             try {rewardRow(screen,state);}catch(rewardError:Error) {hide(screen,"winningRewardPredicationDisplay");}
             winningWall(screen,dm,state);

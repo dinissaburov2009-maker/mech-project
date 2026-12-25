@@ -30,6 +30,7 @@ public class LocalArenaMatch {
     private static var botName:String;
     private static var opponentProgress:uint;
     private static var opponentSeed:uint;
+    private static var opponentLevel:uint;
     private static var ranked:Boolean=true;
     private static var ghostNick:String;
     private static var overlay:Sprite; // legacy Raid Practice only
@@ -100,6 +101,41 @@ public class LocalArenaMatch {
     // Only the local competitive battle uses PvP HUD presentation; never
     // change the guest gameType that owns the save and AI engine.
     public static function competitiveHud(dm:Object):Boolean {return ranked && opponentProgress>0 && fullCombat(dm);}
+    // Native AI retains action ownership. Only a real ranked local rival's
+    // current action can use these skill policies; never player autopilot,
+    // practice/ghost, Raid, tutorial, campaign or online actors.
+    private static function rankedRobotRank(dm:Object,pid:Number,battle:Object):int {
+        if(!ranked||transitionPractice||phase!="battle"||!fullCombat(dm)||
+           pid!=dm.LOCAL_OPPONENT_ID||!battle||battle!==screens().screenBattle||
+           battle.currentPlayerID!=pid||battle.opponentPlayerID!=dm.LOCAL_PLAYER_ID||
+           !dm.playersData[pid]||!(dm.playersData[pid].AP>=1)||opponentProgress<1||opponentProgress>125)return 0;
+        return dm.getLadderRankByProgress(opponentProgress);
+    }
+    public static function rankedDumbRatio(pid:Number,battle:Object,own:Object,other:Object):int {
+        var dm:Object=data(),rank:int=rankedRobotRank(dm,pid,battle);
+        if(rank==0)return -1; // original campaign/tutorial behavior
+        // The native "play dumb" branch already validates walk/jump target
+        // steps or consumes one ordinary shutdown AP. Permit small tactical
+        // mistakes only at lower ranks, while ahead and fully on a map step.
+        if(rank<=15||!own||!other||!(own.HP>other.HP)||
+           own.currentStepVisual!=own.currentStepCode)return 0;
+        return Math.min(30,(rank-15)*3);
+    }
+    public static function rankedWeapon(pid:Number,battle:Object):Object {
+        var dm:Object=data(),rank:int=rankedRobotRank(dm,pid,battle);
+        if(rank<1||rank>10)return null;
+        // Native scorer uses actual damage/resistance, heat and energy
+        // damage and resistance drain. All five flags require range, HP
+        // cost/energy/ammo, heat headroom, uses, and native scripted guards.
+        // Return only an existing legal candidate; no new action or stats.
+        var weapons:Array=battle.getBestWeaponsToFire(pid,dm.LOCAL_PLAYER_ID,true,true,true,true,true);
+        if(!weapons||!weapons.length)return null;
+        for each(var weapon:Object in weapons){
+            if(weapon&&(weapon.type=="sideWeapon"||weapon.type=="topWeapon")&&
+               Number(weapon.equipmentID)>0&&isFinite(Number(weapon.damage)))return weapon;
+        }
+        return null;
+    }
     public static function resultClass():Class {
         var prefix:String="net.battleMechsMulti.screens.battleResult.";
         return getDefinitionByName(prefix+(rankedResult?(coinAward>0?"BMScreenBattleResultPremiumWithArenaCoins":"BMScreenBattleResultPremium"):"BMScreenBattleResult")) as Class;
@@ -121,6 +157,9 @@ public class LocalArenaMatch {
         var top:Object=screens().screenBattleInterfaceTop;
         top.btnOptions.visible=false;top.btnOptions.disableMe();
         top.btnPauseReplay.visible=false;top.btnPlayReplay.visible=false;
+    }
+    public static function replayCaptureID():uint {
+        return phase=="battle" && ranked && !raidPractice && !transitionPractice && teamCount==1 && state && state.pending==id?id:0;
     }
     public static function get rankedResult():Boolean { return phase=="settled" && ranked && !raidPractice && !transitionPractice; }
     private static function data():Object { return Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(); }
@@ -523,11 +562,11 @@ public class LocalArenaMatch {
             if(blocked) { screens().screenConfirmation.displayQuestionOrNotification(blocked);return; }
             var overweight:int=dm.mechIsOverWeight(teamCount>1?[1,2,3]:[1]);
             if(overweight>0) { screens().screenConfirmation.displayQuestionOrNotification("weightBlock",overweight);return; }
-            opponentProgress=0;opponentSeed=0;
+            opponentProgress=0;opponentSeed=0;opponentLevel=0;
             if(ranked){
                 var rival:Object=LocalArenaLeague.select(state,dm,uint(state.sequence)+1);
                 if(!rival)throw Error("Local rival record unavailable");
-                botName=String(rival.nick);opponentProgress=uint(rival.progress);opponentSeed=uint(rival.seed);
+                botName=String(rival.nick);opponentProgress=uint(rival.progress);opponentSeed=uint(rival.seed);opponentLevel=uint(rival.level);
                 parts=choose(dm,1);
             }
             else {var valid:Object=LocalArenaGhost.validate(dm,JSON.stringify(ghost));parts=ghostParts(valid);ghostNick=valid.nick;}
@@ -663,7 +702,7 @@ public class LocalArenaMatch {
     public static function prepare(dm:Object,pid:int):void {
         if(!wantsOpponent(dm,pid,1))return;
         if(!prepared)prepareOpponent(dm,pid,1);
-        try {var opponent:Object=dm["player"+pid+"Profile"];opponent.playerName=botName;if(ranked&&opponentProgress>0)opponent.ladderProgress=opponentProgress;}catch(e:Error) {status="arena name "+e.message;}
+        try {var opponent:Object=dm["player"+pid+"Profile"];opponent.playerName=botName;if(ranked&&opponentProgress>0){opponent.ladderProgress=opponentProgress;opponent.level=opponentLevel;}}catch(e:Error) {status="arena name "+e.message;}
     }
     public static function showQuit():void {
         try {
@@ -805,6 +844,7 @@ public class LocalArenaMatch {
             }
             if(state.history.length){state.history[state.history.length-1].opponent=botName;state.history[state.history.length-1].coins=coinAward;state.history[state.history.length-1].gold=goldAward;state.history[state.history.length-1].xp=xpAward;state.history[state.history.length-1].mix=mixAward;}
             LocalArenaLeague.record(state,botName,won);
+            if(teamCount==1&&(result=="youWon"||result=="youLost"))LocalArenaReplay.attach(dm,state,id,won?"win":"loss");
         } else if(transitionPractice){
             // Native transition fallback explicitly promises no prizes/rank.
             if(!LocalArena.settle(state,id,"cancel"))return true;

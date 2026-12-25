@@ -28,12 +28,24 @@ public class LocalArenaLeague {
         var seed:Number=Number(row.seed);
         return isFinite(seed)&&seed==Math.floor(seed)&&seed>=0&&seed<NAMES.length+25*BOTS_PER_RANK;
     }
+    // Local simulated profile level is deterministic and monotonic; it is
+    // display metadata only, not a native stat modifier or an online profile.
+    private static function levelFor(row:Object):uint {
+        return uint(Math.max(1,Math.min(250,11+Math.floor(Number(row.progress)*1.9)+int(row.seed)%7)));
+    }
+    private static function ensureLevel(row:Object):void {
+        var level:Number=row.hasOwnProperty("level")?Number(row.level):0;
+        if(!isFinite(level)||level<1||level>250||level!=Math.floor(level))row.level=levelFor(row);
+    }
     // v1's eight local rivals keep their existing progress/history. Seed
     // six stable new identities in each exact native rank band, once only.
     // No fabricated background battles or real players; progress changes
     // only through the existing actual guest-match result transaction.
     public static function ensure(s:Object):void {
-        if(s.rivals&&s.rivals.version==2&&s.rivals.rows)return;
+        if(s.rivals&&s.rivals.version==2&&s.rivals.rows){
+            for each(var existing:Object in s.rivals.rows)if(validRow(existing))ensureLevel(existing);
+            return;
+        }
         var dm:Object=data(),band:Array=[];
         for(var rank:int=1;rank<=25;rank++){
             var lo:uint=dm.getLadderProgressBaseByRank(rank),hi:uint=dm.getLadderProgressMaxByRank(rank);
@@ -54,6 +66,7 @@ public class LocalArenaLeague {
             var progress:int=int(bounds[0])+int(Math.round((Number(bounds[1])-Number(bounds[0]))*j/(BOTS_PER_RANK-1)));
             if(!rows[key])rows[key]={progress:progress,wins:0,losses:0,seed:NAMES.length+serial-1};
         }
+        for each(var current:Object in rows)if(validRow(current))ensureLevel(current);
         s.rivals={version:2,rows:rows};
         // A fresh ledger may have old history; v1 already includes it.
         if(!prior&&s.history is Array)for each(var h:Object in s.history){
@@ -84,7 +97,7 @@ public class LocalArenaLeague {
             var row:Object=s.rivals.rows[key];if(!validRow(row))continue;
             var distance:int=Math.abs(dm.getLadderRankByProgress(row.progress)-ownRank);
             if(distance<best){best=distance;pool=[];}
-            if(distance==best)pool.push({nick:"BOT: "+key,progress:uint(row.progress),seed:uint(row.seed)});
+            if(distance==best)pool.push({nick:"BOT: "+key,progress:uint(row.progress),seed:uint(row.seed),level:uint(row.level)});
         }
         if(!pool.length)return null;
         pool.sortOn("nick");
@@ -98,7 +111,7 @@ public class LocalArenaLeague {
         var key:String=keyFor(s,opponent),r:Object=key?s.rivals.rows[key]:null;
         if(!validRow(r))return;
         if(playerWon){r.losses++;r.progress=bound(r.progress-1);}
-        else {r.wins++;r.progress=bound(r.progress+1);}
+        else {r.wins++;r.progress=bound(r.progress+1);r.level=Math.max(uint(r.level),levelFor(r));}
     }
     // Existing high-water match guard owns settlement. Migrate once without
     // replaying an already-migrated v1 ledger or counting a fresh history twice.
@@ -117,7 +130,7 @@ public class LocalArenaLeague {
         var rows:Array=[{nick:"YOU",progress:int(s.progress),wins:int(s.wins),losses:int(s.losses),local:true}];
         for(var name:String in s.rivals.rows) {
             var r:Object=s.rivals.rows[name];if(!validRow(r))continue;
-            rows.push({nick:"BOT: "+name,progress:int(r.progress),wins:int(r.wins),losses:int(r.losses),seed:uint(r.seed),local:false});
+            rows.push({nick:"BOT: "+name,progress:int(r.progress),wins:int(r.wins),losses:int(r.losses),seed:uint(r.seed),level:uint(r.level),local:false});
         }
         rows.sort(function(a:Object,b:Object):Number {
             if(a.progress!=b.progress)return b.progress-a.progress;
@@ -130,7 +143,7 @@ public class LocalArenaLeague {
             var row:Object=rows[i],item:Object=new C(),id:Number=row.local?dm.userID:91000+row.seed;
             item.playerID=id;item.playerName=row.nick;item.overallRank=i+1;
             item.ladderProgress=row.progress;item.arenaPoints=row.progress;
-            item.level=row.local?dm.myProfile.level:0;item.isOnline=false;
+            item.level=row.local?dm.myProfile.level:row.level;item.isOnline=false;
             list[id]=item;localRows[id]=row;
         }
         dm.rankingList_weekly=list;
@@ -138,10 +151,11 @@ public class LocalArenaLeague {
         screens().screenTransitionsManager.communityRankingListClicked(true,false);
     }
     public static function decorate(screen:Object):void {
-        // Native titleWeekly is already localized. No actual season timer.
-        screen.txtCountdown.text="";
+        // Local weekly countdown; neither remote reset nor official standings.
+        screen.txtTitle.text="LOCAL LEAGUE";
+        LocalArenaSeason.refreshLeague(screen);
         screen.btnClans.disableMe();screen.mcShowOnline.visible=false;
-        screen.btnPrizeList.visible=false;screen.txtPrizeList.visible=false;
+        screen.btnPrizeList.visible=true;screen.txtPrizeList.visible=true;
         if(data().runAsMobile){
             var sm:Object=screens();
             sm.createMultipleTextsBitmap("rankingList_title",[screen.txtTitle],"",screen);

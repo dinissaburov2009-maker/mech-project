@@ -150,3 +150,40 @@ assert table[rivals['Raven']['progress']]!=table[rivals['Atlas']['progress']]
 
 assert 'dm.setGeneralSpeedRatioAsNormal(false)' in match and 'top.btnOptions.visible=false' in match
 print('Stock arena ranks under both avatars; no speed/autoplay/pause controls, campaign preferences intact.')
+
+# Ranked Arena skill: original action executor and legal-election methods
+# are byte-identical, only two native decision-entry prefixes are added.
+for cls,meth in [('BMComputerManager','playFinalAction'),('BMComputerManager','setAvailableDroneActions'),
+ ('BMComputerManager','setAvailableShieldActions'),('BMComputerManager','setAvailableKitActions'),
+ ('BMScreenBattle','getWeaponsInRangeUnfiredSub'),('BMScreenBattle','getBestWeaponsToFire'),
+ ('BMScreenBattle','getAvailableStep'),('BMScreenBattle','fireWeapon'),('BMScreenBattle','isOpponentInWeaponRange')]:
+ assert code(cls,meth)==original(cls,meth),(cls,meth)
+q={v[2]:i for i,v in names.items()}
+def read(i):return b'\x66'+g.enc(i)
+def ai_read(i):return b'\xd0'+read(i)
+call=b'\x60'+g.enc(admin)+b''.join(ai_read(i) for i in (8876,8867,8875,8871))+b'\x46'+g.enc(q['localArenaRankedDumbRatio'])+b'\x04'
+pre=call+b'\x2a\x24\xff'+g.jump(2,0x13)+b'\x74\x48\x29'
+native=original('BMComputerManager','getPlayDumbRatio')
+assert code('BMComputerManager','getPlayDumbRatio')==native[:2]+pre+native[2:]
+call=b'\x60'+g.enc(admin)+ai_read(8876)+ai_read(8867)+b'\x46'+g.enc(q['localArenaRankedWeapon'])+b'\x02'
+flags=bytes.fromhex('d02668b645d0620e66ccac0168b745d0620e66cdac0168b845').replace(b'\x62\x0e',b'\x62\x2a')
+selected=b'\x63\x2a'+flags+b'\x47';pre=call+b'\x2a\x20'+g.jump(len(selected),0x13)+selected+b'\x29'
+native=original('BMComputerManager','setAvailableMotionAndFiringActions')
+assert code('BMComputerManager','setAvailableMotionAndFiringActions')==native[:2]+pre+native[2:]
+assert 'pid!=dm.LOCAL_OPPONENT_ID' in match and 'battle.currentPlayerID!=pid' in match and 'dm.playersData[pid].AP>=1' in match
+assert 'dm.getLadderRankByProgress(opponentProgress)' in match and 'transitionPractice||phase!="battle"||!fullCombat(dm)' in match
+assert 'battle.getBestWeaponsToFire(pid,dm.LOCAL_PLAYER_ID,true,true,true,true,true)' in match
+assert 'rank<=15||!own||!other||!(own.HP>other.HP)' in match
+assert 'own.currentStepVisual!=own.currentStepCode' in match
+assert 'return Math.min(30,(rank-15)*3);' in match
+native_battle=Path('extracted/bmmClientCC/scripts/net/battleMechsMulti/screens/BMScreenBattle.as').read_text()
+legal=native_battle.split('private function getWeaponsInRangeUnfiredSub',1)[1].split('public function getWeaponsUnfired',1)[0]
+for gate in ('weaponAlreadyFired[_loc12_] == false','isOpponentInWeaponRange','_loc11_.HP <= Math.abs(_loc22_)',
+ '_loc11_.energy >= _loc15_.costEnergy','_loc11_.bullets >= _loc15_.bullets','_loc11_.rockets >= _loc15_.rockets',
+ '_loc11_.heat + _loc15_.costHeat <= _loc11_.heatMax','_loc11_.uses[_loc12_] < _loc11_.usesMax[_loc12_]'):
+ assert gate in legal
+ai_source=Path('extracted/bmmClientCC/scripts/net/battleMechsMulti/managers/BMComputerManager.as').read_text()
+dumb=ai_source.split('if(this.playDumb)',1)[1].split('else\n         {\n            _loc10_',1)[0]
+assert dumb.count('getAvailableStep(')>=4 and 'BMBattleManager.ACTION_SHUTDOWN' in dumb
+assert [min(30,max(0,(rank-15)*3)) for rank in (1,10,15,16,20,25)]==[0,0,0,3,15,30]
+print('Ranked Arena AI: exact native legal scored shots rank1–10, lower-rank native legal mistake chance only while ahead, unchanged action executor and campaign/raid/tutorial AI.')

@@ -59,7 +59,7 @@ assert 'mech.initialize(-1,0)' in match and 'return itemStructure(parts)' in mat
 assert 'row.mcReward1.setIconByType(high?"arenaCoins":"gold")' in state
 assert 'screen.btnSearchForBattle_withMechsPerBattle.y+=34' in state
 assert '"btnSearchForBattle","btn1V1","btn2V2","btn3V3"' in state
-assert 'screen.btnReplays.disableMe()' in state
+assert 'screen.btnReplays.enableMe()' in state
 assert [names[admin+i][2] for i in (22,23,24)]==['localArenaVSPreview','localArenaVSCancel','localArenaVSTip']
 vs=code('BMScreenVS','createFakeMech')
 assert b'\x60'+g.enc(admin)+bytes.fromhex('60852bd3620446')+g.enc(admin+22)+b'\x03' in vs
@@ -78,13 +78,13 @@ print('Native VS shadow search, offline-only cancel guard, native reward row and
 assert 'Math.abs(child.x-158.15)<0.1' in state and 'Math.abs(child.y-50.65)<0.1' in state
 assert 'bonus.visible=high' in state and 'cover.graphics.beginFill(0x0C2D42)' in state
 assert 'cover.graphics.drawRect(98,22,28,38)' in state
-assert 'screen.btnReplays.alpha=1;screen.btnReplays.mouseEnabled=false' in state
+assert 'screen.btnReplays.alpha=1;screen.btnReplays.mouseEnabled=true' in state
 assert 'vs.btnCancel.buttonCore.isButtonEnabled()' in match
 assert 'timer=setTimeout(start,SEARCH_MIN_MS+int(Math.random()*SEARCH_RANGE_MS))' in match
 assert 'SEARCH_MIN_MS:uint=8000' in match and 'SEARCH_RANGE_MS:uint=4000' in match
 assert 'clearTimeout(openWatchdog);openWatchdog=0' in match
 assert b'\x60'+g.enc(admin)+b'\x24\x30\xd0\x4f'+g.enc(admin+2)+b'\x02' in code('BMScreenVS','openScreenAnimationsDone')
-print('Native search timer begins only after visible open; MIX/plus only for earned daily win eligibility, Replay visibly unavailable.')
+print('Native search timer begins only after visible open; MIX/plus only for earned daily win eligibility, Replay opens only validated local recordings.')
 
 # Only the already-settled local ranked match displays local currency via the
 # native coin prize. Campaign/Raid/ghost result paths keep original arguments.

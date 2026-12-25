@@ -106,6 +106,7 @@ python3 tests/test_opponent_generator.py out/patched.swf
 echo "== tests/test_vs_watchdog.py"
 python3 tests/test_vs_watchdog.py out/patched.swf
 python3 tests/test_arena_local.py out/patched.swf
+python3 tests/test_arena_replay.py out/patched.swf
 python3 tests/test_arena_combat.py out/patched.swf
 python3 tests/test_arena_team.py out/patched.swf
 python3 tests/test_arena_ui.py out/patched.swf
@@ -116,6 +117,7 @@ python3 tests/test_arena_perks.py out/patched.swf
 python3 tests/test_arena_daily_ui.py out/patched.swf
 python3 tests/test_arena_emotes.py out/patched.swf
 python3 tests/test_arena_turn_clock.py out/patched.swf
+python3 tests/test_arena_season.py out/patched.swf
 python3 tests/test_arena_rank_admin.py out/patched.swf
 python3 tests/test_arena_rewards.py out/patched.swf
 python3 tests/test_local_league.py

@@ -46,13 +46,17 @@ src = once(src, '    private static const QUESTS:String', """    public static f
         if(LocalCampaignTeam.beforeOpponent(dm,id,mech))return true;
         return OfflineOpponents.prepare(dm,id,mech)||LocalCampaignTeam.copyExtra(dm,id,mech);
     }
-    public static function wrapLocalVS(screen:Object,callback:Function):Function { return LocalVS.wrap(screen,callback); }
+    public static function wrapLocalVS(screen:Object,callback:Function):Function {
+        return LocalArenaReplay.isPlaying()?LocalArenaReplay.wrapVS(screen,callback):LocalVS.wrap(screen,callback);
+    }
     public static function finishArenaLocal(screen:Object,result:String):Boolean { return LocalArenaMatch.finishLocally(screen,result); }
     public static function returnArenaLobby(dm:Object):Boolean { return LocalArenaMatch.returnLobby(dm); }
     public static function continueArenaResult(screen:Object):Boolean { return LocalArenaMatch.continueResult(screen); }
     public static function upgradeLocalArenaSkill(id:uint,callback:Function):void { LocalArenaEconomy.upgrade(id,callback); }
     public static function localArenaVSPreview(dm:Object,min:Number,max:Number):Object { return LocalArenaMatch.vsPreview(dm,min,max); }
-    public static function localArenaVSCancel(vs:Object):int { return LocalArenaMatch.vsCancel(vs); }
+    public static function localArenaVSCancel(vs:Object):int {
+        var replay:int=LocalArenaReplay.cancelVS(vs);return replay?replay:LocalArenaMatch.vsCancel(vs);
+    }
     public static function localArenaVSTip(dm:Object):String { return LocalArenaMatch.vsTip(dm); }
     public static function localArenaResultIsRanked():Boolean { return LocalArenaMatch.rankedResult; }
     public static function localArenaFullCombat():Boolean {
@@ -94,6 +98,8 @@ src = once(src, '    private static const QUESTS:String', """    public static f
         var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
         return LocalArenaMatch.fullCombat(dm) || dm.myProfile.winsVSComputer!=0;
     }
+    public static function localArenaRankedDumbRatio(pid:Number,battle:Object,own:Object,other:Object):int {return LocalArenaMatch.rankedDumbRatio(pid,battle,own,other);}
+    public static function localArenaRankedWeapon(pid:Number,battle:Object):Object {return LocalArenaMatch.rankedWeapon(pid,battle);}
     public static function localArenaTeamCount(dm:Object,type:String,subType:String):uint {
         return LocalArenaMatch.nativeTeamCount(dm,type,subType);
     }
@@ -117,6 +123,7 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function localArenaEarnedPrizes(r:Object):Boolean {return LocalArenaMatch.showEarnedPrizes(r);}
     public static function localArenaHudType():uint {
         var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+        if(LocalArenaReplay.isPlaying()&&!LocalArenaReplay.hasRecordedRanks())return 0; // hide unknown legacy replay badges
         return LocalArenaMatch.competitiveHud(dm)?6:dm.gameType;
     }
     public static function localArenaHudListRank():Boolean {
@@ -140,6 +147,12 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function localArenaTurnClockStart(battle:Object):void {LocalArenaTurnClock.start(battle);}
     public static function localArenaTurnClockExpired(battle:Object):Boolean {return LocalArenaTurnClock.expired(battle);}
     public static function localArenaTurnClockBoundary(battle:Object):Boolean {return LocalArenaTurnClock.boundary(battle);}
+    public static function localReplayCaptureStart(b:Object,t:Object):void {LocalArenaReplay.start(b,t);}
+    public static function localReplayCaptureAction(a:Object,t:Object,abilities:Array,turn:Number):void {LocalArenaReplay.action(a,t,abilities,turn);}
+    public static function localReplayIsPlaying():Boolean {return LocalArenaReplay.isPlaying();}
+    public static function localReplayPlay(id:uint):Boolean {return LocalArenaReplay.play(id);}
+    public static function localReplayEnd(b:Object):Boolean {return LocalArenaReplay.end(b);}
+    public static function localReplayList():Boolean {return LocalArenaReplay.localList();}
     private static const QUESTS:String""")
 
 src = once(src, '    public static function consumeQuestReward(owner:Object,row:Object):Boolean {',
@@ -174,6 +187,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/OfflineOpponents.as").write_text(Path("scripts/OfflineOpponents.as").read_text(encoding="utf-8"), encoding="utf-8")
     Path(work + "/admin/LocalArena.as").write_text(Path("scripts/LocalArena.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaOrder.as").write_text(Path("scripts/LocalArenaOrder.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalArenaReplay.as").write_text(Path("scripts/LocalArenaReplay.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaGhost.as").write_text(Path("scripts/LocalArenaGhost.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaMatch.as").write_text(Path("scripts/LocalArenaMatch.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaTurnClock.as").write_text(Path("scripts/LocalArenaTurnClock.as").read_text(encoding="utf-8"),encoding="utf-8")
@@ -182,6 +196,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalArenaBots.as").write_text(Path("scripts/LocalArenaBots.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaGhostPanel.as").write_text(Path("scripts/LocalArenaGhostPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaLeague.as").write_text(Path("scripts/LocalArenaLeague.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalArenaSeason.as").write_text(Path("scripts/LocalArenaSeason.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalBattleRecovery.as").write_text(Path("scripts/LocalBattleRecovery.as").read_text(encoding="utf-8"),encoding="utf-8")
     from offline_raid import generate as generate_raid
     Path(work + "/admin/OfflineRaid.as").write_text(generate_raid(),encoding="utf-8")
@@ -249,6 +264,12 @@ src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { Offlin
         if (op==90) { LocalArenaEconomy.refreshMainBadge(menu,true); return; }
         if (op==91) { LocalArenaEconomy.refreshMainBadge(menu); return; }
         if (op==92) { LocalArena.refreshDailyLobby(menu); return; }
+        if (op==95) { LocalArenaSeason.refreshLeague(menu); return; }
+        if (op==96) { LocalArenaSeason.openPrizes(menu); return; }
+        if (op==97) { LocalArenaSeason.refreshPrizes(menu); return; }
+        if (op==98) { LocalArenaSeason.rules(menu); return; }
+        if (op==93) { LocalArenaReplay.open(); return; }
+        if (op==94) { LocalArenaReplay.decorate(menu); return; }
         if (op==31) { LocalClanPanel.open(Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().screenMainMenu); return; }
         if (op==32) { LocalDifficultyTouch.install(menu,p); return; }
         if (op==33) { LocalClanPanel.createNative(menu); return; }
@@ -586,17 +607,71 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
         assert code.startswith(b'\xd0\x30') and rest==b'\x00'
         replace_method(start,end,header,b'\xd0\x30'+dispatch(op,0)+b'\x47',rest)
     # Prevent hidden/disabled online routes; ordinary back and native shop stay.
-    for name in ['chatRoomClicked','replaysClicked','btn2v2Clicked','btn3v3Clicked','kinShopClicked','mechBuildsClicked']:
+    for name in ['chatRoomClicked','btn2v2Clicked','btn3v3Clicked','kinShopClicked','mechBuildsClicked']:
         start,end,header,code,rest=method('BMScreenMultiPlayerLadder',name)
         replace_method(start,end,header,b'\xd0\x30\x47',rest)
+    # Genuine local Arena 1v1 replay: capture typed native state and actions,
+    # never interpolate or recalculate damage. Keep the native renderer.
+    start,end,header,code,rest=method('BMScreenBattle','initializeBattleReport')
+    anchor=bytes.fromhex('d04ff2550047')
+    assert len(code)==482 and code.endswith(anchor) and rest==b'\x00'
+    assert names[10464][2]=='_battleTurnData' and names[10745][2]=='_localSpecialAbilitiesActivated' and names[10470][2]=='_turn'
+    rc_start,rc_action,rc_playing,rc_play,rc_end,rc_list=[next(i for i,v in names.items() if v[2]==n) for n in ('localReplayCaptureStart','localReplayCaptureAction','localReplayIsPlaying','localReplayPlay','localReplayEnd','localReplayList')]
+    capture=b'\x60'+game.enc(cls)+b'\xd0\xd0\x66'+game.enc(10464)+b'\x4f'+game.enc(rc_start)+b'\x02'
+    replace_method(start,end,header,code[:-len(anchor)]+capture+anchor,rest)
+    start,end,header,code,rest=method('BMScreenBattle','addBattleReportReplayAction')
+    anchor=bytes.fromhex('d066b95266f2b60166dcb60124000e150000')
+    assert len(code)==148 and code.count(anchor)==1 and rest==b'\x00'
+    capture=b'\x60'+game.enc(cls)+b'\xd1\xd0\x66'+game.enc(10464)+b'\xd0\x66'+game.enc(10745)+b'\xd0\x66'+game.enc(10470)+b'\x4f'+game.enc(rc_action)+b'\x04'
+    replace_method(start,end,header,code.replace(anchor,capture+anchor),rest)
+    # Stock Replay tab and rows; no code lookup or online sharing for guest.
+    start,end,header,code,rest=method('BMScreenMultiPlayerLadder','replaysClicked')
+    assert len(code)==14 and rest==b'\x00'
+    replace_method(start,end,header,b'\xd0\x30'+dispatch(93,0)+b'\x47',rest)
+    start,end,header,code,rest=method('BMScreenReplays','refreshScreen')
+    assert len(code)==297 and code.endswith(b'\x47') and rest==b'\x00'
+    replace_method(start,end,header,code[:-1]+dispatch(94,0)+b'\x47',rest)
+    for name in ['showReplayCode','loadReplayByCodeClicked']:
+        start,end,header,code,rest=method('BMScreenReplays',name)
+        assert code.startswith(b'\xd0\x30') and rest==b'\x00'
+        guard=b'\x60'+game.enc(cls)+b'\x46'+game.enc(rc_list)+b'\x00'+game.jump(1,0x12)+b'\x47'
+        replace_method(start,end,header,code[:2]+guard+code[2:],rest)
+    start,end,header,code,rest=method('BMScreenReplays','activateReplay')
+    assert len(code)==37 and names[12613][2]=='_selectedReplayID' and rest==b'\x00'
+    guard=b'\x60'+game.enc(cls)+b'\xd0\x66'+game.enc(12613)+b'\x46'+game.enc(rc_play)+b'\x01'+game.jump(1,0x12)+b'\x47'
+    # Exact private QName is encoded in original getproperty, not another
+    # class's identically named field.
+    assert bytes.fromhex('d066c562') in code
+    guard=b'\x60'+game.enc(cls)+bytes.fromhex('d066c562')+b'\x46'+game.enc(rc_play)+b'\x01'+game.jump(1,0x12)+b'\x47'
+    replace_method(start,end,header,code[:2]+guard+code[2:],rest)
+    # Native unpackReplay calls the campaign addInstantMultipleMechs even
+    # for 1v1; never construct nonexistent slot2 for our recorded battle.
+    start,end,header,code,rest=method('BMScreenVS','addInstantMultipleMechs')
+    assert len(code)==359 and rest==b'\x00'
+    guard=b'\x60'+game.enc(cls)+b'\x46'+game.enc(rc_playing)+b'\x00'+game.jump(1,0x12)+b'\x47'
+    replace_method(start,end,header,code[:2]+guard+code[2:],rest)
+    start,end,header,code,rest=method('BMScreenBattle','endReplaySub')
+    assert code==bytes.fromhex('d030d0274fa3550147') and rest==b'\x00'
+    guard=b'\x60'+game.enc(cls)+b'\xd0\x46'+game.enc(rc_end)+b'\x01'+game.jump(1,0x12)+b'\x47'
+    replace_method(start,end,header,code[:2]+guard+code[2:],rest)
     # Native league screen receives only locally typed rows, no network query.
     start,end,header,code,rest=method('BMScreenTransitionsManager','communityRankingListClicked')
     target=classes['BMScreenTransitionsManager']['openCommunityRankingListSub'][0]
     assert names[target][2]=='openCommunityRankingListSub' and rest==b'\x00'
     replace_method(start,end,header,b'\xd0\x30\xd0\x4f'+game.enc(target)+b'\x00\x47',rest)
-    for name in ['getRankingList','activateWeeklyCountdown','showOnlineClickedSub','clansClicked','onPrizeListClick']:
+    for name in ['getRankingList','activateWeeklyCountdown','showOnlineClickedSub','clansClicked']:
         start,end,header,code,rest=method('BMScreenRankingList',name)
         replace_method(start,end,header,b'\xd0\x30\x47',rest)
+    # Native reference prize page; no online prize/claim routes.
+    start,end,header,code,rest=method('BMScreenRankingList','onPrizeListClick')
+    replace_method(start,end,header,b'\xd0\x30'+dispatch(96,0)+b'\x47',rest)
+    start,end,header,code,rest=method('BMScreenRankingList','onEnterFrameTrigger')
+    assert code.startswith(b'\xd0\x30') and rest==b'\x00'
+    replace_method(start,end,header,code[:2]+dispatch(95,0)+code[2:],rest)
+    start,end,header,code,rest=method('BMScreenLadderSeasonInfo','refreshTournamentCountdown')
+    replace_method(start,end,header,b'\xd0\x30'+dispatch(97,0)+b'\x47',rest)
+    start,end,header,code,rest=method('BMScreenLadderSeasonInfo','tab2Clicked')
+    replace_method(start,end,header,b'\xd0\x30'+dispatch(98,0)+b'\x47',rest)
     start,end,header,code,rest=method('BMScreenRankingList','refreshScreen')
     assert code.endswith(b'\x47') and rest==b'\x00'
     replace_method(start,end,header,code[:-1]+dispatch(36,0)+b'\x47',rest)
@@ -780,6 +855,30 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     # behavior except when the active independent local Arena/ghost owns it.
     assert names[cls+26][2]=='localArenaFullCombat'
     arena_guard=b'\x60'+game.enc(cls)+b'\x46'+game.enc(cls+26)+b'\x00'
+    # Ranked Arena bot skill: exact native private pointers and fire flags.
+    # The helper returns a native legal weapon record or null. No direct
+    # action calls, no AP/energy/heat writes and no global AI changes.
+    dumb_name,=[i for i,v in names.items() if v[2]=='localArenaRankedDumbRatio']
+    weapon_name,=[i for i,v in names.items() if v[2]=='localArenaRankedWeapon']
+    for index,key in [(8876,'computerPlayerID'),(8867,'screenBattle'),(8875,'computerMechBattleData'),(8871,'opponentMechBattleData'),(8886,'fireWeapon'),(8887,'fireWeaponType'),(8888,'fireWeaponEquipmentID'),(22092,'type'),(22093,'equipmentID')]:
+        assert names[index][2]==key
+    def ai_read(i):return b'\xd0\x66'+game.enc(i)
+    start,end,header,code,rest=method('BMComputerManager','getPlayDumbRatio')
+    assert len(code)==362 and rest==b'\x00' and code.startswith(b'\xd0\x30')
+    call=b'\x60'+game.enc(cls)+b''.join(ai_read(i) for i in (8876,8867,8875,8871))+b'\x46'+game.enc(dumb_name)+b'\x04'
+    # -1 is the untouched native path; otherwise return rank-specific uint.
+    guard=call+b'\x2a\x24\xff'+game.jump(2,0x13)+b'\x74\x48\x29'
+    replace_method(start,end,header,code[:2]+guard+code[2:],rest)
+    start,end,header,code,rest=method('BMComputerManager','setAvailableMotionAndFiringActions')
+    assert len(code)==3511 and rest==b'\x00' and code.startswith(b'\xd0\x30')
+    native_flags=bytes.fromhex('d02668b645d0620e66ccac0168b745d0620e66cdac0168b845')
+    assert code.count(native_flags)==1
+    extra=header[1];assert extra==42;header[1]+=1
+    call=b'\x60'+game.enc(cls)+ai_read(8876)+ai_read(8867)+b'\x46'+game.enc(weapon_name)+b'\x02'
+    flags=native_flags.replace(b'\x62\x0e',b'\x62'+game.enc(extra))
+    selected=b'\x63'+game.enc(extra)+flags+b'\x47'
+    guard=call+b'\x2a\x20'+game.jump(len(selected),0x13)+selected+b'\x29'
+    replace_method(start,end,header,code[:2]+guard+code[2:],rest)
     assert [names[cls+i][2] for i in range(27,31)]==[
         'localArenaSkipOpponentOverride','localArenaSkipDefenderFloor',
         'localArenaSkipDamageFloor','localArenaSkipForcedMove']
