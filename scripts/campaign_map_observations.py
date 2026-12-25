@@ -11,8 +11,12 @@ def layouts():
     for r in rows:
         story,chapter,number,t,rs,cs,start=(int(r[x]) for x in ('story','chapter','mission','source_seconds','rows','columns','start'))
         path=r['path']; key=f'{story}:{chapter}:{path}:{number}'
-        assert story in (0,1,3) and 1<=chapter<=7 and path in ('main','side') and number>0 and t>0 and key not in result
-        assert r['source']=={0:'sx6dsr4YaEE',1:'NNuzNh0RHBg',3:'VeJ2p5u7zOc'}[story] and t%(5 if story==0 else 10)==0
+        assert story in (0,1,3) and 1<=chapter<=7 and path in ('main','side') and number>0 and key not in result
+        mode=r.get('mode','')
+        if r['source'].startswith('https://'):
+            assert r['source']=='https://community.supermechs.com/topic/2972-can-someone-point-out-hottest-city-for-most-ennemis/' and t==0 and key=='0:7:side:2' and mode=='2'
+        else:
+            assert r['source']=={0:'sx6dsr4YaEE',1:'NNuzNh0RHBg',3:'VeJ2p5u7zOc'}[story] and t>0 and t%(5 if story==0 else 10)==0 and mode==''
         assert 1<=rs<=20 and 1<=cs<=20 and 1<=start<=rs*cs and r['confidence'].startswith('visual_')
         coords=[];enemies=set();blocked=set()
         for group in r['layout'].split('|'):
@@ -33,4 +37,5 @@ def layouts():
                     if q not in seen and q not in blocked:seen.add(q);todo.append(q)
         assert enemies<=seen, (key, 'unreachable mandatory enemies', enemies-seen)
         result[key]={'rows':rs,'columns':cs,'startLocation':start,'layout':r['layout']}
+        if mode!='':result[key]['mode']=int(mode)
     return result

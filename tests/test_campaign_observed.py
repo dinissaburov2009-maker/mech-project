@@ -9,7 +9,9 @@ assert all(r["source"]=="NNuzNh0RHBg" and int(r["damage_type"]) in (1,2,3) and i
 team=Path("scripts/LocalCampaignTeam.as").read_text();opp=Path("scripts/OfflineOpponents.as").read_text()
 assert 'if(!loc||loc.bossID||loc.subType!=1)return 0;' in team
 sys.path.insert(0,str(Path('scripts').resolve()));from campaign_map_observations import layouts
-registry=layouts();assert len(registry)==40 and sum(k.startswith("0:") for k in registry)==3 and sum(k.startswith("1:") for k in registry)==22 and sum(k.startswith("3:") for k in registry)==15
+registry=layouts();assert len(registry)==41 and sum(k.startswith("0:") for k in registry)==4 and sum(k.startswith("1:") for k in registry)==22 and sum(k.startswith("3:") for k in registry)==15
+forum=registry['0:7:side:2'];assert (forum['rows'],forum['columns'],forum['startLocation'],forum['mode'])==(6,6,33,2) and 'M3_3_4_7_13' in forum['layout']
+assert 'int(layout.mode)==mode' in team
 silent=registry['1:3:main:4'];assert (silent['rows'],silent['columns'],silent['startLocation'])==(3,7,18) and 'M2_8_14' in silent['layout']
 known=registry['1:5:main:5'];r,c,start=known['rows'],known['columns'],known['startLocation'];layout=known['layout'];assert (r,c,start)==(7,9,59)
 groups={x[0]:list(map(int,x[1:])) for x in (v.split("_") for v in layout.split("|"))}
@@ -33,7 +35,7 @@ for args in re.findall(r'this.createWorldMapMissionLocationData\((.*?)\);',manag
 assert all(k in native and not native[k] for k in registry)
 assert 'OBSERVED_LAYOUTS.hasOwnProperty(key)' in team and 'return layouts[(uint(loc.campaignID)+31*story+7*uint(loc.chapterID))%layouts.length];' in team
 assert 'Math.random()*layouts.length' not in team
-assert team.index('var layout:Object=chooseLayout(story,loc,layouts)')<team.index('p.updateMissionData(mission)')<team.index('dm.saveGuestData("local campaign team create")')
+assert team.index('var layout:Object=chooseLayout(story,loc,layouts,mode)')<team.index('p.updateMissionData(mission)')<team.index('dm.saveGuestData("local campaign team create")')
 assert 'p.currentMissionSlot<=2' in team and 'p.mission_progress.length||p.mission_playerPosition!=p.mission_startingPosition' in team
 assert 'LocalCampaignTeam.prepareSoloMap(dm); LocalBossMap.prepare(dm); LocalCampaignResume.record(dm)' in Path('scripts/fix_admin_ui.py').read_text()
 assert 'LocalCampaignTeam.tileElement(dm)' in opp and 'getCurrentMissionPosition()' in team
@@ -54,4 +56,4 @@ for tag,_,data in g.read_swf(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)[2]:
  assert all(k in strings and v["layout"] in strings for k,v in registry.items())
  break
 else:raise AssertionError("Missing compiled campaign evidence")
-print("38 mission elements; 40 mission-specific visually reconstructed maps, stable native fallback; captured reward corroboration; no saved map rewrite.")
+print("38 mission elements; 41 mission-specific visually reconstructed maps, stable native fallback; captured reward corroboration; no saved map rewrite.")

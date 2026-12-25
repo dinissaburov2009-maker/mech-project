@@ -42,13 +42,14 @@ public class LocalCampaignTeam {
     // Visual source map rows keyed by the original world-map identifiers,
     // not by random template or the order in which the user plays.
     private static const OBSERVED_LAYOUTS:Object=__CAMPAIGN_LAYOUT_TABLE__;
-    private static function observedLayout(story:int,loc:Object):Object {
+    private static function observedLayout(story:int,loc:Object,mode:int=-1):Object {
         if(!loc||loc.subType!=1||loc.bossID)return null;
         var key:String=story+":"+loc.chapterID+":"+(loc.mainPath?"main":"side")+":"+loc.displayNumber;
-        return OBSERVED_LAYOUTS.hasOwnProperty(key)?OBSERVED_LAYOUTS[key]:null;
+        var layout:Object=OBSERVED_LAYOUTS.hasOwnProperty(key)?OBSERVED_LAYOUTS[key]:null;
+        return layout&&(!layout.hasOwnProperty("mode")||int(layout.mode)==mode)?layout:null;
     }
-    public static function chooseLayout(story:int,loc:Object,layouts:Array):Object {
-        var layout:Object=observedLayout(story,loc);
+    public static function chooseLayout(story:int,loc:Object,layouts:Array,mode:int=-1):Object {
+        var layout:Object=observedLayout(story,loc,mode);
         if(layout)return layout;
         // The original server geometry is still missing for other slots.
         // Fixed native fallback per mission: no random reshuffle on replay,
@@ -68,7 +69,7 @@ public class LocalCampaignTeam {
             // geometry and typed physical enemy art (first map also captured).
             var layout:Object;
             if(p.currentMissionSlot<=2){if(p.currentMissionMode!=0)return;layout=observedLayout(0,loc);}
-            else layout=chooseLayout(0,loc,dm.singlePlayerM.missionLayouts_regular[loc.difficulty]);
+            else layout=chooseLayout(0,loc,dm.singlePlayerM.missionLayouts_regular[loc.difficulty],p.currentMissionMode);
             if(!layout)return;
             p.mission_rows=layout.rows;p.mission_columns=layout.columns;p.mission_layout=layout.layout;
             p.mission_startingPosition=layout.startLocation;p.mission_playerPosition=layout.startLocation;
@@ -264,7 +265,7 @@ public class LocalCampaignTeam {
             // early slots of a different story or aggregate all inventory HP.
             var layouts:Array=dm.singlePlayerM.missionLayouts_regular[loc.difficulty];
             if(!layouts||!layouts.length)throw Error("Native campaign layout unavailable.");
-            var layout:Object=chooseLayout(story,loc,layouts);if(!layout)throw Error("Native campaign layout unavailable.");
+            var layout:Object=chooseLayout(story,loc,layouts,mode);if(!layout)throw Error("Native campaign layout unavailable.");
             var M:Class=getDefinitionByName("net.battleMechsMulti.screens.missionBaseMap.BMMissionServerToClientStats") as Class;
             var mission:Object=new M();
             mission.rows=layout.rows;mission.columns=layout.columns;mission.difficulty=loc.difficulty;

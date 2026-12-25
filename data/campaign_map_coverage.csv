@@ -70,7 +70,7 @@ story,chapter,path,mission,boss,map_evidence,enemy_roster_evidence,loot_probabil
 0,7,side,1,0,missing_original_map,unverified_exact_roster,unknown
 0,7,main,3,0,missing_original_map,unverified_exact_roster,unknown
 0,7,main,4,0,missing_original_map,unverified_exact_roster,unknown
-0,7,side,2,0,missing_original_map,unverified_exact_roster,unknown
+0,7,side,2,0,visual_reconstruction,unverified_exact_roster,unknown
 0,7,main,5,0,missing_original_map,unverified_exact_roster,player_sample:MIX:difficulty=unknown
 0,7,main,6,0,missing_original_map,unverified_exact_roster,unknown
 0,7,main,7,0,missing_original_map,unverified_exact_roster,unknown
