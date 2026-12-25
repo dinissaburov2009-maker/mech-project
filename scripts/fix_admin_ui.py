@@ -246,6 +246,11 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalCampaignLoot.as").write_text(Path("scripts/LocalCampaignLoot.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignRevive.as").write_text(Path("scripts/LocalCampaignRevive.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalGoldShop.as").write_text(Path("scripts/LocalGoldShop.as").read_text(encoding="utf-8"),encoding="utf-8")
+    with zipfile.ZipFile("reports/capture.zip") as z:
+        premium=json.loads(z.read("original_capture_clean.json"))["initial"]["general"]["premiumPackages"]
+    premium=sorted(premium.values(), key=lambda row:row["sortID"])
+    assert [(r["premiumPackageID"],r["durationHours"],r["tokens"]) for r in premium]==[(1,720,1250),(2,168,300),(3,72,140),(4,24,50),(5,8,22)]
+    Path(work + "/admin/LocalPremiumShop.as").write_text(Path("scripts/LocalPremiumShop.as").read_text(encoding="utf-8").replace("__PREMIUM_PACKAGES__",json.dumps(premium,separators=(",",":"))),encoding="utf-8")
     localRules=json.loads(Path("data/local_arena_economy.json").read_text(encoding="utf-8"))
     assert 0<localRules["daily_win_coins"]<=100 and 0<localRules["daily_win_limit"]<=10
     Path(work + "/admin/LocalArenaEconomy.as").write_text(Path("scripts/LocalArenaEconomy.as").read_text(encoding="utf-8").replace("__DAILY_COINS__",str(localRules["daily_win_coins"])).replace("__DAILY_LIMIT__",str(localRules["daily_win_limit"])).replace("__HIGH_GOLD__",json.dumps(localRules["high_gold_by_rank"])).replace("__ORDINARY_GOLD__",json.dumps(localRules["ordinary_gold_by_rank"])).replace("__HIGH_XP__",json.dumps(localRules["high_xp_by_rank"])).replace("__COINS_BY_RANK__",json.dumps(localRules["coins_by_rank"])).replace("__MIX_CARDS_BY_RANK__",json.dumps(localRules["mix_cards_by_rank"])).replace("__MIX_RARITY__",json.dumps(localRules["mix_rarity_weights"])),encoding="utf-8")
@@ -278,6 +283,10 @@ src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { Offlin
         if (op==70) { LocalGoldShop.buy(menu,p); return; }
         if (op==71) { LocalGoldShop.insufficient(p); return; }
         if (op==72) { LocalGoldShop.prepare(); return; }
+        if (op==105) { LocalPremiumShop.prepare(); return; }
+        if (op==106) { LocalPremiumShop.buy(menu,p); return; }
+        if (op==107) { LocalPremiumShop.insufficient(p); return; }
+        if (op==108) { LocalPremiumShop.boostFreshStats(menu); return; }
         if (op==73) { LocalCampaignTeam.enter(menu); return; }
         if (op==74) { LocalCampaignTeam.save(menu); return; }
         if (op==75) { LocalCampaignTeam.restore(menu); return; }
@@ -781,12 +790,34 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     assert len(code)==131 and code.startswith(b'\xd0\x30') and rest==b'\x00'
     category=b'\xd0\x66'+game.enc(9406)+b'\xd0\x66'+game.enc(9517)
     handled=dispatch(71,1)+b'\x47'
-    guard=local+game.jump(len(category)+4+len(handled),0x14)+category+game.jump(len(handled),0x14)+handled
+    premium_category=b'\xd0\x66'+game.enc(9406)+b'\xd0\x66'+game.enc(9520)
+    assert names[9520][2]=='category_premium'
+    premium_insufficient=dispatch(107,1)+b'\x47'
+    both=category+game.jump(len(handled),0x14)+handled+premium_category+game.jump(len(premium_insufficient),0x14)+premium_insufficient
+    guard=local+game.jump(len(both),0x14)+both
     replace_method(start,end,header,code[:2]+guard+code[2:],rest)
     start,end,header,code,rest=method('BMShopManager','showGoldPackages')
     assert len(code)==257 and code.startswith(b'\xd0\x30') and rest==b'\x00'
     prep=dispatch(72,0)
     replace_method(start,end,header,code[:2]+local+game.jump(len(prep),0x14)+prep+code[2:],rest)
+    # Native typed vector initialization copied from settingsAndProfile.
+    # Local mode bypasses that server parser; inject only the exact premium table.
+    start,end,header,code,rest=method('BMShopManager','showPremium')
+    assert len(code)==153 and code.startswith(b'\xd0\x30') and rest==b'\x00'
+    vector=bytes.fromhex('60852b60e4ae0160df015301420061e235')
+    assert names[6882][2]=='premiumPackages' and names[223][2]=='BMPremiumPackageData' and names[22372][2]=='Vector'
+    prep=vector+dispatch(105,0)
+    replace_method(start,end,header,code[:2]+local+game.jump(len(prep),0x14)+prep+code[2:],rest)
+    start,end,header,code,rest=method('BMShopManager','buyPremium')
+    assert len(code)==75 and code.startswith(b'\xd0\x30') and rest==b'\x00'
+    handled=b'\x60'+game.enc(cls)+b'\x24\x6a\xd1\xd2\x4f'+game.enc(cls+2)+b'\x03\x47'
+    replace_method(start,end,header,code[:2]+local+game.jump(len(handled),0x14)+handled+code[2:],rest)
+    # Solo creation: just before updateMissionData, boost fresh native row16.
+    start,end,header,code,rest=method('BMDataManager','createMissionLocally')
+    at=bytes.fromhex('6204620f4f9b480147')
+    assert code.endswith(at) and rest==b'\x00' and names[9243][2]=='updateMissionData'
+    boost=b'\x60'+game.enc(cls)+b'\x24\x6c\x62\x10\x4f'+game.enc(cls+2)+b'\x02'
+    replace_method(start,end,header,code[:-len(at)]+boost+at,rest)
     # Original campaign revive: keep the native confirmation/dialog and
     # saving deferral. Replace only the old free local tutorial shortcut.
     start,end,header,code,rest=method('BMScreenMissionBaseMap','reviveClicked')

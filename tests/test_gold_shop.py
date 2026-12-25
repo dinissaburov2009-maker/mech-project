@@ -51,8 +51,11 @@ category=b'\xd0\x66'+enc(9406)+b'\xd0\x66'+enc(9517)
 buy=dispatch(70,b'\xd1\xd2')+b'\x47'
 low=dispatch(71,b'\xd0\xd1')+b'\x47'
 prep=dispatch(72)
+premium_category=b'\xd0\x66'+enc(9406)+b'\xd0\x66'+enc(9520)
+premium_low=dispatch(107,b'\xd0\xd1')+b'\x47'
+both=category+g.jump(len(low),0x14)+low+premium_category+g.jump(len(premium_low),0x14)+premium_low
 guards={'buyGold':local+g.jump(len(buy),0x14)+buy,
-        'showBuyMoreTokensYesNoPopup':local+g.jump(len(category)+4+len(low),0x14)+category+g.jump(len(low),0x14)+low,
+        'showBuyMoreTokensYesNoPopup':local+g.jump(len(both),0x14)+both,
         'showGoldPackages':local+g.jump(len(prep),0x14)+prep}
 for method,guard in guards.items():
     original=old('BMShopManager',method)

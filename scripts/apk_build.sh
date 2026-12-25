@@ -124,6 +124,7 @@ python3 tests/test_local_league.py
 python3 tests/test_raid_practice.py out/patched.swf
 python3 tests/test_difficulty_touch.py out/patched.swf
 python3 tests/test_gold_shop.py out/patched.swf
+python3 tests/test_premium_shop.py out/patched.swf
 python3 tests/test_local_clan.py out/patched.swf
 python3 tests/test_campaign_resume.py out/patched.swf
 python3 tests/test_campaign_team.py out/patched.swf
