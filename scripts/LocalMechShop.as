@@ -30,7 +30,7 @@ public class LocalMechShop {
             // Approximate yellow/red/blue tint of source previews, not a proven server color ID.
             row.mechColorID=i<3?6:i<6?8:3;
             for each(var card:Object in offer.cards){
-                // Exact Metal Booster L1 confirmed; remaining 126 visual families use L1 assumption.
+                // Exact Metal Booster L1 confirmed; remaining 128 visual families use L1 assumption.
                 var item:int=int(card.level1_candidates[0].id),r:Object=dm.itemsDB[item];
                 if(!r||r.isDeprecated||r.specialStatus!=card.visible_rarity||r.damageType!=card.visible_element||r.displayLevel!=1||r.grp!=card.graphic)return;
                 row[card.slot_inferred]=item;

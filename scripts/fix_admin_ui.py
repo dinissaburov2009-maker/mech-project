@@ -17,7 +17,7 @@ shop_end = src.index('            if (!pool.length)', shop_start)
 src = src[:shop_start] + '            var pool:Array=OfflineCatalog.boxPool(free||unclaimed);\n' + src[shop_end:]
 # Choose rarity first using documented local estimate, then uniform ID.
 src = once(src, 'var itemID:int=pool[int(Math.random()*pool.length)];',
-    'var itemID:int=earnedCampaign?int(earnedCampaign[j]):savedCards?int(savedCards[j]):OfflineCatalog.boxPick(free||unclaimed,id==5,Math.random(),Math.random());')
+    'var itemID:int=earnedCampaign?int(earnedCampaign[j]):savedCards?int(savedCards[j]):timedFortune?OfflineCatalog.campaignFortunePick(Math.random(),Math.random()):OfflineCatalog.boxPick(free||unclaimed,id==5,Math.random(),Math.random());')
 # Extend only the APK's existing atomic native unclaimed-box transaction.
 # Predetermined cards are queued with the season close (no claim reroll).
 src = once(src, 'else if (unclaimed && id==1000) {}', 'else if (unclaimed && (id==1000||LocalArenaSeason.isRewardID(id)||LocalCampaignLoot.claimable(data,id))) {}')
@@ -253,7 +253,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     assert [(r["premiumPackageID"],r["durationHours"],r["tokens"]) for r in premium]==[(1,720,1250),(2,168,300),(3,72,140),(4,24,50),(5,8,22)]
     Path(work + "/admin/LocalPremiumShop.as").write_text(Path("scripts/LocalPremiumShop.as").read_text(encoding="utf-8").replace("__PREMIUM_PACKAGES__",json.dumps(premium,separators=(",",":"))),encoding="utf-8")
     mech_observations=json.loads(Path("data/shop_mech_observations.json").read_text(encoding="utf-8"))["mechs"]
-    assert len(mech_observations)==9 and sum(len(r["cards"]) for r in mech_observations)==127
+    assert len(mech_observations)==9 and sum(len(r["cards"]) for r in mech_observations)==129
     Path(work + "/admin/LocalMechShop.as").write_text(Path("scripts/LocalMechShop.as").read_text(encoding="utf-8").replace("__OBSERVED_MECH_SHOP__",json.dumps(mech_observations,separators=(",",":"))),encoding="utf-8")
     localRules=json.loads(Path("data/local_arena_economy.json").read_text(encoding="utf-8"))
     assert 0<localRules["daily_win_coins"]<=100 and 0<localRules["daily_win_limit"]<=10

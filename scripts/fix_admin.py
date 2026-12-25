@@ -268,6 +268,17 @@ public class MechAdmin extends Sprite {
             boxDisk.flush();
         } catch(e:Error) { trace("Old box stock mirror",e.message); }
     }
+    // Native timed-box UI derives its exact threshold from the Arena skill,
+    // not from a guessed fixed interval. The local counter is durable with
+    // stock; only successful free claims can move it.
+    private static function fortuneThreshold(dm:Object):int {
+        var m:Object=dm.playerSkillsManager;
+        if(!m)return 0;
+        var skill:int=m.getSkillIDByType("fortuneBox");
+        if(skill<0||m.getSkillLevel(dm.player1PlayerID,skill)<=0)return 0;
+        var n:Number=m.getSkillCurrentLevelBonus(dm.player1PlayerID,skill);
+        return isFinite(n)&&n>=1&&n<=1000&&n==Math.floor(n)?int(n):0;
+    }
     private static function stock(dm:Object):void {
         if (!boxDisk) boxDisk=SharedObject.getLocal("mechOfflineBoxes1");
         var root:Object=dm.guestSharedObject.data;
@@ -289,6 +300,10 @@ public class MechAdmin extends Sprite {
         }
         if (d.count>=BOX_LIMIT) d.next=now+period;
         dm.myProfile.freeItemBoxes=d.count;
+        var threshold:int=fortuneThreshold(dm),fortune:Number=Number(d.fortuneCount);
+        if(!isFinite(fortune)||fortune<0||fortune>1000||Math.floor(fortune)!=fortune)fortune=0;
+        d.fortuneCount=int(fortune);
+        dm.myProfile.fortuneBoxFreeBoxCount=threshold>0?Math.min(threshold,d.fortuneCount):0;
         dm.myProfile.gotFreeItemBox=dm.currentTime+d.next-now-period;
         d.bought=dm.myProfile.itemBoxesBought_guest;
         dm.generalSettings.showUnclaimedTimedItemBoxes=1;
@@ -332,7 +347,10 @@ public class MechAdmin extends Sprite {
             if (free && d.count<1) throw new Error("No free box yet");
             if (unclaimed && prof.getFreePackageAmount(1000)<1) throw Error("No unclaimed MIX box");
             if (!free && !unclaimed && (cost<=0 || prof.tokens<cost)) throw new Error("Not enough tokens");
+            var threshold:int=free?fortuneThreshold(data):0;
+            var timedFortune:Boolean=free&&threshold>0&&int(d.fortuneCount)>=threshold;
             var num:int=id==5 ? 5 : 1;
+            if(timedFortune)num=2;
             var limit:Object=prof.inventorySizeState;
             if (limit && limit.maxSize>0 && !limit.isInGracePeriod() &&
                 data.getNumOfInventoryItemsForInventorySize()+num>limit.maxSize) throw new Error("Inventory full");
@@ -345,7 +363,7 @@ public class MechAdmin extends Sprite {
             var player:Object=data.myPlayerData;
             var length:int=player.items.length, counter:uint=player.playerItemIDCounter;
             var oldNew:int=prof.newItemsPurchased.length;
-            var before:Array=[prof.tokens,prof.tokens_bonus,prof.tokens_supporter,d.count,d.bought,prof.itemBoxesBought_guest];
+            var before:Array=[prof.tokens,prof.tokens_bonus,prof.tokens_supporter,d.count,d.bought,prof.itemBoxesBought_guest,d.fortuneCount,prof.fortuneBoxFreeBoxCount];
             var cards:Array=[], ids:Array=[], packages:Array=prof.freePackages.concat();
             try {
                 for(var j:int=0;j<num;j++) {
@@ -353,7 +371,11 @@ public class MechAdmin extends Sprite {
                     var added:uint=data.addPlayerItemDataToInventory(data.player1PlayerID,itemID,0,0,0,0);
                     cards.push(itemID); ids.push(added);
                 }
-                if (free) { d.count--; prof.freeItemBoxes=d.count; }
+                if (free) {
+                    d.count--; prof.freeItemBoxes=d.count;
+                    if(threshold>0)d.fortuneCount=timedFortune?0:Math.min(threshold,int(d.fortuneCount)+1);
+                    prof.fortuneBoxFreeBoxCount=threshold>0?int(d.fortuneCount):0;
+                }
                 else if (unclaimed) {
                     for(var k:int=0;k<prof.freePackages.length;k++)if(int(prof.freePackages[k])==1000){prof.freePackages.splice(k,1);break;}
                 }
@@ -363,6 +385,7 @@ public class MechAdmin extends Sprite {
                    data.guestSharedObject.data.profile.tokens!=prof.tokens ||
                    data.guestSharedObject.data.profile.freePackages!=prof.getFreePackagesString() ||
                    data.guestSharedObject.data.profile.itemBoxesBought!=prof.itemBoxesBought_guest ||
+                   data.guestSharedObject.data.mechBoxState.fortuneCount!=d.fortuneCount ||
                    data.guestSharedObject.data.items.length!=player.items.length)
                     throw Error("Box guest transaction unavailable");
                 mirrorBoxStock(d);
@@ -371,6 +394,7 @@ public class MechAdmin extends Sprite {
                 prof.newItemsPurchased.length=oldNew;prof.freePackages=packages;
                 prof.tokens=before[0]; prof.tokens_bonus=before[1]; prof.tokens_supporter=before[2];
                 prof.freeItemBoxes=d.count=before[3]; d.bought=before[4]; prof.itemBoxesBought_guest=before[5];
+                d.fortuneCount=before[6];prof.fortuneBoxFreeBoxCount=before[7];
                 saveLocal(data,"shop-rollback");
                 mirrorBoxStock(d);
                 throw failure;
@@ -378,6 +402,7 @@ public class MechAdmin extends Sprite {
             quests(null);
             var screenClass:Object=getDefinitionByName(PKG+"BMScreensManager");
             screens.addScreen(screenClass.SCR_ITEM_CARDS);
+            if(timedFortune)Object(getDefinitionByName(PKG+"shop.BMShopManager")).gi().setNextTimedBoxToBeFortuneBox();
             screens.screenItemCards.refreshScreen(cards,ids,id);
             owner.refresh();
         } catch(e:Error) {

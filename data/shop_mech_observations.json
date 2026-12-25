@@ -1997,6 +1997,36 @@
             }
           ],
           "level_verified": false
+        },
+        {
+          "index": 14,
+          "visible_rarity": 2,
+          "visible_element": 3,
+          "graphic": "module_resistanceElectric3",
+          "match_score": 0.807,
+          "slot_inferred": "module4",
+          "level1_candidates": [
+            {
+              "name": "Energy Protector",
+              "id": 13131
+            }
+          ],
+          "level_verified": false
+        },
+        {
+          "index": 15,
+          "visible_rarity": 2,
+          "visible_element": 2,
+          "graphic": "module_heat12",
+          "match_score": 0.893,
+          "slot_inferred": "module5",
+          "level1_candidates": [
+            {
+              "name": "Heat Capsule Unit",
+              "id": 12561
+            }
+          ],
+          "level_verified": false
         }
       ]
     }

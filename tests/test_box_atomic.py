@@ -13,3 +13,12 @@ assert 'boxDisk.flush()' not in buy
 print('Box stock, inventory, currency and paid counter share one guest transaction; legacy mirror after commit.')
 
 assert "screens.screenItemCards.refreshScreen(cards,ids,id);" in buy and "free ? 1 : id" not in buy
+
+# Native timed Fortune skill threshold and atomic free-only progress.
+assert 'getSkillIDByType("fortuneBox")' in s and 'getSkillCurrentLevelBonus' in s
+assert 'dm.myProfile.fortuneBoxFreeBoxCount=threshold>0?Math.min(threshold,d.fortuneCount):0' in stock
+assert 'var timedFortune:Boolean=free&&threshold>0&&int(d.fortuneCount)>=threshold;' in buy
+assert 'if(timedFortune)num=2' in buy and 'd.fortuneCount=timedFortune?0:Math.min(threshold,int(d.fortuneCount)+1)' in buy
+assert 'data.guestSharedObject.data.mechBoxState.fortuneCount!=d.fortuneCount' in buy and 'd.fortuneCount=before[6];prof.fortuneBoxFreeBoxCount=before[7]' in buy
+assert 'setNextTimedBoxToBeFortuneBox()' in buy and 'timedFortune?OfflineCatalog.campaignFortunePick' in Path('scripts/fix_admin_ui.py').read_text()
+print('Timed Fortune: native skill threshold, free-only atomic progress/reset, two cards, original visual flag.')
