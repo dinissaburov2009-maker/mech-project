@@ -176,6 +176,25 @@
             LocalArena.enter(sm.screenMultiPlayerLadder);
             say("Локальный формат топ-рангов: "+next+" VS "+next);
         }),515,300);
+        var presets:Array=[25,15,5,1];
+        for(var iRank:int=0;iRank<presets.length;iRank++)
+            put(rankButton(int(presets[iRank])),20+iRank*111,362);
+        put(btn("Ранг лучше",146,40,0x23588C,function():void{changeLocalRank(-1);}),472,362);
+        put(btn("Ранг ниже",146,40,0x23588C,function():void{changeLocalRank(1);}),627,362);
+    }
+    private function rankButton(rank:int):Sprite {
+        return btn("Ранг "+rank,104,40,0x23588C,function():void{setLocalRank(rank);});
+    }
+    private function changeLocalRank(delta:int):void {
+        var dm:Object=manager("BMDataManager");
+        if(LocalArenaMatch.active)throw Error("Сначала закончи бой.");
+        setLocalRank(Math.max(1,Math.min(25,LocalArena.localRank(dm)+delta)));
+    }
+    private function setLocalRank(rank:int):void {
+        var dm:Object=manager("BMDataManager"),sm:Object=manager("BMScreensManager"),C:Object=getDefinitionByName(PKG+"BMScreensManager");
+        if(!LocalArena.setLocalRank(dm,rank))throw Error("Ранг недоступен. Закончи бой или открой арену.");
+        if(sm.isScreenOpened(C.SCR_MULTIPLAYER_LADDER))LocalArena.enter(sm.screenMultiPlayerLadder);
+        say("Локальный ранг: "+rank+". Без наград и изменения инвентаря.");
     }
     private function profile():Object { return manager("BMDataManager").myProfile; }
     private function addButton(key:String,v:Number):Sprite {

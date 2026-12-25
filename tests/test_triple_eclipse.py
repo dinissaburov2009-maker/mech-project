@@ -45,7 +45,8 @@ assert 'selectedMech(dm,mechNo,"Local mirror",true)' in ghost
 assert 'if(mirror && TripleEclipse.isCustom(id))' in ghost
 assert 'id=TripleEclipse.localMirrorSubstitute(dm,id)' in ghost
 assert '(!OfflineCatalog.imported(id) && !OfflineCatalog.nativeItem(id))' in ghost
-assert 'weight>dm.weightMax' in ghost and 'LocalArenaGhost.localMirror(dm,slot)' in match and 'choose(dm,1)' in match
+assert 'weight>dm.weightMax' in ghost and 'LocalArenaBots.choose(dm,slot' in match and 'choose(dm,1)' in match
+assert '!OfflineCatalog.imported(id)' in Path('scripts/LocalArenaBots.as').read_text()
 assert 'LocalArenaGhost.validate(dm,JSON.stringify(ghost))' in match
 src=t.generate()
 assert json.loads(re.search(r'MIRROR_IDS:Array=(.*?);',src).group(1))==mirror

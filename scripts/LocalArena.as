@@ -151,6 +151,27 @@ public class LocalArena {
         if(dm.guestSharedObject.flush()!="flushed")throw Error("Arena storage unavailable");
         return true;
     }
+    // Explicit ADMIN-only local rank jump. No win, reward, streak or inventory
+    // changes; both display baselines are synchronized so no fake win ceremony.
+    public static function localRank(dm:Object):int {return dm.getLadderRankByProgress(getState(dm).progress);}
+    public static function setLocalRank(dm:Object,rank:int):Boolean {
+        if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||LocalArenaMatch.active||screens().isBattleOpened()||rank<1||rank>25)return false;
+        if(!(dm.rankPerLadderProgressList is Array)||dm.rankPerLadderProgressList.length!=126)return false;
+        var target:uint=dm.getLadderProgressBaseByRank(rank);
+        if(target<1||target>125||dm.getLadderRankByProgress(target)!=rank)return false;
+        var s:Object=getState(dm),p:Object=dm.myProfile;
+        var old:int=s.progress, before:Number=p.ladderProgress, last:Number=p.lastLadderProgress;
+        s.progress=target;p.ladderProgress=target;p.lastLadderProgress=target;
+        try {
+            if(dm.guestSharedObject.flush()!="flushed")throw Error("Arena rank storage unavailable");
+            return true;
+        }catch(e:Error){
+            s.progress=old;p.ladderProgress=before;p.lastLadderProgress=last;
+            try{dm.guestSharedObject.flush();}catch(rollback:Error){}
+            throw e;
+        }
+        return false;
+    }
     public static function teamForRank(dm:Object,progress:int):int {
         var rank:int=dm.getLadderRankByProgress(progress);
         var transition:int=dm.get1v1to2v2TransitionRank();
@@ -258,7 +279,11 @@ public class LocalArena {
             if(dm.runAsMobile){
                 sm.createMultipleTextsBitmap("menuMultiPlayerLadder_txtPlayersInLobby",[screen.txtPlayersInLobby],"",screen);
             }
-            try {screen.mcLadderRankDisplay.addRank();}catch(rankError:Error) {hide(screen,"mcLadderRankDisplay");}
+            try {
+                screen.mcLadderRankDisplay.addRank();
+                // Original authored star stripe slides out from the rank badge.
+                screen.mcLadderRankDisplay.showRankInfo();
+            }catch(rankError:Error) {status="arena rank display "+rankError.message;}
             status="native rank "+dm.getLadderRankByProgress(state.progress)+" / 126";
         } catch(e:Error) { status="arena enter "+e.message; }
     }

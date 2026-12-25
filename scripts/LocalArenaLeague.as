@@ -25,7 +25,7 @@ public class LocalArenaLeague {
         }
     }
     private static function applyResult(s:Object,opponent:String,playerWon:Boolean):void {
-        var match:Array=/^BOT: ([A-Za-z]+) \d+$/.exec(opponent);
+        var match:Array=/^BOT: ([A-Za-z]+)(?: \d+)?$/.exec(opponent);
         if(!match || NAMES.indexOf(match[1])<0)return;
         var r:Object=s.rivals.rows[match[1]];
         if(playerWon){r.losses++;r.progress=bound(r.progress-1);}

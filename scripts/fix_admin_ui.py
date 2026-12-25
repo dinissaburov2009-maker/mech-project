@@ -128,6 +128,9 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalArenaOrder.as").write_text(Path("scripts/LocalArenaOrder.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaGhost.as").write_text(Path("scripts/LocalArenaGhost.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaMatch.as").write_text(Path("scripts/LocalArenaMatch.as").read_text(encoding="utf-8"),encoding="utf-8")
+    from offline_arena_bots import generate as generate_arena_bots
+    Path(work + "/admin/LocalArenaBotData.as").write_text(generate_arena_bots(),encoding="utf-8")
+    Path(work + "/admin/LocalArenaBots.as").write_text(Path("scripts/LocalArenaBots.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaGhostPanel.as").write_text(Path("scripts/LocalArenaGhostPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaLeague.as").write_text(Path("scripts/LocalArenaLeague.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalBattleRecovery.as").write_text(Path("scripts/LocalBattleRecovery.as").read_text(encoding="utf-8"),encoding="utf-8")
@@ -259,7 +262,16 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     start,end,header,code,rest=method('BMScreenTransitionsManager','multiplayerLadderClicked')
     if len(code)!=145 or names[16358][2]!='openMultiplayerLadderSub':
         raise ValueError('Arena transition anchor changed')
-    replace_method(start,end,header,bytes.fromhex('d030d02768d17fd02768c37fd04f')+game.enc(16358)+b'\x00\x47',rest)
+    # Keep the original local skipBlackScreen parameter and button transition
+    # machinery, but never switch servers or enter multiplayer chat.
+    replace_method(start,end,header,bytes.fromhex('d030d02768d17fd0d168c27fd02768c37fd02cc5d9024fd67f0147'),rest)
+    start,end,header,code,rest=method('BMScreenTransitionsManager','openMultiplayerLadder')
+    assert len(code)==185 and rest==b'\x00'
+    # Native no-offer branch only (the original starter-pack alternate is not local).
+    tail=bytes.fromhex('d066c27f120e0000d04fe67f00d02768c27f10140000d02668c17fd05dbb01d066e67f4abb010168c87f')
+    assert code.endswith(tail+b'\x47')
+    already_open=bytes.fromhex('60862b602566dc9201469a3f01')
+    replace_method(start,end,header,b'\xd0\x30'+already_open+game.jump(len(tail),0x11)+tail+b'\x47',rest)
     # The native screen has already initialized its artwork and handlers. Its
     # refresh path asks missing online-only managers before reaching the end.
     # Initialize only the local state and hide unavailable online controls.

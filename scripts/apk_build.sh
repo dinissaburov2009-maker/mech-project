@@ -105,8 +105,10 @@ python3 tests/test_arena_local.py out/patched.swf
 python3 tests/test_arena_combat.py out/patched.swf
 python3 tests/test_arena_team.py out/patched.swf
 python3 tests/test_arena_ui.py out/patched.swf
+python3 tests/test_arena_bots.py out/patched.swf
 python3 tests/test_daily_login.py
 python3 tests/test_arena_economy.py out/patched.swf
+python3 tests/test_arena_rank_admin.py out/patched.swf
 python3 tests/test_arena_rewards.py out/patched.swf
 python3 tests/test_local_league.py
 python3 tests/test_raid_practice.py out/patched.swf

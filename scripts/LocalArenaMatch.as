@@ -57,6 +57,7 @@ public class LocalArenaMatch {
     private static var prepared:Boolean;
     private static var closing:Boolean;
     private static var coinAward:uint;
+    private static var rankBefore:uint=1;
     private static var goldAward:uint, xpAward:uint, mixAward:uint;
     private static var visualReward:Object;
     private static var renderingReward:Boolean=false;
@@ -424,20 +425,7 @@ public class LocalArenaMatch {
         return 1;
     }
     private static function choose(dm:Object,slot:int=1):Array {
-        var rating:Number=Math.max(1,Math.min(150,dm.myPlayerData.getMechPowerRating(slot,true)));
-        for(var i:int=0;i<8;i++) {
-            var p:Array=OfflineOpponents.make(dm,Math.max(1,rating-i)),weight:Number=0,weapon:Boolean=false;
-            if(!p) continue;
-            for each(var part:Array in p) {
-                weight+=dm.itemsDB[part[0]].weight;
-                if(part[1]=="sideWeapon"||part[1]=="topWeapon") weapon=true;
-            }
-            if(weapon && weight<=dm.weightMax) return p;
-        }
-        // A safe local fallback is the user's own consenting test-built gear,
-        // not an arbitrary copied online player. All IDs and weight validated.
-        var ghost:Object=LocalArenaGhost.localMirror(dm,slot);
-        return ghostParts(ghost);
+        return LocalArenaBots.choose(dm,slot,uint(state.sequence)+1,int(state.progress));
     }
     private static function ghostParts(ghost:Object):Array {
         var result:Array=[];
@@ -509,7 +497,7 @@ public class LocalArenaMatch {
             }
             id=LocalArena.reserve(state);if(!id) throw Error("A local match is already pending");
             saved=capture(dm.myProfile);
-            botName=ranked?"BOT: "+["Raven","Atlas","Copper","Echo","Nova","Valkyrie","Circuit","Granite"][id%8]+" "+id:raidPractice?"RAID BOT: Captured 1":"GHOST: "+ghostNick;
+            botName=ranked?LocalArenaBots.botName(id):raidPractice?"RAID BOT: Captured 1":"GHOST: "+ghostNick;
             phase="search";status="arena searching "+id;
             flush(dm);
             pending=screen;
@@ -639,6 +627,7 @@ public class LocalArenaMatch {
         restore(dm.myProfile);
         var p:Object=dm.myProfile,root:Object=dm.guestSharedObject.data;
         var snapshot:Object=JSON.parse(JSON.stringify(state)), before:Object=capture(p);
+        rankBefore=uint(snapshot.progress);
         var packages:Array=p.freePackages.concat(), priorProgress:Number=p.ladderProgress, priorLast:Number=p.lastLadderProgress;
         try {
         if(ranked&&!transitionPractice) {
@@ -678,7 +667,7 @@ public class LocalArenaMatch {
             }
         }
 
-        dm.myProfile.lastLadderProgress=dm.myProfile.ladderProgress;
+        dm.myProfile.lastLadderProgress=rankBefore;
         dm.myProfile.ladderProgress=state.progress;
         LocalArenaEconomy.sync(dm);
         dm.saveGuestData("local arena result");
@@ -710,6 +699,7 @@ public class LocalArenaMatch {
         screen.finishBattleVSComputerSuccess(0,0,0,0,null,state.progress,null);
         restore(dm.myProfile);
         dm.myProfile.ladderProgress=state.progress;
+        dm.myProfile.lastLadderProgress=rankBefore;
         LocalArenaEconomy.sync(dm);
         dm.saveGuestData("local arena native result");flush(dm);
         decorateResult();setTimeout(decorateResult,600);setTimeout(decorateResult,1800);setTimeout(restoreNativeContinue,3500);setTimeout(restoreNativeContinue,8000);
@@ -766,8 +756,25 @@ public class LocalArenaMatch {
     public static function continueResult(screen:Object):Boolean {
         if(phase!="settled")return false;
         if(closing)return true;closing=true;
-        try {screens().screenBattle.closeScreen();if(screen && screen.parent)screen.removeMe();}
-        catch(e:Error) {closing=false;status="arena continue "+e.message;}
+        var sm:Object=screens(),C:Object=getDefinitionByName(PKG+"BMScreensManager");
+        try {
+            // Exactly the stock PvP victory/defeat ceremony. Its own OK
+            // button closes the battle; never change rank or award again.
+            if(rankedResult && rankBefore!=state.progress && sm.isBattleOpened()) {
+                var p:Object=data().myProfile;
+                p.lastLadderProgress=rankBefore;p.ladderProgress=state.progress;
+                sm.addScreen(C.SCR_LADDER_STATUS);
+                sm.screenLadderStatus.refreshScreen();
+                if(screen && screen.parent)screen.removeMe();
+                return true;
+            }
+            sm.screenBattle.closeScreen();if(screen && screen.parent)screen.removeMe();
+        }catch(e:Error) {
+            status="arena rank ceremony "+e.message;
+            try{if(sm.isScreenOpened(C.SCR_LADDER_STATUS))sm.removeScreen(C.SCR_LADDER_STATUS);
+                sm.screenBattle.closeScreen();if(screen&&screen.parent)screen.removeMe();}
+            catch(closeError:Error){closing=false;status="arena continue "+closeError.message;}
+        }
         return true;
     }
     public static function surrender():void { if(phase=="battle")finishState("playerQuit"); }
