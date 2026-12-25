@@ -65,13 +65,13 @@
 
     private function draw():void {
         while (body.numChildren) body.removeChildAt(0);
-        var names:Array=["Предметы","Ресурсы","Что не работает"];
-        for (var i:int=0;i<3;i++) put(tabButton(i,names[i]),10+i*178,8);
+        var names:Array=["Предметы","Ресурсы","Монеты арены","Статус"];
+        for (var i:int=0;i<4;i++) put(tabButton(i,names[i]),10+i*163,8);
         put(btn("Закрыть ✕",110,36,0x7A2E2E,function():void { panel.visible=false; if (panel.parent) panel.parent.removeChild(panel); }),680,8);
-        if (tab==0) items(); else if (tab==1) resources(); else statuses();
+        if (tab==0) items(); else if (tab==1) resources(); else if (tab==2) arenaCoins(); else statuses();
     }
     private function tabButton(i:int,s:String):Sprite {
-        return btn(s,170,36,tab==i?0x2F6FED:0x222B36,function():void { tab=i; draw(); });
+        return btn(s,155,36,tab==i?0x2F6FED:0x222B36,function():void { tab=i; draw(); });
     }
     private function rarity(d:Object):int {
         var r:int=d.specialStatusForDisplay;
@@ -181,6 +181,27 @@
             put(rankButton(int(presets[iRank])),20+iRank*111,362);
         put(btn("Ранг лучше",146,40,0x23588C,function():void{changeLocalRank(-1);}),472,362);
         put(btn("Ранг ниже",146,40,0x23588C,function():void{changeLocalRank(1);}),627,362);
+    }
+    private function arenaCoins():void {
+        var dm:Object=manager("BMDataManager"),balance:Number=LocalArenaEconomy.adminBalance(dm);
+        put(label("МОНЕТЫ МАГАЗИНА АРЕНЫ",0,0,760,18,0xFFD166),20,60);
+        put(label("Баланс: "+(isFinite(balance)?String(balance):"недоступно"),0,0,760,24,0xFFFFFF),20,104);
+        put(label("Добавить",0,0,120,16,0x8BE9A8),20,169);
+        put(label("Убрать",0,0,120,16,0xFF6B6B),20,251);
+        var amounts:Array=[10,100,1000,10000];
+        for(var i:int=0;i<amounts.length;i++){
+            put(arenaCoinButton(int(amounts[i])),140+i*158,150);
+            put(arenaCoinButton(-int(amounts[i])),140+i*158,232);
+        }
+        put(label("Только локальный баланс. Ранг, победы и перки не меняются.",0,0,760,14),20,334);
+        put(label("Если магазин открыт, закрой его и открой снова.",0,0,760,14),20,365);
+    }
+    private function arenaCoinButton(delta:int):Sprite {
+        return btn((delta>0?"+":"")+delta,150,44,delta>0?0x1F8A5B:0x7A2E2E,function():void{
+            var total:uint=LocalArenaEconomy.adjustAdminCoins(manager("BMDataManager"),delta);
+            draw();
+            say("Сохранено: "+total+" монет арены.");
+        });
     }
     private function rankButton(rank:int):Sprite {
         return btn("Ранг "+rank,104,40,0x23588C,function():void{setLocalRank(rank);});
