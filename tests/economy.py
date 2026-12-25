@@ -99,13 +99,48 @@ screen = dict(setBattleCredits=set_energy, removeMe=lambda:None, storyID=0,
               notEnoughBattleCredits=lambda:events.append('denied'))
 player = dict(battleCredits=FULL,tokens=19,getCurrentMissionProgress=lambda story:progress)
 dm = dict(myProfile=player,lastBattleCreditAddon=0,battleCreditsManager=screen,
+          player1PlayerID=1,LOCAL_PLAYER_ID=1,
           battleCreditsFillTokensCost=game.REFILL_PRICE,saveGuestData=lambda reason:events.append('save'),
           singlePlayerM={'shouldUserBeExposedToBattleCredits':lambda:unlocked})
-scope = dict(dataM=dm,MechAdmin=dict(campaignValue=lookup),BMSinglePlayerManager=dict(MAP_PROGRESS_COMPLETE='v',MAP_PROGRESS_IN_PROGRESS='c'))
+team_calls=[]
+def local_base(op, owner):
+    # Model only the emitted AS3 dispatch boundary. Actual 2v2/3v3
+    # transaction belongs to LocalCampaignTeam and is verified separately.
+    assert op in (73,74,75)
+    assert owner is (screen if op==73 else dm)
+    team_calls.append(op)
+scope = dict(dataM=dm,MechAdmin=dict(campaignValue=lookup,localBase=local_base),BMSinglePlayerManager=dict(MAP_PROGRESS_COMPLETE='v',MAP_PROGRESS_IN_PROGRESS='c'))
 tick = code('BMBattleCreditsManager','battleCreditsTimerHandler')
 refill = code('BMScreenFillBattleCredits','onRefillButtonHit')
 entry = code('BMScreenMissionWorldMap','enterMission')
-entry = entry[89:entry.index(bytes.fromhex('60 85 2b 66 ab 36'),89)]
+# The production 2v2/3v3 guest branch prepends bytecode to this method.
+# Locate the exact native 1v1 fuel guard by its receiver/call, not its old
+# absolute offset; exercise both real routing and unchanged debit instructions.
+enc=game.enc
+admin,=[i for i,v in names.items() if v[2]=='MechAdmin']
+for i,n in ((5509,'dataM'),(6907,'singlePlayerM'),(1199,'shouldUserBeExposedToBattleCredits'),(410,'storyID'),(6946,'player1PlayerID'),(7187,'LOCAL_PLAYER_ID')):
+    assert names[i][2]==n
+read=lambda i:b'\x66'+enc(i)
+num=lambda n:b'\x25'+enc(n)
+manager=b'\x60'+enc(5509)
+handled=b'\x60'+enc(admin)+num(73)+b'\xd0\x4f'+enc(admin+2)+b'\x02\x47'
+second=b'\xd0'+read(410)+num(3)+game.jump(len(handled),0x14)
+stories=b'\xd0'+read(410)+num(1)+game.jump(len(second),0x13)+second+handled
+prefix=b'\xd0\x30'+manager+read(6946)+manager+read(7187)+game.jump(len(stories),0x14)+stories
+assert entry.startswith(prefix)
+fuel_start=manager+read(6907)+b'\x46'+enc(1199)+b'\x00'
+assert entry.count(fuel_start)==1
+first=entry.index(fuel_start); last=entry.index(bytes.fromhex('60 85 2b 66 ab 36'),first)
+assert first>len(prefix) and last>first
+entry=prefix+entry[first:last]
+# In a team story the actual transaction is delegated once, before the
+# ordinary 1v1 guard. Ensure the emitted route does not double-debit fuel.
+for story in (1,3):
+    screen['storyID']=story
+    run(entry)
+    assert player['battleCredits']==FULL
+assert team_calls==[73,73]
+screen['storyID']=0
 run(tick)
 assert dm['lastBattleCreditAddon']==clock
 unlocked = False
@@ -169,8 +204,10 @@ assert (player['level'],player['totalGoldGained'],player['totalXPGained'])==(4,1
 stored = {}
 scopes = {1:{4:player}}
 dm['guestSharedObject'] = {'data':{'profile':stored}}
-player.update(currentMissionSlot=5, currentStoryID=0, missionsCompleted=7, mission_xp=15,
-              mapProgressHard=['v'],mapProgressInsane=['c'])
+story_maps={'mapProgressHard':['v'],'mapProgressInsane':['c'],
+            'mapProgress1Normal':['v','c'],'mapProgress1Hard':['v','r'],'mapProgress1Insane':['c'],
+            'mapProgress3Normal':['v'],'mapProgress3Hard':['r'],'mapProgress3Insane':[]}
+player.update(currentMissionSlot=5, currentStoryID=0, missionsCompleted=7, mission_xp=15, **story_maps)
 run(extension('saveGuestData',1464),{0:dm})
 for progress in ['c','v']:
     restored = dict(XP=510,tokens=25,missionID=6,
@@ -181,6 +218,7 @@ for progress in ['c','v']:
     run(extension('loadSharedObjectGuestData',1017),{0:dm,2:restored,3:stored})
     assert restored['missionID']==(6 if progress=='c' else 0)
     assert restored['mode']==restored['mission_mode']==2 and restored['slot']==5
-    assert restored['mapProgressHard']==['v'] and restored['mapProgressInsane']==['c']
+    assert all(restored[key]==value for key,value in story_maps.items())
     assert restored['missionsCompleted']==7 and restored['mission_xp']==15
-print('OK: entry, rewards, replay, energy, refill, levels, mode and save round trip')
+assert team_calls==[73,73,74,75,75]
+print('OK: native story routing, entry, rewards, replay, energy, refill, levels, all story maps and save round trip')
