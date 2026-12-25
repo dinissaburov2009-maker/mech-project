@@ -36,7 +36,7 @@ Passed all original shop/factory pools and recipe checks.
 ADMIN tier counts: Counter({3: 217, 4: 206, 10: 206, 2: 138, 1: 72, 0: 39})
 Passed all original record, graphics, chains and stable-ID checks.
 == scripts/fix_admin_ui.py
-номер на экране: v66
+номер на экране: v72
 Stage17.1: missions 1458 min-only 7 box 21600
 Original loot pools: 111 free; 355 premium; factory [39, 111, 39, 39, 14, 14, 11, 39, 72, 210, 27, 24, 21, 39, 4, 138, 45, 59, 34, 355]
 Original ItemCache: 25261 active levels; 878 ADMIN variants; 924 remapped IDs
@@ -47,10 +47,10 @@ Original raid snapshot 467: day5 tier3, map6x7, one exact active 773kg practice 
         if(!callback || (dm.battleType!="mission" && !(dm.battleType=="regular" && LocalArenaMatch.active)) || dm.player1PlayerID!=dm.LOCAL_PLAYER_ID ||
             ^
 
-/home/runner/work/mech-project/mech-project/flex/admin.swf (756763 bytes)
+/home/runner/work/mech-project/mech-project/flex/admin.swf (765153 bytes)
 LocalHangar: buttons + local mech order
 LocalQuests: load + claim
-LocalShop: stock + catalog + paid + free
+LocalShop: stock + catalog + paid + free + atomic MIX claim
 ORIGINAL MOBILE comparator: native graphics/quality bytecode preserved
 LocalBase: menu + 7 actions
 база и админка вшиты: 1
@@ -84,17 +84,22 @@ Local campaign generator hook, captured power bounds, validation and legacy fall
 Native VS sequence retained; local mission continuation and real-tutorial reward gate verified.
 Local Arena original rank table, guest-only native combat/result dispatch and ghost validation verified.
 Native VS shadow search, offline-only cancel guard, native reward row and rank animation verified.
-Native search timer begins only after visible open; exact unearned MIX/plus omitted, Replay visibly unavailable.
-Ranked-only original coin prize/title; zero campaign rewards, no duplicate currency award.
+Native search timer begins only after visible open; MIX/plus only for earned daily win eligibility, Replay visibly unavailable.
+Ranked-only native earned reward presentation; no duplicate currency award.
 Local-only direct native Back hit-test, cleanup, duplicate guard and production visible delay verified.
 Original localized Arena/VS/result text, actual local winning wall, compact build marker verified.
 Arena combat: 4 exact native training bypasses, original fallback branches, native regular map argument and idempotent loss route verified.
+Native rank bootstrap: exact complete captured ladder table, native derived rank/stars and mode thresholds loaded.
+Arena 1v1/2v2/3v3: captured rank rules and native warning, validated staged team rosters, original Ready and pick timer, unchanged switch/spawn/all-team elimination and one settlement verified.
+Original Arena controls, inactive stock TV/art, guarded six-slot save, 2-of-3 native selection and battle tooltip verified.
 Original 21-slot login calendar, exact fixed item and transactional local claim verified.
 Native claim dispatch, exact 21-day description, hangar presentation and no LAB controls verified.
 24 original perk tables unchanged; local daily coin cap and native skill transaction guarded.
+Arena gold/XP/coin/MIX committed once with rank; native Mix claim=1000 and presentation-only popup guard verified.
 Local simulated rival records and saved ghost picker remain local, native item validation retained.
 Captured raid snapshot and isolated native practice dispatch, no live raid or server reward.
 Native difficulty tab touch routing, no modification to original selectTab or unlock condition.
+Gold shop: exact four captured rows, unchanged native gold tiles/info/confirmation, local-only dispatch, persistence/rollback and duplicate guard.
 Original clan cost/capacity, local transaction and validated private ghost roster; no server transition.
 Native campaign button resumes the saved map and records its original slot/mode before saving; no second fuel debit or map creation.
 Local boss map uses one existing native enemy tile only for captured boss missions, never mutates resumed maps.
@@ -120,8 +125,8 @@ I: Copying assets...
 I: Copying lib...
 I: Copying unknown files...
 пакет: air.com.supermechs.offline
-сборка: 66
-AIR asset cache uniqueappversionid: f26a941a-cb78-5400-812d-e07d9dcb8516
+сборка: 72
+AIR asset cache uniqueappversionid: 02263550-adac-5e22-960d-6d5976d7310e
 I: Using Apktool 3.0.3 on air.com.supermechs.superapp_7.628.4_7628004.3.apk with 4 threads
 I: Copying raw classes.dex...
 I: Copying raw classes2.dex...
@@ -143,11 +148,11 @@ Original non-ABC tags: 6880
 Original enemy-only item graphics: 113
 Original native libraries: 18
 Original window: {'renderMode': 'gpu', 'requestedDisplayResolution': 'high', 'content': 'bmmClientCC.swf', 'aspectRatio': 'landscape'} Offline window: {'renderMode': 'gpu', 'requestedDisplayResolution': 'high', 'content': 'bmmClientCC.swf', 'aspectRatio': 'landscape'}
-Verified compiled AIR cache uniqueappversionid: f26a941a-cb78-5400-812d-e07d9dcb8516
+Verified compiled AIR cache uniqueappversionid: 02263550-adac-5e22-960d-6d5976d7310e
 Offline APK has no Android INTERNET permission.
-package: name='air.com.supermechs.offline' versionCode='7628070' versionName='7.628.4-66' platformBuildVersionName='13' platformBuildVersionCode='33' compileSdkVersion='33' compileSdkVersionCodename='13'
+package: name='air.com.supermechs.offline' versionCode='7628076' versionName='7.628.4-72' platformBuildVersionName='13' platformBuildVersionCode='33' compileSdkVersion='33' compileSdkVersionCodename='13'
 launchable-activity: name='air.com.supermechs.superapp.AIRAppEntry'  label='Mechs Offline' icon=''
 native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
--rw-r--r-- 1 runner runner 120515646 Dec 25 10:15 /tmp/apkbuild/mechs-offline.apk
+-rw-r--r-- 1 runner runner 120515646 Dec 25 11:39 /tmp/apkbuild/mechs-offline.apk
 APK ГОТОВ
 apk_exit=0
