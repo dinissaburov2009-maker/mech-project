@@ -17,7 +17,7 @@ cont=match[match.index('public static function continueResult'):match.index('pub
 assert 'if(closing)return true;closing=true;' in cont and 'rankedResult && rankBefore!=state.progress && sm.isBattleOpened()' in cont
 assert 'p.lastLadderProgress=rankBefore;p.ladderProgress=state.progress' in cont
 assert cont.index('sm.addScreen(C.SCR_LADDER_STATUS)')<cont.index('sm.screenLadderStatus.refreshScreen()')<cont.index('screen.removeMe()')
-assert 'sm.screenBattle.closeScreen()' in cont
+assert 'closeSettledBattle(sm.screenBattle)' in cont
 assert 'dm.myProfile.lastLadderProgress=rankBefore;' in match
 
 def methods(path):

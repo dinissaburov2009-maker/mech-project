@@ -33,8 +33,10 @@ for tag,_,data in g.read_swf(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)[2]:
   r=g.Reader(abc,bodies[classes[cls][method][1]][0]);n=r.many(5)[-1];return abc[r.p:r.p+n]
  assert code('BMScreenTransitionsManager','multiplayerLadderClicked')==bytes.fromhex('d030d02768d17fd0d168c27fd02768c37fd02cc5d9024fd67f0147')
  assert code('BMScreenMultiPlayerLadder','refreshSpecialOffers')==b'\xd0\x30\x47'
- for cls,method,op in [('BMScreenMultiPlayerLadder','refreshScreen',22),('BMScreenMultiPlayerLadder','searchForBattleClicked',23),('BMScreenMultiPlayerLadder','leagueClicked',35),('BMScreenBattle','enableTopInterfaceButtons',25),('BMScreenBattle','surrenderSuccess',26)]:
+ for cls,method,op in [('BMScreenMultiPlayerLadder','refreshScreen',22),('BMScreenMultiPlayerLadder','searchForBattleClicked',23),('BMScreenMultiPlayerLadder','leagueClicked',35),('BMScreenBattle','enableTopInterfaceButtons',25)]:
   assert b'\x60'+g.enc(admin)+b'\x24'+bytes([op])+b'\xd0\x4f'+g.enc(admin+2)+b'\x02' in code(cls,method)
+ q,=[i for i,v in names.items() if v[2]=='localArenaSurrenderConfirmed']
+ assert code('BMScreenBattle','surrenderSuccess').startswith(b'\xd0\x30\x60'+g.enc(admin)+b'\xd0\x46'+g.enc(q)+b'\x01\x12\x01\x00\x00\x47')
  assert b'\x60'+g.enc(admin)+b'\x24\x18\xd0\xd1\x4f'+g.enc(admin+2)+b'\x03' in code('BMDataManager','createPlayerData')
  assert b'\x46'+g.enc(admin+9)+b'\x02' in code('BMScreenBattle','finishBattleVSComputerLocally')
  assert b'\x46'+g.enc(admin+10)+b'\x01' in code('BMDataManager','battle_afterBattleFunctions')

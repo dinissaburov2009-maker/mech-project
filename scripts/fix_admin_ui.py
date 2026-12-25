@@ -130,6 +130,7 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function localArenaBlockBonus():Boolean {return LocalArenaMatch.blockOfflineBonus();}
     public static function localArenaHidePveControls():void {LocalArenaMatch.hidePveControls();}
     public static function localArenaCloseSettled(screen:Object):Boolean {return LocalArenaMatch.closeSettledBattle(screen);}
+    public static function localArenaSurrenderConfirmed(screen:Object):Boolean {return LocalArenaMatch.surrenderConfirmed(screen);}
 
     public static function localArenaVisualReward(r:Object):Boolean {return LocalArenaMatch.isVisualReward(r);}
     public static function localCampaignMapAssetName(library:String,name:String):String {return LocalCampaignTeam.mapAssetName(library,name);}
@@ -557,7 +558,8 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     replace_method(start,end,header,code[:-1]+dispatch(25,0)+b'\x47',rest)
     start,end,header,code,rest=method('BMScreenBattle','surrenderSuccess')
     assert code.startswith(b'\xd0\x30')
-    replace_method(start,end,header,code[:2]+dispatch(26,0)+code[2:],rest)
+    guard=b'\x60'+game.enc(cls)+b'\xd0\x46'+game.enc(byname('localArenaSurrenderConfirmed'))+b'\x01'+game.jump(1,0x12)+b'\x47'
+    replace_method(start,end,header,code[:2]+guard+code[2:],rest)
     # AIR ships generalLibraryExt.swf in the APK. The mobile after-init
     # path instead tries an HTTP URL, unavailable in the offline package.
     # Use the original local pre-init asset chain, same path as generalLibrary.

@@ -691,7 +691,7 @@ public class LocalArenaMatch {
         if(kind=="quit"&&phase=="battle"&&sm.screenBattleInterfaceTop===screen)sm.screenBattle.quitClicked();
         else if(kind=="reward"&&phase=="settled"&&!closing&&sm.screenBattleResult===screen)continueResult(screen);
         else if(kind=="rank"&&phase=="settled"&&closing&&sm.screenLadderStatus===screen){
-            detachExitInput();screen.closeClicked();
+            detachExitInput();try{screen.closeClicked();}finally{if(phase=="settled"&&!closeTransitionStarted)closeSettledBattle(sm.screenBattle);}
         }
     }
     private static function deferExit(x:Number,y:Number):void {
@@ -749,7 +749,7 @@ public class LocalArenaMatch {
             catch(e:Error){status="Arena cleanup: "+e.message;sm.screenBlack.unBlockOpeningScreen();sm.screenConfirmation.displayCustomMessage("Battle rewards are saved. Reopen the game if the lobby does not return.");}
         };
         try {
-            sm.removeScreen("screenConfirmation");
+            if(sm.isScreenOpened(screenClass().SCR_CONFIRMATION))sm.removeScreen(screenClass().SCR_CONFIRMATION);
             if(!sm.screenBlack.isActive())sm.screenBlack.activateBlackScreen(clean,true,true,null,0);
             else {sm.screenBlack.unBlockOpeningScreen();setTimeout(clean,1);}
             setTimeout(function():void{if(!called&&phase=="settled"&&id==match){sm.screenBlack.unBlockOpeningScreen();clean();}},12000);
@@ -934,16 +934,30 @@ public class LocalArenaMatch {
                 },8000);
                 return true;
             }
-            sm.screenBattle.closeScreen();if(screen && screen.parent)screen.removeMe();
+            closeSettledBattle(sm.screenBattle);if(screen && screen.parent)screen.removeMe();
         }catch(e:Error) {
             status="arena rank ceremony "+e.message;
             try{if(sm.isScreenOpened(C.SCR_LADDER_STATUS))sm.removeScreen(C.SCR_LADDER_STATUS);
-                sm.screenBattle.closeScreen();if(screen&&screen.parent)screen.removeMe();}
+                closeSettledBattle(sm.screenBattle);if(screen&&screen.parent)screen.removeMe();}
             catch(closeError:Error){closing=false;status="arena continue "+closeError.message;}
         }
         return true;
     }
     public static function surrender():void { if(phase=="battle")finishState("playerQuit"); }
+    // Native surrenderSuccess may branch into its hidden tutorial mission
+    // or analytics path after the local loss is already safely committed.
+    // Intercept only an actual local regular Arena/ghost surrender, before
+    // those unrelated server/tutorial paths can freeze the battle screen.
+    public static function surrenderConfirmed(screen:Object):Boolean {
+        var sm:Object=screens();
+        if(raidPractice||sm.screenBattle!==screen||!((phase=="battle"&&fullCombat(data()))||phase=="settled"))return false;
+        try {
+            if(phase=="battle"&&!finishState("playerQuit"))return false;
+            if(sm.isScreenOpened(screenClass().SCR_CONFIRMATION))sm.removeScreen(screenClass().SCR_CONFIRMATION);
+            closeSettledBattle(screen);
+        }catch(e:Error){status="Arena surrender recovery: "+e.message;if(phase=="settled")closeSettledBattle(screen);else sm.screenConfirmation.displayCustomMessage("Could not save result. Try again.");}
+        return true;
+    }
     public static function returnLobby(dm:Object):Boolean {
         if(phase!="settled") return false;
         restore(dm.myProfile);dm.myProfile.ladderProgress=state.progress;LocalArenaEconomy.sync(dm);dm.saveGuestData("local arena return");flush(dm);
