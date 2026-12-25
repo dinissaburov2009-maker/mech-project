@@ -48,6 +48,15 @@ for owner,method,raw,predicate,extra in [
         # predicate with false. Preserve that exact unrelated earlier edit.
         assert base[621:625]==bytes.fromhex('46b54300')
         base=base[:621]+bytes.fromhex('29260202')+base[625:]
+    if method=='createMechBattleData':
+        # The campaign team fix swaps only the receiver of the native wins
+        # counter lookup, keeping the complete original switch and HP/chain
+        # damage code intact. The helper is identical outside local teams.
+        counter_read=bytes.fromhex('620966fb46631e')
+        assert base.count(counter_read)==1 and oldnames[9083][2]=='winsVSComputer'
+        replacement=b'\\x62'+g.enc(extra)+counter_read[2:]
+        assert len(replacement)==len(counter_read)
+        base=base.replace(counter_read,replacement,1)
     assert base.count(anchor)==1
     pos=base.index(anchor);resume=pos+len(anchor)
     original_branch=resume-4;target=destination(base,original_branch)
@@ -68,6 +77,13 @@ assert '|| Object(getDefinitionByName("net.battleMechsMulti.data.BattleTypeResol
 assert 'LocalArenaMatch.fullCombat(dm) || dm.gameType!=2;' in ui
 assert '|| !Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive();' in ui
 assert 'LocalArenaMatch.fullCombat(dm) || dm.myProfile.winsVSComputer!=0;' in ui
+getter=ui.split('public static function get winsVSComputer():uint',1)[1].split('public static function localArenaSkipOpponentOverride',1)[0]
+for token in ['wins<5','dm.player1PlayerID==dm.LOCAL_PLAYER_ID','dm.battleType=="mission"',
+              '!dm.raidData.isRaidInProgress()','!Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive()',
+              'p.currentStoryID==1&&dm.battleMechsPerPlayer==2','p.currentStoryID==3&&dm.battleMechsPerPlayer==3',
+              'return 5;','return wins;']:
+    assert token in getter
+assert 'p.winsVSComputer=' not in getter
 # Native AI pointer evidence: inside the preserved !userAutopilot path,
 # opponentPlayerID is player1 and opponentProfile is its exact myProfile.
 ai=Path('extracted/bmmClientCC/scripts/net/battleMechsMulti/managers/BMComputerManager.as').read_text()
