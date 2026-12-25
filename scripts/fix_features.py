@@ -24,7 +24,8 @@ SOURCE = 'extracted/bmmClientCC/scripts/net/battleMechsMulti/managers/BMSocketMa
 def recorded():
     with zipfile.ZipFile('reports/capture.zip') as z:
         data = json.loads(z.read('original_capture_clean.json').decode('utf-8-sig'))
-    return data['initial']
+    from campaign_event_capture import conservative_native_initial
+    return conservative_native_initial(data['initial'])
 
 
 def server_levels():

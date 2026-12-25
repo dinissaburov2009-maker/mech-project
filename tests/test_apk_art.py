@@ -72,7 +72,7 @@ def audit(original,offline):
         assert h1==h2 and t1==t2,'original SWF frame or non-code graphic tags changed'
         print('Original non-ABC tags:',len(t1))
         # Enemy-only records must have real original art; do not generate or
-        # substitute silhouettes. All 113 are sourced from the captured cache.
+        # substitute silhouettes. All enemy-only records are sourced from the captured cache.
         sys.path.insert(0,str(Path('scripts').resolve()))
         from offline_bosses import data as boss_data
         _,support=boss_data()

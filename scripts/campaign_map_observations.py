@@ -11,14 +11,27 @@ def layouts():
     for r in rows:
         story,chapter,number,t,rs,cs,start=(int(r[x]) for x in ('story','chapter','mission','source_seconds','rows','columns','start'))
         path=r['path']; key=f'{story}:{chapter}:{path}:{number}'
-        assert story in (0,1,3) and 1<=chapter<=7 and path in ('main','side') and number>0 and t>0 and key not in result
-        assert r['source']=={0:'sx6dsr4YaEE',1:'NNuzNh0RHBg',3:'VeJ2p5u7zOc'}[story] and t%(5 if story==0 else 10)==0
+        assert story in (0,1,3) and 1<=chapter<=7 and path in ('main','side') and number>0 and key not in result
+        mode=r.get('mode','')
+        if r['source'].startswith('https://'):
+            archive={
+                '3:5:main:8':'https://media.invisioncic.com/b306313/monthly_2025_01/LV81.thumb.jpg.6168c4c8e21ad6d201e0e4366f29335f.jpg',
+                '3:6:main:9':'https://media.invisioncic.com/b306313/monthly_2025_01/bandicam2025-01-1313-32-28-432.thumb.jpg.e717ecf58baacc9c8b97ddb11a6540ea.jpg',
+                '3:6:main:11':'https://media.invisioncic.com/b306313/monthly_2025_01/bandicam2025-01-1313-56-47-875.thumb.jpg.1169829a2cd18acbd45d0ec3eab8e8ec.jpg',
+                '3:7:main:4':'https://media.invisioncic.com/b306313/monthly_2025_01/OD4A.thumb.jpg.3a92ea9ed0835c16bbd40126df2b8da5.jpg',
+                '3:7:main:5':'https://media.invisioncic.com/b306313/monthly_2025_01/OD5A.thumb.jpg.05917c706510764219ae1faacba1c1e6.jpg',
+                '3:7:main:6':'https://media.invisioncic.com/b306313/monthly_2025_01/OD6A.thumb.jpg.0e2b0f7fb47f13ff69c20841872c5c1a.jpg',
+            }
+            assert t==0 and ((key=='0:7:side:2' and mode=='2' and r['source']=='https://community.supermechs.com/topic/2972-can-someone-point-out-hottest-city-for-most-ennemis/') or (mode=='1' and archive.get(key)==r['source']))
+        else:
+            assert r['source']=={0:'sx6dsr4YaEE',1:'NNuzNh0RHBg',3:'VeJ2p5u7zOc'}[story] and t>0 and t%(5 if story==0 else 10)==0 and mode==''
         assert 1<=rs<=20 and 1<=cs<=20 and 1<=start<=rs*cs and r['confidence'].startswith('visual_')
         coords=[];enemies=set();blocked=set()
         for group in r['layout'].split('|'):
             code,*tiles=group.split('_'); assert code in codes and tiles
             positions=set(map(int,tiles));coords.extend(map(int,tiles))
-            if re.fullmatch(r'[MTJ][123]',code):enemies.update(positions)
+            if re.fullmatch(r'(?:[MTJ][123]|B[123]|BS)',code):enemies.update(positions)
+            if re.fullmatch(r'(?:B[123]|BS)',code):assert len(positions)==1 and r['confidence'] in ('visual_boss_grid_shared','visual_boss_grid')
             if re.fullmatch(r'X(?:X|\d+)',code):blocked.update(positions)
         assert enemies and len(coords)==len(set(coords)) and start not in coords and all(1<=n<=rs*cs for n in coords)
         # Conservative four-neighbor reachability: destroyable structures
@@ -33,4 +46,5 @@ def layouts():
                     if q not in seen and q not in blocked:seen.add(q);todo.append(q)
         assert enemies<=seen, (key, 'unreachable mandatory enemies', enemies-seen)
         result[key]={'rows':rs,'columns':cs,'startLocation':start,'layout':r['layout']}
+        if mode!='':result[key]['mode']=int(mode)
     return result

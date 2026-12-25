@@ -32,3 +32,12 @@ else:raise AssertionError('No native game ABC')
 print('Native campaign button resumes the saved map and records its original slot/mode before saving; no second fuel debit or map creation.')
 
 ghost=Path("scripts/LocalArenaGhostPanel.as").read_text();assert "PASTE CODE" in ghost and "Clipboard.generalClipboard.getData(ClipboardFormats.TEXT_FORMAT)" in ghost and "length>8192" in ghost
+
+# Hydration can clear native missionID/layout before persisting the old SOL.
+# The additional guard must prove the same terminal mission in saved metadata,
+# reject any active variant, and keep wallet/package/progress/inventory intact.
+reconcile=source[source.index('private static function discardStoredTerminal'):source.index('public static function blocked')]
+for expected in ['row.id!=raw.missionID','raw.currentStoryID!=row.story','raw.currentMissionSlot!=row.slot','raw.currentMissionMode!=row.mode','!terminal(rawFlag','if(active(rawFlag','out.gold!=raw.gold','out.XP!=raw.XP','out.tokens!=raw.tokens','out.freePackages!=raw.freePackages','root.items.length!=oldItems.length','root.profile=raw;root.items=oldItems']:
+    assert expected in reconcile,expected
+assert 'if(raw&&raw.missionID>0&&raw.mission_layout)return !discardStoredTerminal(dm,raw);' in source
+print("Stored terminal tail requires matching story/slot/mode and no active difficulty, paid queue and profile preserved.")

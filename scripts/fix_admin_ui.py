@@ -17,18 +17,21 @@ shop_end = src.index('            if (!pool.length)', shop_start)
 src = src[:shop_start] + '            var pool:Array=OfflineCatalog.boxPool(free||unclaimed);\n' + src[shop_end:]
 # Choose rarity first using documented local estimate, then uniform ID.
 src = once(src, 'var itemID:int=pool[int(Math.random()*pool.length)];',
-    'var itemID:int=savedCards?int(savedCards[j]):OfflineCatalog.boxPick(free||unclaimed,id==5,Math.random(),Math.random());')
+    'var itemID:int=earnedCampaign?int(earnedCampaign[j]):savedCards?int(savedCards[j]):OfflineCatalog.boxPick(free||unclaimed,id==5,Math.random(),Math.random());')
 # Extend only the APK's existing atomic native unclaimed-box transaction.
 # Predetermined cards are queued with the season close (no claim reroll).
-src = once(src, 'else if (unclaimed && id==1000) {}', 'else if (unclaimed && (id==1000||LocalArenaSeason.isRewardID(id))) {}')
+src = once(src, 'else if (unclaimed && id==1000) {}', 'else if (unclaimed && (id==1000||LocalArenaSeason.isRewardID(id)||LocalCampaignLoot.claimable(data,id))) {}')
 src = once(src, 'if (unclaimed && prof.getFreePackageAmount(1000)<1) throw Error("No unclaimed MIX box");',
     'if (unclaimed && prof.getFreePackageAmount(id)<1) throw Error("No unclaimed box");')
-src = once(src, 'var num:int=id==5 ? 5 : 1;', 'var seasonCards:Array=unclaimed&&LocalArenaSeason.isRewardID(id)?LocalArenaSeason.peekReward(data,id):null;\n            var seasonBackup:Array=seasonCards?LocalArenaSeason.backupRewards(data):null;\n            var arenaMixCards:Array=unclaimed&&id==1000?LocalArenaEconomy.peekMix(data):null;\n            var mixBackup:Array=arenaMixCards?LocalArenaEconomy.backupMix(data):null;\n            var savedCards:Array=seasonCards?seasonCards:arenaMixCards;\n            var num:int=savedCards?savedCards.length:unclaimed&&id==1000?3:id==5 ? 5 : 1;')
-src = once(src, 'if(int(prof.freePackages[k])==1000){prof.freePackages.splice(k,1);break;}', 'if(int(prof.freePackages[k])==id){prof.freePackages.splice(k,1);break;}\n                    if(seasonCards)LocalArenaSeason.consumeReward(data,id);\n                    if(arenaMixCards)LocalArenaEconomy.consumeMix(data);')
-src = once(src, 'prof.newItemsPurchased.length=oldNew;prof.freePackages=packages;', 'prof.newItemsPurchased.length=oldNew;prof.freePackages=packages;\n                if(seasonBackup)LocalArenaSeason.restoreRewards(data,seasonBackup);\n                if(mixBackup)LocalArenaEconomy.restoreMix(data,mixBackup);')
+src = once(src, 'var num:int=id==5 ? 5 : 1;', 'var seasonCards:Array=unclaimed&&LocalArenaSeason.isRewardID(id)?LocalArenaSeason.peekReward(data,id):null;\n            var seasonBackup:Array=seasonCards?LocalArenaSeason.backupRewards(data):null;\n            var earnedCampaign:Array=unclaimed?LocalCampaignLoot.cards(data,id):null;\n            var queueBefore:*=data.guestSharedObject.data.mechCampaignBoxQueue;\n            var arenaMixCards:Array=unclaimed&&!earnedCampaign&&id==1000?LocalArenaEconomy.peekMix(data):null;\n            var mixBackup:Array=arenaMixCards?LocalArenaEconomy.backupMix(data):null;\n            var savedCards:Array=seasonCards?seasonCards:earnedCampaign?earnedCampaign:arenaMixCards;\n            var num:int=savedCards?savedCards.length:unclaimed&&id==1000?3:id==5 ? 5 : 1;')
+src = once(src, 'if(int(prof.freePackages[k])==1000){prof.freePackages.splice(k,1);break;}', 'if(int(prof.freePackages[k])==id){prof.freePackages.splice(k,1);break;}\n                    if(seasonCards)LocalArenaSeason.consumeReward(data,id);\n                    if(arenaMixCards)LocalArenaEconomy.consumeMix(data);\n                    if(earnedCampaign)LocalCampaignLoot.consume(data,id);')
+src = once(src, 'prof.newItemsPurchased.length=oldNew;prof.freePackages=packages;', 'prof.newItemsPurchased.length=oldNew;prof.freePackages=packages;\n                if(seasonBackup)LocalArenaSeason.restoreRewards(data,seasonBackup);\n                if(mixBackup)LocalArenaEconomy.restoreMix(data,mixBackup);\n                if(queueBefore===undefined)delete data.guestSharedObject.data.mechCampaignBoxQueue;else data.guestSharedObject.data.mechCampaignBoxQueue=queueBefore;')
 src = once(src, 'replace_method(start,end,header,code[:2]+guard+route+code[2:],rest)', """
     season=b''.join(b'\\xd1\\x25'+game.enc(i)+game.jump(len(route),0x14)+route for i in range(500,509))
-    replace_method(start,end,header,code[:2]+guard+route+season+code[2:],rest)""".lstrip())
+    q,=[i for i,v in names.items() if v[2]=='localCampaignLootClaimable']
+    fortune=b'\\x60'+game.enc(cls)+b'\\xd1\\x46'+game.enc(q)+b'\\x01'+game.jump(len(route),0x12)+route
+    replace_method(start,end,header,code[:2]+guard+route+season+fortune+code[2:],rest)""".lstrip())
+
 # Rewrite only the APK factory implementation. The web build keeps its
 # original --base-only implementation until its own catalog is migrated.
 src = once(src, 'local.replace("__BASE_RULES__"', 'apk_factory(local).replace("__BASE_RULES__"')
@@ -152,6 +155,12 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function localArenaSurrenderConfirmed(screen:Object):Boolean {return LocalArenaMatch.surrenderConfirmed(screen);}
 
     public static function localArenaVisualReward(r:Object):Boolean {return LocalArenaMatch.isVisualReward(r);}
+    public static function localCampaignLootBefore(dm:Object,story:int,loot:Array):void {LocalCampaignLoot.beforeCompletion(dm,story,loot);}
+    public static function localCampaignLootStage(reward:Object):void {LocalCampaignLoot.stage(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),reward);}
+    public static function localCampaignLootVisual(dm:Object,reward:Object):void {LocalCampaignLoot.addVisualPackages(dm,reward);}
+    public static function localCampaignLootClaimable(id:int):Boolean {return LocalCampaignLoot.claimable(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),id);}
+    public static function localCampaignWorldBox(screen:Object,loc:Object):Boolean {return LocalCampaignLoot.worldBox(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),screen,loc);}
+
     public static function localCampaignMapAssetName(library:String,name:String):String {return LocalCampaignTeam.mapAssetName(library,name);}
     public static function localArenaSkillAllowedID(pid:uint):uint {return LocalArenaEconomy.allowedPlayerID(pid);}
     public static function localArenaWorkshopSummary(panel:Object,structure:Object):void {LocalArenaEconomy.showWorkshopMech(panel,structure);}
@@ -234,6 +243,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     team=Path("scripts/LocalCampaignTeam.as").read_text(encoding="utf-8")
     Path(work + "/admin/LocalCampaignTeam.as").write_text(team.replace("__CAMPAIGN_ELEMENT_TABLE__",json.dumps(observed,separators=(",",":"))).replace("__CAMPAIGN_LAYOUT_TABLE__",json.dumps(layout_table,separators=(",",":"))),encoding="utf-8")
     Path(work + "/admin/LocalBossMap.as").write_text(Path("scripts/LocalBossMap.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalCampaignLoot.as").write_text(Path("scripts/LocalCampaignLoot.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignRevive.as").write_text(Path("scripts/LocalCampaignRevive.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalGoldShop.as").write_text(Path("scripts/LocalGoldShop.as").read_text(encoding="utf-8"),encoding="utf-8")
     localRules=json.loads(Path("data/local_arena_economy.json").read_text(encoding="utf-8"))
@@ -600,10 +610,21 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     # Inject a UI-only native reward payload (recursion guard in helper).
     earned, = [i for i,v in names.items() if v[2]=='localArenaEarnedPrizes']
     visual, = [i for i,v in names.items() if v[2]=='localArenaVisualReward']
+    start,end,header,code,rest=method('BMScreenMissionWorldMap','tryToOpenItemBox')
+    loc=bytes.fromhex('d066987946af7901')
+    assert len(code)==215 and code.count(loc)==1 and code.startswith(b'\xd0\x30') and rest==b'\x00'
+    assert names[15512][2]=='_clickedItemBoxSlot' and names[15535][2]=='getMissionDB'
+    checked=b'\x60'+game.enc(cls)+b'\xd0'+loc+b'\x46'+game.enc(byname('localCampaignWorldBox'))+b'\x02'+game.jump(1,0x12)+b'\x47'
+    replace_method(start,end,header,code[:2]+checked+code[2:],rest)
+    start,end,header,code,rest=method('BMDataManager','missionCompletedSuccess')
+    assert code.startswith(b'\xd0\x30') and rest==b'\x00'
+    pre=b'\x60'+game.enc(cls)+b'\xd0\xd1\xd2\x4f'+game.enc(byname('localCampaignLootBefore'))+b'\x03'
+    replace_method(start,end,header,code[:2]+pre+code[2:],rest)
     start,end,header,code,rest=method('BMScreenBattleResult','setPrizes')
     assert len(code)==298 and code.startswith(b'\xd0\x30') and rest==b'\x00'
     guard=b'\x60'+game.enc(cls)+b'\xd0\x46'+game.enc(earned)+b'\x01'+game.jump(1,0x12)+b'\x47'
-    replace_method(start,end,header,code[:2]+guard+code[2:],rest)
+    stage=b'\x60'+game.enc(cls)+b'\x62\x05\x4f'+game.enc(byname('localCampaignLootStage'))+b'\x01'
+    replace_method(start,end,header,code[:2]+guard+stage+code[2:],rest)
     start,end,header,code,rest=method('BMScreenBattle','closeScreenSuccess')
     assert code.startswith(b'\xd0\x30') and rest==b'\x00'
     guard=b'\x60'+game.enc(cls)+b'\xd0\x46'+game.enc(byname('localArenaCloseSettled'))+b'\x01'+game.jump(1,0x12)+b'\x47'
@@ -615,7 +636,10 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     start,end,header,code,rest=method('BMDataManager','giveRewardPopup')
     assert code.startswith(b'\xd0\x30') and rest==b'\x00'
     guard=b'\x60'+game.enc(cls)+b'\xd1\x46'+game.enc(visual)+b'\x01'+game.jump(2,0x12)+b'\x21\x48'
-    replace_method(start,end,header,code[:2]+guard+code[2:],rest)
+    boxgrant=bytes.fromhex('d066f238d16682044f8e4801')
+    assert code.count(boxgrant)==1 and names[9230][2]=='addFreePackages'
+    grant=b'\x60'+game.enc(cls)+b'\xd0\xd1\x4f'+game.enc(byname('localCampaignLootVisual'))+b'\x02'
+    replace_method(start,end,header,code[:2]+guard+code[2:].replace(boxgrant,game.pad(grant,len(boxgrant))),rest)
     start,end,header,code,rest=method('BMScreenBattleResult','refreshScreen')
     tip=bytes.fromhex('d066ff820160852b66ee3526d146e70b0261ef05')
     assert len(code)==220 and rest==b'\x00' and code.count(tip)==1

@@ -6,6 +6,8 @@ import offline_bosses as boss
 import offline_catalog as c
 import local_campaign as game
 expected,support=boss.data()
+assert len(expected)==60 and len(support)==114 and {'KING CLAW','PUMPKINATOR'}<=expected.keys()
+assert 1157 in {r['itemID'] for r in support}
 active,map_ids,admin=c.catalog();free,premium,factory=c.drop_pools(active)
 ids={r['itemID'] for r in support}
 assert not ids & (set(admin)|set(free)|set(premium)|{id for pool in factory[1:] for id in pool})
@@ -32,4 +34,4 @@ def method(owner,name):
 admin,=[i for i,v in names.items() if v[2]=='MechAdmin']
 assert b'\x46'+game.enc(admin+4)+b'\x04' in method('BMSinglePlayerManager','getMissionBossData')
 assert b'\x46'+game.enc(admin+5)+b'\x01' in method('BMWorldMapBossData','getColor')
-print('All 58 boss loadouts, 113 exact enemy-only records, loot separation and APK dispatch passed.')
+print('All 60 boss loadouts, 114 exact enemy-only records, loot separation and APK dispatch passed.')

@@ -4,7 +4,11 @@ from pathlib import Path
 sys.path.insert(0,str(Path('tools').resolve()))
 import local_campaign as game
 with zipfile.ZipFile('reports/capture.zip') as z:
-    original=json.loads(z.read('original_capture_clean.json'))['initial']['general']['campaignMissionsData']
+    initial=json.loads(z.read('original_capture_clean.json'))['initial']
+original=initial['general']['campaignMissionsData']
+sys.path.insert(0,str(Path('scripts').resolve()))
+from campaign_event_capture import validated
+changed,extra_bosses,event_disputes=validated(initial)
 reference=json.loads(Path('original_server_data.json').read_text(encoding='utf-8-sig'))['campaignMissionsData']
 compiled=None; native=None
 for tag,_,data in game.read_swf(sys.argv[1] if len(sys.argv)>1 else game.OUT_SWF)[2]:
@@ -18,12 +22,20 @@ for tag,_,data in game.read_swf(sys.argv[1] if len(sys.argv)>1 else game.OUT_SWF
                 x=json.loads(s)
                 if set(x)=={'0','1','3'}: compiled=x
 assert compiled is not None and native is not None
-assert sum(len(v)*3 for v in compiled.values())==1458
+assert sum(len(v)*3 for v in compiled.values())==1461
 for story,locations in compiled.items():
-    assert locations.keys()==original[story].keys()
+    assert locations.keys()==(original[story].keys()|({'10297'} if story=='0' else set()))
     for loc,variants in locations.items():
         for mode,row in enumerate(variants):
+            if story=='0' and loc=='10297':
+                orig=changed[loc][mode]
+                assert row==[orig['battleCreditsCost'],orig['min']['gold'],orig['max']['gold'],orig['min']['xp'],orig['firstClearRewardTokens'],orig['enemyPowerRating'],orig['difficultyMultiplier']]
+                continue
             orig=original[story][loc][mode]; other=reference[story][loc][mode]
+            if (story,loc,mode) in event_disputes or orig!=other:
+                assert row[1]==row[2]==orig['min']['gold']
+            else:
+                assert row[1:3]==[orig['min']['gold'],orig['max']['gold']]
             assert orig['enemyPowerRating']==other['enemyPowerRating']
             assert orig['difficultyMultiplier']==other['difficultyMultiplier']
             assert row[5:]==[orig['enemyPowerRating'],orig['difficultyMultiplier']],(story,loc,mode,row)
@@ -40,4 +52,4 @@ for name,field in [('getMissionEnemyPowerRating',6),('getMissionDifficultyMultip
     assert r.byte()==0x46 and names[r.u()][2]=='campaignValue' and r.u()==4
     assert r.byte()==0x48
 assert 'campaignValue(field:int, story:int=-1, location:int=-1, mode:int=0):Number' in Path('scripts/fix_admin.py').read_text()
-print('All 1458 compiled campaign power/difficulty rows and native lookup dispatch passed.')
+print('All 1461 compiled campaign power/difficulty rows and native lookup dispatch passed.')

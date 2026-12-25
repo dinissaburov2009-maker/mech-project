@@ -100,9 +100,59 @@ public class LocalCampaignResume {
         }
         return false;
     }
+    // The native guest loader can suppress a finished mission in memory
+    // while the prior serialized SOL still carries its paid terminal map.
+    // Prove the saved story, slot, mode and terminal flag before reconciling.
+    private static function rawFlag(raw:Object,story:int,slot:int,mode:int):String {
+        var fields:Array=story==0?["mapProgress","mapProgressHard","mapProgressInsane"]:
+            story==1?["mapProgress1Normal","mapProgress1Hard","mapProgress1Insane"]:
+            ["mapProgress3Normal","mapProgress3Hard","mapProgress3Insane"];
+        var flags:*=raw[fields[mode]];
+        if(flags is Array)return String(flags[slot]);
+        if(flags is String)return String(flags).charAt(slot);
+        return "";
+    }
+    private static function discardStoredTerminal(dm:Object,raw:Object):Boolean {
+        var root:Object=dm.guestSharedObject.data,p:Object=dm.myProfile,row:Object=root.mechCampaignResume;
+        if(!row||row.version!=1||row.id!=raw.missionID||row.slot+1!=row.id||
+           !storyOK(int(row.story))||row.mode<0||row.mode>2)return false;
+        if(raw.currentStoryID!=row.story||raw.currentMissionSlot!=row.slot||raw.currentMissionMode!=row.mode)return false;
+        var loc:Object=dm.singlePlayerM.getSpecificMissionDB(int(row.story),int(row.slot));
+        if(!loc||int(loc.subType)==3||!terminal(rawFlag(raw,int(row.story),int(row.slot),int(row.mode))))return false;
+        for(var mode:int=0;mode<3;mode++)if(active(rawFlag(raw,int(row.story),int(row.slot),mode)))return false;
+        if(LocalArenaMatch.active||screens().isBattleOpened()||screens().isScreenOpened("screenMissionBaseMap"))return false;
+        var before:Object={},meta:Object={},had:Object={},oldItems:Array=root.items as Array;
+        try {
+            for each(var k:String in TRANSIENT)before[k]=p[k];
+            for each(k in META){had[k]=root.hasOwnProperty(k);meta[k]=root[k];}
+            p.clearMissionData();p.mission_gold=0;p.mission_xp=0;p.mission_upgrades=[];p.missionCurrentMechID=1;
+            for each(k in META)delete root[k];
+            dm.saveGuestData("local arena stored terminal recovery");
+            var out:Object=root.profile;
+            if(dm.guestSharedObject.flush()!="flushed"||out.missionID!=0||out.mission_layout!=""||
+               out.gold!=raw.gold||out.XP!=raw.XP||out.tokens!=raw.tokens||out.freePackages!=raw.freePackages||
+               !oldItems||!root.items||root.items.length!=oldItems.length||
+               rawFlag(out,int(row.story),int(row.slot),int(row.mode))!=rawFlag(raw,int(row.story),int(row.slot),int(row.mode)))
+                throw Error("Stored mission reconciliation did not preserve the profile");
+            return true;
+        }catch(e:Error){
+            try{
+                for each(k in TRANSIENT)if(before.hasOwnProperty(k))p[k]=before[k];
+                root.profile=raw;root.items=oldItems;
+                for each(k in META){if(had[k])root[k]=meta[k];else delete root[k];}
+                dm.guestSharedObject.flush();
+            }catch(rollback:Error){}
+            trace("Stored campaign reconciliation",e.message);return false;
+        }
+        return false;
+    }
     public static function blocked(dm:Object):Boolean {
         var saved:Object=pending(dm);
-        if(!saved)return false;
+        if(!saved){
+            var root:Object=dm.guestSharedObject.data,raw:Object=root.profile;
+            if(raw&&raw.missionID>0&&raw.mission_layout)return !discardStoredTerminal(dm,raw);
+            return false;
+        }
         return !(saved.terminal&&discard(dm,saved,false));
     }
     // Native abort flags are set before this callback. Defer the local

@@ -11,8 +11,13 @@ def data():
     active,mapping,_=catalog()
     raw={x['itemID']:x for x in decode(zlib.decompress(SOURCE.read_bytes()))}
     with zipfile.ZipFile('reports/capture.zip') as archive:
-        captured=json.loads(archive.read('original_capture_clean.json'))['initial']['missionBossData']
+        initial=json.loads(archive.read('original_capture_clean.json'))['initial']
+    from campaign_event_capture import validated
+    _,extra,_=validated(initial)
+    captured=initial['missionBossData']
     if len(captured)!=58: raise ValueError('Original boss set changed')
+    captured={**captured,**extra}
+    if len(captured)!=60: raise ValueError('Event boss set changed')
     required=set();mapped={}
     for key,record in captured.items():
         if set(record)-FIELDS-{'name','color'} or not record['torso'] or not record['leg'] or record['name']!=key:
@@ -26,7 +31,7 @@ def data():
             row[field]=mapping.get(value,value)
         mapped[key]=row
     support=[raw[k] for k in sorted(required)]
-    if len(support)!=113 or required & (set(mapping.values())|native_ids()):
+    if len(support)!=114 or required & (set(mapping.values())|native_ids()):
         raise ValueError('Enemy-only ID count or collision')
     if any(not x['isDeprecated'] or x['chainID']!=x['itemID'] or x['upgradeToItemID']>0 for x in support):
         raise ValueError('Unexpected enemy-only chain')

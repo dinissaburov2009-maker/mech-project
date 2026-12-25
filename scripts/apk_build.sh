@@ -129,7 +129,9 @@ python3 tests/test_campaign_resume.py out/patched.swf
 python3 tests/test_campaign_team.py out/patched.swf
 python3 tests/test_boss_map.py
 python3 tests/test_campaign_observed.py out/patched.swf
+python3 tests/test_campaign_matrix.py
 python3 tests/test_campaign_revive.py out/patched.swf
+python3 tests/test_campaign_loot.py out/patched.swf
 echo "== tests/test_box_atomic.py"
 python3 tests/test_box_atomic.py
 echo "== tests/test_base_atomic.py"

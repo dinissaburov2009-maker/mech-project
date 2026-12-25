@@ -42,14 +42,44 @@ public class LocalCampaignTeam {
     // Visual source map rows keyed by the original world-map identifiers,
     // not by random template or the order in which the user plays.
     private static const OBSERVED_LAYOUTS:Object=__CAMPAIGN_LAYOUT_TABLE__;
-    private static function observedLayout(story:int,loc:Object):Object {
-        if(!loc||loc.subType!=1||loc.bossID)return null;
+    private static function observedLayout(story:int,loc:Object,mode:int=-1):Object {
+        if(!loc||loc.type!=1||loc.subType==3)return null;
         var key:String=story+":"+loc.chapterID+":"+(loc.mainPath?"main":"side")+":"+loc.displayNumber;
-        return OBSERVED_LAYOUTS.hasOwnProperty(key)?OBSERVED_LAYOUTS[key]:null;
+        var layout:Object=OBSERVED_LAYOUTS.hasOwnProperty(key)?OBSERVED_LAYOUTS[key]:null;
+        if(!layout||(!layout.hasOwnProperty("mode")?false:int(layout.mode)!=mode))return null;
+        // Only use a recovered boss layout when its native boss identity and one
+        // explicit boss tile agree. Regular captured grids cannot become boss maps.
+        if(Boolean(loc.bossID)!=/(^|\|)(BS|B[123])_\d+($|\|)/.test(layout.layout))return null;
+        return layout;
     }
-    public static function chooseLayout(story:int,loc:Object,layouts:Array):Object {
-        var layout:Object=observedLayout(story,loc);
+    // Count-only evidence does not recover coordinates. These fallback
+    // grids adapt native templates to match reported enemy count/element and
+    // remain explicitly separate from the observed original map table.
+    private static function rosterConstrainedFallback(story:int,loc:Object,mode:int):Object {
+        if(story!=0||!loc||loc.bossID||!loc.mainPath)return null;
+        // Two independent reports (2021 and 2023) identify 1v1 Silent
+        // Waters main 4 Normal as six tanks, 3 fuel. Select the unchanged
+        // native six-tank template; exact original coordinates/element unknown.
+        if(loc.chapterID==3&&loc.displayNumber==4&&mode==0)return {rows:5,columns:4,startLocation:18,layout:"TK_2_3_6_7_10_11|SI1_9_12|L1_1_4|XX_17_20|SI2_5_8|CA1_13_16"};
+        if(loc.chapterID!=7)return null;
+        if(loc.displayNumber==7&&mode==0)return {rows:6,columns:7,startLocation:39,layout:"CB1_29_30|SB1_1_7|SI2_16_17_19_20|L1_2|M3_5_12_13|SI1_23_24_26_27|L3_6|J3_9_10|XX_36_37_38_40_41_42|T3_3_32"};
+        if(loc.displayNumber==6&&mode==2)return {rows:4,columns:4,startLocation:14,layout:"M2_3_6_7|L3_2|CA2_10|CA3_11"};
+        return null;
+    }
+    public static function chooseLayout(story:int,loc:Object,layouts:Array,mode:int=-1):Object {
+        var layout:Object=observedLayout(story,loc,mode);
         if(layout)return layout;
+        // All nine independently compared 2v2/3v3 maps of the same
+        // location match every visual tile, including element and boss marker.
+        // Borrow only geometry from the corresponding team mission when its
+        // own observed map is missing, respecting the source difficulty.
+        // This is an inferred fallback, NOT original evidence for this story.
+        // Native team size, boss profile, economy and roster remain story-specific.
+        if(story==1||story==3){
+            layout=observedLayout(story==1?3:1,loc,mode);
+            if(layout)return layout;
+        }
+        layout=rosterConstrainedFallback(story,loc,mode);if(layout)return layout;
         // The original server geometry is still missing for other slots.
         // Fixed native fallback per mission: no random reshuffle on replay,
         // and each difficulty retains the same map. Not a recovered map.
@@ -68,7 +98,7 @@ public class LocalCampaignTeam {
             // geometry and typed physical enemy art (first map also captured).
             var layout:Object;
             if(p.currentMissionSlot<=2){if(p.currentMissionMode!=0)return;layout=observedLayout(0,loc);}
-            else layout=chooseLayout(0,loc,dm.singlePlayerM.missionLayouts_regular[loc.difficulty]);
+            else layout=chooseLayout(0,loc,dm.singlePlayerM.missionLayouts_regular[loc.difficulty],p.currentMissionMode);
             if(!layout)return;
             p.mission_rows=layout.rows;p.mission_columns=layout.columns;p.mission_layout=layout.layout;
             p.mission_startingPosition=layout.startLocation;p.mission_playerPosition=layout.startLocation;
@@ -264,7 +294,7 @@ public class LocalCampaignTeam {
             // early slots of a different story or aggregate all inventory HP.
             var layouts:Array=dm.singlePlayerM.missionLayouts_regular[loc.difficulty];
             if(!layouts||!layouts.length)throw Error("Native campaign layout unavailable.");
-            var layout:Object=chooseLayout(story,loc,layouts);if(!layout)throw Error("Native campaign layout unavailable.");
+            var layout:Object=chooseLayout(story,loc,layouts,mode);if(!layout)throw Error("Native campaign layout unavailable.");
             var M:Class=getDefinitionByName("net.battleMechsMulti.screens.missionBaseMap.BMMissionServerToClientStats") as Class;
             var mission:Object=new M();
             mission.rows=layout.rows;mission.columns=layout.columns;mission.difficulty=loc.difficulty;

@@ -1,0 +1,19 @@
+# Joint offline rehearsal — 25 December 2026
+
+This is a local scratch merge, not a released APK or main-branch change. Source checkpoints: Arena `74712d17c7c5752d5380ef58d3b9075b686f34e7` (local equivalent `0ec0bab51`); Campaign `27f21bcdd8e1833dd6e59d0b1bda10d9217131cc` v97. Campaign has continued live verification; confirm its eventual stable SHA before publishing a merged candidate.
+
+Three textual conflicts: `scripts/fix_admin_ui.py`, `scripts/offline_catalog.py`, `tools/local_campaign.py`. Combined routes preserve native Arena opcodes and append Campaign QName names without shifting existing offsets; preserve Campaign Fortune 701 and Arena Season 500–508; independently retain Campaign loot pools and Arena season pools. For indistinguishable legacy native MIX ID1000, consume one FIFO source at a time (Campaign-first fallback), never both; source rollback snapshots and stock inventory transaction remain. Exact cross-source chronological ordering cannot be known for legacy rows.
+
+Full native build and combined static suite PASS: 1461 campaign economy/PR rows, 60 boss records, 114 enemy-only support records, 684 structural matrix, Campaign loot, Arena replay, native shop, graphics and all other scope tests. Candidate hash d81415801c86895a37ee2b72c0960955fcaec736beac71b15748d92201541853. No actual APK packaging/deployment.
+
+Actual isolated Android test: synthetic shared saved queues with native freePackages 1000,1000,502. Claim 1 grants three saved Campaign equipment IDs [12831,18331,18801] (inventory29→32), Arena and season records unchanged. Claim 2 grants Arena [19141,21231] (32→34), Season unchanged. Claim 3 grants native rank15 seasonal chest [12831,18331,18801,31861] (34→38), all queues and freePackages empty. Force-stop/restart: inventory38, balances unchanged, no duplicate; actual images and SOL snapshots remain private in LAB. This verifies safe interoperation of the local approximations, not official server odds.
+
+Latest Arena rarity refinement `dbe83e412d77763488ed513dfe22675f1b439702` (local `96f769cef`) applied in this rehearsal: 72.5/26/1.5% common/rare/epic local MIX prior, no legendary; full standalone suite PASS, combined rebuild underway.
+
+Combined final candidate with terminal guard: `a6218f3299ec4359baad2cd3cd4105be763fcc3a1d547b5c02cc707520dda0dd`. Full static suite PASS. Android cross-mode test (synthetic only): terminal story3 `v` stale mission cleared to ID0/empty layout on Fight; payout, inventory, MIX queue and progress unchanged, cancel clears Arena pending. Active story3 `c` retains mission ID1/layout, wallet, native package, MIX and map progress; no Arena pending. These independently verify save isolation with current exact candidate. Campaign docs-only follow-up f4ba107 included.
+
+Native Android rank23 Gold PvP skill level10 preview: 2700 × 1.20 = 3240 shown in native lobby, 1 coin. No wallet mutation.
+
+Live 2v2 OD5 Hard donor test PASS (synthetic fixture only). Native gate initially locked until Normal boss slot81 completed. Unlocked native preview: 3 first-clear tokens, 6,900 gold, 13,800 XP, 6 fuel. Enter: story1/slot78/mode1/missionID79, rows4×columns7/start25, donor layout `CA1_1_2_6_7|L1_3_4_5|SI1_8_9_13_14_15_16_20_21|M1_11|T1_17_19|XX_22_23_24_26_27_28`, two team stat rows, fuel55→49, Hard x→c. Native abort→confirmation→DEFEAT 0→Continue: mission79→0, slot−1, layout empty, Hard c→x, fuel49, gold/XP/tokens/packages and exact 38 inventory rows unchanged. This validates donor geometry without donor economy or team-size transfer. Still not proof of original 2v2 layout.
+
+Campaign head `558313905df791b0f0a0cc3d63c5cfcb3abc412b` supersedes f4ba107 (docs and donor matrix assertions only; runtime unchanged). Included both files byte-for-byte, source matrix PASS again. Original LV4 structure-count conflict remains open per Campaign evidence. Dot52 confirmed review-only branch in Issue #2, no final APK/main update.

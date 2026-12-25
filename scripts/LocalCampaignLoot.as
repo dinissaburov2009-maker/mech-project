@@ -1,0 +1,98 @@
+package {
+import flash.utils.getDefinitionByName;
+import flash.utils.Dictionary;
+
+// Native campaign payout adapter. Rates are measured community estimates,
+// never presumed to be exact server constants. Unknown stages stay unknown.
+public class LocalCampaignLoot {
+    private static const PKG:String="net.battleMechsMulti.managers.";
+    private static const MIX:int=1000;
+    private static const FORTUNE:int=701;
+    private static const OD5_RATE:Number=234/557;
+    private static var pending:Object;
+    private static var credited:Dictionary=new Dictionary(true);
+    private static function local(dm:Object):Boolean {
+        return dm&&dm.myProfile&&dm.guestSharedObject&&dm.player1PlayerID==dm.LOCAL_PLAYER_ID&&
+            !dm.raidData.isRaidInProgress()&&!Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive();
+    }
+    // Original chapter box uses a server response whose content was not
+    // captured. Until its reward is verified, keep the earned box available
+    // and avoid the native permanently waiting/mark-complete server route.
+    public static function worldBox(dm:Object,screen:Object,loc:Object):Boolean {
+        if(!local(dm)||!screen||!loc||loc.type!=2||[0,1,3].indexOf(int(screen.storyID))<0)return false;
+        if(dm.myProfile.ladderWins<loc.onlineWinsRequired)return false; // native wins-required dialog
+        Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().screenConfirmation.displayCustomMessage("Chapter reward is not available offline yet. Your progress is unchanged.");
+        return true;
+    }
+    public static function beforeCompletion(dm:Object,story:int,loot:Array):void {
+        pending=null;
+        if(!local(dm)||!loot||(story!=0&&story!=1))return;
+        var p:Object=dm.myProfile,slot:int=p.currentMissionSlot;
+        if(p.currentStoryID!=story||p.missionID!=slot+1)return;
+        var progress:String=p.getCurrentMissionProgress(story);
+        if(progress!="c"&&progress!="r")return;
+        var loc:Object=dm.singlePlayerM.getSpecificMissionDB(story,slot);
+        if(!loc||loc.type!=1||!loc.mainPath||loc.chapterID!=7)return;
+        var id:int=0,rate:Number=0,mode:int=p.currentMissionMode;
+        // Sample was OD5, difficulty unspecified; use only this mission.
+        if(story==0&&loc.subType==1&&loc.displayNumber==5){id=MIX;rate=OD5_RATE;}
+        // Two explicitly mode-scoped farming estimates. Do not treat first
+        // clear as random: original fixed boss prizes are not established.
+        else if(progress=="r"&&loc.isBossMission()&&loc.displayNumber==8){
+            if(story==0&&mode==2){id=FORTUNE;rate=0.12;}
+            if(story==1&&mode==1){id=FORTUNE;rate=0.09;}
+        }
+        if(!id||(id==FORTUNE&&!dm.getGacheMachine(id))||Math.random()>=rate)return;
+        var cards:Array=[],count:int=id==MIX?(Math.random()<0.5?2:3):2;
+        for(var i:int=0;i<count;i++)cards.push(id==MIX?OfflineCatalog.campaignMixPick(Math.random(),Math.random()):OfflineCatalog.campaignFortunePick(Math.random(),Math.random()));
+        pending={id:id,cards:cards};
+        loot.push({type:"freeBox",boostID:id});
+    }
+    // The native missionCompletedSuccess saves once after setPrizes. Keep
+    // the earned queue with that same progress/currency snapshot; the later
+    // animation is only presentation. Preselect cards so reopening the app
+    // or an inventory-full failure cannot reroll the earned box.
+    public static function stage(dm:Object,reward:Object):void {
+        if(!pending)return;
+        var earned:Object=pending;pending=null;
+        if(!local(dm)||!reward||reward.boxes.length!=1||int(reward.boxes[0])!=earned.id||credited[reward])return;
+        var root:Object=dm.guestSharedObject.data;
+        var q:Array=root.mechCampaignBoxQueue is Array?root.mechCampaignBoxQueue.concat():[];
+        q.push(earned);
+        root.mechCampaignBoxQueue=q;
+        dm.myProfile.freePackages.push(earned.id);
+        credited[reward]=true;
+    }
+    public static function addVisualPackages(dm:Object,reward:Object):void {
+        if(!credited[reward])dm.myProfile.addFreePackages(reward.boxes);
+    }
+    public static function queue(dm:Object):Array {
+        var q:*=dm.guestSharedObject.data.mechCampaignBoxQueue;
+        return q is Array?q:[];
+    }
+    public static function cards(dm:Object,id:int):Array {
+        if(id!=MIX&&id!=FORTUNE)return null;
+        var q:Array=queue(dm),count:int=0,first:Object=null;
+        for each(var row:Object in q)if(row&&row.id==id){count++;if(!first)first=row;}
+        if(!first)return null;
+        if(count>dm.myProfile.getFreePackageAmount(id))throw Error("Earned campaign package count mismatch");
+        if(!(first.cards is Array)||first.cards.length<2||first.cards.length>(id==MIX?3:2))throw Error("Invalid earned campaign cards");
+        for each(var card:int in first.cards){
+            if(id==MIX?!OfflineCatalog.campaignMixContains(card):!OfflineCatalog.campaignFortuneContains(card))throw Error("Invalid earned campaign item");
+        }
+        return first.cards.concat();
+    }
+    public static function claimable(dm:Object,id:int):Boolean {
+        if(id!=FORTUNE||!local(dm))return false;
+        // Route only a locally issued Fortune package. A noncampaign
+        // Fortune, daily or premium pack retains its original path.
+        for each(var row:Object in queue(dm))if(row&&row.id==id)return true;
+        return false;
+    }
+    public static function consume(dm:Object,id:int):void {
+        var root:Object=dm.guestSharedObject.data,q:Array=queue(dm).concat();
+        for(var i:int=0;i<q.length;i++)if(q[i]&&q[i].id==id){q.splice(i,1);root.mechCampaignBoxQueue=q;return;}
+        throw Error("Missing earned campaign box");
+    }
+}
+}
