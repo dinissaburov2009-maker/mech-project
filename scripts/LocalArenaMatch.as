@@ -159,7 +159,7 @@ public class LocalArenaMatch {
         top.btnPauseReplay.visible=false;top.btnPlayReplay.visible=false;
     }
     public static function replayCaptureID():uint {
-        return phase=="battle" && ranked && !raidPractice && !transitionPractice && teamCount==1 && state && state.pending==id?id:0;
+        return phase=="battle" && ranked && !raidPractice && !transitionPractice && teamCount>=1 && teamCount<=3 && state && state.pending==id?id:0;
     }
     public static function get rankedResult():Boolean { return phase=="settled" && ranked && !raidPractice && !transitionPractice; }
     private static function data():Object { return Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(); }
@@ -844,7 +844,7 @@ public class LocalArenaMatch {
             }
             if(state.history.length){state.history[state.history.length-1].opponent=botName;state.history[state.history.length-1].coins=coinAward;state.history[state.history.length-1].gold=goldAward;state.history[state.history.length-1].xp=xpAward;state.history[state.history.length-1].mix=mixAward;}
             LocalArenaLeague.record(state,botName,won);
-            if(teamCount==1&&(result=="youWon"||result=="youLost"))LocalArenaReplay.attach(dm,state,id,won?"win":"loss");
+            if(result=="youWon"||result=="youLost")LocalArenaReplay.attach(dm,state,id,won?"win":"loss");
         } else if(transitionPractice){
             // Native transition fallback explicitly promises no prizes/rank.
             if(!LocalArena.settle(state,id,"cancel"))return true;

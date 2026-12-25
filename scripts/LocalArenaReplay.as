@@ -7,14 +7,14 @@ import flash.events.MouseEvent;
 import flash.display.DisplayObject;
 import flash.display.Stage;
 
-// Genuine recorded 1v1 matches only. Native playback reads the original
+// Genuine recorded local ranked matches, including ordered team slots. Native playback reads the original
 // typed action and post-action state, never re-rolls damage or grants prizes.
 public class LocalArenaReplay {
     private static const PKG:String="net.battleMechsMulti.managers.";
     private static const MOB:String="net.battleMechsMulti.mobiles.";
     private static const SLOTS:Array=["torso","leg","sideWeapon1","sideWeapon2","sideWeapon3","sideWeapon4","topWeapon1","topWeapon2","drone","shield","teleport","charge","harpoon","kit1","kit2","kit3","kit4","kit5","kit6","module1","module2","module3","module4","module5","module6","module7","module8","perk"];
     private static const VALUES:Array=["AP","HP","heat","energy","bullets","rockets","step","resist1","resist2","resist3","mechID"];
-    private static const ACTIONS:Array=["fireWeapon","moveMechToStep","shutDown","activateDrone","deactivateDrone","activateShield","deactivateShield","teleport","charge","harpoon"];
+    private static const ACTIONS:Array=["fireWeapon","moveMechToStep","shutDown","activateDrone","deactivateDrone","activateShield","deactivateShield","teleport","charge","harpoon","switchMech"];
     private static const MAX_ACTIONS:uint=400;
     private static const MAX_RECORD_BYTES:uint=65536,MAX_TOTAL_BYTES:uint=262144,MAX_REPLAYS:uint=6;
     private static var record:Object, failed:uint=0, backup:Object;
@@ -37,19 +37,20 @@ public class LocalArenaReplay {
         return finite(r.progress1,1,125)&&finite(r.progress2,1,125)&&r.progress1==int(r.progress1)&&r.progress2==int(r.progress2);
     }
     private static function bytes(r:Object):uint {var b:ByteArray=new ByteArray();b.writeUTFBytes(JSON.stringify(r));return b.length;}
-    private static function copyStatus(t:Object,n:int,map:int):Object {
+    private static function copyStatus(t:Object,n:int,map:int,count:int):Object {
         var st:Object=t.get_replayStatus(n),r:Object={};
         for each(var k:String in VALUES){if(!finite(st[k]))throw Error("Invalid replay state");r[k]=Number(st[k]);}
         r.drone=Boolean(st.drone);r.shield=Boolean(st.shield);
-        if(!validStatus(r,map))throw Error("Invalid replay coordinates");return r;
+        if(!validStatus(r,map,count))throw Error("Invalid replay coordinates");return r;
     }
-    private static function validStatus(s:Object,map:int):Boolean {
+    private static function validStatus(s:Object,map:int,count:int):Boolean {
         if(!s)return false;
         for each(var k:String in VALUES)if(!finite(s[k]))return false;
-        return s.mechID==1&&s.step==int(s.step)&&s.step>=0&&s.step<map&&s.drone is Boolean&&s.shield is Boolean;
+        return s.mechID==int(s.mechID)&&s.mechID>=1&&s.mechID<=count&&s.step==int(s.step)&&s.step>=0&&s.step<map&&s.drone is Boolean&&s.shield is Boolean;
     }
-    private static function structure(dm:Object,b:Object,pid:int):Object {
-        var m:Object=b.getMechStructure(pid,1),p:Object={};
+    private static function structure(dm:Object,b:Object,pid:int,position:int):Object {
+        // Native battle position, not the original inventory slot: pick order is retained.
+        var m:Object=b.getMechStructure(pid,position),p:Object={};
         for each(var k:String in SLOTS){
             if(!m.hasOwnProperty(k)||!m[k])continue;
             var item:Object=dm.getPlayerItemData(pid,m[k]);
@@ -58,6 +59,21 @@ public class LocalArenaReplay {
         }
         if(!validGear(dm,p))throw Error("Invalid recorded gear");
         return p;
+    }
+    private static function countFor(r:Object):int {
+        if(r.v==1)return 1;
+        if(r.v==2&&(r.count==2||r.count==3))return int(r.count);
+        return 0;
+    }
+    private static function gearFor(r:Object,player:int,position:int):Object {
+        var gear:Object=r["gear"+player];
+        return r.v==1?gear:(gear is Array&&position>=1&&position<=gear.length?gear[position-1]:null);
+    }
+    private static function captureGear(dm:Object,b:Object,pid:int,count:int):Object {
+        if(count==1)return structure(dm,b,pid,1);
+        var team:Array=[];
+        for(var position:int=1;position<=count;position++)team.push(structure(dm,b,pid,position));
+        return team;
     }
     private static function validGear(dm:Object,g:Object):Boolean {
         if(!g||!g.torso||!g.leg)return false;
@@ -84,14 +100,14 @@ public class LocalArenaReplay {
         if(!id||failed==id)return;
         if(record&&record.id==id){failed=id;record=null;return;} // a reset invalidates prior events
         try {
-            var map:int=dm.battleData.map.stepsTotal;
-            if(map<2||map>30||dm.battleMechsPerPlayer!=1)throw Error("Unsupported replay map");
+            var map:int=dm.battleData.map.stepsTotal,count:int=dm.battleMechsPerPlayer;
+            if(map<2||map>30||count<1||count>3)throw Error("Unsupported replay map");
             for(var key:String in dm.battle_floorBuffsData)throw Error("Unsupported floor buffs");
             var p:Object=dm["player"+dm.player1PlayerID+"Profile"],q:Object=dm["player"+dm.player2PlayerID+"Profile"];
-            record={v:1,id:id,map:map,background:int(dm.battle_backgroundID),name1:String(p.playerName),name2:String(q.playerName),
+            record={v:count==1?1:2,count:count,id:id,map:map,background:int(dm.battle_backgroundID),name1:String(p.playerName),name2:String(q.playerName),
                 level1:int(p.level),level2:int(q.level),progress1:int(p.ladderProgress),progress2:int(q.ladderProgress),skills1:skillList(dm,p),skills2:skillList(dm,q),
-                gear1:structure(dm,b,dm.player1PlayerID),gear2:structure(dm,b,dm.player2PlayerID),
-                actions:[],status1:[copyStatus(t,1,map)],status2:[copyStatus(t,2,map)],turns:0};
+                gear1:captureGear(dm,b,dm.player1PlayerID,count),gear2:captureGear(dm,b,dm.player2PlayerID,count),
+                actions:[],status1:[copyStatus(t,1,map,count)],status2:[copyStatus(t,2,map,count)],turns:0};
             if(!recordedRanks(record))throw Error("Invalid recorded ladder progress");
         }catch(e:Error){record=null;failed=id;trace("Arena replay start: "+e.message);}
     }
@@ -103,38 +119,74 @@ public class LocalArenaReplay {
         try {
             if(record.actions.length>=MAX_ACTIONS||ACTIONS.indexOf(a.actionName)<0)throw Error("Unsupported replay action");
             var x:Object={name:String(a.actionName),player:int(a.playerNumber),equipmentType:String(a.equipmentType),equipmentID:uint(a.equipmentID),motion:String(a.motionType),abilities:abilities.concat()};
-            if(!validAction(x,record))throw Error("Invalid replay action");
-            record.actions.push(x);record.status1.push(copyStatus(t,1,record.map));record.status2.push(copyStatus(t,2,record.map));
+            var count:int=countFor(record),s1:Object=copyStatus(t,1,record.map,count),s2:Object=copyStatus(t,2,record.map,count);
+            if(x.name=="switchMech")x.mechID=uint(a.mechID);
+            if(!validAction(x,record,x.player==1?s1:s2))throw Error("Invalid replay action");
+            record.actions.push(x);record.status1.push(s1);record.status2.push(s2);
             record.turns=int(turn);
             // Avoid serializing long replays at every frame; enforce hard
             // byte and retention limits at capture completion.
             if(record.actions.length%32==0&&bytes(record)>MAX_RECORD_BYTES)throw Error("Replay too large");
         }catch(e:Error){record=null;failed=id;trace("Arena replay action: "+e.message);}
     }
-    private static function validAction(a:Object,r:Object):Boolean {
+    private static function validAction(a:Object,r:Object,actor:Object):Boolean {
         if(!a||ACTIONS.indexOf(a.name)<0||(a.player!=1&&a.player!=2)||!(a.abilities is Array)||a.abilities.length>32)return false;
         for each(var ability:* in a.abilities)if(!(ability is String)||String(ability).length>12)return false;
+        if(!actor)return false;
+        var gear:Object=gearFor(r,int(a.player),int(actor.mechID));if(!gear)return false;
+        if(a.name=="switchMech")return countFor(r)>1&&finite(a.mechID,1,countFor(r))&&a.mechID==actor.mechID;
         if(a.name=="fireWeapon"){
             if(["sideWeapon","topWeapon","drone","leg"].indexOf(a.equipmentType)<0||!finite(a.equipmentID,0,4))return false;
             var k:String=a.equipmentType+(a.equipmentID>0?String(a.equipmentID):"");
-            if(!r["gear"+a.player][k])return false;
+            if(!gear[k])return false;
         }
         if(a.name=="moveMechToStep"&&a.motion!="walk"&&a.motion!="jump")return false;
-        if(["teleport","charge","harpoon"].indexOf(a.name)>=0&&!r["gear"+a.player][a.name])return false;
+        if(["teleport","charge","harpoon"].indexOf(a.name)>=0&&!gear[a.name])return false;
         return true;
     }
     private static function valid(dm:Object,r:Object,id:uint,result:String):Boolean {
-        if(!r||r.v!=1||r.id!=id||!finite(r.map,2,30)||!finite(r.background,1,8)||!finite(r.turns,1,1000)||
+        if(!r||!countFor(r)||r.id!=id||!finite(r.map,2,30)||!finite(r.background,1,8)||!finite(r.turns,1,1000)||
            !(r.name1 is String)||!(r.name2 is String)||r.name1.length>100||r.name2.length>100||!finite(r.level1,1,250)||!finite(r.level2,1,250)||
-           !validGear(dm,r.gear1)||!validGear(dm,r.gear2)||!(r.actions is Array)||r.actions.length<2||r.actions.length>MAX_ACTIONS)return false;
+           !(r.actions is Array)||r.actions.length<2||r.actions.length>MAX_ACTIONS)return false;
         if((r.hasOwnProperty("progress1")||r.hasOwnProperty("progress2"))&&!recordedRanks(r))return false;
         var table:Array=dm.playerSkillsManager.skillsData as Array;if(!table||table.length!=24)return false;
         for each(var skills:Array in [r.skills1,r.skills2]){if(!skills||skills.length!=24)return false;for(var k:int=0;k<24;k++)if(!finite(skills[k],0,table[k].levelsTotal)||skills[k]!=Math.floor(skills[k]))return false;}
-        for each(var status:Array in [r.status1,r.status2]){if(!status||status.length!=r.actions.length+1)return false;for each(var s:Object in status)if(!validStatus(s,r.map))return false;}
-        for each(var a:Object in r.actions)if(!validAction(a,r))return false;
-        var i:int=r.actions.length;
-        if(r.status1[0].HP<=0||r.status2[0].HP<=0)return false;
-        return result=="win"?r.status1[i].HP>0&&r.status2[i].HP<=0:result=="loss"&&r.status1[i].HP<=0&&r.status2[i].HP>0;
+        var count:int=countFor(r),player:int,position:int;
+        for(player=1;player<=2;player++) {
+            var gear:Object=r["gear"+player];
+            if(r.v==2&&(!(gear is Array)||gear.length!=count||!recordedRanks(r)))return false;
+            for(position=1;position<=count;position++)if(!validGear(dm,gearFor(r,player,position)))return false;
+        }
+        for each(var status:Array in [r.status1,r.status2]){
+            if(!status||status.length!=r.actions.length+1)return false;
+            for each(var s:Object in status)if(!validStatus(s,r.map,count))return false;
+            if(status[0].HP<=0||status[0].mechID!=1)return false;
+        }
+        // Native PvE and replay both automatically spawn the first surviving
+        // slot after destruction. Only accept that actual recorded sequence.
+        // Voluntary switchMech uses its original action's exact battle index.
+        var dead:Array=[null,{},{}],destroyed:Array=[0,0,0];
+        for(var i:int=1;i<=r.actions.length;i++) {
+            var a:Object=r.actions[i-1];if(!a||(a.player!=1&&a.player!=2)||!validAction(a,r,r["status"+a.player][i]))return false;
+            for(player=1;player<=2;player++){
+                var previous:Object=r["status"+player][i-1],next:Object=r["status"+player][i];
+                var expected:int=int(previous.mechID);
+                if(previous.HP<=0){
+                    expected=0;
+                    for(position=1;position<=count;position++)if(!dead[player][position]){expected=position;break;}
+                    if(!expected)return false; // no actions after last destruction
+                }
+                if(a.name=="switchMech"&&a.player==player){
+                    if(a.mechID==expected||dead[player][a.mechID])return false;
+                    expected=int(a.mechID);
+                }
+                if(next.mechID!=expected||dead[player][next.mechID])return false;
+                if(next.HP<=0){dead[player][next.mechID]=true;destroyed[player]++;}
+            }
+        }
+        var last:int=r.actions.length;
+        return result=="win"?r.status1[last].HP>0&&destroyed[1]<count&&destroyed[2]==count:
+            result=="loss"&&r.status2[last].HP>0&&destroyed[1]==count&&destroyed[2]<count;
     }
     // Stored in the same ranked settlement transaction, never separately.
     public static function complete(dm:Object,id:uint,result:String):Object {
@@ -177,11 +229,13 @@ public class LocalArenaReplay {
         // Legacy local records did not capture progress; keep their replay
         // playable but hide both unknown rank badges rather than inventing ranks.
         o.playerName1=r.name1;o.playerName2=r.name2;o.level1=recordedRanks(r)?r.progress1:1;o.level2=recordedRanks(r)?r.progress2:1;o.flag1="";o.flag2="";
-        o.battleMechsPerPlayer=1;o.mapStepsTotal=r.map;o.numberOfTurns=r.turns;o.quitPlayerID=-1;
+        o.battleMechsPerPlayer=countFor(r);o.mapStepsTotal=r.map;o.numberOfTurns=r.turns;o.quitPlayerID=-1;
         o.wonPlayerID=h.result=="win"?o.playerID1:o.playerID2;
-        o.player1MechStructures[1]=typedGear(r.gear1,1);o.player2MechStructures[1]=typedGear(r.gear2,2);
+        for(var position:int=1;position<=o.battleMechsPerPlayer;position++){
+            o.player1MechStructures[position]=typedGear(gearFor(r,1,position),1);o.player2MechStructures[position]=typedGear(gearFor(r,2,position),2);
+        }
         o.player1Skills=r.skills1.concat();o.player2Skills=r.skills2.concat();
-        for each(var x:Object in r.actions){var a:Object=new A();a.playerNumber=x.player;a.actionName=x.name=="fireWeapon"?"fire":x.name;a.equipmentType=x.equipmentType;a.equipmentID=x.equipmentID;a.motionType=x.motion;a.specialAbilities=x.abilities.concat();o.actions.push(a);}
+        for each(var x:Object in r.actions){var a:Object=new A();a.playerNumber=x.player;a.actionName=x.name=="fireWeapon"?"fire":x.name;a.equipmentType=x.equipmentType;a.equipmentID=x.equipmentID;a.motionType=x.motion;a.specialAbilities=x.abilities.concat();if(x.name=="switchMech")a.mechID=x.mechID;o.actions.push(a);}
         for each(var s:Object in r.status1)o.status1.push(typedStatus(s));
         for each(s in r.status2)o.status2.push(typedStatus(s));
         return o;
@@ -226,7 +280,11 @@ public class LocalArenaReplay {
                 pd1:dm.playersData[own],pd2:dm.playersData[opponent],counter1:dm["player"+own+"playerItemIDCounter"],counter2:dm["player"+opponent+"playerItemIDCounter"]};
             playing=true;started=false;closing=false;knownRanks=recordedRanks(h.replay);generation++;
             dm.setGameTypeAndPlayers(4,5,"local replay");dm.userAutopilot=false;
-            dm.battle_floorBuffsData={};dm.battleType="";dm.battleSubType="";dm.battle_backgroundID=h.replay.background;
+            dm.battle_floorBuffsData={};dm.battleType="";dm.battleSubType="";
+            // Native createMapBackgrounds advances the arena background index
+            // before initializeBattleReport captures it. Recover the actual
+            // rendered arena (including 1→8 wrap), for old and new records.
+            dm.battle_backgroundID=h.replay.background==1?8:h.replay.background-1;
             var token:uint=generation;
             watchdog=setTimeout(function():void{if(playing&&generation==token&&!started)abort("Replay could not start");},18000);
             dm.unpackReplay(id);
