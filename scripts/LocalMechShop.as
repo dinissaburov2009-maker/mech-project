@@ -28,7 +28,7 @@ public class LocalMechShop {
             if(packs[id])return;
             var row:Object=new P();row.packID=id;row.starterPackShopID=id;row.priceType=2;row.price=String(offer.price_tokens);
             // Approximate yellow/red/blue tint of source previews, not a proven server color ID.
-            row.mechColorID=i<3?6:i<6?209:101;
+            row.mechColorID=i<3?6:i<6?8:3;
             for each(var card:Object in offer.cards){
                 // Exact Metal Booster L1 confirmed; remaining 126 visual families use L1 assumption.
                 var item:int=int(card.level1_candidates[0].id),r:Object=dm.itemsDB[item];
@@ -78,7 +78,8 @@ public class LocalMechShop {
     }
     public static function annotate(item:Object):void {
         if(!guest(data())||!item||!observed(int(item.id)))return;
-        if(String(item.infoOnlyText2).indexOf("Local levels")<0)item.infoOnlyText2+="<BR>Local levels: 1 (inferred from original cards).";
+        // Preserve original compact title and description; the buy confirmation
+        // explicitly discloses inferred levels before any token deduction.
     }
     public static function buy(item:Object):void {
         var dm:Object=data(),id:int=item?int(item.id):0,offer:Object=observed(id);
@@ -110,14 +111,27 @@ public class LocalMechShop {
         restore(dm);refresh(dm);
         // Match the native route: automatically redeem into a free unlocked
         // slot; otherwise retain paid pending pack for manual Workshop redeem.
-        for(var slot:int=1;slot<=Math.min(3,unlocked(dm));slot++)if(dm.myPlayerData.mechStructures[slot]&&dm.myPlayerData.mechStructures[slot].isEmpty()){
-            try{redeem(dm,slot);notice("Mech bought and equipped in slot "+slot+".");return;}
-            catch(redeemError:Error){notice("Mech bought. Redeem it in Workshop when space is available.");return;}
-        }
+        try {
+            for(var slot:int=1;slot<=Math.min(3,unlocked(dm));slot++){
+                if(!dm.myPlayerData.mechStructures[slot])continue;
+                var occupied:Boolean=false;
+                for each(var part:Object in dm.myPlayerData.items)if(part.equipped==slot){occupied=true;break;}
+                if(!occupied){redeem(dm,slot);notice("Mech bought and equipped in slot "+slot+".");return;}
+            }
+        }catch(redeemError:Error){trace("Local pending mech auto redeem",redeemError.message);}
+        // If automatic placement is unavailable the paid pack is already
+        // durable. Never display a failed-purchase error after taking tokens.
         notice("Mech bought. Redeem it in Workshop.");
     }
     private static function unlocked(dm:Object):int {
-        return int(Object(getDefinitionByName("net.battleMechsMulti.mobiles.unlockedMechSlotsResolver.BMUnlockedMechSlotsResolver")).getNumberOfMechsUnlocked());
+        try{return Math.min(3,int(Object(getDefinitionByName("net.battleMechsMulti.mobiles.unlockedMechSlotsResolver.BMUnlockedMechSlotsResolver")).getNumberOfMechsUnlocked()));}
+        catch(e:Error){
+            // Native resolver can access an absent online mech-build manager
+            // when the guest has high-level extra slots. Preserve the native
+            // level unlock count, limited to the three supported mech slots.
+            try{return Math.min(3,int(dm.getNumberOfMechsUnlocked()));}catch(fallback:Error){return 1;}
+        }
+        return 1;
     }
     public static function manual(screen:Object,slot:int):void {
         if(busy)return;
@@ -142,7 +156,7 @@ public class LocalMechShop {
         for each(var card:Object in offer.cards){var item:Object=dm.itemsDB[int(card.level1_candidates[0].id)];if(!item||item.isDeprecated||item.specialStatus!=card.visible_rarity||item.displayLevel!=1)throw Error("Verified preview item unavailable.");}
         try {
             for each(var old:Object in holder.items)if(old.equipped==slot){moved.push({row:old,equipped:old.equipped,equipmentID:old.equipmentID});old.resetEquippedData();}
-            var color:int=int((int(s.pending)-LOCAL_ID-1)/3)==0?6:int((int(s.pending)-LOCAL_ID-1)/3)==1?209:101;
+            var color:int=int((int(s.pending)-LOCAL_ID-1)/3)==0?6:int((int(s.pending)-LOCAL_ID-1)/3)==1?8:3;
             for each(card in offer.cards){
                 var idx:int=int(String(card.slot_inferred).match(/\d+$/)?String(card.slot_inferred).match(/\d+$/)[0]:0);
                 dm.addPlayerItemDataToInventory(dm.player1PlayerID,int(card.level1_candidates[0].id),0,idx,slot,0,color);

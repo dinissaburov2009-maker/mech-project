@@ -17,7 +17,7 @@ for x in offers:
         assert q['match_score']>.5
         for can in q['level1_candidates']:
             v=by[can['id']];assert v['fullName']==can['name'] and v['displayLevel']==1 and v['specialStatus']==q['visible_rarity'] and v['damageType']==q['visible_element'] and v['_grp']==q['graphic'] and q['slot_inferred'].startswith(v['type'])
-s=Path('scripts/LocalMechShop.as').read_text();assert 'Local levels: 1 (inferred from original cards).' in s and 'new M(id,id,offer.price_tokens,0,offer.name,key,true)' in s
+s=Path('scripts/LocalMechShop.as').read_text();assert 'local item levels are 1 (mostly inferred)' in s and 'new M(id,id,offer.price_tokens,0,offer.name,key,true)' in s
 assert 'remoteM' not in s and 'socketM' not in s and 'saveGuestData(' not in s
 assert 'root[STATE]=next' in s and 'raw.tokens=p.tokens' in s and 'if(s.bought[String(id)])' in s and 'next.pending=0' in s
 assert 'm.row.equipped=m.equipped;m.row.equipmentID=m.equipmentID' in s and 'holder.items.length=len' in s
