@@ -118,6 +118,14 @@ public class LocalCampaignTeam {
             p.mission_computerItems=s.enemies||{};p.mission_damagedEnemies=s.damaged is Array?s.damaged.concat():[];
         }catch(e:Error){trace("Campaign team restore",e.message);}
     }
+    // The guest runtime deliberately uses tutorial-PVE gameType to keep local
+    // IDs and saves. Recognize actual post-tutorial team campaign only for
+    // the native spawned-mech selection bookkeeping (not the global resolver).
+    public static function isMissionBattle(dm:Object):Boolean {
+        if(!guest(dm)||tutorial()||dm.battleType!="mission"||dm.myProfile.missionID<=0||dm.raidData.isRaidInProgress())return false;
+        var n:int=count(dm.myProfile.currentStoryID);
+        return n>1&&n==dm.battleMechsPerPlayer;
+    }
     private static function localEncounter(dm:Object,id:Number):Boolean {
         return guest(dm)&&!tutorial()&&count(dm.myProfile.currentStoryID)==dm.battleMechsPerPlayer&&
             dm.battleType=="mission"&&id==dm.LOCAL_OPPONENT_ID&&!dm.raidData.isRaidInProgress()&&dm.computerMechStructures==null;
