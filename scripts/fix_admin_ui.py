@@ -205,6 +205,7 @@ src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { Offlin
         if (op==80) { LocalCampaignRevive.buy(menu); return; }
         if (op==81) { LocalCampaignRevive.arm(menu); return; }
         if (op==82) { LocalCampaignRevive.insufficient(menu); return; }
+        if (op==84) { LocalCampaignResume.abortLocal(menu); return; }
         if (op==31) { LocalClanPanel.open(Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().screenMainMenu); return; }
         if (op==32) { LocalDifficultyTouch.install(menu,p); return; }
         if (op==33) { LocalClanPanel.createNative(menu); return; }
@@ -501,6 +502,12 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     assert code==bytes.fromhex('d030d046fe5900d066f4590c11000060852b602566e092014fd83901100a0000d04ff55900d04fff590047') and rest==b'\x00'
     insufficient=dispatch(82,0)+b'\x47'
     replace_method(start,end,header,bytes.fromhex('d030d046fe5900d066f459')+game.jump(len(insufficient),0x0c)+insufficient+bytes.fromhex('d04ff55900d04fff590047'),rest)
+    # Local abort originally returned synchronously before confirmation
+    # installed pleaseWait. Keep native state transitions, defer result.
+    start,end,header,code,rest=method('BMScreenMissionBaseMap','abortingMission')
+    old_abort=bytes.fromhex('d024002400204f')+game.enc(14502)+b'\x03\x47'
+    assert names[14502][2]=='missionAborted' and code.endswith(old_abort) and rest==b'\x00'
+    replace_method(start,end,header,code[:-len(old_abort)]+dispatch(84,0)+b'\x47',rest)
     # Original RAID menu artwork and native transition; never switch servers.
     start,end,header,code,rest=method('BMScreenTransitionsManager','raidMenuClicked')
     assert len(code)==47 and names[16362][2]=='openRaidMenuSub' and rest==b'\x00'
