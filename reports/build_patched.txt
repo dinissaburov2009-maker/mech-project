@@ -71,7 +71,7 @@ tutorial_exit=0
 isDisconnected всегда false (автобой): 1
 features_exit=0
 Stage17.1: missions 1458 min-only 7 box 21600
-/home/runner/work/mech-project/mech-project/flex/admin.swf (26617 bytes)
+/home/runner/work/mech-project/mech-project/flex/admin.swf (26618 bytes)
 LocalHangar: buttons + local mech order
 LocalQuests: load + claim
 LocalShop: stock + catalog + paid + free
