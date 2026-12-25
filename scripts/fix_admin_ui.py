@@ -162,6 +162,8 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/OfflineCatalog.as").write_text(generate(), encoding="utf-8")
     from offline_bosses import generate as generate_bosses
     Path(work + "/admin/OfflineBosses.as").write_text(generate_bosses(), encoding="utf-8")
+    from offline_vehicles import generate as generate_vehicles
+    Path(work + "/admin/OfflineVehicles.as").write_text(generate_vehicles(),encoding="utf-8")
     Path(work + "/admin/OfflineOpponents.as").write_text(Path("scripts/OfflineOpponents.as").read_text(encoding="utf-8"), encoding="utf-8")
     Path(work + "/admin/LocalArena.as").write_text(Path("scripts/LocalArena.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaOrder.as").write_text(Path("scripts/LocalArenaOrder.as").read_text(encoding="utf-8"),encoding="utf-8")
@@ -203,7 +205,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     local = Path("scripts/LocalBase.as")""")
 src = once(src, 'var gameData:Object=Object(getDefinitionByName(PKG+\"BMDataManager\")).getInstance();', 'var gameData:Object=Object(getDefinitionByName(PKG+\"BMDataManager\")).getInstance();\n            MechGraphics.applyPreferences(gameData);\n            LocalArenaEconomy.sync(gameData);\n            LocalDaily.maybeOpen();')
 src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { OfflineCatalog.install(menu); OfflineBosses.install(menu); return; }
-        if (op==46) { TripleEclipse.install(menu[0],menu[1],menu[2]); return; }
+        if (op==46) { TripleEclipse.install(menu[0],menu[1],menu[2]); OfflineVehicles.install(menu[0],menu[2]); return; }
         if (op==47) { TripleEclipse.removeFromOpponentPools(menu); return; }
         if (op==48) { LocalArenaMatch.vsOpened(menu); return; }
         if (op==49) { LocalArenaMatch.decorateRankedResult(menu); return; }

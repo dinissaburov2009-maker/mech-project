@@ -5,7 +5,7 @@ sys.path.insert(0,str(Path('tools').resolve()));import local_campaign as game
 s=Path('scripts/OfflineOpponents.as').read_text()
 assert 'dm.createSpecificMechStructure_ItemBased(range[0],range[1],element)' in s
 assert 'opponent!=dm.LOCAL_OPPONENT_ID' in s and 'dm.player1PlayerID!=dm.LOCAL_PLAYER_ID' in s
-assert 'dm.battleSubType!="mech"' in s and 'isTutorialActive()' in s and 'isRaidInProgress()' in s
+assert '["mech","tank","jeep"].indexOf(dm.battleSubType)<0' in s and 'isTutorialActive()' in s and 'isRaidInProgress()' in s
 assert 'OfflineCatalog.imported(id)' in s and 'record.isDeprecated' in s
 assert 'dm[invKey]=staged' in s and 'dm[counterKey]=previous' in s
 assert 'attempt<6' in s

@@ -124,13 +124,47 @@ public class OfflineOpponents {
         }
         return null;
     }
+    // Build an enemy-only vehicle using the exact original captured body and
+    // leg records at the mission's PR. Keep the native two-weapon template;
+    // the original server's exact weapons and element probabilities are unknown.
+    private static function vehicleWeapon(dm:Object,pool:Object,type:String,range:Array,element:int):int {
+        var options:Array=[];
+        if(!pool[type])return 0;
+        for(var rate:int=int(range[0]);rate<=int(range[1]);rate++){
+            if(!pool[type][rate])continue;
+            for each(var id:int in pool[type][rate]){
+                var r:Object=dm.itemsDB[id];
+                if(r&&r.damageType==element&&String(r.animation).substr(0,5)!="sword")options.push(id);
+            }
+        }
+        return options.length?int(options[int(Math.random()*options.length)]):0;
+    }
+    private static function vehicle(dm:Object,pr:int,element:int):Array {
+        var range:Array=bounds(pr);if(!range)return null;
+        var allowed:Array=[1,2,3], sp:Object=dm.singlePlayerM;
+        if(dm.myProfile.currentStoryID==0){
+            if(dm.myProfile.mapProgress.length-2<sp.getBossSlotForChapter(0,1))allowed=[1];
+            else if(dm.myProfile.mapProgress.length-2<sp.getBossSlotForChapter(0,2))allowed=[1,2];
+        }
+        if(element<1||element>3||allowed.indexOf(element)<0)element=allowed[int(Math.random()*allowed.length)];
+        var parts:Array=OfflineVehicles.body(dm,dm.battleSubType,element,pr);
+        if(!parts)return null;
+        var pool:Object=activeCategories(dm), first:int=vehicleWeapon(dm,pool,"sideWeapon",range,element);
+        if(!first)return null;
+        var secondType:String=Math.random()<0.5?"sideWeapon":"topWeapon";
+        var second:int=vehicleWeapon(dm,pool,secondType,range,element);
+        if(!second){secondType="sideWeapon";second=vehicleWeapon(dm,pool,secondType,range,element);}
+        if(!second)return null;
+        parts.push([first,"sideWeapon",1],[second,secondType,2]);
+        return parts;
+    }
     public static function prepare(dm:Object,opponent:Number,mechNo:int):Boolean {
-        // Normal local mech encounters only. Bosses, tanks, jeeps, raid and
-        // tutorials keep their established paths; no player inventory is read/written.
+        // Normal local mech and vehicle encounters only. Bosses, raid and
+        // tutorials keep their established paths; no player inventory is mutated.
         try {
             var T:Class=getDefinitionByName(PKG+"BMTutorialManager") as Class;
             if(Object(T).gi().isTutorialActive() || dm.player1PlayerID!=dm.LOCAL_PLAYER_ID ||
-                opponent!=dm.LOCAL_OPPONENT_ID || dm.battleType!="mission" || dm.battleSubType!="mech" ||
+                opponent!=dm.LOCAL_OPPONENT_ID || dm.battleType!="mission" || ["mech","tank","jeep"].indexOf(dm.battleSubType)<0 ||
                 dm.raidData.isRaidInProgress() || dm.computerMechStructures!=null || mechNo<1 || mechNo>3) return false;
             var mission:Object=dm.myProfile.getCurrentMission();
             var pr:Number=MechAdmin.campaignValue(6,dm.myProfile.currentStoryID,mission.campaignID,dm.myProfile.currentMissionMode);
@@ -143,7 +177,10 @@ public class OfflineOpponents {
             }
             pr=Math.min(150,pr);
             var element:int=LocalCampaignTeam.observedElement(dm.myProfile.currentStoryID,mission);
-            var parts:Array=make(dm,pr,element); if(!parts&&element>0)parts=make(dm,pr); if(!parts) { status="fallback PR "+pr; return false; }
+            var parts:Array;
+            if(dm.battleSubType=="mech"){parts=make(dm,pr,element);if(!parts&&element>0)parts=make(dm,pr);}
+            else {if(mechNo!=1)return false;parts=vehicle(dm,int(pr),element);}
+            if(!parts) { status="fallback PR "+pr; return false; }
             // Stage only opponent inventory; commit it after every validated
             // item is successfully added through the native inventory method.
             var invKey:String="playerData"+opponent+"Inventory", counterKey:String="player"+opponent+"playerItemIDCounter";
