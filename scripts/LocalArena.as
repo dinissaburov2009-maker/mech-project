@@ -7,6 +7,7 @@ import flash.events.MouseEvent;
 import flash.text.TextField;
 import flash.text.TextFormat;
 import flash.utils.getDefinitionByName;
+import flash.utils.getTimer;
 import flash.utils.Dictionary;
 
 // Offline-only arena prototype. No official lobby or player records.
@@ -95,10 +96,29 @@ public class LocalArena {
         screen.btn1V1.y+=18;screen.btn2V2.y+=18;screen.btn3V3.y+=18;
         screen.winningRewardPredicationDisplay.y+=13;
     }
+    private static var dailyRowScreen:Object;
+    private static var dailyRowKey:String="";
+    private static var lastDailyCheck:int=-10000;
+    // Native frame callback checks the local clock at most once a second.
+    // This also handles a midnight rollover while unused high wins remain.
+    public static function refreshDailyLobby(screen:Object):void {
+        if(!screen||!screen.parent)return;
+        var now:int=getTimer();
+        if(dailyRowScreen===screen&&now-lastDailyCheck<1000&&now>=lastDailyCheck)return;
+        lastDailyCheck=now;
+        try{
+            var s:Object=LocalArenaEconomy.dailyState(data());
+            if(!s)return;
+            var key:String=s.coinDay+":"+LocalArenaEconomy.remainingWins(s)+":"+s.progress;
+            if(dailyRowScreen!==screen||dailyRowKey!=key)rewardRow(screen,s);
+        }catch(e:Error){trace("Local arena daily row",e.message);}
+    }
     private static function rewardRow(screen:Object,state:Object):void {
         var row:Object=screen.winningRewardPredicationDisplay;
         row.visible=true;row.mouseEnabled=false;row.mouseChildren=false;
-        var high:Boolean=LocalArenaEconomy.remainingWins(state)>0;
+        var remaining:uint=LocalArenaEconomy.remainingWins(state);
+        var high:Boolean=remaining>0;
+        dailyRowScreen=screen;dailyRowKey=state.coinDay+":"+remaining+":"+state.progress;
         var rank:int=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance().getLadderRankByProgress(state.progress);
         row.mcReward3.visible=false;
         // Original timeline contains the native MIX sprite and plus glyph.
@@ -117,15 +137,24 @@ public class LocalArena {
             row.addChildAt(cover,1);
         }
         cover.visible=!high;
-        row.mcTimer.visible=false;
-        row.mcCounter.visible=true;
-        row.mcReward1.visible=true;
+        row.mcTimer.visible=!high;
+        row.mcCounter.visible=high;
+        row.mcReward1.visible=high;
         row.mcReward2.visible=high;
+        if(!high){
+            // Capture the exhausted cycle deadline once. Calling init() from
+            // the timer provider would restart at 24h and never reach zero.
+            var deadline:Number=LocalArenaEconomy.cycleDeadline(state);
+            row.mcTimer.initialize(function():Number{return LocalArenaEconomy.secondsUntilDeadline(deadline);},
+                function():void {refreshDailyLobby(screen);},0);
+            row.mcTimer.setTitle(stockText("multiplayerLadder_betterRewardsIn"));
+            return;
+        }
         row.mcReward1.setIconByType(high?"arenaCoins":"gold");
         row.mcReward1.text=String(high?LocalArenaEconomy.nextCoins(state):LocalArenaEconomy.winGold(state,rank));
         row.mcReward2.setIconByType("gold");
         row.mcReward2.text=String(LocalArenaEconomy.winGold(state,rank));
-        row.mcCounter.text=String(LocalArenaEconomy.remainingWins(state));
+        row.mcCounter.text=String(remaining);
     }
     // Only the actual supported buttons are unlocked during a local search.
     public static function setSearching(screen:Object,search:Boolean):void {

@@ -131,6 +131,21 @@ assert helper('localArenaHudType') in code('BMScreenBattleInterfaceTop','refresh
 assert helper('localArenaHudListRank') in code('BMScreenBattleInterfaceTop','refreshLevelAndRank')
 for n,early in [('isAutopilotAllowed',b'\x27\x48'),('setUserAutopilotOn',b'\x47'),('setGeneralSpeedRatioAsDouble',b'\x47')]:
  assert code('BMDataManager',n).startswith(b'\xd0\x30'+helper('localArenaFullCombat')+g.jump(len(early),0x12)+early)
-assert 'opponent.ladderProgress=state.progress' in match
+assert 'opponent.ladderProgress=state.progress' not in match
+assert 'opponentProgress=ranked?LocalArenaLeague.rivalProgress(state,botName):0;' in match
+assert 'opponent.ladderProgress=opponentProgress' in match
+assert 'ranked && opponentProgress>0 && fullCombat(dm)' in match
+assert 'if(ranked&&!opponentProgress)throw Error("Local rival record unavailable")' in match
+league=Path('scripts/LocalArenaLeague.as').read_text()
+assert 'Number(rows[name].progress)' in league and 'progress<1||progress>125' in league
+assert 'opponent.indexOf("BOT: ")!=0' in league and 'NAMES.indexOf(name)<0' in league
+# Different persisted rival vs guest progress must not collapse to guest rank.
+import json,zipfile
+with zipfile.ZipFile('reports/capture.zip') as archive:
+ table=json.loads(archive.read('original_capture_clean.json'))['initial']['general']['rankPerLadderProgressList']
+assert table[35]==16 and table[36]==15
+rivals={'Raven':{'progress':36},'Atlas':{'progress':35}}
+assert table[rivals['Raven']['progress']]!=table[rivals['Atlas']['progress']]
+
 assert 'dm.setGeneralSpeedRatioAsNormal(false)' in match and 'top.btnOptions.visible=false' in match
 print('Stock arena ranks under both avatars; no speed/autoplay/pause controls, campaign preferences intact.')

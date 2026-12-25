@@ -135,6 +135,7 @@ src = once(src, '    private static const QUESTS:String', """    public static f
 
     public static function localArenaVisualReward(r:Object):Boolean {return LocalArenaMatch.isVisualReward(r);}
     public static function localCampaignMapAssetName(library:String,name:String):String {return LocalCampaignTeam.mapAssetName(library,name);}
+    public static function localArenaSkillAllowedID(pid:uint):uint {return LocalArenaEconomy.allowedPlayerID(pid);}
     private static const QUESTS:String""")
 
 src = once(src, '    public static function consumeQuestReward(owner:Object,row:Object):Boolean {',
@@ -240,6 +241,9 @@ src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { Offlin
         if (op==82) { LocalCampaignRevive.insufficient(menu); return; }
         if (op==84) { LocalCampaignResume.abortLocal(menu); return; }
         if (op==86) { LocalArenaMatch.resultReady(menu); return; }
+        if (op==90) { LocalArenaEconomy.refreshMainBadge(menu,true); return; }
+        if (op==91) { LocalArenaEconomy.refreshMainBadge(menu); return; }
+        if (op==92) { LocalArena.refreshDailyLobby(menu); return; }
         if (op==31) { LocalClanPanel.open(Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().screenMainMenu); return; }
         if (op==32) { LocalDifficultyTouch.install(menu,p); return; }
         if (op==33) { LocalClanPanel.createNative(menu); return; }
@@ -371,8 +375,16 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     start,end,header,code,rest=method('BMScreenMultiPlayerLadder','onEnterFrameTrigger')
     assert code==bytes.fromhex('d030609a960120130d0000d04fde5f00d066915f4f83050047')
     # Keep original rank stripe animation; omit chatAlertsHandler.
-    stripes=code[16:-1]
+    stripes=code[16:-1]+dispatch(92,0)
     replace_method(start,end,header,code[:8]+len(stripes).to_bytes(3,'little',signed=True)+stripes+b'\x47',rest)
+    # Stock ARENA badge reads absent live prediction data in the offline guest.
+    # Reuse its original TextHolder; refresh at native screen init and tick.
+    start,end,header,code,rest=method('BMScreenMainMenu','refreshPVPHighRewardsCounter')
+    assert len(code)==110 and code.startswith(b'\xd0\x30') and rest==b'\x00'
+    replace_method(start,end,header,b'\xd0\x30'+dispatch(90,0)+b'\x47',rest)
+    start,end,header,code,rest=method('BMScreenMainMenu','onEnterFrameTrigger')
+    assert len(code)==51 and code.startswith(b'\xd0\x30') and rest==b'\x00'
+    replace_method(start,end,header,code[:2]+dispatch(91,0)+code[2:],rest)
     # Native VS search (symbol3564). Replace only its shadow generator source,
     # cancel network edge and tip provider. Native visuals/tween timings and
     # actual PVE preparation/callback remain original.
@@ -468,10 +480,25 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
         assert len(code)==size and rest==b'\x00'
         guard=helper('localArenaFullCombat')+game.jump(len(early),0x12)+early
         replace_method(start,end,header,code[:2]+guard+code[2:],rest)
+    # Native emotes already implement a local-only message/taunt path in
+    # BMScreenBattleInterfaceEmotes. Expose that authored panel in local
+    # competitive Arena by substituting only the PVP UI checks, not gameType
+    # globally. Both normal PVP and local campaign keep their existing paths.
+    # Native cleanup removes the emotes screen unconditionally.
+    hud_read=bytes.fromhex('60852b66ab36')
+    pvp_test=bytes.fromhex('600a66e79101')
+    for emote_method in ('startNewBattleSuccess','takeDamage'):
+        start,end,header,code,rest=method('BMScreenBattle',emote_method)
+        assert code.startswith(b'\xd0\x30') and rest==b'\x00' and code.count(hud_read+pvp_test)==1
+        i,prefix=cached_prefix(header,'localArenaHudType')
+        code=code.replace(hud_read+pvp_test,game.pad(b'\x62'+game.enc(i),len(hud_read))+pvp_test)
+        replace_method(start,end,header,code[:2]+prefix+code[2:],rest)
     start,end,header,code,rest=method('BMScreenBattle','initTopInterfaceButtons')
-    assert code.startswith(b'\xd0\x30') and code.endswith(b'\x47') and rest==b'\x00'
+    assert code.startswith(b'\xd0\x30') and code.endswith(b'\x47') and rest==b'\x00' and code.count(hud_read+pvp_test)==1
+    i,prefix=cached_prefix(header,'localArenaHudType')
+    code=code.replace(hud_read+pvp_test,game.pad(b'\x62'+game.enc(i),len(hud_read))+pvp_test)
     tail=b'\x60'+game.enc(cls)+b'\x4f'+game.enc(byname('localArenaHidePveControls'))+b'\x00'
-    replace_method(start,end,header,code[:-1]+tail+b'\x47',rest)
+    replace_method(start,end,header,code[:2]+prefix+code[2:-1]+tail+b'\x47',rest)
     # Native original ranked/PvP prize card only. Native settlement still
     # receives zero monetary deltas and never awards a second time.
     start,end,header,code,rest=method('BMScreenBattle','finishBattleVSComputerSuccess')
@@ -961,6 +988,21 @@ assert [names[admin+i][2] for i in [13,14]]==['resumeLocalCampaign','recordLocal
 map_asset,=[i for i,v in names.items() if v[2]=='localCampaignMapAssetName']
 map_name=b'\x60'+game.enc(admin)+b'\xd1\xd2\x46'+game.enc(map_asset)+b'\x02\xd6'
 rewrite('BMExternalAssetsManager','getAsset',lambda code:code[:2]+map_name+code[2:])
+# Native BMMechStatsResolver.getValueSub is static (method id 772 in
+# the fingerprinted ABC). Extend its existing allowed-player array and leave
+# the captured native reduction/additive/percentage/ceil formulas untouched.
+assert names[17553][2]=='getValueSub' and [names[k][2] for k in range(7189,7193)]==['ONLINE_PLAYER_ID','ONLINE_OPPONENT_ID','REPLAY_PLAYER1_ID','REPLAY_PLAYER2_ID']
+skill_allow,=[i for i,v in names.items() if v[2]=='localArenaSkillAllowedID']
+start,end,header=bodies[772]
+r=game.Reader(abc,start);r.many(4);size=r.u();code=abc[r.p:r.p+size];rest=abc[r.p+size:end]
+assert header==[4,11,3,4] and rest==b'\x00'
+assert code.hex()=='d030600a469f860100800a2a630566873666c80d2714020000d24862056695386205669638620566973862056698385604800e2a6306d3468a96010124ff14020000d2486205668736d146c50d017463075d928901d3469289010166a806620766d298017463086205668736d3620746cc0d0275630960da08d146ba87010112080000620924ffa2756309d273630a62041214000060d99601d26209a046ea96010173630a1016000060d99601d224646209a0a22464a346ea96010173630a620a48'
+array=bytes.fromhex('62056695386205669638620566973862056698385604')
+extra=b'\x60'+game.enc(admin)+b'\xd3\x46'+game.enc(skill_allow)+b'\x01'
+assert code.count(array)==1
+code=code.replace(array,array[:-2]+extra+b'\x56\x05')
+header[0]=6
+edits.append((start,end,b''.join(map(game.enc,header))+game.enc(len(code))+code+rest))
 resume=b'\x60'+game.enc(admin)+b'\xd0\x46'+game.enc(admin+13)+b'\x01\x12\x01\x00\x00\x47'
 rewrite('BMScreenMainMenu','onCampaignButtonHitSub',lambda code:code[:2]+resume+code[2:])
 

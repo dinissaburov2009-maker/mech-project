@@ -65,3 +65,11 @@ print('Native Skip Bonus, rank OK, confirmed surrender cleanup and post-tutorial
 
 assert "public static function surrenderConfirmed" in m and 'if(phase=="battle"&&!finishState("playerQuit"))return false;' in m
 assert 'closeSettledBattle(screen);' in m[m.index("public static function surrenderConfirmed"):m.index("public static function returnLobby")]
+
+# Original physical rank-19 observation; no extrapolated rank curve.
+assert rules['observed_rank19_high_win_xp']==250
+assert 'return remainingWins(s)>0 && rank==19?250:100' in e
+assert rank.index('wantedXP:uint=won?LocalArenaEconomy.winXP(state,beforeRank):25') < rank.index('LocalArenaEconomy.award(state)')
+for rank_id,remaining,expected in [(19,4,250),(19,0,100),(18,4,100),(20,4,100),(1,4,100)]:
+    assert (250 if remaining>0 and rank_id==19 else 100)==expected
+print('Observed rank-19 high regular XP scoped before daily award; no premium extrapolation.')

@@ -69,7 +69,8 @@ assert b'\xd0\x26\x68'+g.enc(15193)+b'\xd0\x4f'+g.enc(12247)+b'\x00\x47' in canc
 assert cancel.endswith(bytes.fromhex('d066e97612090000d066f1594fe21b0047d02668d97660832b66db3f4fef3f00d066f1594fe21b005dbc24d066c57666d6be015d932b2ca4e70246932b014fbc240247'))
 assert code('BMScreenVS','refreshTip')==bytes.fromhex('d030d060852b66ee3546e70b004f9b7701d066e55bd066d57661d902d066e55b66dea401240114110000d066e55bd066e55b66d902240aa061d90247')
 assert b'\xd0\x4f'+g.enc(12284)+b'\x00' in code('BMScreenMultiPlayerLadder','refreshScreen')
-assert code('BMScreenMultiPlayerLadder','onEnterFrameTrigger')==bytes.fromhex('d030609a96012013080000d066915f4f83050047')
+tick=b'\x60'+g.enc(admin)+b'\x24\x5c\xd0\x4f'+g.enc(admin+2)+b'\x02'
+assert code('BMScreenMultiPlayerLadder','onEnterFrameTrigger')==bytes.fromhex('d030609a96012013')+(8+len(tick)).to_bytes(3,'little',signed=True)+bytes.fromhex('d066915f4f830500')+tick+b'\x47'
 print('Native VS shadow search, offline-only cancel guard, native reward row and rank animation verified.')
 
 # Exact authored reward-only view: omit unearned MIX bonus and baked plus,

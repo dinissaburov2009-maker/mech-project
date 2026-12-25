@@ -28,6 +28,7 @@ public class LocalArenaMatch {
     private static var transitionPractice:Boolean;
     private static var pendingBattleStart:Function;
     private static var botName:String;
+    private static var opponentProgress:uint;
     private static var ranked:Boolean=true;
     private static var ghostNick:String;
     private static var overlay:Sprite; // legacy Raid Practice only
@@ -97,7 +98,7 @@ public class LocalArenaMatch {
     }
     // Only the local competitive battle uses PvP HUD presentation; never
     // change the guest gameType that owns the save and AI engine.
-    public static function competitiveHud(dm:Object):Boolean {return ranked && fullCombat(dm);}
+    public static function competitiveHud(dm:Object):Boolean {return ranked && opponentProgress>0 && fullCombat(dm);}
     public static function resultClass():Class {
         var prefix:String="net.battleMechsMulti.screens.battleResult.";
         return getDefinitionByName(prefix+(rankedResult?(coinAward>0?"BMScreenBattleResultPremiumWithArenaCoins":"BMScreenBattleResultPremium"):"BMScreenBattleResult")) as Class;
@@ -199,26 +200,32 @@ public class LocalArenaMatch {
             if((phase=="search"||phase=="pick")&&id==match&&vs===searchInputVS&&vs===searchVS)cancelFromInput();
         },0);
     }
-    // Native two-of-three cards are real BMVSPickMechInterface controls.
+    // Native team cards are real BMVSPickMechInterface controls. Even a
+    // complete preselected roster must support deselect/reselect to set order.
     // On AIR mobile the frame router may consume a card tap, just as Back.
     // Send only the original SELECT/DESELECT HIT, never a custom selection.
     private static function pickCardButton(slot:int):Object {
         if(phase!="pick"||!searchInputReady||!searchVS||!ownPickSlots||
-           ownPickSlots.length<=teamCount||ownPickSlots.indexOf(slot)<0)return null;
+           teamCount<2||ownPickSlots.indexOf(slot)<0)return null;
         var card:Object=searchVS["player1PickMech"+slot+"Button"];
         if(!card||!card.visible||!card.parent)return null;
         var b:Object=card.btnSelect.visible?card.btnSelect:card.btnDeselect;
         return b&&b.visible&&b.buttonCore.isButtonEnabled()?b:null;
     }
     private static function pickCardAt(x:Number,y:Number):int {
-        if(phase!="pick"||!searchInputReady||!searchVS||!ownPickSlots||ownPickSlots.length<=teamCount)return 0;
+        if(phase!="pick"||!searchInputReady||!searchVS||!ownPickSlots||teamCount<2)return 0;
         var sm:Object=screens(),C:Object=screenClass();
         if(sm.screenVS!==searchVS||!sm.isScreenOpened(C.SCR_VS)||sm.screenBlack.isActive())return 0;
         if(sm.isScreenOpened(C.SCR_CONFIRMATION)&&sm.screenConfirmation.visible)return 0;
         if(sm.isScreenOpened(C.SCR_YES_NO_POPUP)&&sm.screenYesNoPopup.visible)return 0;
         for each(var slot:int in ownPickSlots){
             var card:Object=searchVS["player1PickMech"+slot+"Button"];
-            if(pickCardButton(slot)&&card.mcHitArea&&card.mcHitArea.stage&&card.mcHitArea.hitTestPoint(x,y,false))return slot;
+            var button:Object=pickCardButton(slot);
+            if(!button)continue;
+            var hit:DisplayObject=button.mouseHitArea as DisplayObject;
+            if(!hit)hit=button as DisplayObject;
+            if((card.mcHitArea&&card.mcHitArea.stage&&card.mcHitArea.hitTestPoint(x,y,false))||
+               (hit&&hit.stage&&hit.hitTestPoint(x,y,false)))return slot;
         }
         return 0;
     }
@@ -387,7 +394,7 @@ public class LocalArenaMatch {
         return dm.createSpecificMechStructure_ItemBased(min,max);
     }
     // Original 2v2 accepts any two of three ready/unlocked source slots.
-    // Three-v-three retains every native slot in its original order.
+    // Three-v-three retains every ready native slot, in user's selection order.
     private static function teamSlots():Array {return teamCount==3?[1,2,3]:[1,2];}
     public static function pickSlots(vs:Object,player:int):Array {
         if(phase=="pick"&&teamCount>1&&teamCount<=3&&vs===searchVS&&(player==1||player==2))
@@ -430,8 +437,9 @@ public class LocalArenaMatch {
             cancelSearch();return true;
         }
         clearTimeout(timer);timer=0;detachSearchInput();
-        // Keep native choice order in 2v2. No permanent inventory changes.
-        dm.battleData.player1.chosenMechIDs=teamCount==3?teamSlots():slots.slice();
+        // Native selectionUpdate stores clicks in order for either format.
+        // The battle maps positions via chosenMechIDs, without re-equipping.
+        dm.battleData.player1.chosenMechIDs=slots.slice();
         var botSlots:Array=teamSlots();
         if(teamCount==2&&enemyPickSlots.length==3)botSlots=[[1,2],[1,3],[2,3]][id%3].slice();
         dm.battleData.player2.chosenMechIDs=botSlots;
@@ -530,6 +538,10 @@ public class LocalArenaMatch {
             id=LocalArena.reserve(state);if(!id) throw Error("A local match is already pending");
             saved=capture(dm.myProfile);
             botName=ranked?LocalArenaBots.botName(id):raidPractice?"RAID BOT: Captured 1":"GHOST: "+ghostNick;
+            // Prepare the actual selected stable rival record before the
+            // reservation flush. Existing local history/rank stays authoritative.
+            opponentProgress=ranked?LocalArenaLeague.rivalProgress(state,botName):0;
+            if(ranked&&!opponentProgress)throw Error("Local rival record unavailable");
             phase="search";status="arena searching "+id;
             flush(dm);
             pending=screen;
@@ -646,7 +658,7 @@ public class LocalArenaMatch {
     public static function prepare(dm:Object,pid:int):void {
         if(!wantsOpponent(dm,pid,1))return;
         if(!prepared)prepareOpponent(dm,pid,1);
-        try {var opponent:Object=dm["player"+pid+"Profile"];opponent.playerName=botName;if(ranked&&state)opponent.ladderProgress=state.progress;}catch(e:Error) {status="arena name "+e.message;}
+        try {var opponent:Object=dm["player"+pid+"Profile"];opponent.playerName=botName;if(ranked&&opponentProgress>0)opponent.ladderProgress=opponentProgress;}catch(e:Error) {status="arena name "+e.message;}
     }
     public static function showQuit():void {
         try {
@@ -770,7 +782,7 @@ public class LocalArenaMatch {
         if(ranked&&!transitionPractice) {
             var beforeRank:int=dm.getLadderRankByProgress(state.progress);
             var wantedGold:uint=won?LocalArenaEconomy.winGold(state,beforeRank):250;
-            var wantedXP:uint=won?100:25;
+            var wantedXP:uint=won?LocalArenaEconomy.winXP(state,beforeRank):25;
             if(!LocalArena.settle(state,id,won?"win":"loss"))return true;
             if(won && LocalArenaEconomy.remainingWins(state)>0) {
                 coinAward=LocalArenaEconomy.award(state);mixAward=1;

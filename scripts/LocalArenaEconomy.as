@@ -1,5 +1,6 @@
 package {
 import flash.utils.getDefinitionByName;
+import flash.utils.getTimer;
 
 // Explicit local arena currency. The native skill table is captured from the
 // original initial response; only the earned daily coin amount is an estimate.
@@ -11,6 +12,36 @@ public class LocalArenaEconomy {
     private static function day():int {return int(new Date().time/86400000);}
     public static var status:String="local perks idle";
     private static function guest(dm:Object):Boolean {return dm.player1PlayerID==dm.LOCAL_PLAYER_ID && dm.guestSharedObject && dm.myProfile;}
+    // Admit the guest owner to the original native skill resolver only in
+    // independent Arena combat or a nonbattle Workshop preview. Map snapshots
+    // have pre-perk HP/origin semantics; do not change campaign/raid here.
+    public static function allowedPlayerID(pid:uint):uint {
+        var dm:Object=data(),fallback:uint=uint(dm.ONLINE_PLAYER_ID);
+        if(pid!=dm.LOCAL_PLAYER_ID || !guest(dm))return fallback;
+        try {
+            if(Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive())return fallback;
+            if(!LocalArenaMatch.fullCombat(dm)) {
+                if(LocalArenaMatch.active || (dm.gameType!=1 && dm.gameType!=2))return fallback;
+                var C:Object=getDefinitionByName(PKG+"BMScreensManager"),sm:Object=C.getInstance();
+                if(!sm.isScreenOpened(C.SCR_WORKSHOP)||sm.isBattleOpened())return fallback;
+            }
+            // Read only: a paid, synchronized guest level is the authority.
+            // Never normalize the save, invent a bonus, or mutate profiles here.
+            var s:Object=dm.guestSharedObject.data.mechLocalArena,m:Object=dm.playerSkillsManager;
+            var levels:Array=dm.myProfile.skills as Array;
+            if(!s||s.version!=1||!(s.skills is Array)||!levels||levels.length!=24||s.skills.length!=24||
+               !m.skillsData||m.skillsData.length!=24)return fallback;
+            var any:Boolean=false;
+            for(var i:int=0;i<24;i++) {
+                if(levels[i]===null||levels[i]===undefined||s.skills[i]===null||s.skills[i]===undefined)return fallback;
+                var v:Number=Number(levels[i]);
+                if(!isFinite(v)||v<0||v!=Math.floor(v)||v>m.skillsData[i].levelsTotal||v!=Number(s.skills[i]))return fallback;
+                if(v>0)any=true;
+            }
+            return any?pid:fallback;
+        }catch(e:Error){return fallback;}
+        return fallback;
+    }
     private static function init(s:Object):void {
         if(!s.hasOwnProperty("coins")||!isFinite(Number(s.coins))||s.coins<0)s.coins=0;
         s.coins=Math.min(2000000000,Math.floor(s.coins));
@@ -88,8 +119,48 @@ public class LocalArenaEconomy {
     public static function winGold(s:Object,rank:int):uint {
         return remainingWins(s)>0 && rank==19?3450:1000;
     }
+    // Physically observed original rank-19 high win: 250 regular XP.
+    // Do not infer a rate for another rank or grant a premium multiplier.
+    public static function winXP(s:Object,rank:int):uint {
+        return remainingWins(s)>0 && rank==19?250:100;
+    }
     public static function remainingWins(s:Object):uint {init(s);return DAILY_LIMIT-s.dailyWins;}
     public static function nextCoins(s:Object):uint {return remainingWins(s)>0?Math.min(DAILY_COINS,2000000000-Number(s.coins)):0;}
+    // Presentation reads the exact local UTC cycle. No server time, odds or
+    // reward values are manufactured here; midnight only resets daily wins.
+    public static function dailyState(dm:Object):Object {
+        if(!guest(dm))return null;
+        var previous:Object=dm.guestSharedObject.data.mechLocalArena;
+        var priorDay:Number=previous&&previous.hasOwnProperty("coinDay")?Number(previous.coinDay):-1;
+        var s:Object=getState(dm);
+        if(s && Number(s.coinDay)!=priorDay)dm.guestSharedObject.flush();
+        return s;
+    }
+    public static function cycleDeadline(s:Object):Number {init(s);return (Number(s.coinDay)+1)*86400000;}
+    public static function secondsUntilDeadline(deadline:Number):Number {
+        return Math.max(0,Math.ceil((deadline-new Date().time)/1000));
+    }
+    private static var badgeOwner:Object;
+    private static var lastBadgeCheck:int=-10000;
+    public static function refreshMainBadge(menu:Object,force:Boolean=false):void {
+        if(!menu||(!force&&!menu.parent))return;
+        var now:int=getTimer();
+        if(!force&&badgeOwner===menu&&now-lastBadgeCheck<1000&&now>=lastBadgeCheck)return;
+        badgeOwner=menu;lastBadgeCheck=now;
+        try {
+            var dm:Object=data(), badge:Object=menu.mcPVPHighRewardsCounter;
+            if(!badge)return;
+            badge.visible=false;
+            if(!guest(dm)||Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive())return;
+            // Captured settings omit this field. Respect explicit configured
+            // min level; otherwise show the real local reward badge post tutorial.
+            var minimum:int=dm.getGeneralSetting("minPlayerLevelForPvPRewardsCounterInMainMenu",-1);
+            if(minimum>=0&&dm.myProfile.level<minimum)return;
+            var s:Object=dailyState(dm);
+            var count:uint=s?remainingWins(s):0;
+            if(count>0){badge.text=String(count);badge.visible=true;}
+        }catch(e:Error){trace("Local arena badge",e.message);}
+    }
     public static function summary(s:Object):String {
         init(s);return "LOCAL COINS "+s.coins+" • DAILY WINS "+s.dailyWins+"/"+DAILY_LIMIT;
     }

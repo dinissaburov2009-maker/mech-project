@@ -33,10 +33,11 @@ assert 'teamCount==2&&LocalArena.unlocked(dm)>=3&&dm.isMechReadyForBattle(3)' in
 assert 'ownPickSlots.push(3);enemyPickSlots.push(3)' in match
 assert 'slot<=rosterCount' in match and 'slot<=teamParts.length' in match
 assert 'seen[slot]||ownPickSlots.indexOf(slot)<0' in match
-assert 'chosenMechIDs=teamCount==3?teamSlots():slots.slice()' in match
+assert 'chosenMechIDs=slots.slice()' in match
 assert 'botSlots=[[1,2],[1,3],[2,3]][id%3].slice()' in match
 assert 'b.getMechStructure(pid,player.selectedMechID)' in match
 assert 'expected.dispatchEvent(new Event("HIT"))' in match
+assert 'ownPickSlots.length<=teamCount' not in match and 'button.mouseHitArea as DisplayObject' in match
 assert 'expected!==pickCardButton(slot)' in match and 'lastPickSlot==slot&&now-lastPickAt<180' in match
 def read(path):
     for tag,_,data in g.read_swf(path)[2]:

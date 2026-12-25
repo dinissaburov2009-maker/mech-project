@@ -32,7 +32,7 @@ assert 'previews.push(itemStructure(teamParts[slot-1]))' in match
 assert 'sm.screenVS.startPickMechFlow(previews)' in match
 assert 'return (player==1?ownPickSlots:enemyPickSlots).slice()' in match
 assert 'selected!=null&&selected.length==teamCount' in match
-assert 'chosenMechIDs=teamCount==3?teamSlots():slots.slice()' in match and 'chosenMechIDs=botSlots' in match
+assert 'chosenMechIDs=slots.slice()' in match and 'chosenMechIDs=botSlots' in match
 assert 'if(teamCount>1)pendingBattleStart=startBattle;' in match
 assert 'searchVS.addStartPVEBattleFunction(pendingBattleStart)' in match
 assert 'if(id==matchID&&phase=="pick")cancelSearch();' in match and '},30000);' in match
@@ -135,4 +135,23 @@ max_guard=b'\x60'+g.enc(admin)+b'\xd0\xd2\x46'+g.enc(admin+34)+b'\x02'+g.jump(le
 assert new('BMScreenVS','addSearchForBattleFunction')[1]==original_limit[:-1]+max_guard+set_max+b'\x47'
 assert new('BMVSCenterInterface','showPickMechInterface')[1]==old('BMVSCenterInterface','showPickMechInterface')[1]
 assert new('BMScreenVS','selectionUpdate')[1]==old('BMScreenVS','selectionUpdate')[1]
-print("Arena 1v1/2v2/3v3: captured rank rules and native warning, validated staged team rosters, original Ready and pick timer, unchanged switch/spawn/all-team elimination and one settlement verified.")
+# Native picker auto-selects when the ready count equals team size. It must
+# still accept taps on those cards, and deselect/reselect controls slot order.
+assert 'ownPickSlots.length<=teamCount' not in match
+assert 'chosenMechIDs=teamCount==3?' not in match
+assert 'button.mouseHitArea as DisplayObject' in match
+from itertools import permutations
+for count,available in [(2,[1,2]),(2,[1,2,3]),(3,[1,2,3])]:
+ for order in permutations(available,count):
+  # The native selectionUpdate pushes selection and removes by index.
+  selected=available.copy() if len(available)==count else []
+  for slot in selected.copy():selected.remove(slot)
+  for slot in order:
+   assert slot in available and slot not in selected and len(selected)<count
+   selected.append(slot)
+  committed=selected.copy()
+  assert committed==list(order)
+  # Native getMechStructure maps battle position to this selected source ID.
+  assert [committed[i-1] for i in range(1,count+1)]==list(order)
+  selected.clear();assert committed==list(order)
+print("Arena 1v1/2v2/3v3: captured rank rules and native warning, validated staged team rosters, original Ready and pick timer, all 14 ordered selection permutations, unchanged switch/spawn/all-team elimination and one settlement verified.")

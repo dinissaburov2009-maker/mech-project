@@ -24,6 +24,15 @@ public class LocalArenaLeague {
             if(h && (h.result=="win"||h.result=="loss"))applyResult(s,String(h.opponent),h.result=="win");
         }
     }
+    // Stable local rival roster; never copy the guest's rank to a bot.
+    public static function rivalProgress(s:Object,opponent:String):uint {
+        ensure(s);
+        var name:String=opponent.substr(5),rows:Object=s.rivals.rows;
+        if(opponent.indexOf("BOT: ")!=0||NAMES.indexOf(name)<0||!rows||!rows[name])return 0;
+        var progress:Number=Number(rows[name].progress);
+        if(!isFinite(progress)||progress!=Math.floor(progress)||progress<1||progress>125)return 0;
+        return uint(progress);
+    }
     private static function applyResult(s:Object,opponent:String,playerWon:Boolean):void {
         var match:Array=/^BOT: ([A-Za-z]+)(?: \d+)?$/.exec(opponent);
         if(!match || NAMES.indexOf(match[1])<0)return;
