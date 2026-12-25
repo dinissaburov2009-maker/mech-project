@@ -40,6 +40,41 @@ public class LocalArenaEconomy {
         }catch(e:Error){status="local perks "+e.message;return false;}
         return false;
     }
+    // An explicit ADMIN action changes only the local shop currency. No
+    // earned-win counters, rank, perks, gold, tokens or inventory are changed.
+    public static function adminBalance(dm:Object):Number {
+        if(!guest(dm))return NaN;
+        var s:Object=dm.guestSharedObject.data.mechLocalArena;
+        if(!s)return 0;
+        if(s.version!=1)return NaN;
+        var coins:Number=s.hasOwnProperty("coins")?Number(s.coins):0;
+        return isFinite(coins)&&coins>=0&&coins<=2000000000&&coins==Math.floor(coins)?coins:NaN;
+    }
+    public static function adjustAdminCoins(dm:Object,delta:int):uint {
+        var sm:Object=Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance();
+        if(!guest(dm)||LocalArenaMatch.active||sm.isBattleOpened())throw Error("Finish the battle first.");
+        var root:Object=dm.guestSharedObject.data,old:Object=root.mechLocalArena,s:Object=old;
+        var before:Number=adminBalance(dm);
+        if(!isFinite(before)||Math.abs(delta)>1000000000)throw Error("Local arena balance unavailable.");
+        if(!s)s=LocalArena.fresh();
+        if(s.pending)throw Error("Open Arena to clear an unfinished match first.");
+        var hadCoins:Boolean=s.hasOwnProperty("coins"),priorNative:uint=dm.myProfile.arenaCoins;
+        var next:Number=Math.max(0,Math.min(2000000000,before+delta));
+        if(next==before)return uint(before);
+        try {
+            root.mechLocalArena=s;s.coins=next;dm.myProfile.arenaCoins=uint(next);
+            if(dm.guestSharedObject.flush()!="flushed")throw Error("Local arena storage unavailable.");
+            status="ADMIN local arena coins "+next;
+            return uint(next);
+        }catch(e:Error) {
+            if(hadCoins)s.coins=before;else delete s.coins;
+            if(old)root.mechLocalArena=old;else delete root.mechLocalArena;
+            dm.myProfile.arenaCoins=priorNative;
+            try{dm.guestSharedObject.flush();}catch(rollback:Error){}
+            throw e;
+        }
+        return uint(before);
+    }
     public static function award(s:Object):uint {
         init(s);
         if(s.dailyWins>=DAILY_LIMIT)return 0;
