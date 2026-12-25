@@ -237,15 +237,23 @@
           "slot_inferred": "torso",
           "level1_candidates": [
             {
-              "name": "Redeemer",
-              "id": 21101
-            },
-            {
               "name": "Metal Booster",
               "id": 25626
             }
           ],
-          "level_verified": false
+          "level_verified": true,
+          "direct_details_source": "Owner original detailed card via Issue #2 8074891816 / 8074895453",
+          "verified_stats": {
+            "weight": 318,
+            "HPBase": 342,
+            "energyBase": 64,
+            "energyAddon": 28,
+            "heatBase": 64,
+            "heatAddon": 28,
+            "resist1": 5,
+            "resist2": 6,
+            "resist3": 6
+          }
         },
         {
           "index": 2,

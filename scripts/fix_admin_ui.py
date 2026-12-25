@@ -292,10 +292,12 @@ src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { Offlin
         if (op==108) { LocalPremiumShop.boostFreshStats(menu); return; }
         if (op==110) { LocalMechShop.prepare(); return; }
         if (op==111) { LocalMechShop.annotate(menu); return; }
-        if (op==112) { LocalMechShop.unavailable(menu); return; }
+        if (op==112) { LocalMechShop.buy(menu); return; }
+        if (op==113) { LocalMechShop.restore(menu); return; }
+        if (op==114) { LocalMechShop.manual(menu,p); return; }
         if (op==73) { LocalCampaignTeam.enter(menu); return; }
         if (op==74) { LocalCampaignTeam.save(menu); return; }
-        if (op==75) { LocalCampaignTeam.restore(menu); return; }
+        if (op==75) { LocalCampaignTeam.restore(menu); LocalMechShop.restore(menu); return; }
         if (op==76) { LocalCampaignTeam.completeOpponent(menu); return; }
         if (op==80) { LocalCampaignRevive.buy(menu); return; }
         if (op==81) { LocalCampaignRevive.arm(menu); return; }
@@ -836,6 +838,11 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     start,end,header,code,rest=method('BMShopManager','tryToBuyMech')
     assert len(code)==185 and code.startswith(b'\xd0\x30') and rest==b'\x00'
     handled=b'\x60'+game.enc(cls)+b'\x24\x70\xd1\x4f'+game.enc(cls+2)+b'\x02\x47'
+    replace_method(start,end,header,code[:2]+local+game.jump(len(handled),0x14)+handled+code[2:],rest)
+    # Native workshop pending starter mech redeem: local only, old items preserved.
+    start,end,header,code,rest=method('BMScreenWorkshop','onRedeemMechClicked')
+    assert len(code)==31 and code.startswith(b'\xd0\x30') and rest==b'\x00' and names[15350][2]=='_currentMechID'
+    handled=b'\x60'+game.enc(cls)+b'\x24\x72\xd0\xd0\x66'+game.enc(15350)+b'\x4f'+game.enc(cls+2)+b'\x03\x47'
     replace_method(start,end,header,code[:2]+local+game.jump(len(handled),0x14)+handled+code[2:],rest)
     # Original campaign revive: keep the native confirmation/dialog and
     # saving deferral. Replace only the old free local tutorial shortcut.
