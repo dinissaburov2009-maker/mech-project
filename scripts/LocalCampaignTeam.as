@@ -39,15 +39,47 @@ public class LocalCampaignTeam {
         var key:String=story+":"+loc.chapterID+":"+(loc.mainPath?"main":"side")+":"+loc.displayNumber;
         return OBSERVED_ELEMENTS.hasOwnProperty(key)?int(OBSERVED_ELEMENTS[key]):0;
     }
-    // 2v2 Lost Valley main 5: JIYOON's 520s visual map (24 I1 structures
-    // corroborated by May 2024 and May 2026 players). Visible topology
-    // reconstructed with native tiles; outer margins are a local estimate.
-    // Only new instances of this known mission use this reconstructed map.
+    // Visual source map rows keyed by the original world-map identifiers,
+    // not by random template or the order in which the user plays.
+    private static const OBSERVED_LAYOUTS:Object=__CAMPAIGN_LAYOUT_TABLE__;
     private static function observedLayout(story:int,loc:Object):Object {
-        if(story==1&&loc.chapterID==5&&loc.mainPath&&loc.displayNumber==5&&loc.subType==1&&!loc.bossID){
-            return {rows:7,columns:9,startLocation:59,layout:"SI1_3_4_5_6_7_12_13_14_15_16_21_25_30_34_39_40_41_42_43_48_49_50_51_52|T2_22_24|M2_32|L1_23_31_33"};
-        }
-        return null;
+        if(!loc||loc.subType!=1||loc.bossID)return null;
+        var key:String=story+":"+loc.chapterID+":"+(loc.mainPath?"main":"side")+":"+loc.displayNumber;
+        return OBSERVED_LAYOUTS.hasOwnProperty(key)?OBSERVED_LAYOUTS[key]:null;
+    }
+    public static function chooseLayout(story:int,loc:Object,layouts:Array):Object {
+        var layout:Object=observedLayout(story,loc);
+        if(layout)return layout;
+        // The original server geometry is still missing for other slots.
+        // Fixed native fallback per mission: no random reshuffle on replay,
+        // and each difficulty retains the same map. Not a recovered map.
+        if(!loc||!layouts||!layouts.length)return null;
+        return layouts[(uint(loc.campaignID)+31*story+7*uint(loc.chapterID))%layouts.length];
+    }
+    public static function prepareSoloMap(dm:Object):void {
+        try {
+            var p:Object=dm.myProfile;
+            if(!guest(dm)||tutorial()||p.currentStoryID!=0||p.currentMissionSlot<=2||dm.raidData.isRaidInProgress()||
+               p.missionID!=p.currentMissionSlot+1||!p.mission_layout||p.mission_progress.length||p.mission_playerPosition!=p.mission_startingPosition)return;
+            var loc:Object=dm.singlePlayerM.getSpecificMissionDB(0,p.currentMissionSlot);
+            if(!loc||loc.type!=1||loc.subType==3)return;
+            var layout:Object=chooseLayout(0,loc,dm.singlePlayerM.missionLayouts_regular[loc.difficulty]);
+            if(!layout)return;
+            p.mission_rows=layout.rows;p.mission_columns=layout.columns;p.mission_layout=layout.layout;
+            p.mission_startingPosition=layout.startLocation;p.mission_playerPosition=layout.startLocation;
+        }catch(e:Error){trace("Local stable mission layout",e.message);}
+    }
+    public static function tileElement(dm:Object):int {
+        try {
+            var pos:int=dm.singlePlayerM.getCurrentMissionPosition();
+            if(pos<1)return 0;
+            for each(var group:String in String(dm.myProfile.mission_layout).split("|")){
+                var p:Array=group.split("_"), code:String=String(p.shift());
+                if(!/^[MTJ][123]$/.test(code))continue;
+                if(p.indexOf(String(pos))>=0)return int(code.charAt(1));
+            }
+        }catch(e:Error){}
+        return 0;
     }
     private static function statsClass():Class{return getDefinitionByName("net.battleMechsMulti.screens.missionBaseMap.BMMissionMechStats") as Class;}
     private static function whole(v:*):Boolean {return v!=null && isFinite(Number(v)) && Number(v)>=0 && Number(v)==Math.floor(Number(v));}
@@ -227,7 +259,7 @@ public class LocalCampaignTeam {
             // early slots of a different story or aggregate all inventory HP.
             var layouts:Array=dm.singlePlayerM.missionLayouts_regular[loc.difficulty];
             if(!layouts||!layouts.length)throw Error("Native campaign layout unavailable.");
-            var layout:Object=observedLayout(story,loc);if(!layout)layout=layouts[int(Math.random()*layouts.length)];
+            var layout:Object=chooseLayout(story,loc,layouts);if(!layout)throw Error("Native campaign layout unavailable.");
             var M:Class=getDefinitionByName("net.battleMechsMulti.screens.missionBaseMap.BMMissionServerToClientStats") as Class;
             var mission:Object=new M();
             mission.rows=layout.rows;mission.columns=layout.columns;mission.difficulty=loc.difficulty;

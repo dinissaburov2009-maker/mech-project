@@ -177,6 +177,7 @@ public class OfflineOpponents {
             }
             pr=Math.min(150,pr);
             var element:int=LocalCampaignTeam.observedElement(dm.myProfile.currentStoryID,mission);
+            var tile:int=LocalCampaignTeam.tileElement(dm);if(tile>0)element=tile;
             var parts:Array;
             if(dm.battleSubType=="mech"){parts=make(dm,pr,element);if(!parts&&element>0)parts=make(dm,pr);}
             else {if(mechNo!=1)return false;parts=vehicle(dm,int(pr),element);}

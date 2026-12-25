@@ -8,17 +8,34 @@ assert len(rows)==len(set(map(key,rows)))==38
 assert all(r["source"]=="NNuzNh0RHBg" and int(r["damage_type"]) in (1,2,3) and int(r["source_seconds"]) in (10,340,470,610) for r in rows)
 team=Path("scripts/LocalCampaignTeam.as").read_text();opp=Path("scripts/OfflineOpponents.as").read_text()
 assert 'if(!loc||loc.bossID||loc.subType!=1)return 0;' in team
-assert 'story==1&&loc.chapterID==5&&loc.mainPath&&loc.displayNumber==5&&loc.subType==1&&!loc.bossID' in team
-match=re.search(r'return \{rows:(\d+),columns:(\d+),startLocation:(\d+),layout:"([^"]+)"\}',team)
-r,c,start=map(int,match.groups()[:3]);layout=match.group(4);assert (r,c,start)==(7,9,59)
+sys.path.insert(0,str(Path('scripts').resolve()));from campaign_map_observations import layouts
+registry=layouts();assert len(registry)==10
+known=registry['1:5:main:5'];r,c,start=known['rows'],known['columns'],known['startLocation'];layout=known['layout'];assert (r,c,start)==(7,9,59)
 groups={x[0]:list(map(int,x[1:])) for x in (v.split("_") for v in layout.split("|"))}
 assert len(groups["SI1"])==24 and set(groups)=={"SI1","T2","M2","L1"}
 coords=[p for arr in groups.values() for p in arr]
 assert len(coords)==len(set(coords)) and all(1<=i<=r*c for i in coords) and start not in coords
 expected={(row-1)*c+col for row in (1,2,5,6) for col in range(3,8)}|{(row-1)*c+col for row in (3,4) for col in (3,7)}
 assert set(groups["SI1"])==expected and len(groups["T2"])==2 and len(groups["M2"])==1 and len(groups["L1"])==3
-assert 'if(!layout)layout=layouts[int(Math.random()*layouts.length)];' in team
-assert team.index('var layout:Object=observedLayout')<team.index('p.updateMissionData(mission)')<team.index('dm.saveGuestData("local campaign team create")')
+# Derive native display order from the original world-map function. Validate
+# all reconstructed mission keys against actual nonboss slots.
+manager=Path('extracted/bmmClientCC/scripts/net/battleMechsMulti/managers/singlePlayer/BMSinglePlayerManager.as').read_text()
+from collections import Counter
+native={};counts=Counter()
+for args in re.findall(r'this.createWorldMapMissionLocationData\((.*?)\);',manager):
+    p=args.split(','); chapter=1 if len(p)<5 else None
+    if chapter is None:
+        theme=p[5]; chapter={'MAP_THEME_DESERT':1,'MAP_THEME_FOREST':2,'MAP_THEME_SEA':3,'MAP_THEME_SNOW':4,'MAP_THEME_LAVA':5,'MAP_THEME_WASTELAND':6,'MAP_THEME_ALIEN':7}.get(theme)
+    if chapter is None:continue
+    path='side' if len(p)>3 and p[3]=='false' else 'main';counts[(chapter,path)]+=1
+    native[f'1:{chapter}:{path}:{counts[(chapter,path)]}']='SUB_TYPE_MISSION_BOSS' in args
+assert all(k in native and not native[k] for k in registry)
+assert 'OBSERVED_LAYOUTS.hasOwnProperty(key)' in team and 'return layouts[(uint(loc.campaignID)+31*story+7*uint(loc.chapterID))%layouts.length];' in team
+assert 'Math.random()*layouts.length' not in team
+assert team.index('var layout:Object=chooseLayout(story,loc,layouts)')<team.index('p.updateMissionData(mission)')<team.index('dm.saveGuestData("local campaign team create")')
+assert 'p.currentMissionSlot<=2' in team and 'p.mission_progress.length||p.mission_playerPosition!=p.mission_startingPosition' in team
+assert 'LocalCampaignTeam.prepareSoloMap(dm); LocalBossMap.prepare(dm); LocalCampaignResume.record(dm)' in Path('scripts/fix_admin_ui.py').read_text()
+assert 'LocalCampaignTeam.tileElement(dm)' in opp and 'getCurrentMissionPosition()' in team
 assert 'observedLayout' not in Path("scripts/LocalCampaignResume.as").read_text()
 assert 'LocalCampaignTeam.observedElement(dm.myProfile.currentStoryID,mission)' in opp and 'if(!parts&&element>0)parts=make(dm,pr);' in opp
 assert 'if(element<1||element>3)return pool;' in opp and 'finally { dm.itemsByTypeAndPowerRating=oldPool; }' in opp
@@ -33,7 +50,7 @@ for tag,_,data in g.read_swf(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)[2]:
  if "LocalCampaignTeam" not in classes:continue
  strings=g.string_ids(abc)
  assert all(f"{story}:{chapter}:{path}:{mission}" in strings for story,chapter,path,mission in map(key,rows))
- assert layout in strings
+ assert all(k in strings and v["layout"] in strings for k,v in registry.items())
  break
 else:raise AssertionError("Missing compiled campaign evidence")
-print("38 observed native mission elements; Lost Valley 2v2 mission 5 visual 24-structure topology; captured reward corroboration; no saved map rewrite.")
+print("38 mission elements; 10 mission-specific visually reconstructed maps, stable native fallback; captured reward corroboration; no saved map rewrite.")

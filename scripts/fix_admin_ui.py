@@ -112,7 +112,7 @@ src = once(src, '    private static const QUESTS:String', """    public static f
         return LocalArenaMatch.tooltipMech(pid,player);
     }
     public static function resumeLocalCampaign(screen:Object):Boolean { return LocalCampaignResume.open(screen); }
-    public static function recordLocalCampaign(dm:Object):void { LocalBossMap.prepare(dm); LocalCampaignResume.record(dm); }
+    public static function recordLocalCampaign(dm:Object):void { LocalCampaignTeam.prepareSoloMap(dm); LocalBossMap.prepare(dm); LocalCampaignResume.record(dm); }
     public static function localArenaEarnedPrizes(r:Object):Boolean {return LocalArenaMatch.showEarnedPrizes(r);}
     public static function localArenaHudType():uint {
         var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
@@ -191,8 +191,10 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
             key=f"{story}:{chapter}:{path}:{number}"
             assert story in (1,3) and 1<=chapter<=7 and path in ("main","side") and number>0 and element in (1,2,3) and key not in observed
             observed[key]=element
+    from campaign_map_observations import layouts as observed_layouts
+    layout_table=observed_layouts()
     team=Path("scripts/LocalCampaignTeam.as").read_text(encoding="utf-8")
-    Path(work + "/admin/LocalCampaignTeam.as").write_text(team.replace("__CAMPAIGN_ELEMENT_TABLE__",json.dumps(observed,separators=(",",":"))),encoding="utf-8")
+    Path(work + "/admin/LocalCampaignTeam.as").write_text(team.replace("__CAMPAIGN_ELEMENT_TABLE__",json.dumps(observed,separators=(",",":"))).replace("__CAMPAIGN_LAYOUT_TABLE__",json.dumps(layout_table,separators=(",",":"))),encoding="utf-8")
     Path(work + "/admin/LocalBossMap.as").write_text(Path("scripts/LocalBossMap.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignRevive.as").write_text(Path("scripts/LocalCampaignRevive.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalGoldShop.as").write_text(Path("scripts/LocalGoldShop.as").read_text(encoding="utf-8"),encoding="utf-8")
