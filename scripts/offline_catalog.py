@@ -204,6 +204,8 @@ def generate():
     tiers = {r['itemID']: r['specialStatus'] for r in rows}
     epic = [i for i in premium if tiers[i] == 2]
     legendary = [i for i in premium if tiers[i] == 3]
+    common = [i for i in free if tiers[i] == 0]
+    rare = [i for i in free if tiers[i] == 1]
     assert len(epic)==138 and len(legendary)==217
     print("Original loot pools:",len(free),"free;",len(premium),"premium; factory", [len(p) for p in factory[1:]])
     encoded = base64.b64encode(zlib.compress(encode(rows), 9)).decode('ascii')
@@ -223,6 +225,8 @@ public class OfflineCatalog {
     public static function nativeItem(id:int):Boolean { return NATIVE.indexOf(id)>=0; }
     private static const FREE:Array="""+json.dumps(free)+""";
     private static const PREMIUM:Array="""+json.dumps(premium)+""";
+    private static const COMMON:Array="""+json.dumps(common)+""";
+    private static const RARE:Array="""+json.dumps(rare)+""";
     private static const EPIC:Array="""+json.dumps(epic)+""";
     private static const LEGENDARY:Array="""+json.dumps(legendary)+""";
     private static const BOX_LEGENDARY:Number="""+json.dumps(box_rate)+""";
@@ -230,6 +234,13 @@ public class OfflineCatalog {
     public static function boxPick(free:Boolean,pack:Boolean,rarityRoll:Number,itemRoll:Number):int {
         var pool:Array=free?FREE:rarityRoll<(pack?PACK_LEGENDARY:BOX_LEGENDARY)?LEGENDARY:EPIC;
         return pool[Math.max(0,Math.min(pool.length-1,int(itemRoll*pool.length)))];
+    }
+    public static function campaignMixPick(rarityRoll:Number,itemRoll:Number):int {
+        var pool:Array=rarityRoll<0.725?COMMON:rarityRoll<0.985?RARE:EPIC;
+        return pool[Math.max(0,Math.min(pool.length-1,int(itemRoll*pool.length)))];
+    }
+    public static function campaignMixContains(id:int):Boolean {
+        return COMMON.indexOf(id)>=0||RARE.indexOf(id)>=0||EPIC.indexOf(id)>=0;
     }
     private static const FACTORY:Array="""+json.dumps(factory)+""";
     public static function boxPool(free:Boolean):Array { return (free ? FREE : PREMIUM).concat(); }

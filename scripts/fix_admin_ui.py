@@ -18,6 +18,18 @@ src = src[:shop_start] + '            var pool:Array=OfflineCatalog.boxPool(free
 # Choose rarity first using documented local estimate, then uniform ID.
 src = once(src, 'var itemID:int=pool[int(Math.random()*pool.length)];',
     'var itemID:int=OfflineCatalog.boxPick(free||unclaimed,id==5,Math.random(),Math.random());')
+# Claim locally earned campaign MIX with its preselected cards, without
+# changing Arena, paid packs or free timed shop loot.
+src = once(src, 'var num:int=id==5 ? 5 : 1;',
+    'var earnedCampaign:Array=unclaimed?LocalCampaignLoot.cards(data,id):null;\n            var num:int=earnedCampaign?earnedCampaign.length:id==5 ? 5 : 1;')
+src = once(src, 'var itemID:int=OfflineCatalog.boxPick(free||unclaimed,id==5,Math.random(),Math.random());',
+    'var itemID:int=earnedCampaign?int(earnedCampaign[j]):OfflineCatalog.boxPick(free||unclaimed,id==5,Math.random(),Math.random());')
+src = once(src, 'var cards:Array=[], ids:Array=[], packages:Array=prof.freePackages.concat();',
+    'var cards:Array=[], ids:Array=[], packages:Array=prof.freePackages.concat();\n            var queueBefore:*=data.guestSharedObject.data.mechCampaignBoxQueue;')
+src = once(src, 'for(var k:int=0;k<prof.freePackages.length;k++)if(int(prof.freePackages[k])==1000){prof.freePackages.splice(k,1);break;}',
+    'for(var k:int=0;k<prof.freePackages.length;k++)if(int(prof.freePackages[k])==1000){prof.freePackages.splice(k,1);break;}\n                    if(earnedCampaign)LocalCampaignLoot.consume(data,id);')
+src = once(src, 'prof.newItemsPurchased.length=oldNew;prof.freePackages=packages;',
+    'prof.newItemsPurchased.length=oldNew;prof.freePackages=packages;\n                if(queueBefore===undefined)delete data.guestSharedObject.data.mechCampaignBoxQueue;else data.guestSharedObject.data.mechCampaignBoxQueue=queueBefore;')
 # Rewrite only the APK factory implementation. The web build keeps its
 # original --base-only implementation until its own catalog is migrated.
 src = once(src, 'local.replace("__BASE_RULES__"', 'apk_factory(local).replace("__BASE_RULES__"')
@@ -134,6 +146,10 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function localArenaSurrenderConfirmed(screen:Object):Boolean {return LocalArenaMatch.surrenderConfirmed(screen);}
 
     public static function localArenaVisualReward(r:Object):Boolean {return LocalArenaMatch.isVisualReward(r);}
+    public static function localCampaignLootBefore(dm:Object,story:int,loot:Array):void {LocalCampaignLoot.beforeCompletion(dm,story,loot);}
+    public static function localCampaignLootStage(reward:Object):void {LocalCampaignLoot.stage(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),reward);}
+    public static function localCampaignLootVisual(dm:Object,reward:Object):void {LocalCampaignLoot.addVisualPackages(dm,reward);}
+
     public static function localCampaignMapAssetName(library:String,name:String):String {return LocalCampaignTeam.mapAssetName(library,name);}
     private static const QUESTS:String""")
 
@@ -197,6 +213,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     team=Path("scripts/LocalCampaignTeam.as").read_text(encoding="utf-8")
     Path(work + "/admin/LocalCampaignTeam.as").write_text(team.replace("__CAMPAIGN_ELEMENT_TABLE__",json.dumps(observed,separators=(",",":"))).replace("__CAMPAIGN_LAYOUT_TABLE__",json.dumps(layout_table,separators=(",",":"))),encoding="utf-8")
     Path(work + "/admin/LocalBossMap.as").write_text(Path("scripts/LocalBossMap.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalCampaignLoot.as").write_text(Path("scripts/LocalCampaignLoot.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignRevive.as").write_text(Path("scripts/LocalCampaignRevive.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalGoldShop.as").write_text(Path("scripts/LocalGoldShop.as").read_text(encoding="utf-8"),encoding="utf-8")
     localRules=json.loads(Path("data/local_arena_economy.json").read_text(encoding="utf-8"))
@@ -502,10 +519,15 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     # Inject a UI-only native reward payload (recursion guard in helper).
     earned, = [i for i,v in names.items() if v[2]=='localArenaEarnedPrizes']
     visual, = [i for i,v in names.items() if v[2]=='localArenaVisualReward']
+    start,end,header,code,rest=method('BMDataManager','missionCompletedSuccess')
+    assert code.startswith(b'\xd0\x30') and rest==b'\x00'
+    pre=b'\x60'+game.enc(cls)+b'\xd0\xd1\xd2\x4f'+game.enc(byname('localCampaignLootBefore'))+b'\x03'
+    replace_method(start,end,header,code[:2]+pre+code[2:],rest)
     start,end,header,code,rest=method('BMScreenBattleResult','setPrizes')
     assert len(code)==298 and code.startswith(b'\xd0\x30') and rest==b'\x00'
     guard=b'\x60'+game.enc(cls)+b'\xd0\x46'+game.enc(earned)+b'\x01'+game.jump(1,0x12)+b'\x47'
-    replace_method(start,end,header,code[:2]+guard+code[2:],rest)
+    stage=b'\x60'+game.enc(cls)+b'\x62\x05\x4f'+game.enc(byname('localCampaignLootStage'))+b'\x01'
+    replace_method(start,end,header,code[:2]+guard+stage+code[2:],rest)
     start,end,header,code,rest=method('BMScreenBattle','closeScreenSuccess')
     assert code.startswith(b'\xd0\x30') and rest==b'\x00'
     guard=b'\x60'+game.enc(cls)+b'\xd0\x46'+game.enc(byname('localArenaCloseSettled'))+b'\x01'+game.jump(1,0x12)+b'\x47'
@@ -517,7 +539,10 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     start,end,header,code,rest=method('BMDataManager','giveRewardPopup')
     assert code.startswith(b'\xd0\x30') and rest==b'\x00'
     guard=b'\x60'+game.enc(cls)+b'\xd1\x46'+game.enc(visual)+b'\x01'+game.jump(2,0x12)+b'\x21\x48'
-    replace_method(start,end,header,code[:2]+guard+code[2:],rest)
+    boxgrant=bytes.fromhex('d066f238d16682044f8e4801')
+    assert code.count(boxgrant)==1 and names[9230][2]=='addFreePackages'
+    grant=b'\x60'+game.enc(cls)+b'\xd0\xd1\x4f'+game.enc(byname('localCampaignLootVisual'))+b'\x02'
+    replace_method(start,end,header,code[:2]+guard+code[2:].replace(boxgrant,game.pad(grant,len(boxgrant))),rest)
     start,end,header,code,rest=method('BMScreenBattleResult','refreshScreen')
     tip=bytes.fromhex('d066ff820160852b66ee3526d146e70b0261ef05')
     assert len(code)==220 and rest==b'\x00' and code.count(tip)==1
