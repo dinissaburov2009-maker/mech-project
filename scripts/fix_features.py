@@ -137,6 +137,13 @@ class Guarded:
 def patch(abc):
     data = recorded()
     settings = data['general']['generalSettings']
+    # Both original captures agree on the real weight rules. The outer
+    # server parser assigns these separately from generalSettings.
+    general = data['general']
+    weights = {'weightMax': 1000, 'weightOverload': 10, 'weightOverloadHPPenalty': 15}
+    for key, expected in weights.items():
+        if general.get(key) != expected or (key != 'weightMax' and settings.get(key) != expected):
+            raise ValueError('Review captured weight rule: ' + key)
     # Official campaign changes to server-side battles at level 150.
     # This project has no server: keep the original local battle path at every
     # supported player level, without changing raid/clan requirements.
@@ -146,7 +153,7 @@ def patch(abc):
     requirements['minXPLevelForCampaign']=2147483647
     settings['pveOnServerRequirements']=json.dumps(requirements,separators=(',',':'))
     loader, argc = loader_method()
-    labels = ['pointers', 'general', 'ranks', 'gacha', 'tokens', 'quests', 'base', 'raid', 'bosses', 'start']
+    labels = ['pointers', 'general', 'weights', 'ranks', 'gacha', 'tokens', 'quests', 'base', 'raid', 'bosses', 'start']
     texts = {'data': json.dumps(data, separators=(',', ':')),
              'settings': json.dumps(settings, separators=(',', ':')),
              'levels': json.dumps(server_levels(), separators=(',', ':'))}
@@ -201,6 +208,10 @@ def patch(abc):
     pointers = mn(CALL, 'generateSingletonClassesPointers', [bg])
     g.step('pointers', b'\xd0\x4f' + pointers + b'\x00')
     g.step('general', own('doGetInitialData_setGeneralParameters', R))
+    # Restore the three captured native \x66ields normally written by
+    # continueGetInitialDa\x74\x61A\x66terItemLoad; do not bypass the weight/level/HP checks.
+    g.step('weights', b''.join(da\x74\x61_m + \x66ield('general') + b'\x66' + mn(GET, key, socket)
+                              + b'\x74\x61' + mn(SET, key, socket) \x66or key in weights))
     # The original outer initial-data parser (not setGeneralParameters)
     # assigns the complete ladder table and computes its base/max/star
     # indices. Local mode intentionally bypasses the rest of that online
