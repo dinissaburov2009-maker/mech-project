@@ -1,0 +1,91 @@
+"""Exhaustive logical validation of the 228 native campaign slots x three modes.
+
+This is not a playthrough or an original server-layout comparison. Verify that
+chosen local layouts remain legal and every enemy can be reached, the captured
+reward/cost row exists and each boss has exactly one native boss marker.
+"""
+import collections,csv,json,re,sys,zipfile
+from collections import Counter,deque
+from pathlib import Path
+sys.path.insert(0,str(Path('scripts').resolve()))
+from campaign_map_observations import layouts
+from campaign_coverage import THEMES
+manager=Path('extracted/bmmClientCC/scripts/net/battleMechsMulti/managers/singlePlayer/BMSinglePlayerManager.as').read_text()
+data=Path('extracted/bmmClientCC/scripts/net/battleMechsMulti/managers/BMDataManager.as').read_text()
+team=Path('scripts/LocalCampaignTeam.as').read_text()
+codes=set(re.findall(r'missionMapObjectDB\["([A-Z0-9]+)"\]',data))
+regular=collections.defaultdict(list)
+pat=r'"rows":(\d+),\s*"columns":(\d+),\s*"startLocation":(\d+),\s*"layout":"([^"]+)"'
+def parse_layout(s):
+ r,c,st,l=re.search(pat,s).groups();return {'rows':int(r),'columns':int(c),'startLocation':int(st),'layout':l}
+for diff,body in re.findall(r'_missionLayouts_regular\[(\d+)\]\.push\(\{(.*?)\}\);',manager,re.S):regular[int(diff)].append(parse_layout(body))
+assert sum(map(len,regular.values()))==29
+tutorial={int(i):parse_layout(body) for i,body in re.findall(r'_missionLayouts_tutorial\[(\d+)\] = \{(.*?)\};',manager,re.S)}
+assert len(tutorial)==3
+observed=layouts();counts=Counter();slots=[]
+for slot,(typ,args) in enumerate(re.findall(r'this\.(createWorldMap(?:MissionLocationData|ItemBoxLocationData|CustomItemBoxLocationData))\((.*?)\);',manager)):
+ if typ!='createWorldMapMissionLocationData':continue
+ p=args.split(','); chapter=1 if len(p)<6 else THEMES[p[5]]; path='side' if len(p)>3 and p[3]=='false' else 'main';counts[(chapter,path)]+=1
+ diff=int(p[6]) if len(p)>6 else 1
+ boss='SUB_TYPE_MISSION_BOSS' in args
+ slots.append((slot,chapter,path,counts[(chapter,path)],diff,boss))
+assert len(slots)==76 and len([r for r in slots if r[-1]])==7
+with zipfile.ZipFile('reports/capture.zip') as archive:
+ capture=json.loads(archive.read('original_capture_clean.json'))['initial']['general']['campaignMissionsData']
+# Parse the exact runtime constrained fallback constants rather than duplicating
+# their coordinates manually in this test.
+constrained={}
+for number,mode,r,c,st,l in re.findall(r'if\(loc.displayNumber==(\d+)&&mode==(\d+)\)return \{rows:(\d+),columns:(\d+),startLocation:(\d+),layout:"([^"]+)"\};',team):
+ constrained[(int(number),int(mode))]={'rows':int(r),'columns':int(c),'startLocation':int(st),'layout':l}
+assert set(constrained)=={(7,0),(6,2)}
+def mark(layout):
+ groups=[x.split('_') for x in layout.split('|')];best=None;rank=-1
+ for i,g in enumerate(groups):
+  if g[0] in ('BS','B1','B2','B3'):return layout
+  r=2 if g[0] in ('ME','M1','M2','M3') else 1 if g[0] in ('TK','T1','T2','T3','JP','J1','J2','J3') else -1
+  if len(g)>1 and r>=0 and r>=rank:best=i;rank=r
+ if best is None:return layout
+ tile=groups[best].pop()
+ if len(groups[best])==1:groups[best]=['BS',tile]
+ else:groups.insert(best+1,['BS',tile])
+ return '|'.join('_'.join(g) for g in groups)
+def validate(layout,boss,case):
+ r,c,st=map(layout.get,('rows','columns','startLocation'));cells={};enemy=set();blocked=set();bosses=0
+ for group in layout['layout'].split('|'):
+  kind,*pos=group.split('_');assert kind in codes and pos,(case,kind)
+  for v in pos:
+   v=int(v);assert 1<=v<=r*c and v not in cells,(case,v);cells[v]=kind
+   if re.fullmatch(r'(?:[MTJ][123]|ME|TK|JP|B[123]|BS)',kind):enemy.add(v)
+   if re.fullmatch(r'X(?:X|\d+)',kind):blocked.add(v)
+   if re.fullmatch(r'(?:B[123]|BS)',kind):bosses+=1
+ assert st not in cells and 1<=st<=r*c and enemy and bosses==int(boss),(case,st,bosses)
+ q=deque([st]);seen={st}
+ while q:
+  v=q.popleft();x=(v-1)%c;y=(v-1)//c
+  for dx,dy in ((1,0),(-1,0),(0,1),(0,-1)):
+   a,b=x+dx,y+dy
+   if 0<=a<c and 0<=b<r:
+    n=b*c+a+1
+    if n not in seen and n not in blocked:seen.add(n);q.append(n)
+ assert enemy<=seen,(case,enemy-seen)
+ return Counter(cells.values())
+tally=Counter()
+for story in (0,1,3):
+ for slot,chapter,path,number,diff,boss in slots:
+  for mode in range(3):
+   key=f'{story}:{chapter}:{path}:{number}';case=(key,mode)
+   row=capture[str(story)][str(slot)][mode]
+   assert row['battleCreditsCost']>=0 and row['min']['xp']>=0 and row['min']['gold']>=0 and row['firstClearRewardTokens']>=0 and row['enemyPowerRating']>=0 and row['difficultyMultiplier']>0,case
+   lay=observed.get(key)
+   if lay and ('mode' in lay and mode!=lay['mode'] or story==0 and slot<=2 and mode!=0):lay=None
+   if lay: origin='observed'
+   elif story==0 and slot<=2:lay=tutorial[slot];origin='native_tutorial'
+   elif story==0 and chapter==7 and path=='main' and (number,mode) in constrained:lay=constrained[(number,mode)];origin='roster_constrained_fallback'
+   else:lay=regular[diff][(slot+31*story+7*chapter)%len(regular[diff])];origin='native_fallback'
+   lay=lay.copy()
+   if boss:lay['layout']=mark(lay['layout'])
+   c=validate(lay,boss,case);tally[origin]+=1
+   if origin=='roster_constrained_fallback' and number==7:assert c['M3']==3 and c['T3']==2 and c['J3']==2 and sum(n for k,n in c.items() if k.startswith('C'))==2
+   if origin=='roster_constrained_fallback' and number==6:assert c['M2']==3
+assert sum(tally.values())==684
+print('All 684 local campaign combinations have valid layout occupancy, reachable enemies, one boss where required and captured economy rows:',dict(tally))

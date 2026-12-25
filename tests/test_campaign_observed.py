@@ -37,6 +37,15 @@ shared=registry['1:3:main:7'];assert shared==registry['3:3:main:7'] and (shared[
 frozen=registry['1:4:main:7'];assert (frozen['rows'],frozen['columns'],frozen['startLocation'])==(7,7,46) and 'B2_25' in frozen['layout']
 assert 'OBSERVED_LAYOUTS.hasOwnProperty(key)' in team and 'return layouts[(uint(loc.campaignID)+31*story+7*uint(loc.chapterID))%layouts.length];' in team
 assert 'Math.random()*layouts.length' not in team
+# Count evidence may constrain a fallback, never be represented as a map.
+assert 'loc.displayNumber==7&&mode==0' in team and 'loc.displayNumber==6&&mode==2' in team
+assert 'rosterConstrainedFallback(story,loc,mode)' in team and '0:7:main:7' not in registry and '0:7:main:6' not in registry
+assert 'M3_5_12_13' in team and 'J3_9_10' in team and 'T3_3_32' in team and 'M2_3_6_7' in team
+from campaign_coverage import coverage
+cv={(r['story'],r['chapter'],r['path'],r['mission']):r for r in coverage()}
+assert cv[(0,7,'main',7)]['map_evidence']=='missing_original_map' and 'reported_count=7' in cv[(0,7,'main',7)]['enemy_roster_evidence']
+assert cv[(0,7,'side',2)]['map_evidence_mode']=='2'
+
 assert team.index('var layout:Object=chooseLayout(story,loc,layouts,mode)')<team.index('p.updateMissionData(mission)')<team.index('dm.saveGuestData("local campaign team create")')
 assert 'p.currentMissionSlot<=2' in team and 'p.mission_progress.length||p.mission_playerPosition!=p.mission_startingPosition' in team
 assert 'LocalCampaignTeam.prepareSoloMap(dm); LocalBossMap.prepare(dm); LocalCampaignResume.record(dm)' in Path('scripts/fix_admin_ui.py').read_text()

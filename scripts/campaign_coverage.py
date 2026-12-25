@@ -12,6 +12,11 @@ def coverage():
         locs.append((chapter,path,count[(chapter,path)],'SUB_TYPE_MISSION_BOSS' in args))
     assert len(locs)==76
     observed=layouts(); rows=[]
+    map_rows={f"{r['story']}:{r['chapter']}:{r['path']}:{r['mission']}":r for r in csv.DictReader(Path('data/campaign_map_observations.csv').open())}
+    rosters=collections.defaultdict(list)
+    for r in csv.DictReader(Path('data/campaign_roster_observations.csv').open()):
+        key=f"{r['story']}:{r['chapter']}:{r['path']}:{r['mission']}"
+        rosters[key].append(f"reported_count={r['enemy_groups']}:difficulty={r['mode']}:{r['confidence']}")
     loot=collections.defaultdict(list)
     for r in csv.DictReader(Path('data/campaign_loot_observations.csv').open()):
         key=f"{r['story']}:{r['chapter']}:{r['path']}:{r['mission']}"
@@ -21,7 +26,11 @@ def coverage():
         for chapter,path,mission,boss in locs:
             key=f'{story}:{chapter}:{path}:{mission}'
             confidence='exact_server_capture' if key=='0:1:main:1' else 'visual_reconstruction' if key in observed else 'missing_original_map'
-            rows.append({'story':story,'chapter':chapter,'path':path,'mission':mission,'boss':int(boss),'map_evidence':confidence,'enemy_roster_evidence':'captured_boss_profile; companions unverified' if boss else 'unverified_exact_roster','loot_probability_evidence':';'.join(loot[key]) or 'unknown'})
+            source=map_rows.get(key,{})
+            mode=source.get('mode') or ('0' if story==0 and chapter==1 and path=='main' and mission<=3 else 'unknown')
+            src=source.get('source','')
+            if src and not src.startswith('https://'):src=f"https://www.youtube.com/watch?v={src}&t={source['source_seconds']}s"
+            rows.append({'story':story,'chapter':chapter,'path':path,'mission':mission,'boss':int(boss),'map_evidence':confidence,'map_evidence_mode':mode,'map_source':src,'enemy_roster_evidence':'captured_boss_profile; companions unverified' if boss else ';'.join(rosters[key]) or 'unverified_exact_roster','loot_probability_evidence':';'.join(loot[key]) or 'unknown'})
     assert len(rows)==228
     return rows
 

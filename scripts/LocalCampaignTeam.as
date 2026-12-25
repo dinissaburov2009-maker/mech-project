@@ -52,9 +52,19 @@ public class LocalCampaignTeam {
         if(Boolean(loc.bossID)!=/(^|\|)(BS|B[123])_\d+($|\|)/.test(layout.layout))return null;
         return layout;
     }
+    // Count-only evidence does not recover coordinates. These two fallback
+    // grids adapt native templates to match reported enemy count/element and
+    // remain explicitly separate from the observed original map table.
+    private static function rosterConstrainedFallback(story:int,loc:Object,mode:int):Object {
+        if(story!=0||!loc||loc.bossID||!loc.mainPath||loc.chapterID!=7)return null;
+        if(loc.displayNumber==7&&mode==0)return {rows:6,columns:7,startLocation:39,layout:"CB1_29_30|SB1_1_7|SI2_16_17_19_20|L1_2|M3_5_12_13|SI1_23_24_26_27|L3_6|J3_9_10|XX_36_37_38_40_41_42|T3_3_32"};
+        if(loc.displayNumber==6&&mode==2)return {rows:4,columns:4,startLocation:14,layout:"M2_3_6_7|L3_2|CA2_10|CA3_11"};
+        return null;
+    }
     public static function chooseLayout(story:int,loc:Object,layouts:Array,mode:int=-1):Object {
         var layout:Object=observedLayout(story,loc,mode);
         if(layout)return layout;
+        layout=rosterConstrainedFallback(story,loc,mode);if(layout)return layout;
         // The original server geometry is still missing for other slots.
         // Fixed native fallback per mission: no random reshuffle on replay,
         // and each difficulty retains the same map. Not a recovered map.
