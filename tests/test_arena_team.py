@@ -69,7 +69,7 @@ p=new('BMScreenVS','getReadyForBattleMechIDs')[1]
 assert p.startswith(b'\xd0\x30\x60'+g.enc(admin)+b'\xd0\xd1\x46'+g.enc(admin+32)+b'\x02')
 assert p.endswith(old('BMScreenVS','getReadyForBattleMechIDs')[1][2:])
 assert new('BMScreenMultiPlayerLadder','transitionWarningPlay1V1')[1]==b'\xd0\x30\x60'+g.enc(admin)+b'\x24\x32\xd0\x4f'+g.enc(admin+2)+b'\x02\x47'
-for cls,method in [('BMScreenBattle','initPlayerData'),('BMScreenBattle','getPlayerLostID'),
+for cls,method in [('BMScreenBattle','getPlayerLostID'),
  ('BMScreenBattle','getPlayerAliveMechSlot'),('BMScreenBattle','actionPerformedSub'),
  ('BMScreenBattle','switchMechLocallySub'),
  ('BMScreenBattle','switchMechSuccess'),('BMScreenBattle','getMechStructure'),
@@ -78,12 +78,13 @@ for cls,method in [('BMScreenBattle','initPlayerData'),('BMScreenBattle','getPla
     assert new(cls,method)[1]==old(cls,method)[1],(cls,method)
 # Team campaign selection recognition is a same-length receiver change;
 # Arena and real online/Raid branches stay native.
-h,spawn=old('BMScreenBattle','spawnMech'); nh,patched=new('BMScreenBattle','spawnMech')
-assert h[1]==8 and nh[1]==9
-prefix=b'\x60'+g.enc(admin)+b'\x63\x08'
-old_receiver=b'\x60'+g.enc(1294)+b'\x66'+g.enc(17615)
-new_receiver=b'\x62\x08\x02'+b'\x66'+g.enc(17615)
-assert spawn.count(old_receiver)==1 and patched==spawn[:2]+prefix+spawn[2:].replace(old_receiver,new_receiver,1)
+for owner,method,extra in [('BMScreenBattle','spawnMech',8),('BMScreenBattle','initPlayerData',5),('BMScreenVS','createMyMech',2)]:
+    h,base=old(owner,method);nh,patched=new(owner,method)
+    assert h[1]==extra and nh[1]==extra+1
+    prefix=b'\x60'+g.enc(admin)+b'\x63'+g.enc(extra)
+    old_receiver=b'\x60'+g.enc(1294)+b'\x66'+g.enc(17615)
+    new_receiver=b'\x62'+g.enc(extra)+b'\x02'+b'\x66'+g.enc(17615)
+    assert base.count(old_receiver)==1 and patched==base[:2]+prefix+base[2:].replace(old_receiver,new_receiver,1)
 # Offline loader must actually initialize native rank state, not just
 # possess a captured table in its JSON constant pool. It intentionally
 # omits the online account parser; independently restore its two native
