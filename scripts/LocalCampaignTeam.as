@@ -125,8 +125,8 @@ public class LocalCampaignTeam {
     // The local native tank/jeep/boss template paths only populate slot 1.
     // No original server companion loadouts were captured. Reuse that exact
     // validated native template, with independent native player-item IDs.
-    public static function copyExtra(dm:Object,id:Number,slot:int):Boolean {
-        if(!localEncounter(dm,id)||slot<2||slot>dm.battleMechsPerPlayer)return false;
+    public static function copyExtra(dm:Object,id:Number,slot:int,sourceSlot:int=1):Boolean {
+        if(!localEncounter(dm,id)||slot<2||slot>dm.battleMechsPerPlayer||sourceSlot<1||sourceSlot>=slot)return false;
         var invKey:String="playerData"+id+"Inventory",counterKey:String="player"+id+"playerItemIDCounter";
         var inv:Object=dm[invKey],staged:Object={},parts:Array=[],seen:Object={},weapon:Boolean=false;
         if(!inv)return false;
@@ -134,7 +134,7 @@ public class LocalCampaignTeam {
             var pi:Object=inv[key];
             if(pi.equipped==slot)return false;
             staged[key]=pi;
-            if(pi.equipped!=1)continue;
+            if(pi.equipped!=sourceSlot)continue;
             var item:Object=dm.itemsDB[pi.itemID],kind:String=pi.type+":"+pi.equipmentID;
             if(!item||item.type!=pi.type||seen[kind])return false;
             seen[kind]=true;parts.push(pi);
@@ -150,8 +150,25 @@ public class LocalCampaignTeam {
         }catch(e:Error){dm[counterKey]=previous;trace("Campaign companion",e.message);return false;}
         return false;
     }
+    // JIYOON's 2024 3v3 campaign guide visually documents the third opponent
+    // repeating either of the first two, with six named physical exceptions.
+    // The complete original compositions and selection probabilities are still
+    // unknown. This local approximation chooses either validated existing slot.
+    // It does not replace captured boss records or change 1v1/2v2/tank/jeep.
+    public static function independentThird(chapter:int,main:Boolean,number:int):Boolean {
+        return (chapter==3&&(main?(number==5||number==7):number==1))||
+               (chapter==4&&(main?number==6:number==3))||
+               (chapter==5&&!main&&number==2);
+    }
     public static function beforeOpponent(dm:Object,id:Number,slot:int):Boolean {
-        return localEncounter(dm,id)&&dm.battleSubType!="mech"&&copyExtra(dm,id,slot);
+        if(!localEncounter(dm,id))return false;
+        if(dm.battleSubType!="mech")return copyExtra(dm,id,slot);
+        if(dm.myProfile.currentStoryID!=3||slot!=3)return false;
+        var loc:Object=dm.singlePlayerM.getSpecificMissionDB(3,dm.myProfile.currentMissionSlot);
+        if(!loc||loc.bossID||loc.chapterID<1||loc.chapterID>7||loc.displayNumber<1||
+           independentThird(loc.chapterID,loc.mainPath,loc.displayNumber))return false;
+        var sourceSlot:int=Math.random()<0.5?1:2;
+        return copyExtra(dm,id,slot,sourceSlot)||copyExtra(dm,id,slot,3-sourceSlot);
     }
     public static function completeOpponent(dm:Object):void {
         var id:Number=dm.LOCAL_OPPONENT_ID;
