@@ -69,7 +69,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/TripleEclipse.as").write_text(generate_triple(), encoding="utf-8")
     tripleArt=Path(work + "/admin/com/supermechs/itemsLibrary2")
     tripleArt.mkdir(parents=True,exist_ok=True)
-    for symbol in ("topTripleEclipseD","topTripleEclipseE"):
+    for symbol in ("topTripleEclipseD","topTripleEclipseE","topTripleEclipseD_mask","topTripleEclipseE_mask"):
         (tripleArt / (symbol+".as")).write_text(Path("scripts/triple_eclipse/"+symbol+".as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/OfflineCatalog.as").write_text(generate(), encoding="utf-8")
     from offline_bosses import generate as generate_bosses
@@ -165,6 +165,19 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     secondary=b'\x27\x63\x05'+b''.join(b'\x60'+game.enc(cls)+b'\x66'+game.enc(cls+15)+b'\x63'+bytes([i]) for i in (10,11))
     custom=b'\x2c'+game.enc(strings['straight'])+b'\xd6\x62\x05'+game.jump(len(secondary),0x12)+secondary
     guard=b'\xd2\x2c'+game.enc(strings['beamYellow2'])+game.jump(len(custom),0x14)+custom
+    replace_method(start,end,header,code[:2]+guard+code[2:],rest)
+    # Native server mech builds hard-code ONLINE_PLAYER_ID in lazy parse;
+    # the local guest has a different inventory namespace (LOCAL_PLAYER_ID).
+    # At high XP this online-only feature was enabled by captured settings,
+    # causing Upgrade tile markers / battle initialization to throw #1009.
+    # Preserve the client's six local mech slots and keep server behavior
+    # byte-for-byte; no saved builds or inventory are created, cleared or remapped.
+    start,end,header,code,rest=method('BMMechBuildsManager','isEnabled')
+    dm=bytes.fromhex('d066ef0d')
+    assert code.startswith(b'\xd0\x30') and code.count(dm)==2 and rest==b'\x00'
+    assert names[1775][2]=='dataM'
+    predicate=dm+b'\x66'+game.enc(getfield('player1PlayerID'))+dm+b'\x66'+game.enc(getfield('LOCAL_PLAYER_ID'))
+    guard=predicate+game.jump(2,0x14)+b'\x27\x48'
     replace_method(start,end,header,code[:2]+guard+code[2:],rest)
     # Keep weight/leg validation, comparison and the original completion callback.
     start,end,header,code,rest = method('BMScreenWorkshop','updateMech')

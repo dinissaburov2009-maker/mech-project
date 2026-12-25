@@ -64,6 +64,13 @@ for n in 'DE':
     art=Path('scripts/triple_eclipse/topTripleEclipse'+n+'.as').read_text()
     assert all(('mcFire'+str(i)+'=marker') in art for i in [1,2,3])
     assert 'mcTorso=marker' in art and 'public var itemGfx:MovieClip' in art
+    mask=Path('scripts/triple_eclipse/topTripleEclipse'+n+'_mask.as').read_text()
+    assert 'GraphicsPathWinding.EVEN_ODD' in mask and 'graphics.drawPath' in mask
+    assert 'drawRect' not in mask
+    masksvg=Path('scripts/triple_eclipse/topTripleEclipse'+n+'_mask.svg').read_text()
+    assert 'fill-rule="evenodd"' in masksvg and masksvg.count('M ')>=7
+    assert 'topTripleEclipse'+n+'_mask' in src
+
 if len(sys.argv)>1:
     tags=g.read_swf(sys.argv[1])[2]
     all_classes=set()
@@ -76,12 +83,20 @@ if len(sys.argv)>1:
                 assert compiled_payload in g.string_ids(a), "Compiled custom payload differs from records"
                 assert "localMirrorSubstitute" in {v[2] for v in names.values()} and "localMirror" in {v[2] for v in names.values()}
             if 'BMDataManager' in classes: game_abc=a
-    assert {'TripleEclipse','topTripleEclipseD','topTripleEclipseE','MechAdmin'}<=all_classes
+    assert {'TripleEclipse','topTripleEclipseD','topTripleEclipseE','topTripleEclipseD_mask','topTripleEclipseE_mask','MechAdmin'}<=all_classes
     names,classes,bodies=g.parse(game_abc)
     admin_name,= [i for i,v in names.items() if v[2]=='MechAdmin']
     assert [names[admin_name+i][2] for i in [15,16]]==['tripleNoop','tripleFilteredBonus']
     def method(owner,name):
         a,b,h=bodies[classes[owner][name][1]]; r=g.Reader(game_abc,a);r.many(4);n=r.u();return game_abc[r.p:r.p+n]
+    # Fix server-only mech builds for local guest without touching real
+    # online behavior, saved build parsing, or current player inventory.
+    dm=bytes.fromhex('d066ef0d')
+    def prop(name):
+        return next(i for i,v in names.items() if v[0]==7 and v[2]==name)
+    guard=dm+b'\x66'+g.enc(prop('player1PlayerID'))+dm+b'\x66'+g.enc(prop('LOCAL_PLAYER_ID'))+g.jump(2,0x14)+b'\x27\x48'
+    build_gate=method('BMMechBuildsManager','isEnabled')
+    assert build_gate.startswith(b'\xd0\x30'+guard)
     init=method('BMDataManager','createItemsDataBaseLocally'); assert b'\x24\x2e' in init and b'\x56\x03' in init
     cat=method('BMDataManager','createTierAndPowerRatingBasedData'); assert b'\x24\x2f' in cat
     bonus=method('BMDataManager','getBonusItems'); assert b'\x46'+g.enc(admin_name+16)+b'\x01' in bonus
@@ -98,6 +113,10 @@ if len(sys.argv)>1:
             if 'BMEffectFireBeam' in cc: break
     def orig(owner,name):
         x,y,h=bb[cc[owner][name][1]];r=g.Reader(a,x);r.many(4);n=r.u();return a[r.p:r.p+n]
+    assert build_gate[2+len(guard):]==orig('BMMechBuildsManager','isEnabled')[2:]
+    for owner,name in [('BMMechBuildsManager','parseData'),('BMMechBuildsManager','createLocalBuildsDataIfNeeded'),
+                       ('BMMechBuildData','buildMechStructuresFromArray'),('BMDataManager','getPlayerItemData')]:
+        assert method(owner,name)==orig(owner,name),name
     for name in ['initialize','runFrame','removeMe']:
         assert method('BMEffectFireBeam',name)==orig('BMEffectFireBeam',name),name
     assert beam.endswith(orig('BMEffecstManager','createFireBeam')[2:])

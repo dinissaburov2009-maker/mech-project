@@ -58,6 +58,8 @@ def generate():
 import flash.utils.getDefinitionByName;
 import com.supermechs.itemsLibrary2.topTripleEclipseD;
 import com.supermechs.itemsLibrary2.topTripleEclipseE;
+import com.supermechs.itemsLibrary2.topTripleEclipseD_mask;
+import com.supermechs.itemsLibrary2.topTripleEclipseE_mask;
 public class TripleEclipse {
     public static function isCustom(id:int):Boolean { return id>=60000 && id<=60090; }
     public static function admin(id:int):Boolean { return [60000,60039,60040,60089,60090].indexOf(id)>=0; }
@@ -75,8 +77,8 @@ public class TripleEclipse {
     }
     public static function install(db:Object, animation:Object, forbidden:Object):void {
         // Explicit class references link both art variants into the main application's domain.
-        var graphicsClasses:Array=[topTripleEclipseD,topTripleEclipseE];
-        if(graphicsClasses.length!=2) throw new Error("Triple Eclipse artwork missing");
+        var graphicsClasses:Array=[topTripleEclipseD,topTripleEclipseE,topTripleEclipseD_mask,topTripleEclipseE_mask];
+        if(graphicsClasses.length!=4) throw new Error("Triple Eclipse artwork missing");
         var loaderType:Class=getDefinitionByName("net.battleMechsMulti.data.ItemDBLoader") as Class;
         var loader:Object=new loaderType('''+json.dumps(data)+''');
         while(!loader.process(1000)) {}
