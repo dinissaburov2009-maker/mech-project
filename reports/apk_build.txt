@@ -10,7 +10,7 @@
 == scripts/patch_trace.py
 метки мастерской: 11 ['onInventoryItemDown', 'dragItem', 'dropItemAtClosestEquipment', 'equipItem', 'refreshAfterEquip', 'onInventoryItemUp', 'onSlotUp', 'onMechItemHitAreaUp', 'onDragItemHitAreaUp', 'onDragMouseLeave', 'stopDraggingItem']
 == tools/local_campaign.py
-Local campaign methods: 36
+Local campaign methods: 37
 == scripts/fix_boss.py
 правка цвета босса без сервера: 1
 == scripts/fix_upgrade.py
@@ -36,7 +36,7 @@ Passed all original shop/factory pools and recipe checks.
 ADMIN tier counts: Counter({3: 217, 4: 206, 10: 206, 2: 138, 1: 72, 0: 39})
 Passed all original record, graphics, chains and stable-ID checks.
 == scripts/fix_admin_ui.py
-номер на экране: v73
+номер на экране: v74
 Stage17.1: missions 1458 min-only 7 box 21600
 Original loot pools: 111 free; 355 premium; factory [39, 111, 39, 39, 14, 14, 11, 39, 72, 210, 27, 24, 21, 39, 4, 138, 45, 59, 34, 355]
 Original ItemCache: 25261 active levels; 878 ADMIN variants; 924 remapped IDs
@@ -48,7 +48,7 @@ Original raid snapshot 467: day5 tier3, map6x7, one exact active 773kg practice 
         if(!callback || (dm.battleType!="mission" && !(dm.battleType=="regular" && LocalArenaMatch.active)) || dm.player1PlayerID!=dm.LOCAL_PLAYER_ID ||
             ^
 
-/home/runner/work/mech-project/mech-project/flex/admin.swf (803706 bytes)
+/home/runner/work/mech-project/mech-project/flex/admin.swf (813618 bytes)
 LocalHangar: buttons + local mech order
 LocalQuests: load + claim
 LocalShop: stock + catalog + paid + free + atomic MIX claim
@@ -58,7 +58,7 @@ LocalBase: menu + 7 actions
 ADMIN, магазин и фабрика используют ItemCache; старый пул не выдаётся
 мастерская: возвращено оригинальных методов 11
 боссы: оригинальные записи с безопасным локальным fallback 2
-кампания: нативный процедурный генератор с сохранением fallback 8
+кампания: нативный процедурный генератор с сохранением fallback 9
 == tests/test_graphics.py
 ORIGINAL MOBILE comparator: 24 exact native renderer/quality methods and headers, native art tags, original LOW reset, no adaptive or renderer override; local breathing/particles preference retained.
 == tests/test_upgrade.py
@@ -76,7 +76,8 @@ Original boss loadouts: 58 enemy-only exact records: 113
 Original boss loadouts: 58 enemy-only exact records: 113
 All 58 boss loadouts, 113 exact enemy-only records, loot separation and APK dispatch passed.
 == tests/test_quest_claims.py
-All 11 original local quest rewards; atomic guest marker, explicit reset retained, native popup guard verified.
+All 76 original local quest rewards (63 chapter, 2 first difficulty, 11 prior); atomic guest marker, explicit reset retained, native popup guard verified.
+Explicit absent-key zero and finite bounded conversion; synthetic chapter counters exactly 3/6 and 0/6.
 == tests/test_direct_equip.py
 Native recommendation Equip local-save dispatch verified.
 == tests/test_opponent_generator.py
@@ -105,7 +106,9 @@ Native difficulty tab touch routing, no modification to original selectTab or un
 Gold shop: exact four captured rows, unchanged native gold tiles/info/confirmation, local-only dispatch, persistence/rollback and duplicate guard.
 Original clan cost/capacity, local transaction and validated private ghost roster; no server transition.
 Native campaign button resumes the saved map and records its original slot/mode before saving; no second fuel debit or map creation.
+Multi-campaign: guest-only 2/3 native map entry, per-slot stats/weight, durable fuel transaction, six progress maps, complete team save/restore, native switch/settlement retained.
 Local boss map uses one existing native enemy tile only for captured boss missions, never mutates resumed maps.
+Exact twice captured first map, guarded post-tutorial 10-token paid revive, full team persistence/rollback and native confirmation route verified.
 == tests/test_box_atomic.py
 Box stock, inventory, currency and paid counter share one guest transaction; legacy mirror after commit.
 == tests/test_base_atomic.py
@@ -128,8 +131,8 @@ I: Copying assets...
 I: Copying lib...
 I: Copying unknown files...
 пакет: air.com.supermechs.offline
-сборка: 73
-AIR asset cache uniqueappversionid: a31a0856-031a-5055-af6a-0fe4b4b0f4bd
+сборка: 74
+AIR asset cache uniqueappversionid: ec4b3ccf-3742-5c16-acc1-38c53353aa4d
 I: Using Apktool 3.0.3 on air.com.supermechs.superapp_7.628.4_7628004.3.apk with 4 threads
 I: Copying raw classes.dex...
 I: Copying raw classes2.dex...
@@ -151,11 +154,11 @@ Original non-ABC tags: 6880
 Original enemy-only item graphics: 113
 Original native libraries: 18
 Original window: {'renderMode': 'gpu', 'requestedDisplayResolution': 'high', 'content': 'bmmClientCC.swf', 'aspectRatio': 'landscape'} Offline window: {'renderMode': 'gpu', 'requestedDisplayResolution': 'high', 'content': 'bmmClientCC.swf', 'aspectRatio': 'landscape'}
-Verified compiled AIR cache uniqueappversionid: a31a0856-031a-5055-af6a-0fe4b4b0f4bd
+Verified compiled AIR cache uniqueappversionid: ec4b3ccf-3742-5c16-acc1-38c53353aa4d
 Offline APK has no Android INTERNET permission.
-package: name='air.com.supermechs.offline' versionCode='7628077' versionName='7.628.4-73' platformBuildVersionName='13' platformBuildVersionCode='33' compileSdkVersion='33' compileSdkVersionCodename='13'
+package: name='air.com.supermechs.offline' versionCode='7628078' versionName='7.628.4-74' platformBuildVersionName='13' platformBuildVersionCode='33' compileSdkVersion='33' compileSdkVersionCodename='13'
 launchable-activity: name='air.com.supermechs.superapp.AIRAppEntry'  label='Mechs Offline' icon=''
 native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
--rw-r--r-- 1 runner runner 120548414 Dec 25 12:17 /tmp/apkbuild/mechs-offline.apk
+-rw-r--r-- 1 runner runner 120564798 Dec 25 12:40 /tmp/apkbuild/mechs-offline.apk
 APK ГОТОВ
 apk_exit=0
