@@ -1,0 +1,16 @@
+mode,chapter,mission,enemy_1_max_hp,enemy_2_max_hp,difficulty,source,source_seconds,confidence,notes
+2v2,1,1,952,858,unknown,NNuzNh0RHBg,20,visual,Two distinct HP values; both labeled Mechatron
+2v2,1,2,656,672,unknown,NNuzNh0RHBg,30,visual,Two named enemies shown
+2v2,1,3,738,712,unknown,NNuzNh0RHBg,40,visual,Two differently named mech enemies
+2v2,1,4,710,648,unknown,NNuzNh0RHBg,50,visual,Two enemies labeled Meteor
+2v2,1,5,754,782,unknown,NNuzNh0RHBg,60,visual,Two named enemies have different HP
+2v2,1,6,385,385,unknown,NNuzNh0RHBg,70,visual,Two tanks
+3v3,1,2,623,623,unknown,VeJ2p5u7zOc,40,visual,Two tank images; third not shown in this thumbnail
+3v3,1,4,982,859,unknown,VeJ2p5u7zOc,60,visual,Two distinct HP values; third not shown in this thumbnail
+3v3,1,5,625,625,unknown,VeJ2p5u7zOc,70,visual,Two tanks
+3v3,1,6,438,438,unknown,VeJ2p5u7zOc,80,visual,Two tanks
+3v3,1,7,714,714,unknown,VeJ2p5u7zOc,90,visual,Roaster shown twice; third not shown in this thumbnail
+3v3,1,side1,942,1018,unknown,VeJ2p5u7zOc,100,visual,Alexander shown twice with different HP
+3v3,2,1,825,825,unknown,VeJ2p5u7zOc,120,visual,Black Mirror shown twice
+3v3,2,3,1455,1513,unknown,VeJ2p5u7zOc,140,visual,Metalcrusher shown twice
+3v3,2,5,988,1174,unknown,VeJ2p5u7zOc,160,visual,Bunker shown twice
