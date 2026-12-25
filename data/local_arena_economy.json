@@ -1,0 +1,6 @@
+{
+  "daily_win_coins": 2,
+  "daily_win_limit": 5,
+  "day_boundary": "UTC",
+  "note": "Local estimate only: community describes coins for first five daily wins; exact original coin amount was not captured. Original skill costs and bonuses are not modified. No coins for ghost practice, losses, cancel or surrender."
+}

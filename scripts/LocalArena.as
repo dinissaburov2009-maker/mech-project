@@ -52,11 +52,12 @@ public class LocalArena {
             var nativeRank:int=dm.getLadderRankByProgress(1);
             if(nativeRank!=25) throw Error("Original rank table unavailable");
             var state:Object=getState(dm);
+            LocalArenaEconomy.sync(dm);
             dm.myProfile.lastSelectedMechsPerBattle=1;
             dm.myProfile.ladderProgress=state.progress;
             dm.myProfile.lastLadderProgress=state.progress;
             try {screen.enterMultiplayerLobbySuccess();}catch(buttonError:Error) {}
-            for each(var key:String in ["btnChatRoom","btnLeague","btnReplays","btnClan","btnShop","btnMechBuilds","btn2V2","btn3V3",
+            for each(var key:String in ["btnChatRoom","btnLeague","btnReplays","btnClan","btnMechBuilds","btn2V2","btn3V3",
               "btnKinShop","mcKinBetPanel","mcKinClaimPanel","txtSeasonTitle","txtSeasonTimeLeft","winningRewardPredicationDisplay","mcTopRanksInfoButton",
               "txtPlayersInLobby","mcArenaShopReminder","mcChatAlertsHolder","txtWinningWall",
               "mcChatAlertBorderTop","mcChatAlertBorderBottom","btnChangeMechsOrder","btn1V1","btnSearchForBattle_withMechsPerBattle"])
@@ -67,13 +68,14 @@ public class LocalArena {
             var title:TextField=new TextField();
             title.name="offlineArenaLabTitle";
             title.defaultTextFormat=new TextFormat("_sans",15,0xF5D17A,true);
-            title.text="LOCAL 1 VS 1  •  Rank "+dm.getLadderRankByProgress(state.progress)+"  •  "+state.wins+" W / "+state.losses+" L";
-            for(var i:int=state.history.length-1;i>=Math.max(0,state.history.length-3);i--) {
+            title.text="LOCAL 1 VS 1  •  Rank "+dm.getLadderRankByProgress(state.progress)+"  •  "+state.wins+" W / "+state.losses+" L"+"\n"+LocalArenaEconomy.summary(state);
+            for(var i:int=state.history.length-1;i>=Math.max(0,state.history.length-2);i--) {
                 var h:Object=state.history[i];title.appendText("\n"+(h.result=="win"?"WIN":"LOSS")+"  •  "+(h.opponent||"OFFLINE BOT")+"  •  Rank "+dm.getLadderRankByProgress(h.progress));
             }
             title.multiline=true;title.width=520; title.height=103; title.x=120; title.y=362; title.background=false;
             title.mouseEnabled=false;container.addChild(title);
             try {screen.btnSearchForBattle.visible=true;screen.btnSearchForBattle.text="LOCAL BOT";}catch(labelError:Error) {}
+            try {screen.btnShop.visible=true;screen.btnShop.text="PERKS";screen.btnShop.enableMe();}catch(shopError:Error) {}
             try {screen.mcLadderRankDisplay.addRank();}catch(rankError:Error) {hide(screen,"mcLadderRankDisplay");}
             var header:TextField=new TextField();header.name="offlineArenaHeader";
             header.defaultTextFormat=new TextFormat("_sans",16,0x33C9E6,true);

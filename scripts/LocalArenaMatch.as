@@ -25,6 +25,7 @@ public class LocalArenaMatch {
     private static var saved:Object;
     private static var prepared:Boolean;
     private static var closing:Boolean;
+    private static var coinAward:uint;
     public static var status:String="arena idle";
     public static function get active():Boolean { return phase!=""; }
     private static function data():Object { return Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(); }
@@ -98,7 +99,7 @@ public class LocalArenaMatch {
             var blocked:String=dm.myPlayerData.isBlockedFromPlayingInCompetitveBattles(1);
             if(blocked) { screens().screenConfirmation.displayQuestionOrNotification(blocked);return; }
             if(dm.mechIsOverWeight([1])>0) { screens().screenConfirmation.displayQuestionOrNotification("weightBlock",1);return; }
-            ranked=ghost==null;ghostNick=null;
+            ranked=ghost==null;ghostNick=null;coinAward=0;
             if(ranked) parts=choose(dm);
             else {var valid:Object=LocalArenaGhost.validate(dm,JSON.stringify(ghost));parts=ghostParts(valid);ghostNick=valid.nick;}
             if(!parts || parts.length<3) throw Error("No suitable local bot");
@@ -187,7 +188,8 @@ public class LocalArenaMatch {
         var won:Boolean=result=="youWon"||result=="opponentQuit";
         if(ranked) {
             if(!LocalArena.settle(state,id,won?"win":"loss"))return true;
-            if(state.history.length)state.history[state.history.length-1].opponent=botName;
+            if(won)coinAward=LocalArenaEconomy.award(state);
+            if(state.history.length){state.history[state.history.length-1].opponent=botName;state.history[state.history.length-1].coins=coinAward;}
         } else {
             if(!LocalArena.settle(state,id,"cancel"))return true;
             if(!(state.ghostHistory is Array))state.ghostHistory=[];
@@ -198,6 +200,7 @@ public class LocalArenaMatch {
         restore(dm.myProfile);
         dm.myProfile.lastLadderProgress=dm.myProfile.ladderProgress;
         dm.myProfile.ladderProgress=state.progress;
+        LocalArenaEconomy.sync(dm);
         dm.saveGuestData("local arena result");
         flush(dm);
         status=(ranked?"arena ":"ghost ")+(won?"win":"loss")+" rank "+dm.getLadderRankByProgress(state.progress);
@@ -215,6 +218,7 @@ public class LocalArenaMatch {
         screen.finishBattleVSComputerSuccess(0,0,0,0,null,state.progress,null);
         restore(dm.myProfile);
         dm.myProfile.ladderProgress=state.progress;
+        LocalArenaEconomy.sync(dm);
         dm.saveGuestData("local arena native result");flush(dm);
         decorateResult();setTimeout(decorateResult,600);setTimeout(decorateResult,1800);
         return true;
@@ -232,7 +236,7 @@ public class LocalArenaMatch {
             card.graphics.beginFill(0x102B43);card.graphics.drawRoundRect(250,198,300,103,10);card.graphics.endFill();
             card.addChild(text(ranked?"Rank "+data().getLadderRankByProgress(state.progress)+" • Progress "+state.progress+"/125":"Practice only • Rank unchanged",18,252,205,296,29));
             card.addChild(text(state.wins+" W / "+state.losses+" L",17,252,241,296,27));
-            card.addChild(text("OFFLINE BOT • No online rewards",13,252,270,296,23));
+            card.addChild(text(ranked?"LOCAL COINS +"+coinAward+" • daily max 5 wins":"No ranked or coin rewards",13,252,270,296,23));
             var next:Sprite=new Sprite();next.graphics.lineStyle(3,0x4AB3ED);next.graphics.beginFill(0x075986);
             next.graphics.drawRoundRect(0,0,190,52,10);next.graphics.endFill();next.x=305;next.y=337;next.buttonMode=true;
             next.addChild(text("BACK TO ARENA",16,0,12,190,28));
@@ -250,7 +254,7 @@ public class LocalArenaMatch {
     public static function surrender():void { if(phase=="battle")finishState("playerQuit"); }
     public static function returnLobby(dm:Object):Boolean {
         if(phase!="settled") return false;
-        restore(dm.myProfile);dm.myProfile.ladderProgress=state.progress;dm.saveGuestData("local arena return");flush(dm);
+        restore(dm.myProfile);dm.myProfile.ladderProgress=state.progress;LocalArenaEconomy.sync(dm);dm.saveGuestData("local arena return");flush(dm);
         phase="";id=0;parts=null;pending=null;saved=null;prepared=false;ranked=true;ghostNick=null;closing=false;
         screens().screenTransitionsManager.multiplayerLadderClicked(true,false);
         return true;
