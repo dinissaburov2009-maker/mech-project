@@ -24,7 +24,7 @@
                 have++;
             }
             if (made>0) pd.updateMechsWeight();
-            info+="мехи "+have+"/"+max+" • gfx "+String(button.stage.quality);
+            info+="мехи "+have+"/"+max;
             if (pd.mechStructures[1]) info+=" вес "+pd.mechStructures[1].mechWeight;
             info+=MechGraphics.diagnostic();
             }
@@ -38,12 +38,13 @@
             diag.background=true;
             diag.backgroundColor=0x000000;
         }
-        diag.text=info;
-        diag.height=diag.textHeight+6;
-        diag.scaleX=diag.scaleY=button.scaleX;
-        diag.x=button.x-100*button.scaleX;
-        diag.y=36*button.scaleY;
-        if (button.stage) button.stage.addChild(diag);
+        if(diag.text!=info){diag.text=info;diag.height=diag.textHeight+6;}
+        var k:Number=button.scaleX, x:Number=button.x-100*k,y:Number=36*button.scaleY;
+        if(diag.scaleX!=k)diag.scaleX=k;
+        if(diag.scaleY!=k)diag.scaleY=k;
+        if(diag.x!=x)diag.x=x;
+        if(diag.y!=y)diag.y=y;
+        // keepOnTop restores button/diagnostic/error/panel order as one suffix.
     }
     private function watch():void {
         check();

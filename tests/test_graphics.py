@@ -98,23 +98,51 @@ for screen,positions,locals_ in [
         old,rest=code(original,screen,method)
         actual,new_rest=code(patched,screen,method)
         assert old.endswith(b'\x47') and actual==old[:-1]+save+old[-1:] and new_rest==rest
-# Original native graphic methods, including all mobile bitmap generation,
-# color flags, smoothing and cache transforms, are identical to the client.
+# LAB adaptive HIGH: exact native graphics inputs and all non-target methods.
 for owner,methods in [
-    ('BMDataManager',['colorItemGrp','createInventoryTileListItem2Sub','createInventoryTileListItem','createItem_basedOnPlayerItemID','itemGrpLoaded','createItemTileListItem']),
-    ('BMItem',['initialize','convertMeIntoBitmap','createAssetsBitmap']),
-    ('BMMechView',['buildItems','initLoadItemGrp','itemGrpDoneLoading']),
+    ('BMDataManager',['createInventoryTileListItem2Sub','createInventoryTileListItem','createItem_basedOnPlayerItemID','itemGrpLoaded','createItemTileListItem']),
+    ('BMItem',['convertMeIntoBitmap','createAssetsBitmap']),
+    ('BMMechView',['initLoadItemGrp','itemGrpDoneLoading']),
 ]:
-    for method in methods:
-        verify(owner,method,[])
-helper=Path('scripts/MechGraphics.as').read_text()
+    for method in methods:verify(owner,method,[])
+assert patched[1][cls+20][2]=='localColoredBitmap' and patched[1][cls+21][2]=='localColorQuality'
+old,rest=code(original,'BMDataManager','colorItemGrp');actual,new_rest=code(patched,'BMDataManager','colorItemGrp')
+_,_,h=original[3][original[2]['BMDataManager']['colorItemGrp'][1]]
+_,_,nh=patched[3][patched[2]['BMDataManager']['colorItemGrp'][1]]
+assert nh[1]==h[1]+1 and nh[2:]==h[2:] and rest==new_rest==b'\x00'
+helper=h[1];get=b'\x62'+game.enc(helper);prefix=b'\x60'+game.enc(cls)+b'\x63'+game.enc(helper)
+stage=bytes.fromhex('60de0966ab19');expected=old
+medium=bytes.fromhex('60de0966ab1960b1a50166fea90161b0a501');low=bytes.fromhex('60de0966ab192ca8c00261b0a501')
+for native,flag in ((medium,b'\x26'),(low,b'\x27')):
+    replacement=get+stage+flag+b'\x4f'+game.enc(cls+21)+b'\x02'
+    assert expected.count(native)==1;expected=expected.replace(native,game.pad(replacement,len(native)))
+native=bytes.fromhex('2a630ed14f90960101d15d2a620e2cac8b01264a2a036191aa01')
+replacement=b'\x63\x0e\xd1'+get+b'\xd1\x62\x0e\x62\x04\xd3\xd2\x46'+game.enc(cls+20)+b'\x05'+bytes.fromhex('6191aa01')
+assert expected.count(native)==1;expected=expected.replace(native,game.pad(replacement,len(native)))
+assert actual==expected[:2]+prefix+expected[2:]
+# No original branch/switch may enter prologue before the cached helper local.
+for i in range(len(old)-3):
+    if 0x0c<=old[i]<=0x1a:assert i+4+int.from_bytes(old[i+1:i+4],'little',signed=True) not in (0,1)
+    if old[i]==0x1b:
+        try:
+            r=game.Reader(old,i+4);count=r.u()
+            if count>len(old):continue
+            offsets=[old[i+1:i+4]]+[old[r.p+j*3:r.p+(j+1)*3] for j in range(count+1) if r.p+(j+1)*3<=len(old)]
+            assert all(i+int.from_bytes(v,'little',signed=True) not in (0,1) for v in offsets)
+        except (IndexError,ValueError):pass
+old,rest=code(original,'BMMechView','buildItems');actual,new_rest=code(patched,'BMMechView','buildItems')
+def dispatch(op):return b'\x60'+game.enc(cls)+b'\x24'+bytes([op])+b'\xd0\x4f'+game.enc(cls+2)+b'\x02'
+assert actual==old[:2]+dispatch(48)+old[2:-1]+dispatch(49)+b'\x47' and rest==new_rest
+old,rest=code(original,'BMItem','initialize');actual,new_rest=code(patched,'BMItem','initialize')
+icon=b'\x60'+game.enc(cls)+b'\x24\x32\x62\x04\xd2\xd3\x4f'+game.enc(cls+2)+b'\x04'
+assert actual==old[:-1]+icon+b'\x47' and rest==new_rest
+helper_source=Path('scripts/MechGraphics.as').read_text()
+helper=helper_source
 wrapper=Path('scripts/fix_admin_ui.py').read_text()
-for term in ['drawWithQuality','cacheAsBitmapMatrix','prepareMech','prepareIcon','refineColoredIcon','smoothIcon']:
-    assert term not in helper
-for term in ['MechGraphics.prepareMech','MechGraphics.prepareIcon','MechGraphics.refineColoredIcon','MechGraphics.smoothIcon']:
-    assert term not in wrapper
-assert 'MechGraphics.title' not in Path('scripts/AdminUI.as').read_text()
-print('Native art, all 12 rendering/color/bitmap methods and all original cache settings are unchanged; only native quality persistence remains.')
+assert 'drawWithQuality(part,new Matrix(dx,0,0,dy)' in helper_source and 'result.width=w;result.height=h;' in helper_source
+assert 'original.draw(part);result=new Bitmap(original,"auto",true)' in helper_source
+assert 'Math.ceil(Math.max(1,d)*4)/4' in helper_source and 'visitPart' not in helper_source
+print('Adaptive HIGH: exact native art tags, unchanged non-target graphics methods, same-size quality/draw hooks, native transform/animation semantics retained.')
 
 # Visual preference persistence preserves native setter and original values.
 old_pref,rest=code(original,'BMScreenProfileOptions','refreshGameSettings')
@@ -122,3 +150,20 @@ actual_pref,new_rest=code(patched,'BMScreenProfileOptions','refreshGameSettings'
 pref=b'\x60'+game.enc(cls)+b'\x24\x1d\xd1\x4f'+game.enc(cls+2)+b'\x02'
 assert actual_pref==old_pref[:-1]+pref+old_pref[-1:] and rest==new_rest
 assert 'savePreference(key:String)' in helper and 'applyPreferences(gameData)' in wrapper
+
+# LAB renderer override: native screen lifecycle entry only, unchanged code.
+for m,op in [('addScreen',56),('removeScreen',57)]:
+    old,rest=code(original,'BMScreensManager',m);actual,new_rest=code(patched,'BMScreensManager',m)
+    prefix=b'\x60'+game.enc(cls)+bytes([0x24,op,0xd1])+b'\x4f'+game.enc(cls+2)+b'\x02'
+    assert actual==old[:2]+prefix+old[2:] and rest==new_rest==b'\x00'
+print('Renderer: native add/remove screen entry guards, exact original methods preserved.')
+
+# Production build has no per-frame instrumentation: native animation methods exact.
+for owner,method in [('BMMechView','onEnterFrameTrigger'),('BMScreenBattle','onEnterFrameTrigger'),('BMDataManager','colorMovieClip')]:
+    verify(owner,method,[])
+assert 'MechGraphics.profile' not in wrapper and 'Event.ENTER_FRAME' not in helper_source and 'getTimer' not in helper_source
+assert '" • assets "' in helper_source and '" • render "' in helper_source
+assert 'if(rendererOverride){restoreRenderer();return;}' in helper_source
+assert 'if(diag.text!=info)' in Path('scripts/AdminErrors.as').read_text() and 'stack.length-1' in wrapper
+assert 'FLAT_CLASSES' not in helper_source and 'battleRootOff' not in helper_source
+print('Clean renderer: native frame handlers untouched, no lab telemetry, guarded stable ADMIN updates and selected quality persistence.')

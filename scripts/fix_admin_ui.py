@@ -29,7 +29,9 @@ def apk_factory(local):
     return once(local, 'var pick:Object = pool[int(Math.random()*pool.length)];\n            result.push(pick.itemID);',
                 'var pick:int = pool[int(Math.random()*pool.length)];\n            check(dm.itemsDB[pick]!=null, "missing original factory item");\n            result.push(pick);')
 
-src = once(src, '    private static const QUESTS:String', """    public static function get localEarlyPveInterface():Boolean {
+src = once(src, '    private static const QUESTS:String', """    public static function localColoredBitmap(part:Object,original:Object,q:String,icon:Boolean,color:Number):Object { return MechGraphics.coloredBitmap(part,original,q,icon,color); }
+    public static function localColorQuality(stage:Object,medium:Boolean):void { MechGraphics.temporaryColorQuality(stage,medium); }
+    public static function get localEarlyPveInterface():Boolean {
         var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
         return dm.playingVSComputer && !(LocalArenaMatch.battleRunning && dm.player1PlayerID==dm.LOCAL_PLAYER_ID && dm.battleType=="regular");
     }
@@ -106,6 +108,10 @@ src = once(src, 'var gameData:Object=Object(getDefinitionByName(PKG+\"BMDataMana
 src = once(src, '        if (op>=11', """        if (op==15) { OfflineCatalog.install(menu); OfflineBosses.install(menu); return; }
         if (op==46) { TripleEclipse.install(menu[0],menu[1],menu[2]); return; }
         if (op==47) { TripleEclipse.removeFromOpponentPools(menu); return; }
+        if (op==48) { MechGraphics.beginMech(menu); return; }
+        if (op==49) { MechGraphics.endMech(menu); return; }
+        if (op==50) { MechGraphics.prepareIcon(menu,p,a); return; }
+        if (op==56 || op==57) { MechGraphics.screenTransition(op,String(menu)); return; }
         if (op==16) { saveLocal(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),"workshop"); return; }
         if (op==17) { MechGraphics.save(Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().stagePointer); return; }
         if (op==21) { MechGraphics.apply(menu.stage); return; }
@@ -451,13 +457,70 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
             if not code.endswith(b'\x47') or rest!=b'\x00':
                 raise ValueError('Native quality click handler changed: '+name)
             replace_method(start,end,header,code[:-1]+dispatch(17,0)+code[-1:],rest)
+    # Renderer restore before native transition; all original
+    # branches and switch offsets unchanged (entry after pushscope).
+    for name,op in [("addScreen",56),("removeScreen",57)]:
+        start,end,header,code,rest=method("BMScreensManager",name)
+        assert code.startswith(b'\xd0\x30') and rest==b'\x00'
+        prefix=b'\x60'+game.enc(cls)+bytes([0x24,op,0xd1])+b'\x4f'+game.enc(cls+2)+b'\x02'
+        replace_method(start,end,header,code[:2]+prefix+code[2:],rest)
     print("Native graphics setting: profile + battle quality buttons, local save")
-    # Preserve the original render, coloring, thumbnail and mech cache methods byte-for-byte.
+    # Experimental adaptive HIGH path. Use a fresh cached helper local to
+    # keep every replacement same-size, preserving original branch offsets.
+    start,end,header,code,rest=method('BMDataManager','colorItemGrp')
+    assert code.startswith(b'\xd0\x30') and rest==b'\x00' and names[cls+20][2]=='localColoredBitmap' and names[cls+21][2]=='localColorQuality'
+    helper=header[1];assert helper<128;header[1]+=1;header[0]=max(header[0],7)
+    prefix=b'\x60'+game.enc(cls)+b'\x63'+game.enc(helper)
+    get=b'\x62'+game.enc(helper)
+    stage=bytes.fromhex('60de0966ab19')
+    medium=bytes.fromhex('60de0966ab1960b1a50166fea90161b0a501')
+    low=bytes.fromhex('60de0966ab192ca8c00261b0a501')
+    for native,flag in ((medium,b'\x26'),(low,b'\x27')):
+        replacement=get+stage+flag+b'\x4f'+game.enc(cls+21)+b'\x02'
+        assert len(replacement)<=len(native) and code.count(native)==1
+        code=code.replace(native,game.pad(replacement,len(native)))
+    # Native empty BitmapData allocation and geometry untouched. Replace only
+    # its draw+Bitmap constructor, retaining the original gpuImage assignment.
+    native=bytes.fromhex('2a630ed14f90960101d15d2a620e2cac8b01264a2a036191aa01')
+    replacement=b'\x63\x0e\xd1'+get+b'\xd1\x62\x0e\x62\x04\xd3\xd2\x46'+game.enc(cls+20)+b'\x05'+bytes.fromhex('6191aa01')
+    assert code.count(native)==1 and len(replacement)<=len(native)
+    code=code.replace(native,game.pad(replacement,len(native)))
+    replace_method(start,end,header,code[:2]+prefix+code[2:],rest)
+    # Actual native assembly context provides sizeRatio and final part holders.
+    start,end,header,code,rest=method('BMMechView','buildItems')
+    assert code.startswith(b'\xd0\x30') and code.endswith(b'\x47') and rest==b'\x00'
+    replace_method(start,end,header,code[:2]+dispatch(48,0)+code[2:-1]+dispatch(49,0)+b'\x47',rest)
+    # Positive-size item thumbnails only, after native fit/position.
+    start,end,header,code,rest=method('BMItem','initialize')
+    assert code.startswith(b'\xd0\x30') and code.endswith(b'\x47') and rest==b'\x00'
+    icon=b'\x60'+game.enc(cls)+b'\x24\x32\x62\x04\xd2\xd3\x4f'+game.enc(cls+2)+b'\x04'
+    header[0]=max(header[0],5)
+    replace_method(start,end,header,code[:-1]+icon+b'\x47',rest)
+    print("Adaptive HIGH: one native color draw, display density, skip global quality changes and stable item caches")
+
     for start,end,body in sorted(edits,reverse=True):""")
 # Перехват скрытых ошибок игры (scripts/AdminErrors.as).
 ui = once(ui, 'if (!st) return;', 'if (!st) return; MechGraphics.apply(st);')
-ui = once(ui, 'st.addChild(button);',
-          'st.addChild(button); watch(); if (toast && toast.parent) st.addChild(toast);')
+ui = once(ui, """            button.scaleX=button.scaleY=panel.scaleX=panel.scaleY=k;
+            button.x=st.stageWidth*0.42;
+            st.addChild(button);
+            if (panel.visible) st.addChild(panel);""", """            if(button.scaleX!=k)button.scaleX=k;
+            if(button.scaleY!=k)button.scaleY=k;
+            if(panel.scaleX!=k)panel.scaleX=k;
+            if(panel.scaleY!=k)panel.scaleY=k;
+            var bx:Number=st.stageWidth*0.42;
+            if(button.x!=bx)button.x=bx;
+            if(button.parent!==st)st.addChild(button);
+            watch();
+            // Same final native overlay order; no remove/reinsert churn
+            // when the entire suffix is already on top and in order.
+            var stack:Array=[button];
+            if(diag)stack.push(diag);
+            if(toast&&toast.parent)stack.push(toast);
+            if(panel.visible)stack.push(panel);
+            var i:int=st.numChildren-1,j:int=stack.length-1;
+            while(j>=0&&i>=0&&st.getChildAt(i)===stack[j]){i--;j--;}
+            if(j>=0)for each(var child:DisplayObject in stack)st.addChild(child);""")
 errors = Path('scripts/AdminErrors.as').read_text(encoding='utf-8')
 # Номер сборки на экране берётся из patches/rebuild.txt: по нему видно, обновилась ли игра.
 build = Path('patches/rebuild.txt').read_text(encoding='utf-8').split()[-1]
