@@ -30,12 +30,14 @@ assert 'firstBoss:Boolean=boss&&progress=="c"' in source
 assert 'story==0&&chapter==7&&mode==2)return 0.10' in source
 assert 'story==1&&chapter==7&&mode==1)return 0.09' in source
 assert 'else if(roll<mix)id=MIX' in source
-assert 'id!=FORTUNE||!local(dm)' in source and 'count>dm.myProfile.getFreePackageAmount(id)' in source
+assert '[FORTUNE,5,6,9].indexOf(id)<0||!local(dm)' in source and 'count>dm.myProfile.getFreePackageAmount(id)' in source
 assert 'campaignFortunePick' in source and 'campaignFortuneContains' in source
 assert '0.26+0.025*(chapter-1)+0.02*mode' in source and '0.06+0.005*(chapter-1)+0.01*mode' in source
 world=source[source.index('public static function worldBox'):source.index('public static function beforeCompletion')]
 assert 'ladderWins<loc.onlineWinsRequired' in world and 'Your progress is unchanged.' in world
-assert 'updateMissionProgress' not in world and 'freePackages' not in world
+assert 'map[slot]="v"' in world and 'p.freePackages.push(id)' in world and 'dm.saveGuestData("local campaign chapter reward")' in world
+assert 'p.freePackages=oldPackages' in world and 'MechAdmin.localCampaignOpenChapterBox(id)' in world
+assert 'chapterRewardContains(chapterCard,id==9)' in source and 'chapter<=2?5:chapter<=5?6:9' in world
 
 catalog_source=Path('scripts/offline_catalog.py').read_text()
 assert 'rarityRoll<0.053?COMMON:rarityRoll<0.683?RARE:rarityRoll<0.963?EPIC:LEGENDARY' in catalog_source

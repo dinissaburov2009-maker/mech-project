@@ -261,7 +261,7 @@ def patch(abc):
         'FirstClearRewardTokens': value_for(4,True), 'DifficultyMultiplier': value_for(7,True),
         'ClanBossTickets': number(0), 'BoxFragmentsData': b'\x20',
     }.items():
-        edit(R, 'getMission'+key, lambda z: b'\xd0\x30'+value+b'\x48', 12)
+        edit(R, 'getMission'+key, lambda z: b'\xd0\x30'+value+b'\x48', 16 if key=='Rewards' else 12)
 
     # Crates also need createAvailableUpgrades after the tutorial.
     # Select the guest path only at these call sites. Do not restart the tutorial.

@@ -28,13 +28,46 @@ public class LocalCampaignLoot {
         return dm&&dm.myProfile&&dm.guestSharedObject&&dm.player1PlayerID==dm.LOCAL_PLAYER_ID&&
             !dm.raidData.isRaidInProgress()&&!Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive();
     }
-    // Original chapter box uses a server response whose content was not
-    // captured. Until its reward is verified, keep the earned box available
-    // and avoid the native permanently waiting/mark-complete server route.
+    // Native map gates/box IDs are preserved. Unobserved contents use the
+    // same local Premium pools; old "mythicalCards" is conservatively
+    // interpreted as legendary-start gear that can be transformed later.
     public static function worldBox(dm:Object,screen:Object,loc:Object):Boolean {
         if(!local(dm)||!screen||!loc||loc.type!=2||[0,1,3].indexOf(int(screen.storyID))<0)return false;
         if(dm.myProfile.ladderWins<loc.onlineWinsRequired)return false; // native wins-required dialog
-        Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().screenConfirmation.displayCustomMessage("Chapter reward is not available offline yet. Your progress is unchanged.");
+        var p:Object=dm.myProfile,story:int=int(screen.storyID),slot:int=int(loc.locationID),chapter:int=int(loc.chapterID);
+        var screens:Object=Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance();
+        var map:Array=p.getNormalMapProgress(story),highest:int=dm.singlePlayerM.getHighestPlayableMissionSlot(story,0);
+        if(int(loc.storyID)!=story||slot<0||dm.singlePlayerM.getSpecificMissionDB(story,slot)!==loc||chapter<1||chapter>7||
+            (map[slot]!=null&&map[slot]!="x")||
+            (slot>highest&&!(dm.singlePlayerM.didCompleteCampaign(story,0)&&slot==map.length&&slot==highest+1)))return true;
+        var id:int=chapter<=2?5:chapter<=5?6:9,count:int=id==5?5:id==6?1:chapter-5;
+        if((id==9?int(loc.mythicalCards)!=count:int(loc.itemBoxID)!=id)||!dm.getGacheMachine(id)){
+            screens.screenConfirmation.displayCustomMessage("Chapter reward unavailable. Your progress is unchanged.");return true;
+        }
+        var cards:Array=[];
+        for(var i:int=0;i<count;i++)cards.push(OfflineCatalog.boxPick(false,id==5,id==9?0:Math.random(),Math.random()));
+        var root:Object=dm.guestSharedObject.data,oldQueue:*=root.mechCampaignBoxQueue,oldPackages:Array=p.freePackages.concat();
+        var oldLength:int=map.length,oldFlag:*=map[slot];
+        var q:Array=queue(dm).concat();
+        q.push({id:id,cards:cards,chapter:chapter,chapterStory:story,chapterSlot:slot});
+        try {
+            map[slot]="v";root.mechCampaignBoxQueue=q;p.freePackages.push(id);
+            dm.saveGuestData("local campaign chapter reward");
+            var key:String=story==0?"mapProgress":story==1?"mapProgress1Normal":"mapProgress3Normal";
+            var rawFlags:*=root.profile[key];
+            var savedFlag:String=rawFlags is Array?String(rawFlags[slot]):String(rawFlags).charAt(slot);
+            if(dm.guestSharedObject.flush()!="flushed"||savedFlag!="v"||root.profile.freePackages!=p.getFreePackagesString())throw Error("Chapter reward storage unavailable");
+        } catch(e:Error) {
+            map.length=oldLength;if(slot<oldLength)map[slot]=oldFlag;
+            p.freePackages=oldPackages;
+            if(oldQueue===undefined)delete root.mechCampaignBoxQueue;else root.mechCampaignBoxQueue=oldQueue;
+            dm.saveGuestData("local campaign chapter rollback");
+            screens.screenConfirmation.displayCustomMessage("Chapter reward unavailable. Your progress is unchanged.");return true;
+        }
+        // Refresh the native map then open through the established atomic
+        // Unclaimed transaction; a full inventory keeps the earned queue.
+        screen.refreshScreen(story);
+        MechAdmin.localCampaignOpenChapterBox(id);
         return true;
     }
     public static function beforeCompletion(dm:Object,story:int,loot:Array):void {
@@ -88,12 +121,25 @@ public class LocalCampaignLoot {
         return q is Array?q:[];
     }
     public static function cards(dm:Object,id:int):Array {
-        if(id!=MIX&&id!=FORTUNE)return null;
+        if([MIX,FORTUNE,5,6,9].indexOf(id)<0)return null;
         var q:Array=queue(dm),count:int=0,first:Object=null;
         for each(var row:Object in q)if(row&&row.id==id){count++;if(!first)first=row;}
         if(!first)return null;
         if(count>dm.myProfile.getFreePackageAmount(id))throw Error("Earned campaign package count mismatch");
-        if(!(first.cards is Array)||first.cards.length<2||first.cards.length>(id==MIX?3:2))throw Error("Invalid earned campaign cards");
+        if(!(first.cards is Array))throw Error("Invalid earned campaign cards");
+        if([5,6,9].indexOf(id)>=0){
+            var chapter:int=int(first.chapter),story:int=int(first.chapterStory),slot:int=int(first.chapterSlot);
+            var countCards:int=id==5?5:id==6?1:chapter-5;
+            if([0,1,3].indexOf(story)<0||slot<0||chapter<1||chapter>7||id!=(chapter<=2?5:chapter<=5?6:9)||first.cards.length!=countCards||
+                dm.myProfile.getNormalMapProgress(story)[slot]!="v")throw Error("Invalid earned chapter box");
+            var loc:Object=dm.singlePlayerM.getSpecificMissionDB(story,slot);
+            if(!loc||loc.type!=2||loc.chapterID!=chapter)throw Error("Invalid earned chapter marker");
+            for each(var chapterCard:int in first.cards) {
+                if(!OfflineCatalog.chapterRewardContains(chapterCard,id==9))throw Error("Invalid earned chapter item");
+            }
+            return first.cards.concat();
+        }
+        if(first.cards.length<2||first.cards.length>(id==MIX?3:2))throw Error("Invalid earned campaign cards");
         var firstBoss:Boolean=first.firstBoss===true;
         if(firstBoss&&(id!=FORTUNE||first.cards.length!=2||int(first.cards[0])!=FIRST_BOSS_POWER_UNIT))throw Error("Invalid first-boss reward");
         for(var i:int=0;i<first.cards.length;i++){
@@ -104,7 +150,7 @@ public class LocalCampaignLoot {
         return first.cards.concat();
     }
     public static function claimable(dm:Object,id:int):Boolean {
-        if(id!=FORTUNE||!local(dm))return false;
+        if([FORTUNE,5,6,9].indexOf(id)<0||!local(dm))return false;
         // Route only a locally issued Fortune package. A noncampaign
         // Fortune, daily or premium pack retains its original path.
         for each(var row:Object in queue(dm))if(row&&row.id==id)return true;

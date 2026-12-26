@@ -274,6 +274,9 @@ public class OfflineCatalog {
         var pool:Array=rarityRoll<0.053?COMMON:rarityRoll<0.683?RARE:rarityRoll<0.963?EPIC:LEGENDARY;
         return pool[Math.max(0,Math.min(pool.length-1,int(itemRoll*pool.length)))];
     }
+    public static function chapterRewardContains(id:int,legendaryOnly:Boolean):Boolean {
+        return LEGENDARY.indexOf(id)>=0||(!legendaryOnly&&EPIC.indexOf(id)>=0);
+    }
     public static function campaignFortuneContains(id:int):Boolean {
         return campaignMixContains(id)||LEGENDARY.indexOf(id)>=0;
     }

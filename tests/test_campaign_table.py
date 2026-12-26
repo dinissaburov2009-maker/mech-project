@@ -56,6 +56,8 @@ for name,field in [('getMissionEnemyPowerRating',6),('getMissionDifficultyMultip
     assert r.byte()==0xd1 and r.byte()==0xd2 and r.byte()==0xd3
     assert r.byte()==0x46 and names[r.u()][2]=='campaignValue' and r.u()==4
     assert r.byte()==0x48
+reward_header=game.Reader(abc,bodies[classes[game.R]['getMissionRewards'][1]][0]).many(5)
+assert reward_header[0]>=16, 'RewardRange with item boxes requires expanded operand stack'
 reward_method=method('getMissionRewards');admin,=[i for i,v in names.items() if v[2]=='MechAdmin']
 assert b'\x60'+game.enc(admin)+b'\x25'+game.enc(8)+b'\xd1\xd2\xd3' in reward_method
 assert b'\x2c'+game.enc(game.string_ids(abc)['boxes']) in reward_method

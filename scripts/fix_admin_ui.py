@@ -159,6 +159,7 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function localCampaignLootStage(reward:Object):void {LocalCampaignLoot.stage(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),reward);}
     public static function localCampaignLootVisual(dm:Object,reward:Object):void {LocalCampaignLoot.addVisualPackages(dm,reward);}
     public static function localCampaignLootClaimable(id:int):Boolean {return LocalCampaignLoot.claimable(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),id);}
+    public static function localCampaignOpenChapterBox(id:int):void {shop(51,{refresh:function():void{}},id,1);}
     public static function localCampaignWorldBox(screen:Object,loc:Object):Boolean {return LocalCampaignLoot.worldBox(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),screen,loc);}
 
     public static function localCampaignMapAssetName(library:String,name:String):String {return LocalCampaignTeam.mapAssetName(library,name);}
