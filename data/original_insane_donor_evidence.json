@@ -1,0 +1,184 @@
+{
+  "schema": "mode2_visual_donor_v1",
+  "video": "Cywnzaxvo9Q",
+  "original_server_string": false,
+  "rows": 7,
+  "columns": 7,
+  "start": 46,
+  "mode": 2,
+  "candidates": [
+    {
+      "boss_pair": [
+        {
+          "story": 1,
+          "chapter": 5,
+          "mission": 8,
+          "boss": "HAVOC",
+          "seconds": [
+            1760,
+            1830
+          ]
+        },
+        {
+          "story": 3,
+          "chapter": 5,
+          "mission": 8,
+          "boss": "PLATINUM BREAKER",
+          "seconds": [
+            4980
+          ]
+        }
+      ],
+      "donor": {
+        "story": 3,
+        "chapter": 5,
+        "mission": 8,
+        "mode": 1,
+        "url": "https://media.invisioncic.com/b306313/monthly_2025_01/LV81.thumb.jpg.6168c4c8e21ad6d201e0e4366f29335f.jpg"
+      },
+      "layout": "CA1_3_4_5|X1_9_13_16_17_19_20_24_25_26|L1_10_12_18|B2_11|M2_15_21|SG1_29_35_37_38_40_41|T2_32_39|SA1_36_42|XX_43_44_45_47_48_49",
+      "symbol_matches": {
+        "CA1": "single gray polygon with red top; 1760 intact",
+        "X1": "orange three horizontal bars",
+        "L1": "single gold pickup",
+        "B2/M2": "orange-red core on black boss/red ordinary mech; both M2 intact 1760",
+        "SG1": "silver cylinder ring with red base",
+        "SA1": "two cylinder fittings, red front",
+        "T2_32": "surviving tank group in 1760, red core less distinct; donor corroborates elemental code",
+        "T2_39": "cleared crater under player after opening Tank fights 1710–1750; donor gives subtype",
+        "XX": "center gate and native createWalls last-row test"
+      },
+      "uncertainties": [
+        "T2_39 destroyed before first visible still; adjacent first Tank battle + donor support, not direct initial sprite",
+        "Tank element distinction weak at 341px; donor supports heat core",
+        "invisible nonmandatory floor effects not independently established"
+      ],
+      "reachability": {
+        "unique_valid_codes": true,
+        "reachable": 34,
+        "blocked": 15,
+        "enemy_cells": [
+          11,
+          15,
+          21,
+          32,
+          39
+        ],
+        "loot_cells": [
+          10,
+          12,
+          18
+        ],
+        "unreachable": [],
+        "boss_path": [
+          46,
+          39,
+          40,
+          41,
+          42,
+          35,
+          28,
+          21,
+          14,
+          7,
+          6,
+          5,
+          4,
+          11
+        ]
+      }
+    },
+    {
+      "boss_pair": [
+        {
+          "story": 1,
+          "chapter": 6,
+          "mission": 11,
+          "boss": "STORM",
+          "seconds": [
+            2130
+          ]
+        },
+        {
+          "story": 3,
+          "chapter": 6,
+          "mission": 11,
+          "boss": "COMPLEX BATTALION",
+          "seconds": [
+            5340
+          ]
+        }
+      ],
+      "donor": {
+        "story": 3,
+        "chapter": 6,
+        "mission": 11,
+        "mode": 1,
+        "url": "https://media.invisioncic.com/b306313/monthly_2025_01/bandicam2025-01-1313-56-47-875.thumb.jpg.1169829a2cd18acbd45d0ec3eab8e8ec.jpg"
+      },
+      "layout": "L1_1_2_3_5_6_7|X1_8_9_10_12_13_14_22_23_24_26_27_28|B3_11|CA1_15_16_20_21|M3_18_25|SI1_29_30_34_35_36_37_41_42|T3_38_40|XX_43_44_45_47_48_49",
+      "symbol_matches": {
+        "L1": "single gold on each visible cell",
+        "X1": "orange horizontal bar block",
+        "B3/M3": "bright blue core overlay, black boss/red ordinary mech",
+        "CA1": "single polygon red-top gray crates",
+        "SI1": "red side tread stacks and intact gray front, not broken SI2",
+        "T3": "tank group broad rectangular silhouettes, blue accents faint, both intact 2130, tank fights thereafter",
+        "XX": "center gate and native createWalls test"
+      },
+      "uncertainties": [
+        "element overlay on tanks less readable than mech cores but donor supports T3",
+        "5340 left tank already crater-cleared, 2130 intact",
+        "invisible nonmandatory floor effects not independently established"
+      ],
+      "reachability": {
+        "unique_valid_codes": true,
+        "reachable": 31,
+        "blocked": 18,
+        "enemy_cells": [
+          11,
+          18,
+          25,
+          38,
+          40
+        ],
+        "loot_cells": [
+          1,
+          2,
+          3,
+          5,
+          6,
+          7
+        ],
+        "unreachable": [],
+        "boss_path": [
+          46,
+          39,
+          32,
+          25,
+          18,
+          11
+        ]
+      }
+    }
+  ],
+  "method": "static storyboard only; actual native SWF shape catalog comparison; conservative four-neighbor BFS treats destructible structures as clearable, X1/XX blocked; no native emulator test or repo edits",
+  "confidence": "visual_symbol_catalog_matched_donor; mode2 narrow approximation; retain mode1 donor evidence separately",
+  "not_promoted": [
+    {
+      "boss": "SENIOR QUADS",
+      "seconds": 560,
+      "cause": "Top red structures, bottom enemy tank/jeep subtypes and lower red-stack subtype uncertain at storyboard resolution."
+    },
+    {
+      "boss": "MOLOTOV",
+      "seconds": 290,
+      "cause": "Lower 2×2 red structure blocks ambiguous SH/SI family."
+    },
+    {
+      "boss": "RAMBOY",
+      "seconds": 40,
+      "cause": "Partially cleared and overlay; 2018 archive low resolution and unknown mode."
+    }
+  ]
+}

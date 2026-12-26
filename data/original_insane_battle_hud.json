@@ -1,0 +1,163 @@
+{
+  "schema": "original_insane_battle_hud_visual_v1",
+  "source": "https://youtu.be/Cywnzaxvo9Q",
+  "confidence": "Static storyboard stills at 341px, no exact server loadout or balancing claim. Max HP readable; tiny E/H digits lower confidence where noted.",
+  "observations": [
+    {
+      "story": 1,
+      "boss": "MEGA BREAKER",
+      "difficulty": 2,
+      "player_max_hp_approx": [
+        4234,
+        4151
+      ],
+      "tank": {
+        "max_hp": 586,
+        "seconds": [
+          1160,
+          1180
+        ],
+        "energy_max_approx": 288,
+        "heat_max_approx": 248
+      },
+      "ordinary": {
+        "name": "Model 572X",
+        "max_hp": [
+          1094,
+          1128
+        ],
+        "seconds": [
+          1200,
+          1210
+        ],
+        "heat_max_approx": 258,
+        "energy_max_approx": [
+          335,
+          328
+        ]
+      },
+      "boss_team": {
+        "observed_max_hp": 1580,
+        "successive_units": 2,
+        "seconds": [
+          1240,
+          1250,
+          1260
+        ]
+      },
+      "route": [
+        {
+          "s": 1150,
+          "observation": "Initial 4 upper gold pickups and both side crates intact."
+        },
+        {
+          "s": 1190,
+          "observation": "Left crate16 and left tank17 craters, right crate20/tank19 intact."
+        },
+        {
+          "s": 1270,
+          "observation": "Both side groups, ordinary and boss cleared; four upper gold remain."
+        }
+      ]
+    },
+    {
+      "story": 3,
+      "boss": "DYNAMIC FUSE",
+      "difficulty": 2,
+      "player_max_hp_approx": [
+        4234,
+        3965,
+        3797
+      ],
+      "tank": {
+        "max_hp": 974,
+        "energy_max": 456,
+        "heat_max": 388,
+        "seconds": [
+          3280,
+          3290,
+          3300,
+          3310,
+          3330,
+          3340,
+          3350
+        ]
+      },
+      "ordinary": {
+        "name": "Bio-NV",
+        "max_hp": [
+          1712,
+          2022,
+          2022
+        ],
+        "energy_max_approx": [
+          484,
+          522,
+          522
+        ],
+        "heat_max": 512,
+        "seconds": [
+          3380,
+          3390,
+          3400,
+          3410,
+          3420,
+          3430
+        ]
+      },
+      "boss_team": {
+        "observed_max_hp": 1884,
+        "successive_units": 3,
+        "heat_max": 530,
+        "energy_max": "ambiguous 468/488; not exact",
+        "seconds": [
+          3450,
+          3460,
+          3470,
+          3490,
+          3510
+        ]
+      },
+      "route": [
+        {
+          "s": 3270,
+          "observation": "Initial board."
+        },
+        {
+          "s": 3320,
+          "observation": "First tank encounter map return."
+        },
+        {
+          "s": 3360,
+          "observation": "Left tank crater, right intact."
+        },
+        {
+          "s": 3370,
+          "observation": "Both side crates/tanks cleared, M3/boss still present."
+        },
+        {
+          "s": 3470,
+          "observation": "Second player mech max3965 current20."
+        },
+        {
+          "s": 3500,
+          "observation": "First player mech max4234 current red-low."
+        },
+        {
+          "s": 3510,
+          "observation": "Third player max3797 enters."
+        },
+        {
+          "s": 3520,
+          "observation": "After boss, third player current2000/max3797; upper gold remain."
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Source player builds substantially stronger than synthetic native fixture; not proof of required progression threshold.",
+    "Observed ordinary enemies randomized; no exact loadout claim.",
+    "Pickup identity and repair amount not directly legible.",
+    "No audio or protected media retrieved."
+  ]
+}

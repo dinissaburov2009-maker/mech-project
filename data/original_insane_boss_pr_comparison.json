@@ -1,0 +1,521 @@
+{
+  "method": "Read-only exact native chain lookup (PR exact, clamp below native chain to first, above to last), numeric HP/energy/heat fields \u00d7 captured difficulty; actual displayed capacities may differ from mid-battle damage. Compare only HUD max HP. No runtime patch.",
+  "rows": [
+    {
+      "story": 0,
+      "chapter": 1,
+      "boss": "RAMBOY",
+      "mode": 2,
+      "captured_enemy_pr": 3,
+      "multiplier": 2.0,
+      "base_pr": {
+        "hp": 506,
+        "energy_capacity": 172,
+        "heat_capacity": 122,
+        "captured_role_pr_counts": {
+          "3": 3,
+          "11": 1
+        }
+      },
+      "local_pr_plus2": {
+        "hp": 522,
+        "energy_capacity": 178,
+        "heat_capacity": 128,
+        "captured_role_pr_counts": {
+          "3": 3,
+          "11": 1
+        }
+      }
+    },
+    {
+      "story": 0,
+      "chapter": 2,
+      "boss": "EXTERMINATOR",
+      "mode": 2,
+      "captured_enemy_pr": 7,
+      "multiplier": 2.0,
+      "base_pr": {
+        "hp": 530,
+        "energy_capacity": 228,
+        "heat_capacity": 134,
+        "captured_role_pr_counts": {
+          "21": 2,
+          "7": 4
+        }
+      },
+      "local_pr_plus2": {
+        "hp": 542,
+        "energy_capacity": 240,
+        "heat_capacity": 140,
+        "captured_role_pr_counts": {
+          "21": 2,
+          "7": 4
+        }
+      }
+    },
+    {
+      "story": 0,
+      "chapter": 3,
+      "boss": "CYBER GOAT",
+      "mode": 2,
+      "captured_enemy_pr": 12,
+      "multiplier": 2.0,
+      "base_pr": {
+        "hp": 894,
+        "energy_capacity": 156,
+        "heat_capacity": 156,
+        "captured_role_pr_counts": {
+          "20": 6
+        }
+      },
+      "local_pr_plus2": {
+        "hp": 940,
+        "energy_capacity": 166,
+        "heat_capacity": 166,
+        "captured_role_pr_counts": {
+          "20": 6
+        }
+      }
+    },
+    {
+      "story": 0,
+      "chapter": 4,
+      "boss": "MOLOTOV",
+      "mode": 2,
+      "captured_enemy_pr": 20,
+      "multiplier": 2.0,
+      "base_pr": {
+        "hp": 1100,
+        "energy_capacity": 280,
+        "heat_capacity": 300,
+        "captured_role_pr_counts": {
+          "20": 6,
+          "31": 1
+        }
+      },
+      "local_pr_plus2": {
+        "hp": 1130,
+        "energy_capacity": 288,
+        "heat_capacity": 304,
+        "captured_role_pr_counts": {
+          "20": 6,
+          "31": 1
+        }
+      }
+    },
+    {
+      "story": 0,
+      "chapter": 5,
+      "boss": "SABERTOOTH",
+      "mode": 2,
+      "captured_enemy_pr": 32,
+      "multiplier": 2.0,
+      "base_pr": {
+        "hp": 1220,
+        "energy_capacity": 392,
+        "heat_capacity": 326,
+        "captured_role_pr_counts": {
+          "50": 8
+        }
+      },
+      "local_pr_plus2": {
+        "hp": 1246,
+        "energy_capacity": 400,
+        "heat_capacity": 334,
+        "captured_role_pr_counts": {
+          "50": 8
+        }
+      }
+    },
+    {
+      "story": 0,
+      "chapter": 6,
+      "boss": "SENIOR QUADS",
+      "mode": 2,
+      "captured_enemy_pr": 43,
+      "multiplier": 2.0,
+      "base_pr": {
+        "hp": 1840,
+        "energy_capacity": 480,
+        "heat_capacity": 332,
+        "captured_role_pr_counts": {
+          "31": 9
+        }
+      },
+      "local_pr_plus2": {
+        "hp": 1882,
+        "energy_capacity": 488,
+        "heat_capacity": 338,
+        "captured_role_pr_counts": {
+          "31": 9
+        }
+      }
+    },
+    {
+      "story": 0,
+      "chapter": 7,
+      "boss": "BIGBOY",
+      "mode": 2,
+      "captured_enemy_pr": 49,
+      "multiplier": 2.0,
+      "base_pr": {
+        "hp": 2064,
+        "energy_capacity": 416,
+        "heat_capacity": 500,
+        "captured_role_pr_counts": {
+          "101": 1,
+          "31": 8
+        }
+      },
+      "local_pr_plus2": {
+        "hp": 2104,
+        "energy_capacity": 424,
+        "heat_capacity": 510,
+        "captured_role_pr_counts": {
+          "101": 1,
+          "31": 8
+        }
+      }
+    },
+    {
+      "story": 1,
+      "chapter": 1,
+      "boss": "SHARK TOOTH",
+      "mode": 2,
+      "captured_enemy_pr": 22,
+      "multiplier": 2.0,
+      "base_pr": {
+        "hp": 904,
+        "energy_capacity": 272,
+        "heat_capacity": 412,
+        "captured_role_pr_counts": {
+          "20": 9
+        }
+      },
+      "local_pr_plus2": {
+        "hp": 956,
+        "energy_capacity": 286,
+        "heat_capacity": 432,
+        "captured_role_pr_counts": {
+          "20": 9
+        }
+      }
+    },
+    {
+      "story": 1,
+      "chapter": 2,
+      "boss": "MEGA BREAKER",
+      "mode": 2,
+      "captured_enemy_pr": 31,
+      "multiplier": 2.0,
+      "base_pr": {
+        "hp": 1580,
+        "energy_capacity": 336,
+        "heat_capacity": 256,
+        "captured_role_pr_counts": {
+          "31": 9
+        }
+      },
+      "local_pr_plus2": {
+        "hp": 1624,
+        "energy_capacity": 346,
+        "heat_capacity": 264,
+        "captured_role_pr_counts": {
+          "31": 9
+        }
+      }
+    },
+    {
+      "story": 1,
+      "chapter": 3,
+      "boss": "META BLASTER",
+      "mode": 2,
+      "captured_enemy_pr": 40,
+      "multiplier": 2.0,
+      "base_pr": {
+        "hp": 1632,
+        "energy_capacity": 324,
+        "heat_capacity": 306,
+        "captured_role_pr_counts": {
+          "40": 9
+        }
+      },
+      "local_pr_plus2": {
+        "hp": 1670,
+        "energy_capacity": 332,
+        "heat_capacity": 314,
+        "captured_role_pr_counts": {
+          "40": 9
+        }
+      }
+    },
+    {
+      "story": 1,
+      "chapter": 4,
+      "boss": "ULTRA QUAKER",
+      "mode": 2,
+      "captured_enemy_pr": 51,
+      "multiplier": 2.0,
+      "base_pr": {
+        "hp": 2020,
+        "energy_capacity": 244,
+        "heat_capacity": 520,
+        "captured_role_pr_counts": {
+          "50": 9
+        }
+      },
+      "local_pr_plus2": {
+        "hp": 2068,
+        "energy_capacity": 250,
+        "heat_capacity": 532,
+        "captured_role_pr_counts": {
+          "50": 9
+        }
+      }
+    },
+    {
+      "story": 1,
+      "chapter": 5,
+      "boss": "HAVOC",
+      "mode": 2,
+      "captured_enemy_pr": 65,
+      "multiplier": 2.0,
+      "base_pr": {
+        "hp": 2124,
+        "energy_capacity": 400,
+        "heat_capacity": 522,
+        "captured_role_pr_counts": {
+          "70": 9
+        }
+      },
+      "local_pr_plus2": {
+        "hp": 2158,
+        "energy_capacity": 408,
+        "heat_capacity": 532,
+        "captured_role_pr_counts": {
+          "70": 9
+        }
+      }
+    },
+    {
+      "story": 1,
+      "chapter": 6,
+      "boss": "STORM",
+      "mode": 2,
+      "captured_enemy_pr": 88,
+      "multiplier": 2.0,
+      "base_pr": {
+        "hp": 2042,
+        "energy_capacity": 1048,
+        "heat_capacity": 486,
+        "captured_role_pr_counts": {
+          "100": 7,
+          "88": 2
+        }
+      },
+      "local_pr_plus2": {
+        "hp": 2080,
+        "energy_capacity": 1064,
+        "heat_capacity": 494,
+        "captured_role_pr_counts": {
+          "100": 7,
+          "88": 2
+        }
+      }
+    },
+    {
+      "story": 1,
+      "chapter": 7,
+      "boss": "MADBOY",
+      "mode": 2,
+      "captured_enemy_pr": 100,
+      "multiplier": 2.0,
+      "base_pr": {
+        "hp": 3206,
+        "energy_capacity": 574,
+        "heat_capacity": 694,
+        "captured_role_pr_counts": {
+          "100": 7,
+          "101": 2
+        }
+      },
+      "local_pr_plus2": {
+        "hp": 3322,
+        "energy_capacity": 586,
+        "heat_capacity": 740,
+        "captured_role_pr_counts": {
+          "100": 7,
+          "101": 2
+        }
+      }
+    },
+    {
+      "story": 3,
+      "chapter": 1,
+      "boss": "ROASTER",
+      "mode": 2,
+      "captured_enemy_pr": 58,
+      "multiplier": 2.0,
+      "base_pr": {
+        "hp": 1574,
+        "energy_capacity": 352,
+        "heat_capacity": 538,
+        "captured_role_pr_counts": {
+          "58": 9
+        }
+      },
+      "local_pr_plus2": {
+        "hp": 1610,
+        "energy_capacity": 360,
+        "heat_capacity": 550,
+        "captured_role_pr_counts": {
+          "58": 9
+        }
+      }
+    },
+    {
+      "story": 3,
+      "chapter": 2,
+      "boss": "DYNAMIC FUSE",
+      "mode": 2,
+      "captured_enemy_pr": 68,
+      "multiplier": 2.0,
+      "base_pr": {
+        "hp": 1884,
+        "energy_capacity": 488,
+        "heat_capacity": 590,
+        "captured_role_pr_counts": {
+          "68": 9
+        }
+      },
+      "local_pr_plus2": {
+        "hp": 1914,
+        "energy_capacity": 496,
+        "heat_capacity": 600,
+        "captured_role_pr_counts": {
+          "68": 9
+        }
+      }
+    },
+    {
+      "story": 3,
+      "chapter": 3,
+      "boss": "ELECTRO BURN",
+      "mode": 2,
+      "captured_enemy_pr": 79,
+      "multiplier": 2.0,
+      "base_pr": {
+        "hp": 1562,
+        "energy_capacity": 744,
+        "heat_capacity": 560,
+        "captured_role_pr_counts": {
+          "79": 9
+        }
+      },
+      "local_pr_plus2": {
+        "hp": 1592,
+        "energy_capacity": 756,
+        "heat_capacity": 570,
+        "captured_role_pr_counts": {
+          "79": 9
+        }
+      }
+    },
+    {
+      "story": 3,
+      "chapter": 4,
+      "boss": "MOLTEN BEAST",
+      "mode": 2,
+      "captured_enemy_pr": 88,
+      "multiplier": 2.0,
+      "base_pr": {
+        "hp": 2026,
+        "energy_capacity": 604,
+        "heat_capacity": 826,
+        "captured_role_pr_counts": {
+          "88": 9
+        }
+      },
+      "local_pr_plus2": {
+        "hp": 2066,
+        "energy_capacity": 614,
+        "heat_capacity": 838,
+        "captured_role_pr_counts": {
+          "88": 9
+        }
+      }
+    },
+    {
+      "story": 3,
+      "chapter": 5,
+      "boss": "PLATINUM BREAKER",
+      "mode": 2,
+      "captured_enemy_pr": 100,
+      "multiplier": 2.0,
+      "base_pr": {
+        "hp": 2030,
+        "energy_capacity": 704,
+        "heat_capacity": 740,
+        "captured_role_pr_counts": {
+          "100": 9
+        }
+      },
+      "local_pr_plus2": {
+        "hp": 2030,
+        "energy_capacity": 728,
+        "heat_capacity": 764,
+        "captured_role_pr_counts": {
+          "100": 9
+        }
+      }
+    },
+    {
+      "story": 3,
+      "chapter": 6,
+      "boss": "COMPLEX BATTALION",
+      "mode": 2,
+      "captured_enemy_pr": 117,
+      "multiplier": 2.0,
+      "base_pr": {
+        "hp": 2454,
+        "energy_capacity": 756,
+        "heat_capacity": 1120,
+        "captured_role_pr_counts": {
+          "117": 9
+        }
+      },
+      "local_pr_plus2": {
+        "hp": 2490,
+        "energy_capacity": 766,
+        "heat_capacity": 1134,
+        "captured_role_pr_counts": {
+          "117": 9
+        }
+      }
+    },
+    {
+      "story": 3,
+      "chapter": 7,
+      "boss": "HELL GATE",
+      "mode": 2,
+      "captured_enemy_pr": 130,
+      "multiplier": 2.0,
+      "base_pr": {
+        "hp": 2478,
+        "energy_capacity": 856,
+        "heat_capacity": 1160,
+        "captured_role_pr_counts": {
+          "130": 9
+        }
+      },
+      "local_pr_plus2": {
+        "hp": 2514,
+        "energy_capacity": 868,
+        "heat_capacity": 1172,
+        "captured_role_pr_counts": {
+          "130": 9
+        }
+      }
+    }
+  ]
+}

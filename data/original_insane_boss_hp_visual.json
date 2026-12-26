@@ -1,0 +1,292 @@
+{
+  "schema": "original_insane_boss_hp_visual_v1",
+  "source": "https://youtu.be/Cywnzaxvo9Q",
+  "method": "Independent visual reading of static HUD max HP from 2024 storyboard JPEG stills, no predicted model values shared with reader. No audio or video stream; max HP only; uncertain digits explicitly marked.",
+  "rows": [
+    {
+      "story": 0,
+      "chapter": 1,
+      "boss": "RAMBOY",
+      "mode": 2,
+      "max_hp": 1012,
+      "seconds": [
+        50
+      ],
+      "confidence": "high/medium; only one still"
+    },
+    {
+      "story": 0,
+      "chapter": 2,
+      "boss": "EXTERMINATOR",
+      "mode": 2,
+      "max_hp": 1198,
+      "seconds": [
+        140,
+        150
+      ],
+      "confidence": "medium; 1196 also plausible"
+    },
+    {
+      "story": 0,
+      "chapter": 3,
+      "boss": "CYBER GOAT",
+      "mode": 2,
+      "max_hp": 1171,
+      "seconds": [
+        250,
+        260
+      ],
+      "confidence": "high"
+    },
+    {
+      "story": 0,
+      "chapter": 4,
+      "boss": "MOLOTOV",
+      "mode": 2,
+      "max_hp": 1508,
+      "seconds": [
+        380,
+        390
+      ],
+      "confidence": "medium; 1506 possible"
+    },
+    {
+      "story": 0,
+      "chapter": 5,
+      "boss": "SABERTOOTH",
+      "mode": 2,
+      "max_hp": 1220,
+      "seconds": [
+        530
+      ],
+      "confidence": "high"
+    },
+    {
+      "story": 0,
+      "chapter": 6,
+      "boss": "SENIOR QUADS",
+      "mode": 2,
+      "max_hp": 1840,
+      "seconds": [
+        740,
+        750
+      ],
+      "confidence": "high"
+    },
+    {
+      "story": 0,
+      "chapter": 7,
+      "boss": "BIGBOY",
+      "mode": 2,
+      "max_hp": 2278,
+      "seconds": [
+        920,
+        930,
+        940,
+        950
+      ],
+      "confidence": "high/medium last digit"
+    },
+    {
+      "story": 1,
+      "chapter": 1,
+      "boss": "SHARK TOOTH",
+      "mode": 2,
+      "max_hp": 937,
+      "seconds": [
+        1110,
+        1120
+      ],
+      "confidence": "high"
+    },
+    {
+      "story": 1,
+      "chapter": 2,
+      "boss": "MEGA BREAKER",
+      "mode": 2,
+      "max_hp": 1580,
+      "seconds": [
+        1240,
+        1250,
+        1260
+      ],
+      "confidence": "high; two units"
+    },
+    {
+      "story": 1,
+      "chapter": 3,
+      "boss": "META BLASTER",
+      "mode": 2,
+      "max_hp": 1652,
+      "seconds": [
+        1450,
+        1460,
+        1470
+      ],
+      "confidence": "high"
+    },
+    {
+      "story": 1,
+      "chapter": 4,
+      "boss": "ULTRA QUAKER",
+      "mode": 2,
+      "max_hp": 2020,
+      "seconds": [
+        1650,
+        1660,
+        1670
+      ],
+      "confidence": "high"
+    },
+    {
+      "story": 1,
+      "chapter": 5,
+      "boss": "HAVOC",
+      "mode": 2,
+      "max_hp": 2124,
+      "seconds": [
+        1980,
+        1990,
+        2040
+      ],
+      "confidence": "medium-high; last digit"
+    },
+    {
+      "story": 1,
+      "chapter": 6,
+      "boss": "STORM",
+      "mode": 2,
+      "max_hp": 2080,
+      "seconds": [
+        2450,
+        2480,
+        2490,
+        2510
+      ],
+      "confidence": "high; reset full HP"
+    },
+    {
+      "story": 1,
+      "chapter": 7,
+      "boss": "MADBOY",
+      "mode": 2,
+      "max_hp": 3222,
+      "seconds": [
+        2840,
+        2860,
+        2880
+      ],
+      "confidence": "high; full HP"
+    },
+    {
+      "story": 3,
+      "chapter": 1,
+      "boss": "ROASTER",
+      "mode": 2,
+      "max_hp": 1574,
+      "seconds": [
+        3170,
+        3180,
+        3200,
+        3230
+      ],
+      "confidence": "high"
+    },
+    {
+      "story": 3,
+      "chapter": 2,
+      "boss": "DYNAMIC FUSE",
+      "mode": 2,
+      "max_hp": 1884,
+      "seconds": [
+        3450,
+        3460,
+        3470,
+        3490,
+        3510
+      ],
+      "confidence": "high; three units"
+    },
+    {
+      "story": 3,
+      "chapter": 3,
+      "boss": "ELECTRO BURN",
+      "mode": 2,
+      "max_hp": 1562,
+      "seconds": [
+        4100,
+        4130,
+        4160
+      ],
+      "confidence": "high; full resets"
+    },
+    {
+      "story": 3,
+      "chapter": 4,
+      "boss": "MOLTEN BEAST",
+      "mode": 2,
+      "max_hp": 2026,
+      "seconds": [
+        4620,
+        4650,
+        4680
+      ],
+      "confidence": "high"
+    },
+    {
+      "story": 3,
+      "chapter": 5,
+      "boss": "PLATINUM BREAKER",
+      "mode": 2,
+      "max_hp": 2030,
+      "seconds": [
+        5160,
+        5190,
+        5220,
+        5250
+      ],
+      "confidence": "high; full reset"
+    },
+    {
+      "story": 3,
+      "chapter": 6,
+      "boss": "COMPLEX BATTALION",
+      "mode": 2,
+      "max_hp": 2454,
+      "seconds": [
+        5850,
+        5880,
+        5910,
+        5920
+      ],
+      "confidence": "high"
+    },
+    {
+      "story": 3,
+      "chapter": 7,
+      "boss": "HELL GATE",
+      "mode": 2,
+      "max_hp": 2478,
+      "seconds": [
+        6890,
+        6910,
+        6920,
+        6930,
+        6940,
+        6950,
+        7030,
+        7040,
+        7050,
+        7060
+      ],
+      "confidence": "high; repeated full HP across all three units",
+      "energy_max": 856,
+      "heat_max": 1160
+    }
+  ],
+  "limitations": [
+    "Static images, no exact server roster or current live update verification.",
+    "HP only does not prove complete equipment identity. Original player builds, route, and potential game version differences must be considered.",
+    "Do not auto-adjust discrepant boss values based solely on a visual estimate."
+  ]
+}
