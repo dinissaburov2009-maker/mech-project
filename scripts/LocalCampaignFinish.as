@@ -1,0 +1,85 @@
+package {
+import flash.utils.getDefinitionByName;
+import flash.utils.setTimeout;
+import flash.utils.clearTimeout;
+
+// First-clear boss FINISH announcement recovery on the local Android client.
+// The native lethal path has already marked the final opponent defeated.
+// Never select a finish action, destroy a mech, or settle a reward here.
+public class LocalCampaignFinish {
+    private static const PKG:String="net.battleMechsMulti.managers.";
+    private static var pending:Object;
+    private static var timer:uint;
+    private static function data():Object{return Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();}
+    private static function screens():Object{return Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance();}
+    private static function eligible(dm:Object,b:Object):Boolean {
+        if(!dm||!b||!b.parent||!dm.runAsMobile||dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||
+            !dm.playingVSComputer||dm.battleType!="mission"||dm.battleSubType!="boss"||
+            !dm.myProfile||dm.raidData.isRaidInProgress()||LocalArenaMatch.active||
+            Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive()||
+            !b.isWaitingForFinishMove()||b.currentPlayerID!=dm.player1PlayerID)return false;
+        var p:Object=dm.myProfile,story:int=p.currentStoryID;
+        if([0,1,3].indexOf(story)<0||p.missionID<=0||p.missionID!=p.currentMissionSlot+1||
+            p.getCurrentMissionProgress(story)!="c")return false;
+        var loc:Object=dm.singlePlayerM.getSpecificMissionDB(story,p.currentMissionSlot);
+        if(!loc||!loc.bossID)return false;
+        var opponent:Object=b.mechBattleDatas[b.getMechSlot(dm.player2PlayerID)];
+        return opponent!=null&&isFinite(Number(opponent.HP))&&opponent.HP<=0;
+    }
+    private static function tokenMatches(t:Object,dm:Object,b:Object):Boolean {
+        var p:Object=dm.myProfile;
+        return t&&t.battle===b&&t.id==p.missionID&&t.story==p.currentStoryID&&
+            t.mode==p.currentMissionMode&&t.turn==b.currentTurn;
+    }
+    private static function stop():void {
+        if(timer)clearTimeout(timer);timer=0;pending=null;
+    }
+    // Called only at the native activateFinishBackgroundDarkness() boundary,
+    // after _waitingForFinishMove=true, before native interface hiding.
+    public static function arm(b:Object):void {
+        try {
+            var dm:Object=data();
+            if(!eligible(dm,b))return;
+            if(tokenMatches(pending,dm,b))return;
+            stop();
+            var p:Object=dm.myProfile,t:Object={battle:b,id:p.missionID,story:p.currentStoryID,
+                mode:p.currentMissionMode,turn:b.currentTurn,tries:0};
+            pending=t;timer=setTimeout(function():void{check(t);},6000);
+        }catch(e:Error){trace("Campaign finish arm",e.message);}
+    }
+    // The chosen native finisher may continue through several animations.
+    // Cancel our retry before that method runs, even if its UI is now hidden.
+    public static function chosen(b:Object):void {
+        if(pending&&pending.battle===b)stop();
+    }
+    private static function ready(bottom:Object):Boolean {
+        if(!bottom||bottom.interfaceType!="finish"||!bottom.isEnabled())return false;
+        var button:Object=bottom.getButtonByName("finish",1);
+        return button!=null&&button.parent!=null&&button.visible&&button.isEnabled();
+    }
+    private static function check(t:Object):void {
+        if(t!==pending)return;
+        timer=0;++t.tries;
+        try {
+            var sm:Object=screens(),b:Object=sm.screenBattle,dm:Object=data();
+            if(!eligible(dm,b)||!tokenMatches(t,dm,b)){stop();return;}
+            var top:Object=sm.screenBattleInterfaceTop,bottom:Object=sm.screenBattleInterfaceBottom;
+            if(ready(bottom)){stop();return;}
+            var C:Object=getDefinitionByName(PKG+"BMScreensManager");
+            if(!top||!bottom||!top.parent||!bottom.parent||sm.screenBlack.isActive()||
+               sm.isScreenOpened(C.SCR_CONFIRMATION)||sm.isScreenOpened(C.SCR_BATTLE_RESULT)||
+               sm.isScreenOpened(C.SCR_BATTLE_OPTIONS)){
+                if(t.tries>=3){stop();return;}
+            }else{
+                // Prevent a late timeline frame from opening the interface
+                // again after the user has selected an action.
+                if(top.mcFinishMove)top.mcFinishMove.gotoAndStop(1);
+                b.showFinishMovesInterface();
+                trace("Local campaign FINISH UI restored");
+                if(ready(bottom)||t.tries>=3){stop();return;}
+            }
+        }catch(e:Error){trace("Campaign finish UI",e.message);if(t.tries>=3){stop();return;}}
+        if(t===pending)timer=setTimeout(function():void{check(t);},3000);
+    }
+}
+}

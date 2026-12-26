@@ -126,3 +126,20 @@ for line in world.splitlines():
         observed.add(key)
 assert observed==expected and exception_bosses=={(3,True,7)}
 print('3v3 third-slot evidence: six documented exceptions resolve (one boss, left untouched); validated source-slot copying is scoped to new local mech encounters.')
+
+# First-clear finish recovery only restores the native UI if its announcement
+# stalled; the actual native finisher and reward settlement are unchanged.
+finish_src=Path('scripts/LocalCampaignFinish.as').read_text()
+assert 'dm.battleType!="mission"||dm.battleSubType!="boss"' in finish_src
+assert 'p.getCurrentMissionProgress(story)!="c"' in finish_src
+assert '!b.isWaitingForFinishMove()' in finish_src and 'opponent.HP<=0' in finish_src
+assert 'dm.raidData.isRaidInProgress()||LocalArenaMatch.active' in finish_src
+assert 'bottom.getButtonByName("finish",1)' in finish_src and 'b.showFinishMovesInterface();' in finish_src
+assert 'pending.battle===b)stop()' in finish_src and 't.tries>=3' in finish_src
+assert 'destroyDefendingMech(' not in finish_src and 'finishBattleVSComputer' not in finish_src
+for method,op in [('activateFinishBackgroundDarkness',115),('activateFinishMove',116)]:
+ base=original('BMScreenBattle',method)
+ assert code('BMScreenBattle',method)==base[:2]+dispatch(op)+base[2:]
+for c,m in [('BMScreenBattle','setAllowFinishMoves'),('BMScreenBattle','showFinishMovesInterface'),('BMScreenBattleInterfaceTop','finishMoveTextAnimationDone')]:
+ assert code(c,m)==original(c,m),(c,m)
+print('Scoped local first-clear boss FINISH UI recovery; native announcement, choice and settlement methods preserved.')

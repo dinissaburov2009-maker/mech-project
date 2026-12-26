@@ -223,6 +223,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     assert all(len(r)==5 and sum(r[2])==100 and sum(r[4])==100 and 0<=r[3]<=100 and min(r[2]+r[4])>=0 for r in tiers)
     Path(work + "/admin/LocalArenaSeason.as").write_text(Path("scripts/LocalArenaSeason.as").read_text(encoding="utf-8").replace("__SEASON_REWARD_TIERS__",json.dumps(tiers,separators=(",",":"))),encoding="utf-8")
     Path(work + "/admin/LocalBattleRecovery.as").write_text(Path("scripts/LocalBattleRecovery.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalCampaignFinish.as").write_text(Path("scripts/LocalCampaignFinish.as").read_text(encoding="utf-8"),encoding="utf-8")
     from offline_raid import generate as generate_raid
     Path(work + "/admin/OfflineRaid.as").write_text(generate_raid(),encoding="utf-8")
     Path(work + "/admin/LocalRaidPanel.as").write_text(Path("scripts/LocalRaidPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
@@ -297,6 +298,8 @@ src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { Offlin
         if (op==112) { LocalMechShop.buy(menu); return; }
         if (op==113) { LocalMechShop.restore(menu); return; }
         if (op==114) { LocalMechShop.manual(menu,p); return; }
+        if (op==115) { LocalCampaignFinish.arm(menu); return; }
+        if (op==116) { LocalCampaignFinish.chosen(menu); return; }
         if (op==73) { LocalCampaignTeam.enter(menu); return; }
         if (op==74) { LocalCampaignTeam.save(menu); return; }
         if (op==75) { LocalCampaignTeam.restore(menu); LocalMechShop.restore(menu); return; }
@@ -1279,6 +1282,14 @@ def scoped_workshop_summary(code):
 rewrite('BMScreenWorkshop','showCurrentMechData',scoped_workshop_summary)
 resume=b'\x60'+game.enc(admin)+b'\xd0\x46'+game.enc(admin+13)+b'\x01\x12\x01\x00\x00\x47'
 rewrite('BMScreenMainMenu','onCampaignButtonHitSub',lambda code:code[:2]+resume+code[2:])
+
+# Do not skip lethal or the finish action. Arm only at the original final
+# opponent's finish announcement boundary; cancel on original action choice.
+def campaign_finish_watchdog(op):
+    pre=b'\x60'+game.enc(admin)+b'\x25'+game.enc(op)+b'\xd0\x4f'+game.enc(admin+2)+b'\x02'
+    return lambda code:code[:2]+pre+code[2:]
+rewrite('BMScreenBattle','activateFinishBackgroundDarkness',campaign_finish_watchdog(115))
+rewrite('BMScreenBattle','activateFinishMove',campaign_finish_watchdog(116))
 
 for first, last, body in sorted(edits, reverse=True):
     abc = abc[:first] + body + abc[last:]
