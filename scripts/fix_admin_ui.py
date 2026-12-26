@@ -1130,6 +1130,25 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     assert code.startswith(b'\xd0\x30') and code.endswith(b'\x47')
     pref=b'\x60'+game.enc(cls)+b'\x24\x1d\xd1\x4f'+game.enc(cls+2)+b'\x02'
     replace_method(start,end,header,code[:-1]+pref+b'\x47',rest)
+    # When a from-back pull is interrupted, native endCurrentPush uses minus
+    # although the normal pushMeHandler adds this same signed distance.
+    # Scope the one arithmetic correction to local Arena only (no replay).
+    # This leaves the native target coordinates, callback and cleanup intact.
+    start,end,header,code,rest=method('BMMechBattleData','endCurrentPush')
+    assert code==bytes.fromhex('d030d066ed44123d000060f7082cbecb02d066da04a04ffb1601d066ad44d066d744d066d844d066ad44668e9601a2a161d802d0240068d944d0d066db444fda4401d02768ed4447') and rest==b'\x00'
+    assert names[8820][2]=='_pushMeFromBack'
+    arithmetic=bytes.fromhex('a2a161d802')
+    assert code.count(arithmetic)==1
+    # At this point stack contains mechView, pre-push x, distance*scaleX.
+    # False or non-Arena or replay runs original subtract instruction.
+    add=b'\xa0'+game.jump(1)
+    replay=helper('localReplayIsPlaying')+game.jump(len(add),0x11)+add
+    scope=helper('localArenaFullCombat')+game.jump(len(replay),0x12)+replay
+    from_back=b'\xd0\x66'+game.enc(8820)+game.jump(len(scope),0x12)+scope+b'\xa1'
+    code=code.replace(arithmetic,b'\xa2'+from_back+b'\x61\xd8\x02')
+    # The only native branch targets the final returnvoid.
+    code=code[:6]+game.jump(len(code)-11,0x12)+code[10:]
+    replace_method(start,end,header,code,rest)
     # ORIGINAL MOBILE comparator: do not patch native renderer startup,
     # finalizeAsset, colorItemGrp, item initialization, mech assembly or
     # mobile quality controls. Keep only the offline breathing/particles save.
