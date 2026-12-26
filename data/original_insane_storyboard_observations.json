@@ -1,0 +1,444 @@
+{
+  "schema": "original_insane_storyboard_v1",
+  "source": "https://youtu.be/Cywnzaxvo9Q?t={s}",
+  "archive": "https://youtu.be/tz30Zm7eOKQ?t={s}",
+  "coordinates": "rNcM 1-based visible cells; rows include estimated bottom fence row, not confirmed server playable count; c is stable",
+  "confidence": "geometry high unless noted; sprite categories only, all native subtypes unknown; no inference for cleared or obscured cells",
+  "maps": [
+    {
+      "story": 0,
+      "chapter": 1,
+      "boss": "RAMBOY",
+      "s": 40,
+      "archive_s": 24,
+      "grid": [
+        7,
+        5
+      ],
+      "state": "partial/near-initial archive",
+      "groups": {
+        "gold": "r1c1,2,6,7",
+        "boss": "r1c4",
+        "crate": "r2c1,2,3,5,6,7",
+        "red_stack": "r3c1,2,6,7",
+        "grey": "r3c3,5",
+        "archive_enemy": "r3c4,r4c4",
+        "fence": "r5 center opening"
+      }
+    },
+    {
+      "story": 0,
+      "chapter": 2,
+      "boss": "EXTERMINATOR",
+      "s": 120,
+      "archive_s": 52,
+      "grid": [
+        7,
+        5
+      ],
+      "state": "partial/near-initial archive",
+      "groups": {
+        "gold": "r1c1,2,3,5,6,7",
+        "boss": "r1c4",
+        "crate": "r2c1,2,3,5,6,7",
+        "grey": "r3c3,5",
+        "archive_red_enemy": "r3c2,6",
+        "red_stack": "r3-4c1,7",
+        "fence": "r5 center opening"
+      }
+    },
+    {
+      "story": 0,
+      "chapter": 3,
+      "boss": "CYBER GOAT",
+      "s": 230,
+      "archive_s": 88,
+      "grid": [
+        7,
+        6
+      ],
+      "state": "partial both",
+      "groups": {
+        "gold": "r1c1,2,3,5,6,7",
+        "boss_medium": "r2c4",
+        "crate": "r2c1,2,3,5,6,7",
+        "red_tank": "r3c1,2,6,7",
+        "red_humanoid": "r3c3",
+        "grey": "r5c1,7",
+        "fence": "r6 center opening"
+      }
+    },
+    {
+      "story": 0,
+      "chapter": 4,
+      "boss": "MOLOTOV",
+      "s": 290,
+      "archive_s": 116,
+      "grid": [
+        9,
+        6
+      ],
+      "state": "pre-action",
+      "groups": {
+        "crate": "r1c2,8;r2c2,3,4,6,7,8",
+        "gold": "r1c3,4,5,6,7",
+        "boss_medium": "r2c5",
+        "grey_red_outer": "r1c1,9;r2c1,9",
+        "turret_like": "r3c2,3,7,8",
+        "red_humanoid": "lower flank c1,9",
+        "red_group_medium": "lower r4-5c3,4,6,7",
+        "fence": "r6 center opening"
+      }
+    },
+    {
+      "story": 0,
+      "chapter": 5,
+      "boss": "SABERTOOTH",
+      "s": 490,
+      "archive_s": 164,
+      "grid": [
+        9,
+        6
+      ],
+      "state": "partial/near-initial archive",
+      "groups": {
+        "gold": "r1-2c4,5,6",
+        "crate": "r1-2c3,7;r3c3,4,6,7",
+        "red_flank": "archive r1-2c1,9",
+        "grey": "archive r1-2c2,8",
+        "red_large": "r3c2,8",
+        "boss": "r3c5",
+        "lower_group_medium": "r5 side red/turret groups, center gap",
+        "fence": "r6 center opening"
+      }
+    },
+    {
+      "story": 0,
+      "chapter": 6,
+      "boss": "SENIOR QUADS",
+      "s": 560,
+      "archive_s": 210,
+      "grid": [
+        9,
+        7
+      ],
+      "state": "pre-action",
+      "groups": {
+        "gold": "r1-2c4,5,6",
+        "crate": "r1-3c3,7;r4c3,4,6,7",
+        "red_stack": "r1c1,2,8,9;r5-6c1,9",
+        "grey": "r2c1,2,8,9",
+        "red_humanoid": "r3c2,8",
+        "red_tank": "r3c4,6",
+        "boss": "r3c5",
+        "red_buggy": "r6c2,8",
+        "red_groups": "r6c3,4,6,7",
+        "fence": "r7 center opening"
+      }
+    },
+    {
+      "story": 0,
+      "chapter": 7,
+      "boss": "BIGBOY",
+      "s": 830,
+      "archive_s": 250,
+      "grid": [
+        9,
+        7
+      ],
+      "state": "partial both; archive earlier",
+      "groups": {
+        "grey": "r1c1,9;r6c1,3,7,9",
+        "crate": "r1-2c2,8;r3c2,3,4,6,7,8",
+        "gold": "r1-2c3,4,6,7",
+        "boss_medium": "r2c5",
+        "red_stack": "r2-3c1,9",
+        "red_humanoid": "r4c3,4,6,7 (archive),r5c1,9",
+        "red_lower": "r6c2,4,6,8",
+        "fence": "r7 center opening"
+      }
+    },
+    {
+      "story": 1,
+      "chapter": 1,
+      "boss": "SHARK TOOTH",
+      "s": 1020,
+      "grid": [
+        5,
+        7
+      ],
+      "state": "partial",
+      "shared_geometry": "ROADSTER"
+    },
+    {
+      "story": 3,
+      "chapter": 1,
+      "boss": "ROADSTER",
+      "s": 2980,
+      "grid": [
+        5,
+        7
+      ],
+      "state": "near-initial",
+      "groups": {
+        "gold": "r1c2,3,4",
+        "crate": "r1c1,5;r2c1,2,4,5;r3-4c2,4",
+        "red_stack": "r2-3c3;r6c1,2,4,5",
+        "grey": "r3c1,5",
+        "red_humanoid": "r4c1,5",
+        "boss": "r4c3",
+        "red_small_medium": "r6c3 (player overlaps)",
+        "fence": "r7 center opening"
+      }
+    },
+    {
+      "story": 1,
+      "chapter": 2,
+      "boss": "MEGA BREAKER",
+      "s": 1150,
+      "grid": [
+        5,
+        5
+      ],
+      "state": "near-initial",
+      "shared_geometry": "DYNAMIC FUSE"
+    },
+    {
+      "story": 3,
+      "chapter": 2,
+      "boss": "DYNAMIC FUSE",
+      "s": 3270,
+      "grid": [
+        5,
+        5
+      ],
+      "state": "near-initial",
+      "groups": {
+        "gold": "r1c1,2,4,5",
+        "boss": "r2c3",
+        "crate": "r2c1,2,4,5",
+        "red_stack": "r3c1,5",
+        "red_humanoid": "r3c3",
+        "grey": "r4c1,5",
+        "red_small": "r4c2,4",
+        "fence": "r5 center opening"
+      }
+    },
+    {
+      "story": 1,
+      "chapter": 5,
+      "boss": "HAVOC",
+      "s": 1830,
+      "grid": [
+        7,
+        7
+      ],
+      "state": "partial",
+      "shared_geometry": "PLATINUM BREAKER R5 Hard",
+      "groups": {
+        "grey": "r1c3,4,5",
+        "crate": "r2c2,6;r3c2,3,5,6;r4c3,4,5",
+        "gold": "r2c3,5;r3c4",
+        "boss": "r2c4",
+        "red_humanoid": "r3c7 (c1 crater)",
+        "red_lower": "r5-6c1,7;r6c2,3,5,6",
+        "fence": "r7 center opening"
+      }
+    },
+    {
+      "story": 1,
+      "chapter": 6,
+      "boss": "STORM",
+      "s": 2130,
+      "grid": [
+        7,
+        7
+      ],
+      "state": "near-initial",
+      "shared_geometry": "COMPLEX BATTALION R5 Hard",
+      "groups": {
+        "gold": "r1c1,2,3,5,6,7",
+        "crate": "r2,4c1,2,3,5,6,7",
+        "boss": "r2c4",
+        "grey": "r3c1,2,6,7",
+        "red_humanoid": "r3-4c4",
+        "red_stack": "r5-6c1,2,6,7",
+        "red_small": "r6c3,5",
+        "fence": "r7 center opening"
+      }
+    },
+    {
+      "story": 1,
+      "chapter": 7,
+      "boss": "MADBOY",
+      "s": 2540,
+      "grid": [
+        9,
+        8
+      ],
+      "state": "early partial",
+      "shared_geometry": "HELLGATE"
+    },
+    {
+      "story": 3,
+      "chapter": 7,
+      "boss": "HELLGATE",
+      "s": 5960,
+      "grid": [
+        9,
+        8
+      ],
+      "state": "early partial",
+      "groups": {
+        "grey": "r1-3c1,9",
+        "crate": "r1-2c2,8;r3c2,3,4,6,7,8",
+        "gold": "r1c3,4,5,6,7;r2c3,4,6,7",
+        "boss": "r2c5",
+        "red_humanoid": "r4c4,6;r5c2,8",
+        "red_stack": "r6-7c1,9",
+        "red_barrier": "r6c4,6;r7c3,4,6,7",
+        "fence": "r8 center opening"
+      }
+    },
+    {
+      "story": 1,
+      "chapter": 4,
+      "boss": "ULTRA QUAKER",
+      "s": 1550,
+      "grid": [
+        7,
+        7
+      ],
+      "state": "partial",
+      "shared_geometry": "R5 2v2 ch4 main7"
+    },
+    {
+      "story": 3,
+      "chapter": 4,
+      "boss": "MOLTEN BEAST",
+      "s": 4290,
+      "grid": [
+        7,
+        7
+      ],
+      "state": "partial",
+      "shared_geometry": "R5 2v2 ch4 main7"
+    },
+    {
+      "story": 1,
+      "chapter": 3,
+      "boss": "META BLASTER",
+      "s": 1310,
+      "grid": [
+        7,
+        7
+      ],
+      "state": "partial",
+      "shared_geometry": "R5 ch3 main7 both"
+    },
+    {
+      "story": 3,
+      "chapter": 3,
+      "boss": "ELECTRO BURN",
+      "s": 3800,
+      "grid": [
+        7,
+        7
+      ],
+      "state": "partial",
+      "shared_geometry": "R5 ch3 main7 both"
+    },
+    {
+      "story": 3,
+      "chapter": 5,
+      "boss": "PLATINUM BREAKER",
+      "s": 4980,
+      "grid": [
+        7,
+        7
+      ],
+      "state": "partial",
+      "shared_geometry": "R5 3v3 ch5 main8 Hard"
+    },
+    {
+      "story": 3,
+      "chapter": 6,
+      "boss": "COMPLEX BATTALION",
+      "s": 5340,
+      "grid": [
+        7,
+        7
+      ],
+      "state": "partial",
+      "shared_geometry": "R5 3v3 ch6 main11 Hard"
+    }
+  ],
+  "reward_corroboration": [
+    {
+      "story": 0,
+      "chapter": "Silent Waters",
+      "mission": 4,
+      "mode": "Normal",
+      "fuel": 3,
+      "gold": 1400,
+      "xp": 2900,
+      "box": "0–1 MIX",
+      "source": "https://community.supermechs.com/topic/2577-special-quest/"
+    },
+    {
+      "story": 0,
+      "chapter": "Overlord's Den",
+      "mission": 6,
+      "mode": "Insane",
+      "fuel": 7,
+      "gold": 9600,
+      "xp": 19000,
+      "box": "0–1 MIX",
+      "source": "https://community.supermechs.com/topic/3055-what-is-the-best-campaign-for-grinding/"
+    },
+    {
+      "story": 0,
+      "chapter": "Overlord's Den",
+      "mission": 8,
+      "mode": "Insane",
+      "fuel": 14,
+      "gold": 20650,
+      "xp": 20000,
+      "box": "0–1 MIX icon",
+      "source": "https://community.supermechs.com/topic/3138-best-fortune-box-farming-spot/"
+    }
+  ],
+  "limitations": "All 21 boss visual stills inspected; seven paired 2v2/3v3 chapter boss maps share observed geometry. These observations are not exact server strings, original native tile types, hidden loot odds or full initial boards; no inference for cleared/obscured cells. Archive video mode unconfirmed. Reward previews are visible UI, not probabilities.",
+  "refined_native_candidate": {
+    "status": "visual_symbol_catalog_matched; proposed Insane-only fallback, not exact server capture; no runtime edit",
+    "stories": [
+      1,
+      3
+    ],
+    "chapter": 2,
+    "mission": 7,
+    "columns": 5,
+    "rows": 5,
+    "startLocation": 23,
+    "layout": "L1_1_2_4_5|X1_6_7_9_10|B3_8|SE1_11_15|M3_13|CB1_16_20|T3_17_19|XX_21_22_24_25",
+    "source_seconds": [
+      1150,
+      3270
+    ],
+    "symbols": {
+      "mo_loot1C": 1085,
+      "mo_crateB1": 1038,
+      "mo_structureE1": 998,
+      "mo_X1": 943,
+      "mo_mech_3_x2": 1130,
+      "mo_boss_3_x2": 1176,
+      "mo_tank_3_x2": 1099
+    },
+    "native_references": [
+      "BMDataManager.missionMapObjectDB",
+      "BMScreenMissionBaseMap.createMapObject 1150–1206",
+      "BMScreenMissionBaseMap.createWalls 3154–3224"
+    ],
+    "limitations": "Colors include mission_colorID overlay; native embedded core color separately matched. Possible hidden floor effects and generic legacy code variants unknown; do not treat as exact server layout. Other modes not directly established."
+  }
+}
