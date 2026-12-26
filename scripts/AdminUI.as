@@ -18,6 +18,11 @@
     private var filtersOpen:Boolean=false;
     private var diagnosticPage:int=0;
     private var pendingGhostUntil:Number=0;
+    private var pendingBuildGhost:Object;
+    private var buildIndex:int=-1,buildPage:int=0,buildSlot:int=1;
+    private var buildName:TextField,buildCode:TextField;
+    private var buildEditor:Boolean=false,buildEditorCode:String="",buildConfirm:String="";
+    private var buildMessage:String="";
     private var panel:Sprite=new Sprite();
     private var body:Sprite=new Sprite();
     private var footer:TextField;
@@ -223,7 +228,7 @@
     }
     private function openGhostViaArena():void {
         localOutsideBattle();var sm:Object=manager("BMScreensManager"),C:Object=getDefinitionByName(PKG+"BMScreensManager");
-        closePanel();
+        pendingBuildGhost=null;closePanel();
         if(sm.isScreenOpened(C.SCR_MULTIPLAYER_LADDER))LocalArenaGhostPanel.open(sm.screenMultiPlayerLadder);
         else{
             // Settings replaces the previous native screen. Follow the user's
@@ -234,9 +239,11 @@
     }
     private function pendingGhost(sm:Object,C:Object):void {
         if(!pendingGhostUntil)return;
-        if(new Date().time>pendingGhostUntil||LocalArenaMatch.active){pendingGhostUntil=0;return;}
+        if(new Date().time>pendingGhostUntil||LocalArenaMatch.active){pendingGhostUntil=0;pendingBuildGhost=null;return;}
         if(sm.isScreenOpened(C.SCR_MULTIPLAYER_LADDER)&&sm.screenMultiPlayerLadder.stage&&(!sm.screenBlack||!sm.screenBlack.isActive())){
-            pendingGhostUntil=0;LocalArenaGhostPanel.open(sm.screenMultiPlayerLadder);
+            pendingGhostUntil=0;
+            var ghost:Object=pendingBuildGhost;pendingBuildGhost=null;
+            if(ghost)LocalArenaMatch.beginGhost(sm.screenMultiPlayerLadder,ghost);else LocalArenaGhostPanel.open(sm.screenMultiPlayerLadder);
         }
     }
     private function label(s:String,x:int,y:int,w:int,size:int=15,color:uint=0xFFFFFF):TextField {
@@ -274,14 +281,88 @@
     }
     private function draw():void {
         while (body.numChildren) body.removeChildAt(0);
-        var names:Array=["Предметы","Ресурсы","Арена","Диагностика"];
-        for (var i:int=0;i<4;i++) put(tabButton(i,names[i]),12+i*162,9);
+        var names:Array=["Предметы","Ресурсы","Арена","Диагностика","Сборки"];
+        for (var i:int=0;i<5;i++) put(tabButton(i,names[i]),12+i*132,9);
         put(btn("Закрыть ✕",118,34,0x65333D,closePanel),670,9);
-        if (tab==0) {if(selected) details();else if(filtersOpen)drawFilters();else items();} else if (tab==1) resources(); else if (tab==2) arenaCoins(); else statuses();
+        if (tab==0) {if(selected) details();else if(filtersOpen)drawFilters();else items();} else if (tab==1) resources(); else if (tab==2) arenaCoins(); else if(tab==3)statuses();else builds();
     }
     private function tabButton(i:int,s:String):Sprite {
-        return btn(s,154,34,tab==i?0x176EBB:0x183648,function():void { tab=i;selected=null;filtersOpen=false;draw(); });
+        return btn(s,124,34,tab==i?0x176EBB:0x183648,function():void { tab=i;selected=null;filtersOpen=false;buildConfirm="";buildMessage="";draw(); });
     }
+    private function buildSelected():Object {
+        var rows:Array=LocalAdminBuildLibrary.entries(localOutsideBattle());
+        if(buildIndex<0||buildIndex>=rows.length)throw Error("Выбери сборку.");return rows[buildIndex];
+    }
+    private function buildRedraw(message:String=""):void {buildMessage=message;draw();if(message)say(message);}
+    private function battleBuild(row:Object):void {
+        var dm:Object=localOutsideBattle(),sm:Object=manager("BMScreensManager"),C:Object=getDefinitionByName(PKG+"BMScreensManager");
+        var ghost:Object=LocalAdminBuildLibrary.ghost(dm,row);
+        closePanel();
+        if(sm.isScreenOpened(C.SCR_MULTIPLAYER_LADDER)){LocalArenaMatch.beginGhost(sm.screenMultiPlayerLadder,ghost);return;}
+        pendingBuildGhost=ghost;pendingGhostUntil=new Date().time+12000;sm.screenTransitionsManager.multiplayerLadderClicked();
+    }
+    private function refreshBuildWorkshop():void {
+        try{var sm:Object=manager("BMScreensManager"),C:Object=getDefinitionByName(PKG+"BMScreensManager");
+            if(sm.isScreenOpened(C.SCR_WORKSHOP))sm.screenWorkshop.onRedeemMechComplete(true);
+            else if(sm.isScreenOpened(C.SCR_HANGER_UPGRADE))sm.screenHangerUpgrade.onInventoryChanged();
+        }catch(e:Error){trace("Build library native refresh",e.message);}
+    }
+    private function builds():void {
+        var dm:Object=localOutsideBattle(),rows:Array=LocalAdminBuildLibrary.entries(dm),maxSlot:int=LocalAdminBuildLibrary.slots(dm);
+        buildSlot=Math.min(maxSlot,Math.max(1,buildSlot));
+        buildIndex=Math.min(rows.length-1,buildIndex);buildPage=Math.min(Math.max(0,Math.ceil(rows.length/5)-1),Math.max(0,buildPage));
+        if(buildEditor){
+            put(label("Код сборки • точные ID / Power / цвет",0,0,760,19,0x80C6F2),20,56);
+            put(label("Фотография → список ID вручную; неизвестное впиши в unknown. Черновики не загружаются в бой.",0,0,760,12),20,86);
+            buildCode=inputField(buildEditorCode,20,110,760);buildCode.height=207;buildCode.multiline=true;buildCode.wordWrap=true;buildCode.maxChars=16384;
+            put(btn("Вставить",133,38,0x23588C,function():void{var raw:*=Clipboard.generalClipboard.getData(ClipboardFormats.TEXT_FORMAT);if(!(raw is String)||String(raw).length>16384)throw Error("Нет допустимого текста.");buildCode.text=String(raw);}),20,327);
+            put(btn("Копировать",133,38,0x23588C,function():void{Clipboard.generalClipboard.setData(ClipboardFormats.TEXT_FORMAT,buildCode.text);say("Код скопирован.");}),161,327);
+            put(btn("Добавить",144,38,0x28684C,function():void{buildIndex=LocalAdminBuildLibrary.add(dm,LocalAdminBuildLibrary.parse(dm,buildCode.text));buildPage=int(buildIndex/5);buildEditor=false;buildConfirm="";buildRedraw("Сборка сохранена.");}),302,327);
+            put(btn("Заменить",144,38,0x77533A,function():void{if(buildIndex<0)throw Error("Сначала выбери сборку.");if(buildConfirm!="replace"){buildConfirm="replace";say("Ещё раз Заменить: старый шаблон будет заменён, инвентарь не изменится.");return;}LocalAdminBuildLibrary.replace(dm,buildIndex,LocalAdminBuildLibrary.parse(dm,buildCode.text));buildEditor=false;buildConfirm="";buildRedraw("Шаблон обновлён.");}),454,327);
+            put(btn("Назад",144,38,0x183648,function():void{buildEditor=false;buildConfirm="";buildRedraw();}),606,327);
+            put(label("Код хранит только сборку, не профиль и не предметы. Указывай точные ID из ADMIN.",0,0,760,13,0xBCD7E9),20,380);return;
+        }
+        put(label("Локальная библиотека • "+rows.length+"/60",0,0,460,18,0x80C6F2),20,56);
+        put(btn("Мех ◀",76,30,0x183648,function():void{buildSlot=Math.max(1,buildSlot-1);buildConfirm="";buildRedraw();}),550,52);
+        put(label(buildSlot+" / "+maxSlot,0,0,70,17),637,55);
+        put(btn("▶",54,30,0x183648,function():void{buildSlot=Math.min(maxSlot,buildSlot+1);buildConfirm="";buildRedraw();}),726,52);
+        for(var i:int=0;i<5;i++){
+            var index:int=buildPage*5+i;if(index>=rows.length)break;
+            put(buildRowButton(index,rows[index]),20,92+i*42);
+        }
+        put(btn("◀",53,32,0x183648,function():void{buildPage=Math.max(0,buildPage-1);buildConfirm="";buildRedraw();}),20,309);
+        put(label((buildPage+1)+" / "+Math.max(1,Math.ceil(rows.length/5)),0,0,96,15),82,314);
+        put(btn("▶",53,32,0x183648,function():void{buildPage=Math.min(Math.max(0,Math.ceil(rows.length/5)-1),buildPage+1);buildConfirm="";buildRedraw();}),181,309);
+        var chosen:Object=buildIndex>=0?rows[buildIndex]:null;
+        buildName=inputField(chosen?String(chosen.name):"Мех "+buildSlot,260,93,520);buildName.maxChars=24;
+        put(btn("Сохранить текущий мех",250,36,0x28684C,function():void{buildIndex=LocalAdminBuildLibrary.add(dm,LocalAdminBuildLibrary.snapshot(dm,buildSlot,buildName.text));buildPage=int(buildIndex/5);buildConfirm="";buildRedraw("Текущая сборка сохранена. Предметы остаются на месте.");}),260,128);
+        put(btn("Переименовать",246,36,0x23588C,function():void{LocalAdminBuildLibrary.rename(dm,buildIndex,buildName.text);buildConfirm="";buildRedraw("Название обновлено.");}),534,128);
+        if(chosen){
+            try{
+                var clean:Object=LocalAdminBuildLibrary.validate(dm,chosen);
+                put(label(clean.parts.length+" деталей • "+clean.weight+" кг • неизвестно: "+clean.unknown.length,0,0,520,16,0xFFD166),260,178);
+                var txt:String="";for each(var part:Object in clean.parts){var d:Object=dm.itemsDB[part.item];if(txt.length<130)txt+=(txt.length?" · ":"")+d.fullName+" Lv"+part.level;}
+                var preview:TextField=label(txt,0,0,520,12);preview.wordWrap=true;preview.height=40;put(preview,260,205);
+            }catch(incompatible:Error){put(label("Шаблон несовместим. Можно исправить код или удалить.",0,0,520,14,0xFF6B6B),260,178);}
+        }else put(label("Выбери сохранённую сборку слева.",0,0,520,16),260,180);
+        put(btn("Загрузить в мех "+buildSlot,250,42,0x176EBB,function():void{
+            var row:Object=buildSelected(),plan:Object=LocalAdminBuildLibrary.plan(dm,row,buildSlot);
+            if(buildConfirm!="load"&&buildConfirm!="grant"){buildConfirm=plan.missing.length?"grant":"load";say(plan.missing.length?"Не хватает "+plan.missing.length+" деталей. Подтверди кнопкой Выдать + загрузить.":"Ещё раз Загрузить: прежние детали останутся в инвентаре.");return;}
+            if(buildConfirm!="load"||plan.missing.length)throw Error("Нужна отдельная выдача недостающего.");
+            var result:Object=LocalAdminBuildLibrary.load(dm,row,buildSlot,false);buildConfirm="";refreshBuildWorkshop();buildRedraw("Сборка загружена; использовано "+result.reused+", выдано 0.");
+        }),260,250);
+        put(btn("Выдать + загрузить",246,42,0x77533A,function():void{
+            var row:Object=buildSelected(),plan:Object=LocalAdminBuildLibrary.plan(dm,row,buildSlot);
+            if(buildConfirm!="grant"){buildConfirm="grant";say("Будет выдано "+plan.missing.length+" недостающих деталей. Старые не удаляются. Повтори для подтверждения.");return;}
+            var result:Object=LocalAdminBuildLibrary.load(dm,row,buildSlot,true);buildConfirm="";refreshBuildWorkshop();buildRedraw("Сборка загружена; использовано "+result.reused+", выдано "+result.granted+".");
+        }),534,250);
+        put(btn("Бой против копии",250,42,0x28684C,function():void{battleBuild(buildSelected());}),260,302);
+        put(btn("Удалить шаблон",246,42,0x65333D,function():void{buildSelected();if(buildConfirm!="delete"){buildConfirm="delete";say("Повтори Удалить: исчезнет только шаблон, не предметы.");return;}LocalAdminBuildLibrary.remove(dm,buildIndex);buildIndex=-1;buildConfirm="";buildRedraw("Шаблон удалён. Инвентарь не тронут.");}),534,302);
+        put(btn("Код / импорт / фото",250,42,0x23588C,function():void{buildEditor=true;buildConfirm="";buildEditorCode=buildIndex>=0?JSON.stringify(buildSelected(),null,2):JSON.stringify({format:"MECH-BUILD-1",name:"Новая сборка",parts:[],unknown:[{slot:"torso",note:"Уточнить ID, Power и цвет"}]},null,2);buildRedraw();}),260,354);
+        put(label("Тренировка без рейтинга и призов. Твой мех №1 сражается с сохранённой копией.",0,0,757,12,0xBCD7E9),20,411);
+        if(buildMessage)say(buildMessage);
+    }
+    private function buildRowButton(index:int,row:Object):Sprite {return btn((index+1)+". "+String(row.name),214,37,index==buildIndex?0x176EBB:0x183648,function():void{buildIndex=index;buildConfirm="";buildRedraw();});}
     private function rarity(d:Object):int {
         var r:int=d.specialStatusForDisplay;
         return (r>=0 && r<5) ? r : 5;
