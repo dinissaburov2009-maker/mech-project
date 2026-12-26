@@ -10,6 +10,11 @@ public class LocalInventoryExpansion {
     private static const FIRST:int=__INVENTORY_FIRST_COST__;
     private static const STEP:int=5;
     private static const SLOTS:int=5;
+    // Local post-tutorial design baseline, not a recovered original table.
+    // Native tutorial L2/L3 cap10 remains untouched; setTutorialLevel(14)
+    // first writes completed state (114), then its ordinary save calls
+    // remember() here. Restore applies the identical lower bound on reload.
+    private static const POST_TUTORIAL_BASE:int=100;
     private static const LIMIT:int=__INVENTORY_LOCAL_LIMIT__;
     private static const KEY:String="mechLocalInventoryExpansion";
     private static var busy:Boolean=false;
@@ -21,10 +26,13 @@ public class LocalInventoryExpansion {
     private static function whole(v:*):Boolean{return v is Number&&isFinite(Number(v))&&Number(v)>=0&&Number(v)<=2147483647&&Math.floor(Number(v))==Number(v);}
     private static function state(dm:Object):Object {
         var saved:*=dm.guestSharedObject.data[KEY],current:int=dm.myProfile.inventorySizeState.maxSize;
-        if(saved===undefined)return {version:1,count:0,cap:Math.max(1,current)};
+        if(saved===undefined)return {version:1,count:0,cap:Math.max(POST_TUTORIAL_BASE,current)};
         if(!saved||saved.version!=1||!whole(saved.count)||saved.count>Math.ceil(LIMIT/SLOTS)||
            !whole(saved.cap)||saved.cap<1||saved.cap<saved.count*SLOTS)throw Error("Invalid saved inventory expansion");
-        return {version:1,count:int(saved.count),cap:Math.max(current,int(saved.cap))};
+        // Existing paid count and absolute capacity are durable. A local
+        // baseline floor is not another purchase: never add count*SLOTS to
+        // an already paid absolute cap or infer missing purchases.
+        return {version:1,count:int(saved.count),cap:Math.max(POST_TUTORIAL_BASE,current,int(saved.cap))};
     }
     private static function price(count:int):int{return FIRST+STEP*count;}
     private static function apply(dm:Object,s:Object):void {
