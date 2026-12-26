@@ -74,7 +74,7 @@ def add_names(abc):
 
     names = parse(abc)[0]
     public = next(v[1] for v in names.values() if v[0] == 7 and v[2] == 'JSON')
-    new_strings = [b'MechAdmin', b'start', b'localBase', b'campaignValue', b'campaignBoss', b'bossColor', b'consumeQuestReward', b'tryCampaignOpponent', b'wrapLocalVS', b'finishArenaLocal', b'returnArenaLobby', b'continueArenaResult', b'upgradeLocalArenaSkill', b'resumeLocalCampaign', b'recordLocalCampaign', b'tripleNoop', b'tripleFilteredBonus', b'localUpgradeTarget', b'localUpgradeClick', b'localEarlyPveInterface', b'localColoredBitmap', b'localColorQuality', b'localArenaVSPreview', b'localArenaVSCancel', b'localArenaVSTip', b'localArenaResultIsRanked', b'localArenaFullCombat', b'localArenaSkipOpponentOverride', b'localArenaSkipDefenderFloor', b'localArenaSkipDamageFloor', b'localArenaSkipForcedMove', b'localArenaTeamCount', b'localArenaPickSlots', b'localArenaConfirmPick', b'localArenaSetPickLimit', b'localArenaOrder', b'localArenaTooltipMech', b'localArenaEarnedPrizes', b'localArenaVisualReward', b'localCampaignMapAssetName', b'localArenaHudType', b'localArenaHudListRank', b'localArenaRewardClass', b'localArenaPremiumActive', b'localArenaBlockBonus', b'localArenaHidePveControls', b'localArenaCloseSettled', b'localArenaSurrenderConfirmed', b'localArenaSkillAllowedID', b'localArenaWorkshopSummary', b'localArenaTurnClockStart', b'localArenaTurnClockExpired', b'localArenaTurnClockBoundary', b'localReplayCaptureStart', b'localReplayCaptureAction', b'localReplayIsPlaying', b'localReplayPlay', b'localReplayEnd', b'localReplayList', b'localArenaRankedDumbRatio', b'localArenaRankedWeapon', b'localCampaignLootBefore', b'localCampaignLootStage', b'localCampaignLootVisual', b'localCampaignLootClaimable', b'localCampaignWorldBox']
+    new_strings = [b'MechAdmin', b'start', b'localBase', b'campaignValue', b'campaignBoss', b'bossColor', b'consumeQuestReward', b'tryCampaignOpponent', b'wrapLocalVS', b'finishArenaLocal', b'returnArenaLobby', b'continueArenaResult', b'upgradeLocalArenaSkill', b'resumeLocalCampaign', b'recordLocalCampaign', b'tripleNoop', b'tripleFilteredBonus', b'localUpgradeTarget', b'localUpgradeClick', b'localEarlyPveInterface', b'localColoredBitmap', b'localColorQuality', b'localArenaVSPreview', b'localArenaVSCancel', b'localArenaVSTip', b'localArenaResultIsRanked', b'localArenaFullCombat', b'localArenaSkipOpponentOverride', b'localArenaSkipDefenderFloor', b'localArenaSkipDamageFloor', b'localArenaSkipForcedMove', b'localArenaTeamCount', b'localArenaPickSlots', b'localArenaConfirmPick', b'localArenaSetPickLimit', b'localArenaOrder', b'localArenaTooltipMech', b'localArenaEarnedPrizes', b'localArenaVisualReward', b'localCampaignMapAssetName', b'localArenaHudType', b'localArenaHudListRank', b'localArenaRewardClass', b'localArenaPremiumActive', b'localArenaBlockBonus', b'localArenaHidePveControls', b'localArenaCloseSettled', b'localArenaSurrenderConfirmed', b'localArenaSkillAllowedID', b'localArenaWorkshopSummary', b'localArenaTurnClockStart', b'localArenaTurnClockExpired', b'localArenaTurnClockBoundary', b'localReplayCaptureStart', b'localReplayCaptureAction', b'localReplayIsPlaying', b'localReplayPlay', b'localReplayEnd', b'localReplayList', b'localArenaRankedDumbRatio', b'localArenaRankedWeapon', b'localCampaignLootBefore', b'localCampaignLootStage', b'localCampaignLootVisual', b'localCampaignLootClaimable', b'localCampaignWorldBox', b'localCampaignChapterClaimed']
     added_s = b''.join(enc(len(s)) + s for s in new_strings)
     added_m = b''.join(b'\x07' + enc(public) + enc(strings + i)
                        for i in range(len(new_strings)))
@@ -248,7 +248,12 @@ def patch(abc):
                             ('BMSocketManager','reconnect'), ('BMMSocketManager','connect')]:
         edit(manager, method, lambda z: b'\xd0\x30\x47')
     def reward(field):
-        return string('gold')+value_for(field,True)+string('xp')+value_for(3,True)+b'\x55\x02'
+        # Original native preview displays the *number* of possible boxes.
+        # The captured regular eligibility is exact; odds remain local.
+        none=b'\x56\x00'
+        one=number(25)+b'\x56\x01'
+        boxes=none if field==1 else value_for(8,True)+jump(len(one)+4,0x12)+one+jump(len(none))+none
+        return string('gold')+value_for(field,True)+string('xp')+value_for(3,True)+string('boxes')+boxes+b'\x55\x03'
     limits = string('min')+reward(1)+string('max')+reward(2)+b'\x55\x02'
     for key, value in {
         'Rewards': b'\x5d'+enc(76)+limits+b'\x4a'+enc(76)+b'\x01',
@@ -256,7 +261,7 @@ def patch(abc):
         'FirstClearRewardTokens': value_for(4,True), 'DifficultyMultiplier': value_for(7,True),
         'ClanBossTickets': number(0), 'BoxFragmentsData': b'\x20',
     }.items():
-        edit(R, 'getMission'+key, lambda z: b'\xd0\x30'+value+b'\x48', 12)
+        edit(R, 'getMission'+key, lambda z: b'\xd0\x30'+value+b'\x48', 16 if key=='Rewards' else 12)
 
     # Crates also need createAvailableUpgrades after the tutorial.
     # Select the guest path only at these call sites. Do not restart the tutorial.
