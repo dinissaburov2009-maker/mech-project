@@ -5,13 +5,20 @@ sys.path.insert(0,str(Path('tools').resolve()))
 import local_campaign as g
 sys.path.insert(0,str(Path('scripts').resolve()))
 from offline_catalog import catalog,drop_pools
+from campaign_balance_model import rows as balance_rows,validate as validate_balance
+model=balance_rows();assert validate_balance(model)
+assert sum(r["original_box_available"] for r in model)==663
+assert sum(r["local_first_boss_fortune"] for r in model)==63
 rows=list(csv.DictReader(open('data/campaign_loot_observations.csv')))
 mix=next(r for r in rows if r['box_type']=='MIX')
 assert (mix['story'],mix['chapter'],mix['mission'],mix['mode'])==('0','7','5','unknown')
 assert abs(float(mix['estimated_drop_rate'])-234/557)<1e-12
 assert [float(mix[k]) for k in ('common','rare','epic','legendary')]==[.725,.26,.015,0]
 source=Path('scripts/LocalCampaignLoot.as').read_text(); ui=Path('scripts/fix_admin_ui.py').read_text()
-assert '(story!=0&&story!=1)' in source and 'loc.chapterID!=7' in source and 'loc.displayNumber==5' in source
+assert '[0,1,3].indexOf(story)<0' in source and 'loc.chapterID<1||loc.chapterID>7' in source and 'MechAdmin.campaignValue(8,story,loc.campaignID,mode)!=1' in source
+assert 'mixRate(story:int,chapter:int,mode:int,mission:int,main:Boolean)' in source and 'chapter==7&&main&&mission==5' in source
+assert 'if(firstBoss)id=FORTUNE' in source and 'FIRST_BOSS_POWER_UNIT:int=11711' in source
+assert 'first.firstBoss===true' in source and 'int(first.cards[0])!=FIRST_BOSS_POWER_UNIT' in source
 assert 'progress!="c"&&progress!="r"' in source and 'p.missionID!=slot+1' in source
 assert 'isRaidInProgress()' in source and 'isTutorialActive()' in source
 assert '234/557' in source and 'Math.random()<0.5?2:3' in source
@@ -19,11 +26,13 @@ assert 'root.mechCampaignBoxQueue=q' in source and 'dm.myProfile.freePackages.pu
 assert 'if(!credited[reward])dm.myProfile.addFreePackages(reward.boxes)' in source
 assert 'earnedCampaign?int(earnedCampaign[j])' in ui and 'queueBefore===undefined' in ui
 assert 'if(earnedCampaign)LocalCampaignLoot.consume(data,id)' in ui
-assert 'progress=="r"&&loc.isBossMission()&&loc.displayNumber==8' in source
-assert 'story==0&&mode==2' in source and 'rate=0.12' in source
-assert 'story==1&&mode==1' in source and 'rate=0.09' in source
+assert 'firstBoss:Boolean=boss&&progress=="c"' in source
+assert 'story==0&&chapter==7&&mode==2)return 0.10' in source
+assert 'story==1&&chapter==7&&mode==1)return 0.09' in source
+assert 'else if(roll<mix)id=MIX' in source
 assert 'id!=FORTUNE||!local(dm)' in source and 'count>dm.myProfile.getFreePackageAmount(id)' in source
 assert 'campaignFortunePick' in source and 'campaignFortuneContains' in source
+assert '0.26+0.025*(chapter-1)+0.02*mode' in source and '0.06+0.005*(chapter-1)+0.01*mode' in source
 world=source[source.index('public static function worldBox'):source.index('public static function beforeCompletion')]
 assert 'ladderWins<loc.onlineWinsRequired' in world and 'Your progress is unchanged.' in world
 assert 'updateMissionProgress' not in world and 'freePackages' not in world
@@ -56,4 +65,4 @@ for tag,_,data in g.read_swf(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)[2]:
  assert code('BMScreenMissionWorldMap','tryToOpenItemBox').startswith(b'\xd0\x30\x60'+cls+b'\xd0'+bytes.fromhex('d066987946af7901')+b'\x46'+sym('localCampaignWorldBox')+b'\x02\x12\x01\x00\x00\x47')
  break
 else:raise AssertionError('No game ABC')
-print('OD5/OD8 empirical MIX/FORTUNE scope, initial-tier pools, pending card queue, native payout and double-grant guard verified.')
+print('All captured eligible core modes: empirical/approximate MIX/Fortune progression, first boss kit, pending queue and native double-grant guard verified.')

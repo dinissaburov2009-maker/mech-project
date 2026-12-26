@@ -43,7 +43,7 @@ public class MechAdmin extends Sprite {
     private static const PKG:String = "net.battleMechsMulti.managers.";
     private static var inst:MechAdmin;
 
-    // Compact rows: fuel, low/high gold, XP, first-clear tokens, enemy power, difficulty.
+    // Compact rows: fuel, low/high gold, XP, first-clear tokens, enemy power, difficulty, regular-loot eligibility.
     private static const CAMPAIGN:String=__CAMPAIGN__;
     private static var missions:Object;
     private static const BOX_PERIOD:int=__BOX_PERIOD__;
@@ -62,12 +62,13 @@ public class MechAdmin extends Sprite {
         } catch (e:Error) { trace("Mission lookup",e.message); }
         if (!row) {
             var gold:int=1800+900*mode;
-            row=[2+mode,gold,gold,75+35*mode,5,1,1];
+            row=[2+mode,gold,gold,75+35*mode,5,1,1,0];
         }
         // No server roll weights in the recording. Only sample inside known bounds.
         if (field==5) return row[1]+Math.floor(Math.random()*(row[2]-row[1]+1));
         if (field==6) return row[5] == null ? 0 : row[5];
         if (field==7) return row[6];
+        if (field==8) return row.length>7?row[7]:0;
         return row[field];
     }
 
@@ -768,6 +769,13 @@ def compile_admin():
         raise ValueError("XP tables diverged")
     campaign = {}
     disputed = []
+    # Native map ordering includes chapter reward-box nodes. Only actual core
+    # missions (not box nodes, event IDs, or raid) use the local loot model.
+    import re
+    map_source=Path('extracted/bmmClientCC/scripts/net/battleMechsMulti/managers/singlePlayer/BMSinglePlayerManager.as').read_text(encoding='utf-8')
+    calls=re.findall(r'this\.(createWorldMap\w+LocationData)\((.*?)\);',map_source)
+    core_slots={str(i) for i,(name,_) in enumerate(calls) if name=='createWorldMapMissionLocationData'}
+    assert len(calls)==83 and len(core_slots)==76
     for group in ('0','1','3'):
         campaign[group] = {}
         for location, variants in general["campaignMissionsData"][group].items():
@@ -782,7 +790,7 @@ def compile_admin():
                     hi = lo
                 if lo["xp"] != hi["xp"] or lo["gold"] > hi["gold"]:
                     raise ValueError("Review payout range")
-                rows.append([row["battleCreditsCost"],lo["gold"],hi["gold"],lo["xp"],row["firstClearRewardTokens"],row["enemyPowerRating"],row["difficultyMultiplier"]])
+                rows.append([row["battleCreditsCost"],lo["gold"],hi["gold"],lo["xp"],row["firstClearRewardTokens"],row["enemyPowerRating"],row["difficultyMultiplier"],int(location in core_slots and bool(row["max"]["boxes"]))])
             if len(rows)!=3:
                 raise ValueError("Missing difficulty")
             campaign[group][location]=rows
@@ -799,7 +807,7 @@ def compile_admin():
     # New event reward metadata with exact equal bounds; no dungeon map
     # or active event schedule is inferred from this data.
     campaign['0']['10297']=[
-        [row['battleCreditsCost'],row['min']['gold'],row['max']['gold'],row['min']['xp'],row['firstClearRewardTokens'],row['enemyPowerRating'],row['difficultyMultiplier']]
+        [row['battleCreditsCost'],row['min']['gold'],row['max']['gold'],row['min']['xp'],row['firstClearRewardTokens'],row['enemyPowerRating'],row['difficultyMultiplier'],0]
         for row in changed['10297']
     ]
     disputed=set(disputed)|new_disputes

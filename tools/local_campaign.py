@@ -248,7 +248,12 @@ def patch(abc):
                             ('BMSocketManager','reconnect'), ('BMMSocketManager','connect')]:
         edit(manager, method, lambda z: b'\xd0\x30\x47')
     def reward(field):
-        return string('gold')+value_for(field,True)+string('xp')+value_for(3,True)+b'\x55\x02'
+        # Original native preview displays the *number* of possible boxes.
+        # The captured regular eligibility is exact; odds remain local.
+        none=b'\x56\x00'
+        one=number(25)+b'\x56\x01'
+        boxes=none if field==1 else value_for(8,True)+jump(len(one)+4,0x12)+one+jump(len(none))+none
+        return string('gold')+value_for(field,True)+string('xp')+value_for(3,True)+string('boxes')+boxes+b'\x55\x03'
     limits = string('min')+reward(1)+string('max')+reward(2)+b'\x55\x02'
     for key, value in {
         'Rewards': b'\x5d'+enc(76)+limits+b'\x4a'+enc(76)+b'\x01',
