@@ -10,14 +10,19 @@ public class LocalCampaignFinish {
     private static const PKG:String="net.battleMechsMulti.managers.";
     private static var pending:Object;
     private static var timer:uint;
+    private static var status:String="idle";
+    private static var arms:int;
+    private static var checks:int;
+    private static var earlys:int;
+    private static var selected:Object;
     private static function data():Object{return Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();}
     private static function screens():Object{return Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance();}
-    private static function eligible(dm:Object,b:Object):Boolean {
+    private static function eligible(dm:Object,b:Object,waitingRequired:Boolean=true):Boolean {
         if(!dm||!b||!b.parent||!dm.runAsMobile||dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||
             !dm.playingVSComputer||dm.battleType!="mission"||dm.battleSubType!="boss"||
             !dm.myProfile||dm.raidData.isRaidInProgress()||LocalArenaMatch.active||
             Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive()||
-            !b.isWaitingForFinishMove()||b.currentPlayerID!=dm.player1PlayerID)return false;
+            (waitingRequired&&!b.isWaitingForFinishMove())||b.currentPlayerID!=dm.player1PlayerID)return false;
         var p:Object=dm.myProfile,story:int=p.currentStoryID;
         if([0,1,3].indexOf(story)<0||p.missionID<=0||p.missionID!=p.currentMissionSlot+1||
             p.getCurrentMissionProgress(story)!="c")return false;
@@ -39,46 +44,87 @@ public class LocalCampaignFinish {
     public static function arm(b:Object):void {
         try {
             var dm:Object=data();
-            if(!eligible(dm,b))return;
-            if(tokenMatches(pending,dm,b))return;
+            ++arms;status="arm";
+            if(!eligible(dm,b)){status="arm ineligible";return;}
+            if(tokenMatches(pending,dm,b)||tokenMatches(selected,dm,b))return;
             stop();
             var p:Object=dm.myProfile,t:Object={battle:b,id:p.missionID,story:p.currentStoryID,
                 mode:p.currentMissionMode,turn:b.currentTurn,tries:0};
-            pending=t;timer=setTimeout(function():void{check(t);},6000);
-        }catch(e:Error){trace("Campaign finish arm",e.message);}
+            pending=t;status="armed";timer=setTimeout(function():void{check(t);},6000);
+        }catch(e:Error){status="arm error "+e.message;trace("Campaign finish arm",e.message);}
+    }
+    // Earlier native definite-lethal FINISH boundary. activateDefeated()
+    // is immediately followed by _waitingForFinishMove=true. Defer until
+    // native execution returns; never manufacture that state or choose.
+    public static function armEarly(view:Object):void {
+        try {
+            var dm:Object=data(),b:Object=screens().screenBattle;
+            if(!eligible(dm,b,false)||!b.isFinishMoveActive)return;
+            var opponent:Object=b.mechBattleDatas[b.getMechSlot(dm.player2PlayerID)];
+            if(!opponent||opponent.mechView!==view)return;
+            var p:Object=dm.myProfile,t:Object={battle:b,id:p.missionID,story:p.currentStoryID,mode:p.currentMissionMode,turn:b.currentTurn};
+            ++earlys;status="early";
+            setTimeout(function():void{
+                try {
+                    var current:Object=screens().screenBattle,d:Object=data();
+                    if(!tokenMatches(t,d,current)||tokenMatches(selected,d,current)||tokenMatches(pending,d,current))return;
+                    if(eligible(d,current))arm(current);else status="early no wait";
+                }catch(e:Error){status="early callback "+e.message;}
+            },500);
+        }catch(e:Error){status="early error "+e.message;}
     }
     // The chosen native finisher may continue through several animations.
     // Cancel our retry before that method runs, even if its UI is now hidden.
     public static function chosen(b:Object):void {
-        if(pending&&pending.battle===b)stop();
+        try {
+            var dm:Object=data(),p:Object=dm.myProfile;
+            if(eligible(dm,b))selected={battle:b,id:p.missionID,story:p.currentStoryID,mode:p.currentMissionMode,turn:b.currentTurn};
+        }catch(e:Error){}
+        if(pending&&pending.battle===b){status="chosen";stop();}
     }
     private static function ready(bottom:Object):Boolean {
         if(!bottom||bottom.interfaceType!="finish"||!bottom.isEnabled())return false;
         var button:Object=bottom.getButtonByName("finish",1);
-        return button!=null&&button.parent!=null&&button.visible&&button.isEnabled();
+        return button!=null&&button.parent!=null&&button.visible&&button.buttonCore&&button.buttonCore.isButtonEnabled();
+    }
+    // Scoped internal LAB diagnostic; read only, never advances battle.
+    public static function diagnostic():String {
+        try {
+            var dm:Object=data(),sm:Object=screens(),b:Object=sm.screenBattle,p:Object=dm.myProfile;
+            if(!b||!b.parent||dm.battleType!="mission"||dm.battleSubType!="boss"||!p)return "";
+            var o:Object=b.mechBattleDatas[b.getMechSlot(dm.player2PlayerID)];
+            var top:Object=sm.screenBattleInterfaceTop,bot:Object=sm.screenBattleInterfaceBottom;
+            var c:Object=getDefinitionByName(PKG+"BMScreensManager");
+            return "\nFIN "+status+" e"+earlys+" a"+arms+" c"+checks+" W"+int(b.isWaitingForFinishMove())+" A"+int(b.isFinishMoveActive)+" HP"+(o?o.HP:"?")+
+                " turn"+b.currentTurn+" p"+b.currentPlayerID+"/"+dm.player1PlayerID+" local"+dm.LOCAL_PLAYER_ID+" mob"+int(dm.runAsMobile)+
+                " slot"+p.currentMissionSlot+" id"+p.missionID+" progress"+p.getCurrentMissionProgress(p.currentStoryID)+
+                " clip"+(top&&top.mcFinishMove?top.mcFinishMove.currentFrame:"?")+" bottom"+(bot?bot.interfaceType+"/"+int(bot.isEnabled()):"?")+
+                " confirm"+int(sm.isScreenOpened(c.SCR_CONFIRMATION))+" black"+int(sm.screenBlack.isActive())+" tutorial"+int(Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive());
+        }catch(e:Error){return "\nFIN " + status+" diagnostic error "+e.message;}
+        return "";
     }
     private static function check(t:Object):void {
         if(t!==pending)return;
-        timer=0;++t.tries;
+        timer=0;++t.tries;++checks;status="check "+t.tries;
         try {
             var sm:Object=screens(),b:Object=sm.screenBattle,dm:Object=data();
-            if(!eligible(dm,b)||!tokenMatches(t,dm,b)){stop();return;}
+            if(!eligible(dm,b)||!tokenMatches(t,dm,b)){status="check ineligible/token";stop();return;}
             var top:Object=sm.screenBattleInterfaceTop,bottom:Object=sm.screenBattleInterfaceBottom;
-            if(ready(bottom)){stop();return;}
+            if(ready(bottom)){status="native ready";stop();return;}
             var C:Object=getDefinitionByName(PKG+"BMScreensManager");
             if(!top||!bottom||!top.parent||!bottom.parent||sm.screenBlack.isActive()||
                sm.isScreenOpened(C.SCR_CONFIRMATION)||sm.isScreenOpened(C.SCR_BATTLE_RESULT)||
                sm.isScreenOpened(C.SCR_BATTLE_OPTIONS)){
-                if(t.tries>=3){stop();return;}
+                status="modal or missing screen";if(t.tries>=3){stop();return;}
             }else{
                 // Prevent a late timeline frame from opening the interface
                 // again after the user has selected an action.
                 if(top.mcFinishMove)top.mcFinishMove.gotoAndStop(1);
                 b.showFinishMovesInterface();
-                trace("Local campaign FINISH UI restored");
+                status="restored";trace("Local campaign FINISH UI restored");
                 if(ready(bottom)||t.tries>=3){stop();return;}
             }
-        }catch(e:Error){trace("Campaign finish UI",e.message);if(t.tries>=3){stop();return;}}
+        }catch(e:Error){status="check error "+e.message;trace("Campaign finish UI",e.message);if(t.tries>=3){stop();return;}}
         if(t===pending)timer=setTimeout(function():void{check(t);},3000);
     }
 }

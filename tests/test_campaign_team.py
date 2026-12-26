@@ -135,7 +135,7 @@ assert 'p.getCurrentMissionProgress(story)!="c"' in finish_src
 assert '!b.isWaitingForFinishMove()' in finish_src and 'opponent.HP<=0' in finish_src
 assert 'dm.raidData.isRaidInProgress()||LocalArenaMatch.active' in finish_src
 assert 'bottom.getButtonByName("finish",1)' in finish_src and 'b.showFinishMovesInterface();' in finish_src
-assert 'pending.battle===b)stop()' in finish_src and 't.tries>=3' in finish_src
+assert 'pending.battle===b){status="chosen";stop();}' in finish_src and 't.tries>=3' in finish_src
 assert 'destroyDefendingMech(' not in finish_src and 'finishBattleVSComputer' not in finish_src
 for method,op in [('activateFinishBackgroundDarkness',115),('activateFinishMove',116)]:
  base=original('BMScreenBattle',method)
@@ -143,3 +143,10 @@ for method,op in [('activateFinishBackgroundDarkness',115),('activateFinishMove'
 for c,m in [('BMScreenBattle','setAllowFinishMoves'),('BMScreenBattle','showFinishMovesInterface'),('BMScreenBattleInterfaceTop','finishMoveTextAnimationDone')]:
  assert code(c,m)==original(c,m),(c,m)
 print('Scoped local first-clear boss FINISH UI recovery; native announcement, choice and settlement methods preserved.')
+# The earlier native view boundary is read-only and defers until native wait.
+base=original('BMMechView','activateDefeated')
+assert code('BMMechView','activateDefeated')==base[:2]+dispatch(117)+base[2:]
+f=Path('scripts/LocalCampaignFinish.as').read_text()
+assert 'opponent.mechView!==view' in f and 'if(eligible(d,current))arm(current)' in f
+assert 'button.buttonCore.isButtonEnabled()' in f and 'tokenMatches(selected,d,current)' in f
+assert 'function diagnostic():String' in f

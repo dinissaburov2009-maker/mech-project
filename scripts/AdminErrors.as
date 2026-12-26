@@ -42,6 +42,7 @@
         // The build marker stays visible and noninteractive. Keep the full
         // repair/renderer information available in ADMIN or during error toast.
         var expanded:Boolean=(panel&&panel.visible)||(toast&&toast.parent);
+        if(expanded)info+=LocalCampaignFinish.diagnostic();
         if(!expanded)info=version;
         if(diag.wordWrap!=expanded)diag.wordWrap=expanded;
         if(expanded&&diag.width!=420)diag.width=420;

@@ -312,6 +312,7 @@ src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { Offlin
         if (op==114) { LocalMechShop.manual(menu,p); return; }
         if (op==115) { LocalCampaignFinish.arm(menu); return; }
         if (op==116) { LocalCampaignFinish.chosen(menu); return; }
+        if (op==117) { LocalCampaignFinish.armEarly(menu); return; }
         if (op==73) { LocalCampaignTeam.enter(menu); return; }
         if (op==74) { LocalCampaignTeam.save(menu); return; }
         if (op==75) { LocalCampaignTeam.restore(menu); LocalMechShop.restore(menu); return; }
@@ -1306,6 +1307,7 @@ def campaign_finish_watchdog(op):
     return lambda code:code[:2]+pre+code[2:]
 rewrite('BMScreenBattle','activateFinishBackgroundDarkness',campaign_finish_watchdog(115))
 rewrite('BMScreenBattle','activateFinishMove',campaign_finish_watchdog(116))
+rewrite('BMMechView','activateDefeated',campaign_finish_watchdog(117))
 
 for first, last, body in sorted(edits, reverse=True):
     abc = abc[:first] + body + abc[last:]
