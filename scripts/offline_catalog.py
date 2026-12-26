@@ -223,6 +223,9 @@ def generate():
     common = [i for i in free if tiers[i] == 0]
     rare = [i for i in free if tiers[i] == 1]
     assert len(epic)==138 and len(legendary)==217
+    from loot_balance_model import runtime_tables, CDF_SCALE
+    loot_weights = runtime_tables(rows)
+
     print("Original loot pools:",len(free),"free;",len(premium),"premium; factory", [len(p) for p in factory[1:]])
     colors = customization_records(rows)
     installed = rows + colors
@@ -249,21 +252,35 @@ public class OfflineCatalog {
     private static const LEGENDARY:Array="""+json.dumps(legendary)+""";
     private static const BOX_LEGENDARY:Number="""+json.dumps(box_rate)+""";
     private static const PACK_LEGENDARY:Number="""+json.dumps(pack_rate)+""";
+    // Evidence-calibrated item-specific local weights, not server odds.
+    // Exact eligible initial tier IDs; integer cumulative mass per pool.
+    private static const LOOT_WEIGHTS:Object="""+json.dumps(loot_weights,separators=(',',':'))+""";
+    private static const LOOT_SCALE:int="""+str(CDF_SCALE)+""";
+    private static const FREE_COMMON:Number="""+json.dumps(len(common)/len(free))+""";
+    private static function weightedPick(key:String,roll:Number):int {
+        var a:Array=LOOT_WEIGHTS[key] as Array;
+        if(!a||a.length<2)throw Error("Unknown local loot pool "+key);
+        var n:int=int(a.length/2),lo:int=0,hi:int=n-1;
+        var target:int=Math.max(0,Math.min(LOOT_SCALE-1,int(roll*LOOT_SCALE)));
+        while(lo<hi){var mid:int=int((lo+hi)/2);if(target<int(a[2*mid+1]))hi=mid;else lo=mid+1;}
+        return int(a[2*lo]);
+    }
+
     public static function boxPick(free:Boolean,pack:Boolean,rarityRoll:Number,itemRoll:Number):int {
-        var pool:Array=free?FREE:rarityRoll<(pack?PACK_LEGENDARY:BOX_LEGENDARY)?LEGENDARY:EPIC;
-        return pool[Math.max(0,Math.min(pool.length-1,int(itemRoll*pool.length)))];
+        var pool:Array=free?(rarityRoll<FREE_COMMON?COMMON:RARE):rarityRoll<(pack?PACK_LEGENDARY:BOX_LEGENDARY)?LEGENDARY:EPIC;
+        return weightedPick(free?(pool===COMMON?"free0":"free1"):(pool===LEGENDARY?"premium3":"premium2"),itemRoll);
     }
     // Season prize equipment starts use the same validated pools. Keep relics
     // separate from equipment and use actual native imported ascension IDs.
     private static const SEASON:Array="""+json.dumps([factory[1],factory[9],epic,legendary])+""";
     private static const RELICS:Array="""+json.dumps([next(r['itemID'] for r in rows if r['type']=='kit' and r['subType']=='ascension' and r['specialStatus']==tier) for tier in range(4)])+""";
     public static function seasonPick(tier:int,roll:Number):int {
-        var pool:Array=SEASON[tier];return pool[Math.max(0,Math.min(pool.length-1,int(roll*pool.length)))];
+        if(tier<0||tier>3)throw Error("Unknown season rarity");return weightedPick("season"+tier,roll);
     }
     public static function relicPick(tier:int):int {return RELICS[tier];}
     public static function campaignMixPick(rarityRoll:Number,itemRoll:Number):int {
         var pool:Array=rarityRoll<0.725?COMMON:rarityRoll<0.985?RARE:EPIC;
-        return pool[Math.max(0,Math.min(pool.length-1,int(itemRoll*pool.length)))];
+        return weightedPick(pool===COMMON?"mix0":pool===RARE?"mix1":"mix2",itemRoll);
     }
     public static function campaignMixContains(id:int):Boolean {
         return COMMON.indexOf(id)>=0||RARE.indexOf(id)>=0||EPIC.indexOf(id)>=0;
@@ -272,14 +289,15 @@ public class OfflineCatalog {
     // These are estimates; independent cards are a local approximation.
     public static function campaignFortunePick(rarityRoll:Number,itemRoll:Number):int {
         var pool:Array=rarityRoll<0.053?COMMON:rarityRoll<0.683?RARE:rarityRoll<0.963?EPIC:LEGENDARY;
-        return pool[Math.max(0,Math.min(pool.length-1,int(itemRoll*pool.length)))];
+        return weightedPick(pool===COMMON?"fortune0":pool===RARE?"fortune1":pool===EPIC?"fortune2":"fortune3",itemRoll);
     }
     // Captured ID6 description advertises a special Vandal Rage chance.
     // Preserve the local 15% Legendary model; an explicitly estimated 3%
     // of Epic draws are Vandal Rage (original Epic L1 ID25656).
     public static function chapterRewardPick(box:int,rarityRoll:Number,itemRoll:Number,specialRoll:Number):int {
         if(box==6&&rarityRoll>=BOX_LEGENDARY&&specialRoll<0.03&&EPIC.indexOf(25656)>=0)return 25656;
-        return boxPick(false,box==5,box==9?0:rarityRoll,itemRoll);
+        if(box==9)return weightedPick("chapter3",itemRoll);
+        return boxPick(false,box==5,rarityRoll,itemRoll);
     }
     public static function chapterRewardContains(id:int,legendaryOnly:Boolean):Boolean {
         return LEGENDARY.indexOf(id)>=0||(!legendaryOnly&&EPIC.indexOf(id)>=0);

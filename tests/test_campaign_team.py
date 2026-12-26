@@ -150,3 +150,6 @@ f=Path('scripts/LocalCampaignFinish.as').read_text()
 assert 'opponent.mechView!==view' in f and 'if(eligible(d,current))arm(current)' in f
 assert 'button.buttonCore.isButtonEnabled()' in f and 'tokenMatches(selected,d,current)' in f
 assert 'function diagnostic():String' in f
+
+# Final build removes the LAB-only visible diagnostic without changing the tested guard.
+assert "LocalCampaignFinish.diagnostic()" not in Path("scripts/AdminErrors.as").read_text()

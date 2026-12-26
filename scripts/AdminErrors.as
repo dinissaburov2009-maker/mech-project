@@ -41,18 +41,16 @@
         }
         // The build marker stays visible and noninteractive. Keep the full
         // repair/renderer information available in ADMIN or during error toast.
-        var finish:String=LocalCampaignFinish.diagnostic();
-        var expanded:Boolean=finish.length>0||(panel&&panel.visible)||(toast&&toast.parent);
-        if(finish.length>0)info=version+finish;
+        var expanded:Boolean=(panel&&panel.visible)||(toast&&toast.parent);
         if(!expanded)info=version;
         if(diag.wordWrap!=expanded)diag.wordWrap=expanded;
-        if(expanded&&diag.width!=(finish.length>0?710:420))diag.width=finish.length>0?710:420;
+        if(expanded&&diag.width!=420)diag.width=420;
         if(diag.text!=info){diag.text=info;diag.height=diag.textHeight+6;}
         if(!expanded){
             var compactWidth:Number=Math.max(30,Math.ceil(diag.textWidth+6));
             if(diag.width!=compactWidth)diag.width=compactWidth;
         }
-        var k:Number=button.scaleX, x:Number=finish.length>0?10*k:button.x-100*k,y:Number=finish.length>0?120*k:36*button.scaleY;
+        var k:Number=button.scaleX, x:Number=button.x-100*k,y:Number=36*button.scaleY;
         if(diag.scaleX!=k)diag.scaleX=k;
         if(diag.scaleY!=k)diag.scaleY=k;
         if(diag.x!=x)diag.x=x;
