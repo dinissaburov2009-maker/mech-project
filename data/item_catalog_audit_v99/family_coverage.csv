@@ -1,0 +1,275 @@
+﻿name,type,element,rarity_chain,level_rows,admin_variants,drop_variants,chain_id,admin_ids,community_name,community_stats_compared,community_stats_equal,community_metadata_compared,community_metadata_equal,cache_status
+Abomination,sideWeapon,EXPLOSIVE,L-D,91,3,1,17431,40571;40572;40573,Abomination,20,18,3,3,captured cache exact
+Advanced Repulser,sideWeapon,PHYSICAL,L-D,91,3,1,25164,40139;40140;40141,Advanced Repulser,11,11,3,3,captured cache exact
+Advanced Teleporter,teleport,ELECTRIC,L-D,91,3,1,10061,41219;41220;41221,Advanced Teleporter,14,14,3,3,captured cache exact
+Anguish,drone,ELECTRIC,L-D,91,3,1,14921,41179;41180;41181,Anguish,15,15,3,3,captured cache exact
+Annihilation,sideWeapon,PHYSICAL,E-D,121,4,2,16961,40114;40115;40116;40117,Annihilation,14,14,3,3,captured cache exact
+Anubis,torso,ELECTRIC,R-L,90,3,3,22461,22480;22510;22550,,0,0,0,0,captured cache exact
+Archimonde,torso,PHYSICAL,L-D,91,3,1,20891,40019;40020;40021,Archimonde,26,25,3,3,captured cache exact
+Armor Annihilator,sideWeapon,PHYSICAL,L-D,91,3,1,25394,40131;40132;40133,Armor Annihilator,10,9,3,3,captured cache exact
+Armor Destroyer,sideWeapon,PHYSICAL,R-E,50,2,2,25344,25363;25393,,0,0,0,0,captured cache exact
+Arnold,sideWeapon,PHYSICAL,R-E,50,2,2,18331,18350;18380,,0,0,0,0,captured cache exact
+Ash Creator,sideWeapon,ELECTRIC,L-D,91,3,1,16391,40963;40964;40965,Ash Creator,20,19,3,3,captured cache exact
+Avenger,torso,PHYSICAL,E-D,121,4,2,20981,40026;40027;40028;40029,Avenger,37,37,3,3,captured cache exact
+BackBreaker,sideWeapon,PHYSICAL,E-D,121,4,2,16061,40090;40091;40092;40093,BackBreaker,22,22,3,3,captured cache exact
+Backstabber,drone,PHYSICAL,L-D,91,3,1,27286,40323;40324;40325,Backstabber,11,11,3,3,captured cache exact
+Backstabbing Guardian,drone,EXPLOSIVE,L-D,91,3,1,33374,41299;41300;41301,Backstabbing Guardian,17,16,3,3,captured cache exact
+Backstabbing Protector,drone,EXPLOSIVE,E-D,121,4,2,33041,41322;41323;41324;41325,Backstabbing Protector,24,24,3,3,captured cache exact
+Banshee,torso,EXPLOSIVE,E-L,70,2,2,21761,21790;21830,,0,0,0,0,captured cache exact
+Basalt Dissolver,sideWeapon,EXPLOSIVE,E-D,121,4,2,27714,40546;40547;40548;40549,Basalt Dissolver,20,20,3,3,captured cache exact
+Basalt Polisher,sideWeapon,EXPLOSIVE,L-D,91,3,1,36937,41531;41532;41533,Basalt Polisher,18,18,3,3,captured cache exact
+Basic Teleporter,teleport,ELECTRIC,C-E,60,3,3,10001,41712;41713;41714,Basic Teleporter,16,16,3,3,captured cache exact
+Battery Armor,torso,PHYSICAL,E-D,121,4,2,31482,40050;40051;40052;40053,Battery Armor,37,37,3,3,captured cache exact
+BigDaddy,sideWeapon,ELECTRIC,L-D,91,3,1,17291,40955;40956;40957,BigDaddy,17,16,3,3,captured cache exact
+Blazing Legs,leg,EXPLOSIVE,E-L,70,2,2,10791,10820;10860,,0,0,0,0,captured cache exact
+Blizzard Dissolver,sideWeapon,ELECTRIC,E-D,121,4,2,27834,40986;40987;40988;40989,Blizzard Dissolver,20,20,3,3,captured cache exact
+Bloodweep,sideWeapon,PHYSICAL,L-D,91,3,1,18381,40163;40164;40165,BloodWeep,14,14,3,3,captured cache exact
+Blue Madness,topWeapon,ELECTRIC,R-E,50,2,2,20121,20140;20170,,0,0,0,0,captured cache exact
+Boomwitch,sideWeapon,PHYSICAL,C-R,30,2,2,16931,16940;16960,,0,0,0,0,captured cache exact
+Brightroar,sideWeapon,ELECTRIC,L-D,91,3,1,15791,40947;40948;40949,BrightRoar,18,18,3,3,captured cache exact
+Broken Blizzard Annihilator,sideWeapon,ELECTRIC,L-D,91,3,1,36755,41635;41636;41637,Broken Blizzard Annihilator,17,17,3,3,captured cache exact
+Broken Blizzard Dissolver,sideWeapon,ELECTRIC,E-D,121,4,2,36452,41658;41659;41660;41661,Broken Blizzard Dissolver,23,23,3,3,captured cache exact
+Broken Devourer,sideWeapon,EXPLOSIVE,E-D,121,4,2,32131,40642;40643;40644;40645,Broken Devourer,30,30,3,3,captured cache exact
+Brutality,torso,EXPLOSIVE,E-D,121,4,2,21641,40418;40419;40420;40421,Brutality,37,37,3,3,captured cache exact
+Bulldog,sideWeapon,ELECTRIC,L-D,91,3,1,16841,40971;40972;40973,BullDog,18,18,3,3,captured cache exact
+Bunker Shell,sideWeapon,ELECTRIC,L-D,91,3,1,17851,41019;41020;41021,Bunker Shell,22,22,3,3,captured cache exact
+Burning Boots,leg,EXPLOSIVE,R-L,90,3,3,10981,11000;11030;11070,,0,0,0,0,captured cache exact
+Burning Shower,topWeapon,EXPLOSIVE,L-D,91,3,1,28077,40715;40716;40717,Burning Shower,20,20,3,3,captured cache exact
+Buzz,drone,ELECTRIC,C-R,30,2,2,13811,13820;13840,,0,0,0,0,captured cache exact
+Chaos Bringer,sideWeapon,EXPLOSIVE,L-D,91,3,1,17141,40523;40524;40525,Chaos Bringer,17,17,3,3,captured cache exact
+Charge Engine,charge,PHYSICAL,E-D,121,4,2,13391,40346;40347;40348;40349,Charge Engine,9,9,3,3,captured cache exact
+Charged Walkers,leg,ELECTRIC,C-D,151,6,4,11131,40888;40889;40890;40891;40892;40893,Charged Walkers,37,36,3,3,captured cache exact
+Chimaera,torso,ELECTRIC,R-L,90,3,3,22551,22570;22600;22640,,0,0,0,0,captured cache exact
+Chromium Crushers,leg,PHYSICAL,C-L,100,4,4,10451,10460;10480;10510;10550,,0,0,0,0,captured cache exact
+Clash,drone,EXPLOSIVE,E-D,121,4,2,13691,40746;40747;40748;40749,Clash,21,20,3,3,captured cache exact
+Cockpit Burner,topWeapon,EXPLOSIVE,L-D,91,3,1,32737,41411;41412;41413,Cockpit Burner,20,20,3,3,captured cache exact
+Cockpit Electrocuter,topWeapon,ELECTRIC,L-D,91,3,1,32828,41419;41420;41421,Cockpit Electrocuter,20,20,3,3,captured cache exact
+Cockpit Piercer,topWeapon,PHYSICAL,L-D,91,3,1,32646,41403;41404;41405,Cockpit Piercer,15,15,3,3,captured cache exact
+Combined Engine Unit,module,COMBINED,L-D,91,3,1,35907,41523;41524;41525,Combined Engine Unit,11,11,3,3,captured cache exact
+Combined Storage Unit,module,COMBINED,E-D,121,4,2,36089,41514;41515;41516;41517,Combined Storage Unit,15,15,3,3,captured cache exact
+Cooling Booster,module,EXPLOSIVE,C-R,30,2,2,12681,12690;12710,,0,0,0,0,captured cache exact
+Cooling Mass Booster,module,EXPLOSIVE,E-D,121,4,2,12711,40826;40827;40828;40829,Cooling Mass Booster,8,8,3,3,captured cache exact
+Copper Destroyers,leg,PHYSICAL,C-R,30,2,2,10301,10310;10330,,0,0,0,0,captured cache exact
+Corrupt Light,sideWeapon,EXPLOSIVE,R-D,141,5,3,18801,40585;40586;40587;40588;40589,Corrupt Light,31,30,3,3,captured cache exact
+Cosmos,drone,PHYSICAL,R-E,50,2,2,13961,13980;14010,,0,0,0,0,captured cache exact
+Cracked Plasma Cannon,sideWeapon,EXPLOSIVE,E-D,121,4,2,34071,41482;41483;41484;41485,Cracked Plasma Cannon,26,26,3,3,captured cache exact
+Crazed Repeater,sideWeapon,ELECTRIC,C-E,60,3,3,17231,17240;17260;17290,,0,0,0,0,captured cache exact
+Crimson Rapture,sideWeapon,EXPLOSIVE,L-D,91,3,1,16241,40531;40532;40533,Crimson Rapture,19,19,3,3,captured cache exact
+Crow,drone,ELECTRIC,R-E,50,2,2,14241,14260;14290,,0,0,0,0,captured cache exact
+Cyclone Feet,leg,ELECTRIC,R-E,50,2,2,11421,11440;11470,,0,0,0,0,captured cache exact
+Damaged Armor Annihilator,sideWeapon,PHYSICAL,L-D,91,3,1,36573,41619;41620;41621,Damaged Armor Annihilator,12,12,3,3,captured cache exact
+Damaged Armor Dissolver,sideWeapon,PHYSICAL,E-D,121,4,2,36210,41642;41643;41644;41645,Damaged Armor Dissolver,16,16,3,3,captured cache exact
+Dark Eagle,sideWeapon,PHYSICAL,L-D,91,3,1,31212,40219;40220;40221,Dark Eagle,16,16,3,3,captured cache exact
+DawnBlaze,sideWeapon,EXPLOSIVE,E-D,121,4,2,18471,40594;40595;40596;40597,DawnBlaze,25,24,3,3,captured cache exact
+Defence Matrix,module,COMBINED,L-D,91,3,1,35725,41611;41612;41613,Defence Matrix,21,21,3,3,captured cache exact
+Delerium,topWeapon,ELECTRIC,L-D,91,3,1,20171,41123;41124;41125,Delerium,18,18,3,3,captured cache exact
+Desert Fury,topWeapon,PHYSICAL,L-D,91,3,1,19801,40251;40252;40253,Desert Fury,14,14,3,3,captured cache exact
+Desert Snake,topWeapon,EXPLOSIVE,L-D,91,3,1,20711,40691;40692;40693,Desert Snake,19,19,3,3,captured cache exact
+Desolation,topWeapon,EXPLOSIVE,E-D,121,4,2,19681,40674;40675;40676;40677,Desolation,24,24,3,3,captured cache exact
+Devouring Paws,leg,EXPLOSIVE,E-D,121,4,2,10861,40482;40483;40484;40485,Devouring Paws,25,24,3,3,captured cache exact
+Disintegration,sideWeapon,PHYSICAL,L-D,91,3,1,32373,41379;41380;41381,Disintegration,12,12,3,3,captured cache exact
+Distance Controller,sideWeapon,EXPLOSIVE,L-D,91,3,1,30762,41387;41388;41389,Distance Controller,20,19,3,3,captured cache exact
+Distance Generator,sideWeapon,ELECTRIC,L-D,91,3,1,30852,41395;41396;41397,Distance Generator,18,17,3,3,captured cache exact
+Distance Shredder,topWeapon,PHYSICAL,L-D,91,3,1,30942,40283;40284;40285,Distance Shredder,14,14,3,3,captured cache exact
+Double Teleporter,teleport,ELECTRIC,L-L,40,1,1,27713,41227,Double Teleporter,3,3,3,3,captured cache exact
+Drunk Lightning,sideWeapon,ELECTRIC,E-D,121,4,2,32252,41458;41459;41460;41461,Drunk Lightning,30,30,3,3,captured cache exact
+Dual Heat Module,module,EXPLOSIVE,C-R,30,2,2,12381,12390;12410,,0,0,0,0,captured cache exact
+Dustmaker,drone,PHYSICAL,L-D,91,3,1,14741,40315;40316;40317,DustMaker,14,13,3,3,captured cache exact
+Dynamic Stompers,leg,ELECTRIC,R-D,141,5,3,11281,40897;40898;40899;40900;40901,Dynamic Stompers,31,31,3,3,captured cache exact
+Dynamite Boots,leg,EXPLOSIVE,E-D,121,4,2,26956,40490;40491;40492;40493,Dynamite Boots,25,25,3,3,captured cache exact
+EMP,sideWeapon,ELECTRIC,E-D,121,4,2,26406,40994;40995;40996;40997,EMP,24,23,3,3,captured cache exact
+Ejection Blast,sideWeapon,PHYSICAL,L-D,91,3,1,30042,40195;40196;40197,Ejection Blast,16,16,3,3,captured cache exact
+Electric Grappling Hook,harpoon,ELECTRIC,R-E,50,2,2,15291,15310;15340,,0,0,0,0,captured cache exact
+Electrocuted Scope,topWeapon,ELECTRIC,L-D,91,3,1,34858,41435;41436;41437,Electrocuted Scope,18,18,3,3,captured cache exact
+Electrolyte,drone,ELECTRIC,E-D,121,4,2,28518,41202;41203;41204;41205,Electrolyte,21,21,3,3,captured cache exact
+Energy Battery Armor,torso,ELECTRIC,E-D,121,4,2,31722,41450;41451;41452;41453,Energy Battery Armor,37,36,3,3,captured cache exact
+Energy Booster,module,ELECTRIC,C-R,30,2,2,12231,12240;12260,,0,0,0,0,captured cache exact
+Energy Capsule Unit,module,ELECTRIC,C-E,60,3,3,12081,12090;12110;12140,,0,0,0,0,captured cache exact
+Energy Engine,module,ELECTRIC,E-D,121,4,2,11961,41242;41243;41244;41245,Energy Engine,15,15,3,3,captured cache exact
+Energy Fortress,module,ELECTRIC,L-D,91,3,1,35634,41587;41588;41589,Energy Fortress,11,11,3,3,captured cache exact
+Energy Free Armor,torso,PHYSICAL,L-D,91,3,1,29950,40043;40044;40045,Energy Free Armor,26,26,3,3,captured cache exact
+Energy Generator,module,ELECTRIC,C-R,30,2,2,11931,11940;11960,,0,0,0,0,captured cache exact
+Energy Mass Booster,module,ELECTRIC,E-D,121,4,2,12261,41250;41251;41252;41253,Energy Mass Booster,8,8,3,3,captured cache exact
+Energy Protector,module,ELECTRIC,R-E,50,2,2,13111,41273;41274,Energy Protector,5,5,3,3,captured cache exact
+Energy Storage Unit,module,ELECTRIC,L-D,91,3,1,12141,41259;41260;41261,Energy Storage Unit,6,6,3,3,captured cache exact
+Ettin,torso,ELECTRIC,C-R,30,2,2,22791,22800;22820,,0,0,0,0,captured cache exact
+Evac Spark,sideWeapon,ELECTRIC,L-D,91,3,1,30222,41059;41060;41061,Evac Spark,21,21,3,3,captured cache exact
+Explosive Retreat,sideWeapon,EXPLOSIVE,L-D,91,3,1,30132,40619;40620;40621,Explosive Retreat,21,21,3,3,captured cache exact
+Face Shocker,drone,ELECTRIC,E-D,121,4,2,24993,41194;41195;41196;41197,Face Shocker,22,22,3,3,captured cache exact
+Faithful Steel,sideWeapon,ELECTRIC,C-E,60,3,3,16781,16790;16810;16840,,0,0,0,0,captured cache exact
+Falcon,topWeapon,PHYSICAL,L-D,91,3,1,27076,40267;40268;40269,Falcon,12,12,3,3,captured cache exact
+Fenrir,torso,ELECTRIC,C-E,60,3,3,22821,22830;22850;22880,,0,0,0,0,captured cache exact
+FireFly,drone,EXPLOSIVE,E-D,121,4,2,28398,40794;40795;40796;40797,FireFly,21,20,3,3,captured cache exact
+FireStorm,sideWeapon,EXPLOSIVE,C-E,60,3,3,16181,16190;16210;16240,,0,0,0,0,captured cache exact
+Flame Battery Armor,torso,EXPLOSIVE,E-D,121,4,2,31602,40466;40467;40468;40469,Flame Battery Armor,37,37,3,3,captured cache exact
+Flame Spear,drone,EXPLOSIVE,L-D,91,3,1,28728,40803;40804;40805,Flame Spear,15,15,3,3,captured cache exact
+FlameWave,drone,EXPLOSIVE,L-D,91,3,1,27376,40779;40780;40781,FlameWave,14,14,3,3,captured cache exact
+Flaminator,sideWeapon,EXPLOSIVE,R-D,141,5,3,26006,40601;40602;40603;40604;40605,Flaminator,27,27,3,3,captured cache exact
+Flaming Grappling Hook,harpoon,EXPLOSIVE,L-D,91,3,1,15201,40811;40812;40813,Flaming Grappling Hook,14,14,3,3,captured cache exact
+Flaming Hammer,sideWeapon,EXPLOSIVE,E-D,121,4,2,26736,40506;40507;40508;40509,Flaming Hammer,26,24,3,3,captured cache exact
+Flaming Scope,topWeapon,EXPLOSIVE,L-D,91,3,1,25254,40707;40708;40709,Flaming Scope,19,19,3,3,captured cache exact
+Fractured Cyber Armor,torso,EXPLOSIVE,M-D,51,2,0,37352,41684;41685,Fractured Cyber Armor,12,12,3,3,captured cache exact
+Fractured Heat Armor,torso,EXPLOSIVE,L-D,91,3,1,29726,40459;40460;40461,Fractured Heat Armor,20,20,3,3,captured cache exact
+Frantic Brute,topWeapon,PHYSICAL,E-D,121,4,2,29276,40274;40275;40276;40277,Frantic Brute,19,19,3,3,captured cache exact
+Frantic Flame,topWeapon,EXPLOSIVE,E-D,121,4,2,29396,40730;40731;40732;40733,Frantic Flame,26,25,3,3,captured cache exact
+Frantic Lightning,topWeapon,ELECTRIC,E-D,121,4,2,29516,41138;41139;41140;41141,Frantic Lightning,26,26,3,3,captured cache exact
+Fructured Basalt Annihilator,sideWeapon,EXPLOSIVE,L-D,91,3,1,36664,41627;41628;41629,Fractured Basalt Annihilator,17,17,3,3,captured cache exact
+Fructured Basalt Dissolver,sideWeapon,EXPLOSIVE,E-D,121,4,2,36331,41650;41651;41652;41653,Fractured Basalt Dissolver,23,22,3,3,captured cache exact
+Golem,torso,EXPLOSIVE,E-L,70,2,2,22001,22030;22070,,0,0,0,0,captured cache exact
+Grave Diggers,leg,PHYSICAL,R-D,141,5,3,25776,40073;40074;40075;40076;40077,Grave Diggers,22,19,3,3,captured cache exact
+Greedy,drone,PHYSICAL,L-D,91,3,1,14011,40307;40308;40309,Greedy,12,12,3,3,captured cache exact
+Grim Cobra,topWeapon,ELECTRIC,E-D,121,4,2,19421,41090;41091;41092;41093,Grim Cobra,28,28,3,3,captured cache exact
+GrimReaper,torso,ELECTRIC,R-D,141,5,3,22931,40873;40874;40875;40876;40877,GrimReaper,48,48,3,3,captured cache exact
+Gumiho,torso,ELECTRIC,R-E,50,2,2,22881,22900;22930,,0,0,0,0,captured cache exact
+Half Burnt Scope,topWeapon,EXPLOSIVE,L-D,91,3,1,34767,41347;41348;41349,Half Burnt Scope,18,18,3,3,captured cache exact
+Hardened Platinum Vest,torso,PHYSICAL,L-D,91,3,1,34949,41283;41284;41285,Hardened Platinum Vest,26,26,3,3,captured cache exact
+Headhunter,sideWeapon,EXPLOSIVE,C-E,60,3,3,17081,17090;17110;17140,,0,0,0,0,captured cache exact
+Heat Bomb,sideWeapon,EXPLOSIVE,E-D,121,4,2,26286,40578;40579;40580;40581,Heat Bomb,24,23,3,3,captured cache exact
+Heat Capsule Unit,module,EXPLOSIVE,C-E,60,3,3,12531,12540;12560;12590,,0,0,0,0,captured cache exact
+Heat Engine,module,EXPLOSIVE,E-D,121,4,2,12411,40818;40819;40820;40821,Heat Engine,15,15,3,3,captured cache exact
+Heat Protector,module,EXPLOSIVE,R-E,50,2,2,12971,40849;40850,Heat Protector,5,5,3,3,captured cache exact
+Heat Storage Unit,module,EXPLOSIVE,L-D,91,3,1,12591,40835;40836;40837,Heat Storage Unit,6,6,3,3,captured cache exact
+HeatPoint,drone,EXPLOSIVE,E-D,121,4,2,24873,40786;40787;40788;40789,HeatPoint,22,19,3,3,captured cache exact
+HeronMark,sideWeapon,EXPLOSIVE,L-D,91,3,1,15641,40515;40516;40517,HeronMark,18,18,3,3,captured cache exact
+Hollow Cyber Armor,torso,PHYSICAL,M-D,51,2,0,37301,41700;41701,Hollow Cyber Armor,12,12,3,3,captured cache exact
+Hollow Spectral Armor,torso,PHYSICAL,L-D,91,3,1,29636,40035;40036;40037,Hollow Spectral Armor,20,20,3,3,captured cache exact
+Homage,sideWeapon,PHYSICAL,C-E,60,3,3,16481,16490;16510;16540,,0,0,0,0,captured cache exact
+Horizon,torso,PHYSICAL,R-E,50,2,2,21171,21190;21220,,0,0,0,0,captured cache exact
+Hot Flash,sideWeapon,ELECTRIC,R-D,141,5,3,26146,41041;41042;41043;41044;41045,Hot Flash,27,26,3,3,captured cache exact
+Hungering Beam,sideWeapon,ELECTRIC,C-E,60,3,3,16331,16340;16360;16390,,0,0,0,0,captured cache exact
+Hurlbat,drone,PHYSICAL,E-D,121,4,2,14381,40298;40299;40300;40301,HurlBat,20,20,3,3,captured cache exact
+Hybrid Energy Cannon,sideWeapon,ELECTRIC,L-D,91,3,1,29088,41051;41052;41053,Hybrid Energy Cannon,16,16,3,3,captured cache exact
+Hybrid Heat Cannon,sideWeapon,EXPLOSIVE,L-D,91,3,1,28998,40611;40612;40613,Hybrid Heat Cannon,16,16,3,3,captured cache exact
+Hyperion,torso,EXPLOSIVE,R-E,50,2,2,21591,21610;21640,,0,0,0,0,captured cache exact
+Hysteria,topWeapon,ELECTRIC,E-D,121,4,2,20501,41098;41099;41100;41101,Hysteria,25,25,3,3,captured cache exact
+Interceptor,torso,PHYSICAL,C-D,151,6,4,21441,40008;40009;40010;40011;40012;40013,Interceptor,56,56,3,3,captured cache exact
+Iron Boots,leg,PHYSICAL,C-D,151,6,4,10151,40056;40057;40058;40059;40060;40061,Iron Boots,26,25,3,3,captured cache exact
+Iron Frenzy,topWeapon,EXPLOSIVE,L-D,91,3,1,20031,40683;40684;40685,Iron Frenzy,18,18,3,3,captured cache exact
+Iron Grappling Hook,harpoon,PHYSICAL,R-E,50,2,2,15011,15030;15060,,0,0,0,0,captured cache exact
+Iron Plating,module,PHYSICAL,C-E,60,3,3,11781,40368;40369;40370,Iron Plating,7,7,3,3,captured cache exact
+Ironbark,sideWeapon,EXPLOSIVE,C-E,60,3,3,16631,16640;16660;16690,,0,0,0,0,captured cache exact
+Jab,drone,PHYSICAL,C-R,30,2,2,13511,13520;13540,,0,0,0,0,captured cache exact
+Kraken,torso,EXPLOSIVE,E-L,70,2,2,21931,21960;22000,,0,0,0,0,captured cache exact
+Last Resort Teleporter,teleport,ELECTRIC,L-L,40,1,1,32919,35088,,0,0,0,0,captured cache exact
+Last Resort Vulcan,sideWeapon,PHYSICAL,L-D,91,3,1,34575,41371;41372;41373,Last Resort Vulcan,14,14,3,3,captured cache exact
+Last words,sideWeapon,ELECTRIC,E-D,121,4,2,17641,41010;41011;41012;41013,Last Words,28,28,3,3,captured cache exact
+Lazy Falcon,topWeapon,PHYSICAL,L-D,91,3,1,34676,41339;41340;41341,Lazy Falcon,11,11,3,3,captured cache exact
+Lightning Cutter,sideWeapon,ELECTRIC,L-D,91,3,1,37028,41547;41548;41549,Lightning Cutter,18,18,3,3,captured cache exact
+Lightning Platinum Vest,torso,ELECTRIC,L-D,91,3,1,28167,40883;40884;40885,Lightning Platinum Vest,26,25,3,3,captured cache exact
+Lightning Recoiler,sideWeapon,ELECTRIC,E-D,121,4,2,30552,41066;41067;41068;41069,Lightning Recoiler,29,28,3,3,captured cache exact
+Lightning Scope,topWeapon,ELECTRIC,L-D,91,3,1,26646,41131;41132;41133,Lightning Scope,19,19,3,3,captured cache exact
+Lightning Supporters,leg,ELECTRIC,E-D,121,4,2,11471,40914;40915;40916;40917,Lightning Supporters,25,24,3,3,captured cache exact
+Magma Blast,sideWeapon,EXPLOSIVE,L-D,91,3,1,17761,40555;40556;40557,Magma Blast,22,22,3,3,captured cache exact
+Magma Recoiler,sideWeapon,EXPLOSIVE,E-D,121,4,2,30432,40626;40627;40628;40629,Magma Recoiler,29,28,3,3,captured cache exact
+Malfunctioning Blaster,sideWeapon,PHYSICAL,L-D,91,3,1,33647,41363;41364;41365,Malfunctioning Blaster,13,13,3,3,captured cache exact
+Malice Beam,sideWeapon,ELECTRIC,R-D,141,5,3,18941,41025;41026;41027;41028;41029,Malice Beam,31,30,3,3,captured cache exact
+Massive Lava Feet,leg,EXPLOSIVE,E-D,121,4,2,35210,41562;41563;41564;41565,Massive Lava Feet,29,29,3,3,captured cache exact
+Massive Shocker Feet,leg,ELECTRIC,E-D,121,4,2,35331,41570;41571;41572;41573,Massive Shocker Feet,29,29,3,3,captured cache exact
+Massive Stone Feet,leg,PHYSICAL,E-D,121,4,2,35089,41554;41555;41556;41557,Massive Stone Feet,22,22,3,3,captured cache exact
+Maximum Protector,module,COMBINED,L-D,91,3,1,13301,40395;40396;40397,Maximum Protector,16,16,3,3,captured cache exact
+Mercy,sideWeapon,PHYSICAL,L-D,91,3,1,16541,40123;40124;40125,Mercy,11,11,3,3,captured cache exact
+Metal Booster,torso,PHYSICAL,R-E,50,2,2,50178,25625;25655,,0,0,0,0,captured cache exact
+Metal Maniacs,leg,PHYSICAL,R-E,50,2,2,10331,10350;10380,,0,0,0,0,captured cache exact
+Metal Piercer,sideWeapon,PHYSICAL,C-E,60,3,3,19081,19090;19110;19140,,0,0,0,0,captured cache exact
+Mighty Cannon,topWeapon,PHYSICAL,L-D,91,3,1,20621,40259;40260;40261,Mighty Cannon,12,12,3,3,captured cache exact
+Mighty Protector,module,PHYSICAL,L-D,91,3,1,12881,40379;40380;40381,Mighty Protector,6,6,3,3,captured cache exact
+Misguided Rocket Battery,sideWeapon,EXPLOSIVE,L-D,91,3,1,34474,41475;41476;41477,Misguided Rocket Battery,21,21,3,3,captured cache exact
+Molten Platinum Vest,torso,EXPLOSIVE,L-D,91,3,1,27954,40443;40444;40445,Molten Platinum Vest,26,25,3,3,captured cache exact
+Mortalbullet,sideWeapon,ELECTRIC,L-D,91,3,1,18241,41003;41004;41005,Mortal Bullet,16,16,3,3,captured cache exact
+Murmur,drone,EXPLOSIVE,L-D,91,3,1,14831,40771;40772;40773,Murmur,15,15,3,3,captured cache exact
+Naga,torso,ELECTRIC,E-D,121,4,2,22341,40866;40867;40868;40869,Naga,37,37,3,3,captured cache exact
+Nemo,drone,EXPLOSIVE,E-D,121,4,2,14501,40754;40755;40756;40757,Nemo,21,21,3,3,captured cache exact
+Night Eagle,topWeapon,PHYSICAL,E-D,121,4,2,19301,40226;40227;40228;40229,Night Eagle,18,18,3,3,captured cache exact
+Nightfall,sideWeapon,PHYSICAL,E-D,121,4,2,17941,40154;40155;40156;40157,NightFall,20,19,3,3,captured cache exact
+Nightmare,torso,EXPLOSIVE,C-D,151,6,4,22071,40408;40409;40410;40411;40412;40413,Nightmare,56,56,3,3,captured cache exact
+Obsolete Energy Cannon,sideWeapon,ELECTRIC,E-D,121,4,2,34222,41490;41491;41492;41493,Obsolete Energy Cannon,26,26,3,3,captured cache exact
+Overcharged Rocket Battery,sideWeapon,EXPLOSIVE,L-D,91,3,1,34373,41499;41500;41501,Overcharged Rocket Battery,21,21,3,3,captured cache exact
+Overcooking Oven,sideWeapon,EXPLOSIVE,L-D,91,3,1,32464,40651;40652;40653,Overcooking Oven,21,21,3,3,captured cache exact
+Overheated Heat Bomb,topWeapon,EXPLOSIVE,L-D,91,3,1,37119,41667;41668;41669,Overheated Heat Bomb,20,20,3,3,captured cache exact
+Overload Preventor,module,COMBINED,L-D,91,3,1,35816,41539;41540;41541,Overload Preventor,11,11,3,3,captured cache exact
+Overloaded EMP,topWeapon,ELECTRIC,L-D,91,3,1,37210,41675;41676;41677,Overloaded EMP,20,20,3,3,captured cache exact
+Party Crasher,topWeapon,ELECTRIC,L-D,91,3,1,31122,41147;41148;41149,Party Crasher,19,19,3,3,captured cache exact
+Perimeter Protector,sideWeapon,PHYSICAL,L-D,91,3,1,30672,40211;40212;40213,Perimeter Protector,13,13,3,3,captured cache exact
+Physical Protector,module,PHYSICAL,R-E,50,2,2,12831,40385;40386,Physical Protector,5,5,3,3,captured cache exact
+Piercing Fox,sideWeapon,ELECTRIC,L-D,91,3,1,31392,41075;41076;41077,Piercing Fox,21,21,3,3,captured cache exact
+Plasma Fortress,module,EXPLOSIVE,L-D,91,3,1,35543,41595;41596;41597,Plasma Fortress,11,11,3,3,captured cache exact
+Platinum Fortress,module,PHYSICAL,L-D,91,3,1,35452,41603;41604;41605,Platinum Fortress,11,11,3,3,captured cache exact
+Platinum Grappling Hook,harpoon,PHYSICAL,L-D,91,3,1,15061,40355;40356;40357,Platinum Grappling Hook,7,7,3,3,captured cache exact
+Platinum Plating,module,PHYSICAL,L-D,91,3,1,11841,40363;40364;40365,Platinum Plating,6,6,3,3,captured cache exact
+Power Bottoms,leg,PHYSICAL,E-L,70,2,2,10381,50017;10450,,0,0,0,0,captured cache exact
+Punisher,torso,PHYSICAL,C-R,30,2,2,21221,21230;21250,,0,0,0,0,captured cache exact
+Purifier,sideWeapon,PHYSICAL,L-D,91,3,1,18061,40147;40148;40149,Purifier,8,8,3,3,captured cache exact
+Quad Core Booster,module,COMBINED,L-D,91,3,1,35998,41579;41580;41581,Quad Core Booster,21,21,3,3,captured cache exact
+Rail Gun,drone,ELECTRIC,L-D,91,3,1,28818,41211;41212;41213,Rail Gun,15,15,3,3,captured cache exact
+Rapid Destruction,topWeapon,PHYSICAL,R-E,50,2,2,19541,19560;19590,,0,0,0,0,captured cache exact
+Reckless Beam,topWeapon,PHYSICAL,E-D,121,4,2,20261,40242;40243;40244;40245,Reckless Beam,15,15,3,3,captured cache exact
+Reckoning,sideWeapon,EXPLOSIVE,L-D,91,3,1,16691,40539;40540;40541,Reckoning,18,18,3,3,captured cache exact
+Recoil Stompers,leg,ELECTRIC,E-D,121,4,2,27166,40922;40923;40924;40925,Recoil Stompers,25,22,3,3,captured cache exact
+Red Rain,topWeapon,EXPLOSIVE,L-D,91,3,1,28908,40723;40724;40725,Red Rain,20,20,3,3,captured cache exact
+Red Wrath,topWeapon,EXPLOSIVE,R-E,50,2,2,19981,20000;20030,,0,0,0,0,captured cache exact
+Redeemer,torso,PHYSICAL,E-L,70,2,2,21101,21130;21170,,0,0,0,0,captured cache exact
+Redwall,sideWeapon,PHYSICAL,C-E,60,3,3,15431,15440;15460;15490,,0,0,0,0,captured cache exact
+Repulser,sideWeapon,PHYSICAL,R-E,50,2,2,25114,41705;41706,Repulser,10,10,3,3,captured cache exact
+Revenant,torso,EXPLOSIVE,C-L,100,4,4,21831,21840;21860;21890;21930,,0,0,0,0,captured cache exact
+Rock Polisher,sideWeapon,PHYSICAL,L-D,91,3,1,36846,41507;41508;41509,Rock Polisher,13,13,3,3,captured cache exact
+Rock Recoiler,sideWeapon,PHYSICAL,E-D,121,4,2,30312,40186;40187;40188;40189,Rock Recoiler,22,22,3,3,captured cache exact
+Rocket Launcher,topWeapon,PHYSICAL,C-C,10,1,1,19141,19150,,0,0,0,0,captured cache exact
+Rolling Beasts,leg,PHYSICAL,L-D,91,3,1,10551,40067;40068;40069,Rolling Beasts,13,13,3,3,captured cache exact
+Ronin,torso,PHYSICAL,R-L,90,3,3,21251,21270;21300;21340,,0,0,0,0,captured cache exact
+Royal Launcher,topWeapon,EXPLOSIVE,C-R,30,2,2,19151,19160;19180,,0,0,0,0,captured cache exact
+Rusty Cyber Armor,torso,ELECTRIC,M-D,51,2,0,37403,41692;41693,Rusty Cyber Armor,12,12,3,3,captured cache exact
+Rusty Energy Armor,torso,ELECTRIC,L-D,91,3,1,29816,40979;40980;40981,Rusty Energy Armor,20,20,3,3,captured cache exact
+Rusty Heat Blaster,sideWeapon,EXPLOSIVE,L-D,91,3,1,33738,41355;41356;41357,Rusty Heat Blaster,19,19,3,3,captured cache exact
+Sabretooth,torso,EXPLOSIVE,M-D,51,2,0,29225,40452;40453,Sabretooth,15,15,3,3,captured cache exact
+Sacrifice Cannon,sideWeapon,PHYSICAL,E-D,121,4,2,32010,40202;40203;40204;40205,Sacrifice Cannon,23,22,3,3,captured cache exact
+Savagery,topWeapon,EXPLOSIVE,E-D,121,4,2,20381,40698;40699;40700;40701,Savagery,25,25,3,3,captured cache exact
+Savior Resistance,module,COMBINED,R-E,50,2,2,13251,40401;40402,Savior Resistance,13,13,3,3,captured cache exact
+Scalpel,sideWeapon,ELECTRIC,C-E,60,3,3,15731,15740;15760;15790,,0,0,0,0,captured cache exact
+Scorching Feet,leg,EXPLOSIVE,C-D,151,6,4,10641,40472;40473;40474;40475;40476;40477,Scorching Feet,37,35,3,3,captured cache exact
+Scrapped Energy Blaster,sideWeapon,ELECTRIC,L-D,91,3,1,33829,41427;41428;41429,Scrapped Energy Blaster,19,19,3,3,captured cache exact
+Selfish Guardian,drone,PHYSICAL,L-D,91,3,1,33283,41307;41308;41309,Selfish Guardian,14,14,3,3,captured cache exact
+Selfish Protector,drone,PHYSICAL,E-D,121,4,2,32920,41314;41315;41316;41317,Selfish Protector,20,18,3,3,captured cache exact
+SeraphBlade,sideWeapon,PHYSICAL,L-D,91,3,1,15491,40107;40108;40109,SeraphBlade,13,13,3,3,captured cache exact
+Shadow Wolf,sideWeapon,EXPLOSIVE,L-D,91,3,1,31302,40635;40636;40637,Shadow Wolf,21,21,3,3,captured cache exact
+Shocking Grappling Hook,harpoon,ELECTRIC,L-D,91,3,1,15341,41235;41236;41237,Shocking Grappling Hook,14,14,3,3,captured cache exact
+Shockwave,drone,ELECTRIC,L-D,91,3,1,26856,41187;41188;41189,Shockwave,14,14,3,3,captured cache exact
+Sikanda,sideWeapon,EXPLOSIVE,C-E,60,3,3,15581,15590;15610;15640,,0,0,0,0,captured cache exact
+Sith,torso,ELECTRIC,C-D,151,6,4,22641,40856;40857;40858;40859;40860;40861,Sith,56,53,3,3,captured cache exact
+Sizzling Rollers,leg,EXPLOSIVE,C-E,60,3,3,11071,11080;11100;11130,,0,0,0,0,captured cache exact
+Smoldering Grappling Hook,harpoon,EXPLOSIVE,R-E,50,2,2,15151,15170;15200,,0,0,0,0,captured cache exact
+Snack,drone,ELECTRIC,E-D,121,4,2,13841,41154;41155;41156;41157,Snack,21,21,3,3,captured cache exact
+Solar Torch,drone,PHYSICAL,L-D,91,3,1,28638,40339;40340;40341,Solar Torch,12,12,3,3,captured cache exact
+Sorrow,sideWeapon,EXPLOSIVE,L-D,91,3,1,18151,40563;40564;40565,Sorrow,16,16,3,3,captured cache exact
+Space Invader,topWeapon,EXPLOSIVE,L-D,91,3,1,31032,40739;40740;40741,Space Invader,19,19,3,3,captured cache exact
+Sparked Runners,leg,ELECTRIC,L-D,91,3,1,11591,40907;40908;40909,Sparked Runners,18,18,3,3,captured cache exact
+Spartan Carnage,topWeapon,PHYSICAL,L-D,91,3,1,19591,40235;40236;40237,Spartan Carnage,14,14,3,3,captured cache exact
+Spinefall,topWeapon,ELECTRIC,L-D,91,3,1,20801,41115;41116;41117,SpineFall,19,19,3,3,captured cache exact
+Squinch,drone,EXPLOSIVE,R-E,50,2,2,14101,14120;14150,,0,0,0,0,captured cache exact
+StormWeaver,sideWeapon,ELECTRIC,L-D,91,3,1,15971,40931;40932;40933,StormWeaver,19,18,3,3,captured cache exact
+Striker,drone,EXPLOSIVE,C-R,30,2,2,13661,13670;13690,,0,0,0,0,captured cache exact
+SuperCharge Protector,module,ELECTRIC,L-D,91,3,1,13161,41267;41268;41269,SuperCharge Protector,6,6,3,3,captured cache exact
+Superb Charge Engine,charge,PHYSICAL,L-D,91,3,1,33556,41467;41468;41469,Superb Charge Engine,7,7,3,3,captured cache exact
+Supreme Cannon,topWeapon,EXPLOSIVE,E-D,121,4,2,19181,40658;40659;40660;40661,Supreme Cannon,29,26,3,3,captured cache exact
+Sweetie,sideWeapon,PHYSICAL,L-D,91,3,1,18711,40179;40180;40181,Sweetie,12,12,3,3,captured cache exact
+Swoop,drone,EXPLOSIVE,L-D,91,3,1,14151,40763;40764;40765,Swoop,17,17,3,3,captured cache exact
+Terror cry,sideWeapon,PHYSICAL,E-D,121,4,2,17521,40170;40171;40172;40173,Terror Cry,18,18,3,3,captured cache exact
+TerrorBlade,sideWeapon,EXPLOSIVE,L-D,91,3,1,15881,40499;40500;40501,TerrorBlade,19,19,3,3,captured cache exact
+The Claw,leg,PHYSICAL,L-D,91,3,1,25916,40083;40084;40085,The Claw,11,10,3,3,captured cache exact
+Tonto,drone,PHYSICAL,E-D,121,4,2,28278,40330;40331;40332;40333,Tonto,17,17,3,3,captured cache exact
+Torment,drone,ELECTRIC,E-D,121,4,2,14621,41162;41163;41164;41165,Torment,21,21,3,3,captured cache exact
+Twisted Flux,sideWeapon,EXPLOSIVE,R-E,50,2,2,17381,17400;17430,,0,0,0,0,captured cache exact
+Typhoon,torso,PHYSICAL,C-L,100,4,4,21341,21350;21370;21400;21440,,0,0,0,0,captured cache exact
+UltraHot Protector,module,EXPLOSIVE,L-D,91,3,1,13021,40843;40844;40845,Ultrahot Protector,6,6,3,3,captured cache exact
+Ultrabright,sideWeapon,ELECTRIC,E-D,121,4,2,18591,41034;41035;41036;41037,UltraBright,25,25,3,3,captured cache exact
+Unreliable Guardian,drone,ELECTRIC,L-D,91,3,1,33465,41291;41292;41293,Unreliable Guardian,17,15,3,3,captured cache exact
+Unreliable Protector,drone,ELECTRIC,E-D,121,4,2,33162,41330;41331;41332;41333,Unreliable Protector,24,23,3,3,captured cache exact
+Unrepaired Laser Cannon,sideWeapon,PHYSICAL,E-D,121,4,2,33920,41442;41443;41444;41445,Unrepaired Laser Cannon,19,19,3,3,captured cache exact
+Unstable Power Cell,sideWeapon,ELECTRIC,L-D,91,3,1,32555,41083;41084;41085,Unstable Power Cell,21,21,3,3,captured cache exact
+Valiant Sniper,topWeapon,ELECTRIC,L-D,91,3,1,19891,41107;41108;41109,Valiant Sniper,19,18,3,3,captured cache exact
+Vandal Rage,topWeapon,EXPLOSIVE,E-D,121,4,2,25656,40666;40667;40668;40669,Vandal Rage,27,27,3,3,captured cache exact
+Viking Hammer,sideWeapon,ELECTRIC,E-D,121,4,2,27466,40938;40939;40940;40941,Viking Hammer,26,26,3,3,captured cache exact
+Void,drone,PHYSICAL,E-D,121,4,2,13541,40290;40291;40292;40293,Void,17,17,3,3,captured cache exact
+War Hammer,sideWeapon,PHYSICAL,E-D,121,4,2,26616,40099;40100;40098;40101,War Hammer,22,22,3,3,captured cache exact
+Windforge,drone,ELECTRIC,L-D,91,3,1,14291,41171;41172;41173,WindForge,15,14,3,3,captured cache exact
+Windigo,torso,EXPLOSIVE,E-D,121,4,2,22221,40426;40427;40428;40429,Windigo,37,37,3,3,captured cache exact
+Zarkares,torso,EXPLOSIVE,E-D,121,4,2,25484,40434;40435;40436;40437,Zarkares,37,37,3,3,captured cache exact

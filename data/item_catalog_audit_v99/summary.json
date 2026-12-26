@@ -1,0 +1,36 @@
+{
+  "original_active_records": 25261,
+  "exact_fields": 1465138,
+  "non_id_changes": 0,
+  "equipment_family_count": 274,
+  "admin_variants": 878,
+  "all_equipment_families_in_admin": true,
+  "drop_variants": 466,
+  "families_in_community_pack": 214,
+  "families_without_community_ref": 60,
+  "community_direct_stat_fields_compared": 4194,
+  "community_direct_stat_fields_matching": 4135,
+  "community_metadata_compared": 642,
+  "community_metadata_matching": 642,
+  "community_differences_by_field": {
+    "eneCost": 7,
+    "heaCost": 5,
+    "health": 9,
+    "phyDmg": 6,
+    "eneCapDmg": 1,
+    "expDmg": 6,
+    "eleDmg": 5,
+    "heaDmg": 7,
+    "advance": 1,
+    "eneDmg": 7,
+    "heaCap": 1,
+    "uses": 1,
+    "weight": 1,
+    "eneCap": 1,
+    "expResDmg": 1
+  },
+  "other_non_equipment_active": {
+    "kit": 105
+  },
+  "method": "Original captured active ItemCache vs materialized code: exact serialized fields with intentional ID remapping; community pack comparison only explicitly supplied comparable stats, not an authority over original."
+}

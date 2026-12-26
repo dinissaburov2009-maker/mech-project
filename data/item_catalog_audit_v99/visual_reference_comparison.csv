@@ -1,0 +1,213 @@
+﻿name,id,original_group,reference,silhouette_iou,overlap_rgb_delta,aspect_log_delta
+Abomination,40573,sideSuperRocketLauncher2E,Abomination.png,0.9743,0.052,0.0137
+Advanced Repulser,40141,topSuperPusher1E,AdvancedRepulser.png,0.9008,0.0668,0.0053
+Advanced Teleporter,41221,superTeleportBase3E,AdvancedTeleporter.png,0.9326,0.0548,0.0
+Anguish,41181,droneRegenDamage3E,Anguish.png,0.9566,0.066,0.0012
+Annihilation,40117,sideSuperMachineGun1E,Annihilation.png,0.9762,0.0623,0.0076
+Archimonde,40021,torso67E,Archimonde.png,0.9584,0.0601,0.0042
+Armor Annihilator,40133,sideSuperResistanceBreaker1E,ArmorAnnihilator.png,0.9653,0.055,0.0005
+Ash Creator,40965,sideSuperFlameThrower3E,AshCreator.png,0.9315,0.0706,0.0148
+Avenger,40029,torso82E,Avenger.png,0.9672,0.0393,0.0015
+BackBreaker,40093,sideAxe1E,BackBreaker.png,0.9665,0.0422,0.0069
+Backstabber,40325,dronePull1E,Backstabber.png,0.9768,0.048,0.0068
+Backstabbing Guardian,41301,droneDamageSelfB2E,BackstabbingGuardian.png,0.9662,0.0482,0.0073
+Backstabbing Protector,41325,droneDamageSelf2E,BackstabbingProtector.png,0.9815,0.0576,0.003
+Basalt Dissolver,40549,sideSuperResistanceBreaker2E,BasaltDissolver.png,0.9653,0.0552,0.0005
+Basalt Polisher,41533,sideGrinder2E,BasaltPolisher.png,0.8629,0.1124,0.002
+Battery Armor,40053,torso94E,BatteryArmor.png,0.9738,0.0459,0.0002
+BigDaddy,40957,sideSuperBlaster3E,BigDaddy.png,0.9675,0.0594,0.0021
+Blizzard Dissolver,40989,sideSuperResistanceBreaker3E,BlizzardDissolver.png,0.9653,0.0647,0.0005
+Bloodweep,40165,sideSuperBulletCannon1E,BloodWeep.png,0.9778,0.0427,0.0088
+Brightroar,40949,sideSuperSword3E,BrightRoar.png,0.959,0.0451,0.0074
+Broken Blizzard Annihilator,41637,sideSuperBackfireResBreaker3E,BrokenBlizzardAnnihilator.png,0.9528,0.0601,0.0102
+Broken Blizzard Dissolver,41661,sideBackfireResBreaker3E,BrokenBlizzardDissolver.png,0.93,0.0784,0.0067
+Broken Devourer,40645,cannon8C,BrokenDevourer.png,0.9796,0.0416,0.0123
+Brutality,40421,torso52,Brutality.png,0.9708,0.0411,0.008
+Bulldog,40973,sideSuperShotgun3E,BullDog.png,0.9376,0.0727,0.0332
+Bunker Shell,41021,sideRPG3E,BunkerShell.png,0.9841,0.043,0.0083
+Burning Shower,40717,topDiagonalRocketLauncher2E,BurningShower.png,0.959,0.0671,0.012
+Chaos Bringer,40525,sideSuperBlaster2E,ChaosBringer.png,0.9652,0.0718,0.0028
+Charge Engine,40349,charge4,ChargeEngine.png,0.9874,0.0438,0.0008
+Charged Walkers,40893,leg62E,ChargedWalkers.png,0.9379,0.0704,0.0176
+Clash,40749,superDroneBasic2E,Clash.png,0.9355,0.0587,0.0096
+Cockpit Burner,41413,topMegaSniperB2E,CockpitBurner.png,0.9398,0.0607,0.0082
+Cockpit Electrocuter,41421,topMegaSniperB3E,CockpitElectrocuter.png,0.9398,0.0614,0.0082
+Cockpit Piercer,41405,topMegaSniperB1E,CockpitPiercer.png,0.9377,0.062,0.0122
+Combined Engine Unit,41525,module_superEnergyHeatCap5,CombinedEngineUnit.png,0.9844,0.0733,0.0046
+Combined Storage Unit,41517,module_regularEnergyHeatCap5,CombinedStorageUnit.png,0.972,0.0737,0.0092
+Cooling Mass Booster,40829,module_heat105,CoolingMassBooster.png,0.9691,0.0594,0.0045
+Corrupt Light,40589,laser30C,CorruptLight.png,0.9884,0.0532,0.0065
+Cracked Plasma Cannon,41485,cannon11A3,CrackedPlasmaCannon.png,0.9922,0.0517,0.0078
+Crimson Rapture,40533,sideSuperFlameThrower2E,CrimsonRapture.png,0.9319,0.0678,0.0148
+Damaged Armor Annihilator,41621,sideSuperBackfireResBreaker1E,DamagedArmorAnnihilator.png,0.9595,0.0555,0.0159
+Damaged Armor Dissolver,41645,sideBackfireResBreaker1E,DamagedArmorDissolver.png,0.9424,0.0731,0.0222
+Dark Eagle,40221,sideLongRangeShotgun1E,DarkEagle.png,0.9283,0.067,0.0151
+DawnBlaze,40597,sideLaser2E,DawnBlaze.png,0.9589,0.0724,0.0056
+Defence Matrix,41613,module_resistanceAllHP5,DefenceMatrix.png,0.9768,0.0932,0.0072
+Delerium,41125,topSuperLaser3E,Delerium.png,0.983,0.0563,0.0014
+Desert Fury,40253,topSniper1E,DesertFury.png,0.9314,0.0679,0.0016
+Desert Snake,40693,blaster20B,DesertSnake.png,0.9097,0.0696,0.0231
+Desolation,40677,topArtillery2E,Desolation.png,0.9583,0.0643,0.0114
+Devouring Paws,40485,leg70E,DevouringPaws.png,0.9672,0.049,0.0177
+Disintegration,41381,machineGun8B,Disintegration.png,0.9735,0.0444,0.0205
+Distance Controller,41389,laser48C3,DistanceController.png,0.902,0.0716,0.0179
+Distance Generator,41397,laser48C2,DistanceGenerator.png,0.902,0.0714,0.0179
+Distance Shredder,40285,sideDistanceCloser1E,DistanceShredder.png,0.951,0.0824,0.0223
+Double Teleporter,41227,teleportTwoUsesD,DoubleTeleporter.png,0.9664,0.0842,0.0
+Drunk Lightning,41461,cannon8C3,DrunkLightning.png,0.9749,0.0443,0.0123
+Dustmaker,40317,droneRegenDamage1E,DustMaker.png,0.9566,0.0652,0.0012
+Dynamic Stompers,40901,leg67E,DynamicStompers.png,0.9643,0.0572,0.0085
+Dynamite Boots,40493,leg78E,DynamiteBoots.png,0.9403,0.0638,0.0149
+EMP,40997,sideEnergyBomb3E,EMP.png,0.936,0.063,0.0167
+Ejection Blast,40197,cannon3C,EjectionBlast.png,0.9627,0.0597,0.003
+Electrocuted Scope,41437,sideMegaBlaster3E,ElectrocutedScope.png,0.9619,0.0535,0.0312
+Electrolyte,41205,droneRanged3E,Electrolyte.png,0.9471,0.0699,0.0047
+Energy Battery Armor,41453,torso93E,EnergyBatteryArmor.png,0.9744,0.0441,0.0002
+Energy Engine,41245,module_energy5,EnergyEngine.png,0.9786,0.0594,0.0057
+Energy Fortress,41589,module_resistanceElectricHP5,ElectricFortress.png,0.973,0.0795,0.0072
+Energy Free Armor,40045,torso96E,EnergyFreeArmor.png,0.9882,0.0394,0.0027
+Energy Mass Booster,41253,module_energy105,EnergyMassBooster.png,0.9533,0.1138,0.0057
+Energy Protector,41274,module_resistanceElectric3,EnergyProtector.png,0.9789,0.0843,0.001
+Energy Storage Unit,41261,module_energy14,EnergyStorageUnit.png,0.973,0.0626,0.0
+Evac Spark,41061,rocketLauncher29C3,EvacSpark.png,0.9788,0.0555,0.0116
+Explosive Retreat,40621,rocketLauncher29C1,ExplosiveRetreat.png,0.9708,0.0581,0.0116
+Face Shocker,41197,droneHighDamage3E,FaceShocker.png,0.9561,0.0465,0.0074
+Falcon,40269,topMegaSniper1E,Falcon.png,0.9428,0.0529,0.002
+FireFly,40797,droneRanged2E,FireFly.png,0.9433,0.0719,0.0047
+Flame Battery Armor,40469,torso95E,FlamingBatteryArmor.png,0.9738,0.0447,0.0002
+Flame Spear,40805,droneRangedB2E,FlameSpear.png,0.9608,0.0755,0.017
+FlameWave,40781,dronePush2E,FlameWave.png,0.9566,0.0544,0.0034
+Flaminator,40605,sideEnergyHeatBlaster2E,Flaminator.png,0.9887,0.0557,0.0099
+Flaming Grappling Hook,40813,harpoon6C,FlamingGrapplingHook.png,0.8222,0.1278,0.0069
+Flaming Hammer,40509,sideHammer2E,FlamingHammer.png,0.9745,0.041,0.006
+Flaming Scope,40709,topMegaSniper2E,FlamingScope.png,0.9428,0.05,0.002
+Fractured Cyber Armor,41685,torso98E,FracturedCyberArmor.png,0.9847,0.0303,0.0016
+Fractured Heat Armor,40461,torso91E,FracturedHeatArmor.png,0.9663,0.0701,0.0059
+Frantic Brute,40277,cannon7C2,FranticBrute.png,0.9732,0.0464,0.005
+Frantic Flame,40733,cannon7C,FranticFlame.png,0.9743,0.0444,0.005
+Frantic Lightning,41141,cannon7C3,FranticLightning.png,0.9743,0.0475,0.005
+Fructured Basalt Annihilator,41629,sideSuperBackfireResBreaker2E,FracturedBasaltAnnihilator.png,0.9482,0.0828,0.0102
+Fructured Basalt Dissolver,41653,sideBackfireResBreaker2E,FracturedBasaltDissolver.png,0.948,0.0693,0.0222
+Grave Diggers,40077,leg76E,GraveDiggers.png,0.9709,0.0651,0.0172
+Greedy,40309,superDroneTypeDamage1E,Greedy.png,0.9565,0.0538,0.005
+Grim Cobra,41093,topGrenadeLauncher3E,GrimCobra.png,0.9604,0.0544,0.0122
+GrimReaper,40877,torso70E,GrimReaper.png,0.96,0.0413,0.0068
+Half Burnt Scope,41349,sideMegaBlaster2E,HalfBurntScope.png,0.9625,0.0529,0.0312
+Hardened Platinum Vest,41285,torso87E2,HardenedPlatinumVest.png,0.9631,0.0498,0.0113
+Heat Bomb,40581,sideHeatBomb2E,HeatBomb.png,0.9603,0.0527,0.0016
+Heat Engine,40821,module_heat5,HeatEngine.png,0.9574,0.0867,0.0057
+Heat Protector,40850,module_resistanceExplosive3,HeatProtector.png,0.9807,0.0833,0.0121
+Heat Storage Unit,40837,module_heat14,HeatStorageUnit.png,0.9783,0.0602,0.0032
+HeatPoint,40789,droneHighDamage2E,HeatPoint.png,0.9633,0.042,0.007
+HeronMark,40517,sideSuperSword2E,HeronMark.png,0.8594,0.0903,0.0201
+Hollow Cyber Armor,41701,torso97E,HollowCyberArmor.png,0.9847,0.0309,0.0016
+Hollow Spectral Armor,40037,torso90E,HollowSpectralArmor.png,0.9634,0.0689,0.0056
+Hot Flash,41045,sideEnergyHeatBlaster3E,HotFlash.png,0.9891,0.054,0.0099
+Hurlbat,40301,droneCapacityDamage1E,HurlBat.png,0.9255,0.0718,0.0158
+Hybrid Energy Cannon,41053,sideEnergyHeatBlasterB3E,HybridEnergyCannon.png,0.9494,0.0546,0.0129
+Hybrid Heat Cannon,40613,sideEnergyHeatBlasterB2E,HybridHeatCannon.png,0.9547,0.0772,0.0048
+Hysteria,41101,topBeam3E,Hysteria.png,0.9513,0.0434,0.0018
+Interceptor,40013,torso62E,Interceptor.png,0.9726,0.0423,0.0122
+Iron Boots,40061,leg61E,IronBoots.png,0.9377,0.07,0.0176
+Iron Frenzy,40685,topSuperLaser2E,IronFrenzy.png,0.983,0.0555,0.0014
+Iron Plating,40370,module_HP3,IronPlating.png,0.9798,0.0379,0.0015
+Last Resort Vulcan,41373,sideVulcanB1E,LastResortVulcan.png,0.9402,0.0745,0.02
+Last words,41013,sideGrenadeLauncher3E,LastWords.png,0.9653,0.0513,0.0069
+Lazy Falcon,41341,sideMegaBlaster1E,LazyFalcon.png,0.9619,0.0529,0.0312
+Lightning Cutter,41549,sideGrinder3E,LightningCutter.png,0.8611,0.1109,0.002
+Lightning Platinum Vest,40885,torso87E,LightningPlatinumVest.png,0.9649,0.047,0.0065
+Lightning Recoiler,41069,pushSelfShotgun3E,LightningRecoiler.png,0.9424,0.0638,0.0314
+Lightning Scope,41133,topMegaSniper3E,LightningScope.png,0.9428,0.0512,0.002
+Lightning Supporters,40917,leg73E,LightningSupporters.png,0.9668,0.0404,0.0059
+Magma Blast,40557,sideRPG2E,MagmaBlast.png,0.9822,0.0439,0.0048
+Magma Recoiler,40629,pushSelfShotgun2E,MagmaRecoiler.png,0.9806,0.0535,0.01
+Malfunctioning Blaster,41365,sideBeamCannon1E,MalfunctioningBlaster.png,0.9027,0.0669,0.0139
+Malice Beam,41029,laser32C,MaliceBeam.png,0.9884,0.0572,0.0065
+Massive Lava Feet,41565,leg81E,MassiveLavaFeet.png,0.9779,0.0446,0.0061
+Massive Shocker Feet,41573,leg82E,MassiveShockerFeet.png,0.9779,0.0455,0.0061
+Massive Stone Feet,41557,leg80E,MassiveStoneFeet.png,0.9779,0.0452,0.0061
+Maximum Protector,40397,module_resistanceAll5,MaximumProtector.png,0.9802,0.0779,0.0155
+Mercy,40125,sideSuperShotgun1E,Mercy.png,0.9371,0.0736,0.0332
+Mighty Cannon,40261,blaster19B,MightyCannon.png,0.9097,0.0715,0.0231
+Mighty Protector,40381,module_resistancePhysical5,MightyProtector.png,0.9752,0.0935,0.0065
+Misguided Rocket Battery,41477,rocketLauncher17C,MisguidedRocketBattery.png,0.969,0.0452,0.0007
+Molten Platinum Vest,40445,torso86E,MoltenPlatinumVest.png,0.9623,0.0469,0.0065
+Mortalbullet,41005,sideRifle3E,MortalBullet.png,0.9259,0.072,0.01
+Murmur,40773,droneRegenDamage2E,Murmur.png,0.9566,0.0648,0.0012
+Naga,40869,torso78E,Naga.png,0.9749,0.0384,0.0012
+Nemo,40757,droneCapacityDamage2E,Nemo.png,0.9255,0.0618,0.0158
+Night Eagle,40229,topGrenadeLauncher1E,NightEagle.png,0.9604,0.0508,0.0122
+Nightfall,40157,sideVulcan1E,NightFall.png,0.9853,0.0648,0.0025
+Nightmare,40413,torso61E,Nightmare.png,0.9728,0.0417,0.0122
+Obsolete Energy Cannon,41493,cannon11B3,ObsoleteEnergyCannon.png,0.9922,0.0526,0.0078
+Overcharged Rocket Battery,41501,rocketLauncher16C,OverchargedRocketBattery.png,0.987,0.0449,0.0074
+Overcooking Oven,40653,flameThrower8B,OvercookingOven.png,0.9754,0.0517,0.0067
+Overheated Heat Bomb,41669,topHeatBombE,OverheatedHeatBomb.png,0.9749,0.0545,0.006
+Overload Preventor,41541,module_superEnergyHeatReg5,OverloadPreventor.png,0.9728,0.0792,0.0002
+Overloaded EMP,41677,topEMPE,OverloadedEMP.png,0.9688,0.0576,0.006
+Party Crasher,41149,sideDistanceCloser3E,PartyCrasher.png,0.9493,0.0861,0.0223
+Perimeter Protector,40213,laser48C,PerimeterProtector.png,0.9087,0.0755,0.0222
+Physical Protector,40386,module_resistancePhysical3,PhysicalProtector.png,0.9859,0.0763,0.0002
+Piercing Fox,41077,sideLongRangeShotgun3E,PiercingFox.png,0.9283,0.0671,0.0151
+Plasma Fortress,41597,module_resistanceExplosiveHP5,PlasmaFortress.png,0.9696,0.0857,0.0075
+Platinum Fortress,41605,module_resistancePhysicalHP5,PlatinumFortress.png,0.981,0.0724,0.0076
+Platinum Grappling Hook,40357,harpoon6C,PlatinumGrapplingHook.png,0.8065,0.1479,0.0033
+Platinum Plating,40365,module_HP5,PlatinumPlating.png,0.9881,0.048,0.0084
+Purifier,40149,sideRifle1E,Purifier.png,0.9491,0.0478,0.0198
+Quad Core Booster,41581,module_superEnergyHeatCapReg5,QuadCoreBooster.png,0.977,0.061,0.0095
+Rail Gun,41213,droneRangedB3E,RailGun.png,0.9549,0.0844,0.017
+Reckless Beam,40245,topBeam1E,RecklessBeam.png,0.9513,0.0436,0.0018
+Reckoning,40541,sideSuperShotgun2E,Reckoning.png,0.9371,0.0738,0.0332
+Recoil Stompers,40925,leg79E,RecoilStompers.png,0.94,0.0637,0.0149
+Red Rain,40725,topDiagonalRocketLauncherB2E,RedRain.png,0.9675,0.0476,0.0006
+Rock Polisher,41509,sideGrinder1E,RockPolisher.png,0.8629,0.1142,0.002
+Rock Recoiler,40189,pushSelfShotgun1E,RockRecoiler.png,0.9801,0.0549,0.01
+Rolling Beasts,40069,wheels69E,RollingBeasts.png,0.985,0.0472,0.0068
+Rusty Cyber Armor,41693,torso99E,RustyCyberArmor.png,0.9881,0.0308,0.0016
+Rusty Energy Armor,40981,torso89E,RustyEnergyArmor.png,0.9648,0.0638,0.0065
+Rusty Heat Blaster,41357,sideBeamCannon2E,RustyHeatBlaster.png,0.9027,0.0646,0.0139
+Sabretooth,40453,torso88,Sabretooth.png,0.9774,0.0324,0.0052
+Sacrifice Cannon,40205,cannon8C2,SacrificeCannon.png,0.9796,0.0431,0.0123
+Savagery,40701,topBeam2E,Savagery.png,0.9513,0.0458,0.0018
+Savior Resistance,40402,module_resistanceAll3,SaviorResistance.png,0.9805,0.0936,0.0008
+Scorching Feet,40477,leg60E,ScorchingFeet.png,0.9359,0.0697,0.0176
+Scrapped Energy Blaster,41429,sideBeamCannon3E,ScrappedEnergyBlaster.png,0.9019,0.0632,0.0139
+Selfish Guardian,41309,droneDamageSelfB1E,SelfishGuardian.png,0.9662,0.0494,0.0073
+Selfish Protector,41317,droneDamageSelf1E,SelfishProtector.png,0.9815,0.0578,0.003
+SeraphBlade,40109,sideSuperSword1E,SeraphBlade.png,0.9661,0.0499,0.0106
+Shadow Wolf,40637,sideLongRangeShotgun2E,ShadowWolf.png,0.9283,0.067,0.0151
+Shocking Grappling Hook,41237,harpoon6D,ShockingGrapplingHook.png,0.9565,0.0653,0.0007
+Shockwave,41189,dronePush3E,Shockwave.png,0.9566,0.054,0.0034
+Sith,40861,torso60E,Sith.png,0.9726,0.042,0.0122
+Snack,41157,superDroneBasic3E,Snack.png,0.9355,0.0585,0.0096
+Solar Torch,40341,droneRangedB1E,SolarTorch.png,0.9549,0.0839,0.017
+Sorrow,40565,sideRifle2E,Sorrow.png,0.9437,0.0536,0.0198
+Space Invader,40741,sideDistanceCloser2E,SpaceInvader.png,0.9401,0.0874,0.0231
+Sparked Runners,40909,wheels66E,SparkedRunners.png,0.9918,0.0325,0.0049
+Spartan Carnage,40237,topSuperMachineGun1E,SpartanCarnage.png,0.9443,0.1143,0.012
+Spinefall,41117,blaster18B,SpineFall.png,0.9086,0.0667,0.0231
+StormWeaver,40933,sideAxe3E,StormWeaver.png,0.9665,0.0397,0.0069
+SuperCharge Protector,41269,module_resistanceElectric5,SuperChargeProtector.png,0.9797,0.06,0.0042
+Superb Charge Engine,41469,chargeHighDamage1E,SuperbChargeEngine.png,0.9613,0.0751,0.0077
+Supreme Cannon,40661,topSuperRocketLauncher2E,SupremeCannon.png,0.944,0.0608,0.007
+Sweetie,40181,sideBulletSprayer1E,Sweetie.png,0.9459,0.083,0.0028
+Swoop,40765,superDroneTypeDamage2E,Swoop.png,0.9565,0.0544,0.005
+Terror cry,40173,sideGrenadeLauncher1E,TerrorCry.png,0.9805,0.057,0.0101
+TerrorBlade,40501,sideAxe2E,TerrorBlade.png,0.9665,0.0398,0.0069
+The Claw,40085,leg77E,TheClaw.png,0.9805,0.0418,0.0035
+Tonto,40333,droneRanged1E,Tonto.png,0.9471,0.07,0.0047
+Torment,41165,droneCapacityDamage3E,Torment.png,0.9255,0.066,0.0158
+UltraHot Protector,40845,module_resistanceExplosive5,UltrahotProtector.png,0.9768,0.0837,0.0057
+Ultrabright,41037,sideLaser3E,UltraBright.png,0.9589,0.0738,0.0056
+Unreliable Guardian,41293,droneDamageSelfB3E,UnreliableGuardian.png,0.9662,0.0496,0.0073
+Unreliable Protector,41333,droneDamageSelf3E,UnreliableProtector.png,0.9815,0.058,0.003
+Unrepaired Laser Cannon,41445,cannon11C3,UnrepairedLaserCannon.png,0.9878,0.0583,0.0017
+Unstable Power Cell,41085,flameThrower8B2,UnstablePowerCell.png,0.9754,0.0522,0.0067
+Valiant Sniper,41109,topSniper3E,ValiantSniper.png,0.9303,0.0675,0.0016
+Vandal Rage,40669,topBlaster2E,VandalRage.png,0.9385,0.06,0.0299
+Viking Hammer,40941,sideHammer3E,VikingHammer.png,0.9745,0.0429,0.006
+Void,40293,superDroneBasic1E,Void.png,0.9355,0.0592,0.0096
+War Hammer,40101,sideHammer1E,WarHammer.png,0.9745,0.0441,0.006
+Windforge,41173,superDroneTypeDamage3E,WindForge.png,0.9565,0.0551,0.005
+Windigo,40429,torso83E,Windigo.png,0.9772,0.0482,0.005
+Zarkares,40437,torso84E,Zarkares.png,0.967,0.0418,0.0113

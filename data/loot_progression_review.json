@@ -36,7 +36,7 @@
               "p10": 18.52,
               "median": 24.07,
               "p90": 29.63,
-              "mean": 24.03
+              "mean": 24.04
             },
             "legendary_cards": {
               "p10": 0.0,
@@ -50,7 +50,7 @@
               "p90": 0.0,
               "mean": 0.04
             },
-            "legendary_s_percent": 1.03,
+            "legendary_s_percent": 1.12,
             "legendary_transformable_percent": 6.97,
             "six_slot_coverage_pct": {
               "torso": 100.0,
@@ -108,7 +108,7 @@
               }
             }
           },
-          "weighted_v2": {
+          "weighted_v3": {
             "cards": {
               "p10": 54.0,
               "median": 54.0,
@@ -116,10 +116,10 @@
               "mean": 54.0
             },
             "unique_variants": {
-              "p10": 37.0,
+              "p10": 38.0,
               "median": 41.0,
               "p90": 44.0,
-              "mean": 40.78
+              "mean": 40.8
             },
             "unique_chains": {
               "p10": 32.0,
@@ -130,14 +130,14 @@
             "duplicates_pct": {
               "p10": 18.52,
               "median": 24.07,
-              "p90": 31.48,
-              "mean": 24.48
+              "p90": 29.63,
+              "mean": 24.45
             },
             "legendary_cards": {
               "p10": 0.0,
               "median": 0.0,
               "p90": 0.0,
-              "mean": 0.07
+              "mean": 0.08
             },
             "natural_legendary_transformable_cards": {
               "p10": 0.0,
@@ -146,31 +146,31 @@
               "mean": 0.03
             },
             "legendary_s_percent": 0.73,
-            "legendary_transformable_percent": 6.5,
+            "legendary_transformable_percent": 6.72,
             "six_slot_coverage_pct": {
-              "torso": 99.98,
-              "legs": 99.95,
+              "torso": 100.0,
+              "legs": 99.98,
               "side": 100.0,
-              "top": 99.3,
-              "drone": 99.55,
+              "top": 99.37,
+              "drone": 99.65,
               "module": 100.0
             },
             "same_type_six_slot_weight_fit_pct": [
-              70.12,
-              73.02,
-              31.42
+              72.33,
+              74.57,
+              30.85
             ],
-            "any_same_type_weight_fit_pct": 94.9,
-            "all_three_weight_fit_pct": 15.27,
+            "any_same_type_weight_fit_pct": 95.62,
+            "all_three_weight_fit_pct": 16.5,
             "module_endpoint_role_coverage_pct": {
-              "hp": 68.07,
-              "energy_cap": 68.28,
-              "heat_cap": 67.7,
-              "energy_regen": 63.62,
-              "heat_cooling": 64.7,
-              "physical_resist": 46.0,
-              "explosive_resist": 47.33,
-              "electric_resist": 47.82
+              "hp": 68.72,
+              "energy_cap": 69.78,
+              "heat_cap": 67.47,
+              "energy_regen": 63.23,
+              "heat_cooling": 64.43,
+              "physical_resist": 45.92,
+              "explosive_resist": 47.08,
+              "electric_resist": 48.03
             },
             "named_module_inventory_pct": {
               "Platinum Plating": {
@@ -216,7 +216,7 @@
               "p10": 93.0,
               "median": 98.0,
               "p90": 103.0,
-              "mean": 97.78
+              "mean": 97.77
             },
             "unique_chains": {
               "p10": 65.0,
@@ -242,7 +242,7 @@
               "p90": 2.0,
               "mean": 0.57
             },
-            "legendary_s_percent": 15.05,
+            "legendary_s_percent": 15.27,
             "legendary_transformable_percent": 64.02,
             "six_slot_coverage_pct": {
               "torso": 100.0,
@@ -300,7 +300,7 @@
               }
             }
           },
-          "weighted_v2": {
+          "weighted_v3": {
             "cards": {
               "p10": 235.0,
               "median": 235.0,
@@ -311,13 +311,13 @@
               "p10": 92.0,
               "median": 97.0,
               "p90": 102.0,
-              "mean": 97.03
+              "mean": 97.04
             },
             "unique_chains": {
               "p10": 64.0,
               "median": 68.0,
               "p90": 72.0,
-              "mean": 68.19
+              "mean": 68.2
             },
             "duplicates_pct": {
               "p10": 56.6,
@@ -329,16 +329,16 @@
               "p10": 0.0,
               "median": 1.0,
               "p90": 2.0,
-              "mean": 1.06
+              "mean": 1.07
             },
             "natural_legendary_transformable_cards": {
               "p10": 0.0,
               "median": 0.0,
               "p90": 1.0,
-              "mean": 0.47
+              "mean": 0.48
             },
-            "legendary_s_percent": 10.55,
-            "legendary_transformable_percent": 63.07,
+            "legendary_s_percent": 10.53,
+            "legendary_transformable_percent": 63.45,
             "six_slot_coverage_pct": {
               "torso": 100.0,
               "legs": 100.0,
@@ -348,49 +348,49 @@
               "module": 100.0
             },
             "same_type_six_slot_weight_fit_pct": [
-              99.93,
-              99.9,
-              89.37
+              99.92,
+              99.92,
+              88.05
             ],
             "any_same_type_weight_fit_pct": 100.0,
-            "all_three_weight_fit_pct": 89.22,
+            "all_three_weight_fit_pct": 87.92,
             "module_endpoint_role_coverage_pct": {
-              "hp": 99.18,
-              "energy_cap": 99.32,
-              "heat_cap": 99.32,
-              "energy_regen": 98.72,
-              "heat_cooling": 98.9,
-              "physical_resist": 93.35,
-              "explosive_resist": 94.0,
-              "electric_resist": 93.98
+              "hp": 99.32,
+              "energy_cap": 99.38,
+              "heat_cap": 99.42,
+              "energy_regen": 98.6,
+              "heat_cooling": 99.07,
+              "physical_resist": 93.37,
+              "explosive_resist": 93.9,
+              "electric_resist": 94.22
             },
             "named_module_inventory_pct": {
               "Platinum Plating": {
-                "one_plus_pct": 0.47,
-                "two_plus_pct": 0.0
-              },
-              "Quad Core Booster": {
-                "one_plus_pct": 0.57,
-                "two_plus_pct": 0.0
-              },
-              "Overload Preventor": {
-                "one_plus_pct": 0.4,
-                "two_plus_pct": 0.0
-              },
-              "Combined Engine Unit": {
-                "one_plus_pct": 0.57,
-                "two_plus_pct": 0.0
-              },
-              "Platinum Fortress": {
-                "one_plus_pct": 0.62,
-                "two_plus_pct": 0.0
-              },
-              "Plasma Fortress": {
                 "one_plus_pct": 0.42,
                 "two_plus_pct": 0.0
               },
+              "Quad Core Booster": {
+                "one_plus_pct": 0.53,
+                "two_plus_pct": 0.0
+              },
+              "Overload Preventor": {
+                "one_plus_pct": 0.45,
+                "two_plus_pct": 0.0
+              },
+              "Combined Engine Unit": {
+                "one_plus_pct": 0.53,
+                "two_plus_pct": 0.0
+              },
+              "Platinum Fortress": {
+                "one_plus_pct": 0.42,
+                "two_plus_pct": 0.0
+              },
+              "Plasma Fortress": {
+                "one_plus_pct": 0.48,
+                "two_plus_pct": 0.0
+              },
               "Energy Fortress": {
-                "one_plus_pct": 0.52,
+                "one_plus_pct": 0.43,
                 "two_plus_pct": 0.0
               }
             }
@@ -414,7 +414,7 @@
               "p10": 87.0,
               "median": 91.0,
               "p90": 95.0,
-              "mean": 90.99
+              "mean": 90.98
             },
             "duplicates_pct": {
               "p10": 79.58,
@@ -434,7 +434,7 @@
               "p90": 4.0,
               "mean": 2.08
             },
-            "legendary_s_percent": 44.82,
+            "legendary_s_percent": 44.98,
             "legendary_transformable_percent": 97.88,
             "six_slot_coverage_pct": {
               "torso": 100.0,
@@ -492,7 +492,7 @@
               }
             }
           },
-          "weighted_v2": {
+          "weighted_v3": {
             "cards": {
               "p10": 710.0,
               "median": 710.0,
@@ -500,37 +500,37 @@
               "mean": 710.0
             },
             "unique_variants": {
-              "p10": 135.0,
+              "p10": 136.0,
               "median": 140.0,
               "p90": 144.0,
-              "mean": 139.86
+              "mean": 139.89
             },
             "unique_chains": {
               "p10": 86.0,
               "median": 90.0,
               "p90": 94.0,
-              "mean": 90.14
+              "mean": 90.19
             },
             "duplicates_pct": {
               "p10": 79.72,
               "median": 80.28,
-              "p90": 80.99,
+              "p90": 80.85,
               "mean": 80.3
             },
             "legendary_cards": {
               "p10": 2.0,
               "median": 4.0,
               "p90": 6.0,
-              "mean": 3.91
+              "mean": 3.95
             },
             "natural_legendary_transformable_cards": {
               "p10": 0.0,
               "median": 2.0,
               "p90": 3.0,
-              "mean": 1.73
+              "mean": 1.74
             },
-            "legendary_s_percent": 31.85,
-            "legendary_transformable_percent": 97.72,
+            "legendary_s_percent": 33.57,
+            "legendary_transformable_percent": 97.75,
             "six_slot_coverage_pct": {
               "torso": 100.0,
               "legs": 100.0,
@@ -552,38 +552,38 @@
               "heat_cap": 100.0,
               "energy_regen": 100.0,
               "heat_cooling": 100.0,
-              "physical_resist": 99.95,
+              "physical_resist": 100.0,
               "explosive_resist": 100.0,
               "electric_resist": 100.0
             },
             "named_module_inventory_pct": {
               "Platinum Plating": {
-                "one_plus_pct": 1.62,
-                "two_plus_pct": 0.03
+                "one_plus_pct": 1.53,
+                "two_plus_pct": 0.02
               },
               "Quad Core Booster": {
-                "one_plus_pct": 1.7,
+                "one_plus_pct": 1.52,
                 "two_plus_pct": 0.0
               },
               "Overload Preventor": {
                 "one_plus_pct": 1.6,
-                "two_plus_pct": 0.02
+                "two_plus_pct": 0.0
               },
               "Combined Engine Unit": {
-                "one_plus_pct": 1.9,
-                "two_plus_pct": 0.02
-              },
-              "Platinum Fortress": {
                 "one_plus_pct": 2.05,
                 "two_plus_pct": 0.0
               },
-              "Plasma Fortress": {
-                "one_plus_pct": 1.63,
+              "Platinum Fortress": {
+                "one_plus_pct": 1.92,
                 "two_plus_pct": 0.0
               },
+              "Plasma Fortress": {
+                "one_plus_pct": 1.82,
+                "two_plus_pct": 0.03
+              },
               "Energy Fortress": {
-                "one_plus_pct": 1.87,
-                "two_plus_pct": 0.0
+                "one_plus_pct": 1.92,
+                "two_plus_pct": 0.02
               }
             }
           }
@@ -639,7 +639,7 @@
               "p90": 0.0,
               "mean": 0.1
             },
-            "legendary_s_percent": 2.62,
+            "legendary_s_percent": 2.75,
             "legendary_transformable_percent": 15.82,
             "six_slot_coverage_pct": {
               "torso": 100.0,
@@ -697,7 +697,7 @@
               }
             }
           },
-          "weighted_v2": {
+          "weighted_v3": {
             "cards": {
               "p10": 126.0,
               "median": 126.0,
@@ -708,19 +708,19 @@
               "p10": 65.0,
               "median": 70.0,
               "p90": 74.0,
-              "mean": 69.62
+              "mean": 69.6
             },
             "unique_chains": {
               "p10": 50.0,
               "median": 54.0,
               "p90": 58.0,
-              "mean": 53.71
+              "mean": 53.69
             },
             "duplicates_pct": {
               "p10": 41.27,
               "median": 44.44,
               "p90": 48.41,
-              "mean": 44.75
+              "mean": 44.76
             },
             "legendary_cards": {
               "p10": 0.0,
@@ -734,8 +734,8 @@
               "p90": 0.0,
               "mean": 0.08
             },
-            "legendary_s_percent": 1.73,
-            "legendary_transformable_percent": 14.88,
+            "legendary_s_percent": 2.07,
+            "legendary_transformable_percent": 14.93,
             "six_slot_coverage_pct": {
               "torso": 100.0,
               "legs": 100.0,
@@ -745,25 +745,25 @@
               "module": 100.0
             },
             "same_type_six_slot_weight_fit_pct": [
-              97.43,
-              97.67,
-              64.67
+              97.37,
+              98.03,
+              63.88
             ],
-            "any_same_type_weight_fit_pct": 100.0,
-            "all_three_weight_fit_pct": 61.42,
+            "any_same_type_weight_fit_pct": 99.98,
+            "all_three_weight_fit_pct": 60.83,
             "module_endpoint_role_coverage_pct": {
-              "hp": 92.73,
-              "energy_cap": 93.1,
-              "heat_cap": 92.87,
-              "energy_regen": 91.17,
-              "heat_cooling": 91.47,
-              "physical_resist": 74.4,
-              "explosive_resist": 76.48,
-              "electric_resist": 76.0
+              "hp": 92.97,
+              "energy_cap": 93.67,
+              "heat_cap": 92.33,
+              "energy_regen": 91.28,
+              "heat_cooling": 91.77,
+              "physical_resist": 74.13,
+              "explosive_resist": 75.85,
+              "electric_resist": 76.07
             },
             "named_module_inventory_pct": {
               "Platinum Plating": {
-                "one_plus_pct": 0.07,
+                "one_plus_pct": 0.1,
                 "two_plus_pct": 0.0
               },
               "Quad Core Booster": {
@@ -775,7 +775,7 @@
                 "two_plus_pct": 0.0
               },
               "Combined Engine Unit": {
-                "one_plus_pct": 0.12,
+                "one_plus_pct": 0.1,
                 "two_plus_pct": 0.0
               },
               "Platinum Fortress": {
@@ -783,11 +783,11 @@
                 "two_plus_pct": 0.0
               },
               "Plasma Fortress": {
-                "one_plus_pct": 0.13,
+                "one_plus_pct": 0.12,
                 "two_plus_pct": 0.0
               },
               "Energy Fortress": {
-                "one_plus_pct": 0.17,
+                "one_plus_pct": 0.18,
                 "two_plus_pct": 0.0
               }
             }
@@ -831,7 +831,7 @@
               "p90": 3.0,
               "mean": 1.67
             },
-            "legendary_s_percent": 38.3,
+            "legendary_s_percent": 37.67,
             "legendary_transformable_percent": 95.05,
             "six_slot_coverage_pct": {
               "torso": 100.0,
@@ -889,7 +889,7 @@
               }
             }
           },
-          "weighted_v2": {
+          "weighted_v3": {
             "cards": {
               "p10": 557.0,
               "median": 557.0,
@@ -898,36 +898,36 @@
             },
             "unique_variants": {
               "p10": 128.0,
-              "median": 133.0,
+              "median": 132.0,
               "p90": 137.0,
-              "mean": 132.68
+              "mean": 132.58
             },
             "unique_chains": {
-              "p10": 83.0,
+              "p10": 82.0,
               "median": 87.0,
               "p90": 91.0,
-              "mean": 86.55
+              "mean": 86.52
             },
             "duplicates_pct": {
               "p10": 75.4,
-              "median": 76.12,
+              "median": 76.3,
               "p90": 77.02,
-              "mean": 76.18
+              "mean": 76.2
             },
             "legendary_cards": {
               "p10": 1.0,
               "median": 3.0,
               "p90": 5.0,
-              "mean": 3.13
+              "mean": 3.12
             },
             "natural_legendary_transformable_cards": {
               "p10": 0.0,
               "median": 1.0,
               "p90": 3.0,
-              "mean": 1.38
+              "mean": 1.39
             },
-            "legendary_s_percent": 26.92,
-            "legendary_transformable_percent": 94.82,
+            "legendary_s_percent": 27.93,
+            "legendary_transformable_percent": 94.87,
             "six_slot_coverage_pct": {
               "torso": 100.0,
               "legs": 100.0,
@@ -939,47 +939,47 @@
             "same_type_six_slot_weight_fit_pct": [
               100.0,
               100.0,
-              99.33
+              99.43
             ],
             "any_same_type_weight_fit_pct": 100.0,
-            "all_three_weight_fit_pct": 99.33,
+            "all_three_weight_fit_pct": 99.43,
             "module_endpoint_role_coverage_pct": {
               "hp": 100.0,
               "energy_cap": 100.0,
               "heat_cap": 100.0,
               "energy_regen": 100.0,
               "heat_cooling": 100.0,
-              "physical_resist": 99.72,
-              "explosive_resist": 99.92,
-              "electric_resist": 99.82
+              "physical_resist": 99.83,
+              "explosive_resist": 99.78,
+              "electric_resist": 99.88
             },
             "named_module_inventory_pct": {
               "Platinum Plating": {
-                "one_plus_pct": 1.28,
+                "one_plus_pct": 1.3,
                 "two_plus_pct": 0.0
               },
               "Quad Core Booster": {
-                "one_plus_pct": 1.23,
+                "one_plus_pct": 1.25,
                 "two_plus_pct": 0.0
               },
               "Overload Preventor": {
-                "one_plus_pct": 1.28,
-                "two_plus_pct": 0.0
+                "one_plus_pct": 1.07,
+                "two_plus_pct": 0.02
               },
               "Combined Engine Unit": {
-                "one_plus_pct": 1.57,
+                "one_plus_pct": 1.55,
                 "two_plus_pct": 0.02
               },
               "Platinum Fortress": {
-                "one_plus_pct": 1.4,
-                "two_plus_pct": 0.02
+                "one_plus_pct": 1.32,
+                "two_plus_pct": 0.0
               },
               "Plasma Fortress": {
-                "one_plus_pct": 1.6,
-                "two_plus_pct": 0.02
+                "one_plus_pct": 1.38,
+                "two_plus_pct": 0.03
               },
               "Energy Fortress": {
-                "one_plus_pct": 1.4,
+                "one_plus_pct": 1.35,
                 "two_plus_pct": 0.0
               }
             }
@@ -1081,7 +1081,7 @@
               }
             }
           },
-          "weighted_v2": {
+          "weighted_v3": {
             "cards": {
               "p10": 1671.0,
               "median": 1671.0,
@@ -1096,9 +1096,9 @@
             },
             "unique_chains": {
               "p10": 107.0,
-              "median": 112.0,
+              "median": 113.0,
               "p90": 118.0,
-              "mean": 112.49
+              "mean": 112.53
             },
             "duplicates_pct": {
               "p10": 88.87,
@@ -1110,16 +1110,16 @@
               "p10": 6.0,
               "median": 9.0,
               "p90": 13.0,
-              "mean": 9.34
+              "mean": 9.33
             },
             "natural_legendary_transformable_cards": {
               "p10": 2.0,
               "median": 4.0,
               "p90": 7.0,
-              "mean": 4.12
+              "mean": 4.11
             },
-            "legendary_s_percent": 60.23,
-            "legendary_transformable_percent": 99.98,
+            "legendary_s_percent": 61.95,
+            "legendary_transformable_percent": 100.0,
             "six_slot_coverage_pct": {
               "torso": 100.0,
               "legs": 100.0,
@@ -1147,32 +1147,32 @@
             },
             "named_module_inventory_pct": {
               "Platinum Plating": {
-                "one_plus_pct": 3.48,
-                "two_plus_pct": 0.07
+                "one_plus_pct": 3.83,
+                "two_plus_pct": 0.05
               },
               "Quad Core Booster": {
-                "one_plus_pct": 3.88,
-                "two_plus_pct": 0.07
+                "one_plus_pct": 4.02,
+                "two_plus_pct": 0.05
               },
               "Overload Preventor": {
-                "one_plus_pct": 3.58,
-                "two_plus_pct": 0.02
+                "one_plus_pct": 3.42,
+                "two_plus_pct": 0.07
               },
               "Combined Engine Unit": {
-                "one_plus_pct": 4.6,
-                "two_plus_pct": 0.13
-              },
-              "Platinum Fortress": {
-                "one_plus_pct": 4.23,
-                "two_plus_pct": 0.12
-              },
-              "Plasma Fortress": {
-                "one_plus_pct": 4.42,
+                "one_plus_pct": 4.33,
                 "two_plus_pct": 0.1
               },
+              "Platinum Fortress": {
+                "one_plus_pct": 4.18,
+                "two_plus_pct": 0.08
+              },
+              "Plasma Fortress": {
+                "one_plus_pct": 4.15,
+                "two_plus_pct": 0.12
+              },
               "Energy Fortress": {
-                "one_plus_pct": 4.25,
-                "two_plus_pct": 0.03
+                "one_plus_pct": 4.13,
+                "two_plus_pct": 0.08
               }
             }
           }
@@ -1228,7 +1228,7 @@
               "p90": 2.0,
               "mean": 0.76
             },
-            "legendary_s_percent": 20.15,
+            "legendary_s_percent": 20.4,
             "legendary_transformable_percent": 75.75,
             "six_slot_coverage_pct": {
               "torso": 100.0,
@@ -1286,7 +1286,7 @@
               }
             }
           },
-          "weighted_v2": {
+          "weighted_v3": {
             "cards": {
               "p10": 267.0,
               "median": 267.0,
@@ -1297,25 +1297,25 @@
               "p10": 97.0,
               "median": 102.0,
               "p90": 107.0,
-              "mean": 102.15
+              "mean": 102.21
             },
             "unique_chains": {
               "p10": 67.0,
               "median": 71.0,
-              "p90": 76.0,
-              "mean": 71.36
+              "p90": 75.0,
+              "mean": 71.43
             },
             "duplicates_pct": {
               "p10": 59.93,
               "median": 61.8,
               "p90": 63.67,
-              "mean": 61.74
+              "mean": 61.72
             },
             "legendary_cards": {
               "p10": 0.0,
               "median": 1.0,
               "p90": 3.0,
-              "mean": 1.45
+              "mean": 1.44
             },
             "natural_legendary_transformable_cards": {
               "p10": 0.0,
@@ -1323,8 +1323,8 @@
               "p90": 2.0,
               "mean": 0.64
             },
-            "legendary_s_percent": 14.03,
-            "legendary_transformable_percent": 74.35,
+            "legendary_s_percent": 14.3,
+            "legendary_transformable_percent": 74.12,
             "six_slot_coverage_pct": {
               "torso": 100.0,
               "legs": 100.0,
@@ -1334,49 +1334,49 @@
               "module": 100.0
             },
             "same_type_six_slot_weight_fit_pct": [
-              99.97,
               100.0,
-              90.15
+              99.93,
+              90.13
             ],
             "any_same_type_weight_fit_pct": 100.0,
-            "all_three_weight_fit_pct": 90.12,
+            "all_three_weight_fit_pct": 90.07,
             "module_endpoint_role_coverage_pct": {
-              "hp": 99.52,
-              "energy_cap": 99.85,
-              "heat_cap": 99.72,
-              "energy_regen": 99.3,
-              "heat_cooling": 99.57,
-              "physical_resist": 94.07,
-              "explosive_resist": 94.15,
-              "electric_resist": 94.82
+              "hp": 99.68,
+              "energy_cap": 99.7,
+              "heat_cap": 99.48,
+              "energy_regen": 99.37,
+              "heat_cooling": 99.33,
+              "physical_resist": 93.27,
+              "explosive_resist": 94.35,
+              "electric_resist": 94.12
             },
             "named_module_inventory_pct": {
               "Platinum Plating": {
-                "one_plus_pct": 0.58,
-                "two_plus_pct": 0.0
+                "one_plus_pct": 0.65,
+                "two_plus_pct": 0.02
               },
               "Quad Core Booster": {
-                "one_plus_pct": 0.57,
+                "one_plus_pct": 0.65,
                 "two_plus_pct": 0.0
               },
               "Overload Preventor": {
-                "one_plus_pct": 0.62,
+                "one_plus_pct": 0.52,
                 "two_plus_pct": 0.0
               },
               "Combined Engine Unit": {
                 "one_plus_pct": 0.67,
-                "two_plus_pct": 0.0
+                "two_plus_pct": 0.02
               },
               "Platinum Fortress": {
-                "one_plus_pct": 0.55,
+                "one_plus_pct": 0.63,
                 "two_plus_pct": 0.0
               },
               "Plasma Fortress": {
-                "one_plus_pct": 0.67,
+                "one_plus_pct": 0.6,
                 "two_plus_pct": 0.02
               },
               "Energy Fortress": {
-                "one_plus_pct": 0.8,
+                "one_plus_pct": 0.78,
                 "two_plus_pct": 0.0
               }
             }
@@ -1420,7 +1420,7 @@
               "p90": 7.0,
               "mean": 4.01
             },
-            "legendary_s_percent": 68.55,
+            "legendary_s_percent": 68.77,
             "legendary_transformable_percent": 99.95,
             "six_slot_coverage_pct": {
               "torso": 100.0,
@@ -1478,7 +1478,7 @@
               }
             }
           },
-          "weighted_v2": {
+          "weighted_v3": {
             "cards": {
               "p10": 1152.0,
               "median": 1152.0,
@@ -1486,37 +1486,37 @@
               "mean": 1152.0
             },
             "unique_variants": {
-              "p10": 165.0,
+              "p10": 164.0,
               "median": 170.0,
               "p90": 176.0,
-              "mean": 170.04
+              "mean": 170.14
             },
             "unique_chains": {
               "p10": 102.0,
               "median": 107.0,
               "p90": 112.0,
-              "mean": 106.87
+              "mean": 106.97
             },
             "duplicates_pct": {
               "p10": 84.72,
               "median": 85.24,
-              "p90": 85.68,
-              "mean": 85.24
+              "p90": 85.76,
+              "mean": 85.23
             },
             "legendary_cards": {
               "p10": 4.0,
               "median": 7.0,
               "p90": 11.0,
-              "mean": 7.43
+              "mean": 7.45
             },
             "natural_legendary_transformable_cards": {
               "p10": 1.0,
               "median": 3.0,
               "p90": 6.0,
-              "mean": 3.27
+              "mean": 3.28
             },
-            "legendary_s_percent": 54.3,
-            "legendary_transformable_percent": 99.93,
+            "legendary_s_percent": 55.07,
+            "legendary_transformable_percent": 99.97,
             "six_slot_coverage_pct": {
               "torso": 100.0,
               "legs": 100.0,
@@ -1544,32 +1544,32 @@
             },
             "named_module_inventory_pct": {
               "Platinum Plating": {
-                "one_plus_pct": 2.8,
-                "two_plus_pct": 0.02
+                "one_plus_pct": 3.18,
+                "two_plus_pct": 0.07
               },
               "Quad Core Booster": {
-                "one_plus_pct": 3.08,
+                "one_plus_pct": 3.13,
                 "two_plus_pct": 0.03
               },
               "Overload Preventor": {
-                "one_plus_pct": 3.23,
-                "two_plus_pct": 0.03
+                "one_plus_pct": 2.93,
+                "two_plus_pct": 0.02
               },
               "Combined Engine Unit": {
-                "one_plus_pct": 3.45,
-                "two_plus_pct": 0.05
+                "one_plus_pct": 3.48,
+                "two_plus_pct": 0.03
               },
               "Platinum Fortress": {
-                "one_plus_pct": 3.28,
-                "two_plus_pct": 0.03
+                "one_plus_pct": 3.53,
+                "two_plus_pct": 0.08
               },
               "Plasma Fortress": {
-                "one_plus_pct": 3.28,
-                "two_plus_pct": 0.05
+                "one_plus_pct": 3.35,
+                "two_plus_pct": 0.1
               },
               "Energy Fortress": {
-                "one_plus_pct": 3.38,
-                "two_plus_pct": 0.03
+                "one_plus_pct": 3.47,
+                "two_plus_pct": 0.1
               }
             }
           }
@@ -1612,7 +1612,7 @@
               "p90": 16.0,
               "mean": 12.04
             },
-            "legendary_s_percent": 96.73,
+            "legendary_s_percent": 96.93,
             "legendary_transformable_percent": 100.0,
             "six_slot_coverage_pct": {
               "torso": 100.0,
@@ -1670,7 +1670,7 @@
               }
             }
           },
-          "weighted_v2": {
+          "weighted_v3": {
             "cards": {
               "p10": 3456.0,
               "median": 3456.0,
@@ -1678,22 +1678,22 @@
               "mean": 3456.0
             },
             "unique_variants": {
-              "p10": 229.0,
-              "median": 236.0,
-              "p90": 243.0,
-              "mean": 236.45
+              "p10": 230.0,
+              "median": 237.0,
+              "p90": 244.0,
+              "mean": 236.63
             },
             "unique_chains": {
               "p10": 138.0,
               "median": 143.0,
               "p90": 149.0,
-              "mean": 143.04
+              "mean": 143.12
             },
             "duplicates_pct": {
-              "p10": 92.97,
-              "median": 93.17,
-              "p90": 93.37,
-              "mean": 93.16
+              "p10": 92.94,
+              "median": 93.14,
+              "p90": 93.34,
+              "mean": 93.15
             },
             "legendary_cards": {
               "p10": 17.0,
@@ -1705,9 +1705,9 @@
               "p10": 6.0,
               "median": 10.0,
               "p90": 14.0,
-              "mean": 9.87
+              "mean": 9.81
             },
-            "legendary_s_percent": 89.95,
+            "legendary_s_percent": 90.75,
             "legendary_transformable_percent": 100.0,
             "six_slot_coverage_pct": {
               "torso": 100.0,
@@ -1736,32 +1736,32 @@
             },
             "named_module_inventory_pct": {
               "Platinum Plating": {
-                "one_plus_pct": 8.62,
-                "two_plus_pct": 0.53
+                "one_plus_pct": 8.57,
+                "two_plus_pct": 0.37
               },
               "Quad Core Booster": {
-                "one_plus_pct": 8.77,
-                "two_plus_pct": 0.43
+                "one_plus_pct": 8.92,
+                "two_plus_pct": 0.42
               },
               "Overload Preventor": {
-                "one_plus_pct": 9.0,
-                "two_plus_pct": 0.42
+                "one_plus_pct": 8.13,
+                "two_plus_pct": 0.28
               },
               "Combined Engine Unit": {
-                "one_plus_pct": 10.27,
-                "two_plus_pct": 0.48
+                "one_plus_pct": 9.9,
+                "two_plus_pct": 0.45
               },
               "Platinum Fortress": {
-                "one_plus_pct": 10.0,
-                "two_plus_pct": 0.47
+                "one_plus_pct": 9.97,
+                "two_plus_pct": 0.35
               },
               "Plasma Fortress": {
-                "one_plus_pct": 9.88,
-                "two_plus_pct": 0.47
+                "one_plus_pct": 9.98,
+                "two_plus_pct": 0.57
               },
               "Energy Fortress": {
-                "one_plus_pct": 10.28,
-                "two_plus_pct": 0.42
+                "one_plus_pct": 9.87,
+                "two_plus_pct": 0.52
               }
             }
           }

@@ -1,0 +1,60 @@
+﻿name,stage,field,original_cache,community_pack,class
+Abomination,legendary,eneCost,12,19,stat
+Abomination,legendary,heaCost,28,44,stat
+Archimonde,mythical,health,833,883,stat
+Armor Annihilator,max_mythical,phyDmg,"[41, 55]","[39, 52]",stat
+Ash Creator,divine,eneCapDmg,48,44,stat
+Backstabbing Guardian,divine,expDmg,"[141, 258]","[144, 258]",stat
+BigDaddy,max_mythical,eleDmg,"[203, 265]","[202, 265]",stat
+Charged Walkers,divine,health,428,413,stat
+Clash,max_legendary,expDmg,"[70, 91]","[78, 100]",stat
+Corrupt Light,max_legendary,heaDmg,66,86,stat
+DawnBlaze,max_legendary,heaDmg,50,33,stat
+Devouring Paws,max_epic,expDmg,"[62, 95]","[71, 95]",stat
+Distance Controller,legendary,advance,0,6,stat
+Distance Generator,max_mythical,eneDmg,58,63,stat
+Dustmaker,divine,phyDmg,"[126, 225]","[126, 255]",stat
+EMP,divine,eneCost,404,393,stat
+Energy Battery Armor,mythical,health,803,8003,stat
+FireFly,max_epic,heaDmg,22,24,stat
+Flaming Hammer,legendary,eneCost,8,32,stat
+Flaming Hammer,legendary,heaCost,32,8,stat
+Frantic Flame,epic,eneCost,4,5,stat
+Fructured Basalt Dissolver,max_epic,heaDmg,24,35,stat
+Grave Diggers,mythical,phyDmg,"[155, 217]","[154, 217]",stat
+Grave Diggers,max_mythical,phyDmg,"[203, 285]","[223, 285]",stat
+Grave Diggers,divine,phyDmg,"[209, 293]","[167, 219]",stat
+Heat Bomb,divine,heaCost,404,393,stat
+HeatPoint,epic,expDmg,"[51, 64]","[161, 211]",stat
+HeatPoint,epic,heaDmg,16,48,stat
+HeatPoint,epic,heaCost,18,50,stat
+Hot Flash,max_rare,eleDmg,"[47, 68]","[47, 71]",stat
+Iron Boots,max_mythical,health,478,472,stat
+Lightning Platinum Vest,max_legendary,heaCap,140,141,stat
+Lightning Recoiler,epic,eleDmg,"[55, 107]","[57, 107]",stat
+Lightning Supporters,max_legendary,eleDmg,"[87, 130]","[97, 130]",stat
+Magma Recoiler,mythical,heaDmg,38,35,stat
+Malice Beam,max_mythical,eneDmg,137,133,stat
+Molten Platinum Vest,max_legendary,health,842,822,stat
+Nightfall,epic,uses,2,3,stat
+Recoil Stompers,divine,health,428,413,stat
+Recoil Stompers,divine,eleDmg,"[144, 222]","[140, 216]",stat
+Recoil Stompers,divine,eneDmg,39,38,stat
+Sacrifice Cannon,divine,phyDmg,"[214, 533]","[214, 520]",stat
+Scorching Feet,legendary,health,202,220,stat
+Scorching Feet,legendary,expDmg,"[73, 94]","[81, 104]",stat
+Selfish Protector,legendary,eneCost,10,16,stat
+Selfish Protector,legendary,heaCost,10,16,stat
+Sith,common,weight,321,312,stat
+Sith,divine,health,963,910,stat
+Sith,divine,eneCap,252,298,stat
+StormWeaver,max_legendary,eneDmg,79,78,stat
+Supreme Cannon,mythical,expDmg,"[156, 240]","[154, 240]",stat
+Supreme Cannon,mythical,heaDmg,54,64,stat
+Supreme Cannon,divine,expResDmg,12,11,stat
+The Claw,legendary,health,455,450,stat
+Unreliable Guardian,max_legendary,eneDmg,63,53,stat
+Unreliable Guardian,mythical,eneCost,69,50,stat
+Unreliable Protector,mythical,eneCost,50,69,stat
+Valiant Sniper,max_mythical,eneDmg,189,181,stat
+Windforge,max_legendary,eneDmg,54,44,stat

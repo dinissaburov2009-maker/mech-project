@@ -1,0 +1,80 @@
+{
+  "native_variants_expected": 878,
+  "native_icons_valid": 878,
+  "missing_ids": [],
+  "family_count": 274,
+  "community_icon_comparisons": 212,
+  "without_independent_image": 62,
+  "shared_element_art": [
+    {
+      "group": "harpoon1",
+      "tier": 1,
+      "names": [
+        "Iron Grappling Hook",
+        "Smoldering Grappling Hook",
+        "Electric Grappling Hook"
+      ],
+      "ids": [
+        15030,
+        15170,
+        15310
+      ],
+      "pixel_identical": true
+    },
+    {
+      "group": "harpoon1",
+      "tier": 2,
+      "names": [
+        "Iron Grappling Hook",
+        "Smoldering Grappling Hook",
+        "Electric Grappling Hook"
+      ],
+      "ids": [
+        15060,
+        15200,
+        15340
+      ],
+      "pixel_identical": true
+    },
+    {
+      "group": "harpoon3",
+      "tier": 3,
+      "names": [
+        "Platinum Grappling Hook",
+        "Flaming Grappling Hook"
+      ],
+      "ids": [
+        40355,
+        40811
+      ],
+      "pixel_identical": true
+    },
+    {
+      "group": "harpoon6C",
+      "tier": 4,
+      "names": [
+        "Platinum Grappling Hook",
+        "Flaming Grappling Hook"
+      ],
+      "ids": [
+        40356,
+        40812
+      ],
+      "pixel_identical": true
+    },
+    {
+      "group": "harpoon6C",
+      "tier": 10,
+      "names": [
+        "Platinum Grappling Hook",
+        "Flaming Grappling Hook"
+      ],
+      "ids": [
+        40357,
+        40813
+      ],
+      "pixel_identical": true
+    }
+  ],
+  "community_visual_metric_caveat": "Community art may be old, differently cropped, recolored, or design-edited. Low similarity is a review flag, not proof original renderer wrong."
+}

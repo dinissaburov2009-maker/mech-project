@@ -17,7 +17,7 @@ CATEGORY_PRIOR={'torso':.13,'leg':.12,'sideWeapon':.28,'topWeapon':.14,'drone':.
 # be suppressed too strongly. Legend power differentiation is deliberately
 # bounded: a desired meta part isn't made practically unobtainable.
 TIER_PRESSURE=(.22,.34,.52,.76)
-CONFIG={'version':2,'category_count_blend':.60,'premium_L_D_fraction':.44,
+CONFIG={'version':3,'category_count_blend':.60,'premium_L_D_fraction':.44,
         'pressure':TIER_PRESSURE,'min_weight':.58,'max_weight':1.48,
         'special_id6_epic_item':25656,'special_id6_epic_share':.03}
 # Public build guidance (2024–2026): bounded corrections for well-established
@@ -35,6 +35,10 @@ def role(item):
 
 def clamp(x,a,b):return max(a,min(b,x))
 
+def native_range(row, max_distance=9):
+ # Native rangeBase is exclusive. BMToolTip/BMScreenBattle compute minimum base+1, maximum base+addon.
+ return max(1,row['rangeBase']+1),min(max_distance,row['rangeBase']+row['rangeAddon'])
+
 def utility(row):
  """Role-specific proxy in stat-equivalent units, not a battle simulator.
  Uses all combat-bearing fields from the native serialized format; costs,
@@ -45,15 +49,15 @@ def utility(row):
  t=row['type'];hp=row['HPBase']+row['HPAddon'];ec=row['energyBase'];er=row['energyAddon'];hc=row['heatBase'];hr=row['heatAddon'];w=row['weight']
  resist=[row[f'resist{i}'] for i in (1,2,3)];dmg=max(0,row['damageBase']+.5*row['damageAddon']);spread=max(0,row['damageAddon'])
  hd=row['damageHeat'];ed=row['damageEnergy'];hcap=row['damageHeatBase'];hrec=row['damageHeatAddon'];ecap=row['damageEnergyBase'];erec=row['damageEnergyAddon']
- uses=row['uses'];coverage=max(1,min(8,row['rangeBase']+row['rangeAddon'])-max(1,row['rangeBase'])+1)
+ uses=row['uses'];lo,hi=native_range(row);coverage=max(1,hi-lo+1)
  repeat=1 if uses==0 else .74+.26*min(uses,5)/5
  # Actual firing availability: close/mid/long scenarios. Very high damage
  # restricted to the last arena tile should not outrank a versatile weapon
  # by damage alone; a dedicated melee or sniper build remains viable.
- distances=((.17,.23,.21,.15,.10,.07,.045,.025),(.08,.15,.23,.22,.14,.10,.06,.02),(.03,.07,.13,.20,.21,.16,.12,.08))
- lo=max(1,row['rangeBase']);hi=max(lo,min(8,row['rangeBase']+row['rangeAddon']));reaches=[sum(dist[lo-1:hi]) for dist in distances];reach=.65*statistics.mean(reaches)+.35*max(reaches)
+ distances=((.17,.23,.21,.15,.10,.07,.045,.020,.005),(.08,.15,.23,.22,.14,.10,.06,.015,.005),(.03,.07,.13,.20,.21,.16,.12,.055,.025))
+ reaches=[sum(dist[lo-1:hi]) if hi>=lo else 0 for dist in distances];reach=.65*statistics.mean(reaches)+.35*max(reaches)
  availability=.24+.76*max(.015,reach)**.72
- if t in ('drone','teleport','charge','harpoon') and row['rangeAddon']>=8:availability=1.0
+ if t=='teleport':availability=1.0 # native teleport selects a legal board tile, not a weapon range
  mov=min(4,abs(row['push']))*10+min(4,abs(row['pushSelf']))*7+max(0,coverage-1)*7
  # Shield-related fields are zero for most available equipment; include them
  # rather than making an undocumented assumption if a valid record has them.
