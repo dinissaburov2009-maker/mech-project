@@ -1,0 +1,32 @@
+{
+  "source": "User-provided original client observation 2026-12-26",
+  "gacha_types": 72,
+  "gacha_fields": [
+    "costGold",
+    "costTokens",
+    "costTokensDefault",
+    "description",
+    "gachaMachineID",
+    "imageNumber",
+    "isInShop",
+    "isSingleItem",
+    "name"
+  ],
+  "extra_chance_data": null,
+  "extra_chance_start_date": 0,
+  "box_id": 2,
+  "token_cost": 75,
+  "reward_item_id": 32010,
+  "reward_item_name": "Sacrifice Cannon",
+  "reward_item_rarity": "Epic",
+  "reward_fields": [
+    "arenaCoins",
+    "battleCredits",
+    "boxes",
+    "gold",
+    "items",
+    "tokens",
+    "xp"
+  ],
+  "conclusion": "One capture: original purchase response supplies one item, not odds. Setup provides box metadata, no per-item odds; extra chance event data null."
+}
