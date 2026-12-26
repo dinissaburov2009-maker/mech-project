@@ -43,11 +43,14 @@ def apk_factory(local):
     return once(local, 'var pick:Object = pool[int(Math.random()*pool.length)];\n            result.push(pick.itemID);',
                 'var pick:int = OfflineCatalog.factoryPick(recipe,Math.random());\n            check(pool.indexOf(pick)>=0&&dm.itemsDB[pick]!=null, "missing original factory item");\n            result.push(pick);')
 
+src = once(src, 'import flash.display.Sprite;', 'import flash.display.Sprite;\nimport flash.desktop.Clipboard;\nimport flash.desktop.ClipboardFormats;')
+
 src = once(src, '    private static const QUESTS:String', """    public static function get localEarlyPveInterface():Boolean {
         var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
         return dm.playingVSComputer && !(LocalArenaMatch.battleRunning && dm.player1PlayerID==dm.LOCAL_PLAYER_ID && dm.battleType=="regular");
     }
     public static function localUpgradeTarget(manager:Object):Array { return LocalUpgradeResult.target(manager); }
+    public static function localTransformOutline(clip:Object):Object { return LocalUpgradeResult.outline(clip); }
     public static function localUpgradeClick(manager:Object,event:MouseEvent):Boolean { return LocalUpgradeResult.click(manager,event); }
     public static function tripleNoop():void {}
     public static function tripleFilteredBonus(db:Object):Object { return TripleEclipse.bonusData(db); }
@@ -73,6 +76,15 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     }
     public static function localArenaVSTip(dm:Object):String { return LocalArenaMatch.vsTip(dm); }
     public static function localArenaResultIsRanked():Boolean { return LocalArenaMatch.rankedResult; }
+    // Classify only the native end-event's PVP-bot branch; never alter
+    // guest engine type or campaign mission analytics or settlement.
+    public static function localArenaEndAnalyticsPvpBot(dm:Object):Boolean {
+        var nativeData:Object=Object(getDefinitionByName(PKG+"BMDataManager"));
+        return dm.gameType==nativeData.GAME_TYPE_PVP ||
+            (LocalArenaMatch.rankedResult&&dm.gameType==2&&dm.battleType=="regular"&&
+            dm.battleSubType=="mech"&&dm.player1PlayerID==dm.LOCAL_PLAYER_ID&&
+            dm.player2PlayerID==dm.LOCAL_OPPONENT_ID);
+    }
     public static function localArenaFullCombat():Boolean {
         return LocalArenaMatch.fullCombat(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance());
     }
@@ -145,6 +157,13 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function resumeLocalCampaign(screen:Object):Boolean { return LocalCampaignResume.open(screen); }
     public static function recordLocalCampaign(dm:Object):void { LocalCampaignTeam.prepareSoloMap(dm); LocalBossMap.prepare(dm); LocalCampaignResume.record(dm); }
     public static function localArenaEarnedPrizes(r:Object):Boolean {return LocalArenaMatch.showEarnedPrizes(r);}
+    public static function localGhostAvatarPve():Boolean {
+        var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+        return dm.playingVSComputer&&!LocalArenaMatch.ghostVisuals(dm);
+    }
+    public static function localGhostNameBitmap(top:Object,player:Number,texts:Array):Boolean {
+        return LocalArenaMatch.ghostNameBitmap(top,player,texts);
+    }
     public static function localArenaHudType():uint {
         var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
         if(LocalArenaReplay.isPlaying()&&!LocalArenaReplay.hasRecordedRanks())return 0; // hide unknown legacy replay badges
@@ -184,6 +203,7 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     }
 
     public static function localCampaignMapAssetName(library:String,name:String):String {return LocalCampaignTeam.mapAssetName(library,name);}
+    public static function localCampaignFuelValue(field:int):uint {return LocalArenaEconomy.fuelValue(field);}
     public static function localArenaSkillAllowedID(pid:uint):uint {return LocalArenaEconomy.allowedPlayerID(pid);}
     public static function localArenaWorkshopSummary(panel:Object,structure:Object):void {LocalArenaEconomy.showWorkshopMech(panel,structure);}
     public static function localArenaTurnClockStart(battle:Object):void {LocalArenaTurnClock.start(battle);}
@@ -196,6 +216,43 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function localReplayEnd(b:Object):Boolean {return LocalArenaReplay.end(b);}
     public static function localReplayList():Boolean {return LocalArenaReplay.localList();}
     public static function localArenaPickerTrace(vs:Object,step:int,a:*,b:*):void {LocalArenaMatch.traceNativePicker(vs,step,a,b);}
+    // Native mobile pointer effects collect controls by screen/button name.
+    // A screen transition can invalidate the receiver before the queue is
+    // dispatched, especially a mouse-up from the previous screen. Retain the
+    // actual owner/target/core identity, and skip only non-live receivers.
+    private static function localNativeEffectTarget(sm:Object,ref:Object):Object {
+        if(!sm||!ref||!ref.screen||!ref.button||!sm.isScreenOpened(ref.screen))return null;
+        var owner:Object=sm[ref.screen];
+        if(!owner||!owner.parent||!owner.stage||!(ref.button in owner))return null;
+        var target:Object=owner[ref.button];
+        if(!target||!target.parent||!target.stage||!("buttonCore" in target)||!target.buttonCore)return null;
+        return {owner:owner,target:target,core:target.buttonCore};
+    }
+    public static function localNativeMouseDownEffect(sm:Object,ref:Object,tracked:Array):void {
+        var hit:Object=localNativeEffectTarget(sm,ref);
+        if(!hit)return;
+        hit.core.hitAreaMouseDownSub();
+        // A real native callback may close/rebuild the screen synchronously.
+        var after:Object=localNativeEffectTarget(sm,ref);
+        if(!after||after.owner!==hit.owner||after.target!==hit.target||after.core!==hit.core)return;
+        tracked.push({screen:ref.screen,button:ref.button,owner:hit.owner,target:hit.target,core:hit.core});
+    }
+    public static function localNativeMouseUpEffect(sm:Object,ref:Object):void {
+        var hit:Object=localNativeEffectTarget(sm,ref);
+        if(!hit)return;
+        // Fresh mouse-up hits have name-only descriptors. A pressed target
+        // retained from mouse-down must never resolve to a replacement view.
+        if(ref.hasOwnProperty("owner")&&(ref.owner!==hit.owner||ref.target!==hit.target||ref.core!==hit.core))return;
+        hit.core.hitAreaMouseUpSub();
+    }
+    public static function localNativeTopBarXPTooltip(sm:Object,xp:Boolean):Boolean {
+        var top:Object=sm.screenTopBar;
+        if(!top||!top.parent||!top.stage)return false;
+        var holder:Object=top.mcLevelAndXp;
+        // Native TopBarClone2 (Base) intentionally has no XP holder.
+        if(!holder||!holder.parent)return false;
+        return sm.isSpriteInCoordinates(xp?holder.mcTooltip_XP:holder.mcTooltip_level,holder.x,holder.y);
+    }
     private static const QUESTS:String""")
 
 src = once(src, '    public static function consumeQuestReward(owner:Object,row:Object):Boolean {',
@@ -277,6 +334,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalVS.as").write_text(Path("scripts/LocalVS.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/MechGraphics.as").write_text(Path("scripts/MechGraphics.as").read_text(encoding="utf-8"), encoding="utf-8")
     Path(work + "/admin/LocalUpgradeResult.as").write_text(Path("scripts/LocalUpgradeResult.as").read_text(encoding="utf-8"), encoding="utf-8")
+    Path(work + "/admin/LocalAdminBuildLibrary.as").write_text(Path("scripts/LocalAdminBuildLibrary.as").read_text(encoding="utf-8"), encoding="utf-8")
     local = Path("scripts/LocalBase.as")""")
 src = once(src, 'var gameData:Object=Object(getDefinitionByName(PKG+\"BMDataManager\")).getInstance();', 'var gameData:Object=Object(getDefinitionByName(PKG+\"BMDataManager\")).getInstance();\n            MechGraphics.applyPreferences(gameData);\n            LocalArenaEconomy.sync(gameData);\n            LocalDaily.maybeOpen();')
 src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { OfflineCatalog.install(menu); OfflineBosses.install(menu); return; }
@@ -601,6 +659,20 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
         assert code.count(old)==count,(old.hex(),code.count(old),count)
         new=game.pad(b'\x62'+game.enc(local),len(old))
         return code.replace(old,new)
+    # Native class static private method is not indexed by the instance
+    # trait parser. Its original method id and complete bytecode are checked.
+    # Substitute only PVP-bot classification; keep both mission reads, all
+    # other analytics cases, and native finish/reward operations unchanged.
+    assert names[19035][2]=='sendEndBattleAnalyticsEvent'
+    start,end,header=bodies[9374]
+    r=game.Reader(abc,start); size=r.many(5)[-1]
+    code,rest=abc[r.p:r.p+size],abc[r.p+size:end]
+    assert size==283 and rest==b'\x00' and code.startswith(b'\xd0\x30')
+    native_condition=bytes.fromhex('d266ab36600a66e7910114140000')
+    assert code.count(native_condition)==1 and code.count(bytes.fromhex('46b44800'))==2
+    predicate=b'\x60'+game.enc(cls)+b'\xd2\x46'+game.enc(byname('localArenaEndAnalyticsPvpBot'))+b'\x01'
+    replacement=game.pad(predicate,len(native_condition)-4)+game.jump(20,0x12)
+    replace_method(start,end,header,code.replace(native_condition,replacement),rest)
     # Native team-picker exit uses uint delay, truncating [0,.2,.4,.6,.8,1]
     # to [0,0,0,0,0,1] and leaving the last opposing card behind as VS closes.
     # Use common zero delay only in competitive local Arena. Native selection,
@@ -633,6 +705,53 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
         assert rest==b'\x00' and code.startswith(b'\xd0\x30')
         trace=b'\x60'+game.enc(cls)+b'\xd0\x24'+bytes([step])+details+b'\x4f'+game.enc(byname('localArenaPickerTrace'))+b'\x04'
         replace_method(start,end,header,code[:2]+trace+code[2:],rest)
+    # Native mobile input can hold references across screen replacement. Keep
+    # the complete native detector/control search and click logic unchanged;
+    # only replace the actual down/up effect queue receiver dereferences. The
+    # real native effect callback still propagates genuine errors.
+    start,end,header,code,rest=method('BMScreensManager','mouseDownDetector')
+    assert len(code)==9884 and rest==b'\x00' and code.startswith(b'\xd0\x30')
+    assert names[8015][2]=='_buttonsActiveMouseDownEffect' and names[21989][2]=='hitAreaMouseDownSub'
+    old_down=bytes.fromhex('d0620d66e2ab0166d9ab01620d66e3ab0166d9ab0166e4ab014fe5ab0100d066cf3e2cf20f620d66e2ab012c90c902620d66e3ab0155024ff3950101')
+    down=b'\x60'+game.enc(cls)+b'\xd0\x62\x0d\xd0\x66'+game.enc(8015)+b'\x4f'+game.enc(byname('localNativeMouseDownEffect'))+b'\x03'
+    assert code.count(old_down)==1
+    code=code.replace(old_down,game.pad(down,len(old_down)))
+    # TopBarClone2 is intentionally missing mcLevelAndXp; the stock top-bar
+    # class guards this optional holder everywhere except this detector.
+    for native_tooltip,flag in [('e0',b'\x26'),('e1',b'\x27')]:
+        old_xp=bytes.fromhex('d0d066a03d66857666'+native_tooltip+'ab01d066a03d66857666d802d066a03d66857666d90246fb3e03')
+        xp=b'\x60'+game.enc(cls)+b'\xd0'+flag+b'\x46'+game.enc(byname('localNativeTopBarXPTooltip'))+b'\x02'
+        assert code.count(old_xp)==1
+        code=code.replace(old_xp,game.pad(xp,len(old_xp)))
+    replace_method(start,end,header,code,rest)
+    start,end,header,code,rest=method('BMScreensManager','mouseUpDetectorSub')
+    assert len(code)==8665 and rest==b'\x00' and code.startswith(b'\xd0\x30')
+    assert names[21990][2]=='hitAreaMouseUpSub'
+    for ref,old in [(b'\xd2',bytes.fromhex('d0d266e2ab0166d9ab01d266e3ab0166d9ab0166e4ab014fe6ab0100')),
+                    (b'\x62\x09',bytes.fromhex('d0620966e2ab0166d9ab01620966e3ab0166d9ab0166e4ab014fe6ab0100'))]:
+        up=b'\x60'+game.enc(cls)+b'\xd0'+ref+b'\x4f'+game.enc(byname('localNativeMouseUpEffect'))+b'\x02'
+        assert code.count(old)==1
+        code=code.replace(old,game.pad(up,len(old)))
+    replace_method(start,end,header,code,rest)
+    # Ghost avatars need the same actual torso tint as the copied mech,
+    # not stock campaign AI green difficulty paint. Keep normal PVE/ranked
+    # avatars unchanged and all the native avatar creation/layout.
+    start,end,header,code,rest=method('BMScreenBattleInterfaceTop','showAvatarImage')
+    assert len(code)==1188 and rest==b'\x00' and code.startswith(b'\xd0\x30')
+    local,prefix=cached_prefix(header,'localGhostAvatarPve')
+    code=replace_read(code,bytes.fromhex('60852b66ef38'),local)
+    replace_method(start,end,header,code[:2]+prefix+code[2:],rest)
+    # Native mobile text bitmap path, ghost non-ASCII opponent name only.
+    # The helper bakes the same stock field list and restores its native font
+    # immediately. Other callers continue into the untouched native call.
+    start,end,header,code,rest=method('BMScreenBattleInterfaceTop','createTextsBitmapForMobile')
+    assert len(code)==183 and rest==b'\x00' and code.startswith(b'\xd0\x30')
+    original=bytes.fromhex('60862b2cc0d602d1a02cc1d602a0d22c01d066d4504fa43f04')
+    assert code.count(original)==1 and code.endswith(original+b'\x47')
+    at=code.index(original)
+    guard=b'\x60'+game.enc(cls)+b'\xd0\xd1\xd2\x46'+game.enc(byname('localGhostNameBitmap'))+b'\x03'+game.jump(len(original),0x11)
+    code=game.extend_at(code,at,at+len(original),guard,before=True)
+    replace_method(start,end,header,code,rest)
     start,end,header,code,rest=method('BMScreenBattleInterfaceTop','refreshLevelAndRank')
     assert len(code)==634 and rest==b'\x00'
     i,prefix=cached_prefix(header,'localArenaHudType')
@@ -1323,7 +1442,7 @@ def rewrite(owner,method,transform):
     code=abc[r.p:r.p+size];rest=abc[r.p+size:end]
     assert rest==b'\x00' and code.startswith(b'\xd0\x30')
     code=transform(code)
-    header[0]=max(header[0],6)
+    header[0]=max(header[0],9 if owner=='BMScreenHangerTransformComplete' and method=='createItemImage' else 6)
     edits.append((start,end,b''.join(map(game.enc,header))+game.enc(len(code))+code+rest))
 # The native Transform/Ascend result calls colorItemGrp only for explicit
 # paint, so unpainted MAX items revert to level-1 artwork during the reveal.
@@ -1341,7 +1460,15 @@ def transform_level_color(code):
     fallback=b'\x29'+dm+b'\xd1\x66'+game.enc(454)+b'\x46'+game.enc(7339)+b'\x01'
     replacement=dm+b'\x62\x04'+paint+b'\x2a\x24\x00'+game.jump(len(fallback),0x14)+fallback+apply
     assert len(code)==124 and code.count(old)==1
-    return code.replace(old,replacement)
+    code=code.replace(old,replacement)
+    # Native createItemShadowImage already provides the original rarity filter.
+    # Keep wrapper, original artwork and animation. Bake only that native filter
+    # into a separate bitmap behind the image for local mobile rendering.
+    original_return=bytes.fromhex('60de0a6204d227240062052660852b66da3446b88b010748')
+    assert code.endswith(original_return)
+    helper,=[i for i,v in names.items() if v[0]==7 and v[2]=='localTransformOutline']
+    movieclip,=[i for i,v in names.items() if v[0]==7 and v[2]=='MovieClip']
+    return code[:-len(original_return)]+b'\x60'+game.enc(admin)+original_return[:-1]+b'\x46'+game.enc(helper)+b'\x01\x80'+game.enc(movieclip)+b'\x48'
 rewrite('BMScreenHangerTransformComplete','createItemImage',transform_level_color)
 # Call returns null for an unavailable boss. Retain the old fallback then.
 find=b'\x60'+game.enc(admin)+b'\xd1\xd2\xd3\x62\x04\x46'+game.enc(admin+4)+b'\x04'
@@ -1376,6 +1503,19 @@ def no_late_tutorial_grants(code):
     guard=bytes.fromhex('608e2b46b54300')+game.jump(len(clear),0x11)+clear
     return code[:2]+guard+code[2:]
 rewrite('BMScreenBattle','cleanBattle',no_late_tutorial_grants)
+# The native flying-drone color branch ignores displayLevel==1. Divine is
+# stored at level 1 too, but the native power-color resolver returns black
+# (21) based on rarity. Remove only the redundant level guard in the
+# automatic paint branch; explicit paint and native ID/preview path remain.
+def drone_power_color(code):
+    assert names[7332][2]=='getItemPowerLevel' and names[7338][2]=='getItemPowerColorID'
+    old=bytes.fromhex('60852bd246a43901742a630624010e140000')
+    follow=bytes.fromhex('60852bd066da04d066d60366c40546aa390274d7')
+    assert len(code)==283 and code.count(old+follow)==1
+    # Equal-sized nops preserve the native switch and branch targets.
+    return code.replace(old+follow,b'\x02'*len(old)+follow)
+rewrite('BMMechBattleData','createDrone',drone_power_color)
+
 
 
 assert [names[admin+i][2] for i in [9,10]]==['finishArenaLocal','returnArenaLobby']
