@@ -257,6 +257,9 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalCampaignLoot.as").write_text(Path("scripts/LocalCampaignLoot.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignRevive.as").write_text(Path("scripts/LocalCampaignRevive.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalGoldShop.as").write_text(Path("scripts/LocalGoldShop.as").read_text(encoding="utf-8"),encoding="utf-8")
+    inventory_rules=json.loads(Path("data/local_inventory_expansion.json").read_text(encoding="utf-8"))
+    assert inventory_rules["slots"]==inventory_rules["step_tokens"]==5 and 1<=inventory_rules["initial_tokens"]<=100 and inventory_rules["local_cap"]==1000
+    Path(work + "/admin/LocalInventoryExpansion.as").write_text(Path("scripts/LocalInventoryExpansion.as").read_text(encoding="utf-8").replace("__INVENTORY_FIRST_COST__",str(inventory_rules["initial_tokens"])).replace("__INVENTORY_LOCAL_LIMIT__",str(inventory_rules["local_cap"])),encoding="utf-8")
     Path(work + "/admin/LocalTokenReferenceShop.as").write_text(Path("scripts/LocalTokenReferenceShop.as").read_text(encoding="utf-8"),encoding="utf-8")
     with zipfile.ZipFile("reports/capture.zip") as z:
         premium=json.loads(z.read("original_capture_clean.json"))["initial"]["general"]["premiumPackages"]
@@ -312,8 +315,12 @@ src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { Offlin
         if (op==116) { LocalCampaignFinish.chosen(menu); return; }
         if (op==117) { LocalCampaignFinish.armEarly(menu); return; }
         if (op==73) { LocalCampaignTeam.enter(menu); return; }
-        if (op==74) { LocalCampaignTeam.save(menu); return; }
-        if (op==75) { LocalCampaignTeam.restore(menu); LocalMechShop.restore(menu); return; }
+        if (op==118) { LocalInventoryExpansion.prepare(menu); return; }
+        if (op==119) { LocalInventoryExpansion.buy(menu); return; }
+        if (op==120) { LocalInventoryExpansion.direct(menu); return; }
+        if (op==121) { LocalInventoryExpansion.levelUp(menu,null); return; }
+        if (op==74) { LocalCampaignTeam.save(menu); LocalInventoryExpansion.remember(menu); return; }
+        if (op==75) { LocalCampaignTeam.restore(menu); LocalMechShop.restore(menu); LocalInventoryExpansion.restore(menu); return; }
         if (op==76) { LocalCampaignTeam.completeOpponent(menu); return; }
         if (op==80) { LocalCampaignRevive.buy(menu); return; }
         if (op==81) { LocalCampaignRevive.arm(menu); return; }
@@ -347,6 +354,21 @@ src = once(src, '    replace_method(start,end,header,code[:field.p]+guard+local+
     editor=b'\\x60'+game.enc(cls)+b'\\xd1\\x46'+game.enc(cls+35)+b'\\x01\\x12\\x01\\x00\\x00\\x47'
     replace_method(start,end,header,code[:field.p]+editor+guard+local+code[field.p:],rest)""")
 src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
+    # Inventory dialogs preserve all native layout but route their click through
+    # the local transaction before native backClicked can lose dialog identity.
+    for inventory_dialog in ('BMScreenInventoryExpand','BMScreenInventoryFull'):
+        start,end,header,code,rest=method(inventory_dialog,'initialize')
+        assert code.startswith(b'\xd0\x30') and rest==b'\x00'
+        replace_method(start,end,header,code[:2]+dispatch(118,0)+code[2:],rest)
+        start,end,header,code,rest=method(inventory_dialog,'onBuyClick')
+        assert code.startswith(b'\xd0\x30') and code.endswith(b'\x47') and rest==b'\x00'
+        replace_method(start,end,header,code[:2]+dispatch(119,0)+b'\x47',rest)
+    start,end,header,code,rest=method('BMDataManager','inventoryBuyExpansion')
+    assert code.startswith(b'\xd0\x30') and rest==b'\x00'
+    replace_method(start,end,header,code[:2]+dispatch(120,0)+b'\x47',rest)
+    start,end,header,code,rest=method('BMLevelUpManager','applyLevelUpData')
+    assert code.startswith(b'\xd0\x30') and code.endswith(b'\x47') and rest==b'\x00'
+    replace_method(start,end,header,code[:-1]+dispatch(121,0)+b'\x47',rest)
     # Install before guest inventory deserialization, not on opening ADMIN.
     start,end,header,code,rest = method('BMDataManager','createItemsDataBaseLocally')
     field, = [i for i,v in names.items() if v[2]=='itemsDB_local']
