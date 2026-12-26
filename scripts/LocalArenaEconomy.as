@@ -72,6 +72,25 @@ public class LocalArenaEconomy {
         }catch(e:Error){return fallback;}
         return fallback;
     }
+    // Fuel is a player economy skill, not a combat stat. Read only the
+    // validated paid guest sidecar and captured table. The native tutorial
+    // and existing offline base 55/300 must not change.
+    public static function fuelValue(field:int):uint {
+        var base:uint=field==0?55:300;
+        if(field!=0&&field!=1)return base;
+        try {
+            var dm:Object=data();
+            if(!guest(dm)||
+               Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive())return base;
+            var paid:Array=paidLevels(dm),m:Object=dm.playerSkillsManager;
+            var id:int=field==0?12:13,kind:String=field==0?"battleCreditsMax":"battleCreditsRegen";
+            if(!paid||m.getSkillIDByType(kind)!=id||paid[id]==0)return base;
+            var bonus:Number=Number(m.skillsData[id].levelBonus[int(paid[id])-1]);
+            if(!isFinite(bonus)||bonus<0||bonus>(field==0?11:23))return base;
+            return field==0?uint(base+bonus):uint(Math.ceil(base*(100-bonus)/100));
+        }catch(e:Error){return base;}
+        return base;
+    }
     private static function init(s:Object):void {
         if(!s.hasOwnProperty("coins")||!isFinite(Number(s.coins))||s.coins<0)s.coins=0;
         s.coins=Math.min(2000000000,Math.floor(s.coins));
