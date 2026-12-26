@@ -1444,6 +1444,23 @@ def rewrite(owner,method,transform):
     code=transform(code)
     header[0]=max(header[0],9 if owner=='BMScreenHangerTransformComplete' and method=='createItemImage' else 6)
     edits.append((start,end,b''.join(map(game.enc,header))+game.enc(len(code))+code+rest))
+# Native map boss denial: bossStompEnded removes the animated actor and
+# clears its mcMech during the callback. Never reset a removed actor.
+# Preserve the callback, stomp frames, bounce position and normal stand.
+def guard_removed_stomp_actor(code):
+    import hashlib
+    assert hashlib.sha256(code).hexdigest()=='4c6e4336d13188fe25800ca7b97fc3536dbb75f867c6e638b9e3d93c9cd44dc1'
+    assert names[9012][2]=='mcMech' and names[9021][2]=='_endAnimationFunction'
+    stand=bytes.fromhex('d060fb9301d066b6464fcb4602')
+    assert code[286:]==stand+b'\x47'
+    # Both animation branches jump directly to the single final return.
+    # The null-callback branch still targets the new guard at offset 286.
+    guard=b'\xd0\x66'+game.enc(9012)+b'\x20'+game.jump(len(stand),0x13)
+    for at in (148,268):
+        assert code[at]==0x10 and at+4+int.from_bytes(code[at+1:at+4],'little',signed=True)==299
+        code=code[:at]+game.jump(299-at-4+len(guard))+code[at+4:]
+    return code[:286]+guard+code[286:]
+rewrite('BMMapMech','stompingHandler',guard_removed_stomp_actor)
 # The native Transform/Ascend result calls colorItemGrp only for explicit
 # paint, so unpainted MAX items revert to level-1 artwork during the reveal.
 # Match native inventory/Boost color selection: preserve manual paint,
