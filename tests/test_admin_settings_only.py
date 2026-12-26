@@ -1,4 +1,4 @@
-"""ADMIN visibility and native ProfileOptions placement, no native settings method edit."""
+"""ADMIN primary settings entry, optional explicit edge shortcut, original settings layout retained."""
 from pathlib import Path
 import sys,struct
 sys.path.insert(0,str(Path('tools').resolve()));import local_campaign as g
@@ -10,12 +10,27 @@ assert 'if(button.parent!==screen)screen.addChild(button);' in ui
 assert 'if(settingsVersion.parent!==screen)screen.addChild(settingsVersion);' in ui
 assert 'if(button&&button.parent)button.parent.removeChild(button);' in ui
 assert 'if(settingsVersion&&settingsVersion.parent)settingsVersion.parent.removeChild(settingsVersion);' in ui
-assert 'nativeButton.initialize("ADMIN","blue",null,[],null,true)' in ui
-assert 'button.x=650;button.y=18' in ui and 'button.width=118;button.height=36' in ui
-assert 'settingsVersion=label("Version "+ADMIN_BUILD,574,26,72,10' in ui
+assert 'button=smallButton("ADMIN",118,36' in ui and 'button.x=650;button.y=18' in ui
+assert 'settingsVersion=label("Version "+ADMIN_BUILD,574,16,72,9' in ui
+assert 'settingsToggle.x=574;settingsToggle.y=34' in ui
 assert 'button.addEventListener(MouseEvent.MOUSE_DOWN,stopNativeSettingsTap)' in ui and 'button.addEventListener(MouseEvent.MOUSE_UP,stopNativeSettingsTap)' in ui
+assert 'syncSettingsStage(screen.stage)' in ui and 'syncSettingsStage(null)' in ui
+assert 'settingsStage.addEventListener(MouseEvent.MOUSE_DOWN,settingsStageDown,true,1000)' in ui
+assert 'settingsStage.addEventListener(MouseEvent.MOUSE_UP,settingsStageUp,true,1000)' in ui
+assert 'settingsStage.removeEventListener(MouseEvent.MOUSE_DOWN,settingsStageDown,true)' in ui and 'settingsStage.removeEventListener(MouseEvent.MOUSE_UP,settingsStageUp,true)' in ui
+assert 'button.getBounds(settingsStage as DisplayObject).contains(e.stageX,e.stageY)' in ui
+assert 'if(!screen||button.parent!==screen)return false;' in ui and 'if(hit&&pressed)' in ui
+assert 'attemptSettingsAdmin("stage-up")' in ui and 'attemptSettingsAdmin("button-click")' in ui
+assert 'ADMIN settings header attempted' in ui and 'ADMIN: ошибка' in ui
 assert 'if(!screen||!button||button.parent!==screen)return;' in ui and 'closePanel();' in ui
-assert 'localOutsideBattle();panel.visible=true' in ui
+assert 'localOutsideBattle();panelOrigin=origin;panel.visible=true' in ui
+assert 'floatingEnabled:Boolean=false' in ui and 'SharedObject.getLocal("mechOfflineAdminUI1")' in ui
+assert 'preferenceDisk.data.edgeShortcut===true' in ui and 'preferenceDisk.flush()!="flushed"' in ui
+assert 'floatingButton.alpha=.58' in ui and 'floatingButton=smallButton("A",24,30' in ui
+assert 'sm.isBattleOpened()||sm.isScreenOpened(C.SCR_BATTLE)||LocalArenaMatch.active||LocalArenaReplay.isPlaying()' in ui
+assert 'C.SCR_MAIN_MENU,C.SCR_WORKSHOP,C.SCR_HANGER_UPGRADE' in ui
+assert 'target!=name&&target!=C.SCR_TOP_BAR' in ui and 'hideFloatingOnTransition' in ui
+assert 'st.addChild(floatingButton)' in ui and 'floatingButton.parent.removeChild(floatingButton)' in ui
 assert 'pendingGhostUntil=new Date().time+12000' in ui and 'sm.screenTransitionsManager.multiplayerLadderClicked()' in ui
 assert 'diagnosticInfo=info' in errors and 'if (made>0) pd.updateMechsWeight();' in errors
 assert 'st.addChild(toast)' in errors and 'watchedEvents.addEventListener("uncaughtError",onCrash)' in errors
@@ -52,4 +67,4 @@ while p<len(sprite):
 char,x,y=placements['txtTitle'];title_right=x+rects[char][1];assert title_right<574
 char,x,y=placements['txtMusic'];first_setting_y=y+rects[char][2];assert first_setting_y>54
 assert placements['mcSizer_btnBack'][1]<100
-print(f'Original ProfileOptions title ends x={title_right}; first setting starts y={first_setting_y}; ADMIN+build fit exclusively top-right. Visibility, diagnostics and error guard PASS.')
+print(f'Original ProfileOptions title ends x={title_right}; first setting starts y={first_setting_y}; ADMIN+build+toggle fit exclusively top-right. Opt-in shortcut, diagnostics and error guard PASS.')

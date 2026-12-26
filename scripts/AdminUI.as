@@ -8,6 +8,15 @@
     private var timer:Timer=new Timer(1000);
     private var button:Sprite;
     private var settingsVersion:TextField;
+    private var settingsPressed:Boolean=false;
+    private var settingsStage:Object;
+    private var settingsToggle:Sprite;
+    private var floatingButton:Sprite;
+    private var preferenceDisk:SharedObject;
+    private var floatingEnabled:Boolean=false,preferenceLoaded:Boolean=false;
+    private var panelOrigin:String="";
+    private var filtersOpen:Boolean=false;
+    private var diagnosticPage:int=0;
     private var pendingGhostUntil:Number=0;
     private var panel:Sprite=new Sprite();
     private var body:Sprite=new Sprite();
@@ -23,17 +32,18 @@
 
     public function MechAdmin() {
         panel.visible=false;
-        panel.graphics.beginFill(0x07121C,1);
+        panel.graphics.beginFill(0x0B1722,1);
         panel.graphics.drawRoundRect(0,0,800,480,12,12);
         panel.graphics.endFill();
         panel.graphics.lineStyle(2,0x218AD7,0.9);
         panel.graphics.drawRoundRect(2,2,796,476,10,10);
         panel.graphics.lineStyle();
-        panel.graphics.beginFill(0x102838);
+        panel.graphics.beginFill(0x132A3B);
         panel.graphics.drawRect(5,445,790,30);
         panel.graphics.endFill();
         panel.addChild(body);
-        footer=label("Готово",12,451,776,13,0x8BE9A8);
+        footer=label("Готово",14,449,772,12,0xA7E6C1);
+        footer.height=25;footer.wordWrap=true;
         panel.addChild(footer);
         timer.addEventListener(TimerEvent.TIMER,keepOnTop);
         timer.start();
@@ -41,8 +51,8 @@
     private function manager(name:String):Object {
         return Object(getDefinitionByName(PKG+name)).getInstance();
     }
-    // Keep ADMIN entirely inside profile options. Native settings can be
-    // removed by navigation at any time: child controls disappear with it.
+    // Settings is always the primary entry point. The small edge shortcut
+    // is opt-in, belongs to its own hit target, and never appears in battle.
     private function getSettingsScreen(sm:Object,C:Object):DisplayObjectContainer {
         if(!sm.isScreenOpened(C.SCR_PROFILE_OPTIONS)||!sm.screenProfileOptions||sm.screenProfileOptions.stage==null||!sm.screenProfileOptions.visible)return null;
         if(sm.isScreenOpened(C.SCR_LANGUAGE_SELECTION)||sm.getTargetScreens().indexOf(C.SCR_PROFILE_OPTIONS)<0)return null;
@@ -50,50 +60,149 @@
     }
     private function makeSettingsButton():void {
         if(button)return;
-        // Actual native blue BMButton art and typography, same as settings toggles.
-        try {
-            var B:Class=getDefinitionByName("net.battleMechsMulti.mobiles.buttons.BMButton") as Class;
-            var nativeButton:Object=new B();
-            nativeButton.setLanguageID(manager("BMDataManager").languageID);
-            nativeButton.initialize("ADMIN","blue",null,[],null,true);
-            button=nativeButton as Sprite;
-            button.width=118;button.height=36;button.mouseChildren=false;button.mouseEnabled=true;button.buttonMode=true;
-        }catch(e:Error){
-            // Same unobtrusive geometry if a native asset is not available yet.
-            button=btn("ADMIN",118,36,0x183648,openFromSettings);
-        }
-        if(!button.hasEventListener(MouseEvent.CLICK))button.addEventListener(MouseEvent.CLICK,settingsAdminClicked);
+        // Use the identical plain Sprite path already verified on Android for
+        // Settings edge toggle and floating ADMIN. Native BMButton art can
+        // swallow mobile events even when placed inside a wrapper.
+        button=smallButton("ADMIN",118,36,0x19547A,function():void{attemptSettingsAdmin("button-click");},15);
         button.addEventListener(MouseEvent.MOUSE_DOWN,stopNativeSettingsTap);
         button.addEventListener(MouseEvent.MOUSE_UP,stopNativeSettingsTap);
-        // Original ProfileOptions sprite local bounds: title ends at x570;
-        // Native header is y16..64. Keep button and version side by side
-        // completely inside its right-hand unused space.
         button.x=650;button.y=18;button.name="offlineSettingsAdmin";
-        settingsVersion=label("Version "+ADMIN_BUILD,574,26,72,10,0xBCD7E9);
+        settingsVersion=label("Version "+ADMIN_BUILD,574,16,72,9,0xBCD7E9);
         var f:TextFormat=new TextFormat();f.align="center";settingsVersion.setTextFormat(f);
         settingsVersion.name="offlineSettingsVersion";
     }
     private function stopNativeSettingsTap(e:MouseEvent):void {e.stopPropagation();}
-    private function settingsAdminClicked(e:MouseEvent):void {e.stopPropagation();openFromSettings();}
+    private function syncSettingsStage(st:Object):void {
+        if(settingsStage===st)return;
+        if(settingsStage){
+            settingsStage.removeEventListener(MouseEvent.MOUSE_DOWN,settingsStageDown,true);
+            settingsStage.removeEventListener(MouseEvent.MOUSE_UP,settingsStageUp,true);
+        }
+        settingsStage=st;settingsPressed=false;
+        if(settingsStage){
+            // Backup: only the exact visible ADMIN rectangle in the active
+            // native Settings screen can be intercepted. No global input hook.
+            settingsStage.addEventListener(MouseEvent.MOUSE_DOWN,settingsStageDown,true,1000);
+            settingsStage.addEventListener(MouseEvent.MOUSE_UP,settingsStageUp,true,1000);
+        }
+    }
+    private function settingsHeaderHit(e:MouseEvent):Boolean {
+        if(!settingsStage||!button||button.stage!==settingsStage||!button.visible||panel.visible)return false;
+        var sm:Object=manager("BMScreensManager"),C:Object=getDefinitionByName(PKG+"BMScreensManager");
+        if(sm.isBattleOpened()||sm.isScreenOpened(C.SCR_BATTLE))return false;
+        var screen:DisplayObjectContainer=getSettingsScreen(sm,C);
+        if(!screen||button.parent!==screen)return false;
+        return button.getBounds(settingsStage as DisplayObject).contains(e.stageX,e.stageY);
+    }
+    private function settingsStageDown(e:MouseEvent):void {
+        settingsPressed=settingsHeaderHit(e);
+        if(settingsPressed){e.stopImmediatePropagation();trace("ADMIN settings header down",e.stageX,e.stageY);}
+    }
+    private function settingsStageUp(e:MouseEvent):void {
+        var hit:Boolean=settingsHeaderHit(e),pressed:Boolean=settingsPressed;settingsPressed=false;
+        if(hit&&pressed){e.stopImmediatePropagation();attemptSettingsAdmin("stage-up");}
+    }
+    private function attemptSettingsAdmin(source:String):void {
+        if(panel.visible)return;
+        trace("ADMIN settings header attempted",source);
+        if(settingsVersion)settingsVersion.text="ADMIN: tap";
+        openFromSettings();
+        if(settingsVersion)settingsVersion.text=panel.visible?"Version "+ADMIN_BUILD:"ADMIN: ошибка";
+        trace("ADMIN settings header opened",panel.visible,source);
+    }
+    private function loadPreference():void {
+        if(preferenceLoaded)return;preferenceLoaded=true;
+        try{preferenceDisk=SharedObject.getLocal("mechOfflineAdminUI1");floatingEnabled=preferenceDisk.data.edgeShortcut===true;}
+        catch(e:Error){floatingEnabled=false;trace("Admin shortcut preference",e.message);}
+    }
+    private function updateSettingsToggle():void {
+        var prior:DisplayObjectContainer=settingsToggle?settingsToggle.parent:null;
+        if(prior)prior.removeChild(settingsToggle);
+        settingsToggle=smallButton(floatingEnabled?"Край: ВКЛ":"Край: ВЫКЛ",72,20,floatingEnabled?0x28684C:0x23394A,toggleFloatingPreference,9);
+        settingsToggle.x=574;settingsToggle.y=34;settingsToggle.name="offlineSettingsAdminEdge";
+        settingsToggle.addEventListener(MouseEvent.MOUSE_DOWN,stopNativeSettingsTap);
+        settingsToggle.addEventListener(MouseEvent.MOUSE_UP,stopNativeSettingsTap);
+        if(prior)prior.addChild(settingsToggle);
+    }
+    private function toggleFloatingPreference():void {
+        var sm:Object=manager("BMScreensManager"),C:Object=getDefinitionByName(PKG+"BMScreensManager");
+        if(!getSettingsScreen(sm,C))return;
+        loadPreference();if(!preferenceDisk)return;
+        var old:Boolean=floatingEnabled,next:Boolean=!floatingEnabled,raw:*=preferenceDisk.data.edgeShortcut;
+        try{preferenceDisk.data.edgeShortcut=next;if(preferenceDisk.flush()!="flushed")throw Error("Preference storage unavailable");floatingEnabled=next;}
+        catch(e:Error){floatingEnabled=old;if(raw===undefined)delete preferenceDisk.data.edgeShortcut;else preferenceDisk.data.edgeShortcut=raw;try{preferenceDisk.flush();}catch(ignored:Error){}trace("Admin shortcut save",e.message);}
+        updateSettingsToggle();keepOnTop(null);
+    }
     private function openFromSettings():void {
         var sm:Object=manager("BMScreensManager"),C:Object=getDefinitionByName(PKG+"BMScreensManager");
         var screen:DisplayObjectContainer=getSettingsScreen(sm,C);
         if(!screen||!button||button.parent!==screen)return;
-        try{localOutsideBattle();panel.visible=true;keepOnTop(null);draw();}
+        openPanel("settings");
+    }
+    private function openPanel(origin:String):void {
+        try{localOutsideBattle();panelOrigin=origin;panel.visible=true;keepOnTop(null);draw();}
         catch(err:Error){errors.push("ADMIN: "+err.message);closePanel();}
     }
-    private function closePanel():void {panel.visible=false;if(panel.parent)panel.parent.removeChild(panel);}
+    private function closePanel():void {panelOrigin="";panel.visible=false;if(panel.parent)panel.parent.removeChild(panel);}
     private function syncSettings(sm:Object,C:Object):void {
         var screen:DisplayObjectContainer=getSettingsScreen(sm,C);
         if(screen){
-            makeSettingsButton();
+            makeSettingsButton();loadPreference();if(!settingsToggle)updateSettingsToggle();
             if(button.parent!==screen)screen.addChild(button);
             if(settingsVersion.parent!==screen)screen.addChild(settingsVersion);
+            if(settingsToggle.parent!==screen)screen.addChild(settingsToggle);
+            syncSettingsStage(screen.stage);
         }else{
-            if(button&&button.parent)button.parent.removeChild(button);
+            syncSettingsStage(null);
+            if(button&&button.parent)button.parent.removeChild(button);settingsPressed=false;
             if(settingsVersion&&settingsVersion.parent)settingsVersion.parent.removeChild(settingsVersion);
-            closePanel();
+            if(settingsToggle&&settingsToggle.parent)settingsToggle.parent.removeChild(settingsToggle);
         }
+        if(panel.visible&&panelOrigin=="settings"&&!screen)closePanel();
+    }
+    // Native target list excludes confirmations, transforms, VS, store and
+    // reward screens. The allow-list is deliberately only three ordinary
+    // screens with clear right-edge/header space; no global invisible hitbox.
+    private function floatingTarget(sm:Object,C:Object):String {
+        if(!floatingEnabled||sm.isBattleOpened()||sm.isScreenOpened(C.SCR_BATTLE)||LocalArenaMatch.active||LocalArenaReplay.isPlaying())return "";
+        if(sm.screenBlack&&sm.screenBlack.isActive())return "";
+        var dm:Object=manager("BMDataManager");
+        if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||!dm.myProfile||Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive())return "";
+        var allowed:Array=[C.SCR_MAIN_MENU,C.SCR_WORKSHOP,C.SCR_HANGER_UPGRADE],targets:Array=sm.getTargetScreens();
+        for each(var name:String in allowed){
+            if(!sm.isScreenOpened(name)||targets.indexOf(name)<0||!sm[name]||!sm[name].stage||!sm[name].visible)continue;
+            var clean:Boolean=true;
+            for each(var target:String in targets)if(target!=name&&target!=C.SCR_TOP_BAR){clean=false;break;}
+            if(clean)return name;
+        }
+        return "";
+    }
+    private function makeFloatingButton():void {
+        if(floatingButton)return;
+        floatingButton=smallButton("A",24,30,0x17394D,function():void {
+            var sm:Object=manager("BMScreensManager"),C:Object=getDefinitionByName(PKG+"BMScreensManager");
+            var current:String=floatingTarget(sm,C);
+            if(current)openPanel(current);
+        },13);
+        floatingButton.name="offlineAdminEdge";floatingButton.alpha=.58;
+        floatingButton.addEventListener(MouseEvent.MOUSE_DOWN,stopNativeSettingsTap);
+        floatingButton.addEventListener(MouseEvent.MOUSE_UP,stopNativeSettingsTap);
+        floatingButton.addEventListener(Event.ENTER_FRAME,hideFloatingOnTransition);
+    }
+    private function hideFloatingOnTransition(e:Event):void {
+        if(!floatingButton||!floatingButton.parent)return;
+        try{var sm:Object=manager("BMScreensManager"),C:Object=getDefinitionByName(PKG+"BMScreensManager");
+            if(panel.visible||!floatingTarget(sm,C)||(toast&&toast.parent))floatingButton.parent.removeChild(floatingButton);
+        }catch(ignored:Error){if(floatingButton.parent)floatingButton.parent.removeChild(floatingButton);}
+    }
+    private function syncFloating(sm:Object,C:Object,st:Object,k:Number):void {
+        loadPreference();var current:String=floatingTarget(sm,C);
+        if(panel.visible&&panelOrigin!="settings"&&panelOrigin!=current)closePanel();
+        if(current&&!panel.visible&&!(toast&&toast.parent)){
+            makeFloatingButton();floatingButton.scaleX=floatingButton.scaleY=k;
+            floatingButton.x=st.stageWidth-24*k;floatingButton.y=(st.stageHeight-480*k)/2+(current==C.SCR_MAIN_MENU?82:9)*k;
+            if(floatingButton.parent!==st||st.getChildIndex(floatingButton)!=st.numChildren-1)st.addChild(floatingButton);
+        }else if(floatingButton&&floatingButton.parent)floatingButton.parent.removeChild(floatingButton);
     }
     private function keepOnTop(e:Event):void {
         try {
@@ -105,10 +214,8 @@
             if(panel.x!=(st.stageWidth-800*k)/2)panel.x=(st.stageWidth-800*k)/2;
             if(panel.y!=(st.stageHeight-480*k)/2)panel.y=(st.stageHeight-480*k)/2;
             watch(sm,st);
-            syncSettings(sm,C);
+            syncSettings(sm,C);syncFloating(sm,C,st,k);
             pendingGhost(sm,C);
-            // No persistent overlay. Only the deliberately opened panel and
-            // genuine critical error toast may be children of the stage.
             if(panel.visible&&(panel.parent!==st||st.getChildIndex(panel)!=st.numChildren-1)&&!(toast&&toast.parent))st.addChild(panel);
             if(panel.visible&&panel.parent!==st)st.addChild(panel);
             if(toast&&toast.parent&&st.getChildAt(st.numChildren-1)!==toast)st.addChild(toast);
@@ -139,7 +246,8 @@
         t.selectable=false; t.mouseEnabled=false; t.text=s;
         return t;
     }
-    private function btn(s:String,w:int,h:int,color:uint,action:Function):Sprite {
+    private function btn(s:String,w:int,h:int,color:uint,action:Function):Sprite {return smallButton(s,w,h,color,action,13);}
+    private function smallButton(s:String,w:int,h:int,color:uint,action:Function,size:int):Sprite {
         var b:Sprite=new Sprite();
         b.graphics.beginFill(color);
         b.graphics.drawRoundRect(0,0,w,h,7,7);
@@ -147,7 +255,7 @@
         b.graphics.lineStyle(1,0xA9D6F1,0.26);
         b.graphics.drawRoundRect(1,1,w-2,h-2,7,7);
         b.graphics.lineStyle();
-        var t:TextField=label(s,3,(h-23)/2,w-6,13);
+        var t:TextField=label(s,3,Math.max(0,int((h-size-9)/2)),w-6,size);
         var f:TextFormat=new TextFormat(); f.align="center"; t.setTextFormat(f);
         b.addChild(t);b.buttonMode=true;b.mouseChildren=false;
         b.addEventListener(MouseEvent.CLICK,function(e:MouseEvent):void {
@@ -166,13 +274,13 @@
     }
     private function draw():void {
         while (body.numChildren) body.removeChildAt(0);
-        var names:Array=["Предметы","Ресурсы","Монеты арены","Диагностика"];
-        for (var i:int=0;i<4;i++) put(tabButton(i,names[i]),10+i*163,8);
-        put(btn("Закрыть ✕",110,36,0x7A2E2E,closePanel),680,8);
-        if (tab==0) {if(selected) details();else items();} else if (tab==1) resources(); else if (tab==2) arenaCoins(); else statuses();
+        var names:Array=["Предметы","Ресурсы","Арена","Диагностика"];
+        for (var i:int=0;i<4;i++) put(tabButton(i,names[i]),12+i*162,9);
+        put(btn("Закрыть ✕",118,34,0x65333D,closePanel),670,9);
+        if (tab==0) {if(selected) details();else if(filtersOpen)drawFilters();else items();} else if (tab==1) resources(); else if (tab==2) arenaCoins(); else statuses();
     }
     private function tabButton(i:int,s:String):Sprite {
-        return btn(s,155,36,tab==i?0x176EBB:0x183648,function():void { tab=i;selected=null;draw(); });
+        return btn(s,154,34,tab==i?0x176EBB:0x183648,function():void { tab=i;selected=null;filtersOpen=false;draw(); });
     }
     private function rarity(d:Object):int {
         var r:int=d.specialStatusForDisplay;
@@ -239,33 +347,51 @@
         query=search.text.toLowerCase().replace(/^\s+|\s+$/g,"");levelMode=int(s);page=0;draw();
     }
     private function items():void {
-        put(rareButton(-1,"ALL",0x40586B),10,51);
-        for (var i:int=0;i<6;i++) put(rareButton(i,RARE_RU[i],COLORS[i]),90+i*117,51);
-        put(btn(TYPE_RU[kind]+" ▸",148,30,0x183648,function():void {kind=(kind+1)%TYPES.length;page=0;draw();}),10,85);
-        put(btn(ELEMENT_RU[elementFilter]+" ▸",137,30,0x183648,function():void {elementFilter=(elementFilter+1)%ELEMENT_RU.length;page=0;draw();}),163,85);
-        put(btn("Старт: "+filterCaption(firstTier)+" ▸",128,30,0x183648,function():void {firstTier=firstTier==5?-1:firstTier+1;page=0;draw();}),305,85);
-        put(btn("Финал: "+filterCaption(lastTier)+" ▸",128,30,0x183648,function():void {lastTier=lastTier==5?-1:lastTier+1;page=0;draw();}),438,85);
-        put(btn("⚡ Power",88,30,0x236A78,function():void {rare=firstTier=lastTier=-1;kind=10;elementFilter=levelMode=page=0;query="";draw();}),571,85);
-        put(btn("Relics",70,30,0x765286,function():void {rare=firstTier=lastTier=-1;kind=11;elementFilter=levelMode=page=0;query="";draw();}),664,85);
-        put(btn("Сброс",51,30,0x4A3F42,resetFilters),739,85);
-        search=inputField(query,10,122,225);search.maxChars=70;
-        put(label("Lvl",0,0,35,13,0xBCD7E9),241,122);
-        levelInput=inputField(String(levelMode),274,122,42);levelInput.restrict="0-9";levelInput.maxChars=2;
-        put(btn("Поиск / OK",104,30,0x176EBB,applyInputs),321,120);
-        put(btn("MAX",55,30,levelMode==0?0x207B8C:0x183648,function():void {levelMode=page=0;query=search.text.toLowerCase();draw();}),430,120);
-        put(btn("Lv1",48,30,levelMode==1?0x207B8C:0x183648,function():void {levelMode=1;page=0;query=search.text.toLowerCase();draw();}),490,120);
-        put(btn("×"+qty,62,30,0x206C56,function():void {qty=qty==1?5:qty==5?10:1;draw();}),543,120);
-        var list:Array=filtered(),pages:int=Math.max(1,Math.ceil(list.length/10));page=Math.max(0,Math.min(pages-1,page));
-        put(btn("◀",43,30,0x183648,function():void {page=Math.max(0,page-1);draw();}),610,120);
-        put(label(String(page+1)+"/"+pages,0,0,87,12,0xBCE7FF),658,123);
-        put(btn("▶",43,30,0x183648,function():void {page=Math.min(pages-1,page+1);draw();}),747,120);
-        for (var n:int=0;n<10 && page*10+n<list.length;n++)put(card(list[page*10+n]),10+(n%5)*157,157+int(n/5)*141);
-        if(!list.length){put(label("Ничего не найдено. Проверь редкость и уровень.",0,0,760,19,0xBCD7E9),20,221);}
-        say("Найдено "+list.length+" • "+(levelMode?"Точный Lv "+levelMode:"MAX каждого тира")+" • поиск по имени / ID • выбери карточку");
+        search=inputField(query,12,52,312);search.maxChars=70;
+        put(label("Уровень",0,0,59,11,0xBCD7E9),335,57);
+        levelInput=inputField(String(levelMode),394,52,40);levelInput.restrict="0-9";levelInput.maxChars=2;
+        put(btn("Найти",91,30,0x176EBB,applyInputs),444,50);
+        put(btn("MAX",55,30,levelMode==0?0x207B8C:0x183648,function():void {levelMode=page=0;query=search.text.toLowerCase();draw();}),545,50);
+        put(btn("Lv 1",54,30,levelMode==1?0x207B8C:0x183648,function():void {levelMode=1;page=0;query=search.text.toLowerCase();draw();}),610,50);
+        put(btn("Фильтры ▸",114,30,0x234A63,function():void{applyInputs();filtersOpen=true;draw();}),674,50);
+        put(rareButton(-1,"ALL",0x40586B),12,88);
+        for (var i:int=0;i<6;i++) put(rareButton(i,RARE_RU[i],COLORS[i]),92+i*116,88);
+        put(btn("⚡ Power",104,29,kind==10?0x236A78:0x183648,function():void {rare=firstTier=lastTier=-1;kind=10;elementFilter=levelMode=page=0;query="";draw();}),12,122);
+        put(btn("Relics",86,29,kind>=11?0x765286:0x183648,function():void {rare=firstTier=lastTier=-1;kind=11;elementFilter=levelMode=page=0;query="";draw();}),124,122);
+        put(btn("Сброс",72,29,0x32404A,function():void{resetFilters();}),218,122);
+        var list:Array=filtered(),pages:int=Math.max(1,Math.ceil(list.length/8));page=Math.max(0,Math.min(pages-1,page));
+        var summary:TextField=label(TYPE_RU[kind]+" · "+ELEMENT_RU[elementFilter]+" · "+(levelMode?"Lv "+levelMode:"MAX"),0,0,286,12,0xBCD7E9);put(summary,300,126);
+        put(btn("◀",38,29,0x183648,function():void {page=Math.max(0,page-1);draw();}),603,122);
+        var count:TextField=label(String(page+1)+" / "+pages,0,0,90,12,0xBCE7FF);var f:TextFormat=new TextFormat();f.align="center";count.setTextFormat(f);put(count,647,126);
+        put(btn("▶",38,29,0x183648,function():void {page=Math.min(pages-1,page+1);draw();}),750,122);
+        for (var n:int=0;n<8 && page*8+n<list.length;n++)put(card(list[page*8+n]),12+(n%4)*196,159+int(n/4)*139);
+        if(!list.length){put(label("Ничего не найдено. Проверь редкость и уровень.",0,0,752,19,0xBCD7E9),24,223);}
+        say("Найдено "+list.length+" · "+(levelMode?"Точный Lv "+levelMode:"MAX каждого тира")+" · поиск по имени / ID · выбери предмет");
+    }
+    private function filterSet(values:Array,current:int,x:int,y:int,width:int,apply:Function):void {
+        // Explicit choices rather than one crowded cycling control.
+        for(var i:int=0;i<values.length;i++)put(filterChoice(values[i],i,current,width,apply),x+i*(width+6),y);
+    }
+    private function filterChoice(title:String,value:int,selected:int,width:int,apply:Function):Sprite {
+        return smallButton(title,width,30,value==selected?0x176EBB:0x183648,function():void {apply(value);page=0;draw();},12);
+    }
+    private function drawFilters():void {
+        put(label("Тип предмета",0,0,760,16,0x80C6F2),16,52);
+        for(var i:int=0;i<TYPES.length;i++)put(filterChoice(TYPE_RU[i],i,kind,146,function(v:int):void {kind=v;}),16+(i%5)*155,79+int(i/5)*36);
+        put(label("Стихия",0,0,760,16,0x80C6F2),16,187);
+        filterSet(ELEMENT_RU,elementFilter,16,213,146,function(v:int):void{elementFilter=v;});
+        var grades:Array=["Все","Common","Rare","Epic","Legendary","Mythical","Divine"];
+        put(label("Начальная редкость",0,0,760,16,0x80C6F2),16,251);
+        filterSet(grades,firstTier+1,16,278,104,function(v:int):void{firstTier=v-1;});
+        put(label("Финальная редкость",0,0,760,16,0x80C6F2),16,315);
+        filterSet(grades,lastTier+1,16,342,104,function(v:int):void{lastTier=v-1;});
+        put(btn("Сбросить всё",164,38,0x32404A,function():void{resetFilters();}),16,394);
+        put(btn("Показать предметы",254,38,0x176EBB,function():void{filtersOpen=false;page=0;draw();}),534,394);
+        say("Выбери фильтры, затем вернись к предметам. Можно сочетать редкости и стихии.");
     }
     private function rareButton(value:int,s:String,color:uint):Sprite {
-        var b:Sprite=btn(s,value<0?74:111,29,rare==value?0x315A74:0x132A3B,function():void {rare=value;page=0;draw();});
-        b.graphics.lineStyle(3,color,rare==value?1:.5);b.graphics.moveTo(5,26);b.graphics.lineTo(value<0?69:106,26);
+        var b:Sprite=btn(s,value<0?74:109,29,rare==value?0x315A74:0x132A3B,function():void {rare=value;page=0;draw();});
+        b.graphics.lineStyle(3,color,rare==value?1:.5);b.graphics.moveTo(5,26);b.graphics.lineTo(value<0?69:104,26);
         return b;
     }
     private function simpleStat(d:Object):String {
@@ -277,14 +403,14 @@
         return stat;
     }
     private function card(d:Object):Sprite {
-        var c:Sprite=btn("",151,135,0x112A3A,function():void {selected=d;draw();});
-        c.graphics.lineStyle(2,COLORS[rarity(d)]);c.graphics.drawRoundRect(1,1,149,133,7,7);
-        c.graphics.lineStyle();c.graphics.beginFill(COLORS[rarity(d)],.25);c.graphics.drawRect(4,4,143,19);c.graphics.endFill();
-        c.addChild(label("Lv "+d.displayLevel+"   "+RARE_SHORT[rarity(d)]+"   "+chainText(d),6,4,140,11,0xFFFFFF));
+        var c:Sprite=btn("",188,132,0x112A3A,function():void {selected=d;draw();});
+        c.graphics.lineStyle(2,COLORS[rarity(d)]);c.graphics.drawRoundRect(1,1,186,130,7,7);
+        c.graphics.lineStyle();c.graphics.beginFill(COLORS[rarity(d)],.20);c.graphics.drawRect(4,4,180,18);c.graphics.endFill();
+        c.addChild(label("Lv "+d.displayLevel+" · "+RARE_RU[rarity(d)]+" · "+chainText(d),7,3,174,11,0xFFFFFF));
         var pic:Sprite=new Sprite();pic.mouseEnabled=false;pic.mouseChildren=false;c.addChild(pic);
-        artwork(d,pic,76,51,100,67);
-        c.addChild(label(simpleStat(d),5,84,143,11,0xFFDA81));
-        var name:TextField=label(String(d.fullName),5,100,143,11);name.height=33;name.wordWrap=true;c.addChild(name);
+        artwork(d,pic,94,53,132,57);
+        var name:TextField=label(String(d.fullName),7,82,174,11);name.height=29;name.wordWrap=true;c.addChild(name);
+        c.addChild(label(simpleStat(d),7,112,174,10,0xFFDA81));
         return c;
     }
     private function artwork(d:Object,holder:Sprite,cx:Number,cy:Number,w:Number,h:Number):void {
@@ -304,11 +430,11 @@
     private function details():void {
         var d:Object=selected;if(!eligible(d)){selected=null;draw();return;}
         put(btn("◀ Каталог",135,34,0x183648,function():void {selected=null;draw();}),12,52);
-        put(label(String(d.fullName),0,0,620,21,0xFFFFFF),157,53);
+        var title:TextField=label(String(d.fullName),0,0,615,20,0xFFFFFF);title.height=43;title.wordWrap=true;put(title,157,48);
         var b:Sprite=new Sprite();b.graphics.beginFill(0x152D3F);b.graphics.drawRoundRect(0,0,260,271,10,10);b.graphics.endFill();b.graphics.lineStyle(3,COLORS[rarity(d)]);b.graphics.drawRoundRect(1,1,258,269,10,10);put(b,14,95);
-        artwork(d,b,130,123,220,210);
-        b.addChild(label("Lv "+d.displayLevel+"  /  "+maxLevels[groupKey(d)],10,227,240,15,COLORS[rarity(d)]));
-        b.addChild(label(RARE_RU[rarity(d)]+"  •  "+chainText(d),10,246,240,13,0xFFFFFF));
+        artwork(d,b,130,116,220,184);
+        b.addChild(label("Lv "+d.displayLevel+"  /  "+maxLevels[groupKey(d)],10,218,240,15,COLORS[rarity(d)]));
+        b.addChild(label(RARE_RU[rarity(d)]+"  •  "+chainText(d),10,245,240,13,0xFFFFFF));
         var rows:Array=["ID "+d.itemID+" · цепочка "+d.chainID,TYPE_RU[TYPES.indexOf(String(d.type))]+" · "+ELEMENT_NAMES[nativeElement(d)],"Вес "+d.weight+" кг  ·  Power "+d.materialPowerContribution,"HP "+d.HPBase+"  ·  Energy "+d.energyBase+" / Regen "+d.energyAddon,"Heat "+d.heatBase+" / Cooling "+d.heatAddon,"Damage "+d.damageBase+"–"+(d.damageBase+d.damageAddon)+"  ·  Energy dmg "+d.damageEnergy,"Heat dmg "+d.damageHeat+"  ·  Cost E/H "+d.costEnergy+" / "+d.costHeat,"Resist "+d.resist1+" / "+d.resist2+" / "+d.resist3,"Range: "+(d.rangeAddon>0?String(d.rangeBase+1)+"–"+String(d.rangeBase+d.rangeAddon):"—")+"  ·  Push "+d.push+" / Self "+d.pushSelf];
         if(relicType(d)){
             rows=["ID "+d.itemID+" · цепочка "+d.chainID,d.subType=="ascension"?"Ascension Relic · "+RARE_RU[rarity(d)]:"Transform Relic · "+RARE_RU[rarity(d)],"Оригинальная реликвия · Lv "+d.displayLevel];
@@ -318,11 +444,15 @@
             }else rows.push("Нативный материал трансформации, не Ascension.");
             rows.push("Точный предмет, требования проверяет игра.");
         }else if(d.type=="kit")rows=["ID "+d.itemID+" · цепочка "+d.chainID,"Power Unit · "+RARE_RU[rarity(d)],"Материал: "+d.materialPowerContribution+" power","Уровень "+d.displayLevel+" / "+maxLevels[groupKey(d)],"Нативный Power Unit; выдача как обычный предмет."];
-        for(var i:int=0;i<rows.length;i++)put(label(String(rows[i]),0,0,490,15,i==0?0x73C8FF:0xFFFFFF),289,94+i*29);
-        put(btn("Количество ×"+qty,216,39,0x183648,function():void {qty=qty==1?5:qty==5?10:1;draw();}),15,385);
+        for(var i:int=0;i<rows.length;i++){
+            var stat:TextField=label(String(rows[i]),0,0,486,13,i==0?0x73C8FF:0xFFFFFF);stat.height=28;stat.wordWrap=true;put(stat,289,94+i*29);
+        }
+        put(label("Количество",0,0,190,12,0xBCD7E9),15,374);
+        for each(var amount:int in [1,5,10])put(quantityButton(amount),15+([1,5,10].indexOf(amount))*73,395);
         put(btn("ВЫДАТЬ ×"+qty+" · Lv "+d.displayLevel,530,43,0x1D7C54,function():void {give(d);}),254,383);
         say("Точный нативный ID "+d.itemID+". Выдача только локально, в инвентарь.");
     }
+    private function quantityButton(amount:int):Sprite {return btn("×"+amount,66,34,qty==amount?0x207B8C:0x183648,function():void {qty=amount;draw();});}
     private function localOutsideBattle():Object {
         var dm:Object=manager("BMDataManager"),sm:Object=manager("BMScreensManager"),C:Object=getDefinitionByName(PKG+"BMScreensManager");
         if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||!dm.myProfile||LocalArenaMatch.active||LocalArenaReplay.isPlaying())throw Error("Доступно только локально вне боя.");
@@ -340,7 +470,13 @@
             for(var i:int=0;i<qty;i++)dm.addPlayerItemDataToInventory(dm.player1PlayerID,d.itemID,0,0,0,d.minPowerToHave);
             saveLocal(dm,"admin");
         }catch(e:Error){pd.items.length=oldLength;pd.playerItemIDCounter=oldCounter;p.newItemsPurchased.length=oldNew;pd.updateExistingPlayerItemIDs();throw e;}
-        say("Выдано: "+d.fullName+" Lv "+d.displayLevel+" ×"+qty+". Открой мастерскую / прокачку.");
+        // The new edge entry may leave the native inventory screen mounted.
+        // Refresh only after a successful save, not while mutating the data.
+        try{var sm:Object=manager("BMScreensManager"),C:Object=getDefinitionByName(PKG+"BMScreensManager");
+            if(panelOrigin==C.SCR_WORKSHOP&&sm.isScreenOpened(C.SCR_WORKSHOP))sm.screenWorkshop.refreshInventory(true);
+            else if(panelOrigin==C.SCR_HANGER_UPGRADE&&sm.isScreenOpened(C.SCR_HANGER_UPGRADE))sm.screenHangerUpgrade.onInventoryChanged();
+        }catch(refreshError:Error){trace("Admin inventory refresh",refreshError.message);}
+        say("Выдано: "+d.fullName+" Lv "+d.displayLevel+" ×"+qty+". Сохранено в инвентаре.");
     }
 
     private function resources():void {
@@ -349,8 +485,8 @@
         var rows:Array=[["gold",100000,1000000,100000000],["tokens",100,1000,100000],["level",1,10,100]];
         var titles:Array=["Золото","Токены","Уровень"];
         for (var i:int=0;i<3;i++) {
-            put(label(titles[i],0,0,100,17),20,108+i*62);
-            for (var j:int=1;j<4;j++) put(addButton(rows[i][0],rows[i][j]),130+(j-1)*170,100+i*62);
+            put(label(titles[i],0,0,100,17),20,106+i*51);
+            for (var j:int=1;j<4;j++) put(addButton(rows[i][0],rows[i][j]),130+(j-1)*170,94+i*51);
         }
         put(label("Топливо: "+p.battleCredits,0,0,130,15,0x8BE9A8),20,266);
         put(btn("Топливо MAX",145,38,0x206C56,function():void {
@@ -372,33 +508,35 @@
             saveLocal(dm,"admin");
             say("Обучение пропущено. Перезапусти игру.");
         }),20,300);
-        put(btn("Мехи друзей",215,44,0x23588C,openGhostViaArena),290,300);
-        put(btn("Формат топ-рангов 1/2/3",260,44,0x23588C,function():void {
+        put(label("Игрок: прямое изменение уровня — без выдачи наград.",0,0,730,13,0xBCD7E9),20,360);
+        put(label("Ресурсы сохраняются в локальном профиле.",0,0,730,13,0xBCD7E9),20,384);
+    }
+    private function arenaCoins():void {
+        var dm:Object=manager("BMDataManager"),balance:Number=LocalArenaEconomy.adminBalance(dm);
+        put(label("Монеты арены",0,0,340,19,0xFFD166),20,56);
+        put(label("Баланс: "+(isFinite(balance)?String(balance):"недоступно"),0,0,420,17,0xFFFFFF),370,58);
+        put(label("Добавить",0,0,110,15,0x8BE9A8),20,103);
+        put(label("Убрать",0,0,110,15,0xFF6B6B),20,154);
+        var amounts:Array=[10,100,1000,10000];
+        for(var i:int=0;i<amounts.length;i++){
+            put(arenaCoinButton(int(amounts[i])),135+i*162,91);
+            put(arenaCoinButton(-int(amounts[i])),135+i*162,143);
+        }
+        put(label("Ранг",0,0,125,17,0x80C6F2),20,207);
+        var presets:Array=[25,15,5,1];
+        for(var iRank:int=0;iRank<presets.length;iRank++)put(rankButton(int(presets[iRank])),20+iRank*111,237);
+        put(btn("Ранг лучше",146,40,0x23588C,function():void{changeLocalRank(-1);}),472,237);
+        put(btn("Ранг ниже",146,40,0x23588C,function():void{changeLocalRank(1);}),627,237);
+        put(btn("Мехи друзей",250,42,0x23588C,openGhostViaArena),20,304);
+        put(btn("Формат топ-рангов 1/2/3",280,42,0x23588C,function():void {
             var dm:Object=localOutsideBattle(),sm:Object=manager("BMScreensManager"),C:Object=getDefinitionByName(PKG+"BMScreensManager");
             var current:int=LocalArena.localTopFormat(dm),next:int=current==3?2:current==2?1:3;
             if(!LocalArena.setLocalTopFormat(dm,next))throw Error("Формат недоступен.");
             if(sm.isScreenOpened(C.SCR_MULTIPLAYER_LADDER))LocalArena.enter(sm.screenMultiPlayerLadder);
             say("Локальный формат топ-рангов: "+next+" VS "+next);
-        }),515,300);
-        var presets:Array=[25,15,5,1];
-        for(var iRank:int=0;iRank<presets.length;iRank++)
-            put(rankButton(int(presets[iRank])),20+iRank*111,362);
-        put(btn("Ранг лучше",146,40,0x23588C,function():void{changeLocalRank(-1);}),472,362);
-        put(btn("Ранг ниже",146,40,0x23588C,function():void{changeLocalRank(1);}),627,362);
-    }
-    private function arenaCoins():void {
-        var dm:Object=manager("BMDataManager"),balance:Number=LocalArenaEconomy.adminBalance(dm);
-        put(label("МОНЕТЫ МАГАЗИНА АРЕНЫ",0,0,760,18,0xFFD166),20,60);
-        put(label("Баланс: "+(isFinite(balance)?String(balance):"недоступно"),0,0,760,24,0xFFFFFF),20,104);
-        put(label("Добавить",0,0,120,16,0x8BE9A8),20,169);
-        put(label("Убрать",0,0,120,16,0xFF6B6B),20,251);
-        var amounts:Array=[10,100,1000,10000];
-        for(var i:int=0;i<amounts.length;i++){
-            put(arenaCoinButton(int(amounts[i])),140+i*158,150);
-            put(arenaCoinButton(-int(amounts[i])),140+i*158,232);
-        }
-        put(label("Только локальный баланс. Ранг, победы и перки не меняются.",0,0,760,14),20,334);
-        put(label("Если магазин открыт, закрой его и открой снова.",0,0,760,14),20,365);
+        }),280,304);
+        put(label("Монеты и ранг изменяются только локально. Награды не выдаются.",0,0,750,13,0xBCD7E9),20,375);
+        put(label("После изменения монет переоткрой магазин арены.",0,0,750,13,0xBCD7E9),20,399);
     }
     private function arenaCoinButton(delta:int):Sprite {
         return btn((delta>0?"+":"")+delta,150,44,delta>0?0x1F8A5B:0x7A2E2E,function():void{
@@ -464,10 +602,14 @@
         if(diagnosticInfo)rows.push(diagnosticInfo);
         if(LocalBase.status)rows.push("База: "+LocalBase.status);
         for each(var er:String in errors.slice(-2))rows.push("Ошибка: "+er);
-        for(var i:int=0;i<rows.length&&i<12;i++){
-            var bar:Sprite=new Sprite();bar.graphics.beginFill(i%2?0x122B3B:0x183648);bar.graphics.drawRoundRect(0,0,760,25,5,5);bar.graphics.endFill();
-            bar.addChild(label(String(rows[i]),10,2,740,13,i<4?0xFFFFFF:0xBCD7E9));put(bar,20,90+i*28);
+        var linesPerPage:int=7,pages:int=Math.max(1,Math.ceil(rows.length/linesPerPage));diagnosticPage=Math.max(0,Math.min(pages-1,diagnosticPage));
+        for(var i:int=0;i<linesPerPage&&diagnosticPage*linesPerPage+i<rows.length;i++){
+            var bar:Sprite=new Sprite();bar.graphics.beginFill(i%2?0x122B3B:0x183648);bar.graphics.drawRoundRect(0,0,760,39,5,5);bar.graphics.endFill();
+            var row:TextField=label(String(rows[diagnosticPage*linesPerPage+i]),10,3,740,13,i<4?0xFFFFFF:0xBCD7E9);row.height=34;row.wordWrap=true;bar.addChild(row);put(bar,20,89+i*43);
         }
+        put(btn("◀",45,32,0x183648,function():void{diagnosticPage=Math.max(0,diagnosticPage-1);draw();}),561,404);
+        put(label(String(diagnosticPage+1)+" / "+pages,0,0,95,13,0xBCD7E9),620,410);
+        put(btn("▶",45,32,0x183648,function():void{diagnosticPage=Math.min(pages-1,diagnosticPage+1);draw();}),735,404);
         say("Состояние локального профиля. Эти данные не подтверждают точное совпадение с оригиналом.");
     }
 }

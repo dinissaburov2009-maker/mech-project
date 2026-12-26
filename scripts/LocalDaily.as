@@ -114,10 +114,10 @@ public class LocalDaily {
             var gold:Number=row.gold>0?row.gold:0,tokens:Number=row.tokens>0?row.tokens:0,
               fuel:Number=row.battleCredits>0?row.battleCredits:0;
             // Native fixed-items reward uses BMShopManager.CUSTOM_ITEMS_BOX_ID.
-            var cards:Array=[],ids:Array=[], box:int=1001;
+            var cards:Array=[],ids:Array=[],dailyBoxIDs:Array=[], box:int=1001;
             if(row.boxes)for each(var val:Object in row.boxes) {
                 box=int(val);if(box!=1&&box!=2)throw Error("Unknown original daily box");
-                cards.push(OfflineCatalog.boxPick(box==1,false,Math.random(),Math.random()));
+                cards.push(OfflineCatalog.boxPick(box==1,false,Math.random(),Math.random()));dailyBoxIDs.push(box);
             }
             if(row.items)for each(var fixed:Object in row.items) {
                 var item:int=int(fixed.data.itemID);
@@ -126,29 +126,33 @@ public class LocalDaily {
             }
             if((gold>0?1:0)+(tokens>0?1:0)+(fuel>0?1:0)+(cards.length>0?1:0)!=1)
                 throw Error("Unexpected captured daily reward");
-            var lim:Object=prof.inventorySizeState;
-            if(cards.length && lim && lim.maxSize>0 && !lim.isInGracePeriod() &&
-                dm.getNumOfInventoryItemsForInventorySize()+cards.length>lim.maxSize)throw Error("Inventory full");
+            var deferred:Boolean=cards.length>0&&!LocalPendingBoxes.fits(dm,cards);
+            if(deferred&&dailyBoxIDs.length!=cards.length)throw Error("Inventory full");
+            var pendingBefore:*=LocalPendingBoxes.backup(dm),packages:Array=prof.freePackages.concat();
             var old:Object={gold:prof.gold,tokens:prof.tokens,bonus:prof.tokens_bonus,fuel:prof.battleCredits,
                 count:player.items.length,counter:player.playerItemIDCounter,newCount:prof.newItemsPurchased.length};
             var previous:Object=JSON.parse(JSON.stringify(s));
             try {
                 prof.gold+=gold;prof.tokens+=tokens;prof.tokens_bonus+=tokens;prof.battleCredits+=fuel;
-                for each(var id:int in cards) ids.push(dm.addPlayerItemDataToInventory(dm.player1PlayerID,id,0,0,0,0));
+                if(deferred)for(var j:int=0;j<cards.length;j++)LocalPendingBoxes.enqueue(dm,dailyBoxIDs[j],[cards[j]],"daily");
+                else for each(var id:int in cards) ids.push(dm.addPlayerItemDataToInventory(dm.player1PlayerID,id,0,0,0,0));
                 s.lastDay=day();s.nextSlot=slot==21?1:slot+1;
                 dm.saveGuestData("local daily login");
                 if(dm.guestSharedObject.flush()!="flushed"||dm.guestSharedObject.data.profile.gold!=prof.gold||
                     dm.guestSharedObject.data.profile.tokens!=prof.tokens||dm.guestSharedObject.data.profile.battleCredits!=prof.battleCredits||
-                    dm.guestSharedObject.data.items.length!=player.items.length)throw Error("Daily storage unavailable");
+                    dm.guestSharedObject.data.items.length!=player.items.length||dm.guestSharedObject.data.profile.freePackages!=prof.getFreePackagesString()||!LocalPendingBoxes.verify(dm))throw Error("Daily storage unavailable");
             } catch(failure:Error) {
                 prof.gold=old.gold;prof.tokens=old.tokens;prof.tokens_bonus=old.bonus;prof.battleCredits=old.fuel;
                 player.items.length=old.count;player.playerItemIDCounter=old.counter;player.updateExistingPlayerItemIDs();
                 prof.newItemsPurchased.length=old.newCount;dm.guestSharedObject.data.mechDailyLogin=previous;
+                prof.freePackages=packages;LocalPendingBoxes.restore(dm,pendingBefore);
                 dm.saveGuestData("local daily rollback");
                 throw failure;
             }
             screen.removeMe();
-            if(cards.length) {
+            if(deferred) {
+                sm.addScreen(sc().SCR_GET_ITEMS_NO_SPACE);
+            } else if(cards.length) {
                 sm.addScreen(sc().SCR_ITEM_CARDS);
                 sm.screenItemCards.refreshScreen(cards,ids,box);
             } else {

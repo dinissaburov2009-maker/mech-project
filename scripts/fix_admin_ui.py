@@ -20,12 +20,12 @@ src = once(src, 'var itemID:int=pool[int(Math.random()*pool.length)];',
     'var itemID:int=earnedCampaign?int(earnedCampaign[j]):savedCards?int(savedCards[j]):timedFortune?OfflineCatalog.campaignFortunePick(Math.random(),Math.random()):OfflineCatalog.boxPick(free||unclaimed,id==5,Math.random(),Math.random());')
 # Extend only the APK's existing atomic native unclaimed-box transaction.
 # Predetermined cards are queued with the season close (no claim reroll).
-src = once(src, 'else if (unclaimed && id==1000) {}', 'else if (unclaimed && (id==1000||LocalArenaSeason.isRewardID(id)||LocalCampaignLoot.claimable(data,id))) {}')
+src = once(src, 'else if (unclaimed && id==1000) {}', 'else if (unclaimed && (id==1000||LocalArenaSeason.isRewardID(id)||LocalCampaignLoot.claimable(data,id)||LocalPendingBoxes.claimable(data,id))) {}')
 src = once(src, 'if (unclaimed && prof.getFreePackageAmount(1000)<1) throw Error("No unclaimed MIX box");',
     'if (unclaimed && prof.getFreePackageAmount(id)<1) throw Error("No unclaimed box");')
-src = once(src, 'var num:int=id==5 ? 5 : 1;', 'var seasonCards:Array=unclaimed&&LocalArenaSeason.isRewardID(id)?LocalArenaSeason.peekReward(data,id):null;\n            var seasonBackup:Array=seasonCards?LocalArenaSeason.backupRewards(data):null;\n            var earnedCampaign:Array=unclaimed?LocalCampaignLoot.cards(data,id):null;\n            var queueBefore:*=data.guestSharedObject.data.mechCampaignBoxQueue;\n            var arenaMixCards:Array=unclaimed&&!earnedCampaign&&id==1000?LocalArenaEconomy.peekMix(data):null;\n            var mixBackup:Array=arenaMixCards?LocalArenaEconomy.backupMix(data):null;\n            var savedCards:Array=seasonCards?seasonCards:earnedCampaign?earnedCampaign:arenaMixCards;\n            var num:int=savedCards?savedCards.length:unclaimed&&id==1000?3:id==5 ? 5 : 1;')
-src = once(src, 'if(int(prof.freePackages[k])==1000){prof.freePackages.splice(k,1);break;}', 'if(int(prof.freePackages[k])==id){prof.freePackages.splice(k,1);break;}\n                    if(seasonCards)LocalArenaSeason.consumeReward(data,id);\n                    if(arenaMixCards)LocalArenaEconomy.consumeMix(data);\n                    if(earnedCampaign)LocalCampaignLoot.consume(data,id);')
-src = once(src, 'prof.newItemsPurchased.length=oldNew;prof.freePackages=packages;', 'prof.newItemsPurchased.length=oldNew;prof.freePackages=packages;\n                if(seasonBackup)LocalArenaSeason.restoreRewards(data,seasonBackup);\n                if(mixBackup)LocalArenaEconomy.restoreMix(data,mixBackup);\n                if(queueBefore===undefined)delete data.guestSharedObject.data.mechCampaignBoxQueue;else data.guestSharedObject.data.mechCampaignBoxQueue=queueBefore;')
+src = once(src, 'var num:int=id==5 ? 5 : 1;', 'var seasonCards:Array=unclaimed&&LocalArenaSeason.isRewardID(id)?LocalArenaSeason.peekReward(data,id):null;\n            var seasonBackup:Array=seasonCards?LocalArenaSeason.backupRewards(data):null;\n            var earnedCampaign:Array=unclaimed?LocalCampaignLoot.cards(data,id):null;\n            var queueBefore:*=data.guestSharedObject.data.mechCampaignBoxQueue;\n            var arenaMixCards:Array=unclaimed&&!earnedCampaign&&id==1000?LocalArenaEconomy.peekMix(data):null;\n            var mixBackup:Array=arenaMixCards?LocalArenaEconomy.backupMix(data):null;\n            var pendingCards:Array=unclaimed&&!seasonCards&&!earnedCampaign&&!arenaMixCards?LocalPendingBoxes.peek(data,id):null;\n            var pendingBefore:*=LocalPendingBoxes.backup(data);\n            var savedCards:Array=seasonCards?seasonCards:earnedCampaign?earnedCampaign:arenaMixCards?arenaMixCards:pendingCards;\n            var num:int=savedCards?savedCards.length:unclaimed&&id==1000?3:id==5 ? 5 : 1;')
+src = once(src, 'if(int(prof.freePackages[k])==1000){prof.freePackages.splice(k,1);break;}', 'if(int(prof.freePackages[k])==id){prof.freePackages.splice(k,1);break;}\n                    if(seasonCards)LocalArenaSeason.consumeReward(data,id);\n                    if(arenaMixCards)LocalArenaEconomy.consumeMix(data);\n                    if(earnedCampaign)LocalCampaignLoot.consume(data,id);\n                    if(pendingCards)LocalPendingBoxes.consume(data,id);')
+src = once(src, 'prof.newItemsPurchased.length=oldNew;prof.freePackages=packages;', 'prof.newItemsPurchased.length=oldNew;prof.freePackages=packages;\n                LocalPendingBoxes.restore(data,pendingBefore);\n                if(seasonBackup)LocalArenaSeason.restoreRewards(data,seasonBackup);\n                if(mixBackup)LocalArenaEconomy.restoreMix(data,mixBackup);\n                if(queueBefore===undefined)delete data.guestSharedObject.data.mechCampaignBoxQueue;else data.guestSharedObject.data.mechCampaignBoxQueue=queueBefore;')
 src = once(src, 'replace_method(start,end,header,code[:2]+guard+route+code[2:],rest)', """
     season=b''.join(b'\\xd1\\x25'+game.enc(i)+game.jump(len(route),0x14)+route for i in range(500,509))
     q,=[i for i,v in names.items() if v[2]=='localCampaignLootClaimable']
@@ -195,6 +195,7 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function localReplayPlay(id:uint):Boolean {return LocalArenaReplay.play(id);}
     public static function localReplayEnd(b:Object):Boolean {return LocalArenaReplay.end(b);}
     public static function localReplayList():Boolean {return LocalArenaReplay.localList();}
+    public static function localArenaPickerTrace(vs:Object,step:int,a:*,b:*):void {LocalArenaMatch.traceNativePicker(vs,step,a,b);}
     private static const QUESTS:String""")
 
 src = once(src, '    public static function consumeQuestReward(owner:Object,row:Object):Boolean {',
@@ -600,6 +601,38 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
         assert code.count(old)==count,(old.hex(),code.count(old),count)
         new=game.pad(b'\x62'+game.enc(local),len(old))
         return code.replace(old,new)
+    # Native team-picker exit uses uint delay, truncating [0,.2,.4,.6,.8,1]
+    # to [0,0,0,0,0,1] and leaving the last opposing card behind as VS closes.
+    # Use common zero delay only in competitive local Arena. Native selection,
+    # confirmation, timers, original online/Raid previews and AI remain intact.
+    def local_ranked_visual_guard(action):
+        ranked=helper('localArenaHudType')+b'\x24\x06'+game.jump(len(action),0x14)
+        return helper('localArenaFullCombat')+game.jump(len(ranked)+len(action),0x12)+ranked+action
+    start,end,header,code,rest=method('BMScreenVS','movePickMechOutOfScreen')
+    assert len(code)==98 and rest==b'\x00' and code.startswith(b'\xd0\x30')
+    assert bytes.fromhex('2cd00dd32cbc0362052cd47f2755034fd81a0347') in code
+    # Set only delay parameter (local3), then continue native card animation.
+    visual=local_ranked_visual_guard(b'\x24\x00\xd7')
+    replace_method(start,end,header,code[:2]+visual+code[2:],rest)
+    # Native online PvP does not use this one-sided PvE entry request at all.
+    # Leave both local competitive mechs visible through the same normal
+    # createMechView path, keeping all later spawn/switch teleport effects.
+    start,end,header,code,rest=method('BMScreenBattle','tryToAllowOpponentEntry')
+    assert len(code)==123 and rest==b'\x00' and code.startswith(b'\xd0\x30')
+    visual=local_ranked_visual_guard(b'\x47')
+    replace_method(start,end,header,code[:2]+visual+code[2:],rest)
+    # Release AIR often strips the original stack. Add read-only bounded
+    # milestones at actual native asynchronous picker callbacks, no guards
+    # or error suppression in the native path itself.
+    for native_picker_method,step,details in [
+        ('createRestOfPickMechsSub',1,b'\xd1\x21'),
+        ('moveMechToPickMechInterfaceCompleted',2,b'\xd1\xd2'),
+        ('pickMechsReadyClickedSub',3,b'\x21\x21'),
+        ('onPickMechsTimerTrigger',4,b'\x21\x21')]:
+        start,end,header,code,rest=method('BMScreenVS',native_picker_method)
+        assert rest==b'\x00' and code.startswith(b'\xd0\x30')
+        trace=b'\x60'+game.enc(cls)+b'\xd0\x24'+bytes([step])+details+b'\x4f'+game.enc(byname('localArenaPickerTrace'))+b'\x04'
+        replace_method(start,end,header,code[:2]+trace+code[2:],rest)
     start,end,header,code,rest=method('BMScreenBattleInterfaceTop','refreshLevelAndRank')
     assert len(code)==634 and rest==b'\x00'
     i,prefix=cached_prefix(header,'localArenaHudType')
@@ -1221,6 +1254,26 @@ print('номер сборки в настройках: v' + build)
 start = src.index('    private var timer:Timer')
 end = src.index("\n'''\n\n\ndef compile_admin")
 src = src[:start] + ui + src[end:]
+# Queue valid paid or earned boxes atomically when native inventory has no room.
+src = once(src, 'if (limit && limit.maxSize>0 && !limit.isInGracePeriod() &&\n                data.getNumOfInventoryItemsForInventorySize()+num>limit.maxSize) throw new Error("Inventory full");',
+    'if (unclaimed && !savedCards && limit && limit.maxSize>0 && !limit.isInGracePeriod() &&\n                data.getNumOfInventoryItemsForInventorySize()+num>limit.maxSize) throw new Error("Inventory full");')
+src = once(src, 'var cards:Array=[], ids:Array=[], packages:Array=prof.freePackages.concat();',
+    'var cards:Array=[], ids:Array=[], packages:Array=prof.freePackages.concat();\n            var deferred:Boolean=false;')
+src = once(src, 'var added:uint=data.addPlayerItemDataToInventory(data.player1PlayerID,itemID,0,0,0,0);\n                    cards.push(itemID); ids.push(added);',
+    'cards.push(itemID);')
+src = once(src, '                if (free) {\n                    d.count--;',
+    '                deferred=!LocalPendingBoxes.fits(data,cards);\n                if(deferred&&unclaimed)throw Error("Inventory full");\n                if(deferred)LocalPendingBoxes.enqueue(data,free?(timedFortune?701:1000):id,cards,free?"timed":"paid");\n                else for each(var card:int in cards)ids.push(data.addPlayerItemDataToInventory(data.player1PlayerID,card,0,0,0,0));\n                if (free) {\n                    d.count--;')
+src = once(src, 'data.guestSharedObject.data.items.length!=player.items.length)',
+    'data.guestSharedObject.data.items.length!=player.items.length||!LocalPendingBoxes.verify(data))')
+src = once(src, '            screens.addScreen(screenClass.SCR_ITEM_CARDS);',
+    '            if(deferred){owner.refresh();screens.addScreen(screenClass.SCR_GET_ITEMS_NO_SPACE);return;}\n            screens.addScreen(screenClass.SCR_ITEM_CARDS);')
+src = once(src, 'return LocalCampaignLoot.claimable(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),id);',
+    'var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();return LocalCampaignLoot.claimable(dm,id)||LocalPendingBoxes.claimable(dm,id);')
+src = once(src, '    Path(work + "/admin/LocalCampaignLoot.as").write_text(Path("scripts/LocalCampaignLoot.as").read_text(encoding="utf-8"),encoding="utf-8")',
+    '    Path(work + "/admin/LocalPendingBoxes.as").write_text(Path("scripts/LocalPendingBoxes.as").read_text(encoding="utf-8"),encoding="utf-8")\n    Path(work + "/admin/LocalCampaignLoot.as").write_text(Path("scripts/LocalCampaignLoot.as").read_text(encoding="utf-8"),encoding="utf-8")')
+# Separate commit checks to identify actual runtime mismatches without suppressing any guard.
+src = once(src, '                if(data.guestSharedObject.flush()!="flushed" ||\n                   data.guestSharedObject.data.profile.tokens!=prof.tokens ||\n                   data.guestSharedObject.data.profile.freePackages!=prof.getFreePackagesString() ||\n                   data.guestSharedObject.data.profile.itemBoxesBought!=prof.itemBoxesBought_guest ||\n                   data.guestSharedObject.data.mechBoxState.fortuneCount!=d.fortuneCount ||\n                   data.guestSharedObject.data.items.length!=player.items.length||!LocalPendingBoxes.verify(data))\n                    throw Error("Box guest transaction unavailable");',
+    '                var flushResult:String=data.guestSharedObject.flush();\n                var root:Object=data.guestSharedObject.data;\n                if(flushResult!="flushed")throw Error("Box save flush: "+flushResult);\n                if(root.profile.tokens!=prof.tokens)throw Error("Box wallet: "+root.profile.tokens+" / "+prof.tokens);\n                if(root.profile.freePackages!=prof.getFreePackagesString())throw Error("Box package: "+root.profile.freePackages+" / "+prof.getFreePackagesString());\n                if(root.profile.itemBoxesBought!=prof.itemBoxesBought_guest)throw Error("Box counter: "+root.profile.itemBoxesBought+" / "+prof.itemBoxesBought_guest);\n                if(root.mechBoxState.fortuneCount!=d.fortuneCount)throw Error("Box fortune count");\n                if(root.items.length!=player.items.length)throw Error("Box items: "+root.items.length+" / "+player.items.length);\n                if(!LocalPendingBoxes.verify(data))throw Error("Box pending queue invalid");')
 exec(compile(src, 'scripts/fix_admin.py', 'exec'),
      {'__name__': '__main__', 'once': once, 'apk_factory': apk_factory})
 print('ADMIN, магазин и фабрика используют ItemCache; старый пул не выдаётся')
@@ -1272,6 +1325,24 @@ def rewrite(owner,method,transform):
     code=transform(code)
     header[0]=max(header[0],6)
     edits.append((start,end,b''.join(map(game.enc,header))+game.enc(len(code))+code+rest))
+# The native Transform/Ascend result calls colorItemGrp only for explicit
+# paint, so unpainted MAX items revert to level-1 artwork during the reveal.
+# Match native inventory/Boost color selection: preserve manual paint,
+# otherwise ask the native data manager for this exact old/new record's
+# power-level color. Retain original rarity GlowFilter and animation.
+def transform_level_color(code):
+    for i,n in ((5509,'dataM'),(13676,'_colorID'),(454,'itemID'),
+                (7339,'getItemIDPowerColorID'),(7373,'colorItemGrp')):
+        assert names[i][2]==n
+    dm=b'\x60'+game.enc(5509)
+    paint=b'\xd0\x66'+game.enc(13676)
+    apply=b'\x4f'+game.enc(7373)+b'\x02'
+    old=paint+b'\x24\x00'+game.jump(len(dm+b'\x62\x04'+paint+apply),0x13)+dm+b'\x62\x04'+paint+apply
+    fallback=b'\x29'+dm+b'\xd1\x66'+game.enc(454)+b'\x46'+game.enc(7339)+b'\x01'
+    replacement=dm+b'\x62\x04'+paint+b'\x2a\x24\x00'+game.jump(len(fallback),0x14)+fallback+apply
+    assert len(code)==124 and code.count(old)==1
+    return code.replace(old,replacement)
+rewrite('BMScreenHangerTransformComplete','createItemImage',transform_level_color)
 # Call returns null for an unavailable boss. Retain the old fallback then.
 find=b'\x60'+game.enc(admin)+b'\xd1\xd2\xd3\x62\x04\x46'+game.enc(admin+4)+b'\x04'
 find+=b'\x2a\x20'+game.jump(1,0x13)+b'\x48\x29'

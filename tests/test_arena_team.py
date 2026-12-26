@@ -139,7 +139,7 @@ assert new('BMScreenVS','selectionUpdate')[1]==old('BMScreenVS','selectionUpdate
 # still accept taps on those cards, and deselect/reselect controls slot order.
 assert 'ownPickSlots.length<=teamCount' not in match
 assert 'chosenMechIDs=teamCount==3?' not in match
-assert 'button.mouseHitArea as DisplayObject' in match
+assert 'button as DisplayObject' in match
 from itertools import permutations
 for count,available in [(2,[1,2]),(2,[1,2,3]),(3,[1,2,3])]:
  for order in permutations(available,count):

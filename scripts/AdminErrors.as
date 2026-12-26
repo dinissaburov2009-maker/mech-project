@@ -52,8 +52,17 @@
     private function onCrash(e:Event):void {
         var err:Object=Object(e).error;
         var s:String=String(err);
-        if (err is Error) s=Error(err).message+"\n"+Error(err).getStackTrace();
-        errors.push(s.substr(0,70));
+        var stack:String="";
+        // Error(err) invokes the built-in Error function in AVM2 and can
+        // replace the original TypeError with a new Error at onCrash().
+        // Use the original reference so its actual error ID and stack survive.
+        var original:Error=err as Error;
+        if(original){s="ID "+original.errorID+" · "+original.name+": "+original.message;stack=original.getStackTrace();}
+        var pick:String=LocalArenaMatch.pickerCrashContext();
+        if(pick)s+="\n"+pick;
+        if(stack)s+="\n"+stack;
+        errors.push(s.substr(0,1200));
+        if(errors.length>20)errors.shift();
         if (toast && toast.parent) return;
         var st:Object=manager("BMScreensManager").stagePointer;
         if(!st)return;
@@ -64,7 +73,7 @@
         toast.mouseEnabled=true;
         toast.background=true;
         toast.backgroundColor=0x7A1F1F;
-        toast.text="ОШИБКА ИГРЫ: сделай скрин, потом нажми сюда\n"+s.substr(0,900);
+        toast.text="ОШИБКА ИГРЫ: сделай скрин, потом нажми сюда\n"+s.substr(0,1200);
         toast.addEventListener(MouseEvent.CLICK,function(c:MouseEvent):void {c.stopPropagation();if(toast.parent)toast.parent.removeChild(toast);});
         toast.scaleX=toast.scaleY=k;
         toast.x=(st.stageWidth-800*k)/2;

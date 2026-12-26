@@ -37,7 +37,7 @@ assert 'chosenMechIDs=slots.slice()' in match
 assert 'botSlots=[[1,2],[1,3],[2,3]][id%3].slice()' in match
 assert 'b.getMechStructure(pid,player.selectedMechID)' in match
 assert 'expected.dispatchEvent(new Event("HIT"))' in match
-assert 'ownPickSlots.length<=teamCount' not in match and 'button.mouseHitArea as DisplayObject' in match
+assert 'ownPickSlots.length<=teamCount' not in match and 'button as DisplayObject' in match
 assert 'expected!==pickCardButton(slot)' in match and 'lastPickSlot==slot&&now-lastPickAt<180' in match
 def read(path):
     for tag,_,data in g.read_swf(path)[2]:
