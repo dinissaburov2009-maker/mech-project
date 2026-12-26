@@ -76,6 +76,49 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function localArenaFullCombat():Boolean {
         return LocalArenaMatch.fullCombat(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance());
     }
+    // Defense in depth for the guest regular Arena only. Native push logic
+    // retains damage, range, displacement direction and valid step values.
+    public static function localArenaBoundaryStep(value:Number):Number {
+        try {
+            var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+            if(!LocalArenaMatch.fullCombat(dm)||!isFinite(value))return value;
+            var count:Number=Number(dm.battleData.map.stepsTotal);
+            if(count>0&&isFinite(count))return Math.min(count-1,Math.max(0,value));
+        }catch(e:Error){}
+        return value;
+    }
+    public static function localArenaBoundaryAfterPush(mechs:Object,stepWidth:Number):void {
+        try {
+            var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+            if(!LocalArenaMatch.fullCombat(dm)||!LocalArenaMatch.battleRunning||!mechs||!(stepWidth>0))return;
+            var battle:Object=dm.battleData, count:Number=Number(battle.map.stepsTotal);
+            if(!(count>0)||!isFinite(count))return;
+            var attempts:int=0;
+            var finish:Function=function():void {
+                try{
+                    if(!LocalArenaMatch.fullCombat(dm)||!LocalArenaMatch.battleRunning||dm.battleData!==battle)return;
+                    for each(var m:Object in mechs)if(m&&m.mechView&&m.mechBeingPushed()){
+                        if(++attempts<8)flash.utils.setTimeout(finish,35);
+                        return;
+                    }
+                    for each(var v:Object in mechs){
+                        if(!v||!v.mechView)continue;
+                        var pos:Number=Number(v.currentStepVisual),x:Number=Number(v.mechView.x);
+                        if(!isFinite(pos)||!isFinite(x))continue;
+                        if(pos<0||pos>=count||x<0||x>count*stepWidth){
+                            // Only off-board positions are repaired after the
+                            // actual push has ended. Never touch normal motion
+                            // or damage, and do not move a valid logical cell.
+                            var bounded:Number=Math.min(count-1,Math.max(0,pos));
+                            v.currentStepVisual=bounded;
+                            v.mechView.x=(bounded+0.5)*stepWidth;
+                        }
+                    }
+                }catch(e:Error){}
+            };
+            flash.utils.setTimeout(finish,35);
+        }catch(e:Error){}
+    }
     // The original first-five-win HP overrides are training-era values. A
     // post-tutorial local team or high-level 1v1 replay can lack those wins (e.g. ADMIN).
     // Only the switch's read is normalized; the actual profile, mission damage
@@ -1130,6 +1173,17 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     assert code.startswith(b'\xd0\x30') and code.endswith(b'\x47')
     pref=b'\x60'+game.enc(cls)+b'\x24\x1d\xd1\x4f'+game.enc(cls+2)+b'\x02'
     replace_method(start,end,header,code[:-1]+pref+b'\x47',rest)
+    # Local Arena only: clamp out-of-board logical step before native set,
+    # and reconcile a visibly escaped mech only after native push completes.
+    start,end,header,code,rest=method('BMBattleTurnData','set_step')
+    assert len(code)==27 and code.startswith(b'\xd0\x30') and code.endswith(b'\x47') and rest==b'\x00'
+    clamp=b'\x60'+game.enc(cls)+b'\xd2\x46'+game.enc(byname('localArenaBoundaryStep'))+b'\x01\xd6'
+    replace_method(start,end,header,code[:2]+clamp+code[2:],rest)
+    start,end,header,code,rest=method('BMScreenBattle','pushAnimEnded')
+    assert len(code)==76 and code.startswith(b'\xd0\x30') and code.endswith(b'\x47') and rest==b'\x00'
+    assert names[10439][2]=='_mechBattleDatas' and names[8950][2]=='FLOOR_STEP_SIZE'
+    reconcile=b'\x60'+game.enc(cls)+b'\xd0\x66'+game.enc(10439)+b'\xd0\x66'+game.enc(8950)+b'\x4f'+game.enc(byname('localArenaBoundaryAfterPush'))+b'\x02'
+    replace_method(start,end,header,code[:-1]+reconcile+b'\x47',rest)
     # ORIGINAL MOBILE comparator: do not patch native renderer startup,
     # finalizeAsset, colorItemGrp, item initialization, mech assembly or
     # mobile quality controls. Keep only the offline breathing/particles save.
