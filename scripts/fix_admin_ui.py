@@ -1343,6 +1343,19 @@ def transform_level_color(code):
     assert len(code)==124 and code.count(old)==1
     return code.replace(old,replacement)
 rewrite('BMScreenHangerTransformComplete','createItemImage',transform_level_color)
+# Final native campaign epilogue uses the active mech owner's inventory. The
+# original hardcodes ONLINE_PLAYER_ID (3) while building myPlayerData, which
+# is local guest player 1 in the offline APK. The absent player 3 inventory
+# throws #1009 when BMMechView resolves the equipped legs. Retain all native
+# animation, completion, timing and reward paths; substitute only the owner.
+def campaign_epilogue_owner(code):
+    assert names[7189][2]=='ONLINE_PLAYER_ID' and names[6946][2]=='player1PlayerID'
+    expected=bytes.fromhex('d030d05d1d4a1d0068c867d066c86760852b6695382ca5a402600966a492012f8b02274fe40205d066c86760852b66f43866a706240166ddba014fdd3201d066c867d066c86766a33266db02d066c86766a33266d902a09061d902d066c8674ff03200d066c46766e4ba01d066c8674fe3ba01015def1260466683a301d066d2674fef1202d0240068c96747')
+    assert code==expected
+    old=b'\x66'+game.enc(7189);new=b'\x66'+game.enc(6946)
+    assert len(old)==len(new) and code.count(old)==1
+    return code.replace(old,new)
+rewrite('BMScreenCampaignEndingSequence','createMech',campaign_epilogue_owner)
 # Call returns null for an unavailable boss. Retain the old fallback then.
 find=b'\x60'+game.enc(admin)+b'\xd1\xd2\xd3\x62\x04\x46'+game.enc(admin+4)+b'\x04'
 find+=b'\x2a\x20'+game.jump(1,0x13)+b'\x48\x29'
