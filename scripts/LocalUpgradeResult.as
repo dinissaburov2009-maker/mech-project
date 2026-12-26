@@ -1,5 +1,11 @@
 package {
 import flash.display.DisplayObject;
+import flash.display.MovieClip;
+import flash.display.Bitmap;
+import flash.display.BitmapData;
+import flash.filters.GlowFilter;
+import flash.geom.Matrix;
+import flash.geom.Point;
 import flash.events.MouseEvent;
 import flash.geom.Rectangle;
 import flash.utils.getDefinitionByName;
@@ -12,6 +18,56 @@ public class LocalUpgradeResult {
     private static function localMobile():Boolean {
         var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
         return dm.player1PlayerID==dm.LOCAL_PLAYER_ID && dm.runAsMobile;
+    }
+    // AIR native display filters are absent in the observed local mobile reveal.
+    // CPU-rasterize only the existing native rarity glow, retaining the actual
+    // item art, tier palette, tint animation and orange rays. This is called
+    // only by the two item constructions in the Transform/Ascend result.
+    public static function outline(clip:Object):Object {
+        if(!localMobile())return clip;
+        var wrapper:MovieClip=clip as MovieClip;
+        if(!wrapper||wrapper.numChildren!=1)return clip;
+        var filters:Array=wrapper.filters;
+        if(filters.length!=1||!(filters[0] is GlowFilter))return clip;
+        var glow:GlowFilter=filters[0] as GlowFilter;
+        var content:DisplayObject=wrapper.getChildAt(0);
+        var bounds:Rectangle=content.getBounds(wrapper);
+        var source:BitmapData=null,result:BitmapData=null;
+        var bitmap:Bitmap=null;
+        try {
+            // High-resolution alpha preserves the fine native contour; the
+            // original vector artwork stays live above this baked outline.
+            const scale:Number=2;
+            const padding:Number=8;
+            var x:Number=Math.floor(bounds.left)-padding;
+            var y:Number=Math.floor(bounds.top)-padding;
+            var width:Number=Math.ceil((bounds.right-x+padding)*scale);
+            var height:Number=Math.ceil((bounds.bottom-y+padding)*scale);
+            if(!isFinite(width)||!isFinite(height)||width<1||height<1||width>1024||height>1024)return clip;
+            source=new BitmapData(width,height,true,0);
+            var matrix:Matrix=content.transform.matrix.clone();
+            matrix.translate(-x,-y);matrix.scale(scale,scale);
+            source.draw(content,matrix,content.transform.colorTransform,null,null,true);
+            result=new BitmapData(width,height,true,0);
+            var nativeGlow:GlowFilter=glow.clone() as GlowFilter;
+            nativeGlow.blurX*=scale;nativeGlow.blurY*=scale;
+            // Knockout gives the contour only. Composite original live image
+            // above it, producing the exact intended non-knockout native glow.
+            nativeGlow.knockout=true;
+            result.applyFilter(source,source.rect,new Point(),nativeGlow);
+            if(result.getColorBoundsRect(0xff000000,0,false).isEmpty())throw new Error("Empty native contour");
+            bitmap=new Bitmap(result,"auto",true);
+            bitmap.x=x;bitmap.y=y;bitmap.scaleX=bitmap.scaleY=1/scale;
+            wrapper.addChildAt(bitmap,0);
+            wrapper.filters=[];
+            result=null; // ownership transferred to bitmap
+        } catch(e:Error) {
+            if(bitmap&&bitmap.parent==wrapper)wrapper.removeChild(bitmap);
+            wrapper.filters=filters; // exact native visual fallback
+        } finally {
+            if(source)source.dispose();if(result)result.dispose();
+        }
+        return clip;
     }
     public static function target(sm:Object):Array {
         if(!localMobile())return null;
