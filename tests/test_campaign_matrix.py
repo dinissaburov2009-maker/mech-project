@@ -82,7 +82,9 @@ assert 'getSpecificMissionDB(story,slot)' in team and 'screen.getBattleCreditsCo
 assert 'mission.mechsStats=rows' in team and 'p.currentStoryID=story' in team
 assert 'private static function count(story:int):int{return story==1?2:story==3?3:0;}' in team
 
-tally=Counter()
+tally=Counter(); team_selected={}
+assert 'var layoutStory:int=story==3?1:story;' in team
+assert 'uint(loc.campaignID)+31*layoutStory+7*uint(loc.chapterID)' in team
 for story in (0,1,3):
  for slot,chapter,path,number,diff,boss in slots:
   for mode in range(3):
@@ -96,7 +98,9 @@ for story in (0,1,3):
     lay=team_lay;origin='inferred_team_map_fallback'
    elif story==0 and slot<=2:lay=tutorial[slot];origin='native_tutorial'
    elif story==0 and path=='main' and (chapter,number,mode) in constrained:lay=constrained[(chapter,number,mode)];origin='roster_constrained_fallback'
-   else:lay=regular[diff][(slot+31*story+7*chapter)%len(regular[diff])];origin='native_fallback'
+   else:
+    layout_story=1 if story==3 else story
+    lay=regular[diff][(slot+31*layout_story+7*chapter)%len(regular[diff])];origin='native_fallback'
    if key=='1:7:main:5':
     if mode==1:
      assert origin=='inferred_team_map_fallback' and (lay['rows'],lay['columns'],lay['startLocation'])==(4,7,25)
@@ -105,8 +109,44 @@ for story in (0,1,3):
    lay=lay.copy()
    if boss:lay['layout']=mark(lay['layout'])
    c=validate(lay,boss,case);tally[origin]+=1
+   if story in (1,3):team_selected[(story,slot,mode)]=(origin,lay)
    if origin=='roster_constrained_fallback' and number==7:assert c['M3']==3 and c['T3']==2 and c['J3']==2 and sum(n for k,n in c.items() if k.startswith('C'))==2
    if origin=='roster_constrained_fallback' and number==6:assert c['M2']==3
    if origin=='roster_constrained_fallback' and chapter==3:assert number==4 and c['TK']==6 and sum(n for k,n in c.items() if re.fullmatch(r'(?:[MTJ][123]|ME|TK|JP)',k))==6
 assert sum(tally.values())==684 and tally['observed']==130 and tally['inferred_team_map_fallback']>0
+shared_fallbacks=0
+for slot,chapter,path,number,diff,boss in slots:
+ for mode in range(3):
+  a,b=team_selected[(1,slot,mode)],team_selected[(3,slot,mode)]
+  if a[0]==b[0]=='native_fallback':
+   assert a[1]==b[1],(slot,mode,'unobserved team geometry differs')
+   shared_fallbacks+=1
+assert shared_fallbacks==127
+print('127 unobserved 2v2/3v3 mode/location pairs now share a stable native fallback; not recovered original maps.')
+opp=Path('scripts/OfflineOpponents.as').read_text()
+assert 'if(tile>0)element=tile;' in opp
+assert 'else if(story==3&&element==0)element=LocalCampaignTeam.observedElement(1,mission);' in opp
+# Campaign generation must use captured PR and difficulty, not rescale to
+# the player's own build. Prove the active catalog supports all team windows.
+from offline_catalog import catalog
+from offline_vehicles import power_rating
+active=collections.defaultdict(list)
+for record in catalog()[0]:
+ if not record['isDeprecated'] and record['specialStatus'] in (0,1,2,3,4,10):
+  active[(record['type'],power_rating(record))].append(record)
+for story,expected in [(1,(14,100)),(3,(50,130))]:
+ ratings=set()
+ for slot,*_ in slots:
+  modes=capture[str(story)][str(slot)]
+  assert len({v['enemyPowerRating'] for v in modes})==1,(story,slot)
+  assert modes[1]['difficultyMultiplier']==1.5 and modes[2]['difficultyMultiplier']==2.0,(story,slot)
+  assert 0.67<=modes[0]['difficultyMultiplier']<=1.125,(story,slot)
+  ratings.add(modes[0]['enemyPowerRating'])
+ assert (min(ratings),max(ratings))==expected
+ for rating in ratings:
+  for element in (1,2,3):
+   for kind in ('torso','leg','sideWeapon','topWeapon'):
+    assert any(r['damageType'] in (0,element) for pr in range(rating-3,rating+1)
+               for r in active[(kind,pr)]),(story,rating,element,kind)
+print('Captured team PR ranges and all typed catalog windows covered; exact Normal/Hard/Insane multipliers retained.')
 print('All 684 local campaign combinations have valid layout occupancy, reachable enemies, one boss where required and captured economy rows:',dict(tally))

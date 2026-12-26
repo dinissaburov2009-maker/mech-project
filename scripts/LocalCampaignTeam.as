@@ -82,9 +82,13 @@ public class LocalCampaignTeam {
         layout=rosterConstrainedFallback(story,loc,mode);if(layout)return layout;
         // The original server geometry is still missing for other slots.
         // Fixed native fallback per mission: no random reshuffle on replay,
-        // and each difficulty retains the same map. Not a recovered map.
+        // and each difficulty retains the same map. The independently
+        // compared team maps share geometry, so use the established 2v2
+        // template index for an unobserved 3v3 equivalent. Team size and
+        // captured enemy/economy data remain story-specific. Approximation.
         if(!loc||!layouts||!layouts.length)return null;
-        return layouts[(uint(loc.campaignID)+31*story+7*uint(loc.chapterID))%layouts.length];
+        var layoutStory:int=story==3?1:story;
+        return layouts[(uint(loc.campaignID)+31*layoutStory+7*uint(loc.chapterID))%layouts.length];
     }
     public static function prepareSoloMap(dm:Object):void {
         try {

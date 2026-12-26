@@ -51,7 +51,8 @@ for args in re.findall(r'this.createWorldMapMissionLocationData\((.*?)\);',manag
 assert all(k in native and native[k]==bool(re.search(r'(^|\|)(BS|B[123])_\d+($|\|)',registry[k]['layout'])) for k in registry)
 shared=registry['1:3:main:7'];assert shared==registry['3:3:main:7'] and (shared['rows'],shared['columns'],shared['startLocation'])==(7,7,46) and 'B1_11' in shared['layout'] and 'SB1_17_19' in shared['layout']
 frozen=registry['1:4:main:7'];assert (frozen['rows'],frozen['columns'],frozen['startLocation'])==(7,7,46) and 'B2_25' in frozen['layout']
-assert 'OBSERVED_LAYOUTS.hasOwnProperty(key)' in team and 'return layouts[(uint(loc.campaignID)+31*story+7*uint(loc.chapterID))%layouts.length];' in team
+assert 'OBSERVED_LAYOUTS.hasOwnProperty(key)' in team and 'var layoutStory:int=story==3?1:story;' in team
+assert 'return layouts[(uint(loc.campaignID)+31*layoutStory+7*uint(loc.chapterID))%layouts.length];' in team
 assert 'Math.random()*layouts.length' not in team
 # Count evidence may constrain a fallback, never be represented as a map.
 assert 'loc.displayNumber==7&&mode==0' in team and 'loc.displayNumber==6&&mode==2' in team

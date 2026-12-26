@@ -176,8 +176,12 @@ public class OfflineOpponents {
                 if(mult>0 && player) pr=Math.max(pr,Math.ceil(player.getMechPowerRating(1,true)/mult*dm.minimalCampaignOpponentPowerRatingRatio));
             }
             pr=Math.min(150,pr);
+            var story:int=dm.myProfile.currentStoryID;
             var element:int=LocalCampaignTeam.observedElement(dm.myProfile.currentStoryID,mission);
             var tile:int=LocalCampaignTeam.tileElement(dm);if(tile>0)element=tile;
+            // Only an inferred same-location team label, not a recovered
+            // 3v3 observation. Explicit typed tiles and own labels take priority.
+            else if(story==3&&element==0)element=LocalCampaignTeam.observedElement(1,mission);
             var parts:Array;
             if(dm.battleSubType=="mech"){parts=make(dm,pr,element);if(!parts&&element>0)parts=make(dm,pr);}
             else {if(mechNo!=1)return false;parts=vehicle(dm,int(pr),element);}
