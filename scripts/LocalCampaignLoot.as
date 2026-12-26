@@ -32,20 +32,27 @@ public class LocalCampaignLoot {
     // same local Premium pools; old "mythicalCards" is conservatively
     // interpreted as legendary-start gear that can be transformed later.
     public static function worldBox(dm:Object,screen:Object,loc:Object):Boolean {
-        if(!local(dm)||!screen||!loc||loc.type!=2||[0,1,3].indexOf(int(screen.storyID))<0)return false;
-        if(dm.myProfile.ladderWins<loc.onlineWinsRequired)return false; // native wins-required dialog
+        LocalBase.status="Chapter: entry";
+        if(!local(dm)||!screen||!loc||loc.type!=2||[0,1,3].indexOf(int(screen.storyID))<0){LocalBase.status="Chapter: not local";return false;}
+        // Original gate reads ladderWins. Offline Arena keeps lifetime wins
+        // in its durable local ledger, not the native online profile field.
+        var ledger:Object=dm.guestSharedObject.data.mechLocalArena;
+        if(ledger&&isFinite(Number(ledger.wins))&&Number(ledger.wins)>=0)
+            dm.myProfile.ladderWins=Math.max(dm.myProfile.ladderWins,Math.min(2000000000,Math.floor(Number(ledger.wins))));
+        if(dm.myProfile.ladderWins<loc.onlineWinsRequired){LocalBase.status="Chapter: wins gate "+dm.myProfile.ladderWins+"/"+loc.onlineWinsRequired;return false;} // native wins-required dialog
         var p:Object=dm.myProfile,story:int=int(screen.storyID),slot:int=int(loc.locationID),chapter:int=int(loc.chapterID);
         var screens:Object=Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance();
         var map:Array=p.getNormalMapProgress(story),highest:int=dm.singlePlayerM.getHighestPlayableMissionSlot(story,0);
         if(int(loc.storyID)!=story||slot<0||dm.singlePlayerM.getSpecificMissionDB(story,slot)!==loc||chapter<1||chapter>7||
             (map[slot]!=null&&map[slot]!="x")||
-            (slot>highest&&!(dm.singlePlayerM.didCompleteCampaign(story,0)&&slot==map.length&&slot==highest+1)))return true;
+            (slot>highest&&!(dm.singlePlayerM.didCompleteCampaign(story,0)&&slot==map.length&&slot==highest+1))){LocalBase.status="Chapter: invalid marker "+story+":"+slot+" high="+highest+" flag="+map[slot];return true;}
         var id:int=chapter<=2?5:chapter<=5?6:9,count:int=id==5?5:id==6?1:chapter-5;
         if((id==9?int(loc.mythicalCards)!=count:int(loc.itemBoxID)!=id)||!dm.getGacheMachine(id)){
             screens.screenConfirmation.displayCustomMessage("Chapter reward unavailable. Your progress is unchanged.");return true;
         }
+        LocalBase.status="Chapter: draw "+story+":"+slot+" #"+id;
         var cards:Array=[];
-        for(var i:int=0;i<count;i++)cards.push(OfflineCatalog.boxPick(false,id==5,id==9?0:Math.random(),Math.random()));
+        for(var i:int=0;i<count;i++)cards.push(OfflineCatalog.chapterRewardPick(id,Math.random(),Math.random(),Math.random()));
         var root:Object=dm.guestSharedObject.data,oldQueue:*=root.mechCampaignBoxQueue,oldPackages:Array=p.freePackages.concat();
         var oldLength:int=map.length,oldFlag:*=map[slot];
         var q:Array=queue(dm).concat();
@@ -62,11 +69,13 @@ public class LocalCampaignLoot {
             p.freePackages=oldPackages;
             if(oldQueue===undefined)delete root.mechCampaignBoxQueue;else root.mechCampaignBoxQueue=oldQueue;
             dm.saveGuestData("local campaign chapter rollback");
+            LocalBase.status="Chapter rollback: "+e.message;
             screens.screenConfirmation.displayCustomMessage("Chapter reward unavailable. Your progress is unchanged.");return true;
         }
-        // Refresh the native map then open through the established atomic
-        // Unclaimed transaction; a full inventory keeps the earned queue.
-        screen.refreshScreen(story);
+        // Open through the established atomic Unclaimed transaction. Do
+        // not re-enter the world-map refresh from its own click handler;
+        // the native caller hides the consumed marker after the saved flag.
+        LocalBase.status="Chapter: saved "+story+":"+slot;
         MechAdmin.localCampaignOpenChapterBox(id);
         return true;
     }

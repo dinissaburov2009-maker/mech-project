@@ -274,6 +274,13 @@ public class OfflineCatalog {
         var pool:Array=rarityRoll<0.053?COMMON:rarityRoll<0.683?RARE:rarityRoll<0.963?EPIC:LEGENDARY;
         return pool[Math.max(0,Math.min(pool.length-1,int(itemRoll*pool.length)))];
     }
+    // Captured ID6 description advertises a special Vandal Rage chance.
+    // Preserve the local 15% Legendary model; an explicitly estimated 3%
+    // of Epic draws are Vandal Rage (original Epic L1 ID25656).
+    public static function chapterRewardPick(box:int,rarityRoll:Number,itemRoll:Number,specialRoll:Number):int {
+        if(box==6&&rarityRoll>=BOX_LEGENDARY&&specialRoll<0.03&&EPIC.indexOf(25656)>=0)return 25656;
+        return boxPick(false,box==5,box==9?0:rarityRoll,itemRoll);
+    }
     public static function chapterRewardContains(id:int,legendaryOnly:Boolean):Boolean {
         return LEGENDARY.indexOf(id)>=0||(!legendaryOnly&&EPIC.indexOf(id)>=0);
     }

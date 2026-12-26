@@ -160,7 +160,18 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function localCampaignLootVisual(dm:Object,reward:Object):void {LocalCampaignLoot.addVisualPackages(dm,reward);}
     public static function localCampaignLootClaimable(id:int):Boolean {return LocalCampaignLoot.claimable(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),id);}
     public static function localCampaignOpenChapterBox(id:int):void {shop(51,{refresh:function():void{}},id,1);}
-    public static function localCampaignWorldBox(screen:Object,loc:Object):Boolean {return LocalCampaignLoot.worldBox(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),screen,loc);}
+    public static function localCampaignChapterClaimed(screen:Object,loc:Object):Boolean {
+        try {
+            var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+            return dm.player1PlayerID==dm.LOCAL_PLAYER_ID&&loc.type==2&&dm.myProfile.getNormalMapProgress(screen.storyID)[loc.locationID]=="v";
+        } catch(e:Error){}
+        return false;
+    }
+    public static function localCampaignWorldBox(screen:Object,loc:Object):Boolean {
+        try {return LocalCampaignLoot.worldBox(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),screen,loc);}
+        catch(e:Error){LocalBase.status="Chapter error: "+e.message;}
+        return true;
+    }
 
     public static function localCampaignMapAssetName(library:String,name:String):String {return LocalCampaignTeam.mapAssetName(library,name);}
     public static function localArenaSkillAllowedID(pid:uint):uint {return LocalArenaEconomy.allowedPlayerID(pid);}
@@ -634,7 +645,11 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     loc=bytes.fromhex('d066987946af7901')
     assert len(code)==215 and code.count(loc)==1 and code.startswith(b'\xd0\x30') and rest==b'\x00'
     assert names[15512][2]=='_clickedItemBoxSlot' and names[15535][2]=='getMissionDB'
-    checked=b'\x60'+game.enc(cls)+b'\xd0'+loc+b'\x46'+game.enc(byname('localCampaignWorldBox'))+b'\x02'+game.jump(1,0x12)+b'\x47'
+    # The native screen owns the private marker. Only remove it after the
+    # helper actually committed its progress flag; refused claims retain art.
+    clear=b'\xd0\xd0\x66'+game.enc(15512)+b'\x4f'+game.enc(byname('removeMissionOverallView'))+b'\x01'
+    handled=b'\x60'+game.enc(cls)+b'\xd0\xd0'+loc+b'\x46'+game.enc(byname('localCampaignChapterClaimed'))+b'\x02'+game.jump(len(clear),0x12)+clear+b'\x47'
+    checked=b'\x60'+game.enc(cls)+b'\xd0\xd0'+loc+b'\x46'+game.enc(byname('localCampaignWorldBox'))+b'\x02'+game.jump(len(handled),0x12)+handled
     replace_method(start,end,header,code[:2]+checked+code[2:],rest)
     start,end,header,code,rest=method('BMDataManager','missionCompletedSuccess')
     assert code.startswith(b'\xd0\x30') and rest==b'\x00'
