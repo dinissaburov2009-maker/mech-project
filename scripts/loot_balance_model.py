@@ -17,7 +17,7 @@ CATEGORY_PRIOR={'torso':.13,'leg':.12,'sideWeapon':.28,'topWeapon':.14,'drone':.
 # be suppressed too strongly. Legend power differentiation is deliberately
 # bounded: a desired meta part isn't made practically unobtainable.
 TIER_PRESSURE=(.22,.34,.52,.76)
-CONFIG={'version':3,'category_count_blend':.60,'premium_L_D_fraction':.44,
+CONFIG={'version':5,'category_count_blend':.60,'premium_L_D_fraction':.44,
         'pressure':TIER_PRESSURE,'min_weight':.58,'max_weight':1.48,
         'special_id6_epic_item':25656,'special_id6_epic_share':.03}
 # Public build guidance (2024–2026): bounded corrections for well-established
@@ -100,6 +100,43 @@ def utility(row):
 def percentile(data,value):
  return (sum(x<value for x in data)+.5*sum(x==value for x in data))/len(data)
 
+def native_upgrade_cost(start, byid):
+ """Minimum gold and boost power from fresh card to its reachable endpoint.
+
+ BMUpgradeManager.getUpgradeData charges per-level upgradeGoldCost (full
+ cost when an entire level delta is funded), carries next.minPowerToHave
+ within a tier, resets power at evolution/ascension and charges that edge's
+ fee. Only actual positive upgradeToItemID edges count: a terminal row may
+ retain a nonzero evolutionGoldCost without an available transform. Gold is
+ a lower bound (batch rounding, materials/relics not priced here). Actual
+ boost fodder count depends on element/subtype bonuses and the player's
+ inventory, and is intentionally not fabricated.
+ """
+ r=start;seen=set();power=boost_gold=transform_gold=ascend_gold=0
+ boost_steps=transforms=ascensions=0
+ assert r['displayLevel']==1 and r['minPowerToHave']==0
+ while r['upgradeToItemID']>0:
+  assert r['itemID'] not in seen;seen.add(r['itemID'])
+  nxt=byid[r['upgradeToItemID']];assert nxt['chainID']==start['chainID']
+  if r['upgradeGoldCost']>0:
+   assert nxt['specialStatus']==r['specialStatus'] and nxt['displayLevel']==r['displayLevel']+1
+   delta=r['powerToUpgrade']-r['minPowerToHave']
+   assert delta>0 and nxt['minPowerToHave']==r['powerToUpgrade']
+   assert r['evolutionGoldCost']<=0 and r['ascensionGoldCost']<=0
+   power+=delta;boost_gold+=r['upgradeGoldCost'];boost_steps+=1
+  else:
+   assert nxt['specialStatus']>r['specialStatus'] and nxt['displayLevel']==1 and nxt['minPowerToHave']==0
+   # Native canEvolve and canAscend are mutually exclusive on an actual edge.
+   if r['ascensionGoldCost']>0:
+    assert r['evolutionGoldCost']<=0;ascend_gold+=r['ascensionGoldCost'];ascensions+=1
+   else:
+    assert r['evolutionGoldCost']>0;transform_gold+=r['evolutionGoldCost'];transforms+=1
+  r=nxt
+ return dict(upgrade_power=power,upgrade_gold=boost_gold+transform_gold+ascend_gold,
+             boost_gold=boost_gold,transform_gold=transform_gold,ascend_gold=ascend_gold,
+             boost_steps=boost_steps,transforms=transforms,ascensions=ascensions,
+             endpoint_id=r['itemID'])
+
 def build_model(records=None):
  rows=records if records is not None else catalog()[0];byid={r['itemID']:r for r in rows};free,premium,factory=drop_pools(rows)
  chains=defaultdict(list)
@@ -111,15 +148,10 @@ def build_model(records=None):
  for x in eligible:
   chain=chains[x['chainID']];tier=x['specialStatus'];start=min(r['specialStatus'] for r in chain);end=max(r['specialStatus'] for r in chain)
   tiermax=max((r for r in chain if r['specialStatus']==tier),key=lambda r:r['displayLevel']);endmax=max(chain,key=lambda r:(r['specialStatus'],r['displayLevel']))
-  transitions=[]
-  for k in sorted({r['specialStatus'] for r in chain if r['specialStatus']>=tier}):
-   transitions.append(max((r for r in chain if r['specialStatus']==k),key=lambda r:r['displayLevel']))
-  # Cumulative target power at each tier, evolution/ascension fees only;
-  # never double-count each intermediate level's cumulative requirement.
-  upgrade_power=sum(max(0,r['powerToUpgrade']-r['minPowerToHave']) for r in transitions)
-  upgrade_gold=sum(max(0,r['evolutionGoldCost'])+max(0,r['ascensionGoldCost']) for r in transitions)
-  upgrade_effort=math.log1p(upgrade_power+upgrade_gold*.25)
-  m={'id':x['itemID'],'name':x['fullName'],'chain':x['chainID'],'tier':tier,'category':category(x),'role':role(x),'natural':start,'end':end,'premium_L_D':bool(start==3 and end>=4),'start_utility':utility(x),'tier_utility':utility(tiermax),'end_utility':utility(endmax),'upgrade_power':upgrade_power,'upgrade_gold':upgrade_gold,'upgrade_effort':upgrade_effort,'weight':x['weight'],'endpoint_id':endmax['itemID']}
+  effort=native_upgrade_cost(x,byid)
+  assert effort['endpoint_id']==endmax['itemID']
+  upgrade_effort=math.log1p(effort['upgrade_power']+effort['upgrade_gold']*.25)
+  m={'id':x['itemID'],'name':x['fullName'],'chain':x['chainID'],'tier':tier,'category':category(x),'role':role(x),'natural':start,'end':end,'premium_L_D':bool(start==3 and end>=4),'start_utility':utility(x),'tier_utility':utility(tiermax),'end_utility':utility(endmax),'upgrade_effort':upgrade_effort,'weight':x['weight'],**effort}
   metrics[x['itemID']]=m;groups[(tier,role(x))].append(m);broad[(tier,category(x))].append(m)
  for m in metrics.values():
   a=groups[(m['tier'],m['role'])];b=broad[(m['tier'],m['category'])]
@@ -175,6 +207,25 @@ def within_pool(ids,metrics,tier,pressure_scale=1.0,calibrate_premium=True):
  assert abs(sum(weights.values())-1)<1e-8 and all(v>0 for v in weights.values())
  return normalize(weights)
 
+# Local design, never claim these are original server rates. Exact eligible
+# pools are unchanged; guaranteed single-tier recipes remain guaranteed.
+# #20 is anchored to community 20% estimates (2022 and 2026); #2/#10 are
+# conservative progression tradeoffs vs guaranteed recipes, not measurements.
+# #15 retains all currently eligible kit IDs, but rare E/L tails address
+# uncertain original reports of only Common/Rare. Explicitly provisional.
+FACTORY_MIXED_MASS={2:(800000,200000,0,0),10:(0,850000,150000,0),
+                    15:(795000,200000,4000,1000),20:(0,0,800000,200000)}
+CONFIG['factory_candidate_mixed_mass_ppm']=FACTORY_MIXED_MASS
+
+def factory_masses(recipe,ids,tiers):
+ present={tiers[i] for i in ids}
+ if recipe in FACTORY_MIXED_MASS:mass=FACTORY_MIXED_MASS[recipe]
+ else:
+  assert len(present)==1
+  mass=tuple(CDF_SCALE if t in present else 0 for t in range(4))
+ assert sum(mass)==CDF_SCALE and present=={t for t,v in enumerate(mass) if v}
+ return mass
+
 def contexts(metrics,free,premium,factory):
  # (name, rarity fractions, count mixture, allowed IDs, weight pressure)
  allids=sorted(metrics);pools={t:[i for i in allids if metrics[i]['tier']==t] for t in range(4)}
@@ -199,13 +250,12 @@ def contexts(metrics,free,premium,factory):
  for n in sorted(set(arena['mix_cards_by_rank'])-{0}):yield make(f'arena_daily_mix_{n}_cards',ar,[(n,1)],pressure=.90) # shares native seasonPick tier dispatcher
  for tier,boxid,weights,relic,relicweights in season['tiers']:
   yield make(f'arena_season_rank_{tier}_id{boxid}',[x/100 for x in weights],[(3,1)],pressure=.90)
- # Factory included as review-only estimate. Existing recipes preserve their
- # eligible IDs and rarity shares except recipe20 where public study reports
- # ~20% Legendary vs unrealistic uniform 61%. No runtime change without review.
+ # Eligible IDs unchanged; exact intended CDF shares. Factory 15 is a
+ # separate non-equipment export because it has no build-strength score.
+ rarity={i:m['tier'] for i,m in metrics.items()}
  for n in range(1,21):
-  if n==15:continue # fixed power-kit pool, not equipment; separate review
-  pool=factory[n];ratio=[sum(metrics[i]['tier']==t for i in pool)/len(pool) for t in range(4)]
-  if n==20:ratio=[0,0,.80,.20]
+  if n==15:continue
+  pool=factory[n];ratio=[v/CDF_SCALE for v in factory_masses(n,pool,rarity)]
   yield make(f'factory_{n}_review',ratio,[(1,1)],pool,.8)
 
 CDF_SCALE=1_000_000
@@ -216,6 +266,16 @@ def quantize(probs):
  remain=CDF_SCALE-sum(counts.values());assert remain>=0
  for i in sorted(raw,key=lambda x:(-(raw[x]-int(raw[x])),x))[:remain]:counts[i]+=1
  assert sum(counts.values())==CDF_SCALE and min(counts.values())>0
+ return counts
+
+def quantize_mass(probs,mass):
+ """Largest-remainder allocation to an exact integer tier mass."""
+ assert int(mass)==mass and mass>=len(probs) and abs(sum(probs.values())-1)<1e-8
+ raw={i:p*mass for i,p in probs.items()}
+ counts={i:max(1,int(v))for i,v in raw.items()}
+ remain=mass-sum(counts.values());assert remain>=0
+ for i in sorted(raw,key=lambda x:(-(raw[x]-int(raw[x])),x))[:remain]:counts[i]+=1
+ assert sum(counts.values())==mass and min(counts.values())>0
  return counts
 
 def cdf(probs):
@@ -236,16 +296,50 @@ def distribute(context,metrics):
  for t,share in enumerate(tiers):
   if share<=0:continue
   pool=[i for i in ids if metrics[i]['tier']==t];p=within_pool(pool,metrics,t,pressure_scale=pressure)
-  if not name.startswith('factory_'):p={i:v/CDF_SCALE for i,v in quantize(p).items()}
+  if name.startswith('factory_'):
+   mass=round(share*CDF_SCALE)
+   for i,v in quantize_mass(p,mass).items():
+    probs[i]=v/CDF_SCALE;cond[i]=v/mass
+   continue
+  p={i:v/CDF_SCALE for i,v in quantize(p).items()}
   if name=='chapter_premium_box_vandal' and t==2:
    assert CONFIG['special_id6_epic_item'] in p;s=CONFIG['special_id6_epic_share'];p={i:v*(1-s)+(s if i==CONFIG['special_id6_epic_item'] else 0) for i,v in p.items()}
   for i,v in p.items():probs[i]=share*v;cond[i]=v
  assert abs(sum(probs.values())-1)<1e-8
  return probs,cond
 
+def factory_probability_tables(records=None):
+ """Current legal recipe pools; equipment score and explicit rarity ppm."""
+ rows=records if records is not None else catalog()[0]
+ byid={r['itemID']:r for r in rows}
+ metrics,free,premium,factory=build_model(rows);out={}
+ for ctx in contexts(metrics,free,premium,factory):
+  if not ctx[0].startswith('factory_'):continue
+  n=int(ctx[0].split('_')[1]);out[n]=distribute(ctx,metrics)[0]
+ # Kits are consumable boost materials, not equipment. One per allowed tier.
+ ids=factory[15];tiers={i:byid[i]['specialStatus']for i in ids}
+ assert len(ids)==len(set(tiers.values()))==4
+ mass=factory_masses(15,ids,tiers)
+ out[15]={i:mass[t]/CDF_SCALE for i,t in tiers.items()}
+ assert set(out)==set(range(1,21))
+ for n,p in out.items():
+  assert p.keys()==set(factory[n]) and all(v>0 for v in p.values()) and abs(sum(p.values())-1)<1e-9
+ return out
+
+def factory_runtime_tables(records=None):
+ result={}
+ for n,probs in factory_probability_tables(records).items():
+  acc=0;flat=[]
+  for i,v in sorted(probs.items()):
+   count=round(v*CDF_SCALE);assert count>0
+   acc+=count;flat.extend((i,acc))
+  assert acc==CDF_SCALE
+  result[str(n)]=flat
+ return result
+
 def generate(outdir='data'):
  metrics,free,premium,factory=build_model();out=Path(outdir);out.mkdir(parents=True,exist_ok=True)
- fields=['id','name','chain','tier','category','role','natural','end','premium_L_D','weight','endpoint_id','start_utility','tier_utility','end_utility','early_percentile','late_percentile','upgrade_power','upgrade_gold','score','strength_band']
+ fields=['id','name','chain','tier','category','role','natural','end','premium_L_D','weight','endpoint_id','start_utility','tier_utility','end_utility','early_percentile','late_percentile','upgrade_power','upgrade_gold','boost_gold','transform_gold','ascend_gold','boost_steps','transforms','ascensions','score','strength_band']
  with (out/'loot_item_strength_review.csv').open('w',newline='',encoding='utf-8-sig') as f:
   w=csv.DictWriter(f,fieldnames=fields,extrasaction='ignore');w.writeheader()
   for i in sorted(metrics):w.writerow({k:(round(v,6) if isinstance(v,float) else v) for k,v in metrics[i].items()})

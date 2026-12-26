@@ -58,7 +58,9 @@ assert 'forbidden[part.itemID]=true;' in src and 'if(isCustom(bucket[i])) bucket
 assert 'copy.effectShape="beamYellow2"' in src and 'animation.tripleEclipseBeam=copy' in src
 assert 'if(!isCustom(part.itemID)) result.push(part)' in src
 wrapper=Path('scripts/fix_admin_ui.py').read_text()
-assert 'OfflineCatalog.has(d.itemID) || TripleEclipse.admin(d.itemID)' in wrapper
+admin=Path('scripts/AdminUI.as').read_text()
+assert 'OfflineCatalog.imported(d.itemID)&&!TripleEclipse.admin(d.itemID)' in admin
+assert 'd.displayLevel!=maxLevels[groupKey(d)] && !TripleEclipse.admin(d.itemID)' in admin
 touch=Path('scripts/LocalUpgradeResult.as').read_text()
 assert 'SCR_HANGER_TRANSFORM_COMPLETE' in touch and 'SCR_HANGER_BOOST_COMPLETE' in touch
 assert 'dm.player1PlayerID==dm.LOCAL_PLAYER_ID && dm.runAsMobile' in touch

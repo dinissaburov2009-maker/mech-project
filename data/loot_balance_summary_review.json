@@ -1,6 +1,6 @@
 {
   "config": {
-    "version": 3,
+    "version": 5,
     "category_count_blend": 0.6,
     "premium_L_D_fraction": 0.44,
     "pressure": [
@@ -12,7 +12,33 @@
     "min_weight": 0.58,
     "max_weight": 1.48,
     "special_id6_epic_item": 25656,
-    "special_id6_epic_share": 0.03
+    "special_id6_epic_share": 0.03,
+    "factory_candidate_mixed_mass_ppm": {
+      "2": [
+        800000,
+        200000,
+        0,
+        0
+      ],
+      "10": [
+        0,
+        850000,
+        150000,
+        0
+      ],
+      "15": [
+        795000,
+        200000,
+        4000,
+        1000
+      ],
+      "20": [
+        0,
+        0,
+        800000,
+        200000
+      ]
+    }
   },
   "item_rows": 466,
   "contexts": {
@@ -26,9 +52,9 @@
       },
       "premium_L_D_per_card": 0,
       "category_mass": {
-        "torso": 0.18172954054054055,
+        "torso": 0.1817301891891892,
         "leg": 0.13989186486486488,
-        "sideWeapon": 0.2849724054054054,
+        "sideWeapon": 0.2849717567567568,
         "topWeapon": 0.08843313513513514,
         "drone": 0.0966487027027027,
         "module": 0.16129675675675675,
@@ -46,18 +72,18 @@
         "Epic": 0.85,
         "Legendary": 0.15
       },
-      "premium_L_D_per_card": 0.06600015,
+      "premium_L_D_per_card": 0.0660003,
       "category_mass": {
-        "torso": 0.16011445,
-        "leg": 0.1260986,
-        "sideWeapon": 0.3106524,
-        "topWeapon": 0.12225704999999999,
-        "drone": 0.12285435,
-        "module": 0.11622785,
-        "utility": 0.041795299999999994
+        "torso": 0.160114,
+        "leg": 0.12609875,
+        "sideWeapon": 0.31065285,
+        "topWeapon": 0.1222563,
+        "drone": 0.1228545,
+        "module": 0.11622815,
+        "utility": 0.04179545
       },
       "mean_cards": 1,
-      "min_card_chance": 0.00033705,
+      "min_card_chance": 0.0003372,
       "max_card_chance": 0.01020085
     },
     "premium_pack": {
@@ -68,18 +94,18 @@
         "Epic": 0.85,
         "Legendary": 0.15
       },
-      "premium_L_D_per_card": 0.06600015,
+      "premium_L_D_per_card": 0.0660003,
       "category_mass": {
-        "torso": 0.16011445,
-        "leg": 0.1260986,
-        "sideWeapon": 0.3106524,
-        "topWeapon": 0.12225704999999999,
-        "drone": 0.12285435,
-        "module": 0.11622785,
-        "utility": 0.041795299999999994
+        "torso": 0.160114,
+        "leg": 0.12609875,
+        "sideWeapon": 0.31065285,
+        "topWeapon": 0.1222563,
+        "drone": 0.1228545,
+        "module": 0.11622815,
+        "utility": 0.04179545
       },
       "mean_cards": 5,
-      "min_card_chance": 0.00033705,
+      "min_card_chance": 0.0003372,
       "max_card_chance": 0.01020085
     },
     "daily_login_free_box": {
@@ -92,9 +118,9 @@
       },
       "premium_L_D_per_card": 0,
       "category_mass": {
-        "torso": 0.18172954054054055,
+        "torso": 0.1817301891891892,
         "leg": 0.13989186486486488,
-        "sideWeapon": 0.2849724054054054,
+        "sideWeapon": 0.2849717567567568,
         "topWeapon": 0.08843313513513514,
         "drone": 0.0966487027027027,
         "module": 0.16129675675675675,
@@ -112,18 +138,18 @@
         "Epic": 0.85,
         "Legendary": 0.15
       },
-      "premium_L_D_per_card": 0.06600015,
+      "premium_L_D_per_card": 0.0660003,
       "category_mass": {
-        "torso": 0.16011445,
-        "leg": 0.1260986,
-        "sideWeapon": 0.3106524,
-        "topWeapon": 0.12225704999999999,
-        "drone": 0.12285435,
-        "module": 0.11622785,
-        "utility": 0.041795299999999994
+        "torso": 0.160114,
+        "leg": 0.12609875,
+        "sideWeapon": 0.31065285,
+        "topWeapon": 0.1222563,
+        "drone": 0.1228545,
+        "module": 0.11622815,
+        "utility": 0.04179545
       },
       "mean_cards": 1,
-      "min_card_chance": 0.00033705,
+      "min_card_chance": 0.0003372,
       "max_card_chance": 0.01020085
     },
     "campaign_mix": {
@@ -136,12 +162,12 @@
       },
       "premium_L_D_per_card": 0,
       "category_mass": {
-        "torso": 0.17759308,
+        "torso": 0.17759334,
         "leg": 0.139995145,
-        "sideWeapon": 0.29211377,
+        "sideWeapon": 0.292113525,
         "topWeapon": 0.08788814,
         "drone": 0.09557036,
-        "module": 0.166692455,
+        "module": 0.16669244,
         "utility": 0.040147050000000004
       },
       "mean_cards": 2.5,
@@ -158,16 +184,16 @@
       },
       "premium_L_D_per_card": 0.01628,
       "category_mass": {
-        "torso": 0.177141233,
-        "leg": 0.135716409,
-        "sideWeapon": 0.289547134,
+        "torso": 0.177141159,
+        "leg": 0.135716689,
+        "sideWeapon": 0.289546928,
         "topWeapon": 0.099254505,
-        "drone": 0.10560920700000001,
-        "module": 0.144010084,
-        "utility": 0.048721428000000004
+        "drone": 0.10560917,
+        "module": 0.144010158,
+        "utility": 0.048721391
       },
       "mean_cards": 2,
-      "min_card_chance": 8.572899999999999e-05,
+      "min_card_chance": 8.5766e-05,
       "max_card_chance": 0.015590610000000001
     },
     "timed_fortune": {
@@ -180,16 +206,16 @@
       },
       "premium_L_D_per_card": 0.01628,
       "category_mass": {
-        "torso": 0.177141233,
-        "leg": 0.135716409,
-        "sideWeapon": 0.289547134,
+        "torso": 0.177141159,
+        "leg": 0.135716689,
+        "sideWeapon": 0.289546928,
         "topWeapon": 0.099254505,
-        "drone": 0.10560920700000001,
-        "module": 0.144010084,
-        "utility": 0.048721428000000004
+        "drone": 0.10560917,
+        "module": 0.144010158,
+        "utility": 0.048721391
       },
       "mean_cards": 2,
-      "min_card_chance": 8.572899999999999e-05,
+      "min_card_chance": 8.5766e-05,
       "max_card_chance": 0.015590610000000001
     },
     "campaign_first_boss_random_card": {
@@ -202,16 +228,16 @@
       },
       "premium_L_D_per_card": 0.01628,
       "category_mass": {
-        "torso": 0.177141233,
-        "leg": 0.135716409,
-        "sideWeapon": 0.289547134,
+        "torso": 0.177141159,
+        "leg": 0.135716689,
+        "sideWeapon": 0.289546928,
         "topWeapon": 0.099254505,
-        "drone": 0.10560920700000001,
-        "module": 0.144010084,
-        "utility": 0.048721428000000004
+        "drone": 0.10560917,
+        "module": 0.144010158,
+        "utility": 0.048721391
       },
       "mean_cards": 1,
-      "min_card_chance": 8.572899999999999e-05,
+      "min_card_chance": 8.5766e-05,
       "max_card_chance": 0.015590610000000001
     },
     "chapter_premium_pack": {
@@ -222,18 +248,18 @@
         "Epic": 0.85,
         "Legendary": 0.15
       },
-      "premium_L_D_per_card": 0.06600015,
+      "premium_L_D_per_card": 0.0660003,
       "category_mass": {
-        "torso": 0.16011445,
-        "leg": 0.1260986,
-        "sideWeapon": 0.3106524,
-        "topWeapon": 0.12225704999999999,
-        "drone": 0.12285435,
-        "module": 0.11622785,
-        "utility": 0.041795299999999994
+        "torso": 0.160114,
+        "leg": 0.12609875,
+        "sideWeapon": 0.31065285,
+        "topWeapon": 0.1222563,
+        "drone": 0.1228545,
+        "module": 0.11622815,
+        "utility": 0.04179545
       },
       "mean_cards": 5,
-      "min_card_chance": 0.00033705,
+      "min_card_chance": 0.0003372,
       "max_card_chance": 0.01020085
     },
     "chapter_premium_box_vandal": {
@@ -244,18 +270,18 @@
         "Epic": 0.85,
         "Legendary": 0.15
       },
-      "premium_L_D_per_card": 0.06600015,
+      "premium_L_D_per_card": 0.0660003,
       "category_mass": {
-        "torso": 0.1559058535,
-        "leg": 0.12276804499999999,
-        "sideWeapon": 0.30280732499999996,
-        "topWeapon": 0.14477683949999998,
-        "drone": 0.119745543,
-        "module": 0.113265413,
-        "utility": 0.040730981
+        "torso": 0.15590540349999998,
+        "leg": 0.122768195,
+        "sideWeapon": 0.302807775,
+        "topWeapon": 0.14477608949999998,
+        "drone": 0.119745693,
+        "module": 0.11326571299999999,
+        "utility": 0.040731131
       },
       "mean_cards": 1,
-      "min_card_chance": 0.00033705,
+      "min_card_chance": 0.0003372,
       "max_card_chance": 0.0335627855
     },
     "chapter6_legendary": {
@@ -266,19 +292,19 @@
         "Epic": 0,
         "Legendary": 1.0
       },
-      "premium_L_D_per_card": 0.43999900000000003,
+      "premium_L_D_per_card": 0.439998,
       "category_mass": {
-        "torso": 0.132184,
-        "leg": 0.100533,
-        "sideWeapon": 0.327669,
-        "topWeapon": 0.152773,
-        "drone": 0.128182,
-        "module": 0.116538,
-        "utility": 0.042121
+        "torso": 0.132187,
+        "leg": 0.100534,
+        "sideWeapon": 0.327664,
+        "topWeapon": 0.152775,
+        "drone": 0.128185,
+        "module": 0.116535,
+        "utility": 0.04212
       },
       "mean_cards": 1,
-      "min_card_chance": 0.00238,
-      "max_card_chance": 0.010022
+      "min_card_chance": 0.002381,
+      "max_card_chance": 0.010017
     },
     "chapter7_legendary": {
       "eligible": 217,
@@ -288,19 +314,19 @@
         "Epic": 0,
         "Legendary": 1.0
       },
-      "premium_L_D_per_card": 0.43999900000000003,
+      "premium_L_D_per_card": 0.439998,
       "category_mass": {
-        "torso": 0.132184,
-        "leg": 0.100533,
-        "sideWeapon": 0.327669,
-        "topWeapon": 0.152773,
-        "drone": 0.128182,
-        "module": 0.116538,
-        "utility": 0.042121
+        "torso": 0.132187,
+        "leg": 0.100534,
+        "sideWeapon": 0.327664,
+        "topWeapon": 0.152775,
+        "drone": 0.128185,
+        "module": 0.116535,
+        "utility": 0.04212
       },
       "mean_cards": 2,
-      "min_card_chance": 0.00238,
-      "max_card_chance": 0.010022
+      "min_card_chance": 0.002381,
+      "max_card_chance": 0.010017
     },
     "arena_daily_mix_2_cards": {
       "eligible": 249,
@@ -312,9 +338,9 @@
       },
       "premium_L_D_per_card": 0,
       "category_mass": {
-        "torso": 0.177593555,
+        "torso": 0.17759357,
         "leg": 0.13999584,
-        "sideWeapon": 0.292114525,
+        "sideWeapon": 0.29211451,
         "topWeapon": 0.087887415,
         "drone": 0.095569635,
         "module": 0.166692485,
@@ -334,9 +360,9 @@
       },
       "premium_L_D_per_card": 0,
       "category_mass": {
-        "torso": 0.177593555,
+        "torso": 0.17759357,
         "leg": 0.13999584,
-        "sideWeapon": 0.292114525,
+        "sideWeapon": 0.29211451,
         "topWeapon": 0.087887415,
         "drone": 0.095569635,
         "module": 0.166692485,
@@ -378,9 +404,9 @@
       },
       "premium_L_D_per_card": 0,
       "category_mass": {
-        "torso": 0.18073005,
+        "torso": 0.1807301,
         "leg": 0.1394384,
-        "sideWeapon": 0.28639775,
+        "sideWeapon": 0.2863977,
         "topWeapon": 0.08981305,
         "drone": 0.09784925,
         "module": 0.15930054999999999,
@@ -398,18 +424,18 @@
         "Epic": 0.16,
         "Legendary": 0.01
       },
-      "premium_L_D_per_card": 0.00439998,
+      "premium_L_D_per_card": 0.0044,
       "category_mass": {
-        "torso": 0.18155662,
-        "leg": 0.13782623,
-        "sideWeapon": 0.28379361,
-        "topWeapon": 0.09437417,
-        "drone": 0.10212809,
-        "module": 0.14895613,
-        "utility": 0.05136515
+        "torso": 0.18155678,
+        "leg": 0.13782624,
+        "sideWeapon": 0.28379344,
+        "topWeapon": 0.09437416,
+        "drone": 0.1021281,
+        "module": 0.14895611,
+        "utility": 0.051365169999999995
       },
       "mean_cards": 3,
-      "min_card_chance": 2.335e-05,
+      "min_card_chance": 2.336e-05,
       "max_card_chance": 0.02049602
     },
     "arena_season_rank_12_id506": {
@@ -420,18 +446,18 @@
         "Epic": 0.38,
         "Legendary": 0.02
       },
-      "premium_L_D_per_card": 0.00879996,
+      "premium_L_D_per_card": 0.0088,
       "category_mass": {
-        "torso": 0.17656066,
-        "leg": 0.13544192,
-        "sideWeapon": 0.29066031999999997,
-        "topWeapon": 0.1010665,
-        "drone": 0.10769102,
-        "module": 0.1398768,
-        "utility": 0.04870278
+        "torso": 0.17656104,
+        "leg": 0.13544193999999998,
+        "sideWeapon": 0.29065992,
+        "topWeapon": 0.10106648,
+        "drone": 0.10769104,
+        "module": 0.13987676,
+        "utility": 0.04870282
       },
       "mean_cards": 3,
-      "min_card_chance": 4.67e-05,
+      "min_card_chance": 4.672e-05,
       "max_card_chance": 0.0148164
     },
     "arena_season_rank_10_id503": {
@@ -442,18 +468,18 @@
         "Epic": 0.62,
         "Legendary": 0.03
       },
-      "premium_L_D_per_card": 0.01319994,
+      "premium_L_D_per_card": 0.0132,
       "category_mass": {
-        "torso": 0.17115884,
-        "leg": 0.13287643,
-        "sideWeapon": 0.29810673,
-        "topWeapon": 0.10830954999999999,
-        "drone": 0.11373223,
-        "module": 0.13000765,
-        "utility": 0.04580857
+        "torso": 0.17115945999999999,
+        "leg": 0.13287646,
+        "sideWeapon": 0.29810608,
+        "topWeapon": 0.10830951999999999,
+        "drone": 0.11373226,
+        "module": 0.13000759,
+        "utility": 0.045808629999999996
       },
       "mean_cards": 3,
-      "min_card_chance": 7.005e-05,
+      "min_card_chance": 7.007999999999999e-05,
       "max_card_chance": 0.0086429
     },
     "arena_season_rank_7_id507": {
@@ -464,18 +490,18 @@
         "Epic": 0.84,
         "Legendary": 0.06
       },
-      "premium_L_D_per_card": 0.02639988,
+      "premium_L_D_per_card": 0.0264,
       "category_mass": {
-        "torso": 0.16509988,
-        "leg": 0.12970946,
-        "sideWeapon": 0.30595346,
-        "topWeapon": 0.11627069999999999,
-        "drone": 0.11989886,
-        "module": 0.1201457,
-        "utility": 0.04292194
+        "torso": 0.16510072,
+        "leg": 0.12970952,
+        "sideWeapon": 0.30595256,
+        "topWeapon": 0.11627064,
+        "drone": 0.11989891999999999,
+        "module": 0.12014558,
+        "utility": 0.04292206
       },
       "mean_cards": 3,
-      "min_card_chance": 0.0001401,
+      "min_card_chance": 0.00014015999999999999,
       "max_card_chance": 0.00987504
     },
     "arena_season_rank_5_id504": {
@@ -486,18 +512,18 @@
         "Epic": 0.9,
         "Legendary": 0.1
       },
-      "premium_L_D_per_card": 0.043999800000000006,
+      "premium_L_D_per_card": 0.044000000000000004,
       "category_mass": {
-        "torso": 0.16175630000000002,
-        "leg": 0.1276006,
-        "sideWeapon": 0.3096526,
-        "topWeapon": 0.1204605,
-        "drone": 0.1225411,
-        "module": 0.11621100000000001,
-        "utility": 0.0417779
+        "torso": 0.16175720000000002,
+        "leg": 0.1276007,
+        "sideWeapon": 0.3096516,
+        "topWeapon": 0.1204604,
+        "drone": 0.1225412,
+        "module": 0.1162108,
+        "utility": 0.0417781
       },
       "mean_cards": 3,
-      "min_card_chance": 0.00023349999999999998,
+      "min_card_chance": 0.0002336,
       "max_card_chance": 0.0105804
     },
     "arena_season_rank_3_id508": {
@@ -508,18 +534,18 @@
         "Epic": 0.88,
         "Legendary": 0.12
       },
-      "premium_L_D_per_card": 0.05279976,
+      "premium_L_D_per_card": 0.0528,
       "category_mass": {
-        "torso": 0.16109916,
-        "leg": 0.12699912,
-        "sideWeapon": 0.31005292,
-        "topWeapon": 0.1211786,
-        "drone": 0.12266652,
-        "module": 0.11621820000000001,
-        "utility": 0.04178548
+        "torso": 0.16110004,
+        "leg": 0.12699924,
+        "sideWeapon": 0.31005192,
+        "topWeapon": 0.12117848,
+        "drone": 0.12266664000000001,
+        "module": 0.11621796,
+        "utility": 0.04178572
       },
       "mean_cards": 3,
-      "min_card_chance": 0.0002802,
+      "min_card_chance": 0.00028031999999999997,
       "max_card_chance": 0.01034528
     },
     "arena_season_rank_1_id505": {
@@ -530,18 +556,18 @@
         "Epic": 0.85,
         "Legendary": 0.15
       },
-      "premium_L_D_per_card": 0.0659997,
+      "premium_L_D_per_card": 0.066,
       "category_mass": {
-        "torso": 0.16011345,
-        "leg": 0.12609689999999998,
-        "sideWeapon": 0.31065339999999997,
-        "topWeapon": 0.12225575,
-        "drone": 0.12285465,
-        "module": 0.116229,
-        "utility": 0.041796849999999997
+        "torso": 0.1601143,
+        "leg": 0.12609705,
+        "sideWeapon": 0.3106524,
+        "topWeapon": 0.12225559999999999,
+        "drone": 0.1228548,
+        "module": 0.1162287,
+        "utility": 0.04179715
       },
       "mean_cards": 3,
-      "min_card_chance": 0.00035025,
+      "min_card_chance": 0.0003504,
       "max_card_chance": 0.0099926
     },
     "factory_1_review": {
@@ -554,39 +580,39 @@
       },
       "premium_L_D_per_card": 0,
       "category_mass": {
-        "torso": 0.17507692307692307,
-        "leg": 0.1403076923076923,
-        "sideWeapon": 0.2966153846153846,
-        "topWeapon": 0.08676923076923078,
-        "drone": 0.09415384615384614,
-        "module": 0.1716923076923077,
-        "utility": 0.03538461538461539
+        "torso": 0.175078,
+        "leg": 0.140307,
+        "sideWeapon": 0.296615,
+        "topWeapon": 0.086769,
+        "drone": 0.094154,
+        "module": 0.171692,
+        "utility": 0.035385
       },
       "mean_cards": 1,
-      "min_card_chance": 0.020833957358979315,
-      "max_card_chance": 0.04434846291738245
+      "min_card_chance": 0.020834,
+      "max_card_chance": 0.044348
     },
     "factory_2_review": {
       "eligible": 111,
       "mass_by_rarity": {
-        "Common": 0.35135135135135137,
-        "Rare": 0.6486486486486487,
+        "Common": 0.8,
+        "Rare": 0.2,
         "Epic": 0,
         "Legendary": 0
       },
       "premium_L_D_per_card": 0,
       "category_mass": {
-        "torso": 0.18172972972972976,
-        "leg": 0.13989189189189188,
-        "sideWeapon": 0.28497297297297297,
-        "topWeapon": 0.08843243243243244,
-        "drone": 0.09664864864864865,
-        "module": 0.1612972972972973,
-        "utility": 0.04702702702702703
+        "torso": 0.177127,
+        "leg": 0.140181,
+        "sideWeapon": 0.293026,
+        "topWeapon": 0.087282,
+        "drone": 0.094922,
+        "module": 0.168486,
+        "utility": 0.038976
       },
       "mean_cards": 1,
-      "min_card_chance": 0.0068697571227805945,
-      "max_card_chance": 0.015844362608147065
+      "min_card_chance": 0.002118,
+      "max_card_chance": 0.035479
     },
     "factory_3_review": {
       "eligible": 39,
@@ -598,17 +624,17 @@
       },
       "premium_L_D_per_card": 0,
       "category_mass": {
-        "torso": 0.17507692307692307,
-        "leg": 0.1403076923076923,
-        "sideWeapon": 0.2966153846153846,
-        "topWeapon": 0.08676923076923078,
-        "drone": 0.09415384615384614,
-        "module": 0.1716923076923077,
-        "utility": 0.03538461538461539
+        "torso": 0.175078,
+        "leg": 0.140307,
+        "sideWeapon": 0.296615,
+        "topWeapon": 0.086769,
+        "drone": 0.094154,
+        "module": 0.171692,
+        "utility": 0.035385
       },
       "mean_cards": 1,
-      "min_card_chance": 0.020833957358979315,
-      "max_card_chance": 0.04434846291738245
+      "min_card_chance": 0.020834,
+      "max_card_chance": 0.044348
     },
     "factory_4_review": {
       "eligible": 39,
@@ -620,17 +646,17 @@
       },
       "premium_L_D_per_card": 0,
       "category_mass": {
-        "torso": 0.17507692307692307,
-        "leg": 0.1403076923076923,
-        "sideWeapon": 0.2966153846153846,
-        "topWeapon": 0.08676923076923078,
-        "drone": 0.09415384615384614,
-        "module": 0.1716923076923077,
-        "utility": 0.03538461538461539
+        "torso": 0.175078,
+        "leg": 0.140307,
+        "sideWeapon": 0.296615,
+        "topWeapon": 0.086769,
+        "drone": 0.094154,
+        "module": 0.171692,
+        "utility": 0.035385
       },
       "mean_cards": 1,
-      "min_card_chance": 0.020833957358979315,
-      "max_card_chance": 0.04434846291738245
+      "min_card_chance": 0.020834,
+      "max_card_chance": 0.044348
     },
     "factory_5_review": {
       "eligible": 14,
@@ -642,8 +668,8 @@
       },
       "premium_L_D_per_card": 0,
       "category_mass": {
-        "torso": 0.5508571428571429,
-        "leg": 0.4491428571428571,
+        "torso": 0.5508569999999999,
+        "leg": 0.449143,
         "sideWeapon": 0,
         "topWeapon": 0,
         "drone": 0,
@@ -651,8 +677,8 @@
         "utility": 0
       },
       "mean_cards": 1,
-      "min_card_chance": 0.06555138177823971,
-      "max_card_chance": 0.07969715179904564
+      "min_card_chance": 0.065551,
+      "max_card_chance": 0.079697
     },
     "factory_6_review": {
       "eligible": 14,
@@ -666,15 +692,15 @@
       "category_mass": {
         "torso": 0,
         "leg": 0,
-        "sideWeapon": 0.7809523809523811,
-        "topWeapon": 0.21904761904761905,
+        "sideWeapon": 0.780952,
+        "topWeapon": 0.21904800000000002,
         "drone": 0,
         "module": 0,
         "utility": 0
       },
       "mean_cards": 1,
-      "min_card_chance": 0.06059957492794262,
-      "max_card_chance": 0.11195702813489829
+      "min_card_chance": 0.0606,
+      "max_card_chance": 0.111957
     },
     "factory_7_review": {
       "eligible": 11,
@@ -690,13 +716,13 @@
         "leg": 0,
         "sideWeapon": 0,
         "topWeapon": 0,
-        "drone": 0.3090909090909091,
-        "module": 0.5757575757575758,
-        "utility": 0.11515151515151516
+        "drone": 0.30909,
+        "module": 0.575758,
+        "utility": 0.115152
       },
       "mean_cards": 1,
-      "min_card_chance": 0.0770872323471576,
-      "max_card_chance": 0.11515151515151516
+      "min_card_chance": 0.077087,
+      "max_card_chance": 0.115152
     },
     "factory_8_review": {
       "eligible": 39,
@@ -708,17 +734,17 @@
       },
       "premium_L_D_per_card": 0,
       "category_mass": {
-        "torso": 0.17507692307692307,
-        "leg": 0.1403076923076923,
-        "sideWeapon": 0.2966153846153846,
-        "topWeapon": 0.08676923076923078,
-        "drone": 0.09415384615384614,
-        "module": 0.1716923076923077,
-        "utility": 0.03538461538461539
+        "torso": 0.175078,
+        "leg": 0.140307,
+        "sideWeapon": 0.296615,
+        "topWeapon": 0.086769,
+        "drone": 0.094154,
+        "module": 0.171692,
+        "utility": 0.035385
       },
       "mean_cards": 1,
-      "min_card_chance": 0.020833957358979315,
-      "max_card_chance": 0.04434846291738245
+      "min_card_chance": 0.020834,
+      "max_card_chance": 0.044348
     },
     "factory_9_review": {
       "eligible": 72,
@@ -730,39 +756,39 @@
       },
       "premium_L_D_per_card": 0,
       "category_mass": {
-        "torso": 0.18533333333333335,
-        "leg": 0.13966666666666666,
-        "sideWeapon": 0.2786666666666666,
-        "topWeapon": 0.08933333333333333,
+        "torso": 0.185334,
+        "leg": 0.13966699999999999,
+        "sideWeapon": 0.278665,
+        "topWeapon": 0.089334,
         "drone": 0.098,
-        "module": 0.15566666666666668,
-        "utility": 0.05333333333333334
+        "module": 0.155668,
+        "utility": 0.053332
       },
       "mean_cards": 1,
-      "min_card_chance": 0.010590875564286749,
-      "max_card_chance": 0.024426725687560057
+      "min_card_chance": 0.010591,
+      "max_card_chance": 0.024427
     },
     "factory_10_review": {
       "eligible": 210,
       "mass_by_rarity": {
         "Common": 0,
-        "Rare": 0.34285714285714286,
-        "Epic": 0.6571428571428571,
+        "Rare": 0.85,
+        "Epic": 0.15,
         "Legendary": 0
       },
       "premium_L_D_per_card": 0,
       "category_mass": {
-        "torso": 0.17200000000000001,
-        "leg": 0.1337142857142857,
-        "sideWeapon": 0.2977142857142857,
-        "topWeapon": 0.10742857142857144,
-        "drone": 0.11371428571428571,
-        "module": 0.12971428571428573,
-        "utility": 0.04571428571428572
+        "torso": 0.182292,
+        "leg": 0.13831,
+        "sideWeapon": 0.283013,
+        "topWeapon": 0.09346399999999999,
+        "drone": 0.101586,
+        "module": 0.14974200000000001,
+        "utility": 0.051593
       },
       "mean_cards": 1,
-      "min_card_chance": 0.0033960438887907533,
-      "max_card_chance": 0.00837487737859202
+      "min_card_chance": 0.000775,
+      "max_card_chance": 0.020763
     },
     "factory_11_review": {
       "eligible": 27,
@@ -774,8 +800,8 @@
       },
       "premium_L_D_per_card": 0,
       "category_mass": {
-        "torso": 0.5635555555555556,
-        "leg": 0.4364444444444444,
+        "torso": 0.563555,
+        "leg": 0.43644499999999997,
         "sideWeapon": 0,
         "topWeapon": 0,
         "drone": 0,
@@ -783,8 +809,8 @@
         "utility": 0
       },
       "mean_cards": 1,
-      "min_card_chance": 0.03220438900603261,
-      "max_card_chance": 0.04396282109438761
+      "min_card_chance": 0.032205,
+      "max_card_chance": 0.043963
     },
     "factory_12_review": {
       "eligible": 24,
@@ -798,15 +824,15 @@
       "category_mass": {
         "torso": 0,
         "leg": 0,
-        "sideWeapon": 0.7666666666666666,
-        "topWeapon": 0.23333333333333336,
+        "sideWeapon": 0.766667,
+        "topWeapon": 0.23333299999999998,
         "drone": 0,
         "module": 0,
         "utility": 0
       },
       "mean_cards": 1,
-      "min_card_chance": 0.033818391461816,
-      "max_card_chance": 0.06380114918392553
+      "min_card_chance": 0.033819,
+      "max_card_chance": 0.063801
     },
     "factory_13_review": {
       "eligible": 21,
@@ -822,13 +848,13 @@
         "leg": 0,
         "sideWeapon": 0,
         "topWeapon": 0,
-        "drone": 0.3168831168831169,
-        "module": 0.5082251082251082,
-        "utility": 0.1748917748917749
+        "drone": 0.316883,
+        "module": 0.508225,
+        "utility": 0.174892
       },
       "mean_cards": 1,
-      "min_card_chance": 0.03914746592725133,
-      "max_card_chance": 0.057628394118151204
+      "min_card_chance": 0.039148,
+      "max_card_chance": 0.057629
     },
     "factory_14_review": {
       "eligible": 39,
@@ -840,17 +866,17 @@
       },
       "premium_L_D_per_card": 0,
       "category_mass": {
-        "torso": 0.17507692307692307,
-        "leg": 0.1403076923076923,
-        "sideWeapon": 0.2966153846153846,
-        "topWeapon": 0.08676923076923078,
-        "drone": 0.09415384615384614,
-        "module": 0.1716923076923077,
-        "utility": 0.03538461538461539
+        "torso": 0.175078,
+        "leg": 0.140307,
+        "sideWeapon": 0.296615,
+        "topWeapon": 0.086769,
+        "drone": 0.094154,
+        "module": 0.171692,
+        "utility": 0.035385
       },
       "mean_cards": 1,
-      "min_card_chance": 0.020833957358979315,
-      "max_card_chance": 0.04434846291738245
+      "min_card_chance": 0.020834,
+      "max_card_chance": 0.044348
     },
     "factory_16_review": {
       "eligible": 138,
@@ -862,17 +888,17 @@
       },
       "premium_L_D_per_card": 0,
       "category_mass": {
-        "torso": 0.16504347826086957,
-        "leg": 0.13060869565217392,
-        "sideWeapon": 0.3076521739130435,
-        "topWeapon": 0.11686956521739132,
-        "drone": 0.12191304347826086,
-        "module": 0.11617391304347828,
-        "utility": 0.04173913043478261
+        "torso": 0.165042,
+        "leg": 0.130609,
+        "sideWeapon": 0.307651,
+        "topWeapon": 0.116871,
+        "drone": 0.121914,
+        "module": 0.116175,
+        "utility": 0.041738000000000004
       },
       "mean_cards": 1,
-      "min_card_chance": 0.0051678928742467985,
-      "max_card_chance": 0.011514126330430786
+      "min_card_chance": 0.005168,
+      "max_card_chance": 0.011514
     },
     "factory_17_review": {
       "eligible": 45,
@@ -884,8 +910,8 @@
       },
       "premium_L_D_per_card": 0,
       "category_mass": {
-        "torso": 0.5546666666666666,
-        "leg": 0.4453333333333333,
+        "torso": 0.554667,
+        "leg": 0.445333,
         "sideWeapon": 0,
         "topWeapon": 0,
         "drone": 0,
@@ -893,30 +919,30 @@
         "utility": 0
       },
       "mean_cards": 1,
-      "min_card_chance": 0.017367895686966405,
-      "max_card_chance": 0.02729859278240865
+      "min_card_chance": 0.017368,
+      "max_card_chance": 0.027299
     },
     "factory_18_review": {
       "eligible": 59,
       "mass_by_rarity": {
         "Common": 0,
         "Rare": 0,
-        "Epic": 0.9999999999999999,
+        "Epic": 1.0,
         "Legendary": 0
       },
       "premium_L_D_per_card": 0,
       "category_mass": {
         "torso": 0,
         "leg": 0,
-        "sideWeapon": 0.7242937853107344,
-        "topWeapon": 0.2757062146892655,
+        "sideWeapon": 0.724293,
+        "topWeapon": 0.275707,
         "drone": 0,
         "module": 0,
         "utility": 0
       },
       "mean_cards": 1,
-      "min_card_chance": 0.013244645999617733,
-      "max_card_chance": 0.022374242241741282
+      "min_card_chance": 0.013244,
+      "max_card_chance": 0.022374
     },
     "factory_19_review": {
       "eligible": 34,
@@ -932,35 +958,35 @@
         "leg": 0,
         "sideWeapon": 0,
         "topWeapon": 0,
-        "drone": 0.4454545454545455,
-        "module": 0.4057040998217469,
-        "utility": 0.14884135472370771
+        "drone": 0.445454,
+        "module": 0.405704,
+        "utility": 0.148842
       },
       "mean_cards": 1,
-      "min_card_chance": 0.02175239933560604,
-      "max_card_chance": 0.040209786652990194
+      "min_card_chance": 0.021752,
+      "max_card_chance": 0.04021
     },
     "factory_20_review": {
       "eligible": 355,
       "mass_by_rarity": {
         "Common": 0,
         "Rare": 0,
-        "Epic": 0.8000000000000002,
+        "Epic": 0.8,
         "Legendary": 0.2
       },
-      "premium_L_D_per_card": 0.08800000000266034,
+      "premium_L_D_per_card": 0.088,
       "category_mass": {
-        "torso": 0.15847164896814267,
-        "leg": 0.12459386896413545,
-        "sideWeapon": 0.3116553796834302,
-        "topWeapon": 0.12405049088359048,
-        "drone": 0.1231673011420557,
-        "module": 0.11624604287717893,
-        "utility": 0.04181526748146665
+        "torso": 0.158472,
+        "leg": 0.124592,
+        "sideWeapon": 0.311657,
+        "topWeapon": 0.124048,
+        "drone": 0.123167,
+        "module": 0.116248,
+        "utility": 0.041816
       },
       "mean_cards": 1,
-      "min_card_chance": 0.0004850634732883042,
-      "max_card_chance": 0.00921130106434463
+      "min_card_chance": 0.000485,
+      "max_card_chance": 0.009211
     }
   },
   "seeded_checks": {
@@ -972,7 +998,7 @@
         "Epic": 84872,
         "Legendary": 15128
       },
-      "premium_L_D": 6644
+      "premium_L_D": 6659
     },
     "campaign_mix": {
       "draws": 100000,
@@ -992,7 +1018,7 @@
         "Epic": 27930,
         "Legendary": 3694
       },
-      "premium_L_D": 1614
+      "premium_L_D": 1618
     },
     "chapter7_legendary": {
       "draws": 100000,
@@ -1002,7 +1028,7 @@
         "Epic": 0,
         "Legendary": 100000
       },
-      "premium_L_D": 44116
+      "premium_L_D": 44118
     },
     "factory_20_review": {
       "draws": 100000,
@@ -1012,7 +1038,7 @@
         "Epic": 79891,
         "Legendary": 20109
       },
-      "premium_L_D": 8911
+      "premium_L_D": 8910
     }
   },
   "meta_end_anchors": {

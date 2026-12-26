@@ -83,5 +83,6 @@ assert 'ORIGINAL MOBILE' in helper and 'savePreference(key:String)' in helper an
 assert 'drawWithQuality' not in helper and 'cacheAsBitmap' not in helper and 'disk.data.quality' not in helper and 'st.quality=' not in helper
 assert 'MechGraphics.apply(st)' not in wrapper and 'MechGraphics.save(' not in wrapper
 assert 'localColoredBitmap' not in wrapper and 'localColorQuality' not in wrapper
-assert 'if(diag.text!=info)' in Path('scripts/AdminErrors.as').read_text()
+assert 'diagnosticInfo=info' in Path('scripts/AdminErrors.as').read_text()
+assert 'MechGraphics.diagnostic(st)' in Path('scripts/AdminErrors.as').read_text()
 print(f'ORIGINAL MOBILE comparator: {len(exact)} exact native renderer/quality methods and headers, native art tags, original LOW reset, no adaptive or renderer override; local breathing/particles preference retained.')

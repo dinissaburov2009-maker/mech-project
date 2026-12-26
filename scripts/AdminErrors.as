@@ -1,77 +1,63 @@
-    private var watching:Boolean;
+    private static const ADMIN_BUILD:String="v__BUILD__";
+    private var watchedEvents:Object;
     private var toast:TextField;
-    private var diag:TextField;
-    // Игра считает вес по всем inventoryMaxMechs (6), а офлайн создаёт только 3 меха:
-    // updateMechsWeight падает на четвёртом. Создаём недостающих пустых.
-    private function check():void {
-        var version:String="v__BUILD__";
-        var info:String=version+" ";
+    private var diagnosticInfo:String="";
+    // Preserve the original offline repair even with no visible ADMIN UI.
+    private function check(st:Object):void {
+        var info:String="";
         try {
             var dm:Object=manager("BMDataManager");
             var pd:Object=dm && dm.playersData ? dm.playersData[dm.player1PlayerID] : null;
             if (!pd || !pd.mechStructures) {
-                info+="ожидание профиля";
+                info="Ожидание профиля";
             } else {
-            var max:int=dm.inventoryMaxMechs;
-            var have:int=0, made:int=0;
-            for (var i:int=1;i<=max;i++) {
-                if (!pd.mechStructures[i]) {
-                    var C:Class=getDefinitionByName("net.battleMechsMulti.mobiles.BMMechStructure") as Class;
-                    var s:Object=new C("playerItemID");
-                    s.initialize(dm.player1PlayerID,i);
-                    pd.mechStructures[i]=s;
-                    made++;
+                var max:int=dm.inventoryMaxMechs;
+                var have:int=0, made:int=0;
+                for (var i:int=1;i<=max;i++) {
+                    if (!pd.mechStructures[i]) {
+                        var C:Class=getDefinitionByName("net.battleMechsMulti.mobiles.BMMechStructure") as Class;
+                        var s:Object=new C("playerItemID");
+                        s.initialize(dm.player1PlayerID,i);
+                        pd.mechStructures[i]=s;
+                        made++;
+                    }
+                    have++;
                 }
-                have++;
-            }
-            if (made>0) pd.updateMechsWeight();
-            info+="мехи "+have+"/"+max;
-            if (pd.mechStructures[1]) info+=" вес "+pd.mechStructures[1].mechWeight;
-            info+=MechGraphics.diagnostic(button.stage);
+                if (made>0) pd.updateMechsWeight();
+                info="Мехи "+have+"/"+max;
+                if (pd.mechStructures[1]) info+=" вес "+pd.mechStructures[1].mechWeight;
+                info+=MechGraphics.diagnostic(st);
             }
         } catch (e:Error) {
-            info+=" нет данных: "+e.message;
+            info="Нет данных: "+e.message;
         }
-        if (!diag) {
-            diag=label("",0,0,420,12,0xFFE066);
-            diag.height=90;
-            diag.wordWrap=true;
-            diag.background=true;
-            diag.backgroundColor=0x000000;
-        }
-        // The build marker stays visible and noninteractive. Keep the full
-        // repair/renderer information available in ADMIN or during error toast.
-        var expanded:Boolean=(panel&&panel.visible)||(toast&&toast.parent);
-        if(!expanded)info=version;
-        if(diag.wordWrap!=expanded)diag.wordWrap=expanded;
-        if(expanded&&diag.width!=420)diag.width=420;
-        if(diag.text!=info){diag.text=info;diag.height=diag.textHeight+6;}
-        if(!expanded){
-            var compactWidth:Number=Math.max(30,Math.ceil(diag.textWidth+6));
-            if(diag.width!=compactWidth)diag.width=compactWidth;
-        }
-        var k:Number=button.scaleX, x:Number=button.x-100*k,y:Number=36*button.scaleY;
-        if(diag.scaleX!=k)diag.scaleX=k;
-        if(diag.scaleY!=k)diag.scaleY=k;
-        if(diag.x!=x)diag.x=x;
-        if(diag.y!=y)diag.y=y;
-        // keepOnTop restores button/diagnostic/error/panel order as one suffix.
+        // Read only from the admin's explicitly opened diagnostics tab.
+        diagnosticInfo=info;
     }
-    private function watch():void {
-        check();
-        if (watching) return;
-        var info:Object=button.loaderInfo;
-        if (!info || !info.uncaughtErrorEvents) return;
-        info.uncaughtErrorEvents.addEventListener("uncaughtError",onCrash);
-        watching=true;
+    private function watch(sm:Object,st:Object):void {
+        check(st);
+        // Do not rely on a permanently attached display object for loader info.
+        var info:Object;
+        try{if(sm.clientPointer)info=sm.clientPointer.loaderInfo;}catch(ignore:Error){}
+        try{if(!info)info=sm.loaderInfo;}catch(ignoreScreen:Error){}
+        if(!info||!info.uncaughtErrorEvents)return;
+        var events:Object=info.uncaughtErrorEvents;
+        if(events===watchedEvents)return;
+        if(watchedEvents)watchedEvents.removeEventListener("uncaughtError",onCrash);
+        watchedEvents=events;
+        watchedEvents.addEventListener("uncaughtError",onCrash);
     }
-    // Показывает скрытую ошибку игры поверх экрана, чтобы её можно было заскринить.
+    // Surface genuine unhandled errors on the active game stage, even when
+    // settings and ADMIN have not been opened. No routine overlay or marker.
     private function onCrash(e:Event):void {
         var err:Object=Object(e).error;
         var s:String=String(err);
         if (err is Error) s=Error(err).message+"\n"+Error(err).getStackTrace();
         errors.push(s.substr(0,70));
-        if (toast && toast.parent) return; // первая ошибка важнее следующих
+        if (toast && toast.parent) return;
+        var st:Object=manager("BMScreensManager").stagePointer;
+        if(!st)return;
+        var k:Number=Math.min(st.stageWidth/800,st.stageHeight/480);
         toast=label("",0,0,800,13);
         toast.height=230;
         toast.wordWrap=true;
@@ -79,8 +65,9 @@
         toast.background=true;
         toast.backgroundColor=0x7A1F1F;
         toast.text="ОШИБКА ИГРЫ: сделай скрин, потом нажми сюда\n"+s.substr(0,900);
-        toast.addEventListener(MouseEvent.CLICK,function(c:MouseEvent):void { toast.parent.removeChild(toast); });
-        toast.scaleX=toast.scaleY=button.scaleX;
-        toast.y=button.stage.stageHeight-230*button.scaleY;
-        button.stage.addChild(toast);
+        toast.addEventListener(MouseEvent.CLICK,function(c:MouseEvent):void {c.stopPropagation();if(toast.parent)toast.parent.removeChild(toast);});
+        toast.scaleX=toast.scaleY=k;
+        toast.x=(st.stageWidth-800*k)/2;
+        toast.y=st.stageHeight-230*k;
+        st.addChild(toast);
     }

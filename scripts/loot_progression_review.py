@@ -82,7 +82,7 @@ def simulate():
   season=next(k for k in weighted if k.startswith(f"arena_season_rank_{a['season']}_"))
   result[style]={'assumptions':a,'checkpoints':{}}
   def counts(d):return {'timed_free':d*a['free'],a['arena_ctx']:d*a['arena'],'campaign_mix':d*a['campaign'],'campaign_fortune':2*(d//a['fortune_period']),'premium_pack':5*(d//a['pack_period']),season:3*(d//7)}
-  for name,probabilities in [('equal_within_rarity',base),('weighted_v3',weighted)]:
+  for name,probabilities in [('equal_within_rarity',base),('weighted_v5',weighted)]:
    rng=np.random.default_rng(20261226);inv=np.zeros((N,len(ids)),np.int32);prev=0
    for day in DAYS:
     pa=counts(prev);now=counts(day)
@@ -94,5 +94,5 @@ if __name__=='__main__':
  result=simulate();OUT.write_text(json.dumps(result,indent=2)+'\n')
  for style,s in result['scenarios'].items():
   for day,t in s['checkpoints'].items():
-   w=t['weighted_v3'];b=t['equal_within_rarity']
+   w=t['weighted_v5'];b=t['equal_within_rarity']
    print(style,day, 'cards',w['cards']['median'],'legendary',w['legendary_cards']['median'],'S chance',w['legendary_s_percent'],'vs',b['legendary_s_percent'],'coherent fit',w['any_same_type_weight_fit_pct'],'vs',b['any_same_type_weight_fit_pct'],'dups',w['duplicates_pct']['median'],'vs',b['duplicates_pct']['median'])

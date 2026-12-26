@@ -1,0 +1,710 @@
+{
+  "exact_original_rules": "2 captured sources identical, 20 levels; English native text, exact UI visual ID and level index; captured collect events mine-only, not hidden chance",
+  "recipes": {
+    "1": {
+      "level": 1,
+      "title": "Common",
+      "description": "Common Items",
+      "price_gold": 1000,
+      "production_seconds": 900,
+      "build_or_upgrade_gold": 500,
+      "build_or_upgrade_seconds": 5,
+      "eligible": 39,
+      "old_rarity": {
+        "0": 1.0,
+        "1": 0.0,
+        "2": 0.0,
+        "3": 0.0
+      },
+      "new_rarity": {
+        "0": 1.0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      },
+      "old_bp_mean": 400,
+      "new_bp_mean": 400.0,
+      "old_bp_per_gold": 0.4,
+      "new_bp_per_gold": 0.4,
+      "unadjusted_per_day": 96.0,
+      "source_basis": "exact capture prices/time/UI; unchanged current IDs; local estimate probabilities"
+    },
+    "2": {
+      "level": 2,
+      "title": "Rare",
+      "description": "Chance of Rare items",
+      "price_gold": 3500,
+      "production_seconds": 1800,
+      "build_or_upgrade_gold": 800,
+      "build_or_upgrade_seconds": 30,
+      "eligible": 111,
+      "old_rarity": {
+        "0": 0.35135135135135137,
+        "1": 0.6486486486486487,
+        "2": 0.0,
+        "3": 0.0
+      },
+      "new_rarity": {
+        "0": 0.8,
+        "1": 0.2,
+        "2": 0,
+        "3": 0
+      },
+      "old_bp_mean": 1282.162162162162,
+      "new_bp_mean": 672.0,
+      "old_bp_per_gold": 0.3663320463320463,
+      "new_bp_per_gold": 0.192,
+      "unadjusted_per_day": 48.0,
+      "source_basis": "exact capture prices/time/UI; unchanged current IDs; local estimate probabilities"
+    },
+    "3": {
+      "level": 3,
+      "title": "Quick",
+      "description": "Very quick Common items",
+      "price_gold": 2000,
+      "production_seconds": 300,
+      "build_or_upgrade_gold": 3100,
+      "build_or_upgrade_seconds": 200,
+      "eligible": 39,
+      "old_rarity": {
+        "0": 1.0,
+        "1": 0.0,
+        "2": 0.0,
+        "3": 0.0
+      },
+      "new_rarity": {
+        "0": 1.0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      },
+      "old_bp_mean": 400,
+      "new_bp_mean": 400.0,
+      "old_bp_per_gold": 0.2,
+      "new_bp_per_gold": 0.2,
+      "unadjusted_per_day": 288.0,
+      "source_basis": "exact capture prices/time/UI; unchanged current IDs; local estimate probabilities"
+    },
+    "4": {
+      "level": 4,
+      "title": "Cheap",
+      "description": "Cheap but Slow Item Production",
+      "price_gold": 1250,
+      "production_seconds": 7200,
+      "build_or_upgrade_gold": 7800,
+      "build_or_upgrade_seconds": 900,
+      "eligible": 39,
+      "old_rarity": {
+        "0": 1.0,
+        "1": 0.0,
+        "2": 0.0,
+        "3": 0.0
+      },
+      "new_rarity": {
+        "0": 1.0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      },
+      "old_bp_mean": 400,
+      "new_bp_mean": 400.0,
+      "old_bp_per_gold": 0.32,
+      "new_bp_per_gold": 0.32,
+      "unadjusted_per_day": 12.0,
+      "source_basis": "exact capture prices/time/UI; unchanged current IDs; local estimate probabilities"
+    },
+    "5": {
+      "level": 5,
+      "title": "Torsos and Legs",
+      "description": "Only Torsos and Legs",
+      "price_gold": 4000,
+      "production_seconds": 2400,
+      "build_or_upgrade_gold": 14000,
+      "build_or_upgrade_seconds": 2400,
+      "eligible": 14,
+      "old_rarity": {
+        "0": 1.0,
+        "1": 0.0,
+        "2": 0.0,
+        "3": 0.0
+      },
+      "new_rarity": {
+        "0": 1.0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      },
+      "old_bp_mean": 400,
+      "new_bp_mean": 400.0,
+      "old_bp_per_gold": 0.1,
+      "new_bp_per_gold": 0.1,
+      "unadjusted_per_day": 36.0,
+      "source_basis": "exact capture prices/time/UI; unchanged current IDs; local estimate probabilities"
+    },
+    "6": {
+      "level": 6,
+      "title": "Weapons",
+      "description": "Only Weapons",
+      "price_gold": 4500,
+      "production_seconds": 2400,
+      "build_or_upgrade_gold": 21700,
+      "build_or_upgrade_seconds": 6000,
+      "eligible": 14,
+      "old_rarity": {
+        "0": 1.0,
+        "1": 0.0,
+        "2": 0.0,
+        "3": 0.0
+      },
+      "new_rarity": {
+        "0": 1.0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      },
+      "old_bp_mean": 400,
+      "new_bp_mean": 400.0,
+      "old_bp_per_gold": 0.08888888888888889,
+      "new_bp_per_gold": 0.08888888888888889,
+      "unadjusted_per_day": 36.0,
+      "source_basis": "exact capture prices/time/UI; unchanged current IDs; local estimate probabilities"
+    },
+    "7": {
+      "level": 7,
+      "title": "Specials",
+      "description": "Only Modules and Specials",
+      "price_gold": 5000,
+      "production_seconds": 2400,
+      "build_or_upgrade_gold": 31000,
+      "build_or_upgrade_seconds": 12000,
+      "eligible": 11,
+      "old_rarity": {
+        "0": 1.0,
+        "1": 0.0,
+        "2": 0.0,
+        "3": 0.0
+      },
+      "new_rarity": {
+        "0": 1.0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      },
+      "old_bp_mean": 400,
+      "new_bp_mean": 400.0,
+      "old_bp_per_gold": 0.08,
+      "new_bp_per_gold": 0.08,
+      "unadjusted_per_day": 36.0,
+      "source_basis": "exact capture prices/time/UI; unchanged current IDs; local estimate probabilities"
+    },
+    "8": {
+      "level": 8,
+      "title": "Super Quick",
+      "description": "Very Fast Item Production",
+      "price_gold": 5000,
+      "production_seconds": 120,
+      "build_or_upgrade_gold": 38000,
+      "build_or_upgrade_seconds": 21600,
+      "eligible": 39,
+      "old_rarity": {
+        "0": 1.0,
+        "1": 0.0,
+        "2": 0.0,
+        "3": 0.0
+      },
+      "new_rarity": {
+        "0": 1.0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      },
+      "old_bp_mean": 400,
+      "new_bp_mean": 400.0,
+      "old_bp_per_gold": 0.08,
+      "new_bp_per_gold": 0.08,
+      "unadjusted_per_day": 720.0,
+      "source_basis": "exact capture prices/time/UI; unchanged current IDs; local estimate probabilities"
+    },
+    "9": {
+      "level": 9,
+      "title": "Guaranteed Rare",
+      "description": "Only Rare Items",
+      "price_gold": 20000,
+      "production_seconds": 3600,
+      "build_or_upgrade_gold": 52000,
+      "build_or_upgrade_seconds": 28800,
+      "eligible": 72,
+      "old_rarity": {
+        "0": 0.0,
+        "1": 1.0,
+        "2": 0.0,
+        "3": 0.0
+      },
+      "new_rarity": {
+        "0": 0,
+        "1": 1.0,
+        "2": 0,
+        "3": 0
+      },
+      "old_bp_mean": 1760,
+      "new_bp_mean": 1760.0,
+      "old_bp_per_gold": 0.088,
+      "new_bp_per_gold": 0.088,
+      "unadjusted_per_day": 24.0,
+      "source_basis": "exact capture prices/time/UI; unchanged current IDs; local estimate probabilities"
+    },
+    "10": {
+      "level": 10,
+      "title": "Epic",
+      "description": "Chance of Epic Items!",
+      "price_gold": 40000,
+      "production_seconds": 28800,
+      "build_or_upgrade_gold": 72000,
+      "build_or_upgrade_seconds": 40320,
+      "eligible": 210,
+      "old_rarity": {
+        "0": 0.0,
+        "1": 0.34285714285714286,
+        "2": 0.6571428571428571,
+        "3": 0.0
+      },
+      "new_rarity": {
+        "0": 0,
+        "1": 0.85,
+        "2": 0.15,
+        "3": 0
+      },
+      "old_bp_mean": 2903.4285714285716,
+      "new_bp_mean": 2021.0,
+      "old_bp_per_gold": 0.0725857142857143,
+      "new_bp_per_gold": 0.050525,
+      "unadjusted_per_day": 3.0,
+      "source_basis": "exact capture prices/time/UI; unchanged current IDs; local estimate probabilities"
+    },
+    "11": {
+      "level": 11,
+      "title": "Rare Torsos / Legs",
+      "description": "Rare Torsos and Legs",
+      "price_gold": 12000,
+      "production_seconds": 10800,
+      "build_or_upgrade_gold": 98000,
+      "build_or_upgrade_seconds": 51840,
+      "eligible": 27,
+      "old_rarity": {
+        "0": 0.0,
+        "1": 1.0,
+        "2": 0.0,
+        "3": 0.0
+      },
+      "new_rarity": {
+        "0": 0,
+        "1": 1.0,
+        "2": 0,
+        "3": 0
+      },
+      "old_bp_mean": 1760,
+      "new_bp_mean": 1760.0,
+      "old_bp_per_gold": 0.14666666666666667,
+      "new_bp_per_gold": 0.14666666666666667,
+      "unadjusted_per_day": 8.0,
+      "source_basis": "exact capture prices/time/UI; unchanged current IDs; local estimate probabilities"
+    },
+    "12": {
+      "level": 12,
+      "title": "Rare Weapons",
+      "description": "Rare Weapons",
+      "price_gold": 13000,
+      "production_seconds": 10800,
+      "build_or_upgrade_gold": 130000,
+      "build_or_upgrade_seconds": 69120,
+      "eligible": 24,
+      "old_rarity": {
+        "0": 0.0,
+        "1": 1.0,
+        "2": 0.0,
+        "3": 0.0
+      },
+      "new_rarity": {
+        "0": 0,
+        "1": 1.0,
+        "2": 0,
+        "3": 0
+      },
+      "old_bp_mean": 1760,
+      "new_bp_mean": 1760.0,
+      "old_bp_per_gold": 0.13538461538461538,
+      "new_bp_per_gold": 0.13538461538461538,
+      "unadjusted_per_day": 8.0,
+      "source_basis": "exact capture prices/time/UI; unchanged current IDs; local estimate probabilities"
+    },
+    "13": {
+      "level": 13,
+      "title": "Rare Specials",
+      "description": "Rare Modules and Specials",
+      "price_gold": 14000,
+      "production_seconds": 10800,
+      "build_or_upgrade_gold": 167000,
+      "build_or_upgrade_seconds": 86400,
+      "eligible": 21,
+      "old_rarity": {
+        "0": 0.0,
+        "1": 1.0,
+        "2": 0.0,
+        "3": 0.0
+      },
+      "new_rarity": {
+        "0": 0,
+        "1": 1.0,
+        "2": 0,
+        "3": 0
+      },
+      "old_bp_mean": 1760,
+      "new_bp_mean": 1760.0,
+      "old_bp_per_gold": 0.12571428571428572,
+      "new_bp_per_gold": 0.12571428571428572,
+      "unadjusted_per_day": 8.0,
+      "source_basis": "exact capture prices/time/UI; unchanged current IDs; local estimate probabilities"
+    },
+    "14": {
+      "level": 14,
+      "title": "Ultra Cheap",
+      "description": "Very Cheap Item Production",
+      "price_gold": 2000,
+      "production_seconds": 5400,
+      "build_or_upgrade_gold": 211000,
+      "build_or_upgrade_seconds": 100800,
+      "eligible": 39,
+      "old_rarity": {
+        "0": 1.0,
+        "1": 0.0,
+        "2": 0.0,
+        "3": 0.0
+      },
+      "new_rarity": {
+        "0": 1.0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      },
+      "old_bp_mean": 400,
+      "new_bp_mean": 400.0,
+      "old_bp_per_gold": 0.2,
+      "new_bp_per_gold": 0.2,
+      "unadjusted_per_day": 16.0,
+      "source_basis": "exact capture prices/time/UI; unchanged current IDs; local estimate probabilities"
+    },
+    "15": {
+      "level": 15,
+      "title": "Power Kits",
+      "description": "Power Kits For Boosting Items",
+      "price_gold": 6000,
+      "production_seconds": 1200,
+      "build_or_upgrade_gold": 261000,
+      "build_or_upgrade_seconds": 115200,
+      "eligible": 4,
+      "old_rarity": {
+        "0": 0.25,
+        "1": 0.25,
+        "2": 0.25,
+        "3": 0.25
+      },
+      "new_rarity": {
+        "0": 0.795,
+        "1": 0.2,
+        "2": 0.004,
+        "3": 0.001
+      },
+      "old_bp_mean": 12550,
+      "new_bp_mean": 2236.0,
+      "old_bp_per_gold": 2.091666666666667,
+      "new_bp_per_gold": 0.37266666666666665,
+      "unadjusted_per_day": 72.0,
+      "source_basis": "exact capture prices/time/UI; unchanged current IDs; local estimate probabilities"
+    },
+    "16": {
+      "level": 16,
+      "title": "Guaranteed Epic",
+      "description": "Guaranteed Epic Items",
+      "price_gold": 200000,
+      "production_seconds": 172800,
+      "build_or_upgrade_gold": 317000,
+      "build_or_upgrade_seconds": 129600,
+      "eligible": 138,
+      "old_rarity": {
+        "0": 0.0,
+        "1": 0.0,
+        "2": 1.0,
+        "3": 0.0
+      },
+      "new_rarity": {
+        "0": 0,
+        "1": 0,
+        "2": 1.0,
+        "3": 0
+      },
+      "old_bp_mean": 3500,
+      "new_bp_mean": 3500.0,
+      "old_bp_per_gold": 0.0175,
+      "new_bp_per_gold": 0.0175,
+      "unadjusted_per_day": 0.5,
+      "source_basis": "exact capture prices/time/UI; unchanged current IDs; local estimate probabilities"
+    },
+    "17": {
+      "level": 17,
+      "title": "Epic Torso / Legs",
+      "description": "Epic Torsos and Legs",
+      "price_gold": 200000,
+      "production_seconds": 216000,
+      "build_or_upgrade_gold": 379000,
+      "build_or_upgrade_seconds": 144000,
+      "eligible": 45,
+      "old_rarity": {
+        "0": 0.0,
+        "1": 0.0,
+        "2": 1.0,
+        "3": 0.0
+      },
+      "new_rarity": {
+        "0": 0,
+        "1": 0,
+        "2": 1.0,
+        "3": 0
+      },
+      "old_bp_mean": 3500,
+      "new_bp_mean": 3500.0,
+      "old_bp_per_gold": 0.0175,
+      "new_bp_per_gold": 0.0175,
+      "unadjusted_per_day": 0.4,
+      "source_basis": "exact capture prices/time/UI; unchanged current IDs; local estimate probabilities"
+    },
+    "18": {
+      "level": 18,
+      "title": "Epic Weapons",
+      "description": "Epic Weapons",
+      "price_gold": 200000,
+      "production_seconds": 216000,
+      "build_or_upgrade_gold": 446000,
+      "build_or_upgrade_seconds": 158400,
+      "eligible": 59,
+      "old_rarity": {
+        "0": 0.0,
+        "1": 0.0,
+        "2": 1.0,
+        "3": 0.0
+      },
+      "new_rarity": {
+        "0": 0,
+        "1": 0,
+        "2": 1.0,
+        "3": 0
+      },
+      "old_bp_mean": 3500,
+      "new_bp_mean": 3500.0,
+      "old_bp_per_gold": 0.0175,
+      "new_bp_per_gold": 0.0175,
+      "unadjusted_per_day": 0.4,
+      "source_basis": "exact capture prices/time/UI; unchanged current IDs; local estimate probabilities"
+    },
+    "19": {
+      "level": 19,
+      "title": "Epic Specials",
+      "description": "Epic Modules And Specials",
+      "price_gold": 200000,
+      "production_seconds": 216000,
+      "build_or_upgrade_gold": 520000,
+      "build_or_upgrade_seconds": 172800,
+      "eligible": 34,
+      "old_rarity": {
+        "0": 0.0,
+        "1": 0.0,
+        "2": 1.0,
+        "3": 0.0
+      },
+      "new_rarity": {
+        "0": 0,
+        "1": 0,
+        "2": 1.0,
+        "3": 0
+      },
+      "old_bp_mean": 3500,
+      "new_bp_mean": 3500.0,
+      "old_bp_per_gold": 0.0175,
+      "new_bp_per_gold": 0.0175,
+      "unadjusted_per_day": 0.4,
+      "source_basis": "exact capture prices/time/UI; unchanged current IDs; local estimate probabilities"
+    },
+    "20": {
+      "level": 20,
+      "title": "Legendary",
+      "description": "Chance of Legendary Items!",
+      "price_gold": 400000,
+      "production_seconds": 259200,
+      "build_or_upgrade_gold": 600000,
+      "build_or_upgrade_seconds": 201600,
+      "eligible": 355,
+      "old_rarity": {
+        "0": 0.0,
+        "1": 0.0,
+        "2": 0.38873239436619716,
+        "3": 0.6112676056338028
+      },
+      "new_rarity": {
+        "0": 0,
+        "1": 0,
+        "2": 0.8,
+        "3": 0.2
+      },
+      "old_bp_mean": 5883.943661971831,
+      "new_bp_mean": 4280.0,
+      "old_bp_per_gold": 0.014709859154929577,
+      "new_bp_per_gold": 0.0107,
+      "unadjusted_per_day": 0.3333333333333333,
+      "source_basis": "exact capture prices/time/UI; unchanged current IDs; local estimate probabilities"
+    }
+  },
+  "seeded_draws_per_recipe": 50000,
+  "seeded_tier_counts": {
+    "1": {
+      "0": 50000
+    },
+    "2": {
+      "0": 40033,
+      "1": 9967
+    },
+    "3": {
+      "0": 50000
+    },
+    "4": {
+      "0": 50000
+    },
+    "5": {
+      "0": 50000
+    },
+    "6": {
+      "0": 50000
+    },
+    "7": {
+      "0": 50000
+    },
+    "8": {
+      "0": 50000
+    },
+    "9": {
+      "1": 50000
+    },
+    "10": {
+      "1": 42623,
+      "2": 7377
+    },
+    "11": {
+      "1": 50000
+    },
+    "12": {
+      "1": 50000
+    },
+    "13": {
+      "1": 50000
+    },
+    "14": {
+      "0": 50000
+    },
+    "15": {
+      "0": 39728,
+      "1": 10033,
+      "3": 42,
+      "2": 197
+    },
+    "16": {
+      "2": 50000
+    },
+    "17": {
+      "2": 50000
+    },
+    "18": {
+      "2": 50000
+    },
+    "19": {
+      "2": 50000
+    },
+    "20": {
+      "2": 40041,
+      "3": 9959
+    }
+  },
+  "recipe20_natural_L_mean_vs_E": {
+    "all": {
+      "L_count": 119,
+      "E_count": 78,
+      "L_mean_pct": 0.07661932773109244,
+      "E_mean_pct": 0.11207435897435897,
+      "ratio": 0.6836472537721305
+    },
+    "torso": {
+      "L_count": 8,
+      "E_count": 12,
+      "L_mean_pct": 0.056525,
+      "E_mean_pct": 0.09988333333333334,
+      "ratio": 0.5659102286000334
+    },
+    "leg": {
+      "L_count": 3,
+      "E_count": 9,
+      "L_mean_pct": 0.065,
+      "E_mean_pct": 0.11224444444444444,
+      "ratio": 0.5790932488616116
+    },
+    "sideWeapon": {
+      "L_count": 48,
+      "E_count": 26,
+      "L_mean_pct": 0.07136875000000001,
+      "E_mean_pct": 0.10713076923076924,
+      "ratio": 0.6661834924965894
+    },
+    "topWeapon": {
+      "L_count": 24,
+      "E_count": 11,
+      "L_mean_pct": 0.0735,
+      "E_mean_pct": 0.11739999999999999,
+      "ratio": 0.6260647359454855
+    },
+    "drone": {
+      "L_count": 15,
+      "E_count": 14,
+      "L_mean_pct": 0.07172666666666667,
+      "E_mean_pct": 0.10627142857142857,
+      "ratio": 0.6749383877761348
+    },
+    "module": {
+      "L_count": 14,
+      "E_count": 5,
+      "L_mean_pct": 0.1065857142857143,
+      "E_mean_pct": 0.16774,
+      "ratio": 0.6354221669590694
+    },
+    "utility": {
+      "L_count": 7,
+      "E_count": 1,
+      "L_mean_pct": 0.10181428571428572,
+      "E_mean_pct": 0.1297,
+      "ratio": 0.7849983478356648
+    }
+  },
+  "runtime_atomicity": "Only two lines in generated APK LocalBase.craft changed, all queue/currency/award/rollback/refresh code byte-identical; selection before capacity and commit, not a second award.",
+  "recipe15_alternative_C_R_only_sensitivity": {
+    "C": 0.8,
+    "R": 0.2,
+    "E": 0,
+    "L": 0,
+    "mean_BP": 2160,
+    "BP_per_gold": 0.36,
+    "note": "not installed: older community reports only common/rare; preserve previous four IDs until actual capture"
+  },
+  "sources": [
+    "https://www.reddit.com/r/SuperMechs/comments/z0jjvg/",
+    "https://www.reddit.com/r/SuperMechs/comments/1tasf1z/",
+    "https://www.reddit.com/r/SuperMechs/comments/1ru8nto/",
+    "https://www.reddit.com/r/SuperMechs/comments/m7ztwb/",
+    "https://community.supermechs.com/topic/10441-an-in-depth-introduction-to-supermechs/",
+    "https://www.reddit.com/r/SuperMechs/comments/u7dgte/"
+  ]
+}

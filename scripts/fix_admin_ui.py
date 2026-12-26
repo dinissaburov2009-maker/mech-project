@@ -41,7 +41,7 @@ def apk_factory(local):
     last = local.index('        check(pool.length>0,', first)
     local = local[:first] + '        var pool:Array = OfflineCatalog.factoryPool(recipe);\n' + local[last:]
     return once(local, 'var pick:Object = pool[int(Math.random()*pool.length)];\n            result.push(pick.itemID);',
-                'var pick:int = pool[int(Math.random()*pool.length)];\n            check(dm.itemsDB[pick]!=null, "missing original factory item");\n            result.push(pick);')
+                'var pick:int = OfflineCatalog.factoryPick(recipe,Math.random());\n            check(pool.indexOf(pick)>=0&&dm.itemsDB[pick]!=null, "missing original factory item");\n            result.push(pick);')
 
 src = once(src, '    private static const QUESTS:String', """    public static function get localEarlyPveInterface():Boolean {
         var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
@@ -75,6 +75,16 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function localArenaResultIsRanked():Boolean { return LocalArenaMatch.rankedResult; }
     public static function localArenaFullCombat():Boolean {
         return LocalArenaMatch.fullCombat(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance());
+    }
+    // Camera invalidation only: no step/position or manual zoom mutation.
+    public static function localBattleCameraRefresh():Boolean {
+        var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+        if(LocalArenaReplay.isPlaying())return false;
+        if(LocalArenaMatch.battleRunning&&LocalArenaMatch.fullCombat(dm))return true;
+        return dm.gameType==2&&dm.player1PlayerID==dm.LOCAL_PLAYER_ID&&dm.player2PlayerID==dm.LOCAL_OPPONENT_ID&&
+            dm.battleType=="mission"&&dm.myProfile!=null&&dm.myProfile.missionID>0&&
+            dm.raidData!=null&&!dm.raidData.isRaidInProgress()&&
+            !Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive();
     }
     // The original first-five-win HP overrides are training-era values. A
     // post-tutorial local team or high-level 1v1 replay can lack those wins (e.g. ADMIN).
@@ -191,19 +201,7 @@ src = once(src, '    public static function consumeQuestReward(owner:Object,row:
     '    public static function consumeQuestReward(owner:Object,row:Object):Boolean {\n        if(LocalDaily.consume(owner,row))return true;')
 
 ui = Path('scripts/AdminUI.as').read_text(encoding='utf-8')
-# put() принимает не только кнопки, но и текст.
-ui = ui.replace('put(c:Sprite,', 'put(c:DisplayObject,')
-# ADMIN lists maximum-level variants; shop/factory use the initial tier.
-ui = once(ui, '"charge","hook"];', '"charge","harpoon"];')
-ui = once(ui, '"Прочие"', '"Божест."')
-ui = once(ui, 'if (!d || d.itemID<=0 ||', 'if (!d || !(OfflineCatalog.has(d.itemID) || TripleEclipse.admin(d.itemID)) ||')
-ui = once(ui, 'c.addChild(name);', """c.addChild(name);
-        if(TripleEclipse.admin(d.itemID)) name.text=String(d.fullName)+" Lv "+d.displayLevel;
-        var stat:String=d.weight+" кг";
-        if (d.damageBase>0) stat+="  "+d.damageBase+"–"+(d.damageBase+d.damageAddon);
-        else if (d.HPBase>0) stat+="  "+d.HPBase+" HP";
-        c.addChild(label(stat,4,0,117,11,0xF5D17A));""")
-ui = once(ui, ' • нажми на карточку, чтобы получить', ' • ItemCache • нажми для выдачи')
+# Native ADMIN UI now resolves imported exact-level records directly.
 src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_catalog import generate
     from triple_eclipse import generate as generate_triple
     Path(work + "/admin/TripleEclipse.as").write_text(generate_triple(), encoding="utf-8")
@@ -1130,40 +1128,74 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     assert code.startswith(b'\xd0\x30') and code.endswith(b'\x47')
     pref=b'\x60'+game.enc(cls)+b'\x24\x1d\xd1\x4f'+game.enc(cls+2)+b'\x02'
     replace_method(start,end,header,code[:-1]+pref+b'\x47',rest)
+    # When a from-back pull is interrupted, native endCurrentPush uses minus
+    # although the normal pushMeHandler adds this same signed distance.
+    # Scope the one arithmetic correction to local Arena only (no replay).
+    # This leaves the native target coordinates, callback and cleanup intact.
+    start,end,header,code,rest=method('BMMechBattleData','endCurrentPush')
+    assert code==bytes.fromhex('d030d066ed44123d000060f7082cbecb02d066da04a04ffb1601d066ad44d066d744d066d844d066ad44668e9601a2a161d802d0240068d944d0d066db444fda4401d02768ed4447') and rest==b'\x00'
+    assert names[8820][2]=='_pushMeFromBack'
+    arithmetic=bytes.fromhex('a2a161d802')
+    assert code.count(arithmetic)==1
+    # At this point stack contains mechView, pre-push x, distance*scaleX.
+    # False or non-Arena or replay runs original subtract instruction.
+    add=b'\xa0'+game.jump(1)
+    replay=helper('localReplayIsPlaying')+game.jump(len(add),0x11)+add
+    scope=helper('localArenaFullCombat')+game.jump(len(replay),0x12)+replay
+    from_back=b'\xd0\x66'+game.enc(8820)+game.jump(len(scope),0x12)+scope+b'\xa1'
+    code=code.replace(arithmetic,b'\xa2'+from_back+b'\x61\xd8\x02')
+    # The only native branch targets the final returnvoid.
+    code=code[:6]+game.jump(len(code)-11,0x12)+code[10:]
+    replace_method(start,end,header,code,rest)
+    # Some original movement calls suppress camera refresh, and temporary
+    # teleport zoom returns to auto with stale code-step markers. In local
+    # active battles only, use the existing marker refresh and frame budget.
+    # Native automatic zoom math, manual selection, actual coordinates, and
+    # normal refresh=true paths remain intact.
+    assert names[10737][2]=='_screenInitiated'
+    camera_scope=b'\xd0\x66'+game.enc(10737)
+    def camera_guard(body):
+        local=helper('localBattleCameraRefresh')+game.jump(len(body),0x12)+body
+        return camera_scope+game.jump(len(local),0x12)+local
+    push_view=bytes.fromhex('d0d066c951d066a353a068c951d024014fab5501d024024fab5501')
+    view=bytes.fromhex('d0d066c951d066a253a068c951d024014fab5501d024024fab5501')
+    start,end,header,code,rest=method('BMScreenBattle','pushMech')
+    ret=bytes.fromhex('62136212a248')
+    assert len(code)==474 and code.endswith(ret) and code.count(push_view)==1 and rest==b'\x00'
+    # Existing true branch already refreshes camera. Only false and actual
+    # nonzero movement (_loc19_) get its exact same native +40/markers.
+    local=camera_guard(push_view)
+    positive=b'\x62\x13\x24\x00'+game.jump(len(local),0x0e)+local # ifngt => skip <=0/NaN
+    extra=b'\x62\x07'+game.jump(len(positive),0x11)+positive
+    replace_method(start,end,header,code[:-len(ret)]+extra+ret,rest)
+    start,end,header,code,rest=method('BMScreenBattle','pushAnimEnded')
+    assert len(code)==76 and code.startswith(b'\xd0\x30\xd1') and code.count(view)==1 and rest==b'\x00'
+    local=camera_guard(view)
+    extra=b'\xd1'+game.jump(len(local),0x11)+local
+    replace_method(start,end,header,code[:2]+extra+code[2:],rest)
+    start,end,header,code,rest=method('BMScreenBattle','teleportSuccessSub')
+    # Only the temporary auto-zoom branch: native explicit zoomClicked call
+    # remains first, then refresh both newly assigned code-step markers.
+    old=bytes.fromhex('d066865212090000d04fad5500101b0000')
+    assert len(code)==481 and code.count(old)==1 and rest==b'\x00'
+    at=code.index(old)+8
+    assert code[at:at+5]==bytes.fromhex('d04fad5500')
+    replace_method(start,end,header,game.extend_at(code,at,at+5,camera_guard(view)),rest)
     # ORIGINAL MOBILE comparator: do not patch native renderer startup,
     # finalizeAsset, colorItemGrp, item initialization, mech assembly or
     # mobile quality controls. Keep only the offline breathing/particles save.
     print("ORIGINAL MOBILE comparator: native graphics/quality bytecode preserved")
 
     for start,end,body in sorted(edits,reverse=True):""")
-# Перехват скрытых ошибок игры (scripts/AdminErrors.as).
-ui = once(ui, """            button.scaleX=button.scaleY=panel.scaleX=panel.scaleY=k;
-            button.x=st.stageWidth*0.42;
-            st.addChild(button);
-            if (panel.visible) st.addChild(panel);""", """            if(button.scaleX!=k)button.scaleX=k;
-            if(button.scaleY!=k)button.scaleY=k;
-            if(panel.scaleX!=k)panel.scaleX=k;
-            if(panel.scaleY!=k)panel.scaleY=k;
-            var bx:Number=st.stageWidth*0.42;
-            if(button.x!=bx)button.x=bx;
-            if(button.parent!==st)st.addChild(button);
-            watch();
-            // Same final native overlay order; no remove/reinsert churn
-            // when the entire suffix is already on top and in order.
-            var stack:Array=[button];
-            if(diag)stack.push(diag);
-            if(toast&&toast.parent)stack.push(toast);
-            if(panel.visible)stack.push(panel);
-            var i:int=st.numChildren-1,j:int=stack.length-1;
-            while(j>=0&&i>=0&&st.getChildAt(i)===stack[j]){i--;j--;}
-            if(j>=0)for each(var child:DisplayObject in stack)st.addChild(child);""")
+# Settings-only ADMIN installs its native button as a ProfileOptions child.
+# Genuine uncaught errors still display independently of ADMIN visibility.
 errors = Path('scripts/AdminErrors.as').read_text(encoding='utf-8')
-# Номер сборки на экране берётся из patches/rebuild.txt: по нему видно, обновилась ли игра.
+# Build string is shown only in the native ProfileOptions screen.
 build = Path('patches/rebuild.txt').read_text(encoding='utf-8').split()[-1]
 if errors.count('__BUILD__') != 1 or not build.isdigit():
     raise ValueError('Не подставлен номер сборки')
 ui = errors.replace('__BUILD__', build) + ui
-print('номер на экране: v' + build)
+print('номер сборки в настройках: v' + build)
 start = src.index('    private var timer:Timer')
 end = src.index("\n'''\n\n\ndef compile_admin")
 src = src[:start] + ui + src[end:]

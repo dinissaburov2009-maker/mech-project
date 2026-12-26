@@ -822,6 +822,9 @@ public class LocalArenaMatch {
         restore(dm.myProfile);
         var p:Object=dm.myProfile,root:Object=dm.guestSharedObject.data;
         var snapshot:Object=JSON.parse(JSON.stringify(state)), before:Object=capture(p);
+        // Fuel stays outside the transient combat snapshot: timer earnings
+        // during the fight remain intact. Only settlement rollback restores it.
+        var priorFuel:int=int(p.battleCredits),priorFuelStamp:Number=dm.lastBattleCreditAddon;
         rankBefore=uint(snapshot.progress);
         var packages:Array=p.freePackages.concat(), priorProgress:Number=p.ladderProgress, priorLast:Number=p.lastLadderProgress;
         try {
@@ -847,7 +850,10 @@ public class LocalArenaMatch {
                 xpAward=Math.max(0,Number(p.XP)-Number(before.XP));
                 p.totalGoldGained=Math.min(2147483647,Number(p.totalGoldGained)+goldAward);
                 p.totalXPGained=Math.min(2147483647,Number(p.totalXPGained)+xpAward);
-                if(xpAward>0)p.level=Math.max(p.level,dm.getLevelForXp(p.XP,p.level));
+                if(xpAward>0){
+                    LocalCampaignLoot.refillForEarnedXP(dm,Number(before.XP),int(before.level));
+                    p.level=Math.max(p.level,dm.getLevelForXp(p.XP,p.level));
+                }
             }
             if(state.history.length){state.history[state.history.length-1].opponent=botName;state.history[state.history.length-1].coins=coinAward;state.history[state.history.length-1].gold=goldAward;state.history[state.history.length-1].xp=xpAward;state.history[state.history.length-1].mix=mixAward;state.history[state.history.length-1].premium=premiumPaid;}
             LocalArenaLeague.record(state,botName,won);
@@ -873,7 +879,7 @@ public class LocalArenaMatch {
         LocalArenaEconomy.sync(dm);
         dm.saveGuestData("local arena result");
         flush(dm);
-        if(root.profile.gold!=p.gold || root.profile.XP!=p.XP || root.profile.freePackages!=p.getFreePackagesString())throw Error("Arena reward save mismatch");
+        if(root.profile.gold!=p.gold || root.profile.XP!=p.XP || root.profile.battleCredits!=p.battleCredits || root.profile.freePackages!=p.getFreePackagesString())throw Error("Arena reward save mismatch");
         // Later native cleanup calls restore; retain committed economy fields.
         saved=capture(p);
         phase="settled";LocalArenaTurnClock.clear();LocalBattleRecovery.stop();detachExitInput();closeTransitionStarted=false;
@@ -881,6 +887,8 @@ public class LocalArenaMatch {
             root.mechLocalArena=state=snapshot;
             for(var key:String in before)p[key]=before[key];
             p.freePackages=packages;p.ladderProgress=priorProgress;p.lastLadderProgress=priorLast;
+            p.battleCredits=priorFuel;dm.lastBattleCreditAddon=priorFuelStamp;
+            try{dm.battleCreditsManager.setBattleCredits(priorFuel);}catch(fuelUI:Error){}
             goldAward=xpAward=coinAward=mixAward=0;premiumPaid=false;
             try{LocalArenaEconomy.sync(dm);dm.saveGuestData("arena reward rollback");flush(dm);}catch(rollback:Error){}
             throw e;

@@ -223,8 +223,9 @@ def generate():
     common = [i for i in free if tiers[i] == 0]
     rare = [i for i in free if tiers[i] == 1]
     assert len(epic)==138 and len(legendary)==217
-    from loot_balance_model import runtime_tables, CDF_SCALE
+    from loot_balance_model import runtime_tables, factory_runtime_tables, CDF_SCALE
     loot_weights = runtime_tables(rows)
+    factory_weights = factory_runtime_tables(rows)
 
     print("Original loot pools:",len(free),"free;",len(premium),"premium; factory", [len(p) for p in factory[1:]])
     colors = customization_records(rows)
@@ -308,6 +309,18 @@ public class OfflineCatalog {
 
     private static const FACTORY:Array="""+json.dumps(factory)+""";
     public static function boxPool(free:Boolean):Array { return (free ? FREE : PREMIUM).concat(); }
+    // Independent exact eligible per-recipe integer CDF; recipe #15 kits
+    // are not included in the equipment score. Local design estimates.
+    private static const FACTORY_WEIGHTS:Object="""+json.dumps(factory_weights,separators=(',',':'))+""";
+    public static function factoryPick(recipe:int,roll:Number):int {
+        if(recipe<1||recipe>=FACTORY.length) throw Error("Unknown factory recipe "+recipe);
+        var a:Array=FACTORY_WEIGHTS[String(recipe)] as Array;
+        if(!a||a.length<2)throw Error("Unknown weighted factory pool "+recipe);
+        var n:int=int(a.length/2),lo:int=0,hi:int=n-1;
+        var target:int=Math.max(0,Math.min(LOOT_SCALE-1,int(roll*LOOT_SCALE)));
+        while(lo<hi){var mid:int=int((lo+hi)/2);if(target<int(a[2*mid+1]))hi=mid;else lo=mid+1;}
+        return int(a[2*lo]);
+    }
     public static function factoryPool(recipe:int):Array {
         if (recipe<1 || recipe>=FACTORY.length) throw new Error("Unknown factory recipe "+recipe);
         return FACTORY[recipe].concat();

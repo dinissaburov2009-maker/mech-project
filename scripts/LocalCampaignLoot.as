@@ -23,10 +23,28 @@ public class LocalCampaignLoot {
         return Math.min(0.13,0.06+0.005*(chapter-1)+0.01*mode+(story==3?0.02:story==1?0.01:0));
     }
     private static var pending:Object;
+    private static var pendingLevelXP:Object;
     private static var credited:Dictionary=new Dictionary(true);
     private static function local(dm:Object):Boolean {
         return dm&&dm.myProfile&&dm.guestSharedObject&&dm.player1PlayerID==dm.LOCAL_PLAYER_ID&&
             !dm.raidData.isRaidInProgress()&&!Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive();
+    }
+    // Refuel only on an earned post-tutorial XP crossing. Native
+    // BMLevelUpManager.applyLevelUpData refills effective fuel by default;
+    // do not invent the unavailable original per-level rewards. Existing
+    // profile mismatches, capped levels and ADMIN changes never qualify.
+    public static function refillForEarnedXP(dm:Object,oldXP:Number,oldLevel:int):Boolean {
+        if(!local(dm)||oldLevel<3||!isFinite(oldXP)||oldXP<0)return false;
+        var p:Object=dm.myProfile,newXP:Number=Number(p.XP);
+        if(!isFinite(newXP)||newXP<=oldXP||int(dm.getLevelForXp(int(oldXP),1))!=oldLevel||
+            int(dm.getLevelForXp(int(newXP),oldLevel))<=oldLevel)return false;
+        var cap:int=int(dm.battleCreditsManager.battleCreditsMax),fuel:int=int(p.battleCredits);
+        if(cap<=0||fuel<0||fuel>=cap)return false;
+        // Native cap includes the player's Arena fuel perk. Its refill setter
+        // changes fuel only (no clock reset); preserve the prior timer.
+        try{dm.battleCreditsManager.setBattleCreditsToMax();}
+        catch(e:Error){p.battleCredits=fuel;return false;}
+        return int(p.battleCredits)==cap;
     }
     // Native map gates/box IDs are preserved. Unobserved contents use the
     // same local Premium pools; old "mythicalCards" is conservatively
@@ -80,7 +98,7 @@ public class LocalCampaignLoot {
         return true;
     }
     public static function beforeCompletion(dm:Object,story:int,loot:Array):void {
-        pending=null;
+        pending=null;pendingLevelXP=null;
         if(!local(dm)||!loot||[0,1,3].indexOf(story)<0)return;
         var p:Object=dm.myProfile,slot:int=p.currentMissionSlot;
         if(p.currentStoryID!=story||p.missionID!=slot+1)return;
@@ -88,6 +106,10 @@ public class LocalCampaignLoot {
         if(progress!="c"&&progress!="r")return;
         var loc:Object=dm.singlePlayerM.getSpecificMissionDB(story,slot),mode:int=p.currentMissionMode;
         if(!loc||loc.type!=1||[1,2].indexOf(int(loc.subType))<0||loc.chapterID<1||loc.chapterID>7||mode<0||mode>2)return;
+        // Independent of whether this particular mission earns a box. The
+        // native payout increments XP before setPrizes and syncs level/save
+        // afterwards. This one-use marker binds the XP delta to that payout.
+        pendingLevelXP={profile:p,story:story,slot:slot,xp:Number(p.XP),level:int(p.level)};
         // 0/1 box availability is taken from the captured core mission table.
         if(MechAdmin.campaignValue(8,story,loc.campaignID,mode)!=1)return;
         var boss:Boolean=loc.isBossMission(),firstBoss:Boolean=boss&&progress=="c";
@@ -112,6 +134,13 @@ public class LocalCampaignLoot {
     // animation is only presentation. Preselect cards so reopening the app
     // or an inventory-full failure cannot reroll the earned box.
     public static function stage(dm:Object,reward:Object):void {
+        var mark:Object=pendingLevelXP;pendingLevelXP=null;
+        if(mark&&local(dm)&&reward&&dm.myProfile===mark.profile&&reward.xp>0){
+            var p:Object=dm.myProfile;
+            if(p.currentStoryID==mark.story&&p.currentMissionSlot==mark.slot&&p.missionID==mark.slot+1&&
+                p.getCurrentMissionProgress(mark.story)=="v"&&Number(p.XP)-Number(mark.xp)==Number(reward.xp))
+                refillForEarnedXP(dm,Number(mark.xp),int(mark.level));
+        }
         if(!pending)return;
         var earned:Object=pending;pending=null;
         if(!local(dm)||!reward||reward.boxes.length!=1||int(reward.boxes[0])!=earned.id||credited[reward])return;

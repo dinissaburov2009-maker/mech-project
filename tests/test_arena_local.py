@@ -117,6 +117,6 @@ assert 'screen.addWinningWallMessage(history)' in state and 'LOCAL LEAGUE  •' 
 assert 'OFFLINE ARENA • Searching for a local bot' not in match
 assert 'LOCAL ARENA • Rank ' not in match
 admin_ui=Path('scripts/AdminErrors.as').read_text()
-assert 'if(!expanded)info=version' in admin_ui and 'compactWidth' in admin_ui
-assert '(panel&&panel.visible)||(toast&&toast.parent)' in admin_ui
-print('Original localized Arena/VS/result text, actual local winning wall, compact build marker verified.')
+assert 'diagnosticInfo=info' in admin_ui and 'ADMIN_BUILD:String="v__BUILD__"' in admin_ui
+assert 'diag=label' not in admin_ui and 'st.addChild(toast)' in admin_ui
+print('Original localized Arena/VS/result text, actual local winning wall, diagnostics now settings-only.')
