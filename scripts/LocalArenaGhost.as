@@ -35,6 +35,10 @@ public class LocalArenaGhost {
         validate(dm,code);
         return code;
     }
+    // Exact ColorPattern symbols present in the original generalLibraryExt.
+    public static function validPattern(color:Number):Boolean {
+        return [500,501,502,510,511,520,521,522,530,531,540,541].indexOf(color)>=0;
+    }
     public static function validate(dm:Object,code:String):Object {
         if(!code || code.length>8192) throw Error("Invalid ghost size");
         var row:Object=JSON.parse(code);
@@ -57,7 +61,7 @@ public class LocalArenaGhost {
             var color:Number=Number(p.color);
             if(!(color>=0) || color!=Math.floor(color) || color>65535) throw Error("Invalid paint");
             // A missing cosmetic safely uses default paint; no remote assets.
-            if(color>0 && (!dm.colorsDB || !dm.colorsDB.hasOwnProperty(color))) color=0;
+            if(color>0 && (!dm.colorsDB || !dm.colorsDB.hasOwnProperty(color))&&!validPattern(color)) color=0;
             seen[p.slot]=true;weight+=r.weight;
             clean.push({slot:p.slot,item:id,color:color});
         }
