@@ -555,13 +555,42 @@ public class LocalArenaMatch {
     private static function choose(dm:Object,slot:int=1):Array {
         return LocalArenaBots.choose(dm,slot,opponentSeed,int(opponentProgress));
     }
-    private static function ghostParts(ghost:Object):Array {
+    private static function ghostParts(dm:Object,ghost:Object,matchPaint:Boolean):Array {
         var result:Array=[];
         for each(var row:Object in ghost.parts) {
             var m:Array=/^(.*?)(\d+)$/.exec(row.slot);
-            result.push([row.item,m?m[1]:row.slot,m?int(m[2]):0,row.color]);
+            var type:String=m?String(m[1]):String(row.slot),color:Number=Number(row.color);
+            // Native LOCAL_OPPONENT_ID uses explicit colorID, unlike the owner
+            // (which resolves rarity/power when colorID is zero). Project the
+            // same visual paint into the ephemeral opponent only. No template
+            // mutation, no change to ranked/raid or explicit paint.
+            if(matchPaint&&color==0&&["torso","leg","sideWeapon","topWeapon","drone"].indexOf(type)>=0)
+                color=dm.getItemIDPowerColorID(row.item);
+            result.push([row.item,type,m?int(m[2]):0,color]);
         }
         return result;
+    }
+    public static function ghostVisuals(dm:Object):Boolean {
+        return !ranked&&!raidPractice&&!transitionPractice&&ghostNick!=null&&fullCombat(dm);
+    }
+    // Native English embedded HUD font cannot draw Cyrillic. For a ghost's
+    // opponent name only, bake the same stock mobile HUD using the device
+    // font temporarily, then restore the field before subsequent updates.
+    public static function ghostNameBitmap(top:Object,player:Number,texts:Array):Boolean {
+        if(player!=2||!ghostVisuals(data())||!ghostNick||!/[^\x20-\x7e]/.test(ghostNick))return false;
+        var field:TextField=top.txtPlayer2Name as TextField;
+        if(!field)throw Error("Ghost HUD name field missing");
+        var originalText:String=field.text,originalEmbed:Boolean=field.embedFonts;
+        var originalDefault:TextFormat=field.defaultTextFormat,originalFormat:TextFormat=field.getTextFormat();
+        var fallback:TextFormat=field.getTextFormat();fallback.font="_sans";fallback.bold=true;
+        try{
+            field.embedFonts=false;field.defaultTextFormat=fallback;field.text="GHOST: "+ghostNick;field.setTextFormat(fallback);
+            while(field.textWidth>field.width-4&&Number(fallback.size)>9){fallback.size=Number(fallback.size)-1;field.setTextFormat(fallback);}
+            screens().createMultipleTextsBitmap("battleInterfaceTop_player"+player+"Attributes",texts,"",top.mcIconsHolder);
+        }finally{
+            field.embedFonts=originalEmbed;field.defaultTextFormat=originalDefault;field.text=originalText;field.setTextFormat(originalFormat);
+        }
+        return true;
     }
     // The original regular-PVE battle initializer clears mission data.
     // Never enter an independent practice/ranked battle while an unfinished
@@ -617,7 +646,7 @@ public class LocalArenaMatch {
                 botName=String(rival.nick);opponentProgress=uint(rival.progress);opponentSeed=uint(rival.seed);opponentLevel=uint(rival.level);
                 parts=choose(dm,1);
             }
-            else {var valid:Object=LocalArenaGhost.validate(dm,JSON.stringify(ghost));parts=ghostParts(valid);ghostNick=valid.nick;}
+            else {var valid:Object=LocalArenaGhost.validate(dm,JSON.stringify(ghost));parts=ghostParts(dm,valid,!raidPractice);ghostNick=valid.nick;}
             if(!parts || parts.length<3) throw Error("No suitable local bot");
             teamParts=[parts];ownPickSlots=teamSlots();enemyPickSlots=teamSlots();
             var rosterCount:int=teamCount;
@@ -777,7 +806,7 @@ public class LocalArenaMatch {
             if(!exitScreen||!exitButton||!exitArea||!exitArea.stage||!exitScreen.parent||!exitScreen.visible||!exitButton.visible)return false;
             var sm:Object=screens(),C:Object=screenClass();
             if(sm.screenBlack.isActive())return false;
-            if(sm.isScreenOpened(C.SCR_CONFIRMATION)&&sm.screenConfirmation.visible&&exitKind!="quitNotice")return false;
+            if(sm.isScreenOpened(C.SCR_CONFIRMATION)&&sm.screenConfirmation.visible)return false;
             if(sm.isScreenOpened(C.SCR_YES_NO_POPUP)&&sm.screenYesNoPopup.visible)return false;
             if(sm.isScreenOpened(C.SCR_DISPLAY_REWARD)&&sm.screenDisplayReward.visible)return false;
             if(exitKind=="quit"){
@@ -786,9 +815,6 @@ public class LocalArenaMatch {
                 if(phase!="settled"||closing||sm.screenBattleResult!==exitScreen||!sm.isScreenOpened(C.SCR_BATTLE_RESULT))return false;
             }else if(exitKind=="rank"){
                 if(phase!="settled"||!closing||sm.screenLadderStatus!==exitScreen||!sm.isScreenOpened(C.SCR_LADDER_STATUS))return false;
-            }else if(exitKind=="quitNotice"){
-                if(phase!="settled"||settledResult!="playerQuit"||!closing||closeTransitionStarted||sm.screenConfirmation!==exitScreen||
-                   !sm.isScreenOpened(C.SCR_CONFIRMATION)||sm.screenConfirmation.getQuestionOrNotificationType()!="customMessage")return false;
             }else return false;
             // Stock reward Continue/Claim/Skip are BMBasicButton; rank OK
             // and battle Quit are legacy BMButton. Do not query undefined core.
@@ -801,12 +827,6 @@ public class LocalArenaMatch {
         if(!screen)return;
         if(kind=="quit"&&phase=="battle"&&sm.screenBattleInterfaceTop===screen)sm.screenBattle.quitClicked();
         else if(kind=="reward"&&phase=="settled"&&!closing&&sm.screenBattleResult===screen)continueResult(screen);
-        else if(kind=="quitNotice"&&phase=="settled"&&settledResult=="playerQuit"&&closing&&!closeTransitionStarted&&
-                sm.screenConfirmation===screen&&screen.getQuestionOrNotificationType()=="customMessage"){
-            // Native confirmation owns remove + result callback. Mobile
-            // fallback sends only its actual OK, once, on the active popup.
-            detachExitInput();screen.confirmClicked();
-        }
         else if(kind=="rank"&&phase=="settled"&&closing&&sm.screenLadderStatus===screen){
             detachExitInput();try{screen.closeClicked();}finally{if(phase=="settled"&&!closeTransitionStarted)closeSettledBattle(sm.screenBattle);}
         }
@@ -1087,7 +1107,7 @@ public class LocalArenaMatch {
         if(raidPractice||sm.screenBattle!==screen||!((phase=="battle"&&fullCombat(data()))||phase=="settled"))return false;
         // A stale surrender callback must not re-label a committed natural
         // victory/loss, or skip its existing result/ceremony. Only the exact
-        // settled playerQuit transaction may open the quit notice once.
+        // settled playerQuit transaction may open the native rank ceremony once.
         if(phase=="settled"&&(closing||closeTransitionStarted))return true;
         if(phase=="settled"&&settledResult!="playerQuit")return true;
         try {
@@ -1097,16 +1117,16 @@ public class LocalArenaMatch {
                 closing=true;data().battle_gamePaused=true;
                 sm.screenBattleInterfaceTop.disableTimer();
                 var match:uint=id;
-                // Native confirmClicked calls surrenderSuccess synchronously,
-                // then its epilogue removes SCR_CONFIRMATION. Opening a new
-                // popup inside that original click loses it immediately.
-                setTimeout(function():void{showDeferredSurrenderNotice(screen,match);},0);
+                // Let native confirmClicked finish its original confirmation
+                // epilogue, then show only the original PvP rank ceremony.
+                // Voluntary surrender has no reward screen or extra notice.
+                setTimeout(function():void{showDeferredSurrenderRank(screen,match);},0);
             }else closeSettledBattle(screen);
         }catch(e:Error){
             status="Arena surrender recovery: "+e.message;
             if(phase=="settled"&&rankedResult&&settledResult=="playerQuit"){
                 closing=true;var retryMatch:uint=id;
-                setTimeout(function():void{showDeferredSurrenderNotice(screen,retryMatch);},0);
+                setTimeout(function():void{showDeferredSurrenderRank(screen,retryMatch);},0);
             }else if(phase=="settled")closeSettledBattle(screen);
             else {var failedMatch:uint=id;setTimeout(function():void{
                 if(phase=="battle"&&id==failedMatch&&sm.screenBattle===screen)
@@ -1124,55 +1144,22 @@ public class LocalArenaMatch {
                 sm.removeScreen(C.SCR_CONFIRMATION);
         }catch(e:Error){status="Arena stale quit prompt: "+e.message;}
     }
-    private static function surrenderNoticeCurrent(screen:Object,match:uint):Boolean {
+    private static function surrenderRankCurrent(screen:Object,match:uint):Boolean {
         var sm:Object=screens(),C:Object=screenClass();
         return phase=="settled"&&settledResult=="playerQuit"&&rankedResult&&id==match&&closing&&!closeTransitionStarted&&
             screen&&screen.parent&&sm.screenBattle===screen&&!sm.isScreenOpened(C.SCR_LADDER_STATUS);
     }
-    private static function showDeferredSurrenderNotice(screen:Object,match:uint,attempt:uint=0):void {
-        if(!surrenderNoticeCurrent(screen,match))return;
+    private static function showDeferredSurrenderRank(screen:Object,match:uint):void {
+        if(!surrenderRankCurrent(screen,match))return;
         var sm:Object=screens(),C:Object=screenClass();
-        // A different native modal may already be visible. Never overwrite
-        // or remove it; wait until it closes, still guarded by match identity.
+        // Never overwrite or remove an unrelated native dialog. The guard
+        // cancels this callback if its settled match no longer owns battle.
         if(sm.isScreenOpened(C.SCR_CONFIRMATION)||sm.isScreenOpened(C.SCR_YES_NO_POPUP)||sm.isScreenOpened(C.SCR_DISPLAY_REWARD)){
-            setTimeout(function():void{showDeferredSurrenderNotice(screen,match,attempt);},250);return;
+            setTimeout(function():void{showDeferredSurrenderRank(screen,match);},250);return;
         }
-        var noReward:String="No reward available.";
-        try {
-            var lines:Array=LocalArena.stockText("confirmation_noRewardDueToQuit").split(/<br>/i);
-            for each(var line:String in lines){if(line.replace(/\s/g,"").length){noReward=line;break;}}
-        }catch(languageError:Error){}
-        var acknowledged:Boolean=false;
-        try {
-            // Stock localized first sentence, not the opponent-quit reason.
-            sm.screenConfirmation.displayCustomMessage(noReward,function():void{
-                if(phase!="settled"||id!=match||closeTransitionStarted)return;
-                if(acknowledged||!surrenderNoticeCurrent(screen,match))return;
-                acknowledged=true;detachExitInput();closing=false;
-                // Protected beginner ranks still show genuine static status.
-                continueResult(null,true);
-            });
-            var notice:Object=sm.screenConfirmation;
-            if(notice&&notice.parent&&notice.getQuestionOrNotificationType()=="customMessage")
-                attachExitInput(notice,notice.btnOKOnly,"quitNotice");
-            // Native popup normally opens immediately. If another callback
-            // removed it before the UI became interactive, restore once,
-            // then proceed to rank instead of stranding the settled battle.
-            setTimeout(function():void{
-                if(acknowledged||!surrenderNoticeCurrent(screen,match))return;
-                if(sm.isScreenOpened(C.SCR_CONFIRMATION)&&sm.screenConfirmation===notice&&notice.parent&&notice.getQuestionOrNotificationType()=="customMessage")return;
-                if(attempt<1)showDeferredSurrenderNotice(screen,match,attempt+1);
-                else {status="Arena quit notice unavailable; opening rank status";closing=false;continueResult(null,true);}
-            },500);
-        }catch(e:Error){
-            // Only if this same settled quit still owns the screen: do not
-            // erase another modal or close the battle without rank status.
-            status="Arena quit notice: "+e.message;
-            if(surrenderNoticeCurrent(screen,match)){
-                if(attempt<1)setTimeout(function():void{showDeferredSurrenderNotice(screen,match,attempt+1);},250);
-                else {closing=false;continueResult(null,true);}
-            }
-        }
+        // Native rank status animates actual loss of stars; protected ranks
+        // remain unchanged. Its native OK closes the battle exactly once.
+        closing=false;continueResult(null,true);
     }
     public static function returnLobby(dm:Object):Boolean {
         if(phase!="settled") return false;
