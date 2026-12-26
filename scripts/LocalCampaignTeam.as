@@ -308,7 +308,7 @@ public class LocalCampaignTeam {
             p.updateMissionData(mission);p.missionCurrentMechID=1;p.mission_damagedEnemies=[];
             p.updateCurrentMissionProgress(story,oldProgress=="v"?"r":"c");
             if(cost>0){
-                if(oldFuel>=dm.battleCreditsMax)dm.lastBattleCreditAddon=Math.floor(new Date().time/1000);
+                if(oldFuel>=dm.battleCreditsManager.battleCreditsMax)dm.lastBattleCreditAddon=Math.floor(new Date().time/1000);
                 dm.battleCreditsManager.setBattleCredits(oldFuel-cost);
             }
             // Apply the original boss route only to this newly created map,
