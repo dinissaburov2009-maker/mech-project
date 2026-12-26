@@ -74,7 +74,7 @@ def add_names(abc):
 
     names = parse(abc)[0]
     public = next(v[1] for v in names.values() if v[0] == 7 and v[2] == 'JSON')
-    new_strings = [b'MechAdmin', b'start', b'localBase', b'campaignValue', b'campaignBoss', b'bossColor', b'consumeQuestReward', b'tryCampaignOpponent', b'wrapLocalVS', b'finishArenaLocal', b'returnArenaLobby', b'continueArenaResult', b'upgradeLocalArenaSkill', b'resumeLocalCampaign', b'recordLocalCampaign', b'tripleNoop', b'tripleFilteredBonus', b'localUpgradeTarget', b'localUpgradeClick', b'localEarlyPveInterface', b'localColoredBitmap', b'localColorQuality', b'localArenaVSPreview', b'localArenaVSCancel', b'localArenaVSTip', b'localArenaResultIsRanked', b'localArenaFullCombat', b'localArenaSkipOpponentOverride', b'localArenaSkipDefenderFloor', b'localArenaSkipDamageFloor', b'localArenaSkipForcedMove', b'localArenaTeamCount', b'localArenaPickSlots', b'localArenaConfirmPick', b'localArenaSetPickLimit', b'localArenaOrder', b'localArenaTooltipMech', b'localArenaEarnedPrizes', b'localArenaVisualReward', b'localCampaignMapAssetName', b'localArenaHudType', b'localArenaHudListRank', b'localArenaRewardClass', b'localArenaPremiumActive', b'localArenaBlockBonus', b'localArenaHidePveControls', b'localArenaCloseSettled', b'localArenaSurrenderConfirmed', b'localArenaSkillAllowedID', b'localArenaWorkshopSummary', b'localArenaTurnClockStart', b'localArenaTurnClockExpired', b'localArenaTurnClockBoundary', b'localReplayCaptureStart', b'localReplayCaptureAction', b'localReplayIsPlaying', b'localReplayPlay', b'localReplayEnd', b'localReplayList', b'localArenaRankedDumbRatio', b'localArenaRankedWeapon', b'localCampaignLootBefore', b'localCampaignLootStage', b'localCampaignLootVisual', b'localCampaignLootClaimable', b'localCampaignWorldBox', b'localCampaignChapterClaimed', b'localBattleCameraRefresh', b'localArenaPickerTrace']
+    new_strings = [b'MechAdmin', b'start', b'localBase', b'campaignValue', b'campaignBoss', b'bossColor', b'consumeQuestReward', b'tryCampaignOpponent', b'wrapLocalVS', b'finishArenaLocal', b'returnArenaLobby', b'continueArenaResult', b'upgradeLocalArenaSkill', b'resumeLocalCampaign', b'recordLocalCampaign', b'tripleNoop', b'tripleFilteredBonus', b'localUpgradeTarget', b'localUpgradeClick', b'localEarlyPveInterface', b'localColoredBitmap', b'localColorQuality', b'localArenaVSPreview', b'localArenaVSCancel', b'localArenaVSTip', b'localArenaResultIsRanked', b'localArenaFullCombat', b'localArenaSkipOpponentOverride', b'localArenaSkipDefenderFloor', b'localArenaSkipDamageFloor', b'localArenaSkipForcedMove', b'localArenaTeamCount', b'localArenaPickSlots', b'localArenaConfirmPick', b'localArenaSetPickLimit', b'localArenaOrder', b'localArenaTooltipMech', b'localArenaEarnedPrizes', b'localArenaVisualReward', b'localCampaignMapAssetName', b'localArenaHudType', b'localArenaHudListRank', b'localArenaRewardClass', b'localArenaPremiumActive', b'localArenaBlockBonus', b'localArenaHidePveControls', b'localArenaCloseSettled', b'localArenaSurrenderConfirmed', b'localArenaSkillAllowedID', b'localArenaWorkshopSummary', b'localArenaTurnClockStart', b'localArenaTurnClockExpired', b'localArenaTurnClockBoundary', b'localReplayCaptureStart', b'localReplayCaptureAction', b'localReplayIsPlaying', b'localReplayPlay', b'localReplayEnd', b'localReplayList', b'localArenaRankedDumbRatio', b'localArenaRankedWeapon', b'localCampaignLootBefore', b'localCampaignLootStage', b'localCampaignLootVisual', b'localCampaignLootClaimable', b'localCampaignWorldBox', b'localCampaignChapterClaimed', b'localBattleCameraRefresh', b'localArenaPickerTrace', b'localTransformOutline', b'localCampaignFuelValue', b'localNativeMouseDownEffect', b'localNativeMouseUpEffect', b'localNativeTopBarXPTooltip', b'localArenaEndAnalyticsPvpBot', b'localGhostAvatarPve', b'localGhostNameBitmap']
     added_s = b''.join(enc(len(s)) + s for s in new_strings)
     added_m = b''.join(b'\x07' + enc(public) + enc(strings + i)
                        for i in range(len(new_strings)))
@@ -130,8 +130,10 @@ def patch(abc):
     manager = dm+get(6937)
     credits = profile+get(507)
     tokens = profile+get(506)
-    capacity = number(CAPACITY)
-    interval = number(REGEN_SECONDS)
+    assert names[529][2]=='battleCreditsMax' and names[7047][2]=='secondsForNewBattleCredit'
+    capacity = manager+get(529)
+    interval = manager+get(7047)
+    fuel_value=next(i for i,v in names.items() if v[2]=='localCampaignFuelValue')
     last = dm+get(7028)
     # Whole Unix seconds, independent of server time and frame rate.
     now = hexbytes('5d 50 4a 50 00')+call(20205)+number(1000)+b'\xa3\x74'
@@ -164,8 +166,8 @@ def patch(abc):
 
     energy_class = 'BMBattleCreditsManager'
     edit(energy_class,'battleCreditsTimerHandler',timer,6)
-    for key, value in [('battleCreditsMax',capacity),('secondsForNewBattleCredit',interval)]:
-        edit(energy_class,key,lambda z: b'\xd0\x30'+value+b'\x48',2)
+    for key, field in [('battleCreditsMax',0),('secondsForNewBattleCredit',1)]:
+        edit(energy_class,key,lambda z: b'\xd0\x30\x60'+enc(admin)+number(field)+call(fuel_value,1)+b'\x74\x48',2)
 
     def refill(z):
         # A full tank or insufficient funds must never spend tokens or
@@ -242,7 +244,7 @@ def patch(abc):
     # Preserve the four guest thresholds. Add provisional levels through 50.
     levels = [0,100,200,500] + [500+500*i for i in range(1,47)]
     init += b'\xd0'+b''.join(map(number,levels))+b'\x56'+enc(len(levels))+b'\x4f'+enc(7410)+b'\x01'
-    init += this+capacity+put(529)+this+interval+put(7047)+this+number(REFILL_PRICE)+put(7046)
+    init += this+number(CAPACITY)+put(529)+this+number(REGEN_SECONDS)+put(7047)+this+number(REFILL_PRICE)+put(7046)
     edit(D, 'initializeLocalMode', lambda z: z[:2]+init+z[2:], len(levels)+1)
     for manager, method in [('BMSocketManager','doSocketConnection'),
                             ('BMSocketManager','reconnect'), ('BMMSocketManager','connect')]:
