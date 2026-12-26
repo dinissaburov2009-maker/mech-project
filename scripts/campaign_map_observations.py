@@ -23,6 +23,11 @@ def layouts():
                 '3:7:main:6':'https://media.invisioncic.com/b306313/monthly_2025_01/OD6A.thumb.jpg.0e2b0f7fb47f13ff69c20841872c5c1a.jpg',
             }
             assert t==0 and ((key=='0:7:side:2' and mode=='2' and r['source']=='https://community.supermechs.com/topic/2972-can-someone-point-out-hottest-city-for-most-ennemis/') or (mode=='1' and archive.get(key)==r['source']))
+        elif r['source']=='Cywnzaxvo9Q':
+            # 2024 Insane storyboard stills matched against native vector
+            # symbols, not recovered server strings. Explicitly mode-scoped.
+            assert (key,t) in {('1:2:main:7',1150),('3:2:main:7',3270)} and mode=='2'
+            assert r['confidence']=='visual_boss_grid_shared'
         else:
             assert r['source']=={0:'sx6dsr4YaEE',1:'NNuzNh0RHBg',3:'VeJ2p5u7zOc'}[story] and t>0 and t%(5 if story==0 else 10)==0 and mode==''
         assert 1<=rs<=20 and 1<=cs<=20 and 1<=start<=rs*cs and r['confidence'].startswith('visual_')
