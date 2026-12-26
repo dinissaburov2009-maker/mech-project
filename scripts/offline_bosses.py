@@ -4,6 +4,21 @@ Never add the enemy-only IDs to loot, ADMIN or player progression pools.
 import base64,json,zlib,zipfile
 from offline_catalog import catalog,decode,encode,SOURCE,native_ids
 
+# Independently read original 2024 Insane boss max HP (Cywnzaxvo9Q).
+# Only exact story/slot/name/base-PR rows approved for HP calibration.
+# This is not a full stats-parity assertion; notably Dynamic Fuse H/E uncertain.
+# Platinum Breaker HP is unchanged by +2; keep its runtime comparison-only.
+INSANE_HP_SCOPE={
+    '1:18:MEGA BREAKER':31,
+    '1:41:ULTRA QUAKER':51,
+    '3:6:ROASTER':58,
+    '3:18:DYNAMIC FUSE':68,
+    '3:29:ELECTRO BURN':79,
+    '3:41:MOLTEN BEAST':88,
+    '3:70:COMPLEX BATTALION':117,
+    '3:81:HELL GATE':130,
+}
+
 FIELDS={'torso','leg','sideWeapon1','sideWeapon2','sideWeapon3','sideWeapon4','topWeapon1','topWeapon2',
         'drone','teleport','charge','harpoon','shield','perk',*(f'module{i}' for i in range(1,8))}
 
@@ -49,6 +64,7 @@ public class OfflineBosses {
     private static const CAPTURE:String="""+json.dumps(json.dumps(bosses,separators=(',',':')))+""";
     private static var bosses:Object;
     private static const FIELDS:Array="""+fields+""";
+    private static const INSANE_HP_SCOPE:Object="""+json.dumps(INSANE_HP_SCOPE,separators=(',',':'))+""";
     public static function install(db:Object):void {
         var L:Class=getDefinitionByName("net.battleMechsMulti.data.ItemDBLoader") as Class;
         var loader:Object=new L(RECORDS);
@@ -75,7 +91,10 @@ public class OfflineBosses {
             var C:Class=getDefinitionByName("net.battleMechsMulti.mobiles.worldMap.BMWorldMapBossData") as Class;
             var result:Object=new C();
             result.setName(row.name);
-            var power:int=MechAdmin.campaignValue(6,story,location,mode)+2;
+            var base:int=MechAdmin.campaignValue(6,story,location,mode);
+            var key:String=story+":"+location+":"+row.name;
+            var calibrated:Boolean=mode==2&&INSANE_HP_SCOPE.hasOwnProperty(key)&&int(INSANE_HP_SCOPE[key])==base;
+            var power:int=base+(calibrated?0:2);
             for each(var field:String in FIELDS) {
                 // Absent optional slots are undefined. Some AIR variants
                 // coerce undefined to INT_MAX, not zero; test before casting.
@@ -83,7 +102,7 @@ public class OfflineBosses {
                 var id:Number=Number(row[field]);
                 if (!(id>0) || id>65535 || id!=Math.floor(id)) continue;
                 if(!dm.itemsDB[id]) throw new Error("Missing captured boss item "+id);
-                var selected:int=field=="perk" ? id : dm.singlePlayerM.getItemFromChainByPowerRating(id,power);
+                var selected:int=field=="perk" || (calibrated&&story==3&&field=="teleport") ? id : dm.singlePlayerM.getItemFromChainByPowerRating(id,power);
                 if(!dm.itemsDB[selected]) throw new Error("Missing selected boss item "+selected);
                 result[field]=selected;
             }
