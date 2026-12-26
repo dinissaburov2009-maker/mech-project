@@ -24,7 +24,7 @@ def scope(action):
  return helper('localArenaFullCombat')+g.jump(len(ranked)+len(action),0x12)+ranked+action
 for owner,meth,action in [('BMScreenVS','movePickMechOutOfScreen',b'\x24\x00\xd7'),('BMScreenBattle','tryToAllowOpponentEntry',b'\x47')]:
  old=original(owner,meth); assert current(owner,meth)==old[:2]+scope(action)+old[2:]
-for owner,meth in [('BMScreenVS','hidePickedMechs'),('BMScreenVS','mechsPickedCloseScreen'),('BMScreenVS','markOpponentPickedMechs'),('BMScreenVS','selectionUpdate'),('BMScreenBattle','createPlayer2Entry'),('BMScreenBattle','createMechView'),('BMScreenBattle','createMechViewSub'),('BMScreenLadderStatus','refreshScreen')]:
+for owner,meth in [('BMScreenVS','hidePickedMechs'),('BMScreenVS','mechsPickedCloseScreen'),('BMScreenVS','markOpponentPickedMechs'),('BMScreenVS','selectionUpdate'),('BMScreenBattle','createPlayer2Entry'),('BMScreenBattle','createMechView'),('BMScreenBattle','createMechViewSub'),('BMScreenLadderStatus','refreshScreen'),('BMScreenLadderStatus','closeClicked')]:
  assert current(owner,meth)==original(owner,meth),(owner,meth)
 # Source-derived timeline: original uint delays can leave one of six cards
 # visible after the close begins; the scoped correction completes all together.
@@ -36,23 +36,18 @@ for n in (2,3):
 m=Path('scripts/LocalArenaMatch.as').read_text()
 s=m[m.index('public static function surrenderConfirmed'):m.index('public static function returnLobby')]
 assert 'if(phase=="settled"&&(closing||closeTransitionStarted))return true;' in s
-assert s.index('finishState("playerQuit")')<s.index('displayCustomMessage(noReward')<s.index('continueResult(null,true)')
-assert 'setTimeout(function():void{showDeferredSurrenderNotice(screen,match);},0);' in s
+assert s.index('finishState("playerQuit")')<s.index('showDeferredSurrenderRank(screen,match)')<s.index('continueResult(null,true)')
+assert 'setTimeout(function():void{showDeferredSurrenderRank(screen,match);},0);' in s
 assert 'if(phase=="settled"&&settledResult!="playerQuit")return true;' in s
 assert 'dismissArenaQuitPrompt(screens())' in m
 assert 'question=="quitBattleVSComputer"||question=="quitBattleVSPlayer"' in s
 assert 'data().battle_gamePaused=true' in s and 'sm.screenBattleInterfaceTop.disableTimer()' in s
-assert 'confirmation_noRewardDueToQuit' in s and 'split(/<br>/i)' in s
-assert 'if(phase!="settled"||id!=match||closeTransitionStarted)return;' in s
+assert 'confirmation_noRewardDueToQuit' not in s and 'No reward available.' not in s and 'quitNotice' not in m
+assert 'surrenderRankCurrent(screen,match)' in s
 assert 'forceRank&&rankedResult&&sm.isBattleOpened()' in m
 assert 'p.lastLadderProgress=rankBefore;p.ladderProgress=state.progress;' in m
 settlement=m[m.index('private static function finishState'):m.index('public static function finishLocally')]
 assert 'LocalArena.settle(state,id,won?"win":"loss",result!="playerQuit")' in settlement
 assert 'if(result!="playerQuit")' in settlement and 'if(won && LocalArenaEconomy.remainingWins(state)>0)' in settlement
 assert 'if(phase=="settled")return true;' in settlement
-# Native no-reward text has a separate localized first line; never show false
-# opponent-quit explanation. Native ladder handles unchanged/protected ranks.
-langs=Path('extracted/bmmClientCC/scripts/net/battleMechsMulti/managers/BMLanguageManager.as').read_text()
-assert '"<BR>No reward available.<BR>Opponent has quit on first round."' in langs
-assert '"<BR>Награда невозможна.<BR>Игрок вышел на первом ходу."' in langs
-print('Scoped native AVM2 hooks; 2v2/3v3 close timeline; protected rank status; stock no-reward notice and one settlement source checks passed.')
+print('Scoped native AVM2 hooks; 2v2/3v3 close timeline; protected rank status and no extra reward notice; one settlement source checks passed.')
