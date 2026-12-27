@@ -10,11 +10,11 @@ registry=layouts()
 original={(r['story'],r['chapter'],r['path'],r['mission']) for r in
           csv.DictReader(Path('data/campaign_map_observations.csv').open())}
 rows=list(paired_rows())
-assert len(rows)==20
+assert len(rows)==26
 selected={(r['chapter'],r['path'],r['mission']) for r in rows}
 assert selected=={
-    ('1','main','2'),('1','main','4'),('3','main','3'),('4','main','4'),
-    ('4','side','3'),('5','main','6'),('5','main','7'),('6','main','7'),
+    ('1','main','2'),('1','main','4'),('1','main','5'),('3','main','3'),('4','main','4'),
+    ('4','side','3'),('5','main','6'),('6','main','3'),('6','main','5'),('5','main','7'),('6','main','7'),
     ('6','main','10'),('7','main','3'),
 }
 for ch,path,m in selected:
