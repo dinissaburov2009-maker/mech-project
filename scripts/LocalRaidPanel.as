@@ -9,6 +9,7 @@ import flash.display.Stage;
 // Never starts the official Raid protocol or changes raid rewards/scores.
 public class LocalRaidPanel {
     private static const MAP_PILOT:Boolean=false;
+    private static const MAP_PILOT_TIER4:Boolean=false;
     private static const PKG:String="net.battleMechsMulti.managers.";
     private static var prepared:Object;
     private static var inputScreen:Object;
@@ -74,7 +75,7 @@ public class LocalRaidPanel {
         }catch(e:Error){trace("Offline raid preview fallback: "+e.message);}
     }
     private static function preparePilot(dm:Object):void {
-        var row:Object=OfflineRaid468.snapshot(),rd:Object=dm.raidData;
+        var row:Object=MAP_PILOT_TIER4?OfflineRaid.snapshot():OfflineRaid468.snapshot(),rd:Object=dm.raidData;
         prepared=null;rd.day=row.raidDay;rd.currentLevel=row.currentLevel;rd.attemptedLevel=-1;
         rd.currentLevelHighestScore=0;rd.missionStatus="x";rd.themeID=row.mapLayout.themeID;
         rd.layout=row.mapLayout.layout.layout;rd.mechsPerPlayer=row.mechsPerPlayer;rd.lastRaidReward=null;
@@ -87,7 +88,7 @@ public class LocalRaidPanel {
                 counts.push(roster.mapCount);
                 for each(var member:Array in roster.members)structs.push(previewMech(dm,C,member));
             }
-            if(counts.length!=3||structs.length!=3||pn.raidID!=468)throw Error("Incomplete Tier 1 map preview");
+            if(counts.length!=3||structs.length!=counts.length*pn.team||pn.raidID!=(MAP_PILOT_TIER4?467:468))throw Error("Incomplete captured map preview");
             rd.previewEnemiesCount=counts;rd.previewMechStructures=structs;prepared=row;
         }catch(e:Error){trace("Offline map practice unavailable: "+e.message);}
     }
@@ -101,15 +102,15 @@ public class LocalRaidPanel {
         if(prepared)screen.btnBattle.enableMe();else screen.btnBattle.disableMe();
         attachPracticeInput(screen);
         screen.txtPlayerCurrentDay.text="OFFLINE PRACTICE";
-        screen.txtScore.text=MAP_PILOT?"Capture #468 • Tier 1":"Capture #467 • Tier 4";
-        screen.txtTimeLeftTitle.text=MAP_PILOT?"1v1 • 3 enemies":data().raidData.mechsPerPlayer==2?"2v2 enemy reference":"Captured opponent";
+        screen.txtScore.text=MAP_PILOT&&!MAP_PILOT_TIER4?"Capture #468 • Tier 1":"Capture #467 • Tier 4";
+        screen.txtTimeLeftTitle.text=MAP_PILOT?(MAP_PILOT_TIER4?"2v2 • 5 enemies":"1v1 • 3 enemies"):data().raidData.mechsPerPlayer==2?"2v2 enemy reference":"Captured opponent";
         screen.mcTimer.visible=false;
         screen.txtRewards.text="No raid score or rewards";
         for(var i:int=1;i<=4;i++)screen["mcReward"+i].visible=false;
         // The native tier strip must never present fictitious completed days.
         for(i=1;i<=6;i++){
             var day:Object=screen["mcDay"+i];
-            day.initialize(i,i==(MAP_PILOT?1:4)?"current":"notCurrent",i==(MAP_PILOT?1:4)?"current":"locked");
+            day.initialize(i,i==(MAP_PILOT&&!MAP_PILOT_TIER4?1:4)?"current":"notCurrent",i==(MAP_PILOT&&!MAP_PILOT_TIER4?1:4)?"current":"locked");
         }
     }
     // Offline native panel can render while BMIntractable's original

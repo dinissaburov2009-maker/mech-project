@@ -313,7 +313,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/OfflineRaid.as").write_text(generate_raid(),encoding="utf-8")
     from raid468_reference import generate as generate_raid468
     Path(work + "/admin/OfflineRaid468.as").write_text(generate_raid468(),encoding="utf-8")
-    Path(work + "/admin/LocalRaidPanel.as").write_text(Path("scripts/LocalRaidPanel.as").read_text(encoding="utf-8").replace("MAP_PILOT:Boolean=false;", "MAP_PILOT:Boolean="+("true" if os.environ.get("MECH_RAID_MAP_LAB")=="1" else "false")+";"),encoding="utf-8")
+    Path(work + "/admin/LocalRaidPanel.as").write_text(Path("scripts/LocalRaidPanel.as").read_text(encoding="utf-8").replace("MAP_PILOT:Boolean=false;", "MAP_PILOT:Boolean="+("true" if os.environ.get("MECH_RAID_MAP_LAB")=="1" else "false")+";").replace("MAP_PILOT_TIER4:Boolean=false;", "MAP_PILOT_TIER4:Boolean="+("true" if os.environ.get("MECH_RAID_MAP_LAB")=="1" and os.environ.get("MECH_RAID_MAP_LAB_CAPTURE")=="467" else "false")+";"),encoding="utf-8")
     for raidSource in ("LocalRaidMapPlan","LocalRaidNativeDraft","LocalRaidResumeDraft","LocalRaidMapSession","LocalRaidMapPilot"):
         Path(work + "/admin/"+raidSource+".as").write_text(Path("scripts/"+raidSource+".as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalDifficultyTouch.as").write_text(Path("scripts/LocalDifficultyTouch.as").read_text(encoding="utf-8"),encoding="utf-8")
