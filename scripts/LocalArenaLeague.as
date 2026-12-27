@@ -16,6 +16,58 @@ public class LocalArenaLeague {
     private static function data():Object {return Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();}
     private static function bound(v:Number):int {return Math.max(1,Math.min(125,int(v)));}
     private static const BOTS_PER_RANK:int=6;
+    // Local roster: 158 backwards-compatible stored identities + 4,842
+    // virtual identities. No background simulation, online users or timers.
+    public static const BOT_COUNT:int=5000;
+    private static const FIRST_VIRTUAL:int=158;
+    private static const VIRTUAL_COUNT:int=4842;
+    // Rank 1 through 25. Together with the six old rows/rank and the eight
+    // movable legacy identities this starts near 250 / 1850 / 2900 by bands.
+    private static const VIRTUAL_COUNTS:Array=[14,24,39,59,84,104,119,134,149,164,179,194,219,244,284,214,224,234,254,274,294,314,334,344,346];
+    private static const HANDLE_A:Array=["aero","arvi","avra","azu","brex","calu","ceru","davi","deru","drae","eiro","elvi","enra","fayo","firu","gaio","gavo","geli","haku","halu","izei","jalu","jori","kavi","kero","kivo","lani","lero","lezu","lumi","maro","mezu","navi","nelo","niru","orvi","osku","quari","ralu","ravo","rezi","rilo","saku","savu","sevi","sila","sori","taku","tavi","tezu","toro","tuli","urvi","vajo","veko","walu","xari","yalo","yori","zaku","zavi","zevi","ashen","amber","bronze","cobalt","crimson","dusk","ember","frost","lunar","nova"];
+    private static const HANDLE_B:Array=["arc","anchor","aurora","beacon","blade","bolt","candle","cinder","comet","crest","drift","echo","fern","finch","flare","forge","fox","glider","glyph","harrier","hawk","heron","hound","iris","kite","lantern","lark","lynx","moth","moss","otter","owl","petal","pike","pulse","quartz","reed","rift","rune","shard","shell","spark","swift","thorn","tide","vale","wisp","wolf","bruma","cielo","cobre","costa","cristal","duna","eco","faro","fuego","hielo","isla","lago","llama","luz","monte","niebla","noche","nube","olas","oro","piedra","plata","rayo"];
+    private static function virtualKey(seed:int):String {
+        var slot:int=((seed-FIRST_VIRTUAL)*97)%VIRTUAL_COUNT;
+        var left:String=HANDLE_A[int(slot/HANDLE_B.length)],right:String=HANDLE_B[slot%HANDLE_B.length];
+        var style:int=slot%4;
+        if(style==0||style==2)left=left.charAt(0).toUpperCase()+left.substr(1);
+        if(style==2||style==3)right=right.charAt(0).toUpperCase()+right.substr(1);
+        return left+(style<2?"_":"-")+right;
+    }
+    private static function virtualSeed(key:String):int {
+        if(!key)return -1;
+        var bits:Array=key.toLowerCase().split(/[-_]/);
+        if(bits.length!=2)return -1;
+        var a:int=HANDLE_A.indexOf(bits[0]),b:int=HANDLE_B.indexOf(bits[1]);
+        if(a<0||b<0)return -1;
+        var slot:int=a*HANDLE_B.length+b;
+        if(slot>=VIRTUAL_COUNT)return -1;
+        // 4243 is the multiplicative inverse of 97 modulo 4842.
+        var seed:int=FIRST_VIRTUAL+(slot*4243)%VIRTUAL_COUNT;
+        return virtualKey(seed)==key?seed:-1;
+    }
+    private static function virtualRow(dm:Object,seed:int,rank:int):Object {
+        var lo:uint=dm.getLadderProgressBaseByRank(rank),hi:uint=dm.getLadderProgressMaxByRank(rank);
+        if(lo<1||hi>125||lo>hi||dm.getLadderRankByProgress(lo)!=rank||dm.getLadderRankByProgress(hi)!=rank)return null;
+        var row:Object={progress:lo+(seed*13+17)%(hi-lo+1),wins:0,losses:0,streak:0,seed:seed};
+        row.level=levelFor(row);return row;
+    }
+    private static function virtualRank(seed:int):int {
+        var remaining:int=seed-FIRST_VIRTUAL;
+        for(var rank:int=1;rank<=25;rank++){
+            if(remaining<int(VIRTUAL_COUNTS[rank-1]))return rank;
+            remaining-=int(VIRTUAL_COUNTS[rank-1]);
+        }
+        return 0;
+    }
+    // Existing v2 serialized row shape stays unchanged. Untouched virtual
+    // profiles are generated on demand; only settled matches write a row.
+    private static function lookup(s:Object,dm:Object,key:String):Object {
+        if(!key)return null;
+        if(s.rivals.rows.hasOwnProperty(key))return s.rivals.rows[key];
+        var seed:int=virtualSeed(key);
+        return seed>=FIRST_VIRTUAL?virtualRow(dm,seed,virtualRank(seed)):null;
+    }
     private static function newKey(serial:int):String {
         var digits:String="000"+String(serial);
         return NAMES[(serial-1)%NAMES.length]+"-A"+digits.substr(digits.length-3);
@@ -26,7 +78,7 @@ public class LocalArenaLeague {
     private static function validRow(row:Object):Boolean {
         if(!row||!validProgress(row.progress)||row.seed==null)return false;
         var seed:Number=Number(row.seed);
-        return isFinite(seed)&&seed==Math.floor(seed)&&seed>=0&&seed<NAMES.length+25*BOTS_PER_RANK;
+        return isFinite(seed)&&seed==Math.floor(seed)&&seed>=0&&seed<BOT_COUNT;
     }
     // Local simulated profile level is deterministic and monotonic; it is
     // display metadata only, not a native stat modifier or an online profile.
@@ -77,14 +129,14 @@ public class LocalArenaLeague {
     private static function keyFor(s:Object,opponent:String):String {
         if(!opponent||opponent.indexOf("BOT: ")!=0||!s.rivals||!s.rivals.rows)return null;
         var key:String=opponent.substr(5);
-        if(s.rivals.rows.hasOwnProperty(key))return key;
+        if(s.rivals.rows.hasOwnProperty(key)||virtualSeed(key)>=FIRST_VIRTUAL)return key;
         // Resolve previous numeric match suffixes to the original legacy row.
         var match:Array=/^BOT: ([A-Za-z]+)(?: \d+)?$/.exec(opponent);
         return match&&NAMES.indexOf(match[1])>=0?String(match[1]):null;
     }
     public static function rivalProgress(s:Object,opponent:String):uint {
         ensure(s);
-        var key:String=keyFor(s,opponent),row:Object=key?s.rivals.rows[key]:null;
+        var key:String=keyFor(s,opponent),row:Object=lookup(s,data(),key);
         return validRow(row)?uint(row.progress):0;
     }
     // Prefer the actual same-rank rivals, nearest real rank band otherwise.
@@ -100,6 +152,22 @@ public class LocalArenaLeague {
             if(distance<best){best=distance;pool=[];}
             if(distance==best)pool.push({nick:"BOT: "+key,progress:uint(row.progress),seed:uint(row.seed),level:uint(row.level)});
         }
+        // Scan only default cohorts at least as close as the best stored
+        // rival. A previously fought identity keeps its saved progress, and
+        // must never appear a second time at its original default rank.
+        var first:int=FIRST_VIRTUAL;
+        for(var rank:int=1;rank<=25;rank++){
+            var end:int=first+int(VIRTUAL_COUNTS[rank-1]);
+            var d:int=Math.abs(rank-ownRank);
+            if(d<=best)for(var seed:int=first;seed<end;seed++){
+                var name:String=virtualKey(seed);
+                if(s.rivals.rows.hasOwnProperty(name))continue;
+                var candidate:Object=virtualRow(dm,seed,rank);if(!validRow(candidate))continue;
+                if(d<best){best=d;pool=[];}
+                if(d==best)pool.push({nick:"BOT: "+name,progress:uint(candidate.progress),seed:uint(candidate.seed),level:uint(candidate.level)});
+            }
+            first=end;
+        }
         if(!pool.length)return null;
         pool.sortOn("nick");
         if(pool.length>1&&s.history is Array&&s.history.length){
@@ -109,8 +177,9 @@ public class LocalArenaLeague {
         return pool[sequence%pool.length];
     }
     private static function applyResult(s:Object,opponent:String,playerWon:Boolean):void {
-        var key:String=keyFor(s,opponent),r:Object=key?s.rivals.rows[key]:null;
+        var key:String=keyFor(s,opponent),r:Object=lookup(s,data(),key);
         if(!validRow(r))return;
+        if(!s.rivals.rows.hasOwnProperty(key))s.rivals.rows[key]=r;
         if(playerWon){r.losses++;r.streak=Math.min(0,r.streak)-1;}
         else {r.wins++;r.streak=Math.max(0,r.streak)+1;}
         r.progress=LocalArena.progressAfter(int(r.progress),int(r.streak),!playerWon,int(s.topFormat));
@@ -135,6 +204,17 @@ public class LocalArenaLeague {
             var r:Object=s.rivals.rows[name];if(!validRow(r))continue;
             rows.push({nick:"BOT: "+name,progress:int(r.progress),wins:int(r.wins),losses:int(r.losses),seed:uint(r.seed),level:uint(r.level),local:false});
         }
+        var first:int=FIRST_VIRTUAL;
+        for(var rank:int=1;rank<=25;rank++){
+            var end:int=first+int(VIRTUAL_COUNTS[rank-1]);
+            for(var seed:int=first;seed<end;seed++){
+                name=virtualKey(seed);
+                if(s.rivals.rows.hasOwnProperty(name))continue;
+                r=virtualRow(dm,seed,rank);if(!validRow(r))continue;
+                rows.push({nick:"BOT: "+name,progress:int(r.progress),wins:0,losses:0,seed:uint(r.seed),level:uint(r.level),local:false});
+            }
+            first=end;
+        }
         rows.sort(function(a:Object,b:Object):Number {
             if(a.progress!=b.progress)return b.progress-a.progress;
             return a.nick<b.nick?-1:a.nick>b.nick?1:0;
@@ -142,8 +222,14 @@ public class LocalArenaLeague {
         // Native leaderboard renderer expects typed rows, in-memory only.
         var C:Class=getDefinitionByName("net.battleMechsMulti.mobiles.BMPlayerRankingListData") as Class;
         var list:Object={};localRows={};
+        var own:int=0;
+        for(var pos:int=0;pos<rows.length;pos++)if(rows[pos].local){own=pos;break;}
+        // Global placement is accurate, but instantiate at most 101 native
+        // UI rows: first 50 plus 25 neighbours on each side of the guest.
         for(var i:int=0;i<rows.length;i++){
+            if(i>=50&&Math.abs(i-own)>25)continue;
             var row:Object=rows[i],item:Object=new C(),id:Number=row.local?dm.userID:91000+row.seed;
+            if(!row.local&&row.seed>=FIRST_VIRTUAL)id=192000+row.seed;
             item.playerID=id;item.playerName=row.nick;item.overallRank=i+1;
             item.ladderProgress=row.progress;item.arenaPoints=row.progress;
             item.level=row.local?dm.myProfile.level:row.level;item.isOnline=false;
