@@ -298,6 +298,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalRaidPanel.as").write_text(Path("scripts/LocalRaidPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalDifficultyTouch.as").write_text(Path("scripts/LocalDifficultyTouch.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalClanPanel.as").write_text(Path("scripts/LocalClanPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalClanRewards.as").write_text(Path("scripts/LocalClanRewards.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignResume.as").write_text(Path("scripts/LocalCampaignResume.as").read_text(encoding="utf-8"),encoding="utf-8")
     import csv
     observed={}

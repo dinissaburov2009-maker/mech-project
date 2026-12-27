@@ -26,6 +26,7 @@ public class LocalClanPanel {
     private static var picker:TextField;
     private static var index:int=-1;
     private static var page:int=0;
+    private static var rewardWeek:int=-1;
     private static var previewName:String=null;
     private static function data():Object {return Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();}
     private static function screens():Object {return Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance();}
@@ -102,10 +103,11 @@ public class LocalClanPanel {
         var box:Sprite=new Sprite();box.graphics.lineStyle(3,0x1B9ED7);box.graphics.beginFill(0x0B2137);box.graphics.drawRoundRect(35,42,730,416,10);box.graphics.endFill();panel.addChild(box);
         var dm:Object=data(),s:Object=state(dm);
         panel.addChild(label("LOCAL CLAN  •  OFFLINE",55,54,680,38,22,0x33C9E6));
-        panel.addChild(label("A private roster of saved mech ghosts. No live members or server rewards.",55,88,690,34,15));
+        panel.addChild(label("Private saved ghosts. No live members or server rewards; local milestones below.",55,88,690,34,15));
         if(!s){close();return;}else{
             panel.addChild(label(s.name+"   •   Members "+(s.members.length+1)+"/"+MAX_MEMBERS,60,125,680,32,20,0xF5D17A));
-            panel.addChild(label("OWNER  •  YOU",60,160,680,25,16));
+            panel.addChild(label("OWNER  •  YOU",60,160,330,25,16));
+            panel.addChild(button("WEEKLY REWARDS",490,145,250,function():void{rewardWeek=-1;renderRewards();}));
             var pages:int=Math.max(1,Math.ceil(s.members.length/5));page=Math.max(0,Math.min(pages-1,page));
             for(var i:int=page*5;i<Math.min(s.members.length,page*5+5);i++){
                 var member:Object;
@@ -128,6 +130,47 @@ public class LocalClanPanel {
         message=label("",60,408,512,37,14,0xD6E4EE);panel.addChild(message);
         panel.addChild(button("CLOSE",600,408,140,close));
         (owner as DisplayObjectContainer).addChild(panel);
+    }
+    private static function renderRewards(notice:String=""):void {
+        if(!panel||!owner)return;
+        if(panel.parent)panel.parent.removeChild(panel);
+        panel=new Sprite();panel.graphics.beginFill(0,0.87);panel.graphics.drawRect(0,0,800,500);panel.graphics.endFill();
+        var box:Sprite=new Sprite();box.graphics.lineStyle(3,0x1B9ED7);box.graphics.beginFill(0x0B2137);box.graphics.drawRoundRect(35,42,730,416,10);box.graphics.endFill();panel.addChild(box);
+        var dm:Object=data(),weeks:Array;
+        panel.addChild(label("LOCAL CLAN  •  WEEKLY REWARDS",55,54,680,36,22,0x33C9E6));
+        panel.addChild(label("Your ranked victories only. Friend ghosts do not contribute.",55,87,690,26,15));
+        try {
+            weeks=LocalClanRewards.weeks(dm);
+            if(!weeks.length)throw Error("No local clan");
+            if(rewardWeek<0)rewardWeek=weeks.length-1;
+            rewardWeek=Math.max(0,Math.min(weeks.length-1,rewardWeek));
+            var w:Object=weeks[rewardWeek],date:Date=new Date(Number(w.start));
+            var stamp:String=date.getUTCFullYear()+"-"+(date.getUTCMonth()+1)+"-"+date.getUTCDate();
+            panel.addChild(button("<",56,115,45,function():void{rewardWeek=Math.max(0,rewardWeek-1);renderRewards();}));
+            panel.addChild(label(stamp+" UTC  •  "+w.wins+" wins  •  "+(rewardWeek+1)+"/"+weeks.length,112,123,559,26,17,0xF5D17A));
+            panel.addChild(button(">",690,115,45,function():void{rewardWeek++;renderRewards();}));
+            for(var i:int=0;i<9;i++){
+                var r:Array=LocalClanRewards.rule(i),y:int=158+i*24;
+                var reached:Boolean=Number(w.wins)>=Number(r[0]),claimed:Boolean=w.claimed.indexOf(i)>=0;
+                panel.addChild(label(r[0]+" wins  •  "+r[3],60,y,420,24,15,reached?0xFFFFFF:0x8195A6));
+                if(claimed)panel.addChild(label("CLAIMED",535,y,185,24,15,0x65DA93));
+                else if(r[1]=="box")panel.addChild(label(reached?"PENDING (unverified)":"Reference box",480,y,245,24,14,0xE2B370));
+                else if(reached){
+                    var b:Sprite=button("CLAIM",572,y-1,151,claimAction(Number(w.start),i));b.height=24;panel.addChild(b);
+                }else panel.addChild(label(Math.max(0,Number(r[0])-Number(w.wins))+" to go",535,y,185,24,15,0x8195A6));
+            }
+        }catch(e:Error){notice=e.message;}
+        panel.addChild(label(notice?notice:"Local rewards only. Box contents are not yet verified.",55,385,686,28,14,0xE2B370));
+        panel.addChild(button("ROSTER",60,416,180,render));panel.addChild(button("CLOSE",600,416,140,close));
+        (owner as DisplayObjectContainer).addChild(panel);
+    }
+    private static function claimAction(start:Number,index:int):Function {
+        return function():void {
+            var note:String;
+            try{LocalClanRewards.claim(data(),start,index);note="Reward saved.";}catch(e:Error){note=e.message;}
+            renderRewards(note);
+            try{if(screens().screenTopBar)screens().screenTopBar.refreshScreen(false,true);}catch(ui:Error){}
+        };
     }
     public static function createNative(screen:Object):void {
         var dm:Object=data(),root:Object=dm.guestSharedObject.data,p:Object=dm.myProfile,sm:Object=screens();

@@ -905,6 +905,7 @@ public class LocalArenaMatch {
         // during the fight remain intact. Only settlement rollback restores it.
         var priorFuel:int=int(p.battleCredits),priorFuelStamp:Number=dm.lastBattleCreditAddon;
         var priorLevels:*=root.mechLevelRewards;
+        var priorClan:*=LocalClanRewards.backup(dm);
         rankBefore=uint(snapshot.progress);
         var packages:Array=p.freePackages.concat(), priorProgress:Number=p.ladderProgress, priorLast:Number=p.lastLadderProgress;
         try {
@@ -916,6 +917,7 @@ public class LocalArenaMatch {
             wantedGold=LocalArenaEconomy.premiumAmount(wantedGold,won,premiumPaid);
             wantedXP=LocalArenaEconomy.premiumAmount(wantedXP,won,premiumPaid);
             if(!LocalArena.settle(state,id,won?"win":"loss",result!="playerQuit"))return true;
+            if(won&&!raidPractice&&state.history.length)LocalClanRewards.stageWin(dm,id,Number(state.history[state.history.length-1].at)*1000);
             LocalArenaSeason.credit(dm,state);
             if(won && LocalArenaEconomy.remainingWins(state)>0) {
                 coinAward=LocalArenaEconomy.award(state,beforeRank,premiumPaid);mixAward=1;
@@ -966,6 +968,7 @@ public class LocalArenaMatch {
         settledResult=result;phase="settled";LocalArenaTurnClock.clear();LocalBattleRecovery.stop();detachExitInput();closeTransitionStarted=false;
         }catch(e:Error){
             root.mechLocalArena=state=snapshot;
+            LocalClanRewards.restore(dm,priorClan);
             if(priorLevels===undefined)delete root.mechLevelRewards;else root.mechLevelRewards=priorLevels;
             for(var key:String in before)p[key]=before[key];
             p.freePackages=packages;p.ladderProgress=priorProgress;p.lastLadderProgress=priorLast;
