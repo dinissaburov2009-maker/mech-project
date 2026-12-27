@@ -1,0 +1,8 @@
+story,chapter,path,mission,source,source_seconds,columns,rows_including_gate,frame_state,notes
+0,1,main,6,Cywnzaxvo9Q,7,7,5,partial_overlay,"Intro graphics hide left side and entry; do not infer missing cells"
+0,2,main,7,Cywnzaxvo9Q,77,7,5,pre_action_entry,"Full board, player still entering; two stacks each at left/right, boss top center"
+0,3,main,7,Cywnzaxvo9Q,175,7,6,pre_action_entry,"Full board, boss center, pair of flank mechs, lower tank/buggy tiles"
+0,4,main,7,Cywnzaxvo9Q,278,9,6,pre_action_entry,"Full board, four central red objects on each side, boss near top"
+0,5,main,8,Cywnzaxvo9Q,406,9,6,pre_action_entry,"Full board, side tanks/structures and central boss, player entering"
+0,6,main,11,Cywnzaxvo9Q,560,9,7,pre_action_entry,"Full board, upper red structure groups, central boss, six lower vehicle tiles"
+0,7,main,8,Cywnzaxvo9Q,766,9,7,pre_action_entry,"Full board corroborates existing Insane candidate; earlier frame than partial reference at 830 seconds"
