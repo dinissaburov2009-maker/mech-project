@@ -1,0 +1,87 @@
+// Staged production AS3 constructor logic tested with explicit native mocks.
+// Real Flex isolated compile separately; no native mission activated here.
+const fs=require("fs"),assert=require("assert"),vm=require("vm"),cp=require("child_process"),path=require("path");
+const root=path.resolve(__dirname,"..");
+const c468=JSON.parse(cp.execFileSync("python",["scripts/raid468_reference.py"],{cwd:root,encoding:"utf8"}));
+const c467=JSON.parse(cp.execFileSync("python",["-c","import sys,json;sys.path.insert(0,'scripts');import offline_raid;print(json.dumps(offline_raid.data()))"],{cwd:root,encoding:"utf8"}));
+// Native installed catalog (ordinary + boss/perk + vehicle-only records).
+// Verify exact item kind and weight rather than inventing matching mock types.
+const nativeItems=JSON.parse(cp.execFileSync("python",["-c",
+ "import sys,json;sys.path.insert(0,'scripts');import offline_catalog,offline_bosses,offline_vehicles; rows=offline_catalog.catalog()[0]+offline_bosses.data()[1]+offline_vehicles.records()[0]; print(json.dumps({x['itemID']:{'type':x['type'],'weight':x['weight']} for x in rows}))"
+],{cwd:root,encoding:"utf8",maxBuffer:10*1024*1024}));
+
+function trans(file,cls){
+ let s=fs.readFileSync(path.join(root,"scripts",file),"utf8");
+ s=s.replace(new RegExp("package\\s*\\{\\s*public\\s+class\\s+"+cls+"\\s*\\{"),"").replace(/\}\s*\}\s*$/,"");
+ s=s.replace(/\b(?:public|private) static const (\w+):\w+/g,"const $1");
+ s=s.replace(/private static var /g,"var ").replace(/,\s*(\w+):Object(?=[,;])/g,",$1");
+ s=s.replace(/\b(?:public|private) static function (\w+)\(([^)]*)\):\w+/g,(_,name,args)=>"function "+name+"("+args.replace(/:(?:\w+|\*)/g,"")+")");
+ s=s.replace(/for each\(var (\w+):(?:\w+|\*) in ([^)]+)\)/g,"for (var $1 of $2)");
+ s=s.replace(/\bvar (\w+):(?:\w+|\*)/g,"var $1").replace(/,(\w+):(?:Object|Array|String|Number|int)=/g,",$1=").replace(/\b([\w.]+) is Array\b/g,"Array.isArray($1)").replace(/\b([\w.]+) is String\b/g,'(typeof $1=="string")');
+ return s.replace(".sort(Array.NUMERIC)",".sort((a,b)=>a-b)").replace(/\bint\(/g,"Math.trunc(").replace(/\b([\w.]+) is Boolean\b/g,'(typeof $1=="boolean")').replace("function(a:Array,b:Array):Number","function(a,b)").replace(/for each\((\w+) in ([^)]+)\)/g,"for ($1 of $2)").replace(/catch\((\w+):Error\)/g,"catch($1)").replace(/,(\w+):(?:Boolean|\*)=/g,",$1=");
+}
+const planApi=vm.runInNewContext(trans("LocalRaidMapPlan.as","LocalRaidMapPlan")+"\n({build,encounter,inventoryRows,proof})");
+const api=vm.runInNewContext(trans("LocalRaidNativeDraft.as","LocalRaidNativeDraft")+"\n({mission,opponentVector,inventoryForActiveEncounter})",{LocalRaidMapPlan:planApi});
+const p1=planApi.build(c468),p4=planApi.build(c467);
+class Stats {constructor(){for(const k of ["hp","hpMax","energy","energyRegeneration","heat","heatCooling","bullets","rockets","energyOrigin","energyRegenerationOrigin","heatOrigin","heatCoolingOrigin","bulletsOrigin","rocketsOrigin"])this[k]=0;this.missionOriginValuesCreated=false;}}
+class Mission {constructor(){this.colorID=1;this.flag="";}}
+class Mech {
+ static ALL_ITEMS=["leg","torso","sideWeapon1","sideWeapon2","sideWeapon3","sideWeapon4","topWeapon1","topWeapon2","drone","shield","teleport","charge","harpoon","module1","module2","module3","module4","module5","module6","module7","module8","perk"];
+ constructor(type){this.type=type;for(const k of ["leg","torso","sideWeapon1","sideWeapon2","sideWeapon3","sideWeapon4","topWeapon1","topWeapon2","drone"])this[k+"_colorID"]=0;}
+}
+function dm(){
+ const obj={LOCAL_PLAYER_ID:1,LOCAL_OPPONENT_ID:2,player1PlayerID:1,gameType:2,myProfile:{missionID:0,mission_layout:"",gold:123,tokens:456,XP:789,currentStoryID:0}, guestSharedObject:{data:{profile:{missionID:0,mission_layout:""}}},weightMax:1000,weightOverload:10,itemsDB:{},myPlayerData:{items:[],isBlockedFromPlayingInCompetitveBattles:()=>null},areMechsReadyForBattle:()=>true,mechIsOverWeight:()=>0,doesMechHaveInvalidHPDueToOverload:()=>false,getOverloadHPPenaltyForWeight:w=>w>1000?(w-1000)*15:0};
+ for(let i=1;i<=2;i++){
+  for(const [id,type,w,hp,e,regen,h,c] of [[i*10+1,"torso",400,500*i,100,20,110,30],[i*10+2,"leg",300,200*i,20,10,20,10],[i*10+3,"module",100,100,10,5,10,5],[i*10+4,"sideWeapon",50,999,999,999,999,999]]){
+   obj.itemsDB[id]={type,HPBase:hp,energyBase:e,energyAddon:regen,heatBase:h,heatAddon:c,bullets:0,rockets:0};
+   obj.myPlayerData.items.push({playerItemID:id+100,colorID:0,power:25,itemID:id,equipped:i,equipmentType:type,equipmentID:type==="module"||type==="sideWeapon"?1:0,weight:w});
+  }
+ }
+ for(const cap of [c467,c468])for(const g of cap.rosters)for(const m of g.members)for(const x of m)obj.itemsDB[x.item]??={type:"captured"};
+ return obj;
+}
+
+const resumeApi=vm.runInNewContext(trans("LocalRaidResumeDraft.as","LocalRaidResumeDraft")+"\n({equipment,snapshot,restore})");
+function session(){return vm.runInNewContext(trans("LocalRaidMapSession.as","LocalRaidMapSession")+"\n({begin,resume,owns,beforeNativeSave,opponent,finish})",{LocalRaidMapPlan:planApi,LocalRaidNativeDraft:api,LocalRaidResumeDraft:resumeApi,trace:()=>{}});}
+const clone=x=>JSON.parse(JSON.stringify(x));
+function fixture(){const x=dm(),p=x.myProfile,root=x.guestSharedObject.data;
+ Object.assign(p,{currentMissionSlot:-1,currentMissionMode:0,missionCurrentMechID:1,mission_mechStats:[],mission_progress:[],mission_upgrades:[],mission_loot:[],battlesVSComputer:30,winsVSComputer:20,campaignWins:9,missionsCompleted:7,battleCredits:50,mission_gold:0,mission_xp:0});
+ p.setCurrentMissionSlot=function(n){this.currentMissionSlot=n;};p.setCurrentMissionMode=function(n){this.currentMissionMode=n;};
+ p.updateMissionData=function(m){Object.assign(this,{missionID:m.missionID,mission_layout:m.layout,mission_rows:m.rows,mission_columns:m.columns,mission_themeID:m.themeID,mission_startingPosition:m.playerPosition,mission_playerPosition:m.playerPosition,mission_mechStats:m.mechsStats,mission_progress:m.progress,mission_upgrades:m.upgrades,mission_loot:[],mission_flag:m.flag,mission_difficulty:m.difficulty,mission_mode:m.mode,mission_gold:m.gold,mission_xp:m.xp});};
+ x.raidData={missionStatus:"x",day:1,currentLevel:0,isRaidInProgress(){return this.missionStatus==="c";}};
+ root.profile=Object.assign(root.profile,{gold:p.gold,tokens:p.tokens,XP:p.XP,mapProgress:["v","x"]});root.items=[{itemID:1}];root.mechLocalArena={progress:9,pending:0};root.mechCampaignResume={version:1};
+ x.guestSharedObject.flush=()=>"flushed";return x;
+}
+const KEY="mechLocalRaidMapPractice";
+const raw=x=>{const r=clone(x.guestSharedObject.data);delete r[KEY];return JSON.stringify(r);};
+for(const c of [c468,c467]){
+ const pn=planApi.build(c),x=fixture(),s=session(),before=raw(x),initial=clone(x.myProfile);let saves=0;x.guestSharedObject.flush=()=>{saves++;return "flushed";};
+ assert.strictEqual(s.beforeNativeSave(x,"ordinary"),false);const t=s.begin(x,c,Stats,Mission);assert(s.owns(x));assert.strictEqual(saves,1);assert.strictEqual(raw(x),before);
+ const key=x.guestSharedObject.data[KEY],first=JSON.stringify(key);assert.strictEqual(key.pending.ticket.missionID,1000000001);assert.strictEqual(x.myProfile.currentStoryID,2);
+ assert.throws(()=>s.begin(x,c,Stats,Mission));
+ const cell=pn.required[1],enc=pn.tiles[cell];
+ Object.assign(x,{player2PlayerID:2,battleType:"mission",battleSubType:enc.type,battleMechsPerPlayer:pn.team,mission_battleRow:Math.ceil(cell/pn.columns),mission_battleColumn:(cell-1)%pn.columns+1});
+ for(const row of planApi.inventoryRows(enc)){x.itemsDB[row.item]=nativeItems[row.item];}
+ assert(s.opponent(x,2,1));assert.strictEqual(Object.keys(x.playerData2Inventory).length,planApi.inventoryRows(enc).length);assert.strictEqual(x.computerDifficultyMultiplier,1);
+ assert.throws(()=>s.opponent(x,1,1));
+ x.myProfile.mission_progress.push(cell);x.myProfile.mission_playerPosition=cell;x.myProfile.mission_mechStats[0].hp-=50;
+ assert(s.beforeNativeSave(x,"missionBaseMap addProgress"));assert.strictEqual(JSON.stringify(x.guestSharedObject.data[KEY]),first);assert.strictEqual(saves,1);
+ x.mission_battleEnded_mechsStats=x.myProfile.mission_mechStats.map(r=>({...r,hp:r.hp-10}));assert(s.beforeNativeSave(x,"missionBaseMap destroyMapObject"));assert.strictEqual(saves,1);delete x.mission_battleEnded_mechsStats;
+ assert(s.beforeNativeSave(x,"missionBaseMap battleEnded"));assert.strictEqual(saves,2);assert.strictEqual(raw(x),before);
+ const stable=clone(x.guestSharedObject.data[KEY]);assert.strictEqual(stable.pending.position,cell);assert.strictEqual(stable.pending.stats[0].hp,x.myProfile.mission_mechStats[0].hp);
+ x.myProfile.mission_mechStats[0].hp--;x.guestSharedObject.flush=()=>"pending";assert(s.beforeNativeSave(x,"missionBaseMap battleEnded"));assert.deepStrictEqual(clone(x.guestSharedObject.data[KEY]),stable);assert.strictEqual(raw(x),before);
+ assert.strictEqual(s.finish(x,"win",pn.required.length,0),false);
+ // New interpreter represents cold restart; instance IDs have been rebuilt.
+ const cold=fixture(),ss=session();cold.guestSharedObject.data[KEY]=stable;cold.myPlayerData.items.reverse().forEach((a,i)=>a.playerItemID=i+1);
+ assert(ss.resume(cold,c,Stats,Mission));assert(ss.owns(cold));assert.strictEqual(cold.myProfile.mission_startingPosition,pn.start);assert.strictEqual(cold.myProfile.mission_playerPosition,cell);
+ cold.myProfile.mission_progress=Array.from(pn.required);cold.myProfile.winsVSComputer+=3;cold.myProfile.gold+=200;
+ const beforeTerminal=raw(cold);cold.guestSharedObject.flush=()=>"pending";assert.throws(()=>ss.finish(cold,"win",pn.required.length,0));assert(ss.owns(cold));assert.deepStrictEqual(clone(cold.guestSharedObject.data[KEY]),stable);
+ cold.guestSharedObject.flush=()=>"flushed";assert(ss.finish(cold,"win",pn.required.length,0));assert(!ss.owns(cold));assert(!ss.finish(cold,"win",pn.required.length,0));assert.strictEqual(cold.myProfile.missionID,0);assert.strictEqual(cold.myProfile.gold,initial.gold);assert.strictEqual(cold.myProfile.winsVSComputer,initial.winsVSComputer);assert.strictEqual(raw(cold),beforeTerminal);assert.strictEqual(cold.guestSharedObject.data[KEY].pending,null);
+ assert.strictEqual(cold.guestSharedObject.data[KEY].last.outcome,"win");assert.strictEqual(ss.beforeNativeSave(cold,"ordinary"),false);
+ ss.begin(cold,c,Stats,Mission);assert(ss.finish(cold,"abort"));assert.strictEqual(cold.guestSharedObject.data[KEY].sequence,2);
+ ss.begin(cold,c,Stats,Mission);assert(ss.finish(cold,"loss"));assert.strictEqual(cold.guestSharedObject.data[KEY].last.outcome,"loss");
+}
+for(const fail of [x=>x.guestSharedObject.flush=()=>"pending",x=>x.raidData.isRaidInProgress=()=>false,x=>x.guestSharedObject.data.profile.missionID=123,x=>x.myProfile.mission_layout="existing"]){
+ const x=fixture(),s=session();fail(x);const before=raw(x);assert.throws(()=>s.begin(x,c468,Stats,Mission));assert(!s.owns(x));assert.strictEqual(raw(x),before);assert(!x.guestSharedObject.data[KEY]);
+}
+console.log("PASS native captured-map transaction with exact two capture plans, reserve/checkpoint/cold/reindex/zero-credit win/loss/abort and failed flush rollback; translated production source, not Android");

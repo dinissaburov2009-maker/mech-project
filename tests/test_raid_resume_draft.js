@@ -44,7 +44,7 @@ function fixture(plan){
 for(const c of captures){
  const plan=planApi.build(c),[d,t]=fixture(plan),before=JSON.stringify(d),snap=api.snapshot(d,plan,t);
  assert.strictEqual(JSON.stringify(d),before);assert.strictEqual(snap.raidID,plan.raidID);
- const fresh={...d,myProfile:{missionID:0,mission_layout:""},myPlayerData:{items:[...d.myPlayerData.items].reverse()}};
+ const fresh={...d,myProfile:{missionID:0,mission_layout:""},myPlayerData:{items:[...d.myPlayerData.items].reverse().map((row,i)=>({...row,playerItemID:i+1}))}};
  const coldBefore=JSON.stringify(fresh),restored=api.restore(fresh,plan,t,clone(snap),Stats,Mission);
  assert.strictEqual(JSON.stringify(fresh),coldBefore);assert.strictEqual(restored.originalStart,plan.start);
  assert.strictEqual(restored.activeMech,plan.team);assert.strictEqual(restored.mission.playerPosition,d.myProfile.mission_playerPosition);
@@ -58,7 +58,7 @@ for(const c of captures){
    const bad=clone(snap);mutate(bad);assert.throws(()=>api.restore(fresh,plan,t,bad,Stats,Mission));
  }
  for(const mutate of [x=>x.myProfile.missionID=123,x=>x.guestSharedObject.data.profile.mission_layout="stale",
-  x=>x.myPlayerData.items[0].power++,x=>x.myPlayerData.items.pop(),x=>x.player1PlayerID=3]){
+  x=>x.myPlayerData.items[0].playerItemID=x.myPlayerData.items[1].playerItemID,x=>x.myPlayerData.items[0].power++,x=>x.myPlayerData.items.pop(),x=>x.player1PlayerID=3]){
    const bad={...fresh,myProfile:clone(fresh.myProfile),myPlayerData:clone(fresh.myPlayerData),guestSharedObject:clone(fresh.guestSharedObject)};
    mutate(bad);assert.throws(()=>api.restore(bad,plan,t,snap,Stats,Mission));
  }

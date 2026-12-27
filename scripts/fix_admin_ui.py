@@ -58,7 +58,9 @@ src = once(src, '    private static const QUESTS:String', """    public static f
         return OfflineBosses.boss(story,location,name,mode);
     }
     public static function bossColor(name:String):int { return OfflineBosses.color(name); }
+    public static function localRaidMapSaveGuard(dm:Object,caller:String):Boolean { return LocalRaidMapSession.beforeNativeSave(dm,caller); }
     public static function tryCampaignOpponent(dm:Object,id:Number,mech:int):Boolean {
+        if(LocalRaidMapSession.opponent(dm,id,mech))return true;
         if(LocalArenaMatch.wantsOpponent(dm,id,mech))return LocalArenaMatch.prepareOpponent(dm,id,mech);
         if(LocalCampaignTeam.beforeOpponent(dm,id,mech))return true;
         return OfflineOpponents.prepare(dm,id,mech)||LocalCampaignTeam.copyExtra(dm,id,mech);
@@ -306,6 +308,8 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     from offline_raid import generate as generate_raid
     Path(work + "/admin/OfflineRaid.as").write_text(generate_raid(),encoding="utf-8")
     Path(work + "/admin/LocalRaidPanel.as").write_text(Path("scripts/LocalRaidPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
+    for raidSource in ("LocalRaidMapPlan","LocalRaidNativeDraft","LocalRaidResumeDraft","LocalRaidMapSession"):
+        Path(work + "/admin/"+raidSource+".as").write_text(Path("scripts/"+raidSource+".as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalDifficultyTouch.as").write_text(Path("scripts/LocalDifficultyTouch.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalClanPanel.as").write_text(Path("scripts/LocalClanPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignResume.as").write_text(Path("scripts/LocalCampaignResume.as").read_text(encoding="utf-8"),encoding="utf-8")
@@ -1411,6 +1415,13 @@ src = once(src, '                if(data.guestSharedObject.flush()!="flushed" ||
     '                var flushResult:String=data.guestSharedObject.flush();\n                var root:Object=data.guestSharedObject.data;\n                if(flushResult!="flushed")throw Error("Box save flush: "+flushResult);\n                if(root.profile.tokens!=prof.tokens)throw Error("Box wallet: "+root.profile.tokens+" / "+prof.tokens);\n                if(root.profile.freePackages!=prof.getFreePackagesString())throw Error("Box package: "+root.profile.freePackages+" / "+prof.getFreePackagesString());\n                if(root.profile.itemBoxesBought!=prof.itemBoxesBought_guest)throw Error("Box counter: "+root.profile.itemBoxesBought+" / "+prof.itemBoxesBought_guest);\n                if(root.mechBoxState.fortuneCount!=d.fortuneCount)throw Error("Box fortune count");\n                if(root.items.length!=player.items.length)throw Error("Box items: "+root.items.length+" / "+player.items.length);\n                if(!LocalPendingBoxes.verify(data))throw Error("Box pending queue invalid");')
 # Native level-up direct-item ceremony uses CUSTOM_ITEMS_BOX_ID (1001).
 src = once(src, 'screens.screenItemCards.refreshScreen(cards,ids,id);', 'screens.screenItemCards.refreshScreen(cards,ids,pendingCards&&id==3?1001:id);')
+# Preserve the native save exception offsets: the original reset call is
+# already replaced with NOPs in v110. Redirect just those bytes to a tail
+# guard BEFORE native raw profile writes. Dormant while no local map is bound.
+src = once(src, "    replace_method(start,end,header,code.replace(reset,b'\\x02'*len(reset)),rest)", r"""    q,=[i for i,v in names.items() if v[2]=='localRaidMapSaveGuard']
+    resetAt=code.index(reset);clean=code.replace(reset,b'\x02'*len(reset))
+    guard=b'\x60'+game.enc(cls)+b'\xd0\xd1\x46'+game.enc(q)+b'\x02'+game.jump(1,0x12)+b'\x47'
+    replace_method(start,end,header,game.extend_at(clean,resetAt,resetAt+len(reset),guard,before=True),rest)""")
 exec(compile(src, 'scripts/fix_admin.py', 'exec'),
      {'__name__': '__main__', 'once': once, 'apk_factory': apk_factory})
 print('ADMIN, магазин и фабрика используют ItemCache; старый пул не выдаётся')

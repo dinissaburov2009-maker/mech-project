@@ -1,0 +1,160 @@
+// Internal captured-map practice transaction. This is intentionally NOT the
+// ranked Raid ledger. No score, prize, fuel debit, or server request. Native
+// activation is gated until all map/battle/exit hooks have been verified.
+package {
+public class LocalRaidMapSession {
+    private static const KEY:String="mechLocalRaidMapPractice";
+    private static const LIMIT:int=1000000000;
+    private static const FIELDS:Array=["missionID","mission_layout","mission_mechStats","mission_startingPosition",
+        "mission_playerPosition","mission_themeID","mission_flag","mission_rows","mission_columns","mission_progress",
+        "mission_upgrades","mission_loot","mission_gold","mission_xp","mission_difficulty","mission_colorID",
+        "mission_startPositions","mission_computerItems","mission_mode","mission_damagedEnemies","missionCurrentMechID","currentStoryID",
+        "battlesVSComputer","winsVSComputer","campaignWins","campaignLosesStreak","winningStreakVSComputer","losingStreakVSComputer",
+        "missionsCompleted","lastBattleResult","lastXPGained","gold","tokens","XP","level","lastLevel","totalGoldGained","totalXPGained","battleCredits",
+        "levelByItems","levelByItems_noLimitation","abortCurrentMission","wonLastBattleVSComputer"];
+    private static const RAID:Array=["day","currentLevel","attemptedLevel","currentLevelHighestScore","missionStatus","themeID","layout","mechsPerPlayer","lastRaidReward"];
+    private static var owner:Object, plan:Object, ticket:Object, baseline:Object;
+    private static function need(ok:Boolean,msg:String):void {if(!ok)throw Error(msg);}
+    private static function integer(v:*,lo:int,hi:int):Boolean {return typeof v=="number"&&isFinite(v)&&Math.floor(v)==v&&v>=lo&&v<=hi;}
+    private static function guest(dm:Object):Boolean {return dm&&dm.myProfile&&dm.guestSharedObject&&dm.raidData&&dm.player1PlayerID==dm.LOCAL_PLAYER_ID&&(dm.gameType==1||dm.gameType==2);}
+    private static function rawIdle(dm:Object):Boolean {
+        return guest(dm)&&dm.guestSharedObject.data.profile&&dm.guestSharedObject.data.profile.missionID==0&&!dm.guestSharedObject.data.profile.mission_layout;
+    }
+    private static function idle(dm:Object):Boolean {
+        return rawIdle(dm)&&dm.myProfile.missionID==0&&!dm.myProfile.mission_layout&&!dm.raidData.isRaidInProgress();
+    }
+    private static function matches(a:Object,b:Object):Boolean {
+        return a&&b&&a.id===b.id&&a.week===b.week&&a.day===b.day&&a.tier===b.tier&&a.mapKey===b.mapKey&&a.missionID===b.missionID;
+    }
+    private static function record(dm:Object):Object {
+        var r:Object=dm.guestSharedObject.data[KEY];
+        if(r==null)return {version:1,sequence:0,pending:null,last:null};
+        need(r.version===1&&integer(r.sequence,0,LIMIT)&&r.hasOwnProperty("pending")&&r.hasOwnProperty("last"),"Invalid saved Raid practice; preserve it");
+        if(r.pending!==null){
+            var t:Object=r.pending.ticket;
+            need(t&&t.id===r.sequence&&t.missionID===LIMIT+t.id&&t.week===0&&integer(t.day,0,5)&&
+                integer(t.tier,0,5)&&t.mapKey is String&&t.mapKey.length>0&&t.mapKey.length<=128&&r.pending.version===1,
+                "Invalid saved Raid practice identity");
+        }
+        if(r.last!==null)need(integer(r.last.id,1,r.sequence)&&["win","abort","loss"].indexOf(r.last.outcome)>=0&&r.last.mapKey is String&&r.last.mapKey.length<=128,"Invalid Raid practice history");
+        return r;
+    }
+    // All writes are to one independent root key; the raw campaign stays idle.
+    // No calls to native saveGuestData (which would serialize story 2).
+    private static function commit(dm:Object,next:Object):void {
+        need(rawIdle(dm),"Existing campaign save must be preserved");
+        var root:Object=dm.guestSharedObject.data,old:*=root[KEY],had:Boolean=root.hasOwnProperty(KEY);
+        root[KEY]=next;
+        try {need(dm.guestSharedObject.flush()==="flushed","Raid checkpoint not saved");}
+        catch(e:Error){
+            if(had)root[KEY]=old;else delete root[KEY];
+            try{dm.guestSharedObject.flush();}catch(rollback:Error){}
+            throw e;
+        }
+    }
+    private static function preserve(dm:Object):Object {
+        var copy:Object={profile:{},raid:{},slot:dm.myProfile.currentMissionSlot,mode:dm.myProfile.currentMissionMode,refuel:dm.lastBattleCreditAddon};
+        for each(var k:String in FIELDS)copy.profile[k]=dm.myProfile[k];
+        for each(k in RAID)copy.raid[k]=dm.raidData[k];
+        return copy;
+    }
+    private static function unbind():void {
+        if(owner&&baseline){
+            var p:Object=owner.myProfile;
+            for each(var k:String in FIELDS)p[k]=baseline.profile[k];
+            p.setCurrentMissionSlot(baseline.slot);p.setCurrentMissionMode(baseline.mode);
+            owner.lastBattleCreditAddon=baseline.refuel;
+            for each(k in RAID)owner.raidData[k]=baseline.raid[k];
+        }
+        owner=null;plan=null;ticket=null;baseline=null;
+    }
+    private static function bind(dm:Object,pn:Object,t:Object,m:Object,extra:Object=null):void {
+        baseline=preserve(dm);owner=dm;plan=pn;ticket=t;
+        var p:Object=dm.myProfile,rd:Object=dm.raidData;
+        rd.day=t.day+1;rd.currentLevel=pn.tier;rd.attemptedLevel=-1;rd.currentLevelHighestScore=0;
+        rd.missionStatus="c";rd.themeID=pn.theme;rd.layout=pn.layout;rd.mechsPerPlayer=pn.team;rd.lastRaidReward=null;
+        need(rd.isRaidInProgress(),"Native Raid not available");
+        p.updateMissionData(m);p.currentStoryID=2;p.setCurrentMissionSlot(-1);p.setCurrentMissionMode(m.mode);
+        p.mission_startingPosition=pn.start;p.missionCurrentMechID=extra?extra.activeMech:1;
+        p.mission_colorID=m.colorID;p.mission_damagedEnemies=extra?extra.damaged:[];
+        p.mission_startPositions=extra?extra.startPositions:[];p.mission_computerItems={};
+    }
+    // Called only at the explicit captured-map practice entry, after screen,
+    // guest and local-Arena guards. No active calendar week is fabricated.
+    public static function begin(dm:Object,capture:Object,statsCtor:Class,missionCtor:Class):Object {
+        need(!owner&&idle(dm),"Finish the current mission first");
+        var pn:Object=LocalRaidMapPlan.build(capture),r:Object=record(dm);
+        need(r.pending===null&&r.sequence<LIMIT&&integer(capture.raidDay,1,6),"Resume saved Raid practice first");
+        var id:int=r.sequence+1,t:Object={id:id,week:0,day:capture.raidDay-1,tier:pn.tier,mapKey:pn.key,missionID:LIMIT+id};
+        var m:Object=LocalRaidNativeDraft.mission(dm,pn,t.missionID,int(pn.tier/2),statsCtor,missionCtor);
+        try {
+            bind(dm,pn,t,m);
+            var snap:Object=LocalRaidResumeDraft.snapshot(dm,pn,t);
+            commit(dm,{version:1,sequence:id,pending:snap,last:r.last});
+            return t;
+        }catch(e:Error){unbind();throw e;}
+        return null;
+    }
+    // Explicit re-entry only, never raw native campaign load or auto-scoring.
+    public static function resume(dm:Object,capture:Object,statsCtor:Class,missionCtor:Class):Boolean {
+        need(!owner&&idle(dm),"Finish the current mission first");
+        var pn:Object=LocalRaidMapPlan.build(capture),r:Object=record(dm);
+        if(r.pending===null)return false;
+        var t:Object=r.pending.ticket;
+        need(t.day===capture.raidDay-1,"Different captured Raid day");
+        var restored:Object=LocalRaidResumeDraft.restore(dm,pn,t,r.pending,statsCtor,missionCtor);
+        try{bind(dm,pn,t,restored.mission,restored);return true;}catch(e:Error){unbind();throw e;}
+        return false;
+    }
+    public static function owns(dm:Object):Boolean {
+        return owner===dm&&guest(dm)&&ticket!=null&&plan!=null&&dm.myProfile.missionID===ticket.missionID&&
+            dm.myProfile.currentStoryID===2&&dm.myProfile.mission_layout===plan.layout&&dm.raidData.isRaidInProgress();
+    }
+    // Prefix of native saveGuestData, not after the native raw profile rewrite.
+    // Only the two exact map call sites with committed progress + HP are
+    // allowed to propose a checkpoint. "addProgress" runs before HP update.
+    // A fail-closed guard also prevents mis-saving a broken owned session.
+    public static function beforeNativeSave(dm:Object,caller:String):Boolean {
+        if(owner!==dm||!guest(dm))return false;
+        if(!owns(dm)||!rawIdle(dm))return true;
+        if(caller!=="missionBaseMap battleEnded"&&caller!=="missionBaseMap destroyMapObject")return true;
+        // destroyMapObject can run inside handleBattleEnded BEFORE battleEnded
+        // copies the typed survivor HP/ammo rows. Do not commit partial progress.
+        if(caller==="missionBaseMap destroyMapObject"&&dm.mission_battleEnded_mechsStats){
+            var ended:Array=dm.mission_battleEnded_mechsStats,live:Array=dm.myProfile.mission_mechStats;
+            if(ended.length!=live.length)return true;
+            for(var i:int=0;i<ended.length;i++)if(ended[i].hp!=live[i].hp||ended[i].bullets!=live[i].bullets||ended[i].rockets!=live[i].rockets)return true;
+        }
+        try {
+            var r:Object=record(dm);
+            need(r.pending&&matches(r.pending.ticket,ticket),"Foreign Raid checkpoint");
+            var s:Object=LocalRaidResumeDraft.snapshot(dm,plan,ticket);
+            commit(dm,{version:1,sequence:r.sequence,pending:s,last:r.last});
+        }catch(e:Error){trace("Raid stable map checkpoint held: "+e.message);}
+        return true;
+    }
+    // A complete scratch inventory is inserted at the existing per-slot
+    // generator hook. It is never allowed to fall through to tutorial pools
+    // when an owned native map's identity fails validation.
+    public static function opponent(dm:Object,id:Number,slot:int):Boolean {
+        if(owner!==dm)return false;
+        need(owns(dm)&&id==dm.LOCAL_OPPONENT_ID&&slot>=1&&slot<=plan.team,"Unexpected Raid opponent route");
+        var position:int=(dm.mission_battleRow-1)*plan.columns+dm.mission_battleColumn;
+        var draft:Object=LocalRaidNativeDraft.inventoryForActiveEncounter(dm,plan,ticket,position,dm.battleSubType);
+        dm["playerData"+id+"Inventory"]=draft.inventory;dm["player"+id+"playerItemIDCounter"]=draft.nextID;
+        dm.computerDifficultyMultiplier=draft.multiplier;
+        return true;
+    }
+    // Terminal preflight is deliberately independent of current clock. No
+    // claim, prize or score is produced, EVEN for a proved full map victory.
+    // Native UI may call this only before clearing mission data or switching.
+    public static function finish(dm:Object,outcome:String,nativeTotal:int=0,nativeRemaining:int=0):Boolean {
+        if(!owns(dm)||!rawIdle(dm)||["win","abort","loss"].indexOf(outcome)<0)return false;
+        if(outcome==="win"&&!LocalRaidMapPlan.proof(plan,ticket,dm.myProfile,nativeTotal,nativeRemaining))return false;
+        var r:Object=record(dm);
+        if(!r.pending||!matches(r.pending.ticket,ticket))return false;
+        commit(dm,{version:1,sequence:r.sequence,pending:null,last:{id:ticket.id,mapKey:plan.key,outcome:outcome}});
+        unbind();return true;
+    }
+}
+}

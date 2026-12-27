@@ -23,8 +23,9 @@ public class LocalRaidResumeDraft {
         return dm&&dm.myProfile&&dm.guestSharedObject&&dm.myPlayerData&&
             dm.player1PlayerID==dm.LOCAL_PLAYER_ID&&(dm.gameType==1||dm.gameType==2);
     }
-    // Equipment identity and native stats-bearing item/Power/weight for every
-    // selected mech, but not unrelated inventory. Canonical item-ID order.
+    // Native loadSharedObjectGuestData rebuilds sequential player-item IDs.
+    // Match canonical equipped slots and stats-bearing item/power/color/weight,
+    // not volatile instance IDs. Duplicate instance IDs still fail closed.
     public static function equipment(dm:Object,team:int):String {
         need(guest(dm)&&integral(team,1,3),"Invalid Raid equipment scope");
         var rows:Array=[],seen:Object={},slots:Object={};
@@ -37,11 +38,15 @@ public class LocalRaidResumeDraft {
             var key:String=pi.equipped+":"+pi.equipmentType+":"+pi.equipmentID;
             need(!slots[key],"Duplicate Raid equipment slot");
             slots[key]=true;seen[pi.playerItemID]=true;
-            rows.push([pi.playerItemID,pi.itemID,pi.equipped,pi.equipmentType,pi.equipmentID,pi.colorID,pi.power,pi.weight]);
+            rows.push([pi.equipped,pi.equipmentType,pi.equipmentID,pi.itemID,pi.colorID,pi.power,pi.weight]);
         }
         need(rows.length>0&&rows.length<=team*26,"Incomplete Raid equipment");
         for(var slot:int=1;slot<=team;slot++)need(slots[slot+":torso:0"]&&slots[slot+":leg:0"],"Incomplete Raid body");
-        rows.sort(function(a:Array,b:Array):Number{return a[0]-b[0];});
+        rows.sort(function(a:Array,b:Array):Number{
+            if(a[0]!=b[0])return a[0]-b[0];
+            if(a[1]!=b[1])return a[1]<b[1]?-1:1;
+            return a[2]-b[2];
+        });
         return JSON.stringify(rows);
     }
     private static function cells(a:*,plan:Object,hostile:Boolean):Array {
