@@ -37,7 +37,7 @@ function fixture(plan){
  d.myProfile={missionID:t.missionID,currentStoryID:2,mission_layout:plan.layout,mission_rows:plan.rows,
   mission_columns:plan.columns,mission_themeID:plan.theme,mission_startingPosition:plan.start,mission_playerPosition:cleared,
   mission_mechStats:rows,missionCurrentMechID:plan.team,mission_mode:Math.trunc(plan.tier/2),mission_difficulty:Math.trunc(plan.tier/2)+1,
-  mission_colorID:1,mission_flag:"",mission_gold:150,mission_xp:0,mission_upgrades:[],mission_loot:[],
+  mission_colorID:301+Math.trunc(plan.tier/2),mission_flag:"",mission_gold:150,mission_xp:0,mission_upgrades:[],mission_loot:[],
   mission_progress:[cleared],mission_damagedEnemies:[damaged],mission_startPositions:starts};
  return [d,t];
 }
@@ -50,11 +50,13 @@ for(const c of captures){
  assert.strictEqual(restored.activeMech,plan.team);assert.strictEqual(restored.mission.playerPosition,d.myProfile.mission_playerPosition);
  assert.strictEqual(restored.mission.mechsStats.length,plan.team);assert(restored.mission.mechsStats[0] instanceof Stats);
  assert.strictEqual(JSON.stringify(restored.mission.mechsStats),JSON.stringify(d.myProfile.mission_mechStats));
+ assert.strictEqual(restored.mission.colorID,301+Math.trunc(plan.tier/2));
+ const legacy=clone(snap);legacy.color=1;assert(api.restore(fresh,plan,t,legacy,Stats,Mission));
  assert.strictEqual(JSON.stringify(restored.damaged),JSON.stringify(d.myProfile.mission_damagedEnemies));
  assert.strictEqual(JSON.stringify(restored.startPositions),JSON.stringify(d.myProfile.mission_startPositions));
  for(const mutate of [s=>s.ticket.id++,s=>s.raidID++,s=>s.position=0,s=>s.position=plan.start-1,s=>s.progress.push(s.progress[0]),s=>s.progress.push(plan.start),
   s=>s.damaged.push(plan.start),s=>s.stats[0].hp=s.stats[0].hpMax+1,s=>s.stats[plan.team-1].hp=0,
-  s=>s.startPairs.push([...s.startPairs[0]]),s=>s.startPairs[0][1]=100,s=>s.difficulty=9]){
+  s=>s.startPairs.push([...s.startPairs[0]]),s=>s.startPairs[0][1]=100,s=>s.difficulty=9,s=>s.color=309]){
    const bad=clone(snap);mutate(bad);assert.throws(()=>api.restore(fresh,plan,t,bad,Stats,Mission));
  }
  for(const mutate of [x=>x.myProfile.missionID=123,x=>x.guestSharedObject.data.profile.mission_layout="stale",
@@ -62,7 +64,7 @@ for(const c of captures){
    const bad={...fresh,myProfile:clone(fresh.myProfile),myPlayerData:clone(fresh.myPlayerData),guestSharedObject:clone(fresh.guestSharedObject)};
    mutate(bad);assert.throws(()=>api.restore(bad,plan,t,snap,Stats,Mission));
  }
- for(const mutate of [x=>x.myProfile.mission_upgrades=[3],x=>x.myProfile.mission_loot=[3],x=>x.myProfile.mission_progress.push(plan.start),
+ for(const mutate of [x=>x.myProfile.mission_colorID=255,x=>x.myProfile.mission_upgrades=[3],x=>x.myProfile.mission_loot=[3],x=>x.myProfile.mission_progress.push(plan.start),
   x=>x.myProfile.mission_damagedEnemies=[plan.start],x=>x.myProfile.missionID++,x=>x.guestSharedObject.data.profile.missionID=123,x=>x.raidData.currentLevel++]){
    const [bad,tt]=fixture(plan);mutate(bad);assert.throws(()=>api.snapshot(bad,plan,tt));
  }

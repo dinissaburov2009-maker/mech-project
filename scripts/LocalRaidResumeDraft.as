@@ -15,6 +15,10 @@ public class LocalRaidResumeDraft {
         return t&&plan&&t.mapKey===plan.key&&t.tier===plan.tier&&integral(t.id,1,MAX)&&
             integral(t.week,0,MAX)&&integral(t.day,0,5)&&integral(t.missionID,1,MAX);
     }
+    // Native BMRaidData.getEnemiesColor chooses 301/302/303 by
+    // two tiers per band. Earlier LAB checkpoints stored constructor default
+    // 1 before native map refresh; retain only that explicit compatible value.
+    private static function mapColor(v:*,plan:Object):Boolean {return v===1||v===301+int(plan.tier/2);}
     private static function sameTicket(a:Object,b:Object):Boolean {
         return a&&b&&a.id===b.id&&a.week===b.week&&a.day===b.day&&a.tier===b.tier&&
             a.mapKey===b.mapKey&&a.missionID===b.missionID;
@@ -117,14 +121,15 @@ public class LocalRaidResumeDraft {
             dm.raidData.layout===plan.layout&&dm.raidData.themeID===plan.theme,"Raw campaign or Raid status mismatch");
         need(p.missionID===t.missionID&&p.currentStoryID===2&&p.mission_layout===plan.layout&&
             p.mission_rows===plan.rows&&p.mission_columns===plan.columns&&p.mission_themeID===plan.theme&&
-            p.mission_startingPosition===plan.start&&integral(p.mission_playerPosition,1,plan.rows*plan.columns)&&
-            p.mission_mechStats is Array&&p.mission_mechStats.length===plan.team&&integral(p.missionCurrentMechID,1,plan.team)&&
-            integral(p.mission_colorID,0,255)&&p.mission_flag is String&&p.mission_flag.length<=32&&
-            integral(p.mission_difficulty,1,3)&&integral(p.mission_mode,0,2)&&
-            p.mission_mode==int(plan.tier/2)&&p.mission_difficulty==p.mission_mode+1&&
-            integral(p.mission_gold,0,MAX)&&integral(p.mission_xp,0,MAX)&&
-            p.mission_upgrades is Array&&p.mission_upgrades.length==0&&p.mission_loot is Array&&p.mission_loot.length==0,
-            "Unsupported or foreign Raid map checkpoint");
+            p.mission_startingPosition===plan.start,"Foreign Raid map identity");
+        need(integral(p.mission_playerPosition,1,plan.rows*plan.columns)&&p.mission_mechStats is Array&&
+            p.mission_mechStats.length===plan.team&&integral(p.missionCurrentMechID,1,plan.team),"Invalid Raid position or mech selection");
+        need(mapColor(p.mission_colorID,plan),"Unexpected Raid map color "+p.mission_colorID);
+        need(p.mission_flag is String&&p.mission_flag.length<=32&&integral(p.mission_difficulty,1,3)&&integral(p.mission_mode,0,2)&&
+            p.mission_mode==int(plan.tier/2)&&p.mission_difficulty==p.mission_mode+1,"Unexpected Raid map flag/difficulty");
+        need(integral(p.mission_gold,0,MAX)&&integral(p.mission_xp,0,MAX),"Invalid Raid provisional spoils");
+        need(p.mission_upgrades is Array&&p.mission_upgrades.length==0&&p.mission_loot is Array&&p.mission_loot.length==0,
+            "Unsupported Raid pickups/loot checkpoint");
         var progress:Array=cells(p.mission_progress,plan,false),damaged:Array=cells(p.mission_damagedEnemies,plan,true);
         need(walkable(plan,p.mission_playerPosition,progress),"Blocked Raid position");
         var rows:Array=[],live:int=0;
@@ -147,7 +152,7 @@ public class LocalRaidResumeDraft {
         need(p.missionID==0&&!p.mission_layout&&raw&&raw.missionID==0&&!raw.mission_layout,
             "Existing native campaign must not be overwritten");
         need(integral(s.position,1,plan.rows*plan.columns)&&integral(s.activeMech,1,plan.team)&&
-            integral(s.mode,0,2)&&s.mode==int(plan.tier/2)&&s.difficulty==s.mode+1&&integral(s.color,0,255)&&s.flag is String&&s.flag.length<=32&&
+            integral(s.mode,0,2)&&s.mode==int(plan.tier/2)&&s.difficulty==s.mode+1&&mapColor(s.color,plan)&&s.flag is String&&s.flag.length<=32&&
             integral(s.gold,0,MAX)&&integral(s.xp,0,MAX)&&s.stats is Array&&s.stats.length===plan.team,
             "Malformed Raid checkpoint");
         var progress:Array=cells(s.progress,plan,false),damaged:Array=cells(s.damaged,plan,true),rows:Array=[];

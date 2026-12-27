@@ -43,6 +43,8 @@ public class LocalRaidNativeDraft {
         m.missionID=missionID;m.rows=plan.rows;m.columns=plan.columns;m.layout=plan.layout;
         m.startingPosition=plan.start;m.playerPosition=plan.start;m.themeID=plan.theme;
         m.mode=mode;m.difficulty=mode+1;m.raidMechsPerPlayer=plan.team;
+        // BMRaidData.getEnemiesColor: normal301, hard302, insane303.
+        m.colorID=301+mode;
         m.mechsStats=rows;m.progress=[];m.loot=[];m.upgrades=[];m.gold=0;m.xp=0;
         // Caller still must snapshot original story/slot/mode and transient
         // fields, bind missionID to durable attempt and commit exactly once.
