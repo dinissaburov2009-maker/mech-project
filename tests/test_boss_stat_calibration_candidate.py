@@ -110,19 +110,20 @@ if len(sys.argv)>1:
         names,classes,bodies=game.parse(abc)
         if 'OfflineBosses' not in classes:continue
         methods=static_methods(abc,names)['OfflineBosses']
-        for name in ('boss','calibratedPower','fixedSolo'):
+        for name in ('boss','calibratedPower','fixedSolo','fixedTeam'):
             assert name in methods and methods[name][1] in bodies
         # Release compiler removes trace(); check the actual scope keys and
         # invocation in the static boss method instead.
         import re
         strings=game.string_ids(abc)
-        assert {k for k in strings if re.fullmatch(r'[013]:[0-9]+:[012]:[A-Z ]+',k)}==set(cases)|set(boss.solo_fixed_stat_table())
+        assert {k for k in strings if re.fullmatch(r'[013]:[0-9]+:[012]:[A-Z ]+',k)}==set(cases)|set(boss.solo_fixed_stat_table())|set(boss.team_fixed_stat_table())
         r=game.Reader(abc,bodies[methods['boss'][1]][0])
         n=r.many(5)[-1];code=abc[r.p:r.p+n]
         ci=methods['calibratedPower'][0]
         assert any(bytes([op])+game.enc(ci)+b'\x05' in code for op in (0x46,0x4c))
-        fi=methods['fixedSolo'][0]
-        assert any(bytes([op])+game.enc(fi)+b'\x06' in code for op in (0x46,0x4c,0x4f))
+        for fn in ('fixedSolo','fixedTeam'):
+            fi=methods[fn][0]
+            assert any(bytes([op])+game.enc(fi)+b'\x06' in code for op in (0x46,0x4c,0x4f))
 
         compiled=True
     assert compiled, 'Candidate OfflineBosses class not in compiled SWF'

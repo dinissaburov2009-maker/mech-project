@@ -87,6 +87,50 @@ def solo_fixed_stat_table():
     return published
 
 
+def team_fixed_stat_table():
+    """Boss groups: two identical observed guide HUDs per named boss.
+    Third member is copied from identical template by existing local team code.
+    Only mode-evidenced 2024 Insane and 2025 first-clear Normal values are
+    direct; Hard derives from captured multiplier and Insane base capacities.
+    """
+    def read(name):
+        with (Path('data')/name).open(newline='') as f:
+            return list(csv.DictReader(f))
+    econ={(r['story'],r['chapter'],r['mission'],r['mode']):r
+          for r in read('campaign_core_balance_review.csv') if r['boss']=='1'}
+    insane=[r for r in read('original_21_bosses_insane_hud.csv') if r['story'] in ('1','3')]
+    normal=[r for r in read('original_2025_2020_additional_boss_hud.csv')
+            if r['story']=='1' and r['difficulty']=='Normal_first_clear']
+    assert len(insane)==14 and len(normal)==2
+    guides=read('original_2v2_video_hud.csv')+read('original_3v3_video_hud.csv')
+    statkeys=('max_hp','max_energy','max_heat','physical_resistance','heat_resistance','energy_resistance')
+    out={}
+    def add(r,mode,kind,target=None):
+        e=econ[r['story'],r['chapter'],r['mission'],('Normal','Hard','Insane')[mode]]
+        scale=Decimal(e['difficulty_multiplier'])
+        actual=[int(r[k]) for k in statkeys[:3]] if target is None else target
+        def rounded(n):return int((Decimal(n)*scale).quantize(Decimal(1),rounding=ROUND_HALF_UP))
+        base=[min(range(max(1,int(Decimal(v)/scale)-2),int(Decimal(v)/scale)+4),
+                  key=lambda n:(abs(rounded(n)-v),n)) for v in actual]
+        applied=[rounded(n) for n in base]
+        assert max(abs(a-b) for a,b in zip(applied,actual))<=1
+        shields=[int(r[k]) for k in statkeys[3:]]
+        key=f"{r['story']}:{e['location']}:{mode}:{r['display_name']}"
+        out[key]=[int(e['enemy_rating']),float(scale),*base,*shields,kind,actual,applied]
+        return out[key]
+    for r in insane:
+        pair=[g for g in guides if g['story']==r['story'] and g['chapter']==r['chapter']
+              and g['mission']==r['mission'] and g['display_name']==r['display_name']]
+        assert len(pair)==2 and {g['panel'] for g in pair}=={'1','2'}
+        assert all(pair[0][k]==pair[1][k] for k in statkeys)
+        vals=add(r,2,'observed_insane')
+        inferred=[int((Decimal(n)*Decimal('1.5')).quantize(Decimal(1),rounding=ROUND_HALF_UP)) for n in vals[2:5]]
+        add(r,1,'inferred_from_insane',inferred)
+    for r in normal:add(r,0,'observed_first_clear')
+    assert len(out)==30
+    return out
+
+
 def data():
     active,mapping,_=catalog()
     raw={x['itemID']:x for x in decode(zlib.decompress(SOURCE.read_bytes()))}
@@ -129,6 +173,7 @@ public class OfflineBosses {
     private static const CAPTURE:String="""+json.dumps(json.dumps(bosses,separators=(',',':')))+""";
     private static var bosses:Object;
     private static const SOLO_FIXED:Object="""+json.dumps(solo_fixed_stat_table(),separators=(',',':'))+""";
+    private static const TEAM_FIXED:Object="""+json.dumps(team_fixed_stat_table(),separators=(',',':'))+""";
     private static const FIELDS:Array="""+fields+""";
     private static const VERIFIED_POWER:Object="""+json.dumps(verified_power_table(),separators=(',',':'))+""";
     public static function install(db:Object):void {
@@ -194,6 +239,33 @@ public class OfflineBosses {
             result.fixed_resist3=rule[7];
         } catch(e:Error) { trace("Local solo boss fixed stats fallback",e.message); }
     }
+    // The full reference guide independently shows two identical named
+    // boss panels per team mission; the local native boss template already
+    // copies slot 1 to remaining slots. Unlike ordinary encounters, these
+    // guarded boss groups may share fixed capacities without changing gear.
+    private static function fixedTeam(dm:Object,result:Object,story:int,location:int,name:String,mode:int):void {
+        try {
+            if((story!=1 && story!=3) || !dm || dm.player1PlayerID!=dm.LOCAL_PLAYER_ID ||
+               dm.guestSharedObject==null || dm.myProfile==null || dm.raidData==null ||
+               dm.raidData.isRaidInProgress() || dm.battleType!="mission" ||
+               dm.battleSubType!="boss" || dm.battleMechsPerPlayer!=(story==1?2:3) ||
+               dm.computerMechStructures!=null || dm.myProfile.currentStoryID!=story ||
+               dm.myProfile.currentMissionSlot!=location || dm.myProfile.currentMissionMode!=mode)return;
+            var loc:Object=dm.singlePlayerM.getSpecificMissionDB(story,location);
+            if(!loc || loc.campaignID!=location || loc.bossID!=name)return;
+            var rule:Array=TEAM_FIXED[story+":"+location+":"+mode+":"+name];
+            if(!rule || MechAdmin.campaignValue(6,story,location,mode)!=rule[0] ||
+               MechAdmin.campaignValue(7,story,location,mode)!=rule[1])return;
+            if(!isNaN(dm.computerDifficultyMultiplier) && dm.computerDifficultyMultiplier!=rule[1])return;
+            if(mode==0 && dm.singlePlayerM.didCompleteSlot(story,location,mode))return;
+            result.fixed_hp=rule[2];
+            result.fixed_energyBase=rule[3];
+            result.fixed_heatBase=rule[4];
+            result.fixed_resist1=rule[5];
+            result.fixed_resist2=rule[6];
+            result.fixed_resist3=rule[7];
+        } catch(e:Error) { trace("Local team boss fixed stats fallback",e.message); }
+    }
     // Use real captured roles and the original chain-by-power selector. When data
     // is absent, return null to the original offline fallback (never invent stats).
     public static function boss(story:int,location:int,name:String,mode:int):Object {
@@ -219,6 +291,7 @@ public class OfflineBosses {
                 result[field]=selected;
             }
             fixedSolo(dm,result,story,location,String(row.name),mode);
+            fixedTeam(dm,result,story,location,String(row.name),mode);
             return result;
         } catch(e:Error) { trace("Local boss fallback",e.message); }
         return null;

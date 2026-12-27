@@ -21,7 +21,7 @@ for m,expected in enumerate(([683,125,150],[1707,312,375],[2276,416,500])):
     assert r[2:5]==[1138,208,250] and r[9]==r[10]==expected
 s=boss.generate()
 assert ('private static const SOLO_FIXED:Object='+json.dumps(table,separators=(',',':'))+';') in s
-fn=s.split('private static function fixedSolo(',1)[1].split('// Use real captured roles')[0]
+fn=s.split('private static function fixedSolo(',1)[1].split('private static function fixedTeam(')[0]
 for guard in ('story!=0','player1PlayerID!=dm.LOCAL_PLAYER_ID','guestSharedObject==null','isRaidInProgress()','battleType!="mission"','battleSubType!="boss"','battleMechsPerPlayer!=1','computerMechStructures!=null','currentMissionSlot!=location','currentMissionMode!=mode','loc.bossID!=name','computerDifficultyMultiplier!=rule[1]','mode==0 && dm.singlePlayerM.didCompleteSlot'):
     assert guard in fn,guard
 for i,field in enumerate(('fixed_hp','fixed_energyBase','fixed_heatBase','fixed_resist1','fixed_resist2','fixed_resist3'),2):
