@@ -1,0 +1,8 @@
+story,chapter,path,mission,source,source_seconds,difficulty,display_name,max_hp,max_energy,max_heat,energy_resistance,heat_resistance,physical_resistance,mode_evidence
+0,5,main,8,HZSWPf1TDYI,353,Normal_first_clear,SABERTOOTH,317,102,85,5,7,7,achievement_at_480
+0,6,main,11,HZSWPf1TDYI,563,Normal_first_clear,SENIOR QUADS,570,149,103,7,7,5,achievement_on_retry_at_605
+0,7,main,8,HZSWPf1TDYI,922,Normal_first_clear,BIGBOY,683,125,150,7,5,7,achievement_at_960
+1,2,main,7,CLaEOz4bOp8,640,Normal_first_clear,MEGA BREAKER,722,154,117,5,7,7,achievement_at_687
+1,3,main,7,CLaEOz4bOp8,758,Normal_first_clear,META BLASTER,636,126,119,7,7,5,selection_at_755
+0,7,main,8,CLaEOz4bOp8,820,Hard,BIGBOY,1707,312,375,7,5,7,achievement_at_900_solo_name_and_stats
+1,7,main,8,lC4cuHAgXtM,370,Hard_2020,MADBOY,2220,425,540,22,16,61,selection_at_40
