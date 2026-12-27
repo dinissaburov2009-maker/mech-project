@@ -14,3 +14,9 @@ The current owner APK is v110. Its actual RAID is an isolated regular 1v1 ghost;
 6. No exact capture for remaining four tiers, no authoritative score formula or weekly reward distribution. Need sanitized original #468 and ideally more original snapshots or videos to implement/verify. No invented full-map stages presented as original.
 
 Tests added are runnable without Android; actual emulator gate for new preview currently underway. Do not activate ledger or map plan just because tests passed.
+
+## Later evidence handoff (same night)
+
+Dot 67 pinned sanitized #468 at `06195233ab87b7b8a719a8661fc6e7729293c424`. Exact metadata imported without modification, SHA blob `ec94cd7b5d5c70aa4ed5cd5cfcd1b6377ffcf05f`; independent mapping review `e27defdb70774d2108048242745b514a1eba3a97`. New independent `raid468_reference.py` cross-checks both hashes, all mapped item IDs, colors and original slots against v110 installed catalog. Contrary to the earlier tentative note, existing v110 `offline_bosses.data()[1]` includes the exact perk 1159, not missing.
+
+#468 original day 1/2 capture, Tier1, 1v1; 5×5 theme1 start23, three hostile cells (boss1, mech15, jeep18). Captured first-clear preview 3,000G +2T only, no XP/items/boxes. Actual tests of the exact source's map plan now cover both captures, including cross-capture mismatch, full vs partial progress, and one-/two-mech inventory tuples. Both are different original raid IDs; they must never be treated as one authentic reconstructed raid week. Four tiers and hidden score/weekly prize data remain missing. This is a more complete exact data basis for native Tier1 map integration, not yet a playable full map.

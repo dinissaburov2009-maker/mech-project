@@ -45,4 +45,19 @@ for(const mutate of [
 ]){
  const c=json(capture);mutate(c);assert.throws(()=>api.build(c));
 }
-console.log("PASS exact capture 467: 5 unique hostile cells, 2v2 enemy roster and native inventory slot plan; rejects partial/foreign map proof. No native activation.");
+const c468=JSON.parse(cp.execFileSync("python",["scripts/raid468_reference.py"],{cwd:root,encoding:"utf8"}));
+const p468=api.build(c468);
+assert.deepStrictEqual(json(p468.required),[1,15,18]);
+assert.strictEqual(p468.team,1);assert.strictEqual(p468.tier,0);
+assert.strictEqual(p468.rows,5);assert.strictEqual(p468.columns,5);assert.strictEqual(p468.start,23);
+for(const [pos,type] of [[1,"boss"],[15,"mech"],[18,"jeep"]]){
+ const e=api.encounter(p468,pos,type);
+ assert(e);assert.strictEqual(e.members.length,1);assert(api.inventoryRows(e).every(x=>x.mech===1));
+}
+assert(api.inventoryRows(api.encounter(p468,1,"boss")).some(x=>x.type==="perk"&&x.item===1159));
+assert.strictEqual(api.encounter(p468,18,"tank"),null);
+assert(!api.proof(p468,ticket,profile,5,0));
+const t468={mapKey:p468.key,tier:0,missionID:100002,id:2,week:21,day:0};
+const profile468={missionID:100002,currentStoryID:2,mission_layout:p468.layout,mission_rows:5,mission_columns:5,mission_themeID:1,mission_startingPosition:23,mission_progress:[1,15,18]};
+assert(api.proof(p468,t468,profile468,3,0));assert(!api.proof(p468,t468,{...profile468,mission_progress:[1,15]},3,0));
+console.log("PASS exact captures 467/468: 5+3 unique hostile cells, 2v2/1v1 enemy rosters and native inventory slot plan; rejects partial/foreign map proof. No native activation.");
