@@ -163,6 +163,8 @@ python3 tests/test_arena_picker_input.py
 python3 tests/test_arena_picker_crash_trace.py out/patched.swf
 python3 tests/test_arena_surrender_deferred.py out/patched.swf
 python3 tests/test_fuel_skills.py out/patched.swf
+python3 tests/test_level_refuel.py out/patched.swf
+python3 tests/test_level_rewards.py out/patched.swf
 python3 tests/test_divine_drone_color.py out/patched.swf
 python3 tests/test_native_mobile_input_lifecycle.py out/patched.swf
 python3 tests/test_admin_build_library.py out/patched.swf

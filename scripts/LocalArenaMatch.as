@@ -904,6 +904,7 @@ public class LocalArenaMatch {
         // Fuel stays outside the transient combat snapshot: timer earnings
         // during the fight remain intact. Only settlement rollback restores it.
         var priorFuel:int=int(p.battleCredits),priorFuelStamp:Number=dm.lastBattleCreditAddon;
+        var priorLevels:*=root.mechLevelRewards;
         rankBefore=uint(snapshot.progress);
         var packages:Array=p.freePackages.concat(), priorProgress:Number=p.ladderProgress, priorLast:Number=p.lastLadderProgress;
         try {
@@ -931,6 +932,7 @@ public class LocalArenaMatch {
                 p.totalXPGained=Math.min(2147483647,Number(p.totalXPGained)+xpAward);
                 if(xpAward>0){
                     LocalCampaignLoot.refillForEarnedXP(dm,Number(before.XP),int(before.level));
+                    LocalLevelRewards.stage(dm,Number(before.XP),int(before.level));
                     p.level=Math.max(p.level,dm.getLevelForXp(p.XP,p.level));
                 }
             }
@@ -964,9 +966,11 @@ public class LocalArenaMatch {
         settledResult=result;phase="settled";LocalArenaTurnClock.clear();LocalBattleRecovery.stop();detachExitInput();closeTransitionStarted=false;
         }catch(e:Error){
             root.mechLocalArena=state=snapshot;
+            if(priorLevels===undefined)delete root.mechLevelRewards;else root.mechLevelRewards=priorLevels;
             for(var key:String in before)p[key]=before[key];
             p.freePackages=packages;p.ladderProgress=priorProgress;p.lastLadderProgress=priorLast;
             p.battleCredits=priorFuel;dm.lastBattleCreditAddon=priorFuelStamp;
+            LocalLevelRewards.restore(dm);
             try{dm.battleCreditsManager.setBattleCredits(priorFuel);}catch(fuelUI:Error){}
             goldAward=xpAward=coinAward=mixAward=0;premiumPaid=false;
             try{LocalArenaEconomy.sync(dm);dm.saveGuestData("arena reward rollback");flush(dm);}catch(rollback:Error){}

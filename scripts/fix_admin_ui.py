@@ -253,6 +253,7 @@ src = once(src, '    private static const QUESTS:String', """    public static f
         if(!holder||!holder.parent)return false;
         return sm.isSpriteInCoordinates(xp?holder.mcTooltip_XP:holder.mcTooltip_level,holder.x,holder.y);
     }
+    public static function localLevelRewardClaim(row:Object):Boolean {return LocalLevelRewards.claim(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),row);}
     private static const QUESTS:String""")
 
 src = once(src, '    public static function consumeQuestReward(owner:Object,row:Object):Boolean {',
@@ -313,6 +314,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalCampaignTeam.as").write_text(team.replace("__CAMPAIGN_ELEMENT_TABLE__",json.dumps(observed,separators=(",",":"))).replace("__CAMPAIGN_LAYOUT_TABLE__",json.dumps(layout_table,separators=(",",":"))),encoding="utf-8")
     Path(work + "/admin/LocalBossMap.as").write_text(Path("scripts/LocalBossMap.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignLoot.as").write_text(Path("scripts/LocalCampaignLoot.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalLevelRewards.as").write_text(Path("scripts/LocalLevelRewards.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignRevive.as").write_text(Path("scripts/LocalCampaignRevive.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalGoldShop.as").write_text(Path("scripts/LocalGoldShop.as").read_text(encoding="utf-8"),encoding="utf-8")
     inventory_rules=json.loads(Path("data/local_inventory_expansion.json").read_text(encoding="utf-8"))
@@ -379,7 +381,7 @@ src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { Offlin
         if (op==120) { LocalInventoryExpansion.direct(menu); return; }
         if (op==121) { LocalInventoryExpansion.levelUp(menu,null); return; }
         if (op==74) { LocalCampaignTeam.save(menu); LocalInventoryExpansion.remember(menu); return; }
-        if (op==75) { LocalCampaignTeam.restore(menu); LocalMechShop.restore(menu); LocalInventoryExpansion.restore(menu); return; }
+        if (op==75) { LocalCampaignTeam.restore(menu); LocalMechShop.restore(menu); LocalInventoryExpansion.restore(menu); LocalLevelRewards.restore(menu); return; }
         if (op==76) { LocalCampaignTeam.completeOpponent(menu); return; }
         if (op==80) { LocalCampaignRevive.buy(menu); return; }
         if (op==81) { LocalCampaignRevive.arm(menu); return; }
@@ -427,7 +429,9 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     replace_method(start,end,header,code[:2]+dispatch(120,0)+b'\x47',rest)
     start,end,header,code,rest=method('BMLevelUpManager','applyLevelUpData')
     assert code.startswith(b'\xd0\x30') and code.endswith(b'\x47') and rest==b'\x00'
-    replace_method(start,end,header,code[:-1]+dispatch(121,0)+b'\x47',rest)
+    claim_name, = [i for i,v in names.items() if v[2]=='localLevelRewardClaim']
+    claim=b'\x60'+game.enc(cls)+b'\xd1\x46'+game.enc(claim_name)+b'\x01'+game.jump(1,0x12)+b'\x47'
+    replace_method(start,end,header,code[:2]+claim+code[2:-1]+dispatch(121,0)+b'\x47',rest)
     # Install before guest inventory deserialization, not on opening ADMIN.
     start,end,header,code,rest = method('BMDataManager','createItemsDataBaseLocally')
     field, = [i for i,v in names.items() if v[2]=='itemsDB_local']

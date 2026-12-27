@@ -80,5 +80,12 @@ baseline={
 }
 for (c,k),(header,digest) in baseline.items():
     got_header,code=body(c,k)
+    if (c,k)==('BMLevelUpManager','applyLevelUpData'):
+        # The new offline earned-level claim is a narrow guarded early
+        # return; native tutorial/online fuel grant body must remain exact.
+        claim_id,=[i for i,v in names.items() if v[2]=='localLevelRewardClaim']
+        guard=b'\x60'+enc(admin)+b'\xd1\x46'+enc(claim_id)+b'\x01'+g.jump(1,0x12)+b'\x47'
+        assert code.startswith(b'\xd0\x30'+guard)
+        code=code[:2]+code[2+len(guard):]
     assert got_header==header and hashlib.sha256(code).hexdigest()==digest,(c,k)
 print('Fuel skills: all 12x12 captured level combinations, native fuel timer/refill/entry call sites, fresh initialization and unaffected skill/levelup bytecode verified.')

@@ -138,8 +138,10 @@ public class LocalCampaignLoot {
         if(mark&&local(dm)&&reward&&dm.myProfile===mark.profile&&reward.xp>0){
             var p:Object=dm.myProfile;
             if(p.currentStoryID==mark.story&&p.currentMissionSlot==mark.slot&&p.missionID==mark.slot+1&&
-                p.getCurrentMissionProgress(mark.story)=="v"&&Number(p.XP)-Number(mark.xp)==Number(reward.xp))
+                p.getCurrentMissionProgress(mark.story)=="v"&&Number(p.XP)-Number(mark.xp)==Number(reward.xp)){
                 refillForEarnedXP(dm,Number(mark.xp),int(mark.level));
+                LocalLevelRewards.stage(dm,Number(mark.xp),int(mark.level));
+            }
         }
         if(!pending)return;
         var earned:Object=pending;pending=null;

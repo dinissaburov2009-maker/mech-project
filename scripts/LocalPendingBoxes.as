@@ -29,6 +29,12 @@ package {
                 if(id!=2&&id!=5||cards.length!=(id==5?5:1))return false;
             }else if(source=="timed") {
                 if(id!=1000&&id!=701||cards.length!=(id==701?2:1))return false;
+            }else if(source=="level-epic") {
+                if(id!=3||cards.length!=1||!OfflineCatalog.chapterRewardContains(int(cards[0]),false)||OfflineCatalog.chapterRewardContains(int(cards[0]),true))return false;
+            }else if(source=="level-premium") {
+                if(id!=2||cards.length!=1||!OfflineCatalog.chapterRewardContains(int(cards[0]),false))return false;
+            }else if(source=="level-milestone") {
+                if(id!=3||cards.length!=1||[11841,13301].indexOf(int(cards[0]))<0)return false;
             }else if(source=="daily") {
                 if(id!=1&&id!=2||cards.length!=1)return false;
             }else return false;
