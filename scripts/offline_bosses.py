@@ -7,6 +7,34 @@ from offline_catalog import catalog,decode,encode,SOURCE,native_ids
 FIELDS={'torso','leg','sideWeapon1','sideWeapon2','sideWeapon3','sideWeapon4','topWeapon1','topWeapon2',
         'drone','teleport','charge','harpoon','shield','perk',*(f'module{i}' for i in range(1,8))}
 
+# Evidence-scoped candidate: boss PR itself is unchanged in the captured
+# campaign table. The previous generator adds 2 before selecting item records.
+# Only remove that offset for these exact story/slot/name/mode/PR/scale rows.
+# The 2024 Insane HUD diagnostic matches all three stats for 13 rows; the
+# 2025 first-clear Normal HUD additionally corroborates two of those bosses.
+# Every other boss and mode retain the preceding +2 behavior.
+VERIFIED_POWER_CASES = (
+    (0,53,2,"SABERTOOTH",32,2.0),
+    (0,70,2,"SENIOR QUADS",43,2.0),
+    (1,18,2,"MEGA BREAKER",31,2.0),
+    (1,29,2,"META BLASTER",40,2.0),
+    (1,41,2,"ULTRA QUAKER",51,2.0),
+    (1,53,2,"HAVOC",65,2.0),
+    (3,6,2,"ROASTER",58,2.0),
+    (3,18,2,"DYNAMIC FUSE",68,2.0),
+    (3,29,2,"ELECTRO BURN",79,2.0),
+    (3,41,2,"MOLTEN BEAST",88,2.0),
+    (3,53,2,"PLATINUM BREAKER",100,2.0),
+    (3,70,2,"COMPLEX BATTALION",117,2.0),
+    (3,81,2,"HELL GATE",130,2.0),
+    (0,53,0,"SABERTOOTH",32,0.52),
+    (0,70,0,"SENIOR QUADS",43,0.62),
+)
+
+def verified_power_table():
+    return {f"{story}:{slot}:{mode}:{name}":[pr,scale]
+            for story,slot,mode,name,pr,scale in VERIFIED_POWER_CASES}
+
 def data():
     active,mapping,_=catalog()
     raw={x['itemID']:x for x in decode(zlib.decompress(SOURCE.read_bytes()))}
@@ -49,6 +77,7 @@ public class OfflineBosses {
     private static const CAPTURE:String="""+json.dumps(json.dumps(bosses,separators=(',',':')))+""";
     private static var bosses:Object;
     private static const FIELDS:Array="""+fields+""";
+    private static const VERIFIED_POWER:Object="""+json.dumps(verified_power_table(),separators=(',',':'))+""";
     public static function install(db:Object):void {
         var L:Class=getDefinitionByName("net.battleMechsMulti.data.ItemDBLoader") as Class;
         var loader:Object=new L(RECORDS);
@@ -64,6 +93,27 @@ public class OfflineBosses {
         if(!bosses) bosses=JSON.parse(CAPTURE);
         return bosses[name==null ? "RAMBOY" : name];
     }
+    // Leave all unmatched cases, missing state, and raid/online paths on
+    // the old selector. Normal evidence was recorded on first clear only;
+    // completed (including replay-in-progress) Normal slots are untouched.
+    private static function calibratedPower(dm:Object,story:int,location:int,name:String,mode:int):int {
+        var base:Number=MechAdmin.campaignValue(6,story,location,mode);
+        var fallback:int=base+2;
+        try {
+            var rule:Array=VERIFIED_POWER[story+":"+location+":"+mode+":"+name];
+            if(!rule || base!=rule[0] ||
+               MechAdmin.campaignValue(7,story,location,mode)!=rule[1])return fallback;
+            if(!dm || dm.player1PlayerID!=dm.LOCAL_PLAYER_ID || dm.guestSharedObject==null ||
+               dm.myProfile==null || dm.raidData==null || dm.raidData.isRaidInProgress())return fallback;
+            var loc:Object=dm.singlePlayerM.getSpecificMissionDB(story,location);
+            if(!loc || loc.campaignID!=location || loc.bossID!=name)return fallback;
+            if(mode==0 && dm.singlePlayerM.didCompleteSlot(story,location,mode))return fallback;
+            return int(base);
+        } catch(e:Error) {
+            trace("Local boss calibration fallback",e.message);
+        }
+        return fallback;
+    }
     // Use real captured roles and the original chain-by-power selector. When data
     // is absent, return null to the original offline fallback (never invent stats).
     public static function boss(story:int,location:int,name:String,mode:int):Object {
@@ -76,6 +126,7 @@ public class OfflineBosses {
             var result:Object=new C();
             result.setName(row.name);
             var power:int=MechAdmin.campaignValue(6,story,location,mode)+2;
+            var statPower:int=calibratedPower(dm,story,location,String(row.name),mode);
             for each(var field:String in FIELDS) {
                 // Absent optional slots are undefined. Some AIR variants
                 // coerce undefined to INT_MAX, not zero; test before casting.
@@ -83,7 +134,7 @@ public class OfflineBosses {
                 var id:Number=Number(row[field]);
                 if (!(id>0) || id>65535 || id!=Math.floor(id)) continue;
                 if(!dm.itemsDB[id]) throw new Error("Missing captured boss item "+id);
-                var selected:int=field=="perk" ? id : dm.singlePlayerM.getItemFromChainByPowerRating(id,power);
+                // The evidence models only body/legs/modules. Keep the prior\n                // chain power for weapons, drones, and specials (no damage proof).\n                var statSlot:Boolean=field=="torso" || field=="leg" || field.indexOf("module")==0;\n                var selected:int=field=="perk" ? id : dm.singlePlayerM.getItemFromChainByPowerRating(id,statSlot?statPower:power);
                 if(!dm.itemsDB[selected]) throw new Error("Missing selected boss item "+selected);
                 result[field]=selected;
             }
