@@ -1,7 +1,7 @@
 """Report original campaign location coverage without equating a visual reconstruction with exact server data."""
 import collections,csv,re,sys
 from pathlib import Path
-from campaign_map_observations import layouts
+from campaign_map_observations import layouts,paired_rows
 THEMES={'MAP_THEME_DESERT':1,'MAP_THEME_FOREST':2,'MAP_THEME_SEA':3,'MAP_THEME_SNOW':4,'MAP_THEME_LAVA':5,'MAP_THEME_WASTELAND':6,'MAP_THEME_TOWER':7}
 
 def coverage():
@@ -13,6 +13,7 @@ def coverage():
     assert len(locs)==76
     observed=layouts(); rows=[]
     map_rows={f"{r['story']}:{r['chapter']}:{r['path']}:{r['mission']}":r for r in csv.DictReader(Path('data/campaign_map_observations.csv').open())}
+    map_rows.update({f"{r['story']}:{r['chapter']}:{r['path']}:{r['mission']}":r for r in paired_rows()})
     rosters=collections.defaultdict(list)
     for r in csv.DictReader(Path('data/campaign_roster_observations.csv').open()):
         key=f"{r['story']}:{r['chapter']}:{r['path']}:{r['mission']}"

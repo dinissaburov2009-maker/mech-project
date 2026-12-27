@@ -8,7 +8,7 @@ import collections,csv,json,re,sys,zipfile
 from collections import Counter,deque
 from pathlib import Path
 sys.path.insert(0,str(Path('scripts').resolve()))
-from campaign_map_observations import layouts
+from campaign_map_observations import layouts,paired_rows
 from campaign_coverage import THEMES
 manager=Path('extracted/bmmClientCC/scripts/net/battleMechsMulti/managers/singlePlayer/BMSinglePlayerManager.as').read_text()
 data=Path('extracted/bmmClientCC/scripts/net/battleMechsMulti/managers/BMDataManager.as').read_text()
@@ -143,7 +143,7 @@ for story in (0,1,3):
    if origin=='roster_constrained_fallback' and number==7:assert c['M3']==3 and c['T3']==2 and c['J3']==2 and sum(n for k,n in c.items() if k.startswith('C'))==2
    if origin=='roster_constrained_fallback' and number==6:assert c['M2']==3
    if origin=='roster_constrained_fallback' and chapter==3:assert number==4 and c['TK']==6 and sum(n for k,n in c.items() if re.fullmatch(r'(?:[MTJ][123]|ME|TK|JP)',k))==6
-assert sum(tally.values())==684 and tally['observed']==139 and tally['inferred_team_map_fallback']>0
+assert sum(tally.values())==684 and tally['observed']==139+3*len(list(paired_rows())) and tally['inferred_team_map_fallback']>0
 shared_fallbacks=0
 for slot,chapter,path,number,diff,boss in slots:
  for mode in range(3):
@@ -151,8 +151,8 @@ for slot,chapter,path,number,diff,boss in slots:
   if a[0]==b[0]=='native_fallback':
    assert a[1]==b[1],(slot,mode,'unobserved team geometry differs')
    shared_fallbacks+=1
-assert shared_fallbacks==122
-print('122 unobserved 2v2/3v3 mode/location pairs now share a stable native fallback; not recovered original maps.')
+assert shared_fallbacks==122-3*len(list(paired_rows()))//2
+print(f'{shared_fallbacks} unobserved 2v2/3v3 mode/location pairs share a stable native fallback; not recovered original maps.')
 opp=Path('scripts/OfflineOpponents.as').read_text()
 assert 'if(tile>0)element=tile;' in opp
 assert 'else if(story==3&&element==0)element=LocalCampaignTeam.observedElement(1,mission);' in opp

@@ -3,8 +3,27 @@ import csv,re
 from collections import deque
 from pathlib import Path
 
+def paired_rows():
+    """Only add regular boards indexed in both visual sources, never replace an existing map."""
+    pairs={(r['chapter'],r['path'],r['mission']):r for r in
+           csv.DictReader(Path('data/original_team_video_map_pairs.csv').open())}
+    seen=set()
+    for r in csv.DictReader(Path('data/campaign_team_map_visual_candidates.csv').open()):
+        key=(r['chapter'],r['path'],r['mission'])
+        assert key not in seen;seen.add(key)
+        p=pairs[key]
+        assert p['prior_2v2_candidate']==p['prior_3v3_candidate']=='0'
+        assert p['visual_geometry']=='same_visible_object_and_group_positions'
+        assert r['confidence']=='visual_paired_grid'
+        for story,suffix in ((1,'2v2'),(3,'3v3')):
+            source,seconds=r['source_'+suffix],r['seconds_'+suffix]
+            assert source==p['source_'+suffix] and seconds==p['seconds_'+suffix]
+            assert source=={1:'NNuzNh0RHBg',3:'VeJ2p5u7zOc'}[story] and int(seconds)>0
+            yield {**r,'story':str(story),'source':source,'source_seconds':seconds,'mode':''}
+
 def layouts():
     rows=list(csv.DictReader(Path('data/campaign_map_observations.csv').open()))
+    rows.extend(paired_rows())
     source=Path('extracted/bmmClientCC/scripts/net/battleMechsMulti/managers/BMDataManager.as').read_text()
     codes=set(re.findall(r'missionMapObjectDB\["([A-Z0-9]+)"\]',source))
     result={}
@@ -28,16 +47,19 @@ def layouts():
             # symbols, not recovered server strings. Explicitly mode-scoped.
             assert (key,t) in {('1:2:main:7',1150),('3:2:main:7',3270),('1:5:main:8',1760),('1:6:main:11',2130),('1:1:main:6',1020),('3:1:main:6',2980),('1:7:main:8',2540),('3:7:main:8',5960),('0:7:main:8',830)} and mode=='2'
             assert r['confidence']==('visual_boss_grid' if key=='0:7:main:8' else 'visual_boss_grid_shared')
+        elif r['confidence']=='visual_paired_grid':
+            assert story in (1,3) and mode==''
         else:
             assert r['source']=={0:'sx6dsr4YaEE',1:'NNuzNh0RHBg',3:'VeJ2p5u7zOc'}[story] and t>0 and t%(5 if story==0 else 10)==0 and mode==''
         assert 1<=rs<=20 and 1<=cs<=20 and 1<=start<=rs*cs and r['confidence'].startswith('visual_')
-        coords=[];enemies=set();blocked=set()
+        coords=[];enemies=set();blocked=set();loot=set()
         for group in r['layout'].split('|'):
             code,*tiles=group.split('_'); assert code in codes and tiles
             positions=set(map(int,tiles));coords.extend(map(int,tiles))
             if re.fullmatch(r'(?:[MTJ][123]|B[123]|BS)',code):enemies.update(positions)
             if re.fullmatch(r'(?:B[123]|BS)',code):assert len(positions)==1 and r['confidence'] in ('visual_boss_grid_shared','visual_boss_grid')
             if re.fullmatch(r'X(?:X|\d+)',code):blocked.update(positions)
+            if re.fullmatch(r'L[123]',code):loot.update(positions)
         assert enemies and len(coords)==len(set(coords)) and start not in coords and all(1<=n<=rs*cs for n in coords)
         # Conservative four-neighbor reachability: destroyable structures
         # are traversable once cleared, native regular/invisible blocks are not.
@@ -50,6 +72,8 @@ def layouts():
                     q=yy*cs+xx+1
                     if q not in seen and q not in blocked:seen.add(q);todo.append(q)
         assert enemies<=seen, (key, 'unreachable mandatory enemies', enemies-seen)
+        if r['confidence']=='visual_paired_grid':
+            assert loot<=seen, (key, 'unreachable visible loot', loot-seen)
         result[key]={'rows':rs,'columns':cs,'startLocation':start,'layout':r['layout']}
         if mode!='':result[key]['mode']=int(mode)
     return result

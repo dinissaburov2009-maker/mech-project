@@ -1,0 +1,11 @@
+chapter,path,mission,source_2v2,seconds_2v2,source_3v3,seconds_3v3,rows,columns,start,layout,confidence
+1,main,2,NNuzNh0RHBg,24,VeJ2p5u7zOc,36,4,5,18,SD1_1_2_6_7|L1_4_5|SE1_10|M2_12|T2_14|CA1_16,visual_paired_grid
+1,main,4,NNuzNh0RHBg,44,VeJ2p5u7zOc,56,5,6,27,L2_1|M2_4_10|SE1_6_12_18_24|SG1_7_8_13_14|CA1_17|SA1_19_20|CA2_23|XX_25_26_29_30,visual_paired_grid
+3,main,3,NNuzNh0RHBg,252,VeJ2p5u7zOc,264,3,3,8,CB1_1_3|L1_2|M3_4_6|SH1_5,visual_paired_grid
+4,main,4,NNuzNh0RHBg,382,VeJ2p5u7zOc,397,3,5,13,SC1_1_2_3_4|L1_5_10_15|M3_6_7|CA3_11,visual_paired_grid
+4,side,3,NNuzNh0RHBg,446,VeJ2p5u7zOc,462,5,5,23,L1_1_6_11|SF1_4_9|CB2_5_10|M1_8|T1_13_17_19,visual_paired_grid
+5,main,6,NNuzNh0RHBg,532,VeJ2p5u7zOc,549,5,7,32,X1_1_2_3_4_5_6_7_16_17_18_19_20|SE1_8_9_13_14|T1_10_12|M1_11|CA1_15_21|L1_24_25_26|XX_29_30_31_33_34_35,visual_paired_grid
+5,main,7,NNuzNh0RHBg,544,VeJ2p5u7zOc,561,7,7,46,CA1_3_5|CA2_4|X1_9_10_12_13_16_20_23_27_30_34_37_38_39_40_41|M3_11|SH1_17_19_24_26|T3_18_25|L1_31_32_33,visual_paired_grid
+6,main,7,NNuzNh0RHBg,668,VeJ2p5u7zOc,686,3,7,18,CA3_1|CA2_2|CA1_3|SH1_6_7_14|L2_8|M1_9|T1_12_13|L1_15,visual_paired_grid
+6,main,10,NNuzNh0RHBg,696,VeJ2p5u7zOc,714,7,7,46,X1_9_10_12_13_16_20_23_27_30_34_37_38_39_40_41|T3_11|SH1_17_18_19|CA3_25|L1_31_33|M3_32,visual_paired_grid
+7,main,3,NNuzNh0RHBg,814,VeJ2p5u7zOc,832,6,3,17,L1_1_2_3|X1_4_6_10_12|T1_5|SH1_7_9|M1_11|CA1_13_15|XX_16_18,visual_paired_grid
