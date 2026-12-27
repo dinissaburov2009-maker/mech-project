@@ -13,4 +13,12 @@ p=a['profile'];assert (p['playerName'],p['missionID'],p['currentStoryID'],p['gol
 q=b['mechLocalRaidMapPractice'];assert q['sequence']==1 and q['last'] is None
 s=q['pending'];assert s['raidID']==467 and s['team']==2 and s['ticket']['tier']==3 and s['position']==39 and s['color']==302 and s['progress']==[]
 assert [(x['hp'],x['energy'],x['heat']) for x in s['stats']]==[(1328,114,85),(970,76,120)]
-print('PASS recorded R11 native Android Tier4 2v2 map start; exact team stats and independent pending record, all raw profile, 81 items and Arena unchanged. Evidence replay only.')
+c=d['r11-team-stable.sol'];assert set(k for k in a.keys()|c.keys() if a.get(k)!=c.get(k))=={'mechLocalRaidMapPractice'}
+assert a['profile']==c['profile'] and a['items']==c['items'] and a['mechLocalArena']==c['mechLocalArena']
+r=c['mechLocalRaidMapPractice'];assert r['sequence']==1 and r['last'] is None
+s=r['pending'];assert s['team']==2 and s['ticket']['tier']==3 and s['position']==31 and s['color']==302 and s['progress']==[24] and s['activeMech']==2
+assert [(x['hp'],x['hpMax'],x['energy'],x['heat']) for x in s['stats']]==[(1328,1328,114,85),(76,970,76,120)] and s['startPairs']==[[24,4,5]]
+assert all(x['missionOriginValuesCreated'] is True for x in s['stats'])
+cold=d['r11-cold-team-map.sol'];assert cold['profile']==c['profile'] and cold['items']==c['items'] and cold['mechLocalArena']==c['mechLocalArena'] and cold['mechLocalRaidMapPractice']==c['mechLocalRaidMapPractice']
+assert set(k for k in c.keys()|cold.keys() if c.get(k)!=cold.get(k))=={'mechBoxState','mechBaseSnapshot'}
+print('PASS recorded R11 native Android Tier4 2v2 map start, actual completed first tank squad and cold restore; exact two HP rows/active checkpoint/position, all raw profile, 81 items and Arena unchanged. Evidence replay only.')
