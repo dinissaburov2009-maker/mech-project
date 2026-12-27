@@ -51,3 +51,5 @@ story,chapter,path,mission,source,source_seconds,rows,columns,start,layout,confi
 3,7,main,6,https://media.invisioncic.com/b306313/monthly_2025_01/OD6A.thumb.jpg.0e2b0f7fb47f13ff69c20841872c5c1a.jpg,0,4,7,25,CA1_1_2_6_7|L1_3_4_5|SE1_8_9_13_14_15_16_20_21|M2_11|T2_17_19|XX_22_23_24_26_27_28,visual_inner_grid,1
 1,2,main,7,Cywnzaxvo9Q,1150,5,5,23,L1_1_2_4_5|X1_6_7_9_10|B3_8|SE1_11_15|M3_13|CB1_16_20|T3_17_19|XX_21_22_24_25,visual_boss_grid_shared,2
 3,2,main,7,Cywnzaxvo9Q,3270,5,5,23,L1_1_2_4_5|X1_6_7_9_10|B3_8|SE1_11_15|M3_13|CB1_16_20|T3_17_19|XX_21_22_24_25,visual_boss_grid_shared,2
+1,5,main,8,Cywnzaxvo9Q,1760,7,7,46,CA1_3_4_5|X1_9_13_16_17_19_20_24_25_26|L1_10_12_18|B2_11|M2_15_21|SG1_29_35_37_38_40_41|T2_32_39|SA1_36_42|XX_43_44_45_47_48_49,visual_boss_grid_shared,2
+1,6,main,11,Cywnzaxvo9Q,2130,7,7,46,L1_1_2_3_5_6_7|X1_8_9_10_12_13_14_22_23_24_26_27_28|B3_11|CA1_15_16_20_21|M3_18_25|SI1_29_30_34_35_36_37_41_42|T3_38_40|XX_43_44_45_47_48_49,visual_boss_grid_shared,2

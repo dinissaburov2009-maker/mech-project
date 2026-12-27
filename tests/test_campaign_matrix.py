@@ -68,7 +68,9 @@ def validate(layout,boss,case):
    if 0<=a<c and 0<=b<r:
     n=b*c+a+1
     if n not in seen and n not in blocked:seen.add(n);q.append(n)
- assert enemy<=seen,(case,enemy-seen)
+ # Native checkIfMissionIsComplete requires both enemy and loot counts zero.
+ loot={pos for pos,kind in cells.items() if kind in ('L1','L2','L3')}
+ assert enemy|loot<=seen,(case,'unreachable mandatory cells',sorted((enemy|loot)-seen))
  return Counter(cells.values())
 # Specific donor/recipient regression. The 3v3 Hard screenshot documents
 # OD5 geometry, not the 2v2 balance. The two captured rows differ materially.
@@ -106,6 +108,13 @@ for story in (0,1,3):
      assert origin=='observed' and lay['mode']==2 and (lay['rows'],lay['columns'],lay['startLocation'])==(5,5,23)
      assert lay['layout']=='L1_1_2_4_5|X1_6_7_9_10|B3_8|SE1_11_15|M3_13|CB1_16_20|T3_17_19|XX_21_22_24_25'
     else:assert origin=='native_fallback'
+   if key in ('1:5:main:8','3:5:main:8','1:6:main:11','3:6:main:11'):
+    if mode==0:assert origin=='native_fallback'
+    elif mode==1:assert origin==('observed' if story==3 else 'inferred_team_map_fallback') and lay['mode']==1
+    else:assert origin==('observed' if story==1 else 'inferred_team_map_fallback') and lay['mode']==2
+    if mode in (1,2):
+     donor=observed['3:'+key[2:]]
+     assert {k:v for k,v in lay.items() if k!='mode'}=={k:v for k,v in donor.items() if k!='mode'}
    if key=='1:7:main:5':
     if mode==1:
      assert origin=='inferred_team_map_fallback' and (lay['rows'],lay['columns'],lay['startLocation'])==(4,7,25)
@@ -118,7 +127,7 @@ for story in (0,1,3):
    if origin=='roster_constrained_fallback' and number==7:assert c['M3']==3 and c['T3']==2 and c['J3']==2 and sum(n for k,n in c.items() if k.startswith('C'))==2
    if origin=='roster_constrained_fallback' and number==6:assert c['M2']==3
    if origin=='roster_constrained_fallback' and chapter==3:assert number==4 and c['TK']==6 and sum(n for k,n in c.items() if re.fullmatch(r'(?:[MTJ][123]|ME|TK|JP)',k))==6
-assert sum(tally.values())==684 and tally['observed']==132 and tally['inferred_team_map_fallback']>0
+assert sum(tally.values())==684 and tally['observed']==134 and tally['inferred_team_map_fallback']>0
 shared_fallbacks=0
 for slot,chapter,path,number,diff,boss in slots:
  for mode in range(3):
@@ -126,8 +135,8 @@ for slot,chapter,path,number,diff,boss in slots:
   if a[0]==b[0]=='native_fallback':
    assert a[1]==b[1],(slot,mode,'unobserved team geometry differs')
    shared_fallbacks+=1
-assert shared_fallbacks==126
-print('126 unobserved 2v2/3v3 mode/location pairs now share a stable native fallback; not recovered original maps.')
+assert shared_fallbacks==124
+print('124 unobserved 2v2/3v3 mode/location pairs now share a stable native fallback; not recovered original maps.')
 opp=Path('scripts/OfflineOpponents.as').read_text()
 assert 'if(tile>0)element=tile;' in opp
 assert 'else if(story==3&&element==0)element=LocalCampaignTeam.observedElement(1,mission);' in opp

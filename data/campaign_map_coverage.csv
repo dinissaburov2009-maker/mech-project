@@ -124,7 +124,7 @@ story,chapter,path,mission,boss,map_evidence,map_evidence_mode,map_source,inferr
 1,5,main,5,0,visual_reconstruction,unknown,https://www.youtube.com/watch?v=NNuzNh0RHBg&t=520s,,unverified_exact_roster,unknown
 1,5,main,6,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 1,5,main,7,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
-1,5,main,8,1,missing_original_map,unknown,,inferred_from=3:5:main:8;modes=1,captured_boss_profile; companions unverified,unknown
+1,5,main,8,1,visual_reconstruction,2,https://www.youtube.com/watch?v=Cywnzaxvo9Q&t=1760s,inferred_from=3:5:main:8;modes=1,captured_boss_profile; companions unverified,unknown
 1,6,main,1,0,missing_original_map,unknown,,inferred_from=3:6:main:1;modes=0/1/2,unverified_exact_roster,unknown
 1,6,main,2,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 1,6,side,1,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
@@ -140,7 +140,7 @@ story,chapter,path,mission,boss,map_evidence,map_evidence_mode,map_source,inferr
 1,6,side,4,0,visual_reconstruction,unknown,https://www.youtube.com/watch?v=NNuzNh0RHBg&t=760s,,unverified_exact_roster,unknown
 1,6,side,5,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 1,6,main,10,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
-1,6,main,11,1,missing_original_map,unknown,,inferred_from=3:6:main:11;modes=1,captured_boss_profile; companions unverified,unknown
+1,6,main,11,1,visual_reconstruction,2,https://www.youtube.com/watch?v=Cywnzaxvo9Q&t=2130s,inferred_from=3:6:main:11;modes=1,captured_boss_profile; companions unverified,unknown
 1,7,main,1,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 1,7,main,2,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 1,7,side,1,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
@@ -200,7 +200,7 @@ story,chapter,path,mission,boss,map_evidence,map_evidence_mode,map_source,inferr
 3,5,main,5,0,missing_original_map,unknown,,inferred_from=1:5:main:5;modes=0/1/2,unverified_exact_roster,unknown
 3,5,main,6,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 3,5,main,7,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
-3,5,main,8,1,visual_reconstruction,1,https://media.invisioncic.com/b306313/monthly_2025_01/LV81.thumb.jpg.6168c4c8e21ad6d201e0e4366f29335f.jpg,,captured_boss_profile; companions unverified,unknown
+3,5,main,8,1,visual_reconstruction,1,https://media.invisioncic.com/b306313/monthly_2025_01/LV81.thumb.jpg.6168c4c8e21ad6d201e0e4366f29335f.jpg,inferred_from=1:5:main:8;modes=2,captured_boss_profile; companions unverified,unknown
 3,6,main,1,0,visual_reconstruction,unknown,https://www.youtube.com/watch?v=VeJ2p5u7zOc&t=630s,,unverified_exact_roster,unknown
 3,6,main,2,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 3,6,side,1,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
@@ -216,7 +216,7 @@ story,chapter,path,mission,boss,map_evidence,map_evidence_mode,map_source,inferr
 3,6,side,4,0,visual_reconstruction,unknown,https://www.youtube.com/watch?v=VeJ2p5u7zOc&t=780s,,unverified_exact_roster,unknown
 3,6,side,5,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 3,6,main,10,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
-3,6,main,11,1,visual_reconstruction,1,https://media.invisioncic.com/b306313/monthly_2025_01/bandicam2025-01-1313-56-47-875.thumb.jpg.1169829a2cd18acbd45d0ec3eab8e8ec.jpg,,captured_boss_profile; companions unverified,unknown
+3,6,main,11,1,visual_reconstruction,1,https://media.invisioncic.com/b306313/monthly_2025_01/bandicam2025-01-1313-56-47-875.thumb.jpg.1169829a2cd18acbd45d0ec3eab8e8ec.jpg,inferred_from=1:6:main:11;modes=2,captured_boss_profile; companions unverified,unknown
 3,7,main,1,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 3,7,main,2,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 3,7,side,1,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
