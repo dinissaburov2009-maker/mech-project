@@ -1,0 +1,279 @@
+{
+  "baseCommit": "949f3f00ccbc2854204bd66118726f629107dc94",
+  "catalogGeneratorBlob": "2a37b0b3f82215b87f8aefc6eca8da375462637a",
+  "enemyTiles": {
+    "1": "BS",
+    "15": "ME",
+    "18": "JP"
+  },
+  "itemCacheSha256": "af2b0ed305df455e489dd5353d4941c9cac44004d858ef883f6c5cb011674bd8",
+  "notes": [
+    "Tier1 has BS,JP,ME tiles only; TK is captured preview structure but not present in this map.",
+    "No battle multipliers, positions, action scripts or exact score formula captured. Native color override uses mission color except boss torso color; retain null preview color semantics.",
+    "Perk 1159 is an uninstalled visual-only Giant Mech record; use exact original reserved/forbidden installer and native perk validation before battle, do not claim installed or substitute a player item."
+  ],
+  "perkRecordCandidate": {
+    "HPAddon": 0,
+    "HPBase": 0,
+    "HPPerBlock": 0,
+    "_grp": "perk_sizeGiant",
+    "absorbRatio": 0,
+    "animation": "",
+    "ascensionGoldCost": 0,
+    "chainID": 1159,
+    "contentPackID": 0,
+    "costEnergy": 0,
+    "costGold": 0,
+    "costHeat": 0,
+    "costTokens": 100,
+    "costTokensDefault": 100,
+    "damageAddon": 0,
+    "damageBase": 0,
+    "damageEnergy": 0,
+    "damageEnergyAddon": 0,
+    "damageEnergyBase": 0,
+    "damageHeat": 0,
+    "damageHeatAddon": 0,
+    "damageHeatBase": 0,
+    "damageType": 0,
+    "displayLevel": 1,
+    "energyAddon": 0,
+    "energyBase": 0,
+    "energyPerBlock": 0,
+    "evolutionGoldCost": 0,
+    "finalSortID": 9917,
+    "fullName": "Giant Mech (enlarges one mech - visual only)",
+    "heatAddon": 0,
+    "heatBase": 0,
+    "heatPerBlock": 0,
+    "isDeprecated": true,
+    "isInShop": false,
+    "itemID": 1159,
+    "level": 31,
+    "materialPowerContribution": 0,
+    "minPowerToHave": 0,
+    "power": 0,
+    "powerToUpgrade": 0,
+    "push": 0,
+    "pushSelf": 0,
+    "rangeAddon": 0,
+    "rangeBase": 0,
+    "resist1": 0,
+    "resist2": 0,
+    "resist3": 0,
+    "sortID": 0,
+    "specialStatus": 5,
+    "stepsPerJump": 0,
+    "stepsPerWalk": 0,
+    "subType": "sizeGiant",
+    "type": "perk",
+    "upgradeGoldCost": 0,
+    "upgradeToItemID": -1,
+    "uses": 0,
+    "weight": 0
+  },
+  "roleStructures": {
+    "BS": [
+      [
+        {
+          "colorID": 21,
+          "localItemID": 10453,
+          "originalItemID": 10453,
+          "slotName": "leg",
+          "sourceStatus": "installed_catalog",
+          "type": "leg"
+        },
+        {
+          "colorID": 21,
+          "localItemID": 12083,
+          "originalItemID": 12083,
+          "slotName": "module2",
+          "sourceStatus": "installed_catalog",
+          "type": "module"
+        },
+        {
+          "colorID": 21,
+          "localItemID": 12533,
+          "originalItemID": 12533,
+          "slotName": "module1",
+          "sourceStatus": "installed_catalog",
+          "type": "module"
+        },
+        {
+          "colorID": 21,
+          "localItemID": 1159,
+          "originalItemID": 1159,
+          "slotName": "perk",
+          "sourceStatus": "NOT_INSTALLED_boss_only_candidate",
+          "type": "perk"
+        },
+        {
+          "colorID": 21,
+          "localItemID": 16633,
+          "originalItemID": 16633,
+          "slotName": "sideWeapon2",
+          "sourceStatus": "installed_catalog",
+          "type": "sideWeapon"
+        },
+        {
+          "colorID": 21,
+          "localItemID": 13663,
+          "originalItemID": 13663,
+          "slotName": "drone",
+          "sourceStatus": "installed_catalog",
+          "type": "drone"
+        },
+        {
+          "colorID": 21,
+          "localItemID": 16183,
+          "originalItemID": 16183,
+          "slotName": "sideWeapon4",
+          "sourceStatus": "installed_catalog",
+          "type": "sideWeapon"
+        },
+        {
+          "colorID": 21,
+          "localItemID": 16633,
+          "originalItemID": 16633,
+          "slotName": "sideWeapon1",
+          "sourceStatus": "installed_catalog",
+          "type": "sideWeapon"
+        },
+        {
+          "colorID": 21,
+          "localItemID": 22881,
+          "originalItemID": 22881,
+          "slotName": "torso",
+          "sourceStatus": "installed_catalog",
+          "type": "torso"
+        }
+      ]
+    ],
+    "JP": [
+      [
+        {
+          "colorID": null,
+          "localItemID": 16483,
+          "originalItemID": 16483,
+          "slotName": "sideWeapon1",
+          "sourceStatus": "installed_catalog",
+          "type": "sideWeapon"
+        },
+        {
+          "colorID": null,
+          "localItemID": 19143,
+          "originalItemID": 19143,
+          "slotName": "topWeapon2",
+          "sourceStatus": "installed_catalog",
+          "type": "topWeapon"
+        },
+        {
+          "colorID": null,
+          "localItemID": 62002,
+          "originalItemID": 24273,
+          "slotName": "torso",
+          "sourceStatus": "installed_vehicle_forbidden",
+          "type": "torso"
+        },
+        {
+          "colorID": null,
+          "localItemID": 62153,
+          "originalItemID": 23673,
+          "slotName": "leg",
+          "sourceStatus": "installed_vehicle_forbidden",
+          "type": "leg"
+        }
+      ]
+    ],
+    "ME": [
+      [
+        {
+          "colorID": null,
+          "localItemID": 19143,
+          "originalItemID": 19143,
+          "slotName": "topWeapon1",
+          "sourceStatus": "installed_catalog",
+          "type": "topWeapon"
+        },
+        {
+          "colorID": null,
+          "localItemID": 10003,
+          "originalItemID": 10003,
+          "slotName": "teleport",
+          "sourceStatus": "installed_catalog",
+          "type": "teleport"
+        },
+        {
+          "colorID": null,
+          "localItemID": 19143,
+          "originalItemID": 19143,
+          "slotName": "topWeapon2",
+          "sourceStatus": "installed_catalog",
+          "type": "topWeapon"
+        },
+        {
+          "colorID": null,
+          "localItemID": 10153,
+          "originalItemID": 10153,
+          "slotName": "leg",
+          "sourceStatus": "installed_catalog",
+          "type": "leg"
+        },
+        {
+          "colorID": null,
+          "localItemID": 11783,
+          "originalItemID": 11783,
+          "slotName": "module1",
+          "sourceStatus": "installed_catalog",
+          "type": "module"
+        },
+        {
+          "colorID": null,
+          "localItemID": 21343,
+          "originalItemID": 21343,
+          "slotName": "torso",
+          "sourceStatus": "installed_catalog",
+          "type": "torso"
+        }
+      ]
+    ],
+    "TK": [
+      [
+        {
+          "colorID": null,
+          "localItemID": 16483,
+          "originalItemID": 16483,
+          "slotName": "sideWeapon1",
+          "sourceStatus": "installed_catalog",
+          "type": "sideWeapon"
+        },
+        {
+          "colorID": null,
+          "localItemID": 19143,
+          "originalItemID": 19143,
+          "slotName": "topWeapon2",
+          "sourceStatus": "installed_catalog",
+          "type": "topWeapon"
+        },
+        {
+          "colorID": null,
+          "localItemID": 62908,
+          "originalItemID": 24573,
+          "slotName": "torso",
+          "sourceStatus": "installed_vehicle_forbidden",
+          "type": "torso"
+        },
+        {
+          "colorID": null,
+          "localItemID": 63059,
+          "originalItemID": 23973,
+          "slotName": "leg",
+          "sourceStatus": "installed_vehicle_forbidden",
+          "type": "leg"
+        }
+      ]
+    ]
+  },
+  "sourceBlob": "ec94cd7b5d5c70aa4ed5cd5cfcd1b6377ffcf05f",
+  "vehicleGeneratorBlob": "18b05ae8602ac158ec9581c4153d3502ef740379"
+}
