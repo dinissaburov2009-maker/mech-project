@@ -1461,14 +1461,12 @@ def transform_level_color(code):
     replacement=dm+b'\x62\x04'+paint+b'\x2a\x24\x00'+game.jump(len(fallback),0x14)+fallback+apply
     assert len(code)==124 and code.count(old)==1
     code=code.replace(old,replacement)
-    # Native createItemShadowImage already provides the original rarity filter.
-    # Keep wrapper, original artwork and animation. Bake only that native filter
-    # into a separate bitmap behind the image for local mobile rendering.
+    # Use the exact native rarity GlowFilter and native animation return.
+    # The previous software-rasterized silhouette scaled with the 3x reveal,
+    # making a much heavier outline than the original. No artificial bitmap.
     original_return=bytes.fromhex('60de0a6204d227240062052660852b66da3446b88b010748')
     assert code.endswith(original_return)
-    helper,=[i for i,v in names.items() if v[0]==7 and v[2]=='localTransformOutline']
-    movieclip,=[i for i,v in names.items() if v[0]==7 and v[2]=='MovieClip']
-    return code[:-len(original_return)]+b'\x60'+game.enc(admin)+original_return[:-1]+b'\x46'+game.enc(helper)+b'\x01\x80'+game.enc(movieclip)+b'\x48'
+    return code
 rewrite('BMScreenHangerTransformComplete','createItemImage',transform_level_color)
 # Call returns null for an unavailable boss. Retain the old fallback then.
 find=b'\x60'+game.enc(admin)+b'\xd1\xd2\xd3\x62\x04\x46'+game.enc(admin+4)+b'\x04'

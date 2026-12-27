@@ -31,11 +31,9 @@ assert old_image.count(old)==1
 painted=old_image.replace(old,replacement)
 original_return=bytes.fromhex('60de0a6204d227240062052660852b66da3446b88b010748')
 assert painted.endswith(original_return)
-admin,=[i for i,v in new_names.items() if v[2]=='MechAdmin']
-helper,=[i for i,v in new_names.items() if v[2]=='localTransformOutline']
-movieclip,=[i for i,v in names.items() if v[0]==7 and v[2]=='MovieClip']
-expected=painted[:-len(original_return)]+b'\x60'+enc(admin)+original_return[:-1]+b'\x46'+enc(helper)+b'\x01\x80'+enc(movieclip)+b'\x48'
-assert actual('BMScreenHangerTransformComplete','createItemImage')==expected
+# Transform result uses the original return path and only the power color
+# fallback: no baked/knockout software filter is added.
+assert actual('BMScreenHangerTransformComplete','createItemImage')==painted
 # Native preview silhouette, rarity palette, animation and power-color resolver unchanged.
 for cls,method in [('BMScreenHangerTransformComplete','refreshScreen'),('BMUpgradeTransformPanel','showItemAfterTransformationSub'),('BMDataManager','getItemColorByLevel'),('BMDataManager','getItemIDPowerColorID'),('BMDataManager','colorItemGrp'),('BMItemShadowImage','createItemShadowImage')]:
     # static method registration may not be exposed in the parser; check its original source below.
@@ -44,6 +42,6 @@ for cls,method in [('BMScreenHangerTransformComplete','refreshScreen'),('BMUpgra
 shadow=Path('extracted/bmmClientCC/scripts/net/battleMechsMulti/utils/BMItemShadowImage.as').read_text()
 assert 'new GlowFilter(param5,1,2,2,10,3,false,false)' in shadow
 helper_source=Path('scripts/LocalUpgradeResult.as').read_text()
-for anchor in ('if(!localMobile())return clip;', 'glow.clone()', 'nativeGlow.knockout=true;', 'result.applyFilter(source,source.rect,new Point(),nativeGlow);', 'wrapper.addChildAt(bitmap,0);', 'wrapper.filters=[];', 'wrapper.filters=filters;', 'source.dispose()'):
-    assert anchor in helper_source
-print('PASS: exact transformation-only paint fallback and native glow bitmap bridge; native art, preview, timeline and rarity resolver unchanged')
+assert 'public static function outline(clip:Object):Object { return clip; }' in helper_source
+assert not any(x in helper_source for x in ('BitmapData','applyFilter','nativeGlow','knockout','wrapper.filters'))
+print('PASS: transform-only power paint fallback; exact original outline filter, scene and native animation retained, no raster outline')
