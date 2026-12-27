@@ -97,12 +97,12 @@ public class LocalRaidPanel {
         screen.btnBattle2v2And3v3.visible=false;
         screen.btnBattle2v2And3v3_short.visible=false;
         screen.btnBattle.visible=true;
-        screen.btnBattle.text=prepared?(MAP_PILOT?"1v1 Map Practice":"1v1 Practice"):"Unavailable";
+        screen.btnBattle.text=prepared?(MAP_PILOT?"Map Practice":"1v1 Practice"):"Unavailable";
         if(prepared)screen.btnBattle.enableMe();else screen.btnBattle.disableMe();
         attachPracticeInput(screen);
         screen.txtPlayerCurrentDay.text="OFFLINE PRACTICE";
         screen.txtScore.text=MAP_PILOT?"Capture #468 • Tier 1":"Capture #467 • Tier 4";
-        screen.txtTimeLeftTitle.text=data().raidData.mechsPerPlayer==2?"2v2 enemy reference":"Captured opponent";
+        screen.txtTimeLeftTitle.text=MAP_PILOT?"1v1 • 3 enemies":data().raidData.mechsPerPlayer==2?"2v2 enemy reference":"Captured opponent";
         screen.mcTimer.visible=false;
         screen.txtRewards.text="No raid score or rewards";
         for(var i:int=1;i<=4;i++)screen["mcReward"+i].visible=false;

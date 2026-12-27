@@ -19,6 +19,7 @@ public class LocalRaidMapPilot {
             if(a&&a.pending&&(!(a.pending is Array)||a.pending.length))throw Error("Finish the current local match first");
             var S:Class=getDefinitionByName(MAP+"BMMissionMechStats") as Class,M:Class=getDefinitionByName(MAP+"BMMissionServerToClientStats") as Class;
             if(!LocalRaidMapSession.resume(dm,capture,S,M))LocalRaidMapSession.begin(dm,capture,S,M);
+            LocalRaidMapSession.checkpointError=function(msg:String):void {note("Raid practice checkpoint retained: "+msg);};
             sm.screenRaidMenu.newMissionCreated();
         }catch(e:Error){note(e.message);}
     }

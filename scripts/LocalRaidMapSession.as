@@ -15,6 +15,7 @@ public class LocalRaidMapSession {
     private static const RAID:Array=["day","currentLevel","attemptedLevel","currentLevelHighestScore","missionStatus","themeID","layout","mechsPerPlayer","lastRaidReward"];
     private static var owner:Object, plan:Object, ticket:Object, baseline:Object;
     private static var settled:Boolean=false;
+    public static var checkpointError:Function;
     private static function need(ok:Boolean,msg:String):void {if(!ok)throw Error(msg);}
     private static function integer(v:*,lo:int,hi:int):Boolean {return typeof v=="number"&&isFinite(v)&&Math.floor(v)==v&&v>=lo&&v<=hi;}
     private static function guest(dm:Object):Boolean {return dm&&dm.myProfile&&dm.guestSharedObject&&dm.raidData&&dm.player1PlayerID==dm.LOCAL_PLAYER_ID&&(dm.gameType==1||dm.gameType==2);}
@@ -67,7 +68,7 @@ public class LocalRaidMapSession {
             owner.lastBattleCreditAddon=baseline.refuel;
             for each(k in RAID)owner.raidData[k]=baseline.raid[k];
         }
-        owner=null;plan=null;ticket=null;baseline=null;settled=false;
+        owner=null;plan=null;ticket=null;baseline=null;settled=false;checkpointError=null;
     }
     private static function bind(dm:Object,pn:Object,t:Object,m:Object,extra:Object=null):void {
         baseline=preserve(dm);owner=dm;plan=pn;ticket=t;
@@ -112,17 +113,22 @@ public class LocalRaidMapSession {
             dm.myProfile.currentStoryID===2&&dm.myProfile.mission_layout===plan.layout&&dm.raidData.isRaidInProgress();
     }
     // Prefix of native saveGuestData, not after the native raw profile rewrite.
-    // Only the two exact map call sites with committed progress + HP are
-    // allowed to propose a checkpoint. "addProgress" runs before HP update.
-    // A fail-closed guard also prevents mis-saving a broken owned session.
+    // Native visible refresh orders battleEnded (HP) before handleBattleEnded
+    // (progress), while hidden base orders them the other way. Accept either
+    // native call only when the exact hostile cell and final HP/ammo agree.
+    // Never persist half a battle merely because an animation called save.
     public static function beforeNativeSave(dm:Object,caller:String):Boolean {
         if(owner!==dm||!guest(dm))return false;
         if(!owns(dm)||!rawIdle(dm)||settled)return true;
-        if(caller!=="missionBaseMap battleEnded"&&caller!=="missionBaseMap destroyMapObject")return true;
-        // destroyMapObject can run inside handleBattleEnded BEFORE battleEnded
-        // copies the typed survivor HP/ammo rows. Do not commit partial progress.
-        if(caller==="missionBaseMap destroyMapObject"&&dm.mission_battleEnded_mechsStats){
-            var ended:Array=dm.mission_battleEnded_mechsStats,live:Array=dm.myProfile.mission_mechStats;
+        var battleSave:Boolean=caller==="missionBaseMap battleEnded"||caller==="missionBaseMap addProgress";
+        if(!battleSave&&caller!=="missionBaseMap destroyMapObject")return true;
+        var ended:Array=dm.mission_battleEnded_mechsStats,live:Array=dm.myProfile.mission_mechStats;
+        if(battleSave){
+            // No checkpoint for an ongoing, defeated or unverified encounter.
+            var pos:int=(dm.mission_battleRow-1)*plan.columns+dm.mission_battleColumn;
+            if(!ended||plan.required.indexOf(pos)<0||dm.myProfile.mission_progress.indexOf(pos)<0)return true;
+        }
+        if(ended){
             if(ended.length!=live.length)return true;
             for(var i:int=0;i<ended.length;i++)if(ended[i].hp!=live[i].hp||ended[i].bullets!=live[i].bullets||ended[i].rockets!=live[i].rockets)return true;
         }
@@ -131,7 +137,10 @@ public class LocalRaidMapSession {
             need(r.pending&&matches(r.pending.ticket,ticket),"Foreign Raid checkpoint");
             var s:Object=LocalRaidResumeDraft.snapshot(dm,plan,ticket);
             commit(dm,{version:1,sequence:r.sequence,pending:s,last:r.last});
-        }catch(e:Error){trace("Raid stable map checkpoint held: "+e.message);}
+        }catch(e:Error){
+            trace("Raid stable map checkpoint held: "+e.message);
+            if(checkpointError!=null)checkpointError(e.message);
+        }
         return true;
     }
     // A complete scratch inventory is inserted at the existing per-slot

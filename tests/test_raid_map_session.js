@@ -14,7 +14,7 @@ function trans(file,cls){
  let s=fs.readFileSync(path.join(root,"scripts",file),"utf8");
  s=s.replace(new RegExp("package\\s*\\{\\s*public\\s+class\\s+"+cls+"\\s*\\{"),"").replace(/\}\s*\}\s*$/,"");
  s=s.replace(/\b(?:public|private) static const (\w+):\w+/g,"const $1");
- s=s.replace(/private static var /g,"var ").replace(/,\s*(\w+):Object(?=[,;])/g,",$1");
+ s=s.replace(/(?:private|public) static var /g,"var ").replace(/,\s*(\w+):Object(?=[,;])/g,",$1");
  s=s.replace(/\b(?:public|private) static function (\w+)\(([^)]*)\):\w+/g,(_,name,args)=>"function "+name+"("+args.replace(/:(?:\w+|\*)/g,"")+")");
  s=s.replace(/for each\(var (\w+):(?:\w+|\*) in ([^)]+)\)/g,"for (var $1 of $2)");
  s=s.replace(/\bvar (\w+):(?:\w+|\*)/g,"var $1").replace(/,(\w+):(?:Object|Array|String|Number|int)=/g,",$1=").replace(/\b([\w.]+) is Array\b/g,"Array.isArray($1)").replace(/\b([\w.]+) is String\b/g,'(typeof $1=="string")');
@@ -65,12 +65,14 @@ for(const c of [c468,c467]){
  assert.strictEqual(s.team(x),pn.team);let resultCalls=[];assert(s.battleResult(x,{finishBattleVSComputerSuccess(...args){resultCalls.push(args);}},"youWon"));assert.strictEqual(JSON.stringify(resultCalls[0].slice(0,5)),JSON.stringify([0,0,0,0,null]));
  assert(s.opponent(x,2,1));assert.strictEqual(Object.keys(x.playerData2Inventory).length,planApi.inventoryRows(enc).length);assert.strictEqual(x.computerDifficultyMultiplier,1);
  assert.throws(()=>s.opponent(x,1,1));
- x.myProfile.mission_progress.push(cell);x.myProfile.mission_playerPosition=cell;x.myProfile.mission_mechStats[0].hp-=50;
+ x.myProfile.mission_playerPosition=cell;x.myProfile.mission_mechStats[0].hp-=50;
+ x.mission_battleEnded_mechsStats=x.myProfile.mission_mechStats.map(r=>({...r}));assert(s.beforeNativeSave(x,"missionBaseMap battleEnded"));assert.strictEqual(saves,1);delete x.mission_battleEnded_mechsStats;
+ x.myProfile.mission_progress.push(cell);
  assert(s.beforeNativeSave(x,"missionBaseMap addProgress"));assert.strictEqual(JSON.stringify(x.guestSharedObject.data[KEY]),first);assert.strictEqual(saves,1);
- x.mission_battleEnded_mechsStats=x.myProfile.mission_mechStats.map(r=>({...r,hp:r.hp-10}));assert(s.beforeNativeSave(x,"missionBaseMap destroyMapObject"));assert.strictEqual(saves,1);delete x.mission_battleEnded_mechsStats;
- assert(s.beforeNativeSave(x,"missionBaseMap battleEnded"));assert.strictEqual(saves,2);assert.strictEqual(raw(x),before);
+ x.mission_battleEnded_mechsStats=x.myProfile.mission_mechStats.map(r=>({...r,hp:r.hp-10}));assert(s.beforeNativeSave(x,"missionBaseMap destroyMapObject"));assert.strictEqual(saves,1);x.mission_battleEnded_mechsStats=x.myProfile.mission_mechStats.map(r=>({...r}));
+ assert(s.beforeNativeSave(x,"missionBaseMap addProgress"));assert.strictEqual(saves,2);assert.strictEqual(raw(x),before);
  const stable=clone(x.guestSharedObject.data[KEY]);assert.strictEqual(stable.pending.position,cell);assert.strictEqual(stable.pending.stats[0].hp,x.myProfile.mission_mechStats[0].hp);
- x.myProfile.mission_mechStats[0].hp--;x.guestSharedObject.flush=()=>"pending";assert(s.beforeNativeSave(x,"missionBaseMap battleEnded"));assert.deepStrictEqual(clone(x.guestSharedObject.data[KEY]),stable);assert.strictEqual(raw(x),before);
+ x.myProfile.mission_mechStats[0].hp--;x.mission_battleEnded_mechsStats=x.myProfile.mission_mechStats.map(r=>({...r}));x.guestSharedObject.flush=()=>"pending";assert(s.beforeNativeSave(x,"missionBaseMap battleEnded"));assert.deepStrictEqual(clone(x.guestSharedObject.data[KEY]),stable);assert.strictEqual(raw(x),before);
  assert.strictEqual(s.finish(x,"win",pn.required.length,0),false);
  // New interpreter represents cold restart; instance IDs have been rebuilt.
  const cold=fixture(),ss=session();cold.guestSharedObject.data[KEY]=stable;cold.myPlayerData.items.reverse().forEach((a,i)=>a.playerItemID=i+1);
