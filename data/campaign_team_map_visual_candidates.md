@@ -18,10 +18,24 @@ regular boards, not a proof of equality across difficulties. This does not
 establish enemy counts within groups, stats, equipment, rewards, or loot
 probabilities. The stronger existing explicitly scoped maps are retained.
 
-Thirteen previously uncovered team locations selected. Twenty-six story-specific
-registry rows (each candidate expanded to both team stories); up to seventy-eight
-mode/story cases use this geometry rather than a generic fallback. No solo
-layouts changed. Twenty-three still-missing paired locations remain unresolved
-in this batch, including cases with obscured entry or uncertain native
-building variants. Runtime playthrough and comparison with original
-difficulty-specific mission maps remain necessary.
+Thirty-four previously uncovered team locations selected. Sixty-eight
+story-specific registry rows (each candidate expanded to both team stories);
+up to 204 mode/story cases use this geometry rather than a generic fallback.
+No solo layouts changed. In all 34 selected boards the typed group sprite
+element is corroborated by the unique highest resistance visible in a 3v3
+HUD panel. This corroboration does not identify any unshown equipment.
+
+## Evidence-only pair locations
+
+Two indexed paired locations remain unresolved. Visible object geometry in
+both guide frames is consistent, but avatar position and actual entry are
+not demonstrably the same. Therefore no runtime grid has been added for
+either; existing fallback remains intact.
+
+| Location | 2v2 second | 3v3 second | Observed geometry and blocker |
+|---|---:|---:|---|
+| Chapter 2 side 2 | 190 | 202 | Seven visible columns; top crates and blue cylinders, interleaved energy mech/tank groups, lower stacked bunkers and tall blue structures. Avatar is partly obscured by the lower-right subtitle and appears near a blocked laser span rather than the center gate. The correct native start is not confirmed. Adjacent frames at 189/191 and 201/203 show the same obstruction. |
+| Chapter 2 side 3 | 202 | 214 | Seven visible columns; upper stacked bunkers and energy mech groups, middle sandbag rows, lower square structures, crates and energy tank groups. Avatar stands one row above the open bottom gate (center column). The frame may represent movement after entry, so the native start remains uncertain. |
+
+Runtime playthrough and comparison with original difficulty-specific mission
+maps remain necessary.
