@@ -48,6 +48,46 @@ public class LocalRaidNativeDraft {
         // fields, bind missionID to durable attempt and commit exactly once.
         return m;
     }
+    // Exact local opponent inventory draft at native phase2/generator boundary.
+    // v110 patches the regular mission generator to force tutorial pools, so
+    // a typed Vector alone will NOT produce the captured Raid equipment.
+    // Return a complete scratch inventory, with native addInventoryItem's
+    // LOCAL_OPPONENT_ID row layout; caller must install it only for this pinned
+    // attempt after validating the native phase and never on the guest player.
+    public static function inventoryForActiveEncounter(dm:Object,plan:Object,ticket:Object,position:int,type:String):Object {
+        need(dm&&plan&&ticket&&dm.myProfile&&dm.raidData&&dm.guestSharedObject&&
+            dm.player1PlayerID==dm.LOCAL_PLAYER_ID&&dm.player2PlayerID==dm.LOCAL_OPPONENT_ID&&
+            dm.LOCAL_PLAYER_ID!=dm.LOCAL_OPPONENT_ID&&dm.gameType==2&&dm.battleType=="mission"&&
+            dm.battleSubType==type&&dm.battleMechsPerPlayer==plan.team,"Not a local Raid battle");
+        var p:Object=dm.myProfile;
+        need(ticket.mapKey===plan.key&&ticket.tier===plan.tier&&whole(ticket.id)&&ticket.id>0&&
+            whole(ticket.week)&&whole(ticket.day)&&ticket.day<6&&whole(ticket.missionID)&&ticket.missionID>0&&
+            p.missionID===ticket.missionID&&p.currentStoryID===2&&p.mission_layout===plan.layout&&
+            p.mission_rows===plan.rows&&p.mission_columns===plan.columns&&p.mission_themeID===plan.theme&&
+            p.mission_startingPosition===plan.start&&p.mission_mechStats is Array&&
+            p.mission_mechStats.length===plan.team&&p.mission_progress is Array&&p.mission_progress.indexOf(position)<0,
+            "Raid encounter does not belong to active map");
+        need(dm.raidData.isRaidInProgress()&&dm.raidData.currentLevel===plan.tier&&
+            dm.raidData.mechsPerPlayer===plan.team&&dm.raidData.layout===plan.layout&&
+            dm.raidData.themeID===plan.theme,"Native Raid status mismatch");
+        need(whole(dm.mission_battleRow)&&dm.mission_battleRow>=1&&dm.mission_battleRow<=plan.rows&&
+            whole(dm.mission_battleColumn)&&dm.mission_battleColumn>=1&&dm.mission_battleColumn<=plan.columns&&
+            (dm.mission_battleRow-1)*plan.columns+dm.mission_battleColumn==position,
+            "Raid encounter position mismatch");
+        var enc:Object=LocalRaidMapPlan.encounter(plan,position,type);
+        need(enc&&enc.members.length==plan.team,"No exact captured raid encounter");
+        var rows:Array=LocalRaidMapPlan.inventoryRows(enc);
+        var inv:Object={},id:int=1;
+        for each(var row:Object in rows){
+            var r:Object=dm.itemsDB[row.item];
+            need(r&&r.type==row.type&&whole(r.weight),"Missing or incompatible captured enemy item");
+            inv[id]={playerItemID:id,itemID:row.item,equipped:row.mech,type:row.type,
+                equipmentID:row.equipment,colorID:row.color,power:0,weight:r.weight};
+            id++;
+        }
+        // 1.0 is a labelled local fallback, not an asserted server value.
+        return {inventory:inv,nextID:id,multiplier:1,position:position,type:type,missionID:ticket.missionID};
+    }
     public static function opponentVector(dm:Object,plan:Object,position:int,type:String,C:Class,vector:Object):Object {
         // A caller must supply a new typed Vector.<BMMechStructure>, built by
         // a native ABC wrapper. No attempts to construct generic Vector.<Object>.

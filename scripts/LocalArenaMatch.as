@@ -875,8 +875,18 @@ public class LocalArenaMatch {
     }
     // Keep the native battle cleanup and its local lobby hook. If the
     // original screen transition never calls back, hand over exactly once.
+    private static function raidPracticeCleanupAllowed(dm:Object):Boolean {
+        return raidPracticeResult && dm.gameType==2 && dm.battleType=="regular" && dm.battleSubType=="mech" &&
+            dm.player1PlayerID==dm.LOCAL_PLAYER_ID && dm.player2PlayerID==dm.LOCAL_OPPONENT_ID &&
+            dm.myProfile!=null && dm.myProfile.missionID==0 &&
+            dm.raidData!=null && !dm.raidData.isRaidInProgress();
+    }
     public static function closeSettledBattle(screen:Object):Boolean {
-        if(phase!="settled"||raidPractice||screens().screenBattle!==screen)return false;
+        if(phase!="settled"||screens().screenBattle!==screen)return false;
+        // Captured practice owns the same settled native regular battle.
+        // Previously it removed the result panel without starting cleanup.
+        // Do not admit real raid maps, remote battles or another scene.
+        if(raidPractice&&!raidPracticeCleanupAllowed(data()))return false;
         if(closeTransitionStarted)return true;
         closeTransitionStarted=true;detachExitInput();
         var sm:Object=screens(),match:uint=id,called:Boolean=false;
