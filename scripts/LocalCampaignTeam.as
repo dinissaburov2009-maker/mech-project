@@ -78,6 +78,20 @@ public class LocalCampaignTeam {
         if(story==1||story==3){
             layout=observedLayout(story==1?3:1,loc,mode);
             if(layout)return layout;
+            // Both full original team guides explicitly state the map and
+            // enemy setups stay the same over Normal/Hard/Insane. Their
+            // boards for these five bosses corroborate the Insane grids.
+            // Retain original mode labels; use cross-mode only as fallback.
+            if(loc&&loc.bossID&&loc.mainPath&&mode>=0&&mode<=2&&
+                ((loc.chapterID==1&&loc.displayNumber==6)||
+                 (loc.chapterID==2&&loc.displayNumber==7)||
+                 (loc.chapterID==5&&loc.displayNumber==8)||
+                 (loc.chapterID==6&&loc.displayNumber==11)||
+                 (loc.chapterID==7&&loc.displayNumber==8))){
+                layout=observedLayout(story,loc,2);
+                if(!layout)layout=observedLayout(story==1?3:1,loc,2);
+                if(layout)return layout;
+            }
         }
         layout=rosterConstrainedFallback(story,loc,mode);if(layout)return layout;
         // The original server geometry is still missing for other slots.

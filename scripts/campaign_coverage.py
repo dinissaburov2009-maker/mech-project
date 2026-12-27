@@ -1,7 +1,7 @@
 """Report original campaign location coverage without equating a visual reconstruction with exact server data."""
 import collections,csv,re,sys
 from pathlib import Path
-from campaign_map_observations import layouts,paired_rows
+from campaign_map_observations import layouts,paired_rows,TEAM_BOSS_CROSSMODE
 THEMES={'MAP_THEME_DESERT':1,'MAP_THEME_FOREST':2,'MAP_THEME_SEA':3,'MAP_THEME_SNOW':4,'MAP_THEME_LAVA':5,'MAP_THEME_WASTELAND':6,'MAP_THEME_TOWER':7}
 
 def coverage():
@@ -41,6 +41,11 @@ def coverage():
                     inferred=[m for m in range(3) if (not own or ('mode' in own and own['mode']!=m)) and ('mode' not in candidate or candidate['mode']==m)]
                     if inferred:
                         fallback=f'inferred_from={other};modes='+'/'.join(map(str,inferred))
+                if boss and (chapter,path,mission) in TEAM_BOSS_CROSSMODE:
+                    donor=key if own and own.get('mode')==2 else other
+                    donor_row=observed[donor];assert donor_row['mode']==2
+                    missing=[m for m in range(3) if not any(x and ('mode' not in x or x['mode']==m) for x in (own,candidate))]
+                    if missing:fallback+=(';' if fallback else '')+f'crossmode_from={donor};modes='+'/'.join(map(str,missing))
             rows.append({'story':story,'chapter':chapter,'path':path,'mission':mission,'boss':int(boss),'map_evidence':confidence,'map_evidence_mode':mode,'map_source':src,'inferred_team_map_fallback':fallback,'enemy_roster_evidence':'captured_boss_profile; companions unverified' if boss else ';'.join(rosters[key]) or 'unverified_exact_roster','loot_probability_evidence':';'.join(loot[key]) or 'unknown'})
     assert len(rows)==228
     return rows

@@ -3,6 +3,11 @@ import csv,re
 from collections import deque
 from pathlib import Path
 
+# Paired guide boards (2024) plus explicit same-map-across-difficulty
+# statement corroborate the Insane reference at these five boss locations.
+# Keep source row's mode intact; this is only an inferred fallback.
+TEAM_BOSS_CROSSMODE={(1,'main',6),(2,'main',7),(5,'main',8),(6,'main',11),(7,'main',8)}
+
 def paired_rows():
     """Only add regular boards indexed in both visual sources, never replace an existing map."""
     pairs={(r['chapter'],r['path'],r['mission']):r for r in
