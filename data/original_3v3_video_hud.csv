@@ -1,0 +1,285 @@
+story,chapter,path,mission,source,source_seconds,difficulty,panel,panel_count,display_name,max_hp,max_energy,max_heat,energy_resistance,heat_resistance,physical_resistance
+3,1,main,1,VeJ2p5u7zOc,32,not_shown,1,2,Boomer,1363,284,268,7,7,26
+3,1,main,1,VeJ2p5u7zOc,32,not_shown,2,2,Boomer,1363,284,268,7,7,26
+3,1,main,2,VeJ2p5u7zOc,40,not_shown,1,2,Tank,623,256,299,5,7,5
+3,1,main,2,VeJ2p5u7zOc,40,not_shown,2,2,Tank,623,256,299,5,7,5
+3,1,main,2,VeJ2p5u7zOc,44,not_shown,1,2,Scrape Yard 2K,1068,203,341,7,27,7
+3,1,main,2,VeJ2p5u7zOc,44,not_shown,2,2,Scrape Yard 2K,1125,203,349,7,27,7
+3,1,main,3,VeJ2p5u7zOc,52,not_shown,1,2,Magnificus,916,248,213,27,7,7
+3,1,main,3,VeJ2p5u7zOc,52,not_shown,2,2,Magnificus,882,288,213,27,7,7
+3,1,main,4,VeJ2p5u7zOc,60,not_shown,1,2,Scrape Yard 2K,982,177,304,7,28,7
+3,1,main,4,VeJ2p5u7zOc,60,not_shown,2,2,Scrape Yard 2K,859,177,304,7,28,7
+3,1,main,5,VeJ2p5u7zOc,68,not_shown,1,2,Tank,625,298,255,7,5,5
+3,1,main,5,VeJ2p5u7zOc,68,not_shown,2,2,Tank,625,298,255,7,5,5
+3,1,main,5,VeJ2p5u7zOc,72,not_shown,1,2,Bullet Proof,1119,367,271,28,7,7
+3,1,main,5,VeJ2p5u7zOc,72,not_shown,2,2,Bullet Proof,1160,349,271,28,7,7
+3,1,main,6,VeJ2p5u7zOc,80,not_shown,1,2,Tank,438,152,152,5,5,7
+3,1,main,6,VeJ2p5u7zOc,80,not_shown,2,2,Tank,438,152,152,5,5,7
+3,1,main,6,VeJ2p5u7zOc,84,not_shown,1,2,Ilona Mark V,902,170,170,7,7,28
+3,1,main,6,VeJ2p5u7zOc,84,not_shown,2,2,Ilona Mark V,861,180,170,7,7,28
+3,1,main,6,VeJ2p5u7zOc,88,not_shown,1,2,ROASTER,714,160,244,7,5,7
+3,1,main,6,VeJ2p5u7zOc,88,not_shown,2,2,ROASTER,714,160,244,7,5,7
+3,1,side,1,VeJ2p5u7zOc,96,not_shown,1,2,Tank,494,171,171,5,5,7
+3,1,side,1,VeJ2p5u7zOc,96,not_shown,2,2,Tank,494,171,171,5,5,7
+3,1,side,1,VeJ2p5u7zOc,100,not_shown,1,2,Alexander,942,180,215,7,7,28
+3,1,side,1,VeJ2p5u7zOc,100,not_shown,2,2,Alexander,1018,192,192,7,7,28
+3,2,main,1,VeJ2p5u7zOc,114,not_shown,1,2,Tank,524,214,248,5,7,5
+3,2,main,1,VeJ2p5u7zOc,114,not_shown,2,2,Tank,524,214,248,5,7,5
+3,2,main,1,VeJ2p5u7zOc,118,not_shown,1,2,Black Mirror,825,171,291,7,29,7
+3,2,main,1,VeJ2p5u7zOc,118,not_shown,2,2,Black Mirror,825,171,291,7,29,7
+3,2,main,2,VeJ2p5u7zOc,126,not_shown,1,2,Gun Shot,1269,244,244,14,14,43
+3,2,main,2,VeJ2p5u7zOc,126,not_shown,2,2,Gun Shot,1220,231,206,14,14,39
+3,2,main,3,VeJ2p5u7zOc,134,not_shown,1,2,Tank,710,230,230,10,10,14
+3,2,main,3,VeJ2p5u7zOc,134,not_shown,2,2,Tank,710,230,230,10,10,14
+3,2,main,3,VeJ2p5u7zOc,138,not_shown,1,2,Metalcrusher,1455,278,247,14,14,40
+3,2,main,3,VeJ2p5u7zOc,138,not_shown,2,2,Metalcrusher,1513,293,293,14,14,44
+3,2,main,4,VeJ2p5u7zOc,146,not_shown,1,2,Naplam Strike,1252,196,341,14,40,14
+3,2,main,4,VeJ2p5u7zOc,146,not_shown,2,2,Naplam Strike,1379,196,341,14,40,14
+3,2,main,5,VeJ2p5u7zOc,154,not_shown,1,2,Tank,564,266,224,14,10,10
+3,2,main,5,VeJ2p5u7zOc,154,not_shown,2,2,Tank,564,266,224,14,10,10
+3,2,main,5,VeJ2p5u7zOc,158,not_shown,1,2,Bunker,988,348,298,40,14,14
+3,2,main,5,VeJ2p5u7zOc,158,not_shown,2,2,Bunker,1174,304,298,40,14,14
+3,2,main,6,VeJ2p5u7zOc,166,not_shown,1,2,Tank,538,252,213,14,10,10
+3,2,main,6,VeJ2p5u7zOc,166,not_shown,2,2,Tank,538,252,213,14,10,10
+3,2,main,6,VeJ2p5u7zOc,170,not_shown,1,2,Glorious,1119,289,285,41,14,14
+3,2,main,6,VeJ2p5u7zOc,170,not_shown,2,2,Glorious,942,332,285,41,14,14
+3,2,main,7,VeJ2p5u7zOc,178,not_shown,1,2,Tank,426,200,169,14,10,10
+3,2,main,7,VeJ2p5u7zOc,178,not_shown,2,2,Tank,426,200,169,14,10,10
+3,2,main,7,VeJ2p5u7zOc,182,not_shown,1,2,Metal Breaker,749,212,224,41,14,14
+3,2,main,7,VeJ2p5u7zOc,182,not_shown,2,2,Metal Breaker,885,228,224,41,14,14
+3,2,main,7,VeJ2p5u7zOc,186,not_shown,1,2,DYNAMIC FUSE,824,214,258,34,34,34
+3,2,main,7,VeJ2p5u7zOc,186,not_shown,2,2,DYNAMIC FUSE,824,214,258,34,34,34
+3,2,side,1,VeJ2p5u7zOc,194,not_shown,1,2,Tank,455,216,180,14,10,10
+3,2,side,1,VeJ2p5u7zOc,194,not_shown,2,2,Tank,455,216,180,14,10,10
+3,2,side,1,VeJ2p5u7zOc,198,not_shown,1,2,Sparks,802,228,240,39,14,14
+3,2,side,1,VeJ2p5u7zOc,198,not_shown,2,2,Sparks,802,228,240,39,14,14
+3,2,side,2,VeJ2p5u7zOc,206,not_shown,1,2,Tank,478,189,225,10,14,10
+3,2,side,2,VeJ2p5u7zOc,206,not_shown,2,2,Tank,478,189,225,10,14,10
+3,2,side,2,VeJ2p5u7zOc,210,not_shown,1,2,C4K-LIE 4K,1070,151,262,14,41,14
+3,2,side,2,VeJ2p5u7zOc,210,not_shown,2,2,C4K-LIE 4K,1130,151,262,14,41,14
+3,2,side,3,VeJ2p5u7zOc,218,not_shown,1,2,Tank,482,226,191,14,10,10
+3,2,side,3,VeJ2p5u7zOc,218,not_shown,2,2,Tank,482,226,191,14,10,10
+3,2,side,3,VeJ2p5u7zOc,222,not_shown,1,2,Joebot,848,241,255,41,14,14
+3,2,side,3,VeJ2p5u7zOc,222,not_shown,2,2,Joebot,843,297,255,41,14,14
+3,2,side,4,VeJ2p5u7zOc,230,not_shown,1,2,Bio-NV,1149,154,267,14,41,14
+3,2,side,4,VeJ2p5u7zOc,230,not_shown,2,2,Bio-NV,988,154,267,14,41,14
+3,3,main,1,VeJ2p5u7zOc,244,not_shown,1,2,Tank,680,225,225,10,10,14
+3,3,main,1,VeJ2p5u7zOc,244,not_shown,2,2,Tank,680,225,225,10,10,14
+3,3,main,1,VeJ2p5u7zOc,248,not_shown,1,2,Spartacus XII,1448,283,283,14,14,46
+3,3,main,1,VeJ2p5u7zOc,248,not_shown,2,2,Spartacus XII,1392,268,239,14,14,42
+3,3,main,2,VeJ2p5u7zOc,256,not_shown,1,2,Tank,532,211,247,10,14,10
+3,3,main,2,VeJ2p5u7zOc,256,not_shown,2,2,Tank,532,211,247,10,14,10
+3,3,main,2,VeJ2p5u7zOc,260,not_shown,1,2,Desert hunter,1163,168,303,14,42,14
+3,3,main,2,VeJ2p5u7zOc,260,not_shown,2,2,Desert hunter,1074,168,290,14,42,14
+3,3,main,3,VeJ2p5u7zOc,268,not_shown,1,2,BeanBag,807,226,240,42,14,14
+3,3,main,3,VeJ2p5u7zOc,268,not_shown,2,2,BeanBag,807,226,240,42,14,14
+3,3,main,4,VeJ2p5u7zOc,276,not_shown,1,2,Disintegrator,1141,178,305,14,42,14
+3,3,main,4,VeJ2p5u7zOc,276,not_shown,2,2,Disintegrator,1258,178,305,14,42,14
+3,3,main,5,VeJ2p5u7zOc,284,not_shown,1,3,Desolator,1066,195,195,14,14,43
+3,3,main,5,VeJ2p5u7zOc,284,not_shown,2,3,Desolator,1108,218,218,14,14,47
+3,3,main,5,VeJ2p5u7zOc,284,not_shown,3,3,Desolator,1018,195,206,14,14,43
+3,3,main,6,VeJ2p5u7zOc,293,not_shown,1,2,Tank,624,247,287,10,14,10
+3,3,main,6,VeJ2p5u7zOc,293,not_shown,2,2,Tank,624,247,287,10,14,10
+3,3,main,6,VeJ2p5u7zOc,297,not_shown,1,2,Metal Breaker,1257,196,336,14,43,14
+3,3,main,6,VeJ2p5u7zOc,297,not_shown,2,2,Metal Breaker,1361,196,353,14,43,14
+3,3,main,7,VeJ2p5u7zOc,305,not_shown,1,2,Tank,444,149,149,10,10,14
+3,3,main,7,VeJ2p5u7zOc,305,not_shown,2,2,Tank,444,149,149,10,10,14
+3,3,main,7,VeJ2p5u7zOc,309,not_shown,1,3,Explosive Turret,909,166,166,14,14,44
+3,3,main,7,VeJ2p5u7zOc,309,not_shown,2,3,Explosive Turret,909,176,157,14,14,44
+3,3,main,7,VeJ2p5u7zOc,309,not_shown,3,3,Explosive Turret,868,166,176,14,14,44
+3,3,main,7,VeJ2p5u7zOc,314,not_shown,1,2,ELECTRO BURN,544,259,195,10,14,14
+3,3,main,7,VeJ2p5u7zOc,314,not_shown,2,2,ELECTRO BURN,544,259,195,10,14,14
+3,3,side,1,VeJ2p5u7zOc,322,not_shown,1,2,Tank,618,206,206,10,10,14
+3,3,side,1,VeJ2p5u7zOc,322,not_shown,2,2,Tank,618,206,206,10,10,14
+3,3,side,1,VeJ2p5u7zOc,326,not_shown,1,3,Sentinel 9K,1267,246,218,14,14,43
+3,3,side,1,VeJ2p5u7zOc,326,not_shown,2,3,Sentinel 9K,1317,259,259,14,14,47
+3,3,side,1,VeJ2p5u7zOc,326,not_shown,3,3,Sentinel 9K,1210,232,246,14,14,43
+3,3,side,2,VeJ2p5u7zOc,335,not_shown,1,2,Tank,526,242,208,14,10,10
+3,3,side,2,VeJ2p5u7zOc,335,not_shown,2,2,Tank,526,242,208,14,10,10
+3,3,side,2,VeJ2p5u7zOc,339,not_shown,1,2,Desolator,922,256,273,43,14,14
+3,3,side,2,VeJ2p5u7zOc,339,not_shown,2,2,Desolator,916,317,273,43,14,14
+3,3,side,3,VeJ2p5u7zOc,347,not_shown,1,2,Tank,547,249,216,14,10,10
+3,3,side,3,VeJ2p5u7zOc,347,not_shown,2,2,Tank,547,249,216,14,10,10
+3,3,side,3,VeJ2p5u7zOc,351,not_shown,1,2,Tornado,1130,285,284,44,14,14
+3,3,side,3,VeJ2p5u7zOc,351,not_shown,2,2,Tornado,950,327,284,44,14,14
+3,4,main,1,VeJ2p5u7zOc,365,not_shown,1,2,Tank,549,252,217,14,10,10
+3,4,main,1,VeJ2p5u7zOc,365,not_shown,2,2,Tank,549,252,217,14,10,10
+3,4,main,1,VeJ2p5u7zOc,369,not_shown,1,2,Death v.II,960,266,284,44,14,14
+3,4,main,1,VeJ2p5u7zOc,369,not_shown,2,2,Death v.II,960,266,284,44,14,14
+3,4,main,2,VeJ2p5u7zOc,377,not_shown,1,2,Tank,549,250,217,14,10,10
+3,4,main,2,VeJ2p5u7zOc,377,not_shown,2,2,Tank,549,250,217,14,10,10
+3,4,main,2,VeJ2p5u7zOc,381,not_shown,1,2,Mythical Theory,959,266,285,44,14,14
+3,4,main,2,VeJ2p5u7zOc,381,not_shown,2,2,Mythical Theory,953,328,285,44,14,14
+3,4,main,3,VeJ2p5u7zOc,389,not_shown,1,2,Tank,640,253,291,10,14,10
+3,4,main,3,VeJ2p5u7zOc,389,not_shown,2,2,Tank,640,253,291,10,14,10
+3,4,main,3,VeJ2p5u7zOc,393,not_shown,1,2,MT-10K,1285,201,341,14,44,14
+3,4,main,3,VeJ2p5u7zOc,393,not_shown,2,2,MT-10K,1417,201,341,14,44,14
+3,4,main,4,VeJ2p5u7zOc,401,not_shown,1,2,Deefus,1036,260,259,45,14,14
+3,4,main,4,VeJ2p5u7zOc,401,not_shown,2,2,Deefus,871,298,259,45,14,14
+3,4,main,5,VeJ2p5u7zOc,409,not_shown,1,2,Disintegrator,1025,160,270,14,45,14
+3,4,main,5,VeJ2p5u7zOc,409,not_shown,2,2,Disintegrator,1110,160,283,14,45,14
+3,4,main,6,VeJ2p5u7zOc,417,not_shown,1,2,Tank,658,225,225,10,10,14
+3,4,main,6,VeJ2p5u7zOc,417,not_shown,2,2,Tank,658,225,225,10,10,14
+3,4,main,6,VeJ2p5u7zOc,421,not_shown,1,3,Engine,1348,249,249,14,14,45
+3,4,main,6,VeJ2p5u7zOc,421,not_shown,2,3,Engine,1402,279,279,14,14,49
+3,4,main,6,VeJ2p5u7zOc,421,not_shown,3,3,Engine,1287,249,264,14,14,45
+3,4,main,7,VeJ2p5u7zOc,430,not_shown,1,2,Tank,620,245,278,10,14,10
+3,4,main,7,VeJ2p5u7zOc,430,not_shown,2,2,Tank,620,245,278,10,14,10
+3,4,main,7,VeJ2p5u7zOc,434,not_shown,1,2,Talok the Decayed,1237,193,324,14,46,14
+3,4,main,7,VeJ2p5u7zOc,434,not_shown,2,2,Talok the Decayed,1340,193,340,14,46,14
+3,4,main,7,VeJ2p5u7zOc,438,not_shown,1,2,MOLTEN BEAST,1064,317,434,14,10,27
+3,4,main,7,VeJ2p5u7zOc,438,not_shown,2,2,MOLTEN BEAST,1064,317,434,14,10,27
+3,4,side,1,VeJ2p5u7zOc,446,not_shown,1,2,Hammer RX,1199,173,308,14,44,14
+3,4,side,1,VeJ2p5u7zOc,446,not_shown,2,2,Hammer RX,1107,173,294,14,44,14
+3,4,side,2,VeJ2p5u7zOc,454,not_shown,1,2,Tank,651,220,220,10,10,14
+3,4,side,2,VeJ2p5u7zOc,454,not_shown,2,2,Tank,651,220,220,10,10,14
+3,4,side,2,VeJ2p5u7zOc,458,not_shown,1,2,ShotGun,1388,276,276,14,14,48
+3,4,side,2,VeJ2p5u7zOc,458,not_shown,2,2,ShotGun,1335,261,232,14,14,44
+3,4,side,3,VeJ2p5u7zOc,466,not_shown,1,2,Tank,661,225,225,10,10,14
+3,4,side,3,VeJ2p5u7zOc,466,not_shown,2,2,Tank,661,225,225,10,10,14
+3,4,side,3,VeJ2p5u7zOc,470,not_shown,1,3,J.U.L.I.U.S,1354,266,236,14,14,45
+3,4,side,3,VeJ2p5u7zOc,470,not_shown,2,3,J.U.L.I.U.S,1408,281,281,14,14,49
+3,4,side,3,VeJ2p5u7zOc,470,not_shown,3,3,J.U.L.I.U.S,1293,251,266,14,14,45
+3,4,side,4,VeJ2p5u7zOc,479,not_shown,1,2,The Machine,830,226,245,46,14,14
+3,4,side,4,VeJ2p5u7zOc,479,not_shown,2,2,The Machine,981,244,245,46,14,14
+3,5,main,1,VeJ2p5u7zOc,493,not_shown,1,2,Tank,595,267,236,14,10,10
+3,5,main,1,VeJ2p5u7zOc,493,not_shown,2,2,Tank,595,267,236,14,10,10
+3,5,main,1,VeJ2p5u7zOc,497,not_shown,1,2,ShotGun,1037,283,306,46,14,14
+3,5,main,1,VeJ2p5u7zOc,497,not_shown,2,2,ShotGun,1037,283,306,46,14,14
+3,5,main,2,VeJ2p5u7zOc,505,not_shown,1,2,Tank,607,240,271,10,14,10
+3,5,main,2,VeJ2p5u7zOc,505,not_shown,2,2,Tank,607,240,271,10,14,10
+3,5,main,2,VeJ2p5u7zOc,509,not_shown,1,2,Joebot,1312,189,333,14,47,14
+3,5,main,2,VeJ2p5u7zOc,509,not_shown,2,2,Joebot,1210,189,318,14,47,14
+3,5,main,3,VeJ2p5u7zOc,517,not_shown,1,2,Tank,658,228,228,10,10,14
+3,5,main,3,VeJ2p5u7zOc,517,not_shown,2,2,Tank,658,228,228,10,10,14
+3,5,main,3,VeJ2p5u7zOc,521,not_shown,1,2,Heat Blast,1401,281,281,14,14,51
+3,5,main,3,VeJ2p5u7zOc,521,not_shown,2,2,Heat Blast,1348,265,235,14,14,47
+3,5,main,4,VeJ2p5u7zOc,529,not_shown,1,2,RT model IV,1398,218,365,14,48,14
+3,5,main,4,VeJ2p5u7zOc,529,not_shown,2,2,RT model IV,1545,218,365,14,48,14
+3,5,main,4,VeJ2p5u7zOc,533,not_shown,1,2,Tank,702,278,312,10,14,10
+3,5,main,4,VeJ2p5u7zOc,533,not_shown,2,2,Tank,702,278,312,10,14,10
+3,5,main,5,VeJ2p5u7zOc,541,not_shown,1,2,Desolator,1417,222,368,14,48,14
+3,5,main,5,VeJ2p5u7zOc,541,not_shown,2,2,Desolator,1536,222,386,14,48,14
+3,5,main,5,VeJ2p5u7zOc,545,not_shown,1,2,Tank,713,282,315,10,14,10
+3,5,main,5,VeJ2p5u7zOc,545,not_shown,2,2,Tank,713,282,315,10,14,10
+3,5,main,6,VeJ2p5u7zOc,553,not_shown,1,2,Tank,707,246,246,10,10,14
+3,5,main,6,VeJ2p5u7zOc,553,not_shown,2,2,Tank,707,246,246,10,10,14
+3,5,main,6,VeJ2p5u7zOc,557,not_shown,1,2,Desolator,1504,304,304,14,14,52
+3,5,main,6,VeJ2p5u7zOc,557,not_shown,2,2,Desolator,1447,287,254,14,14,48
+3,5,main,7,VeJ2p5u7zOc,565,not_shown,1,2,Garbage Collector,1194,319,348,49,14,14
+3,5,main,7,VeJ2p5u7zOc,565,not_shown,2,2,Garbage Collector,1187,395,348,49,14,14
+3,5,main,7,VeJ2p5u7zOc,569,not_shown,1,2,Tank,688,301,272,14,10,10
+3,5,main,7,VeJ2p5u7zOc,569,not_shown,2,2,Tank,688,301,272,14,10,10
+3,5,main,8,VeJ2p5u7zOc,577,not_shown,1,2,Tank,662,262,290,10,14,10
+3,5,main,8,VeJ2p5u7zOc,577,not_shown,2,2,Tank,662,262,290,10,14,10
+3,5,main,8,VeJ2p5u7zOc,581,not_shown,1,2,OutDated Model,1448,205,339,14,49,14
+3,5,main,8,VeJ2p5u7zOc,581,not_shown,2,2,OutDated Model,1448,205,339,14,49,14
+3,5,main,8,VeJ2p5u7zOc,585,not_shown,1,2,PLATINUM BREAKER,1015,352,370,41,41,37
+3,5,main,8,VeJ2p5u7zOc,585,not_shown,2,2,PLATINUM BREAKER,1015,352,370,41,41,37
+3,5,side,1,VeJ2p5u7zOc,593,not_shown,1,2,Tank,631,279,250,14,10,10
+3,5,side,1,VeJ2p5u7zOc,593,not_shown,2,2,Tank,631,279,250,14,10,10
+3,5,side,1,VeJ2p5u7zOc,597,not_shown,1,2,Desolator,1095,295,319,48,14,14
+3,5,side,1,VeJ2p5u7zOc,597,not_shown,2,2,Desolator,1089,364,319,48,14,14
+3,5,side,2,VeJ2p5u7zOc,605,not_shown,1,2,Tank,723,252,252,10,10,14
+3,5,side,2,VeJ2p5u7zOc,605,not_shown,2,2,Tank,723,252,252,10,10,14
+3,5,side,2,VeJ2p5u7zOc,609,not_shown,1,3,A-Bot,1482,294,261,14,14,48
+3,5,side,2,VeJ2p5u7zOc,609,not_shown,2,3,A-Bot,1541,311,311,14,14,52
+3,5,side,2,VeJ2p5u7zOc,609,not_shown,3,3,A-Bot,1415,277,294,14,14,48
+3,5,side,3,VeJ2p5u7zOc,618,not_shown,1,2,Tank,642,283,254,14,10,10
+3,5,side,3,VeJ2p5u7zOc,618,not_shown,2,2,Tank,642,283,254,14,10,10
+3,5,side,3,VeJ2p5u7zOc,622,not_shown,1,2,Naplam Strike,1320,323,325,48,14,14
+3,5,side,3,VeJ2p5u7zOc,622,not_shown,2,2,Naplam Strike,1108,370,325,48,14,14
+3,6,main,1,VeJ2p5u7zOc,634,not_shown,1,2,Tank,809,257,257,16,16,22
+3,6,main,1,VeJ2p5u7zOc,634,not_shown,2,2,Tank,809,257,257,16,16,22
+3,6,main,1,VeJ2p5u7zOc,638,not_shown,1,2,C4K-LIE 4K,1513,275,327,22,22,62
+3,6,main,1,VeJ2p5u7zOc,638,not_shown,2,2,C4K-LIE 4K,1690,327,327,22,22,68
+3,6,main,2,VeJ2p5u7zOc,646,not_shown,1,2,Tank,728,282,338,16,22,16
+3,6,main,2,VeJ2p5u7zOc,646,not_shown,2,2,Tank,728,282,338,16,22,16
+3,6,main,2,VeJ2p5u7zOc,650,not_shown,1,2,Solomon Miner,1711,226,395,22,62,30
+3,6,main,2,VeJ2p5u7zOc,650,not_shown,2,2,Solomon Miner,1711,226,395,22,62,30
+3,6,main,3,VeJ2p5u7zOc,658,not_shown,1,2,Tank,745,289,344,16,22,16
+3,6,main,3,VeJ2p5u7zOc,658,not_shown,2,2,Tank,745,289,344,16,22,16
+3,6,main,4,VeJ2p5u7zOc,666,not_shown,1,2,Tank,750,347,292,22,16,16
+3,6,main,4,VeJ2p5u7zOc,666,not_shown,2,2,Tank,750,347,292,22,16,16
+3,6,main,5,VeJ2p5u7zOc,674,not_shown,1,2,Metalcrusher,1374,204,327,22,63,22
+3,6,main,5,VeJ2p5u7zOc,674,not_shown,2,2,Metalcrusher,1452,188,312,22,63,55
+3,6,main,6,VeJ2p5u7zOc,682,not_shown,1,2,Heat Blast,1156,297,299,64,22,55
+3,6,main,6,VeJ2p5u7zOc,682,not_shown,2,2,Heat Blast,1156,297,299,64,22,55
+3,6,main,7,VeJ2p5u7zOc,690,not_shown,1,2,Tank,857,277,277,16,16,22
+3,6,main,7,VeJ2p5u7zOc,690,not_shown,2,2,Tank,857,277,277,16,16,22
+3,6,main,7,VeJ2p5u7zOc,694,not_shown,1,2,Annihalator Mark 3,1792,348,348,22,22,70
+3,6,main,7,VeJ2p5u7zOc,694,not_shown,2,2,Annihalator Mark 3,1792,348,348,22,22,70
+3,6,main,8,VeJ2p5u7zOc,702,not_shown,1,2,Goliath 6-cervo,1320,172,283,22,64,55
+3,6,main,8,VeJ2p5u7zOc,702,not_shown,2,2,Goliath 6-cervo,1331,172,283,22,64,55
+3,6,main,9,VeJ2p5u7zOc,710,not_shown,1,2,TK 4022,1040,286,305,65,22,22
+3,6,main,9,VeJ2p5u7zOc,710,not_shown,2,2,TK 4022,1182,302,305,65,22,55
+3,6,main,10,VeJ2p5u7zOc,718,not_shown,1,2,Tank,727,331,282,22,16,16
+3,6,main,10,VeJ2p5u7zOc,718,not_shown,2,2,Tank,727,331,282,22,16,16
+3,6,main,10,VeJ2p5u7zOc,722,not_shown,1,2,The Machine,1269,434,373,65,22,22
+3,6,main,10,VeJ2p5u7zOc,722,not_shown,2,2,The Machine,1277,350,373,65,22,22
+3,6,main,11,VeJ2p5u7zOc,730,not_shown,1,2,Tank,611,278,237,22,16,16
+3,6,main,11,VeJ2p5u7zOc,730,not_shown,2,2,Tank,611,278,237,22,16,16
+3,6,main,11,VeJ2p5u7zOc,734,not_shown,1,2,Gizmo GT,1257,318,314,66,22,30
+3,6,main,11,VeJ2p5u7zOc,734,not_shown,2,2,Gizmo GT,1067,364,314,66,22,22
+3,6,main,11,VeJ2p5u7zOc,738,not_shown,1,2,COMPLEX BATTALION,1018,314,465,16,24,16
+3,6,main,11,VeJ2p5u7zOc,738,not_shown,2,2,COMPLEX BATTALION,1018,314,465,16,24,16
+3,6,side,1,VeJ2p5u7zOc,746,not_shown,1,2,Tank,677,313,263,22,16,16
+3,6,side,1,VeJ2p5u7zOc,746,not_shown,2,2,Tank,677,313,263,22,16,16
+3,6,side,1,VeJ2p5u7zOc,750,not_shown,1,2,Defence Magnet,1356,349,350,62,22,55
+3,6,side,1,VeJ2p5u7zOc,750,not_shown,2,2,Defence Magnet,1356,349,350,62,22,55
+3,6,side,2,VeJ2p5u7zOc,758,not_shown,1,2,Tank,827,265,265,16,16,22
+3,6,side,2,VeJ2p5u7zOc,758,not_shown,2,2,Tank,827,265,265,16,16,22
+3,6,side,2,VeJ2p5u7zOc,762,not_shown,1,2,Bio-NV,1727,334,334,22,22,69
+3,6,side,2,VeJ2p5u7zOc,762,not_shown,2,2,Bio-NV,1727,334,334,22,22,69
+3,6,side,3,VeJ2p5u7zOc,770,not_shown,1,2,Tank,836,268,268,16,16,22
+3,6,side,3,VeJ2p5u7zOc,770,not_shown,2,2,Tank,836,268,268,16,16,22
+3,6,side,3,VeJ2p5u7zOc,774,not_shown,1,2,Pathfinder 27X,1746,339,339,22,22,69
+3,6,side,3,VeJ2p5u7zOc,774,not_shown,2,2,Pathfinder 27X,1746,339,339,22,22,69
+3,6,side,4,VeJ2p5u7zOc,782,not_shown,1,2,Tank,873,284,284,16,16,22
+3,6,side,4,VeJ2p5u7zOc,782,not_shown,2,2,Tank,873,284,284,16,16,22
+3,6,side,4,VeJ2p5u7zOc,786,not_shown,1,2,Andrewid,1824,356,356,22,22,71
+3,6,side,4,VeJ2p5u7zOc,786,not_shown,2,2,Andrewid,1633,300,356,22,22,65
+3,6,side,5,VeJ2p5u7zOc,794,not_shown,1,2,Stomp Master,1766,228,373,22,66,55
+3,6,side,5,VeJ2p5u7zOc,794,not_shown,2,2,Stomp Master,1721,228,392,22,66,30
+3,6,side,5,VeJ2p5u7zOc,798,not_shown,1,2,Tank,736,286,335,16,22,16
+3,6,side,5,VeJ2p5u7zOc,798,not_shown,2,2,Tank,736,286,335,16,22,16
+3,7,main,1,VeJ2p5u7zOc,812,not_shown,1,2,Tank,935,305,305,16,16,22
+3,7,main,1,VeJ2p5u7zOc,812,not_shown,2,2,Tank,935,305,305,16,16,22
+3,7,main,1,VeJ2p5u7zOc,816,not_shown,1,2,Explosive Dust,1750,322,383,22,22,66
+3,7,main,1,VeJ2p5u7zOc,816,not_shown,2,2,Explosive Dust,1955,383,383,22,22,72
+3,7,main,2,VeJ2p5u7zOc,824,not_shown,1,2,Tank,821,318,371,16,22,16
+3,7,main,2,VeJ2p5u7zOc,824,not_shown,2,2,Tank,821,318,371,16,22,16
+3,7,main,2,VeJ2p5u7zOc,828,not_shown,1,2,Naplam Strike,1914,253,434,22,66,30
+3,7,main,2,VeJ2p5u7zOc,828,not_shown,2,2,Naplam Strike,1914,253,434,22,66,30
+3,7,main,3,VeJ2p5u7zOc,836,not_shown,1,2,A-T-O-M,1986,390,390,22,22,73
+3,7,main,3,VeJ2p5u7zOc,836,not_shown,2,2,A-T-O-M,1986,390,390,22,22,73
+3,7,main,3,VeJ2p5u7zOc,840,not_shown,1,2,Tank,951,312,312,16,16,22
+3,7,main,3,VeJ2p5u7zOc,840,not_shown,2,2,Tank,951,312,312,16,16,22
+3,7,main,4,VeJ2p5u7zOc,848,not_shown,1,2,Tank,769,298,346,16,22,16
+3,7,main,4,VeJ2p5u7zOc,848,not_shown,2,2,Tank,769,298,346,16,22,16
+3,7,main,4,VeJ2p5u7zOc,852,not_shown,1,2,Metro,1790,236,404,22,67,30
+3,7,main,4,VeJ2p5u7zOc,852,not_shown,2,2,Metro,1720,256,404,22,67,22
+3,7,main,5,VeJ2p5u7zOc,860,not_shown,1,2,Tank,921,304,304,16,16,22
+3,7,main,5,VeJ2p5u7zOc,860,not_shown,2,2,Tank,921,304,304,16,16,22
+3,7,main,5,VeJ2p5u7zOc,864,not_shown,1,2,Explosive Dust,1926,381,381,22,22,74
+3,7,main,5,VeJ2p5u7zOc,864,not_shown,2,2,Explosive Dust,1926,381,381,22,22,74
+3,7,main,6,VeJ2p5u7zOc,872,not_shown,1,2,Tank,827,321,371,16,22,16
+3,7,main,6,VeJ2p5u7zOc,872,not_shown,2,2,Tank,827,321,371,16,22,16
+3,7,main,6,VeJ2p5u7zOc,876,not_shown,1,2,Laser Blade,1849,276,434,22,68,22
+3,7,main,6,VeJ2p5u7zOc,876,not_shown,2,2,Laser Blade,1955,254,412,22,68,55
+3,7,main,7,VeJ2p5u7zOc,884,not_shown,1,2,Tank,664,297,258,22,16,16
+3,7,main,7,VeJ2p5u7zOc,884,not_shown,2,2,Tank,664,297,258,22,16,16
+3,7,main,7,VeJ2p5u7zOc,888,not_shown,1,2,Talok the Decayed,1322,331,337,68,22,55
+3,7,main,7,VeJ2p5u7zOc,888,not_shown,2,2,Talok the Decayed,1322,331,337,68,22,55
+3,7,main,8,VeJ2p5u7zOc,896,not_shown,1,2,Tank,772,257,257,16,16,22
+3,7,main,8,VeJ2p5u7zOc,896,not_shown,2,2,Tank,772,257,257,16,16,22
+3,7,main,8,VeJ2p5u7zOc,900,not_shown,1,2,TS 2K,1615,320,320,22,22,75
+3,7,main,8,VeJ2p5u7zOc,900,not_shown,2,2,TS 2K,1615,320,320,22,22,75
+3,7,main,8,VeJ2p5u7zOc,904,not_shown,1,2,HELL GATE,1016,351,476,22,16,22
+3,7,main,8,VeJ2p5u7zOc,904,not_shown,2,2,HELL GATE,1016,351,476,22,16,22
+3,7,side,1,VeJ2p5u7zOc,912,not_shown,1,2,F4IL-S4F3,1532,385,390,67,22,55
+3,7,side,1,VeJ2p5u7zOc,912,not_shown,2,2,F4IL-S4F3,1532,385,390,67,22,55
+3,7,side,2,VeJ2p5u7zOc,920,not_shown,1,2,Tank,785,351,305,22,16,16
+3,7,side,2,VeJ2p5u7zOc,920,not_shown,2,2,Tank,785,351,305,22,16,16
+3,7,side,2,VeJ2p5u7zOc,924,not_shown,1,2,Glorious,1563,390,397,68,22,55
+3,7,side,2,VeJ2p5u7zOc,924,not_shown,2,2,Glorious,1610,401,397,68,22,30
