@@ -85,6 +85,16 @@ src = once(src, '    private static const QUESTS:String', """    public static f
             dm.battleSubType=="mech"&&dm.player1PlayerID==dm.LOCAL_PLAYER_ID&&
             dm.player2PlayerID==dm.LOCAL_OPPONENT_ID);
     }
+    // Native end analytics expects a story/slot for ordinary PVE. Local
+    // Raid practice is a regular guest fight with no campaign map. Original
+    // active Raid already returns before mission analytics; do likewise
+    // ONLY for the settled unranked local captured practice result.
+    public static function localRaidPracticeSkipAnalytics():Boolean {
+        var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+        return LocalArenaMatch.raidPracticeResult && dm.player1PlayerID==dm.LOCAL_PLAYER_ID &&
+            dm.player2PlayerID==dm.LOCAL_OPPONENT_ID && dm.battleType=="regular" &&
+            dm.myProfile!=null && dm.myProfile.missionID==0;
+    }
     public static function localArenaFullCombat():Boolean {
         return LocalArenaMatch.fullCombat(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance());
     }
@@ -676,7 +686,9 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     assert code.count(native_condition)==1 and code.count(bytes.fromhex('46b44800'))==2
     predicate=b'\x60'+game.enc(cls)+b'\xd2\x46'+game.enc(byname('localArenaEndAnalyticsPvpBot'))+b'\x01'
     replacement=game.pad(predicate,len(native_condition)-4)+game.jump(20,0x12)
-    replace_method(start,end,header,code.replace(native_condition,replacement),rest)
+    code=code.replace(native_condition,replacement)
+    raid_practice_guard=helper('localRaidPracticeSkipAnalytics')+game.jump(1,0x12)+b'\x47'
+    replace_method(start,end,header,code[:2]+raid_practice_guard+code[2:],rest)
     # Native team-picker exit uses uint delay, truncating [0,.2,.4,.6,.8,1]
     # to [0,0,0,0,0,1] and leaving the last opposing card behind as VS closes.
     # Use common zero delay only in competitive local Arena. Native selection,

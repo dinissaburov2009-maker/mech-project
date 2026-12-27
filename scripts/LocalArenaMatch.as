@@ -208,6 +208,7 @@ public class LocalArenaMatch {
         return phase=="battle" && ranked && !raidPractice && !transitionPractice && teamCount>=1 && teamCount<=3 && state && state.pending==id?id:0;
     }
     public static function get rankedResult():Boolean { return phase=="settled" && ranked && !raidPractice && !transitionPractice; }
+    public static function get raidPracticeResult():Boolean { return phase=="settled" && raidPractice && !ranked && !transitionPractice; }
     private static function data():Object { return Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(); }
     private static function screens():Object { return Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance(); }
     private static function screenClass():Object { return getDefinitionByName(PKG+"BMScreensManager"); }
