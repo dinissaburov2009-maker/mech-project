@@ -17,6 +17,7 @@
     private var panelOrigin:String="";
     private var filtersOpen:Boolean=false;
     private var diagnosticPage:int=0;
+    private var campaignStory:int=0,campaignMode:int=0,campaignIndex:int=0;
     private var pendingGhostUntil:Number=0;
     private var pendingBuildGhost:Object;
     private var buildIndex:int=-1,buildPage:int=0,buildSlot:int=1;
@@ -281,13 +282,13 @@
     }
     private function draw():void {
         while (body.numChildren) body.removeChildAt(0);
-        var names:Array=["Предметы","Ресурсы","Арена","Диагностика","Сборки"];
-        for (var i:int=0;i<5;i++) put(tabButton(i,names[i]),12+i*132,9);
+        var names:Array=["Предметы","Ресурсы","Арена","Кампания","Диагностика","Сборки"];
+        for (var i:int=0;i<names.length;i++) put(tabButton(i,names[i]),12+i*110,9);
         put(btn("Закрыть ✕",118,34,0x65333D,closePanel),670,9);
-        if (tab==0) {if(selected) details();else if(filtersOpen)drawFilters();else items();} else if (tab==1) resources(); else if (tab==2) arenaCoins(); else if(tab==3)statuses();else builds();
+        if (tab==0) {if(selected) details();else if(filtersOpen)drawFilters();else items();} else if (tab==1) resources(); else if (tab==2) arenaCoins(); else if(tab==3)campaignSettings();else if(tab==4)statuses();else builds();
     }
     private function tabButton(i:int,s:String):Sprite {
-        return btn(s,124,34,tab==i?0x176EBB:0x183648,function():void { tab=i;selected=null;filtersOpen=false;buildConfirm="";buildMessage="";draw(); });
+        return btn(s,104,34,tab==i?0x176EBB:0x183648,function():void { tab=i;selected=null;filtersOpen=false;buildConfirm="";buildMessage="";draw(); });
     }
     private function buildSelected():Object {
         var rows:Array=LocalAdminBuildLibrary.entries(localOutsideBattle());
@@ -616,8 +617,81 @@
             if(sm.isScreenOpened(C.SCR_MULTIPLAYER_LADDER))LocalArena.enter(sm.screenMultiPlayerLadder);
             say("Локальный формат топ-рангов: "+next+" VS "+next);
         }),280,304);
-        put(label("Монеты и ранг изменяются только локально. Награды не выдаются.",0,0,750,13,0xBCD7E9),20,375);
-        put(label("После изменения монет переоткрой магазин арены.",0,0,750,13,0xBCD7E9),20,399);
+        var manualFormat:int=LocalArena.adminFormat(dm);
+        put(label("Лок. тест:",0,0,111,15,0xFFD166),20,359);
+        for(var mode:int=0;mode<=3;mode++)put(adminFormatButton(mode,manualFormat),135+mode*162,348);
+        put(label(manualFormat?"Ручной режим: обычные местные звёзды и награды. После перезапуска AUTO.":"AUTO: обычный формат по рангу/сезону. Ручной выбор только локально.",0,0,760,13,0xBCD7E9),20,399);
+        if(manualFormat)put(label("Активный формат: "+manualFormat+" VS "+manualFormat,0,0,200,13,0xFFD166),567,317);
+    }
+    private function adminFormatButton(mode:int,activeMode:int):Sprite {
+        return btn(mode?mode+" VS "+mode:"AUTO",150,38,mode==activeMode?0x176EBB:0x183648,function():void{
+            var dm:Object=localOutsideBattle(),sm:Object=manager("BMScreensManager"),C:Object=getDefinitionByName(PKG+"BMScreensManager");
+            if(mode&&LocalArena.firstUnavailable(dm,mode)>0)
+                throw Error("Сначала подготовь "+mode+" доступных меха.");
+            if(!LocalArena.setAdminFormat(dm,mode))throw Error("Режим недоступен.");
+            if(sm.isScreenOpened(C.SCR_MULTIPLAYER_LADDER))LocalArena.enter(sm.screenMultiPlayerLadder);
+            draw();
+            say(mode?"Ручной местный режим "+mode+" VS "+mode+"; обычные звёзды и награды.":"AUTO восстановлен.");
+        });
+    }
+    private function campaignStoryID():int {return [0,1,3][campaignStory];}
+    private function campaignSlots(dm:Object,story:int):Array {
+        var missions:Object=dm.singlePlayerM.getMissionsDB(story),slots:Array=[];
+        if(missions)for(var j:int=0;j<missions.length;j++){
+            var loc:Object=missions[j];
+            if(loc&&int(loc.type)==1&&int(loc.subType)!=3)slots.push(j);
+        }
+        return slots;
+    }
+    private function campaignChoice(i:int,isMode:Boolean):Sprite {
+        var name:String=isMode?["Normal","Hard","Insane"][i]:(i+1)+" VS "+(i+1);
+        return btn(name,240,40,(isMode?campaignMode:campaignStory)==i?0x176EBB:0x183648,function():void{
+            if(isMode)campaignMode=i;else{campaignStory=i;campaignIndex=0;}
+            draw();
+        });
+    }
+    private function campaignSettings():void {
+        var dm:Object=manager("BMDataManager"),p:Object=dm.myProfile;
+        if(!p){put(label("Локальный профиль ещё не готов.",0,0,750,17),20,64);return;}
+        var story:int=campaignStoryID(),slots:Array=campaignSlots(dm,story);
+        campaignIndex=Math.max(0,Math.min(campaignIndex,slots.length-1));
+        put(label("КАМПАНИЯ • Обычные миссии",0,0,760,20,0x80C6F2),20,56);
+        put(label("Формат",0,0,760,14),20,86);
+        for(var k:int=0;k<3;k++)put(campaignChoice(k,false),20+k*260,108);
+        put(label("Сложность",0,0,760,14),20,160);
+        for(k=0;k<3;k++)put(campaignChoice(k,true),20+k*260,182);
+        if(!slots.length){put(label("Миссии этой кампании не загружены.",0,0,760,16),20,246);return;}
+        var slot:int=slots[campaignIndex],loc:Object=dm.singlePlayerM.getSpecificMissionDB(story,slot);
+        var pending:Object=LocalCampaignResume.pending(dm);
+        var hasSave:Boolean=p.missionID>0&&p.mission_layout!=null;
+        var gate:int=dm.singlePlayerM.getMissionStartState(story,slot,campaignMode);
+        var blocked:Boolean=hasSave||pending!=null||dm.singlePlayerM.isStoryLocked(story)||dm.singlePlayerM.isChapterLocked(story,loc.chapterID)||gate!=0;
+        var reason:String=hasSave||pending!=null?"Сначала закончи или покинь сохранённую миссию.":blocked?"Закрыто родной прогрессией.":"Доступно по родной прогрессии.";
+        var title:String="Глава "+loc.chapterID+" • миссия "+loc.displayNumber+" • "+(loc.name?String(loc.name):"");
+        put(btn("◀",68,42,0x183648,function():void{campaignIndex=Math.max(0,campaignIndex-1);draw();}),20,238);
+        put(label((campaignIndex+1)+"/"+slots.length+"  "+title,0,0,595,17,0xFFD166),100,247);
+        put(btn("▶",68,42,0x183648,function():void{campaignIndex=Math.min(slots.length-1,campaignIndex+1);draw();}),712,238);
+        put(label(reason,0,0,760,16,blocked?0xFFB32E:0x8BE9A8),20,296);
+        put(btn("Открыть выбранную миссию",350,50,blocked?0x32404A:0x206C56,openCampaignSelection),20,328);
+        put(label("Откроется обычная карта и окно сложности.",0,0,760,14,0xBCD7E9),20,390);
+        put(label("Без автозапуска, разблокировки, топлива, выдачи или изменения баланса.",0,0,760,13,0xBCD7E9),20,414);
+    }
+    private function openCampaignSelection():void {
+        var dm:Object=localOutsideBattle(),p:Object=dm.myProfile,sm:Object=manager("BMScreensManager");
+        if(Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive())
+            throw Error("Сначала закончи обучение.");
+        if(LocalCampaignResume.pending(dm)!=null||(p.missionID>0&&p.mission_layout!=null))
+            throw Error("Сначала закончи или покинь сохранённую миссию.");
+        var story:int=campaignStoryID(),slots:Array=campaignSlots(dm,story);
+        if(campaignIndex>=slots.length||campaignMode<0||campaignMode>2)throw Error("Миссия недоступна.");
+        var slot:int=slots[campaignIndex],loc:Object=dm.singlePlayerM.getSpecificMissionDB(story,slot);
+        if(!loc||dm.singlePlayerM.isStoryLocked(story)||dm.singlePlayerM.isChapterLocked(story,loc.chapterID)||
+           dm.singlePlayerM.getMissionStartState(story,slot,campaignMode)!=0)throw Error("Миссия закрыта родной прогрессией.");
+        var required:int=campaignStory+1;
+        if(!dm.areMechsReadyForBattle(required))throw Error("Подготовь "+required+" доступных меха.");
+        closePanel();
+        // Native navigation selects the slot/difficulty, never starts a battle.
+        sm.screenTransitionsManager.singlePlayerClicked(false,story,slot,campaignMode,false,true);
     }
     private function arenaCoinButton(delta:int):Sprite {
         return btn((delta>0?"+":"")+delta,150,44,delta>0?0x1F8A5B:0x7A2E2E,function():void{
