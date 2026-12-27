@@ -1,0 +1,8 @@
+story,chapter,path,mission,source,sample_seconds,single_gold,single_basis,double_gold,triple_gold,pre_pickup_seconds,pre_pickup_gold,pre_pickup_xp,final_seconds,final_win_loot_gold,final_win_loot_xp,captured_preview_gold,captured_preview_xp
+0,1,main,6,Cywnzaxvo9Q,63,473,direct,946,,62,960,580,69,3798,2398,3800,2400
+0,2,main,7,Cywnzaxvo9Q,160,330,direct,660,,159,2600,1260,167,5240,4398,5200,4400
+0,3,main,7,Cywnzaxvo9Q,265,271,direct,542,,264,3320,1510,272,6030,8000,6000,8000
+0,4,main,7,Cywnzaxvo9Q,393,340,direct,680,,392,4780,1890,399,7840,10399,7600,10400
+0,5,main,8,Cywnzaxvo9Q,545,205,inferred_from_double,410,,544,7200,2280,549,9250,12600,9250,12600
+0,6,main,11,Cywnzaxvo9Q,757,70,direct,140,210,754,13515,3440,761,14365,18000,14100,18000
+0,7,main,8,Cywnzaxvo9Q,958,176,direct,352,528,957,17110,2560,964,20806,19994,20650,20000
