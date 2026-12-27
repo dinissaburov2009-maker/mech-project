@@ -50,3 +50,7 @@ assert 'sm.isScreenOpened("screenConfirmation")||sm.screenBlack.isActive()' in p
 assert 'getBounds(inputStage).contains(e.stageX,e.stageY)' in p
 assert 'e.stopImmediatePropagation();' in p and 'LocalArenaMatch.active' in p
 print('PASS scoped local practice input source guards and cleanup; native test separate.')
+
+assert 'inputScreen.addEventListener(Event.ADDED_TO_STAGE,added)' in p
+assert 'inputScreen.removeEventListener(Event.ADDED_TO_STAGE,added)' in p
+assert 'if(e.target===inputScreen)bindPracticeStage();' in p

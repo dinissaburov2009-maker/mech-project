@@ -96,15 +96,29 @@ public class LocalRaidPanel {
     // A real native callback and this fallback cannot start two matches.
     private static function attachPracticeInput(screen:Object):void {
         detachPracticeInput();
-        if(!screen||!screen.stage||!prepared)return;
-        inputScreen=screen;inputStage=screen.stage;
-        inputStage.addEventListener(MouseEvent.CLICK,onPracticeInput,true,10000);
+        if(!screen||!prepared)return;
+        // BMScreensManager.addScreen calls initialize BEFORE adding the
+        // BMScreenRaidBattle to its layer; stage is null at that point.
+        inputScreen=screen;
+        inputScreen.addEventListener(Event.ADDED_TO_STAGE,added);
         inputScreen.addEventListener(Event.REMOVED_FROM_STAGE,removed);
+        if(screen.stage)bindPracticeStage();
     }
-    private static function removed(e:Event):void {detachPracticeInput();}
+    private static function added(e:Event):void {
+        if(e.target===inputScreen)bindPracticeStage();
+    }
+    private static function bindPracticeStage():void {
+        if(!inputScreen||!inputScreen.stage||inputStage)return;
+        inputStage=inputScreen.stage;
+        inputStage.addEventListener(MouseEvent.CLICK,onPracticeInput,true,10000);
+    }
+    private static function removed(e:Event):void {if(e.target===inputScreen)detachPracticeInput();}
     private static function detachPracticeInput():void {
         if(inputStage)inputStage.removeEventListener(MouseEvent.CLICK,onPracticeInput,true);
-        if(inputScreen)inputScreen.removeEventListener(Event.REMOVED_FROM_STAGE,removed);
+        if(inputScreen){
+            inputScreen.removeEventListener(Event.ADDED_TO_STAGE,added);
+            inputScreen.removeEventListener(Event.REMOVED_FROM_STAGE,removed);
+        }
         inputStage=null;inputScreen=null;
     }
     private static function onPracticeInput(e:MouseEvent):void {
