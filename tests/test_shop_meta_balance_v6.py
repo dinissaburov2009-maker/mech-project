@@ -27,6 +27,14 @@ for k,q in probs.items():
   assert math.isclose(sum(p for i,p in q.items() if metrics[i]['tier']==t),share,abs_tol=2e-6),(k,t)
 # Exact aggregate rates shared across the original observed rarity contexts.
 def share(k,t):return sum(p for i,p in probs[k].items() if metrics[i]['tier']==t)
+# All initial gear at a given rarity has the same original material value.
+# Conditional meta weighting therefore cannot silently change fodder income.
+for t,power in enumerate((400,1760,3500,7400)):
+ assert {byid[i]['materialPowerContribution'] for i,x in metrics.items() if x['tier']==t}=={power}
+def mean_bp(k):return sum(p*byid[i]['materialPowerContribution'] for i,p in probs[k].items())
+assert math.isclose(mean_bp('premium_pack'),4085,abs_tol=1e-8)
+assert math.isclose(mean_bp('campaign_mix'),800.1,abs_tol=1e-8)
+assert math.isclose(mean_bp('campaign_fortune'),2383.8,abs_tol=1e-8)
 assert math.isclose(share('premium_box',3),.15,abs_tol=1e-8)
 assert math.isclose(share('premium_pack',3),.15,abs_tol=1e-8)
 assert math.isclose(1-(1-share('premium_pack',3))**5,0.5562946875,abs_tol=1e-8)
