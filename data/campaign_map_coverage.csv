@@ -16,7 +16,7 @@ story,chapter,path,mission,boss,map_evidence,map_evidence_mode,map_source,inferr
 0,2,main,5,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 0,2,side,4,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 0,2,main,6,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
-0,2,main,7,1,missing_original_map,unknown,,,captured_boss_profile; companions unverified,unknown
+0,2,main,7,1,visual_reconstruction,2,https://www.youtube.com/watch?v=Cywnzaxvo9Q&t=77s,,captured_boss_profile; companions unverified,unknown
 0,3,main,1,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 0,3,main,2,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 0,3,main,3,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
@@ -26,7 +26,7 @@ story,chapter,path,mission,boss,map_evidence,map_evidence_mode,map_source,inferr
 0,3,main,5,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 0,3,main,6,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 0,3,side,3,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
-0,3,main,7,1,missing_original_map,unknown,,,captured_boss_profile; companions unverified,player_estimate_or_secondary:FORTUNE:difficulty=unknown
+0,3,main,7,1,visual_reconstruction,2,https://www.youtube.com/watch?v=Cywnzaxvo9Q&t=175s,,captured_boss_profile; companions unverified,player_estimate_or_secondary:FORTUNE:difficulty=unknown
 0,4,main,1,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 0,4,side,1,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 0,4,side,2,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
@@ -37,7 +37,7 @@ story,chapter,path,mission,boss,map_evidence,map_evidence_mode,map_source,inferr
 0,4,main,5,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 0,4,main,6,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 0,4,side,4,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
-0,4,main,7,1,missing_original_map,unknown,,,captured_boss_profile; companions unverified,unknown
+0,4,main,7,1,visual_reconstruction,2,https://www.youtube.com/watch?v=Cywnzaxvo9Q&t=278s,,captured_boss_profile; companions unverified,unknown
 0,5,main,1,0,visual_reconstruction,1;0/2_inferred,https://www.youtube.com/watch?v=DRZf3_oQ38g&t=37s,,reported_count=3:difficulty=1:historical_hard_visual_native_template,unknown
 0,5,main,2,0,visual_reconstruction,1;0/2_inferred,https://www.youtube.com/watch?v=DRZf3_oQ38g&t=121s,,reported_count=3:difficulty=1:historical_hard_visual_native_template,unknown
 0,5,main,3,0,visual_reconstruction,1;0/2_inferred,https://www.youtube.com/watch?v=DRZf3_oQ38g&t=204s,,reported_count=3:difficulty=1:historical_hard_visual_native_template,unknown
@@ -48,7 +48,7 @@ story,chapter,path,mission,boss,map_evidence,map_evidence_mode,map_source,inferr
 0,5,main,5,0,visual_reconstruction,1;0/2_inferred,https://www.youtube.com/watch?v=DRZf3_oQ38g&t=381s,,reported_count=4:difficulty=1:historical_hard_visual_native_template,unknown
 0,5,main,6,0,visual_reconstruction,1;0/2_inferred,https://www.youtube.com/watch?v=DRZf3_oQ38g&t=1418s,,reported_count=3:difficulty=1:historical_hard_visual_native_template,unknown
 0,5,main,7,0,visual_reconstruction,1;0/2_inferred,https://www.youtube.com/watch?v=DRZf3_oQ38g&t=1506s,,reported_count=4:difficulty=1:historical_hard_visual_native_template,unknown
-0,5,main,8,1,missing_original_map,unknown,,,captured_boss_profile; companions unverified,unknown
+0,5,main,8,1,visual_reconstruction,2,https://www.youtube.com/watch?v=Cywnzaxvo9Q&t=406s,,captured_boss_profile; companions unverified,unknown
 0,6,main,1,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 0,6,main,2,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 0,6,side,1,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
@@ -64,7 +64,7 @@ story,chapter,path,mission,boss,map_evidence,map_evidence_mode,map_source,inferr
 0,6,side,4,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 0,6,side,5,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 0,6,main,10,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
-0,6,main,11,1,missing_original_map,unknown,,,captured_boss_profile; companions unverified,unknown
+0,6,main,11,1,visual_reconstruction,2,https://www.youtube.com/watch?v=Cywnzaxvo9Q&t=560s,,captured_boss_profile; companions unverified,unknown
 0,7,main,1,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 0,7,main,2,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 0,7,side,1,0,missing_original_map,unknown,,,unverified_exact_roster,unknown

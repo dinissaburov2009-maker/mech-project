@@ -66,3 +66,8 @@ story,chapter,path,mission,source,source_seconds,rows,columns,start,layout,confi
 0,5,main,5,DRZf3_oQ38g,381,5,5,23,CA1_12_13_14|SI2_1_5|L1_7_9|SI1_6_10|J3_17_19|M3_18|T3_8,visual_native_template_hard_crossmode_candidate,
 0,5,main,6,DRZf3_oQ38g,1418,5,6,27,CA1_5_6|J2_4|T2_22|L1_1_2|M2_8|SI1_16_17_18|SI2_10_11_12|XX_25_26_29_30|SC1_19,visual_native_template_hard_crossmode_candidate,
 0,5,main,7,DRZf3_oQ38g,1506,4,5,18,M3_9_10|L2_15|CA1_2|J3_7_8|CA3_12|SD1_1_6_11|SF1_5|XX_16_17_19_20|L1_14,visual_native_template_hard_crossmode_candidate,
+0,2,main,7,Cywnzaxvo9Q,77,5,7,32,L2_1_7|L1_2_3_5_6|BS_4|X1_8_9_10_12_13_14|SI1_15_21_22_28|TK_16_20|CA2_17_19|ME_23_27|XX_29_30_31_33_34_35,visual_boss_grid_generic_roles,2
+0,3,main,7,Cywnzaxvo9Q,175,6,7,39,L2_1_2_6_7|L1_3_5|X1_8_9_10_12_13_14|BS_11|SD1_15_16_20_21|ME_17_19|CA3_29_35|TK_30_34|JP_32|XX_36_37_38_40_41_42,visual_boss_grid_generic_roles,2
+0,4,main,7,Cywnzaxvo9Q,278,6,9,50,CA3_1_9|X1_2_8_11_12_13_15_16_17|L2_3_4_6_7|L1_5|CA2_10_18|BS_14|SG1_20_21_25_26|TK_28_36|SH1_30_31_33_34_39_40_42_43|ME_37_45|JP_41|XX_46_47_48_49_51_52_53_54,visual_boss_grid_generic_roles,2
+0,5,main,8,Cywnzaxvo9Q,406,6,9,50,TK_1_9_10_18|CB1_2_8_11_17|X1_3_7_12_16_21_22_24_25|L2_4_6_13_15|L1_5_14|SC1_20_26|BS_23|SG1_37_38_44_45|SA1_39_43|ME_40_42|XX_46_47_48_49_51_52_53_54,visual_boss_grid_generic_roles,2
+0,6,main,11,Cywnzaxvo9Q,560,7,9,59,SF1_1_2_8_9|X1_3_7_12_16_21_25_30_31_33_34|L2_4_6|L3_5|CB1_10_11_17_18|L1_13_14_15|ME_20_26|SD1_22_24|BS_23|SI1_37_45_46_54|TK_47_53|JP_48_49_51_52|XX_55_56_57_58_60_61_62_63,visual_boss_grid_generic_roles,2

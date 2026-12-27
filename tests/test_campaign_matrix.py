@@ -132,6 +132,14 @@ for story in (0,1,3):
      assert (lay['rows'],lay['columns'],lay['startLocation'])==(expected['rows'],expected['columns'],expected['start'])
      assert lay['layout']==expected['proposed_layout']
     else:assert origin=='inferred_team_crossmode' and lay['mode']==2
+   if story==0 and boss and 2<=chapter<=6:
+    if mode==2:
+     assert origin=='observed' and lay['mode']==2
+     cc=Counter()
+     for g in lay['layout'].split('|'):
+      code,*cells=g.split('_');cc[code]+=len(cells)
+     assert tuple(cc[x] for x in ('ME','TK','JP','BS'))=={2:(2,2,0,1),3:(2,2,1,1),4:(2,2,1,1),5:(2,4,0,1),6:(2,2,4,1)}[chapter]
+    else:assert origin=='native_fallback'
    if key=='0:7:main:5':
     if mode==2:
      assert origin=='observed' and lay['mode']==2
@@ -157,7 +165,7 @@ for story in (0,1,3):
    if origin=='roster_constrained_fallback' and number==7:assert c['M3']==3 and c['T3']==2 and c['J3']==2 and sum(n for k,n in c.items() if k.startswith('C'))==2
    if origin=='roster_constrained_fallback' and number==6:assert c['M2']==3
    if origin=='roster_constrained_fallback' and chapter==3:assert number==4 and c['TK']==6 and sum(n for k,n in c.items() if re.fullmatch(r'(?:[MTJ][123]|ME|TK|JP)',k))==6
-assert sum(tally.values())==684 and tally['observed']==161+3*len(list(paired_rows())) and tally['inferred_team_map_fallback']>0
+assert sum(tally.values())==684 and tally['observed']==166+3*len(list(paired_rows())) and tally['inferred_team_map_fallback']>0
 shared_fallbacks=0
 for slot,chapter,path,number,diff,boss in slots:
  for mode in range(3):

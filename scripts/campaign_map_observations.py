@@ -65,6 +65,16 @@ def layouts():
             # Original 2022 OD5 Insane map, native geometry plus observed heat enemies.
             assert key=='0:7:main:5' and t==937 and mode=='2'
             assert r['confidence']=='visual_grid_native_confirmed'
+        elif r['confidence']=='visual_boss_grid_generic_roles':
+            # 2024 complete solo Insane board silhouettes, untyped enemy
+            # roles. Source geometry retained independently; exact native
+            # structure art/element choice is a candidate, not claimed.
+            assert story==0 and path=='main' and 2<=chapter<=6 and mode=='2'
+            by={(int(v['chapter']),int(v['mission'])):v for v in csv.DictReader(Path('data/original_1v1_insane_boss_geometry.csv').open())}
+            v=by[chapter,number];assert r['source']==v['source']=='Cywnzaxvo9Q' and t==int(v['source_seconds'])
+            assert (rs,cs,start)==tuple(int(v[x]) for x in ('rows','columns','start'))
+            struct={'BUNKER':'SI1','ROUND':'SD1','CYLINDER':'SG1','SQUARE':'SH1','TRIANGLE':'SC1','RAMP':'SA1','TOWER3':'SF1','WINGS':'SB1'}
+            assert r['layout']=='|'.join(struct.get(g.split('_',1)[0],g.split('_',1)[0])+'_'+g.split('_',1)[1] for g in v['geometry'].split('|'))
         elif r['source']=='Cywnzaxvo9Q':
             # 2024 Insane storyboard stills matched against native vector
             # symbols, not recovered server strings. Explicitly mode-scoped.
@@ -79,8 +89,8 @@ def layouts():
         for group in r['layout'].split('|'):
             code,*tiles=group.split('_'); assert code in codes and tiles
             positions=set(map(int,tiles));coords.extend(map(int,tiles))
-            if re.fullmatch(r'(?:[MTJ][123]|B[123]|BS)',code):enemies.update(positions)
-            if re.fullmatch(r'(?:B[123]|BS)',code):assert len(positions)==1 and r['confidence'] in ('visual_boss_grid_shared','visual_boss_grid')
+            if re.fullmatch(r'(?:[MTJ][123]|ME|TK|JP|B[123]|BS)',code):enemies.update(positions)
+            if re.fullmatch(r'(?:B[123]|BS)',code):assert len(positions)==1 and r['confidence'] in ('visual_boss_grid_shared','visual_boss_grid','visual_boss_grid_generic_roles')
             if re.fullmatch(r'X(?:X|\d+)',code):blocked.update(positions)
             if re.fullmatch(r'L[123]',code):loot.update(positions)
         assert enemies and len(coords)==len(set(coords)) and start not in coords and all(1<=n<=rs*cs for n in coords)
