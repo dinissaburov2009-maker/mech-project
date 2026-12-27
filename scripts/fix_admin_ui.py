@@ -59,6 +59,10 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     }
     public static function bossColor(name:String):int { return OfflineBosses.color(name); }
     public static function localRaidMapSaveGuard(dm:Object,caller:String):Boolean { return LocalRaidMapSession.beforeNativeSave(dm,caller); }
+    public static function localRaidMapActive():Boolean { return LocalRaidMapSession.owns(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance()); }
+    public static function localRaidMapTeam(dm:Object):uint { return LocalRaidMapSession.team(dm); }
+    public static function localRaidMapBossLegacy(dm:Object):Boolean { return LocalRaidMapPilot.bossUsesLegacy(dm); }
+    public static function localRaidMapWin(screen:Object):Boolean { return LocalRaidMapPilot.win(screen); }
     public static function tryCampaignOpponent(dm:Object,id:Number,mech:int):Boolean {
         if(LocalRaidMapSession.opponent(dm,id,mech))return true;
         if(LocalArenaMatch.wantsOpponent(dm,id,mech))return LocalArenaMatch.prepareOpponent(dm,id,mech);
@@ -68,7 +72,7 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function wrapLocalVS(screen:Object,callback:Function):Function {
         return LocalArenaReplay.isPlaying()?LocalArenaReplay.wrapVS(screen,callback):LocalVS.wrap(screen,callback);
     }
-    public static function finishArenaLocal(screen:Object,result:String):Boolean { return LocalArenaMatch.finishLocally(screen,result); }
+    public static function finishArenaLocal(screen:Object,result:String):Boolean { return LocalRaidMapSession.battleResult(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),screen,result)||LocalArenaMatch.finishLocally(screen,result); }
     public static function returnArenaLobby(dm:Object):Boolean { return LocalArenaMatch.returnLobby(dm); }
     public static function continueArenaResult(screen:Object):Boolean { return LocalArenaMatch.continueResult(screen); }
     public static function upgradeLocalArenaSkill(id:uint,callback:Function):void { LocalArenaEconomy.upgrade(id,callback); }
@@ -307,8 +311,10 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalCampaignFinish.as").write_text(Path("scripts/LocalCampaignFinish.as").read_text(encoding="utf-8"),encoding="utf-8")
     from offline_raid import generate as generate_raid
     Path(work + "/admin/OfflineRaid.as").write_text(generate_raid(),encoding="utf-8")
-    Path(work + "/admin/LocalRaidPanel.as").write_text(Path("scripts/LocalRaidPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
-    for raidSource in ("LocalRaidMapPlan","LocalRaidNativeDraft","LocalRaidResumeDraft","LocalRaidMapSession"):
+    from raid468_reference import generate as generate_raid468
+    Path(work + "/admin/OfflineRaid468.as").write_text(generate_raid468(),encoding="utf-8")
+    Path(work + "/admin/LocalRaidPanel.as").write_text(Path("scripts/LocalRaidPanel.as").read_text(encoding="utf-8").replace("MAP_PILOT:Boolean=false;", "MAP_PILOT:Boolean="+("true" if os.environ.get("MECH_RAID_MAP_LAB")=="1" else "false")+";"),encoding="utf-8")
+    for raidSource in ("LocalRaidMapPlan","LocalRaidNativeDraft","LocalRaidResumeDraft","LocalRaidMapSession","LocalRaidMapPilot"):
         Path(work + "/admin/"+raidSource+".as").write_text(Path("scripts/"+raidSource+".as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalDifficultyTouch.as").write_text(Path("scripts/LocalDifficultyTouch.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalClanPanel.as").write_text(Path("scripts/LocalClanPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
@@ -400,7 +406,7 @@ src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { Offlin
         if (op==80) { LocalCampaignRevive.buy(menu); return; }
         if (op==81) { LocalCampaignRevive.arm(menu); return; }
         if (op==82) { LocalCampaignRevive.insufficient(menu); return; }
-        if (op==84) { LocalCampaignResume.abortLocal(menu); return; }
+        if (op==84) { if(!LocalRaidMapPilot.abort(menu))LocalCampaignResume.abortLocal(menu); return; }
         if (op==86) { LocalArenaMatch.resultReady(menu); return; }
         if (op==90) { LocalArenaEconomy.refreshMainBadge(menu,true); return; }
         if (op==91) { LocalArenaEconomy.refreshMainBadge(menu); return; }
@@ -1511,6 +1517,31 @@ assert names[admin+7][2]=='tryCampaignOpponent'
 # campaign fallback resets/creates the opponent inventory.
 find_opponent=b'\x60'+game.enc(admin)+b'\xd0\xd1\xd2\x46'+game.enc(admin+7)+b'\x03\x12\x01\x00\x00\x47'
 rewrite('BMDataManager','createComputerOpponentInventoryLocally',lambda code:code[:2]+find_opponent+code[2:])
+# Captured Raid maps use native team count, local guest combat and exact
+# inventory path even for a boss. Nonowned sessions retain native branches.
+def raid_q(name):
+    q,=[i for i,v in names.items() if v[2]==name];return q
+def raid_helper(name,arguments=b'',argc=0):
+    return b'\x60'+game.enc(admin)+arguments+b'\x46'+game.enc(raid_q(name))+game.enc(argc)
+team=raid_helper('localRaidMapTeam',b'\xd0',1)+b'\x2a'+game.jump(1,0x12)+b'\x48\x29'
+rewrite('BMDataManager','getCurrentMissionMechsPerPlayer',lambda code:code[:2]+team+code[2:])
+def raid_boss(code):
+    assert names[7018][2]=='computerMechStructures'
+    old=bytes.fromhex('d066ea3620ab')
+    assert code.count(old)==1 and code[code.index(old)+len(old)]==0x12
+    at=code.index(old)
+    # Redirect the null test, not the native control flow or existing phase2
+    # companion insertion. Preserve same branch destination, replace test.
+    tail=raid_helper('localRaidMapBossLegacy',b'\xd0',1)
+    # extend_at normally replays displaced original bytes. Here only the new
+    # expression must remain on stack, therefore displace equal-length NOPs.
+    return game.extend_at(code[:at]+b'\x02'*len(old)+code[at+len(old):],at,at+len(old),tail,before=True)
+rewrite('BMDataManager','startBattleVsComputer_phase2',raid_boss)
+local_flag=raid_helper('localRaidMapActive')+game.jump(3,0x12)+b'\x27\x63\x05'
+rewrite('BMSinglePlayerManager','startBattle_phase1',lambda code:code[:2]+local_flag+code[2:])
+recommend=raid_helper('localRaidMapActive')+game.jump(3,0x12)+b'\x24\xff\x48'
+rewrite('BMScreenMissionBaseMap','getNextMissionRecommendationSlot',lambda code:code[:2]+recommend+code[2:])
+
 assert names[admin+8][2]=='wrapLocalVS'
 def wrap_vs(code):
     # Original assignment: this._startPVEBattleFunction=param1.

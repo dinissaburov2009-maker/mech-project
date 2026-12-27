@@ -37,4 +37,8 @@ def data():
     out['rosters']=rosters
     return out
 
+def generate():
+    row=json.dumps(data(),separators=(',',':'))
+    return 'package { public class OfflineRaid468 { public static function snapshot():Object { return JSON.parse('+json.dumps(row)+'); } } }'
+
 if __name__=='__main__':print(json.dumps(data(),separators=(',',':')))

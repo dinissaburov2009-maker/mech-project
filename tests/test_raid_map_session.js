@@ -42,7 +42,7 @@ function dm(){
 }
 
 const resumeApi=vm.runInNewContext(trans("LocalRaidResumeDraft.as","LocalRaidResumeDraft")+"\n({equipment,snapshot,restore})");
-function session(){return vm.runInNewContext(trans("LocalRaidMapSession.as","LocalRaidMapSession")+"\n({begin,resume,owns,beforeNativeSave,opponent,finish})",{LocalRaidMapPlan:planApi,LocalRaidNativeDraft:api,LocalRaidResumeDraft:resumeApi,trace:()=>{}});}
+function session(){return vm.runInNewContext(trans("LocalRaidMapSession.as","LocalRaidMapSession")+"\n({begin,resume,owns,beforeNativeSave,opponent,finish,team,battleResult,settle,release,releaseAfterNativeClear,isSettled})",{LocalRaidMapPlan:planApi,LocalRaidNativeDraft:api,LocalRaidResumeDraft:resumeApi,trace:()=>{},uint:Math.trunc});}
 const clone=x=>JSON.parse(JSON.stringify(x));
 function fixture(){const x=dm(),p=x.myProfile,root=x.guestSharedObject.data;
  Object.assign(p,{currentMissionSlot:-1,currentMissionMode:0,missionCurrentMechID:1,mission_mechStats:[],mission_progress:[],mission_upgrades:[],mission_loot:[],battlesVSComputer:30,winsVSComputer:20,campaignWins:9,missionsCompleted:7,battleCredits:50,mission_gold:0,mission_xp:0});
@@ -62,6 +62,7 @@ for(const c of [c468,c467]){
  const cell=pn.required[1],enc=pn.tiles[cell];
  Object.assign(x,{player2PlayerID:2,battleType:"mission",battleSubType:enc.type,battleMechsPerPlayer:pn.team,mission_battleRow:Math.ceil(cell/pn.columns),mission_battleColumn:(cell-1)%pn.columns+1});
  for(const row of planApi.inventoryRows(enc)){x.itemsDB[row.item]=nativeItems[row.item];}
+ assert.strictEqual(s.team(x),pn.team);let resultCalls=[];assert(s.battleResult(x,{finishBattleVSComputerSuccess(...args){resultCalls.push(args);}},"youWon"));assert.strictEqual(JSON.stringify(resultCalls[0].slice(0,5)),JSON.stringify([0,0,0,0,null]));
  assert(s.opponent(x,2,1));assert.strictEqual(Object.keys(x.playerData2Inventory).length,planApi.inventoryRows(enc).length);assert.strictEqual(x.computerDifficultyMultiplier,1);
  assert.throws(()=>s.opponent(x,1,1));
  x.myProfile.mission_progress.push(cell);x.myProfile.mission_playerPosition=cell;x.myProfile.mission_mechStats[0].hp-=50;
@@ -78,7 +79,8 @@ for(const c of [c468,c467]){
  const beforeTerminal=raw(cold);cold.guestSharedObject.flush=()=>"pending";assert.throws(()=>ss.finish(cold,"win",pn.required.length,0));assert(ss.owns(cold));assert.deepStrictEqual(clone(cold.guestSharedObject.data[KEY]),stable);
  cold.guestSharedObject.flush=()=>"flushed";assert(ss.finish(cold,"win",pn.required.length,0));assert(!ss.owns(cold));assert(!ss.finish(cold,"win",pn.required.length,0));assert.strictEqual(cold.myProfile.missionID,0);assert.strictEqual(cold.myProfile.gold,initial.gold);assert.strictEqual(cold.myProfile.winsVSComputer,initial.winsVSComputer);assert.strictEqual(raw(cold),beforeTerminal);assert.strictEqual(cold.guestSharedObject.data[KEY].pending,null);
  assert.strictEqual(cold.guestSharedObject.data[KEY].last.outcome,"win");assert.strictEqual(ss.beforeNativeSave(cold,"ordinary"),false);
- ss.begin(cold,c,Stats,Mission);assert(ss.finish(cold,"abort"));assert.strictEqual(cold.guestSharedObject.data[KEY].sequence,2);
+ ss.begin(cold,c,Stats,Mission);assert(ss.settle(cold,"abort"));assert(ss.isSettled(cold));assert(ss.owns(cold));assert(!ss.releaseAfterNativeClear(cold));assert(ss.beforeNativeSave(cold,"missionBaseMap battleEnded"));
+ cold.myProfile.missionID=0;cold.myProfile.mission_layout="";assert(ss.releaseAfterNativeClear(cold));assert(!ss.owns(cold));assert.strictEqual(cold.guestSharedObject.data[KEY].sequence,2);
  ss.begin(cold,c,Stats,Mission);assert(ss.finish(cold,"loss"));assert.strictEqual(cold.guestSharedObject.data[KEY].last.outcome,"loss");
 }
 for(const fail of [x=>x.guestSharedObject.flush=()=>"pending",x=>x.raidData.isRaidInProgress=()=>false,x=>x.guestSharedObject.data.profile.missionID=123,x=>x.myProfile.mission_layout="existing"]){

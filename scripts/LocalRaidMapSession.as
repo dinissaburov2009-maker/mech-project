@@ -14,6 +14,7 @@ public class LocalRaidMapSession {
         "levelByItems","levelByItems_noLimitation","abortCurrentMission","wonLastBattleVSComputer"];
     private static const RAID:Array=["day","currentLevel","attemptedLevel","currentLevelHighestScore","missionStatus","themeID","layout","mechsPerPlayer","lastRaidReward"];
     private static var owner:Object, plan:Object, ticket:Object, baseline:Object;
+    private static var settled:Boolean=false;
     private static function need(ok:Boolean,msg:String):void {if(!ok)throw Error(msg);}
     private static function integer(v:*,lo:int,hi:int):Boolean {return typeof v=="number"&&isFinite(v)&&Math.floor(v)==v&&v>=lo&&v<=hi;}
     private static function guest(dm:Object):Boolean {return dm&&dm.myProfile&&dm.guestSharedObject&&dm.raidData&&dm.player1PlayerID==dm.LOCAL_PLAYER_ID&&(dm.gameType==1||dm.gameType==2);}
@@ -66,7 +67,7 @@ public class LocalRaidMapSession {
             owner.lastBattleCreditAddon=baseline.refuel;
             for each(k in RAID)owner.raidData[k]=baseline.raid[k];
         }
-        owner=null;plan=null;ticket=null;baseline=null;
+        owner=null;plan=null;ticket=null;baseline=null;settled=false;
     }
     private static function bind(dm:Object,pn:Object,t:Object,m:Object,extra:Object=null):void {
         baseline=preserve(dm);owner=dm;plan=pn;ticket=t;
@@ -116,7 +117,7 @@ public class LocalRaidMapSession {
     // A fail-closed guard also prevents mis-saving a broken owned session.
     public static function beforeNativeSave(dm:Object,caller:String):Boolean {
         if(owner!==dm||!guest(dm))return false;
-        if(!owns(dm)||!rawIdle(dm))return true;
+        if(!owns(dm)||!rawIdle(dm)||settled)return true;
         if(caller!=="missionBaseMap battleEnded"&&caller!=="missionBaseMap destroyMapObject")return true;
         // destroyMapObject can run inside handleBattleEnded BEFORE battleEnded
         // copies the typed survivor HP/ammo rows. Do not commit partial progress.
@@ -138,23 +139,52 @@ public class LocalRaidMapSession {
     // when an owned native map's identity fails validation.
     public static function opponent(dm:Object,id:Number,slot:int):Boolean {
         if(owner!==dm)return false;
-        need(owns(dm)&&id==dm.LOCAL_OPPONENT_ID&&slot>=1&&slot<=plan.team,"Unexpected Raid opponent route");
+        need(owns(dm)&&!settled&&id==dm.LOCAL_OPPONENT_ID&&slot>=1&&slot<=plan.team,"Unexpected Raid opponent route");
         var position:int=(dm.mission_battleRow-1)*plan.columns+dm.mission_battleColumn;
         var draft:Object=LocalRaidNativeDraft.inventoryForActiveEncounter(dm,plan,ticket,position,dm.battleSubType);
         dm["playerData"+id+"Inventory"]=draft.inventory;dm["player"+id+"playerItemIDCounter"]=draft.nextID;
         dm.computerDifficultyMultiplier=draft.multiplier;
         return true;
     }
-    // Terminal preflight is deliberately independent of current clock. No
-    // claim, prize or score is produced, EVEN for a proved full map victory.
-    // Native UI may call this only before clearing mission data or switching.
-    public static function finish(dm:Object,outcome:String,nativeTotal:int=0,nativeRemaining:int=0):Boolean {
-        if(!owns(dm)||!rawIdle(dm)||["win","abort","loss"].indexOf(outcome)<0)return false;
+    public static function team(dm:Object):uint {return owns(dm)?uint(plan.team):0;}
+    public static function isSettled(dm:Object):Boolean {return owns(dm)&&settled;}
+    // Native local per-fight settlement can otherwise index story 2 in the
+    // campaign reward table. The original success callback still owns battle
+    // HP/result animation and map return. This is practice: all rewards zero.
+    public static function battleResult(dm:Object,screen:Object,result:String):Boolean {
+        if(owner!==dm)return false;
+        need(owns(dm)&&!settled&&dm.gameType==2&&dm.battleType=="mission"&&dm.player2PlayerID==dm.LOCAL_OPPONENT_ID,
+            "Foreign map fight result");
+        need(["youWon","youLost","playerQuit"].indexOf(result)>=0,"Unsupported map fight result");
+        screen.finishBattleVSComputerSuccess(0,0,0,0,null,dm.myProfile.ladderProgress,null);
+        return true;
+    }
+    // Terminal commit before display; keep native raid status until the map
+    // result's Continue callback. Cold restart after terminal returns idle.
+    public static function settle(dm:Object,outcome:String,nativeTotal:int=0,nativeRemaining:int=0):Boolean {
+        if(!owns(dm)||settled||!rawIdle(dm)||["win","abort","loss"].indexOf(outcome)<0)return false;
         if(outcome==="win"&&!LocalRaidMapPlan.proof(plan,ticket,dm.myProfile,nativeTotal,nativeRemaining))return false;
         var r:Object=record(dm);
         if(!r.pending||!matches(r.pending.ticket,ticket))return false;
         commit(dm,{version:1,sequence:r.sequence,pending:null,last:{id:ticket.id,mapKey:plan.key,outcome:outcome}});
+        settled=true;return true;
+    }
+    public static function release(dm:Object):Boolean {
+        if(!isSettled(dm))return false;
         unbind();return true;
+    }
+    // Native exitScreenSub clears the map before returning to Raid menu.
+    // Release only after the terminal committed and the exact native clear;
+    // this keeps original raid branch, sound and map/battle cleanup intact.
+    public static function releaseAfterNativeClear(dm:Object):Boolean {
+        if(owner!==dm||!settled||!rawIdle(dm)||dm.myProfile.missionID!=0||dm.myProfile.mission_layout)return false;
+        var r:Object=record(dm);
+        need(r.pending===null&&r.last&&r.last.id===ticket.id&&r.last.mapKey===ticket.mapKey,"Incomplete Raid terminal record");
+        unbind();return true;
+    }
+    // Tests and non-UI rollback can use immediate zero-reward finish.
+    public static function finish(dm:Object,outcome:String,nativeTotal:int=0,nativeRemaining:int=0):Boolean {
+        return settle(dm,outcome,nativeTotal,nativeRemaining)&&release(dm);
     }
 }
 }
