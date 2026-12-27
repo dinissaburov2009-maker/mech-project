@@ -23,6 +23,10 @@ def layouts():
                 '3:7:main:6':'https://media.invisioncic.com/b306313/monthly_2025_01/OD6A.thumb.jpg.0e2b0f7fb47f13ff69c20841872c5c1a.jpg',
             }
             assert t==0 and ((key=='0:7:side:2' and mode=='2' and r['source']=='https://community.supermechs.com/topic/2972-can-someone-point-out-hottest-city-for-most-ennemis/') or (mode=='1' and archive.get(key)==r['source']))
+        elif r['source']=='T2-E7N-Vzws':
+            # Original 2022 OD5 Insane map, native geometry plus observed heat enemies.
+            assert key=='0:7:main:5' and t==937 and mode=='2'
+            assert r['confidence']=='visual_grid_native_confirmed'
         elif r['source']=='Cywnzaxvo9Q':
             # 2024 Insane storyboard stills matched against native vector
             # symbols, not recovered server strings. Explicitly mode-scoped.
