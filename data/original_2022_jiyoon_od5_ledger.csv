@@ -1,0 +1,6 @@
+story,chapter,path,mission,source,source_seconds,difficulty,kind,count,gold_per,xp_per,gold_total,xp_total,evidence
+0,7,main,5,T2-E7N-Vzws,940,Insane,destructible_structure,7,75,0,525,0,six_bunkers_plus_left_structure_and_repeated_75_increment
+0,7,main,5,T2-E7N-Vzws,954,Insane,single_gold_pile,2,3360,9410,6720,18820,successive_single_pile_floating_values_and_ledger
+0,7,main,5,T2-E7N-Vzws,985,Insane,mech_defeat,1,1440,100,1440,100,floating_values
+0,7,main,5,T2-E7N-Vzws,994,Insane,buggy_defeat,1,480,30,480,30,floating_values
+0,7,main,5,T2-E7N-Vzws,1006,Insane,tank_defeat,1,960,50,960,50,last_ledger_difference

@@ -1,0 +1,11 @@
+# JIYOON fresh-account 2022 original campaign evidence
+Owner supplied 640×360 copy of [30 Days Challenge Part 1](https://youtu.be/T2-E7N-Vzws), 29:25.365. Only visuals inspected. He completes 1v1 chapter progression during the video, but the edit skips much of the middle game and does not provide all missions. No raw media published.
+
+## Cross-year independent BIGBOY confirmation
+- 7:33 Normal: 683 HP, 125 energy, 150 heat; 13:23 Hard: 1707/312/375; 19:08 Insane: 2276/416/500. Same full-health HUD triples and 7/5/7 resistance as the 2024 and 2025 dwightx sources. The common base 1138/208/250 with 0.6/1.5/2.0 multipliers is thus independently corroborated across authors/years. No broad PR or HP assumption for other bosses.
+- Tutorial opening maps 1–3 also corroborate previous 1v1 geometry; DL1 Hard at 10:00 visibly uses the same three-by-three shape as Normal, with orange enemy art (not proof all difficulties and campaigns share layouts).
+
+## Overlord's Den 5, 1v1 Insane, historical 2022
+- Unobstructed initial map 15:37–15:38: 5 rows, 6 columns, entry 27. Visually matches the native regular template CA1_5_6|JP_4|TK_22|L1_1_2|ME_8|SI1_16_17_18|SI2_10_11_12|XX_25_26_29_30|SC1_19. Enemy roles (one mech, one buggy, one tank) observed through battles. The full enemy HUD evidence includes current physical resistance after an opening hit for the buggy/tank, not pristine physical resistance. One source observation is not the complete enemy loadout pool.
+- The six bunker structures visibly add 75G each with zero XP (15:40 onwards, ledger 75 → 150 → 225 → 300 → 375 → 450). The left structure later destroyed adds another 75. Two separate single gold piles each display 3,360G and 9,410XP at 15:54–15:55. Mech defeat 1,440G/100XP, buggy 480G/30XP, last tank 960G/50XP (ledger difference). Full recorded final ledger 10,125G and 19,000XP, exactly the sum of those rewards.
+- This separates destructive-structure extra gold (525) from core battle/pile rewards (9,600G/19,000XP), rather than counting a displayed preview twice. Current captured OD5 Insane preview is 9,200G/18,400XP, so the historical 2022 amounts and/or event modifiers must not be used as current constants. This is one concrete destructible structure value (75G) in an actual replay, not a universal formula.

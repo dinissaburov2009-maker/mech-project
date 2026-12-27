@@ -1,0 +1,7 @@
+story,chapter,path,mission,source,source_seconds,difficulty,display_name,max_hp,max_energy,max_heat,energy_resistance,heat_resistance,physical_resistance,frame_state
+0,7,main,8,T2-E7N-Vzws,453,Normal,BIGBOY,683,125,150,7,5,7,entry
+0,7,main,8,T2-E7N-Vzws,803,Hard,BIGBOY,1707,312,375,7,5,7,entry
+0,7,main,8,T2-E7N-Vzws,1148,Insane,BIGBOY,2276,416,500,7,5,7,entry
+0,7,main,5,T2-E7N-Vzws,960,Insane,Exterminator 4K,1078,224,386,7,25,7,entry
+0,7,main,5,T2-E7N-Vzws,989,Insane,Buggy,454,186,220,5,7,-1,after_initial_hit
+0,7,main,5,T2-E7N-Vzws,998,Insane,Tank,680,278,330,5,7,-3,after_initial_hit
