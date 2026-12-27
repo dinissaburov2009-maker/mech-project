@@ -31,6 +31,7 @@ for i in range(3,250):
         done=(q[0],q[1][1:])
         assert stage(xp[i],xp[j],i,done)==done
 assert stage(xp[250],xp[250]+100,250) is None
+assert 'pendingCards&&id==3?1001:id' in Path('scripts/fix_admin_ui.py').read_text()
 src=Path('scripts/LocalLevelRewards.as').read_text()
 for term in ('3500+500*level','PLATING:int=11841,PROTECTOR:int=13301','q.push({level:l,card:card})','old.pending.concat()','q.shift()','dm.saveGuestData("local level reward")','LocalPendingBoxes.restore(dm,oldBox)','p.tokens_bonus','p.level<int(row.level)','data!==visual','!local(dm)','state(dm).pending.length','oldCap+slotsFor(l)'):
     assert term in src,term
