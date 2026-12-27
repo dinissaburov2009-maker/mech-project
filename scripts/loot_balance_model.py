@@ -21,7 +21,7 @@ TIER_PRESSURE=(.20,.32,.76,1.30)
 # Small local tail uses original campaign MIX observation as a conservative
 # proxy, retaining the already reviewed common/rare relative share.
 FREE_EPIC_SHARE=.015
-CONFIG={'version':6,'category_count_blend':.60,'premium_L_D_fraction':.44,
+CONFIG={'version':7,'strict_legendary_cap_factor':.94,'strict_legendary_ratio_limit':.95,'category_count_blend':.60,'premium_L_D_fraction':.44,
         'factory20_natural_epic_transformable_fraction':.65,'free_epic_share':FREE_EPIC_SHARE,
         'pressure':TIER_PRESSURE,'min_weight':.48,'max_weight':1.90,
         'special_id6_epic_item':25656,'special_id6_epic_share':.03}
@@ -264,6 +264,65 @@ def build_model(records=None):
 def normalize(values):
  total=sum(values.values());assert total>0;return {k:v/total for k,v in values.items()}
 
+def bounded_scale(values,total,lo=0.,hi=1.):
+ """Closest multiplicative projection to a sum with per-item bounds."""
+ assert total>=len(values)*lo-1e-9 and total<=len(values)*hi+1e-9
+ l,h=0.,1.
+ def calc(x):return {i:max(lo,min(hi,p*x)) for i,p in values.items()}
+ while sum(calc(h).values())<total-1e-12:h*=2
+ for _ in range(60):
+  mid=(l+h)/2
+  if sum(calc(mid).values())<total:l=mid
+  else:h=mid
+ r=calc((l+h)/2)
+ assert abs(sum(r.values())-total)<1e-8
+ return r
+
+def strict_legendary_projection(q,metrics):
+ """Strict user-requested rarity hierarchy without discarding meta value.
+ Keep measured 44% transforming natural L / all Legendary mass exactly.
+ Two terminal natural-L items formerly received outsized probability; their
+ separate share was not measured. Move only its excess into natural Epic
+ starters. C/R-start masses stay unchanged. Choose the feasible cutoff with
+ minimum probability distortion and mild per-category shift penalty.
+ The 0.94 internal cap leaves rounding headroom for the public 0.95 rule.
+ """
+ P={i:p for i,p in q.items() if metrics[i]['premium_L_D']}
+ terminal={i:p for i,p in q.items() if metrics[i]['natural']==3 and not metrics[i]['premium_L_D']}
+ E={i:p for i,p in q.items() if metrics[i]['natural']==2}
+ O={i:p for i,p in q.items() if metrics[i]['natural']<2}
+ assert P and terminal and E and O and abs(sum(P.values())-CONFIG['premium_L_D_fraction'])<1e-7
+ cap_factor=CONFIG['strict_legendary_cap_factor']
+ lo=sum(P.values())/(len(P)*cap_factor)+1e-6
+ base_mass={cat:sum(p for i,p in q.items() if metrics[i]['category']==cat) for cat in CATEGORY_PRIOR}
+ best=None
+ for j in range(121):
+  tau=lo+j*.00002;cap=cap_factor*tau
+  ts=min(sum(terminal.values()),len(terminal)*cap)
+  es=sum(E.values())+sum(terminal.values())-ts
+  if es<len(E)*tau:continue
+  pp=bounded_scale(P,sum(P.values()),hi=cap)
+  tt=bounded_scale(terminal,ts,hi=cap)
+  ee=bounded_scale(E,es,lo=tau)
+  r={**O,**pp,**tt,**ee}
+  assert abs(sum(r.values())-1)<1e-8
+  kl=sum(p*math.log(p/q[i]) for i,p in r.items())
+  mass={cat:sum(p for i,p in r.items() if metrics[i]['category']==cat) for cat in CATEGORY_PRIOR}
+  obj=kl+2*sum((base_mass[k]-mass[k])**2 for k in mass)
+  if best is None or obj<best[0]:best=(obj,r)
+ assert best is not None
+ v=best[1]
+ # Quantize per group to retain the observed transformable share to the
+ # exact millionth. Any rounding remainder is assigned to E-start group.
+ masses=[round(CONFIG['premium_L_D_fraction']*CDF_SCALE),round(sum(v[i] for i in terminal)*CDF_SCALE),round(sum(v[i] for i in O)*CDF_SCALE)]
+ masses.append(CDF_SCALE-sum(masses));qnew={}
+ for group,mass in zip((P,terminal,O,E),masses):
+  cond=normalize({i:v[i] for i in group})
+  qnew.update({i:p/CDF_SCALE for i,p in quantize_mass(cond,mass).items()})
+ assert max(p for i,p in qnew.items() if metrics[i]['natural']==3)<=CONFIG['strict_legendary_ratio_limit']*min(p for i,p in qnew.items() if metrics[i]['natural']==2)
+ assert abs(sum(p for i,p in qnew.items() if metrics[i]['premium_L_D'])-CONFIG['premium_L_D_fraction'])<1e-10
+ return qnew
+
 def within_pool(ids,metrics,tier,pressure_scale=1.0,calibrate_premium=True,prefer_natural_epic=False):
  ids=list(ids);assert ids and all(metrics[i]['tier']==tier for i in ids)
  groups=defaultdict(list)
@@ -303,6 +362,7 @@ def within_pool(ids,metrics,tier,pressure_scale=1.0,calibrate_premium=True,prefe
  # all Legendary cards. Fits the broad evidence, not an item frequency claim.
  if tier==3 and calibrate_premium and premium and premium!=set(ids) and len(ids)>=200:
   fit_group(premium,CONFIG['premium_L_D_fraction'])
+  weights=strict_legendary_projection(normalize(weights),metrics)
  # Factory level 20 reports favor natural E→M gear in the Epic portion.
  # The strength of that preference is a local design estimate, not known.
  if tier==2 and prefer_natural_epic:
@@ -406,7 +466,20 @@ def distribute(context,metrics):
   pool=[i for i in ids if metrics[i]['tier']==t];p=within_pool(pool,metrics,t,pressure_scale=pressure,prefer_natural_epic=name=='factory_20_review')
   if name.startswith('factory_'):
    mass=round(share*CDF_SCALE)
-   for i,v in quantize_mass(p,mass).items():
+   if t==3 and len(pool)>=200:
+    # Preserve the calibrated exact L→M/D share even in the recipe's
+    # reduced 200,000-unit Legendary mass. Quantizing the entire pool in
+    # one step can drift several units across the subgroup boundary.
+    groups=[{i:v for i,v in p.items() if metrics[i]['premium_L_D']},
+            {i:v for i,v in p.items() if metrics[i]['natural']==3 and not metrics[i]['premium_L_D']},
+            {i:v for i,v in p.items() if metrics[i]['natural']<2},
+            {i:v for i,v in p.items() if metrics[i]['natural']==2}]
+    masses=[round(mass*CONFIG['premium_L_D_fraction']),round(mass*sum(groups[1].values())),round(mass*sum(groups[2].values()))]
+    masses.append(mass-sum(masses));counts={}
+    for group,submass in zip(groups,masses):counts.update(quantize_mass(normalize(group),submass))
+    assert max(counts[i] for i in pool if metrics[i]['natural']==3)<=CONFIG['strict_legendary_ratio_limit']*min(counts[i] for i in pool if metrics[i]['natural']==2)
+   else:counts=quantize_mass(p,mass)
+   for i,v in counts.items():
     probs[i]=v/CDF_SCALE;cond[i]=v/mass
    continue
   p={i:v/CDF_SCALE for i,v in quantize(p).items()}
@@ -463,7 +536,8 @@ def generate(outdir='data'):
        'legendary_mass_by_start':{TIER_NAMES[t]:sum(p for i,p in probs.items() if metrics[i]['tier']==3 and metrics[i]['natural']==t) for t in range(4)},
        'legendary_mean_per_item_by_start':{TIER_NAMES[t]:statistics.mean([p for i,p in probs.items() if metrics[i]['tier']==3 and metrics[i]['natural']==t] or [0]) for t in range(4)},
        'chance_any_legendary_per_box':sum(cw*(1-(1-sum(p for i,p in probs.items() if metrics[i]['tier']==3))**n) for n,cw in counts),
-       'chance_any_premium_per_box':sum(cw*(1-(1-sum(p for i,p in probs.items() if metrics[i]['premium_L_D']))**n) for n,cw in counts),'category_mass':{c:sum(p for i,p in probs.items() if metrics[i]['category']==c) for c in CATEGORY_PRIOR},'mean_cards':sum(n*cw for n,cw in counts),'min_card_chance':min(probs.values()),'max_card_chance':max(probs.values())}
+       'chance_any_premium_per_box':sum(cw*(1-(1-sum(p for i,p in probs.items() if metrics[i]['premium_L_D']))**n) for n,cw in counts),
+       'strict_max_L_start_vs_min_E_start':(max((p for i,p in probs.items() if metrics[i]['tier']==3 and metrics[i]['natural']==3),default=0)/min((p for i,p in probs.items() if metrics[i]['tier']==3 and metrics[i]['natural']==2),default=1)),'category_mass':{c:sum(p for i,p in probs.items() if metrics[i]['category']==c) for c in CATEGORY_PRIOR},'mean_cards':sum(n*cw for n,cw in counts),'min_card_chance':min(probs.values()),'max_card_chance':max(probs.values())}
   
  # Large seeded Monte Carlo sanity, keeping error tolerances statistical.
  rng=random.Random(67);checks={}
@@ -472,7 +546,7 @@ def generate(outdir='data'):
   expected=summary[name]['mass_by_rarity'];assert all(abs(counts[t]/len(draws)-expected[TIER_NAMES[t]])<.007 for t in range(4));assert abs(premium_count/len(draws)-summary[name]['premium_L_D_per_card'])<.007
   checks[name]={'draws':len(draws),'rarity_counts':{TIER_NAMES[t]:counts[t] for t in range(4)},'premium_L_D':premium_count}
  kit_rows=factory_probability_tables()[15]
- report={'config':CONFIG,'factory15_power_kit_probabilities':kit_rows,'item_rows':len(metrics),'contexts':summary,'seeded_checks':checks,'meta_end_anchors':META_END,'early_staple_anchors':EARLY_STAPLES,'meta_soft_caps':META_SOFT_CAP,'fixed_level_milestones':{'200':11841,'250':13301},'sources':['https://www.reddit.com/r/SuperMechs/comments/1ibc0x2/premium_packs_research/','https://www.reddit.com/r/SuperMechs/comments/1jyqcda','https://community.supermechs.com/topic/10441-an-in-depth-introduction-to-supermechs/']+META_SOURCES,'note':'Role/category strength model; aggregate observations, not original server item-level odds. Runtime uses integer CDF units (1,000,000 conditional per tier); factory tables compiled from exact integer masses; early and premium level cards follow their existing native picker.'}
+ report={'config':CONFIG,'factory15_power_kit_probabilities':kit_rows,'item_rows':len(metrics),'contexts':summary,'seeded_checks':checks,'meta_end_anchors':META_END,'early_staple_anchors':EARLY_STAPLES,'meta_soft_caps':META_SOFT_CAP,'fixed_level_milestones':{'200':11841,'250':13301},'sources':['https://www.reddit.com/r/SuperMechs/comments/1ibc0x2/premium_packs_research/','https://www.reddit.com/r/SuperMechs/comments/1jyqcda','https://community.supermechs.com/topic/10441-an-in-depth-introduction-to-supermechs/']+META_SOURCES,'note':'Role/category strength model; aggregate observations, not original server item-level odds. Strict local rule: all natural L-start Legendary odds ≤95% of the least likely natural E-start Legendary in the same source; 44% transformable L-start conditional mass retained. Runtime uses integer CDF units (1,000,000 conditional per tier); factory tables compiled from exact integer masses; early and premium level cards follow their existing native picker.'}
  (out/'loot_balance_summary_review.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
  print(f'{len(metrics)} eligible item-tier starts; {len(summary)} contexts; {sum(s["eligible"] for s in summary.values())} nonzero chances; seeded checks PASS')
  return metrics,tables,report
