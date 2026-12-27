@@ -9,7 +9,7 @@ assert all(r["source"]=="NNuzNh0RHBg" and int(r["damage_type"]) in (1,2,3) and i
 team=Path("scripts/LocalCampaignTeam.as").read_text();opp=Path("scripts/OfflineOpponents.as").read_text()
 assert 'if(!loc||loc.bossID||loc.subType!=1)return 0;' in team
 sys.path.insert(0,str(Path('scripts').resolve()));from campaign_map_observations import layouts
-registry=layouts();assert len(registry)==58 and sum(k.startswith("0:") for k in registry)==4 and sum(k.startswith("1:") for k in registry)==29 and sum(k.startswith("3:") for k in registry)==25
+registry=layouts();assert len(registry)==59 and sum(k.startswith("0:") for k in registry)==5 and sum(k.startswith("1:") for k in registry)==29 and sum(k.startswith("3:") for k in registry)==25
 forum=registry['0:7:side:2'];assert (forum['rows'],forum['columns'],forum['startLocation'],forum['mode'])==(6,6,33,2) and 'M3_3_4_7_13' in forum['layout']
 for k in ('1:2:main:7','3:2:main:7'):
     v=registry[k]
@@ -44,6 +44,9 @@ for x in late['mode2_team_boss_candidates']:
         k=f"{r['story']}:{r['chapter']}:{r['path']}:{r['mission']}"; v=registry[k]
         assert (v['rows'],v['columns'],v['startLocation'],v['mode'])==(x['rows'],x['columns'],x['start'],2)
         assert v['layout']==x['proposed_layout'] and x['static_validation']['all_required_reachable']
+od8=json.loads(Path('data/original_od8_insane_evidence.json').read_text());v=registry['0:7:main:8']
+assert (v['rows'],v['columns'],v['startLocation'],v['mode'])==(7,9,59,2) and v['layout']==od8['proposed_layout']
+assert od8['static_validation']['visible_pickup_objects']==21 and od8['static_validation']['all_required_reachable']
 # JamAnime January 2025 screenshots explicitly label 3v3 Hard; new
 # map rows must be mode-scoped, not silently extended to Normal/Insane.
 hard_keys={'3:5:main:8','3:6:main:9','3:6:main:11','3:7:main:4','3:7:main:5','3:7:main:6'}
@@ -127,4 +130,4 @@ for tag,_,data in g.read_swf(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)[2]:
  assert all(k in strings and v["layout"] in strings for k,v in registry.items())
  break
 else:raise AssertionError("Missing compiled campaign evidence")
-print("38 mission elements; 58 mission-specific visually reconstructed maps, stable native fallback; captured reward corroboration; no saved map rewrite.")
+print("38 mission elements; 59 mission-specific visually reconstructed maps, stable native fallback; captured reward corroboration; no saved map rewrite.")

@@ -1,0 +1,152 @@
+{
+  "schema": "original_od8_insane_visual_candidate_v1",
+  "parent_source_pin": "d5641bb54b0ef41d2b970c5bb45e3e0e36747cd8",
+  "scope": "Insane only visual candidate, not an original server map string. No compiled or Android test yet; preserve Normal/Hard and active saves.",
+  "location": {
+    "story": 0,
+    "chapter": 7,
+    "path": "main",
+    "mission": 8,
+    "slot": 81,
+    "mode": 2,
+    "boss": "BIGBOY"
+  },
+  "sources": [
+    {
+      "url": "https://youtu.be/tz30Zm7eOKQ?t=248",
+      "year": 2018,
+      "seconds": [
+        248,
+        250,
+        252
+      ],
+      "observation": "Title explicitly Insane; near-initial full board, center entrance player, 9\u00d77."
+    },
+    {
+      "url": "https://youtu.be/Cywnzaxvo9Q?t=830",
+      "year": 2024,
+      "seconds": [
+        770,
+        830,
+        860,
+        880
+      ],
+      "observation": "Same original 9\u00d77 board; later partial but clear gold stacks, symbol occupancy. 2024 title explicitly Insane."
+    },
+    {
+      "url": "https://youtu.be/Cywnzaxvo9Q?t=820",
+      "seconds": [
+        780,
+        800,
+        820,
+        840,
+        870,
+        890
+      ],
+      "observation": "Four ordinary heat mechs and two tanks before physical boss; t820 first tank 732HP/E300/H352 and t870 second tank same, exact captured T2 body and leg PR49\u00d72.0. No jeep group."
+    },
+    {
+      "url": "https://community.supermechs.com/topic/3661-i-need-help-farming-in-super-mechsgive-tips-how-to-improve-my-mechs-on-campaign-for-grinding/",
+      "year": 2022,
+      "observation": "Community says OD8 mostly heat with one physical boss; corroborates observed six heat nonboss groups and physical boss, not exact hidden roster."
+    }
+  ],
+  "rows": 7,
+  "columns": 9,
+  "start": 59,
+  "proposed_layout": "CB1_1_9_46_48_52_54|X1_2_8_11_17_20_21_22_24_25_26|L3_3_7_12_16|L2_4_6_13_15|L1_5|B1_14|SI1_10_18_19_27|M2_30_31_33_34|T2_37_45|SB1_47_49_51_53|XX_55_56_57_58_60_61_62_63",
+  "visual_symbols": {
+    "CB1": "Both top r1 edge and bottom r6 alternating outer groups share gray single horizontal crate/red top stripe/slots; medium-high subtype confidence.",
+    "X1": "Orange three-bar blocking tiles, high confidence.",
+    "L3_L2_L1": "Four triple-stack, four double-stack, one single = 21 visible pickups across 9 cells, high confidence.",
+    "B1": "yellow physical boss core position14, high confidence.",
+    "SI1": "red tread stack r2/3 side groups, high confidence.",
+    "M2": "four ordinary red/orange core groups, high confidence.",
+    "T2": "two tanks exact HP/E/H match captured heat chain at PR49 \u00d72.0, high confidence.",
+    "SB1": "four lower red twin-wing structures with narrow grey center head slit, medium-high (not confirmed by server string).",
+    "XX": "native centered entrance convention; invisible floors not independently established."
+  },
+  "captured_tanks": {
+    "source_blob_sha": "fd2e20b949bc269924b8fa2d1daadc0a1b23f148",
+    "captured_PR": 49,
+    "difficulty_multiplier": 2.0,
+    "expected_hud_by_element": {
+      "1": {
+        "HP": 874,
+        "E": 300,
+        "H": 300
+      },
+      "2": {
+        "HP": 732,
+        "E": 300,
+        "H": 352
+      },
+      "3": {
+        "HP": 732,
+        "E": 352,
+        "H": 300
+      }
+    },
+    "observed_tank_hud": {
+      "HP": 732,
+      "E": 300,
+      "H": 352
+    }
+  },
+  "static_validation": {
+    "occupied": 48,
+    "permanent_blocked": 18,
+    "reachable": 45,
+    "required_enemy_cells": [
+      14,
+      30,
+      31,
+      33,
+      34,
+      37,
+      45
+    ],
+    "required_loot_cells": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      12,
+      13,
+      15,
+      16
+    ],
+    "visible_pickup_objects": 21,
+    "all_required_reachable": true
+  },
+  "limitations": "No authenticated original server layout string. Exact crate/structure subtype and invisible floors require native review. Only mode2 candidate; cannot infer Normal/Hard. No execution of real original server.",
+  "od6_separate_count_element_evidence": {
+    "location": {
+      "story": 0,
+      "chapter": 7,
+      "path": "main",
+      "mission": 6,
+      "slot": 79,
+      "mode": 2
+    },
+    "sources": [
+      {
+        "url": "https://community.supermechs.com/topic/8098-how-do-i-reliably-farm-upgrade-material/",
+        "year": 2024,
+        "observation": "Community reports three enemies on OD6 Insane."
+      },
+      {
+        "url": "https://www.reddit.com/r/SuperMechs/comments/1ppwy5m/",
+        "date": "2025-12-18",
+        "observation": "Community reports three heat mechs on OD6."
+      },
+      {
+        "url": "https://community.supermechs.com/topic/3661-i-need-help-farming-in-super-mechsgive-tips-how-to-improve-my-mechs-on-campaign-for-grinding/",
+        "year": 2022,
+        "observation": "Community reports all OD6 enemies heat."
+      }
+    ],
+    "result": "Three independent reports triangulate native constrained M2 triple count/element; original map geometry not verified, existing fallback retained."
+  }
+}

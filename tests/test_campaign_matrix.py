@@ -85,6 +85,7 @@ assert 'mission.mechsStats=rows' in team and 'p.currentStoryID=story' in team
 assert 'private static function count(story:int):int{return story==1?2:story==3?3:0;}' in team
 
 late_evidence=json.loads(Path('data/original_campaign_map_crosschecks.json').read_text())
+od8_evidence=json.loads(Path('data/original_od8_insane_evidence.json').read_text())
 tally=Counter(); team_selected={}
 assert 'var layoutStory:int=story==3?1:story;' in team
 assert 'uint(loc.campaignID)+31*layoutStory+7*uint(loc.chapterID)' in team
@@ -123,6 +124,13 @@ for story in (0,1,3):
      assert (lay['rows'],lay['columns'],lay['startLocation'])==(expected['rows'],expected['columns'],expected['start'])
      assert lay['layout']==expected['proposed_layout']
     else:assert origin=='native_fallback'
+   if key=='0:7:main:8':
+    if mode==2:
+     assert origin=='observed' and lay['mode']==2
+     assert (lay['rows'],lay['columns'],lay['startLocation'])==(7,9,59)
+     assert lay['layout']==od8_evidence['proposed_layout']
+     assert row['enemyPowerRating']==49 and row['difficultyMultiplier']==2.0
+    else:assert origin=='native_fallback'
    if key=='1:7:main:5':
     if mode==1:
      assert origin=='inferred_team_map_fallback' and (lay['rows'],lay['columns'],lay['startLocation'])==(4,7,25)
@@ -135,7 +143,7 @@ for story in (0,1,3):
    if origin=='roster_constrained_fallback' and number==7:assert c['M3']==3 and c['T3']==2 and c['J3']==2 and sum(n for k,n in c.items() if k.startswith('C'))==2
    if origin=='roster_constrained_fallback' and number==6:assert c['M2']==3
    if origin=='roster_constrained_fallback' and chapter==3:assert number==4 and c['TK']==6 and sum(n for k,n in c.items() if re.fullmatch(r'(?:[MTJ][123]|ME|TK|JP)',k))==6
-assert sum(tally.values())==684 and tally['observed']==138 and tally['inferred_team_map_fallback']>0
+assert sum(tally.values())==684 and tally['observed']==139 and tally['inferred_team_map_fallback']>0
 shared_fallbacks=0
 for slot,chapter,path,number,diff,boss in slots:
  for mode in range(3):

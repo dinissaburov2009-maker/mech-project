@@ -74,7 +74,7 @@ story,chapter,path,mission,boss,map_evidence,map_evidence_mode,map_source,inferr
 0,7,main,5,0,missing_original_map,unknown,,,unverified_exact_roster,player_sample:MIX:difficulty=unknown
 0,7,main,6,0,missing_original_map,unknown,,,reported_count=3:difficulty=2:player_report_2023;reported_count=3:difficulty=2:player_report_2025,unknown
 0,7,main,7,0,missing_original_map,unknown,,,reported_count=7:difficulty=0:player_report_2021;reported_count=7:difficulty=2:player_report_2024,unknown
-0,7,main,8,1,missing_original_map,unknown,,,captured_boss_profile; companions unverified,player_estimate_or_secondary:FORTUNE:difficulty=2
+0,7,main,8,1,visual_reconstruction,2,https://www.youtube.com/watch?v=Cywnzaxvo9Q&t=830s,,captured_boss_profile; companions unverified,player_estimate_or_secondary:FORTUNE:difficulty=2
 1,1,main,1,0,missing_original_map,unknown,,inferred_from=3:1:main:1;modes=0/1/2,unverified_exact_roster,unknown
 1,1,main,2,0,missing_original_map,unknown,,,unverified_exact_roster,unknown
 1,1,main,3,0,missing_original_map,unknown,,inferred_from=3:1:main:3;modes=0/1/2,unverified_exact_roster,unknown
