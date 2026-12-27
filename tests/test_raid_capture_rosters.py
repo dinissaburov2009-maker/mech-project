@@ -54,3 +54,10 @@ print('PASS scoped local practice input source guards and cleanup; native test s
 assert 'inputScreen.addEventListener(Event.ADDED_TO_STAGE,added)' in p
 assert 'inputScreen.removeEventListener(Event.ADDED_TO_STAGE,added)' in p
 assert 'if(e.target===inputScreen)bindPracticeStage();' in p
+assert 'LocalArena.settle(s,uint(id),"cancel")' in p
+assert 'id!=seq' in p and 'screens().isBattleOpened()' in p and 'root.profile.missionID||root.profile.mission_layout' in p
+assert 's.pending=oldPending;try{dm.guestSharedObject.flush();}' in p
+assert p.index('recoverPracticeReservation(dm);') < p.index('LocalArenaMatch.beginRaidPractice(screen,')
+print('PASS stale reservation recovery cancellation-only guards; native test separate.')
+
+assert 'oldPending is Array&&oldPending.length==0' in p and 'if(emptyLegacy)s.pending=0;' in p

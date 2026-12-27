@@ -136,11 +136,41 @@ public class LocalRaidPanel {
             practice(screen);
         }catch(failure:Error){trace("Offline RAID practice input: "+failure.message);}
     }
+    // Existing Arena lobby recovery cancels a stale local reservation on
+    // restart. Raid practice enters through another screen, so it needs the
+    // same local, unrewarded cancellation gate. Never clear a live match,
+    // a campaign or any other save; do not touch history/rank/coins/sequence.
+    private static function recoverPracticeReservation(dm:Object):void {
+        var root:Object=dm.guestSharedObject.data,s:Object=root.mechLocalArena;
+        if(!s||!s.pending)return;
+        var oldPending:*=s.pending,id:Number=Number(oldPending),seq:Number=Number(s.sequence);
+        // Early synthetic/legacy guest serialization can store an empty
+        // array instead of numeric zero. It has no reservation identity.
+        var emptyLegacy:Boolean=oldPending is Array&&oldPending.length==0;
+        if(s.version!=1||(!emptyLegacy&&(!isFinite(id)||id!=Math.floor(id)||id<1||id>2147483647||id!=seq))||
+           LocalArenaMatch.active||screens().isBattleOpened()||dm.raidData.isRaidInProgress()||
+           dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||!dm.myProfile||dm.myProfile.missionID||
+           dm.myProfile.mission_layout||(root.profile&&(root.profile.missionID||root.profile.mission_layout)))
+            throw Error("Another local battle or mission must finish first");
+        try {
+            if(emptyLegacy)s.pending=0;
+            else if(!LocalArena.settle(s,uint(id),"cancel"))throw Error("Invalid stale reservation");
+            if(dm.guestSharedObject.flush()!="flushed")
+                throw Error("Incomplete local battle recovery could not be saved");
+        }catch(e:Error){
+            s.pending=oldPending;try{dm.guestSharedObject.flush();}catch(rollback:Error){}
+            throw e;
+        }
+    }
     public static function practice(screen:Object):void {
         if(LocalArenaMatch.active)return;
         if(!prepared){notice("Captured practice opponent unavailable.");return;}
-        try {LocalArenaMatch.beginRaidPractice(screen,LocalArenaGhost.validate(data(),JSON.stringify(prepared)));}
-        catch(e:Error){notice(e.message);}
+        try {
+            var dm:Object=data();
+            if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||!dm.guestSharedObject)throw Error("Local guest required");
+            recoverPracticeReservation(dm);
+            LocalArenaMatch.beginRaidPractice(screen,LocalArenaGhost.validate(dm,JSON.stringify(prepared)));
+        }catch(e:Error){notice(e.message);}
     }
     public static function leaderboard():void {notice("Offline practice has no online leaderboard.");}
     public static function rules():void {
