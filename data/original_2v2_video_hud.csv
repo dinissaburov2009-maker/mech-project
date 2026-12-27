@@ -1,0 +1,277 @@
+story,chapter,path,mission,source,source_seconds,difficulty,panel,panel_count,display_name,max_hp,max_energy,max_heat,energy_resistance,heat_resistance,physical_resistance
+1,1,main,1,NNuzNh0RHBg,20,not_shown,1,2,Mechatron,952,122,132,3,3,2
+1,1,main,1,NNuzNh0RHBg,20,not_shown,2,2,Mechatron,858,132,166,3,3,2
+1,1,main,2,NNuzNh0RHBg,28,not_shown,1,2,Tank,386,170,200,2,3,2
+1,1,main,2,NNuzNh0RHBg,28,not_shown,2,2,Tank,386,170,200,2,3,2
+1,1,main,2,NNuzNh0RHBg,32,not_shown,1,2,C4K-LIE 4K,656,136,190,3,2,3
+1,1,main,2,NNuzNh0RHBg,32,not_shown,2,2,C4K-LIE 4K,672,136,190,3,2,3
+1,1,main,3,NNuzNh0RHBg,40,not_shown,1,2,Destructor,738,172,186,2,3,3
+1,1,main,3,NNuzNh0RHBg,40,not_shown,2,2,McEvil,712,206,186,2,3,3
+1,1,main,4,NNuzNh0RHBg,48,not_shown,1,2,Meteor,710,144,200,3,2,3
+1,1,main,4,NNuzNh0RHBg,48,not_shown,2,2,Meteor,648,144,200,3,2,3
+1,1,main,5,NNuzNh0RHBg,56,not_shown,1,2,Tank,422,214,186,3,2,2
+1,1,main,5,NNuzNh0RHBg,56,not_shown,2,2,Tank,422,214,186,3,2,2
+1,1,main,5,NNuzNh0RHBg,60,not_shown,1,2,C4K-LIE 4K,754,216,196,2,3,3
+1,1,main,5,NNuzNh0RHBg,60,not_shown,2,2,C4K-LIE 4K,782,204,196,2,3,3
+1,1,main,6,NNuzNh0RHBg,68,not_shown,1,2,Tank,385,146,146,2,2,3
+1,1,main,6,NNuzNh0RHBg,68,not_shown,2,2,Tank,385,146,146,2,2,3
+1,1,main,6,NNuzNh0RHBg,72,not_shown,1,2,Tech Pro,811,106,116,3,3,2
+1,1,main,6,NNuzNh0RHBg,72,not_shown,2,2,McEvil,811,106,116,3,3,2
+1,1,main,6,NNuzNh0RHBg,76,not_shown,1,2,SHARK TOOTH,633,190,288,3,2,3
+1,1,main,6,NNuzNh0RHBg,76,not_shown,2,2,SHARK TOOTH,633,190,288,3,2,3
+1,1,side,1,NNuzNh0RHBg,84,not_shown,1,2,Tank,488,180,180,2,2,3
+1,1,side,1,NNuzNh0RHBg,84,not_shown,2,2,Tank,488,180,180,2,2,3
+1,1,side,1,NNuzNh0RHBg,88,not_shown,1,2,ShotGun,922,144,180,3,3,2
+1,1,side,1,NNuzNh0RHBg,88,not_shown,2,2,ShotGun,1024,132,144,3,3,2
+1,2,main,1,NNuzNh0RHBg,102,not_shown,1,2,Tank,436,190,220,2,3,2
+1,2,main,1,NNuzNh0RHBg,102,not_shown,2,2,Tank,436,190,220,2,3,2
+1,2,main,1,NNuzNh0RHBg,106,not_shown,1,2,Ilona Mark V,686,152,210,3,2,3
+1,2,main,1,NNuzNh0RHBg,106,not_shown,2,2,Ilona Mark V,686,152,210,3,2,3
+1,2,main,2,NNuzNh0RHBg,114,not_shown,1,2,Desert hunter,1100,142,156,3,3,2
+1,2,main,2,NNuzNh0RHBg,114,not_shown,2,2,Desert hunter,1062,182,156,3,3,2
+1,2,main,3,NNuzNh0RHBg,122,not_shown,1,2,Tank,536,202,202,2,2,3
+1,2,main,3,NNuzNh0RHBg,122,not_shown,2,2,Tank,536,202,202,2,2,3
+1,2,main,3,NNuzNh0RHBg,126,not_shown,1,2,Kane,1088,188,160,3,3,2
+1,2,main,3,NNuzNh0RHBg,126,not_shown,2,2,Kane,1128,146,160,3,3,2
+1,2,main,4,NNuzNh0RHBg,134,not_shown,1,2,Boomer,746,166,226,3,2,3
+1,2,main,4,NNuzNh0RHBg,134,not_shown,2,2,Boomer,816,166,226,3,2,3
+1,2,main,5,NNuzNh0RHBg,142,not_shown,1,2,Tank,490,244,214,3,2,2
+1,2,main,5,NNuzNh0RHBg,142,not_shown,2,2,Tank,490,244,214,3,2,2
+1,2,main,5,NNuzNh0RHBg,146,not_shown,1,2,Debree,868,244,222,2,3,3
+1,2,main,5,NNuzNh0RHBg,146,not_shown,2,2,Debree,814,216,222,2,3,3
+1,2,main,6,NNuzNh0RHBg,154,not_shown,1,2,Tank,504,250,220,3,2,2
+1,2,main,6,NNuzNh0RHBg,154,not_shown,2,2,Tank,504,250,220,3,2,2
+1,2,main,6,NNuzNh0RHBg,158,not_shown,1,2,Meteor,836,222,230,2,3,3
+1,2,main,6,NNuzNh0RHBg,158,not_shown,2,2,Meteor,892,250,230,2,3,3
+1,2,main,7,NNuzNh0RHBg,166,not_shown,1,2,Tank,410,202,168,7,5,5
+1,2,main,7,NNuzNh0RHBg,166,not_shown,2,2,Tank,410,202,168,7,5,5
+1,2,main,7,NNuzNh0RHBg,170,not_shown,1,2,Hellhound,766,235,179,22,7,7
+1,2,main,7,NNuzNh0RHBg,170,not_shown,2,2,Hellhound,790,230,179,22,7,7
+1,2,main,7,NNuzNh0RHBg,174,not_shown,1,2,MEGA BREAKER,1106,235,179,5,7,7
+1,2,main,7,NNuzNh0RHBg,174,not_shown,2,2,MEGA BREAKER,1106,235,179,5,7,7
+1,2,side,1,NNuzNh0RHBg,182,not_shown,1,2,Tank,443,223,194,3,2,2
+1,2,side,1,NNuzNh0RHBg,182,not_shown,2,2,Tank,443,223,194,3,2,2
+1,2,side,1,NNuzNh0RHBg,186,not_shown,1,2,W4R-DOG,818,212,204,2,3,3
+1,2,side,1,NNuzNh0RHBg,186,not_shown,2,2,W4R-DOG,820,187,204,2,3,3
+1,2,side,2,NNuzNh0RHBg,194,not_shown,1,2,Tank,485,212,241,2,3,2
+1,2,side,2,NNuzNh0RHBg,194,not_shown,2,2,Tank,485,212,241,2,3,2
+1,2,side,2,NNuzNh0RHBg,198,not_shown,1,2,Garbage Collector,833,167,227,3,2,3
+1,2,side,2,NNuzNh0RHBg,198,not_shown,2,2,Garbage Collector,814,167,227,3,2,3
+1,2,side,3,NNuzNh0RHBg,206,not_shown,1,2,Tank,472,233,208,3,2,2
+1,2,side,3,NNuzNh0RHBg,206,not_shown,2,2,Tank,472,233,208,3,2,2
+1,2,side,3,NNuzNh0RHBg,210,not_shown,1,2,The Unknown,867,195,217,2,3,3
+1,2,side,3,NNuzNh0RHBg,210,not_shown,2,2,The Unknown,834,233,217,2,3,3
+1,2,side,4,NNuzNh0RHBg,218,not_shown,1,2,Mass Breaker,800,165,222,3,2,3
+1,2,side,4,NNuzNh0RHBg,218,not_shown,2,2,Mass Breaker,748,165,222,3,2,3
+1,3,main,1,NNuzNh0RHBg,232,not_shown,1,2,Tank,608,234,234,2,2,3
+1,3,main,1,NNuzNh0RHBg,232,not_shown,2,2,Tank,608,234,234,2,2,3
+1,3,main,1,NNuzNh0RHBg,236,not_shown,1,2,Detonator,1278,168,184,3,3,2
+1,3,main,1,NNuzNh0RHBg,236,not_shown,2,2,Detonator,1230,214,184,3,3,2
+1,3,main,2,NNuzNh0RHBg,244,not_shown,1,2,Tank,548,240,268,2,3,2
+1,3,main,2,NNuzNh0RHBg,244,not_shown,2,2,Tank,548,240,268,2,3,2
+1,3,main,2,NNuzNh0RHBg,248,not_shown,1,2,Rocket Slayer,860,188,254,3,2,3
+1,3,main,2,NNuzNh0RHBg,248,not_shown,2,2,Rocket Slayer,860,188,254,3,2,3
+1,3,main,3,NNuzNh0RHBg,256,not_shown,1,2,R-Age Machine,963,241,238,2,3,3
+1,3,main,3,NNuzNh0RHBg,256,not_shown,2,2,R-Age Machine,963,212,238,2,3,3
+1,3,main,4,NNuzNh0RHBg,264,not_shown,1,2,RT model IV,885,182,319,7,22,7
+1,3,main,4,NNuzNh0RHBg,264,not_shown,2,2,RT model IV,1011,182,319,7,22,7
+1,3,main,5,NNuzNh0RHBg,272,not_shown,1,2,Xond,1000,206,195,7,7,23
+1,3,main,5,NNuzNh0RHBg,272,not_shown,2,2,Xond,1046,195,195,7,7,23
+1,3,main,6,NNuzNh0RHBg,280,not_shown,1,2,Tank,628,258,307,5,7,5
+1,3,main,6,NNuzNh0RHBg,280,not_shown,2,2,Tank,628,258,307,5,7,5
+1,3,main,6,NNuzNh0RHBg,284,not_shown,1,2,Ilona Mark V,999,208,363,7,23,7
+1,3,main,6,NNuzNh0RHBg,284,not_shown,2,2,Ilona Mark V,999,208,363,7,23,7
+1,3,main,7,NNuzNh0RHBg,292,not_shown,1,2,Tank,502,170,170,5,5,7
+1,3,main,7,NNuzNh0RHBg,292,not_shown,2,2,Tank,502,170,170,5,5,7
+1,3,main,7,NNuzNh0RHBg,296,not_shown,1,2,A-R-D Mark 7,1024,205,182,7,7,24
+1,3,main,7,NNuzNh0RHBg,296,not_shown,2,2,A-R-D Mark 7,977,194,205,7,7,24
+1,3,main,7,NNuzNh0RHBg,300,not_shown,1,2,META BLASTER,1034,205,194,7,7,5
+1,3,main,7,NNuzNh0RHBg,300,not_shown,2,2,META BLASTER,1034,205,194,7,7,5
+1,3,side,1,NNuzNh0RHBg,308,not_shown,1,2,Tank,553,185,185,5,5,7
+1,3,side,1,NNuzNh0RHBg,308,not_shown,2,2,Tank,553,185,185,5,5,7
+1,3,side,1,NNuzNh0RHBg,312,not_shown,1,2,Pathfinder 27X,1079,210,223,7,7,22
+1,3,side,1,NNuzNh0RHBg,312,not_shown,2,2,Pathfinder 27X,1130,223,198,7,7,22
+1,3,side,2,NNuzNh0RHBg,320,not_shown,1,2,Tank,460,225,187,7,5,5
+1,3,side,2,NNuzNh0RHBg,320,not_shown,2,2,Tank,460,225,187,7,5,5
+1,3,side,2,NNuzNh0RHBg,324,not_shown,1,2,Gun Shot,857,237,201,23,7,7
+1,3,side,2,NNuzNh0RHBg,324,not_shown,2,2,Gun Shot,827,276,201,23,7,7
+1,3,side,3,NNuzNh0RHBg,332,not_shown,1,2,Tank,442,215,182,7,5,5
+1,3,side,3,NNuzNh0RHBg,332,not_shown,2,2,Tank,442,215,182,7,5,5
+1,3,side,3,NNuzNh0RHBg,336,not_shown,1,2,W4R-DOG,850,247,194,24,7,7
+1,3,side,3,NNuzNh0RHBg,336,not_shown,2,2,W4R-DOG,795,265,194,24,7,7
+1,4,main,1,NNuzNh0RHBg,350,not_shown,1,2,Tank,527,256,215,7,5,5
+1,4,main,1,NNuzNh0RHBg,350,not_shown,2,2,Tank,527,256,215,7,5,5
+1,4,main,1,NNuzNh0RHBg,354,not_shown,1,2,ElectroQuake,980,301,231,24,7,7
+1,4,main,1,NNuzNh0RHBg,354,not_shown,2,2,ElectroQuake,984,273,231,24,7,7
+1,4,main,2,NNuzNh0RHBg,362,not_shown,1,2,Tank,550,267,226,7,5,5
+1,4,main,2,NNuzNh0RHBg,362,not_shown,2,2,Tank,550,267,226,7,5,5
+1,4,main,2,NNuzNh0RHBg,366,not_shown,1,2,Detonator,1026,285,242,25,7,7
+1,4,main,2,NNuzNh0RHBg,366,not_shown,2,2,Detonator,989,329,242,25,7,7
+1,4,main,3,NNuzNh0RHBg,374,not_shown,1,2,Tank,640,262,311,5,7,5
+1,4,main,3,NNuzNh0RHBg,374,not_shown,2,2,Tank,640,262,311,5,7,5
+1,4,main,3,NNuzNh0RHBg,378,not_shown,1,2,BigBang VI,1015,211,363,7,25,7
+1,4,main,3,NNuzNh0RHBg,378,not_shown,2,2,BigBang VI,1158,211,363,7,25,7
+1,4,main,4,NNuzNh0RHBg,386,not_shown,1,2,Boomer,954,275,217,25,7,7
+1,4,main,4,NNuzNh0RHBg,386,not_shown,2,2,Boomer,893,295,217,25,7,7
+1,4,main,5,NNuzNh0RHBg,394,not_shown,1,2,BigBang VI,824,169,293,7,26,7
+1,4,main,5,NNuzNh0RHBg,394,not_shown,2,2,BigBang VI,824,169,293,7,26,7
+1,4,main,6,NNuzNh0RHBg,402,not_shown,1,2,Tank,649,222,222,5,5,7
+1,4,main,6,NNuzNh0RHBg,402,not_shown,2,2,Tank,649,222,222,5,5,7
+1,4,main,6,NNuzNh0RHBg,406,not_shown,1,2,Kane,1338,251,251,7,7,26
+1,4,main,6,NNuzNh0RHBg,406,not_shown,2,2,Kane,1267,251,266,7,7,26
+1,4,main,7,NNuzNh0RHBg,414,not_shown,1,2,Tank,555,227,266,5,7,5
+1,4,main,7,NNuzNh0RHBg,414,not_shown,2,2,Tank,555,227,266,5,7,5
+1,4,main,7,NNuzNh0RHBg,418,not_shown,1,2,Behemoth Mark 8,875,180,310,7,27,7
+1,4,main,7,NNuzNh0RHBg,418,not_shown,2,2,Behemoth Mark 8,875,180,310,7,27,7
+1,4,main,7,NNuzNh0RHBg,422,not_shown,1,2,ULTRA QUAKER,1490,180,384,5,8,5
+1,4,main,7,NNuzNh0RHBg,422,not_shown,2,2,ULTRA QUAKER,1490,180,384,5,8,5
+1,4,side,1,NNuzNh0RHBg,430,not_shown,1,2,Master of Metal,896,185,260,7,5,7
+1,4,side,1,NNuzNh0RHBg,430,not_shown,2,2,Master of Metal,896,185,260,7,5,7
+1,4,side,2,NNuzNh0RHBg,438,not_shown,1,2,Tank,497,169,169,5,5,7
+1,4,side,2,NNuzNh0RHBg,438,not_shown,2,2,Tank,497,169,169,5,5,7
+1,4,side,2,NNuzNh0RHBg,442,not_shown,1,2,Explosive Turret,976,203,192,7,7,25
+1,4,side,2,NNuzNh0RHBg,442,not_shown,2,2,Explosive Turret,1014,203,181,7,7,25
+1,4,side,3,NNuzNh0RHBg,450,not_shown,1,2,Tank,658,225,225,5,5,7
+1,4,side,3,NNuzNh0RHBg,450,not_shown,2,2,Tank,658,225,225,5,5,7
+1,4,side,3,NNuzNh0RHBg,454,not_shown,1,2,Ilona Mark V,1286,253,268,7,7,25
+1,4,side,3,NNuzNh0RHBg,454,not_shown,2,2,Ilona Mark V,1347,268,239,7,7,25
+1,4,side,4,NNuzNh0RHBg,462,not_shown,1,2,Death Awakens,617,187,144,26,7,7
+1,4,side,4,NNuzNh0RHBg,462,not_shown,2,2,Death Awakens,637,183,144,26,7,7
+1,5,main,1,NNuzNh0RHBg,476,not_shown,1,2,Tank,527,254,217,7,5,5
+1,5,main,1,NNuzNh0RHBg,476,not_shown,2,2,Tank,527,254,217,7,5,5
+1,5,main,1,NNuzNh0RHBg,480,not_shown,1,2,Magnificus,980,298,229,26,7,7
+1,5,main,1,NNuzNh0RHBg,480,not_shown,2,2,Magnificus,983,269,229,26,7,7
+1,5,main,2,NNuzNh0RHBg,488,not_shown,1,2,Tank,541,222,259,5,7,5
+1,5,main,2,NNuzNh0RHBg,488,not_shown,2,2,Tank,541,222,259,5,7,5
+1,5,main,2,NNuzNh0RHBg,492,not_shown,1,2,Stomp Master,856,177,303,7,27,7
+1,5,main,2,NNuzNh0RHBg,492,not_shown,2,2,Stomp Master,856,177,303,7,27,7
+1,5,main,3,NNuzNh0RHBg,500,not_shown,1,2,Tank,619,214,214,5,5,7
+1,5,main,3,NNuzNh0RHBg,500,not_shown,2,2,Tank,619,214,214,5,5,7
+1,5,main,3,NNuzNh0RHBg,504,not_shown,1,2,Maximum Damage,1220,255,242,7,7,27
+1,5,main,3,NNuzNh0RHBg,504,not_shown,2,2,Maximum Damage,1267,255,227,7,7,27
+1,5,main,4,NNuzNh0RHBg,512,not_shown,1,2,Annihalator Mark 3,957,198,339,7,28,7
+1,5,main,4,NNuzNh0RHBg,512,not_shown,2,2,Annihalator Mark 3,1094,198,339,7,28,7
+1,5,main,4,NNuzNh0RHBg,516,not_shown,1,2,Tank,606,248,289,5,7,5
+1,5,main,4,NNuzNh0RHBg,516,not_shown,2,2,Tank,606,248,289,5,7,5
+1,5,main,5,NNuzNh0RHBg,524,not_shown,1,2,Tank,602,246,286,5,7,5
+1,5,main,5,NNuzNh0RHBg,524,not_shown,2,2,Tank,602,246,286,5,7,5
+1,5,main,5,NNuzNh0RHBg,528,not_shown,1,2,Black Mirror,951,196,333,7,28,7
+1,5,main,5,NNuzNh0RHBg,528,not_shown,2,2,Black Mirror,951,196,333,7,28,7
+1,5,main,6,NNuzNh0RHBg,536,not_shown,1,2,Tank,692,224,224,10,10,14
+1,5,main,6,NNuzNh0RHBg,536,not_shown,2,2,Tank,692,224,224,10,10,14
+1,5,main,6,NNuzNh0RHBg,540,not_shown,1,2,Deefus,1475,284,284,14,14,43
+1,5,main,6,NNuzNh0RHBg,540,not_shown,2,2,Deefus,1419,269,239,14,14,39
+1,5,main,7,NNuzNh0RHBg,548,not_shown,1,2,Diesel,1015,288,304,40,14,14
+1,5,main,7,NNuzNh0RHBg,548,not_shown,2,2,Diesel,1009,356,304,40,14,14
+1,5,main,7,NNuzNh0RHBg,552,not_shown,1,2,Tank,576,273,228,14,10,10
+1,5,main,7,NNuzNh0RHBg,552,not_shown,2,2,Tank,576,273,228,14,10,10
+1,5,main,8,NNuzNh0RHBg,560,not_shown,1,2,Tank,535,213,252,10,14,10
+1,5,main,8,NNuzNh0RHBg,560,not_shown,2,2,Tank,535,213,252,10,14,10
+1,5,main,8,NNuzNh0RHBg,564,not_shown,1,2,Diesel,1089,170,295,14,40,14
+1,5,main,8,NNuzNh0RHBg,564,not_shown,2,2,Diesel,1201,170,295,14,40,14
+1,5,main,8,NNuzNh0RHBg,568,not_shown,1,2,HAVOC,1201,226,295,33,29,33
+1,5,main,8,NNuzNh0RHBg,568,not_shown,2,2,HAVOC,1201,226,295,33,29,33
+1,5,side,1,NNuzNh0RHBg,576,not_shown,1,2,Tank,442,211,181,7,5,5
+1,5,side,1,NNuzNh0RHBg,576,not_shown,2,2,Tank,442,211,181,7,5,5
+1,5,side,1,NNuzNh0RHBg,580,not_shown,1,2,HardCoded,822,224,192,28,7,7
+1,5,side,1,NNuzNh0RHBg,580,not_shown,2,2,HardCoded,792,259,192,28,7,7
+1,5,side,2,NNuzNh0RHBg,588,not_shown,1,2,Tank,566,196,196,5,5,7
+1,5,side,2,NNuzNh0RHBg,588,not_shown,2,2,Tank,566,196,196,5,5,7
+1,5,side,2,NNuzNh0RHBg,592,not_shown,1,2,Boomer,1113,232,219,7,7,28
+1,5,side,2,NNuzNh0RHBg,592,not_shown,2,2,Boomer,1156,232,206,7,7,28
+1,5,side,3,NNuzNh0RHBg,600,not_shown,1,2,Tank,419,198,172,7,5,5
+1,5,side,3,NNuzNh0RHBg,600,not_shown,2,2,Tank,419,198,172,7,5,5
+1,5,side,3,NNuzNh0RHBg,604,not_shown,1,1,Talok the Decayed,800,226,180,29,7,7
+1,6,main,1,NNuzNh0RHBg,616,not_shown,1,2,Tank,678,222,222,10,10,14
+1,6,main,1,NNuzNh0RHBg,616,not_shown,2,2,Tank,678,222,222,10,10,14
+1,6,main,1,NNuzNh0RHBg,620,not_shown,1,2,Kane,1298,236,281,14,14,40
+1,6,main,1,NNuzNh0RHBg,620,not_shown,2,2,Kane,1445,281,281,14,14,44
+1,6,main,2,NNuzNh0RHBg,628,not_shown,1,2,Tank,620,246,290,10,14,10
+1,6,main,2,NNuzNh0RHBg,628,not_shown,2,2,Tank,620,246,290,10,14,10
+1,6,main,2,NNuzNh0RHBg,632,not_shown,1,2,Overlord,1258,196,340,14,41,14
+1,6,main,2,NNuzNh0RHBg,632,not_shown,2,2,Overlord,1386,196,340,14,41,14
+1,6,main,3,NNuzNh0RHBg,640,not_shown,1,2,Tank,618,245,288,10,14,10
+1,6,main,3,NNuzNh0RHBg,640,not_shown,2,2,Tank,618,245,288,10,14,10
+1,6,main,4,NNuzNh0RHBg,648,not_shown,1,2,Tank,617,286,243,14,10,10
+1,6,main,4,NNuzNh0RHBg,648,not_shown,2,2,Tank,617,286,243,14,10,10
+1,6,main,5,NNuzNh0RHBg,656,not_shown,1,2,Explosive Turret,1067,163,257,14,42,14
+1,6,main,5,NNuzNh0RHBg,656,not_shown,2,2,Explosive Turret,1120,150,257,14,42,14
+1,6,main,6,NNuzNh0RHBg,664,not_shown,1,2,Air Strike,730,228,231,43,14,14
+1,6,main,6,NNuzNh0RHBg,664,not_shown,2,2,Air Strike,780,217,231,43,14,14
+1,6,main,7,NNuzNh0RHBg,672,not_shown,1,2,Tank,646,216,216,10,10,14
+1,6,main,7,NNuzNh0RHBg,672,not_shown,2,2,Tank,646,216,216,10,10,14
+1,6,main,7,NNuzNh0RHBg,676,not_shown,1,2,C4K-LIE 4K,1322,243,243,14,14,43
+1,6,main,7,NNuzNh0RHBg,676,not_shown,2,2,C4K-LIE 4K,1263,243,257,14,14,43
+1,6,main,8,NNuzNh0RHBg,684,not_shown,1,2,Metal Breaker,1070,144,244,14,44,14
+1,6,main,8,NNuzNh0RHBg,684,not_shown,2,2,Metal Breaker,995,144,256,14,44,14
+1,6,main,9,NNuzNh0RHBg,692,not_shown,1,2,Defender Mark II,828,229,246,44,14,14
+1,6,main,9,NNuzNh0RHBg,692,not_shown,2,2,Defender Mark II,774,241,246,44,14,14
+1,6,main,10,NNuzNh0RHBg,700,not_shown,1,2,Tank,596,269,236,14,10,10
+1,6,main,10,NNuzNh0RHBg,700,not_shown,2,2,Tank,596,269,236,14,10,10
+1,6,main,10,NNuzNh0RHBg,704,not_shown,1,2,The Unknown,1033,351,305,45,14,14
+1,6,main,10,NNuzNh0RHBg,704,not_shown,2,2,The Unknown,1039,284,305,45,14,14
+1,6,main,11,NNuzNh0RHBg,712,not_shown,1,2,Tank,490,220,193,14,10,10
+1,6,main,11,NNuzNh0RHBg,712,not_shown,2,2,Tank,490,220,193,14,10,10
+1,6,main,11,NNuzNh0RHBg,716,not_shown,1,2,Exterminator 4K,1008,251,251,46,14,14
+1,6,main,11,NNuzNh0RHBg,716,not_shown,2,2,Exterminator 4K,847,287,251,46,14,14
+1,6,main,11,NNuzNh0RHBg,720,not_shown,1,2,STORM,863,458,212,10,14,14
+1,6,main,11,NNuzNh0RHBg,720,not_shown,2,2,STORM,863,458,212,10,14,14
+1,6,side,1,NNuzNh0RHBg,728,not_shown,1,2,Tank,493,230,195,14,10,10
+1,6,side,1,NNuzNh0RHBg,728,not_shown,2,2,Tank,493,230,195,14,10,10
+1,6,side,1,NNuzNh0RHBg,732,not_shown,1,2,The Machine,810,255,257,41,14,14
+1,6,side,1,NNuzNh0RHBg,732,not_shown,2,2,The Machine,865,243,257,41,14,14
+1,6,side,2,NNuzNh0RHBg,740,not_shown,1,2,Tank,596,197,197,10,10,14
+1,6,side,2,NNuzNh0RHBg,740,not_shown,2,2,Tank,596,197,197,10,10,14
+1,6,side,2,NNuzNh0RHBg,744,not_shown,1,2,Gizmo GT,1269,248,248,14,14,46
+1,6,side,2,NNuzNh0RHBg,744,not_shown,2,2,Gizmo GT,1220,235,209,14,14,42
+1,6,side,3,NNuzNh0RHBg,752,not_shown,1,2,Tank,613,204,204,10,10,14
+1,6,side,3,NNuzNh0RHBg,752,not_shown,2,2,Tank,613,204,204,10,10,14
+1,6,side,3,NNuzNh0RHBg,756,not_shown,1,2,Bio-NV,1256,242,215,14,14,42
+1,6,side,3,NNuzNh0RHBg,756,not_shown,2,2,Bio-NV,1256,229,229,14,14,42
+1,6,side,4,NNuzNh0RHBg,764,not_shown,1,2,Tank,661,225,225,10,10,14
+1,6,side,4,NNuzNh0RHBg,764,not_shown,2,2,Tank,661,225,225,10,10,14
+1,6,side,4,NNuzNh0RHBg,768,not_shown,1,2,McEvil,1293,251,266,14,14,45
+1,6,side,4,NNuzNh0RHBg,768,not_shown,2,2,McEvil,1264,236,281,14,14,45
+1,6,side,5,NNuzNh0RHBg,776,not_shown,1,2,Lucky Shot,1253,180,319,14,45,14
+1,6,side,5,NNuzNh0RHBg,776,not_shown,2,2,Lucky Shot,1157,180,305,14,45,14
+1,6,side,5,NNuzNh0RHBg,780,not_shown,1,2,Tank,579,229,261,10,14,10
+1,6,side,5,NNuzNh0RHBg,780,not_shown,2,2,Tank,579,229,261,10,14,10
+1,7,main,1,NNuzNh0RHBg,794,not_shown,1,2,Tank,722,247,247,10,10,14
+1,7,main,1,NNuzNh0RHBg,794,not_shown,2,2,Tank,722,247,247,10,10,14
+1,7,main,1,NNuzNh0RHBg,798,not_shown,1,2,Explosive Turret,1380,258,306,14,14,46
+1,7,main,1,NNuzNh0RHBg,798,not_shown,2,2,Explosive Turret,1537,306,306,14,14,50
+1,7,main,2,NNuzNh0RHBg,806,not_shown,1,2,Tank,655,259,293,10,14,10
+1,7,main,2,NNuzNh0RHBg,806,not_shown,2,2,Tank,655,259,293,10,14,10
+1,7,main,2,NNuzNh0RHBg,810,not_shown,1,2,Explosive Dust,1307,204,342,14,47,14
+1,7,main,2,NNuzNh0RHBg,810,not_shown,2,2,Explosive Dust,1443,204,342,14,47,14
+1,7,main,3,NNuzNh0RHBg,818,not_shown,1,2,Alexander,1586,318,318,14,14,51
+1,7,main,3,NNuzNh0RHBg,818,not_shown,2,2,Alexander,1524,301,267,14,14,47
+1,7,main,3,NNuzNh0RHBg,822,not_shown,1,2,Tank,743,258,258,10,10,14
+1,7,main,3,NNuzNh0RHBg,822,not_shown,2,2,Tank,743,258,258,10,10,14
+1,7,main,4,NNuzNh0RHBg,830,not_shown,1,2,Tank,624,247,277,10,14,10
+1,7,main,4,NNuzNh0RHBg,830,not_shown,2,2,Tank,624,247,277,10,14,10
+1,7,main,4,NNuzNh0RHBg,834,not_shown,1,2,ShotGun,1373,194,324,14,48,14
+1,7,main,4,NNuzNh0RHBg,834,not_shown,2,2,ShotGun,1381,211,324,14,48,14
+1,7,main,5,NNuzNh0RHBg,842,not_shown,1,2,Tank,730,255,255,10,10,14
+1,7,main,5,NNuzNh0RHBg,842,not_shown,2,2,Tank,730,255,255,10,10,14
+1,7,main,5,NNuzNh0RHBg,846,not_shown,1,2,TK 4022,1497,297,264,14,14,48
+1,7,main,5,NNuzNh0RHBg,846,not_shown,2,2,TK 4022,1497,280,280,14,14,48
+1,7,main,6,NNuzNh0RHBg,854,not_shown,1,1,Tank,688,272,302,10,14,10
+1,7,main,6,NNuzNh0RHBg,858,not_shown,1,2,BigBang VI,1516,231,354,14,49,14
+1,7,main,6,NNuzNh0RHBg,858,not_shown,2,2,BigBang VI,1592,213,354,14,49,14
+1,7,main,7,NNuzNh0RHBg,866,not_shown,1,2,Tank,550,241,218,14,10,10
+1,7,main,7,NNuzNh0RHBg,866,not_shown,2,2,Tank,550,241,218,14,10,10
+1,7,main,7,NNuzNh0RHBg,870,not_shown,1,2,Garbage Collector,893,269,278,49,14,14
+1,7,main,7,NNuzNh0RHBg,870,not_shown,2,2,Garbage Collector,955,255,278,49,14,14
+1,7,main,8,NNuzNh0RHBg,878,not_shown,1,2,Tank,611,215,215,10,10,14
+1,7,main,8,NNuzNh0RHBg,878,not_shown,2,2,Tank,611,215,215,10,10,14
+1,7,main,8,NNuzNh0RHBg,882,not_shown,1,2,Laser Blade,1251,235,235,14,14,49
+1,7,main,8,NNuzNh0RHBg,882,not_shown,2,2,Laser Blade,1195,235,250,14,14,49
+1,7,main,8,NNuzNh0RHBg,886,not_shown,1,2,MADBOY,1321,232,295,22,16,69
+1,7,main,8,NNuzNh0RHBg,886,not_shown,2,2,MADBOY,1321,232,295,22,16,69
+1,7,side,1,NNuzNh0RHBg,894,not_shown,1,2,Desolator,1016,309,318,48,14,14
+1,7,side,1,NNuzNh0RHBg,894,not_shown,2,2,Desolator,1086,293,318,48,14,14
+1,7,side,2,NNuzNh0RHBg,902,not_shown,1,2,Tank,662,290,262,14,10,10
+1,7,side,2,NNuzNh0RHBg,902,not_shown,2,2,Tank,662,290,262,14,10,10
+1,7,side,2,NNuzNh0RHBg,906,not_shown,1,2,A-T-O-M,1147,307,335,49,14,14
+1,7,side,2,NNuzNh0RHBg,906,not_shown,2,2,A-T-O-M,1357,331,335,49,14,14
