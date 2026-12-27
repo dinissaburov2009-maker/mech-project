@@ -1,11 +1,17 @@
 package {
 import flash.utils.getDefinitionByName;
+import flash.events.Event;
+import flash.events.MouseEvent;
+import flash.display.DisplayObject;
+import flash.display.Stage;
 
 // Native raid artwork; one independently validated captured opponent only.
 // Never starts the official Raid protocol or changes raid rewards/scores.
 public class LocalRaidPanel {
     private static const PKG:String="net.battleMechsMulti.managers.";
     private static var prepared:Object;
+    private static var inputScreen:Object;
+    private static var inputStage:Stage;
     private static function data():Object {return Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();}
     private static function screens():Object {return Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance();}
     private static function notice(msg:String):void {screens().screenConfirmation.displayCustomMessage(msg);}
@@ -70,6 +76,8 @@ public class LocalRaidPanel {
         screen.btnBattle2v2And3v3_short.visible=false;
         screen.btnBattle.visible=true;
         screen.btnBattle.text=prepared?"1v1 Practice":"Unavailable";
+        if(prepared)screen.btnBattle.enableMe();else screen.btnBattle.disableMe();
+        attachPracticeInput(screen);
         screen.txtPlayerCurrentDay.text="OFFLINE PRACTICE";
         screen.txtScore.text="Capture #467 • Tier 4";
         screen.txtTimeLeftTitle.text=data().raidData.mechsPerPlayer==2?"2v2 enemy reference":"Captured opponent";
@@ -81,6 +89,38 @@ public class LocalRaidPanel {
             var day:Object=screen["mcDay"+i];
             day.initialize(i,i==4?"current":"notCurrent",i==4?"current":"locked");
         }
+    }
+    // Offline native panel can render while BMIntractable's original
+    // director gate swallows the touch. Capture only the visible Practice
+    // button's rectangle, only on the active Raid battle panel, never modal.
+    // A real native callback and this fallback cannot start two matches.
+    private static function attachPracticeInput(screen:Object):void {
+        detachPracticeInput();
+        if(!screen||!screen.stage||!prepared)return;
+        inputScreen=screen;inputStage=screen.stage;
+        inputStage.addEventListener(MouseEvent.CLICK,onPracticeInput,true,10000);
+        inputScreen.addEventListener(Event.REMOVED_FROM_STAGE,removed);
+    }
+    private static function removed(e:Event):void {detachPracticeInput();}
+    private static function detachPracticeInput():void {
+        if(inputStage)inputStage.removeEventListener(MouseEvent.CLICK,onPracticeInput,true);
+        if(inputScreen)inputScreen.removeEventListener(Event.REMOVED_FROM_STAGE,removed);
+        inputStage=null;inputScreen=null;
+    }
+    private static function onPracticeInput(e:MouseEvent):void {
+        try {
+            var sm:Object=screens(),dm:Object=data(),screen:Object=inputScreen;
+            if(!prepared||!screen||!screen.parent||!inputStage||LocalArenaMatch.active||
+               dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||dm.raidData.isRaidInProgress()||
+               Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive()||
+               sm.screenRaidBattle!==screen||!sm.isScreenOpened("screenRaidBattle")||
+               sm.isScreenOpened("screenConfirmation")||sm.screenBlack.isActive())return;
+            var button:Object=screen.btnBattle;
+            if(!button||!button.visible||!button.isEnabled()||
+                !(button as DisplayObject).getBounds(inputStage).contains(e.stageX,e.stageY))return;
+            e.stopImmediatePropagation();
+            practice(screen);
+        }catch(failure:Error){trace("Offline RAID practice input: "+failure.message);}
     }
     public static function practice(screen:Object):void {
         if(LocalArenaMatch.active)return;
@@ -106,6 +146,7 @@ public class LocalRaidPanel {
     }
     public static function close():void {
         if(LocalArenaMatch.active)return;
+        detachPracticeInput();
         screens().screenTransitionsManager.mainMenu(true);
     }
 }
