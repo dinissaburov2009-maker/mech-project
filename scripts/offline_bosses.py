@@ -91,7 +91,8 @@ def team_fixed_stat_table():
     """Boss groups: two identical observed guide HUDs per named boss.
     Third member is copied from identical template by existing local team code.
     Only mode-evidenced 2024 Insane and 2025 first-clear Normal values are
-    direct; Hard derives from captured multiplier and Insane base capacities.
+    direct; Hard and otherwise unobserved first-clear Normal derive from
+    the captured per-mission multiplier and the same Insane base capacities.
     """
     def read(name):
         with (Path('data')/name).open(newline='') as f:
@@ -105,12 +106,13 @@ def team_fixed_stat_table():
     guides=read('original_2v2_video_hud.csv')+read('original_3v3_video_hud.csv')
     statkeys=('max_hp','max_energy','max_heat','physical_resistance','heat_resistance','energy_resistance')
     out={}
-    def add(r,mode,kind,target=None):
+    import math
+    def add(r,mode,kind,target=None,prebase=None):
         e=econ[r['story'],r['chapter'],r['mission'],('Normal','Hard','Insane')[mode]]
         scale=Decimal(e['difficulty_multiplier'])
         actual=[int(r[k]) for k in statkeys[:3]] if target is None else target
-        def rounded(n):return int((Decimal(n)*scale).quantize(Decimal(1),rounding=ROUND_HALF_UP))
-        base=[min(range(max(1,int(Decimal(v)/scale)-2),int(Decimal(v)/scale)+4),
+        def rounded(n):return math.floor(n*float(scale)+0.5)
+        base=prebase if prebase is not None else [min(range(max(1,int(Decimal(v)/scale)-2),int(Decimal(v)/scale)+4),
                   key=lambda n:(abs(rounded(n)-v),n)) for v in actual]
         applied=[rounded(n) for n in base]
         assert max(abs(a-b) for a,b in zip(applied,actual))<=1
@@ -125,9 +127,15 @@ def team_fixed_stat_table():
         assert all(pair[0][k]==pair[1][k] for k in statkeys)
         vals=add(r,2,'observed_insane')
         inferred=[int((Decimal(n)*Decimal('1.5')).quantize(Decimal(1),rounding=ROUND_HALF_UP)) for n in vals[2:5]]
-        add(r,1,'inferred_from_insane',inferred)
+        add(r,1,'inferred_from_insane',inferred,vals[2:5])
+        normal_key=(r['story'],r['display_name'])
+        if normal_key not in {(x['story'],x['display_name']) for x in normal}:
+            e=econ[r['story'],r['chapter'],r['mission'],'Normal']
+            normscale=Decimal(e['difficulty_multiplier'])
+            inferred_normal=[math.floor(n*float(normscale)+0.5) for n in vals[2:5]]
+            add(r,0,'inferred_normal_from_insane',inferred_normal,vals[2:5])
     for r in normal:add(r,0,'observed_first_clear')
-    assert len(out)==30
+    assert len(out)==42
     return out
 
 
