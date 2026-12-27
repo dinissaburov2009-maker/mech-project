@@ -23,7 +23,7 @@ for key,flat in actual.items():
   return ids[lo]
  assert pick(-1)==ids[0] and pick(CDF_SCALE)==ids[-1]
  for j,i in enumerate(ids):assert pick(0 if j==0 else cdf[j-1])==i and pick(cdf[j]-1)==i
-for use in ('free0','free1','premium2','premium3','mix0','mix1','mix2','fortune0','fortune1','fortune2','fortune3','season0','season1','season2','season3','chapter3'):assert use in actual
+for use in ('free0','free1','free2','premium2','premium3','mix0','mix1','mix2','fortune0','fortune1','fortune2','fortune3','season0','season1','season2','season3','chapter3'):assert use in actual
 assert 'private static function weightedPick' in src and 'weightedPick("season"+tier,roll)' in src and 'weightedPick("chapter3",itemRoll)' in src
 assert 'rarityRoll<(pack?PACK_LEGENDARY:BOX_LEGENDARY)?LEGENDARY:EPIC' in src
 assert 'rarityRoll<0.725?COMMON:rarityRoll<0.985?RARE:EPIC' in src
@@ -37,8 +37,8 @@ for ctx in contexts(m,f,p,fac):
  name,tiers,counts,ids,pressure=ctx;probs,_=distribute(ctx,m);assert abs(sum(probs.values())-1)<1e-8
  if name.startswith('factory_'):continue
  if name in ('timed_free','daily_login_free_box'):prefix='free'
- elif name in ('premium_box','premium_pack','daily_login_premium_box','chapter_premium_pack','chapter_premium_box_vandal'):prefix='premium'
- elif name=='campaign_mix':prefix='mix'
+ elif name in ('premium_box','premium_pack','daily_login_premium_box','level_epic_card','level_premium_card','chapter_premium_pack','chapter_premium_box_vandal'):prefix='premium'
+ elif name in ('campaign_mix','legacy_unclaimed_mix'):prefix='mix'
  elif name in ('campaign_fortune','timed_fortune','campaign_first_boss_random_card'):prefix='fortune'
  elif name.startswith('arena_'):prefix='season'
  elif name.startswith('chapter6') or name.startswith('chapter7'):prefix='chapter'

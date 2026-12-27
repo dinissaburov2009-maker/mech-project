@@ -14,7 +14,8 @@ for key,table in ft.items():
  for i,e in zip(table[::2],table[1::2]):
   assert e>prev and by[i]['displayLevel']==1 and not by[i]['isDeprecated'];mass[by[i]['specialStatus']]+=e-prev;prev=e
  assert tuple(mass[t] for t in range(4))==m.factory_masses(n,factory[n],{i:by[i]['specialStatus'] for i in factory[n]})
-assert m.factory_masses(15,factory[15],{i:by[i]['specialStatus'] for i in factory[15]})==(795000,200000,4000,1000)
+assert m.factory_masses(14,factory[14],{i:by[i]['specialStatus'] for i in factory[14]})==(900000,100000,0,0)
+assert m.factory_masses(15,factory[15],{i:by[i]['specialStatus'] for i in factory[15]})==(800000,200000,0,0)
 assert m.factory_masses(19,factory[19],{i:by[i]['specialStatus'] for i in factory[19]})==(0,0,1000000,0)
 assert m.factory_masses(20,factory[20],{i:by[i]['specialStatus'] for i in factory[20]})==(0,0,800000,200000)
 for key,t in list(runtime.items())+[("factory20",ft['20'])]:

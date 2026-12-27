@@ -73,7 +73,7 @@ assert 'if (!part.isDeprecated) all[part.itemID]=true;' in source
 # upgrade records, relics or deprecated items.
 free, premium, factory = c.drop_pools(rows)
 assert len(free)==111 and len(premium)==355
-assert [len(x) for x in factory[1:]] == [39,111,39,39,14,14,11,39,72,210,27,24,21,39,4,138,45,59,34,355]
+assert [len(x) for x in factory[1:]] == [39,111,39,39,14,14,11,39,72,210,27,24,21,111,2,138,45,59,34,355]
 native=c.native_ids()
 for p in [free,premium,*factory[1:]]:
     assert len(set(p))==len(p) and not set(p)&native
@@ -84,13 +84,13 @@ for recipe, tiers, category in [
     (1,{0},c.EQUIPMENT),(2,{0,1},c.EQUIPMENT),(3,{0},c.EQUIPMENT),
     (4,{0},c.EQUIPMENT),(5,{0},c.BODY),(6,{0},c.WEAPON),(7,{0},c.SPECIAL),
     (8,{0},c.EQUIPMENT),(9,{1},c.EQUIPMENT),(10,{1,2},c.EQUIPMENT),
-    (11,{1},c.BODY),(12,{1},c.WEAPON),(13,{1},c.SPECIAL),(14,{0},c.EQUIPMENT),
+    (11,{1},c.BODY),(12,{1},c.WEAPON),(13,{1},c.SPECIAL),(14,{0,1},c.EQUIPMENT),
     (16,{2},c.EQUIPMENT),(17,{2},c.BODY),(18,{2},c.WEAPON),(19,{2},c.SPECIAL),(20,{2,3},c.EQUIPMENT),
 ]:
     expected={r['itemID'] for r in rows if r['type'] in category and r['displayLevel']==1 and r['specialStatus'] in tiers}
     assert set(factory[recipe])==expected
 assert {offline[i]['fullName'] for i in factory[15]}=={'Power Unit'}
-assert {offline[i]['specialStatus'] for i in factory[15]}=={0,1,2,3}
+assert {offline[i]['specialStatus'] for i in factory[15]}=={0,1}
 assert all(offline[i]['subType']=='power' for i in factory[15])
 assert any(offline[i]['type']=='harpoon' for i in factory[13])
 for name,expected in [('FREE',free),('PREMIUM',premium),('FACTORY',factory)]:
@@ -103,7 +103,7 @@ weights=json.loads(Path('data/offline_drop_weights.json').read_text())
 assert 0 <= weights['premium_box_legendary'] <= 1
 assert 0 <= weights['premium_pack_legendary'] <= 1
 assert 'rarityRoll<(pack?PACK_LEGENDARY:BOX_LEGENDARY)?LEGENDARY:EPIC' in source
-assert 'OfflineCatalog.boxPick(free||unclaimed,id==5,Math.random(),Math.random())' in Path('scripts/fix_admin_ui.py').read_text()
+assert 'OfflineCatalog.boxPick(free,id==5,Math.random(),Math.random())' in Path('scripts/fix_admin_ui.py').read_text()
 with zipfile.ZipFile('reports/capture.zip') as archive:
     recorded=json.loads(archive.read("original_capture_clean.json"))["initial"]
 recipes=recorded['general']['baseBuildingDB']['structures']['3']
@@ -113,7 +113,7 @@ assert [(r['visualID'],r['title']) for r in recipes] == [(i,'itemFactory_'+name+
 ],1)]
 assert {g['gachaMachineID']:g['costTokens'] for g in recorded['gachaMachinesData'] if g['gachaMachineID'] in (2,5)}=={2:75,5:335}
 wrapper=Path('scripts/fix_admin_ui.py').read_text()
-assert 'OfflineCatalog.boxPool(free||unclaimed)' in wrapper and 'OfflineCatalog.factoryPool(recipe)' in wrapper
+assert 'OfflineCatalog.boxPool(free||unclaimed&&id==1000)' in wrapper and 'OfflineCatalog.factoryPool(recipe)' in wrapper
 assert 'OldItems.as' not in wrapper
 assert 'applyGear' not in Path('scripts/fix_admin.py').read_text()
 print('Passed all original shop/factory pools and recipe checks.')

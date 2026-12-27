@@ -80,6 +80,8 @@ python3 scripts/fix_greensock_repeat.py out/patched.swf
 echo "== tests/test_catalog.py"
 python3 tests/test_catalog.py
 python3 tests/test_loot_balance.py
+python3 tests/test_v100_factory_balance.py
+python3 tests/test_shop_meta_balance_v6.py
 echo "== scripts/fix_admin_ui.py"
 python3 scripts/fix_admin_ui.py
 echo "== tests/test_graphics.py"

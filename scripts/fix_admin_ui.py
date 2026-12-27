@@ -14,10 +14,10 @@ src = Path('scripts/fix_admin.py').read_text(encoding='utf-8')
 # APK economy: exact initial-tier IDs, not the pre-v38 legacy pool.
 shop_start = src.index('            var pool:Array=[];\n            for each(var it:Object in data.itemsDB)')
 shop_end = src.index('            if (!pool.length)', shop_start)
-src = src[:shop_start] + '            var pool:Array=OfflineCatalog.boxPool(free||unclaimed);\n' + src[shop_end:]
+src = src[:shop_start] + '            var pool:Array=OfflineCatalog.boxPool(free||unclaimed&&id==1000);\n' + src[shop_end:]
 # Choose rarity first using documented local estimate, then uniform ID.
 src = once(src, 'var itemID:int=pool[int(Math.random()*pool.length)];',
-    'var itemID:int=earnedCampaign?int(earnedCampaign[j]):savedCards?int(savedCards[j]):timedFortune?OfflineCatalog.campaignFortunePick(Math.random(),Math.random()):OfflineCatalog.boxPick(free||unclaimed,id==5,Math.random(),Math.random());')
+    'var itemID:int=earnedCampaign?int(earnedCampaign[j]):savedCards?int(savedCards[j]):timedFortune?OfflineCatalog.campaignFortunePick(Math.random(),Math.random()):unclaimed&&id==1000?OfflineCatalog.campaignMixPick(Math.random(),Math.random()):OfflineCatalog.boxPick(free,id==5,Math.random(),Math.random());')
 # Extend only the APK's existing atomic native unclaimed-box transaction.
 # Predetermined cards are queued with the season close (no claim reroll).
 src = once(src, 'else if (unclaimed && id==1000) {}', 'else if (unclaimed && (id==1000||LocalArenaSeason.isRewardID(id)||LocalCampaignLoot.claimable(data,id)||LocalPendingBoxes.claimable(data,id))) {}')

@@ -25,3 +25,6 @@ All guaranteed single-tier recipe odds unchanged at the rarity level; within-tie
 - Actual isolated Flex AS3 compilation of generated OfflineCatalog + LocalBase + test entrypoint PASS; 698,517 bytes SHA f5a4d35d504e9ec783de1dd89d491d26b09844fa6c1dbf501014aa5a5a077318. Helper-only SWF, not actual Android test or APK. Need synthetic Android check of exact recipe19+20 and 15 ready collection, partial/cancel, capacity failure, restart save, compare observed weights and progression before owner APK.
 
 Run from v3 checkout: PYTHONPATH=<factory-review>/scripts:$PWD/scripts python <factory-review>/audit_factory.py. Source and all evidence local, no production or remote writes.
+
+## v6 update (27 Dec 2026)
+See SHOP_META_BALANCE_V6.md and the regenerated JSON/CSV. The previously documented alternative for #15 is now implemented: C80/R20, no E/L, based on several independent player reports. #14 now has a conservative 10% Rare tail; #20 retains 20% Legendary with a 65% natural-E-to-M/D share among its Epic cards. Guaranteed pools, native prices, waits, existing Power Units and all other reward transactions are preserved. The older paragraph above is historical, not the current runtime distribution.

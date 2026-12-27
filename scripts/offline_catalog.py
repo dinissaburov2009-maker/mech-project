@@ -161,7 +161,7 @@ def catalog():
 
 # Initial tier records only. One per chain and rarity, never all upgrade levels.
 # The factory descriptions and recorded recipe IDs define categories. Server
-# weights are NOT in ItemCache; callers retain the local uniform choice.
+# weights are NOT in ItemCache; callers use the local evidence-calibrated CDF.
 BODY = {'torso', 'leg'}
 WEAPON = {'sideWeapon', 'topWeapon'}
 SPECIAL = {'drone', 'module', 'teleport', 'charge', 'harpoon'}
@@ -176,19 +176,20 @@ def drop_pools(rows):
     def select(tiers, types=EQUIPMENT):
         return sorted(r['itemID'] for r in equip if r['specialStatus'] in tiers and r['type'] in types)
     free, premium = select({0,1}), select({2,3})
-    # Recipes 4/8/14 don't specify a rarity in the original text; keep the
-    # previous offline common-tier rule instead of inventing new probabilities.
+    # Recipes 4/8 don't specify rarity: retain the common-tier rule. Recipe
+    # 14 has independent player reports of a chance at Rare. Recipe 15
+    # produces Common/Rare Power Units; Epic/Legendary kits remain rewards.
     groups = {
         1:({0},EQUIPMENT), 2:({0,1},EQUIPMENT), 3:({0},EQUIPMENT),
         4:({0},EQUIPMENT), 5:({0},BODY), 6:({0},WEAPON), 7:({0},SPECIAL),
         8:({0},EQUIPMENT), 9:({1},EQUIPMENT), 10:({1,2},EQUIPMENT),
-        11:({1},BODY), 12:({1},WEAPON), 13:({1},SPECIAL), 14:({0},EQUIPMENT),
+        11:({1},BODY), 12:({1},WEAPON), 13:({1},SPECIAL), 14:({0,1},EQUIPMENT),
         16:({2},EQUIPMENT), 17:({2},BODY), 18:({2},WEAPON), 19:({2},SPECIAL),
         20:({2,3},EQUIPMENT),
     }
     factory = {recipe:select(tiers, types) for recipe,(tiers,types) in groups.items()}
     factory[15] = sorted(r['itemID'] for r in starts if r['type']=='kit' and r['subType']=='power'
-                         and r['specialStatus'] in (0,1,2,3))
+                         and r['specialStatus'] in (0,1))
     if not free or not premium or len(factory)!=20 or any(not v for v in factory.values()):
         raise ValueError('Missing original loot pool')
     return free, premium, [None]+[factory[i] for i in range(1,21)]
@@ -223,7 +224,7 @@ def generate():
     common = [i for i in free if tiers[i] == 0]
     rare = [i for i in free if tiers[i] == 1]
     assert len(epic)==138 and len(legendary)==217
-    from loot_balance_model import runtime_tables, factory_runtime_tables, CDF_SCALE
+    from loot_balance_model import runtime_tables, factory_runtime_tables, CDF_SCALE, FREE_EPIC_SHARE
     loot_weights = runtime_tables(rows)
     factory_weights = factory_runtime_tables(rows)
 
@@ -257,7 +258,8 @@ public class OfflineCatalog {
     // Exact eligible initial tier IDs; integer cumulative mass per pool.
     private static const LOOT_WEIGHTS:Object="""+json.dumps(loot_weights,separators=(',',':'))+""";
     private static const LOOT_SCALE:int="""+str(CDF_SCALE)+""";
-    private static const FREE_COMMON:Number="""+json.dumps(len(common)/len(free))+""";
+    private static const FREE_COMMON:Number="""+json.dumps((1-FREE_EPIC_SHARE)*len(common)/len(free))+""";
+    private static const FREE_RARE_END:Number="""+json.dumps(1-FREE_EPIC_SHARE)+""";
     private static function weightedPick(key:String,roll:Number):int {
         var a:Array=LOOT_WEIGHTS[key] as Array;
         if(!a||a.length<2)throw Error("Unknown local loot pool "+key);
@@ -268,8 +270,8 @@ public class OfflineCatalog {
     }
 
     public static function boxPick(free:Boolean,pack:Boolean,rarityRoll:Number,itemRoll:Number):int {
-        var pool:Array=free?(rarityRoll<FREE_COMMON?COMMON:RARE):rarityRoll<(pack?PACK_LEGENDARY:BOX_LEGENDARY)?LEGENDARY:EPIC;
-        return weightedPick(free?(pool===COMMON?"free0":"free1"):(pool===LEGENDARY?"premium3":"premium2"),itemRoll);
+        var pool:Array=free?(rarityRoll<FREE_COMMON?COMMON:rarityRoll<FREE_RARE_END?RARE:EPIC):rarityRoll<(pack?PACK_LEGENDARY:BOX_LEGENDARY)?LEGENDARY:EPIC;
+        return weightedPick(free?(pool===COMMON?"free0":pool===RARE?"free1":"free2"):(pool===LEGENDARY?"premium3":"premium2"),itemRoll);
     }
     // Season prize equipment starts use the same validated pools. Keep relics
     // separate from equipment and use actual native imported ascension IDs.
@@ -308,7 +310,7 @@ public class OfflineCatalog {
     }
 
     private static const FACTORY:Array="""+json.dumps(factory)+""";
-    public static function boxPool(free:Boolean):Array { return (free ? FREE : PREMIUM).concat(); }
+    public static function boxPool(free:Boolean):Array { return free ? FREE.concat(EPIC) : PREMIUM.concat(); }
     // Independent exact eligible per-recipe integer CDF; recipe #15 kits
     // are not included in the equipment score. Local design estimates.
     private static const FACTORY_WEIGHTS:Object="""+json.dumps(factory_weights,separators=(',',':'))+""";

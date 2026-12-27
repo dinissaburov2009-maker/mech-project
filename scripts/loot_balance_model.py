@@ -16,16 +16,57 @@ CATEGORY_PRIOR={'torso':.13,'leg':.12,'sideWeapon':.28,'topWeapon':.14,'drone':.
 # Context-specific rarity strength coefficient: early useful items shouldn't
 # be suppressed too strongly. Legend power differentiation is deliberately
 # bounded: a desired meta part isn't made practically unobtainable.
-TIER_PRESSURE=(.22,.34,.52,.76)
-CONFIG={'version':5,'category_count_blend':.60,'premium_L_D_fraction':.44,
-        'pressure':TIER_PRESSURE,'min_weight':.58,'max_weight':1.48,
+TIER_PRESSURE=(.20,.32,.76,1.30)
+# Native Silver Box promises a chance of Epic; exact free/timed odds absent.
+# Small local tail uses original campaign MIX observation as a conservative
+# proxy, retaining the already reviewed common/rare relative share.
+FREE_EPIC_SHARE=.015
+CONFIG={'version':6,'category_count_blend':.60,'premium_L_D_fraction':.44,
+        'factory20_natural_epic_transformable_fraction':.65,'free_epic_share':FREE_EPIC_SHARE,
+        'pressure':TIER_PRESSURE,'min_weight':.48,'max_weight':1.90,
         'special_id6_epic_item':25656,'special_id6_epic_share':.03}
-# Public build guidance (2024–2026): bounded corrections for well-established
-# staple roles, not original item odds. The ordinary statistical score still
-# applies to every item; meta anchors are explicit and reviewable.
-META_END={'Platinum Plating':.82,'Overload Preventor':.87,'Quad Core Booster':.88,'Combined Engine Unit':.73,'Platinum Fortress':.83,'Plasma Fortress':.83,'Energy Fortress':.83,'Molten Platinum Vest':.85,'Lightning Platinum Vest':.85,'Nightmare':.76,'Swoop':.77,'Bunker Shell':.75}
-EARLY_STAPLES={'Frantic Brute':.72,'Malice Beam':.70,'Corrupt Light':.70,'Rock Recoiler':.74,'Nightfall':.70,'Desolation':.68,'DawnBlaze':.68,'Massive Lava Feet':.70,'Massive Stone Feet':.70,'Massive Shocker Feet':.70,'Windigo':.72}
-META_SOURCES=['https://www.reddit.com/r/SuperMechs/comments/1ic4noy','https://www.reddit.com/r/SuperMechs/comments/1lizu7z','https://www.reddit.com/r/SuperMechs/comments/1brwajy','https://community.supermechs.com/topic/11059-torsos/','https://community.supermechs.com/topic/5932-special-offers/']
+# Evidence anchors are relative usefulness estimates, not measured drop
+# probabilities. Recent player testimony ranks these highly; the entire
+# catalogue still receives the independent native-stat/chain evaluation.
+# Lower-start items remain accessible even when their final form is meta.
+META_END={
+ 'Platinum Plating':.90,'Overload Preventor':.93,'Quad Core Booster':.96,
+ 'Combined Engine Unit':.84,'Maximum Protector':.85,'Defence Matrix':.92,
+ 'Platinum Fortress':.87,'Plasma Fortress':.86,'Energy Fortress':.86,
+ 'Molten Platinum Vest':.94,'Lightning Platinum Vest':.90,
+ 'Hardened Platinum Vest':.80,'Nightmare':.82,
+ 'The Claw':.78,'Sparked Runners':.85,'Massive Lava Feet':.78,
+ 'Massive Stone Feet':.78,'Massive Shocker Feet':.78,
+ 'Dark Eagle':.86,'Falcon':.85,'Selfish Guardian':.89,'Solar Torch':.88,
+ 'Hybrid Heat Cannon':.91,'Space Invader':.88,'Swoop':.95,
+ 'Unstable Power Cell':.92,'Valiant Sniper':.93,'Unreliable Guardian':.85,'Rail Gun':.86,
+ 'Damaged Armor Annihilator':.97,'Fructured Basalt Annihilator':.96,'Broken Blizzard Annihilator':.95,
+ 'Platinum Grappling Hook':.82,'Shocking Grappling Hook':.82,'Flaming Grappling Hook':.82,
+ 'Advanced Teleporter':.80,'Basic Teleporter':.75,
+ 'Red Rain':.79,'Burning Shower':.81,'Spartan Carnage':.85,'Bunker Shell':.80,
+ 'Sacrifice Cannon':.78,'Nightfall':.78,'Frantic Brute':.83,'Malice Beam':.74,
+ 'Rock Recoiler':.77,'Magma Recoiler':.76,'Lightning Recoiler':.76,
+ 'Vandal Rage':.74,'Electrolyte':.67,'Face Shocker':.72,
+}
+EARLY_STAPLES={'Frantic Brute':.72,'Malice Beam':.70,'Corrupt Light':.70,'Rock Recoiler':.74,'Nightfall':.70,'Desolation':.68,'DawnBlaze':.68,'Massive Lava Feet':.70,'Massive Stone Feet':.70,'Massive Shocker Feet':.70,'Windigo':.72,
+               'Nightmare':.84,'Sith':.74,'Naga':.72,'Magma Recoiler':.74,'Lightning Recoiler':.74,'Hot Flash':.68,'Charge Engine':.68,'Basic Teleporter':.70,'Energy Engine':.73,'Heat Engine':.73}
+# Dated community observations of comparatively underused top-rank items;
+# never label them useless because they can still be good niche choices.
+# Caps are soft and only on the late-use component.
+META_SOFT_CAP={'Purifier':.65,'Desert Fury':.62,'Reckless Beam':.62,'BackBreaker':.68}
+META_SOURCES=[
+ 'https://community.supermechs.com/topic/12343-best-items-of-every-category/',
+ 'https://community.supermechs.com/topic/11059-torsos/',
+ 'https://community.supermechs.com/topic/10267-which-items-should-i-keep-what-physical-side-weapons-are-best-to-get/',
+ 'https://community.supermechs.com/topic/10304-which-drone-should-i-use/',
+ 'https://community.supermechs.com/topic/9498-please-help-me-manage-my-mechs-weight-limit/',
+ 'https://community.supermechs.com/topic/10406-why-do-these-phy-weapons-based-off-of-ene-drainers-and-heat-boilers-weapon-suck-so-much/',
+ 'https://community.supermechs.com/topic/10265-special-offer-which-one-should-i-consider-getting-and-why/',
+ 'https://community.supermechs.com/topic/12368-help-the-noob/',
+ 'https://www.reddit.com/r/SuperMechs/comments/1ibc0x2/',
+ 'https://www.reddit.com/r/SuperMechs/comments/1tasf1z/',
+ 'https://www.reddit.com/r/SuperMechs/comments/1ru8nto/',
+]
 
 def category(item):
  return 'utility' if item['type'] in ('charge','teleport','harpoon') else item['type']
@@ -97,6 +138,49 @@ def utility(row):
  # its intended archetype. Weight- and role-relative ranks below normalize.
  return .60*statistics.mean(results)+.40*max(results)
 
+def build_fit(row):
+ """Complement the absolute-stat proxy with slot/weight/role efficiency.
+ All values are dimensionless rankings within actual item classes. A shot's
+ nominal damage alone misses cheap resistance drain and energy-free builds.
+ This is a fixed, account-independent role proxy (not a dynamic drop rig).
+ """
+ t=row['type'];w=max(1,row['weight']);hp=row['HPBase']+row['HPAddon']
+ e,h,g,c=(row[k] for k in ('energyBase','heatBase','energyAddon','heatAddon'))
+ r=[max(0,row[k]) for k in ('resist1','resist2','resist3')]
+ resist=sum(r);universal=min(r)
+ # A slot occupied by a combined module supplies multiple needs. A universal
+ # resistance module helps vs all three enemy elements across a team.
+ if t=='module':
+  core=e+h+2.2*(g+c)
+  versatility=min(e,h)+1.8*min(g,c)+2.4*universal
+  return (hp+core+2.6*max(r)+1.6*resist+versatility)/(w+16)
+ if t=='torso':
+  return (hp+.75*(e+h)+1.85*(g+c)+3.6*resist+2.8*universal)/(w+85)
+ if t=='leg':
+  movement=1.35*row['stepsPerWalk']+1.15*row['stepsPerJump']
+  return (hp+95*movement+.28*max(0,row['damageBase']+.5*row['damageAddon'])+12*abs(row['push']))/(w+30)
+ if t in ('charge','teleport','harpoon'):
+  return (100+15*min(4,abs(row['push']))+max(0,row['damageBase']+.5*row['damageAddon'])+.65*(row['damageHeat']+row['damageEnergy']))/(w+12+row['costEnergy']*.20+row['costHeat']*.20)
+ lo,hi=native_range(row);coverage=max(0,hi-lo+1)
+ # Coverage and actual legal range: mid-range overlap, close- or long-range
+ # specialties, and reposition opportunities. Limited-use support weapons
+ # still retain high value when their one-time benefit is unusually large.
+ hit=max(0,row['damageBase']+.5*row['damageAddon'])
+ drain=max(0,row['damageEnergy'])+max(0,row['damageHeat'])
+ capacity=max(0,row['damageEnergyBase'])+max(0,row['damageHeatBase'])
+ regen=max(0,row['damageEnergyAddon'])+max(0,row['damageHeatAddon'])
+ debuff=3.0*resist+.70*capacity+1.7*regen
+ mobility=12*min(4,abs(row['push']))+8*min(4,abs(row['pushSelf']))
+ uses=row['uses'];repeat=1 if uses==0 else .78+.22*min(uses,5)/5
+ availability=.62+.38*min(1,coverage/4)
+ # No-energy attacks preserve a usable action during shutdown; the same
+ # applies to heat-free attacks in specialized energy builds. Backfire is
+ # accounted at full weight here rather than ignored for raw DPS.
+ free=18*(row['costEnergy']==0)+12*(row['costHeat']==0)
+ backfire=max(0,-hp)
+ return (availability*repeat*(hit+.85*drain+debuff)+mobility+free-.40*backfire)/(w+22+.18*max(0,row['costEnergy'])+.18*max(0,row['costHeat']))
+
+
 def percentile(data,value):
  return (sum(x<value for x in data)+.5*sum(x==value for x in data))/len(data)
 
@@ -144,40 +228,43 @@ def build_model(records=None):
   if r['type'] in EQUIPMENT:chains[r['chainID']].append(r)
  eligible=[byid[i] for i in sorted(set(free+premium))];metrics={};groups=defaultdict(list);broad=defaultdict(list)
  names={r['fullName'] for r in eligible}
- assert set(META_END)|set(EARLY_STAPLES) <= names, 'unknown meta anchor: '+str((set(META_END)|set(EARLY_STAPLES))-names)
+ assert (set(META_END)|set(EARLY_STAPLES)|set(META_SOFT_CAP)) <= names, 'unknown meta anchor: '+str((set(META_END)|set(EARLY_STAPLES)|set(META_SOFT_CAP))-names)
  for x in eligible:
   chain=chains[x['chainID']];tier=x['specialStatus'];start=min(r['specialStatus'] for r in chain);end=max(r['specialStatus'] for r in chain)
   tiermax=max((r for r in chain if r['specialStatus']==tier),key=lambda r:r['displayLevel']);endmax=max(chain,key=lambda r:(r['specialStatus'],r['displayLevel']))
   effort=native_upgrade_cost(x,byid)
   assert effort['endpoint_id']==endmax['itemID']
   upgrade_effort=math.log1p(effort['upgrade_power']+effort['upgrade_gold']*.25)
-  m={'id':x['itemID'],'name':x['fullName'],'chain':x['chainID'],'tier':tier,'category':category(x),'role':role(x),'natural':start,'end':end,'premium_L_D':bool(start==3 and end>=4),'start_utility':utility(x),'tier_utility':utility(tiermax),'end_utility':utility(endmax),'upgrade_effort':upgrade_effort,'weight':x['weight'],**effort}
+  m={'id':x['itemID'],'name':x['fullName'],'chain':x['chainID'],'tier':tier,'category':category(x),'role':role(x),'natural':start,'end':end,'premium_L_D':bool(start==3 and end>=4),'start_utility':utility(x),'tier_utility':utility(tiermax),'end_utility':utility(endmax),'start_fit':build_fit(x),'tier_fit':build_fit(tiermax),'end_fit':build_fit(endmax),'upgrade_effort':upgrade_effort,'weight':x['weight'],**effort}
   metrics[x['itemID']]=m;groups[(tier,role(x))].append(m);broad[(tier,category(x))].append(m)
  for m in metrics.values():
   a=groups[(m['tier'],m['role'])];b=broad[(m['tier'],m['category'])]
   def rank(key):
    broad_rank=percentile([z[key] for z in b],m[key]);role_rank=percentile([z[key] for z in a],m[key]);mix=min(.80,max(0,(len(a)-1)/5));return mix*role_rank+(1-mix)*broad_rank
-  early=.50*rank('start_utility')+.50*rank('tier_utility');late=rank('end_utility');cost=rank('upgrade_effort')
+  early=.35*rank('start_utility')+.35*rank('tier_utility')+.15*rank('start_fit')+.15*rank('tier_fit')
+  late=.58*rank('end_utility')+.42*rank('end_fit');cost=rank('upgrade_effort')
+  raw_late=late
   # Early anchors are bounded boosts; endgame staples use an explicit
   # documented demand floor rather than trusting isolated stat scores.
   if m['name'] in EARLY_STAPLES:early+=min(.18,.65*max(0,EARLY_STAPLES[m['name']]-early))
   if m['name'] in META_END:late=max(late,META_END[m['name']])
+  if m['name'] in META_SOFT_CAP:late-=.50*max(0,late-META_SOFT_CAP[m['name']])
   # Legendary food with no Mythical path receives a small endpoint penalty.
   # Early useful C/R/E equipment stays accessible even with a strong endgame.
-  late_share=(.27,.33,.42,.55)[m['tier']];s=(1-late_share)*early+late_share*late-.045*(cost-.5)
+  late_share=(.25,.33,.47,.65)[m['tier']];s=(1-late_share)*early+late_share*late-.06*(cost-.5)
   if m['end']<4:s-=.075
   # Strongly evidenced endgame staples have a conservative demand floor at
   # Legendary, because drop desirability includes real build demand, not
   # raw isolated stats alone (e.g. HP plate, dual-core modules and fortresses).
-  if m['tier']==3 and m['name'] in META_END:s=max(s,META_END[m['name']]-.07)
-  m['score']=clamp(s,0,1);m['early_percentile']=early;m['late_percentile']=late
+  if m['tier']==3 and m['name'] in META_END:s=max(s,META_END[m['name']]-.045)
+  m['score']=clamp(s,0,1);m['early_percentile']=early;m['late_percentile']=late;m['raw_late_percentile']=raw_late;m['meta_anchor']=META_END.get(m['name']);m['late_role_fit_percentile']=rank('end_fit')
   m['strength_band']='S' if m['score']>=.83 else 'A' if m['score']>=.66 else 'B' if m['score']>=.40 else 'C' if m['score']>=.20 else 'D'
  return metrics,free,premium,factory
 
 def normalize(values):
  total=sum(values.values());assert total>0;return {k:v/total for k,v in values.items()}
 
-def within_pool(ids,metrics,tier,pressure_scale=1.0,calibrate_premium=True):
+def within_pool(ids,metrics,tier,pressure_scale=1.0,calibrate_premium=True,prefer_natural_epic=False):
  ids=list(ids);assert ids and all(metrics[i]['tier']==tier for i in ids)
  groups=defaultdict(list)
  for i in ids:groups[metrics[i]['category']].append(i)
@@ -186,24 +273,41 @@ def within_pool(ids,metrics,tier,pressure_scale=1.0,calibrate_premium=True):
  prior_total=sum(CATEGORY_PRIOR[c] for c in groups)
  masses={c:CONFIG['category_count_blend']*len(a)/len(ids)+(1-CONFIG['category_count_blend'])*CATEGORY_PRIOR[c]/prior_total for c,a in groups.items()}
  pressure=TIER_PRESSURE[tier]*pressure_scale
- weights={i:clamp(math.exp(pressure*(.50-metrics[i]['score'])),CONFIG['min_weight'],CONFIG['max_weight']) for i in ids}
+ weights={}
+ for i in ids:
+  x=metrics[i]
+  weight=math.exp(pressure*(.50-x['score']))
+  # In an already-transformed Legendary card pool, a natural Epic is more
+  # obtainable than a natural Legendary with comparable utility. Maintain
+  # the aggregate premium fraction separately from this per-card factor.
+  if tier==3:weight*=({0:1.10,1:1.08,2:1.16,3:.92}[x['natural']])
+  # Do not suppress accessible early build staples because their max rarity
+  # happens to be competitive. Bounded early progression boost, no pity.
+  if tier<=1 and x['name'] in EARLY_STAPLES:weight*=1.08
+  weights[i]=clamp(weight,CONFIG['min_weight'],CONFIG['max_weight'])
  def category_fit():
   for c,a in groups.items():
    total=sum(weights[i] for i in a)
    for i in a:weights[i]*=masses[c]/total
  category_fit()
  premium={i for i in ids if metrics[i]['premium_L_D']}
- # Fit empirical ~44% L-start transformable among Legendary draws. Only
- # if both groups exist AND this is the full rarity pool. Special recipes
- # restricted to a type never receive an impossible forced ratio.
- if tier==3 and calibrate_premium and premium and premium!=set(ids) and len(ids)>=200:
-  goal=CONFIG['premium_L_D_fraction']
-  for _ in range(120):
-   a=sum(weights[i] for i in premium);b=sum(weights[i] for i in ids if i not in premium)
-   for i in ids:weights[i]*=goal/a if i in premium else (1-goal)/b
+ def fit_group(group,goal):
+  assert group and group!=set(ids) and 0<goal<1
+  for _ in range(160):
+   a=sum(weights[i] for i in group);b=sum(weights[i] for i in ids if i not in group)
+   for i in ids:weights[i]*=goal/a if i in group else (1-goal)/b
    category_fit()
-   if abs(sum(weights[i] for i in premium)-goal)<1e-10:break
-  assert abs(sum(weights[i] for i in premium)-goal)<1e-7
+   if abs(sum(weights[i] for i in group)-goal)<1e-10:break
+  assert abs(sum(weights[i] for i in group)-goal)<1e-7
+ # 65/148 premium-natural transforming Legendary cards observed; 44% of
+ # all Legendary cards. Fits the broad evidence, not an item frequency claim.
+ if tier==3 and calibrate_premium and premium and premium!=set(ids) and len(ids)>=200:
+  fit_group(premium,CONFIG['premium_L_D_fraction'])
+ # Factory level 20 reports favor natural E→M gear in the Epic portion.
+ # The strength of that preference is a local design estimate, not known.
+ if tier==2 and prefer_natural_epic:
+  natural={i for i in ids if metrics[i]['natural']==2 and metrics[i]['end']>=4}
+  fit_group(natural,CONFIG['factory20_natural_epic_transformable_fraction'])
  assert abs(sum(weights.values())-1)<1e-8 and all(v>0 for v in weights.values())
  return normalize(weights)
 
@@ -211,10 +315,11 @@ def within_pool(ids,metrics,tier,pressure_scale=1.0,calibrate_premium=True):
 # pools are unchanged; guaranteed single-tier recipes remain guaranteed.
 # #20 is anchored to community 20% estimates (2022 and 2026); #2/#10 are
 # conservative progression tradeoffs vs guaranteed recipes, not measurements.
-# #15 retains all currently eligible kit IDs, but rare E/L tails address
-# uncertain original reports of only Common/Rare. Explicitly provisional.
+# #14 reports a rare chance; #15 reports Common/Rare kits only. These
+# recipe memberships are evidence-based local corrections; exact fractions
+# remain estimates. Earned Epic/Legendary kits elsewhere are untouched.
 FACTORY_MIXED_MASS={2:(800000,200000,0,0),10:(0,850000,150000,0),
-                    15:(795000,200000,4000,1000),20:(0,0,800000,200000)}
+                    14:(900000,100000,0,0),15:(800000,200000,0,0),20:(0,0,800000,200000)}
 CONFIG['factory_candidate_mixed_mass_ppm']=FACTORY_MIXED_MASS
 
 def factory_masses(recipe,ids,tiers):
@@ -232,13 +337,16 @@ def contexts(metrics,free,premium,factory):
  from pathlib import Path
  old=json.loads(Path('data/offline_drop_weights.json').read_text());arena=json.loads(Path('data/local_arena_economy.json').read_text());season=json.loads(Path('data/local_arena_season_rewards.json').read_text())
  def make(name,rarities,count,ids=allids,pressure=1.):return (name,rarities,count,ids,pressure)
- fp=[len(pools[0])/len(free),len(pools[1])/len(free),0,0];box=[0,0,1-old['premium_box_legendary'],old['premium_box_legendary']];pack=[0,0,1-old['premium_pack_legendary'],old['premium_pack_legendary']];mix=[.725,.26,.015,0];fortune=[.053,.63,.28,.037]
- yield make('timed_free',fp,[(1,1)],free,.85)
+ fp=[(1-FREE_EPIC_SHARE)*len(pools[0])/len(free),(1-FREE_EPIC_SHARE)*len(pools[1])/len(free),FREE_EPIC_SHARE,0];box=[0,0,1-old['premium_box_legendary'],old['premium_box_legendary']];pack=[0,0,1-old['premium_pack_legendary'],old['premium_pack_legendary']];mix=[.725,.26,.015,0];fortune=[.053,.63,.28,.037]
+ yield make('timed_free',fp,[(1,1)],free+pools[2],.85)
  yield make('premium_box',box,[(1,1)],premium)
  yield make('premium_pack',pack,[(5,1)],premium)
- yield make('daily_login_free_box',fp,[(1,1)],free,.85)
+ yield make('daily_login_free_box',fp,[(1,1)],free+pools[2],.85)
  yield make('daily_login_premium_box',box,[(1,1)],premium)
+ yield make('level_epic_card',[0,0,1,0],[(1,1)],premium)
+ yield make('level_premium_card',box,[(1,1)],premium)
  yield make('campaign_mix',mix,[(2,.5),(3,.5)],pressure=.85)
+ yield make('legacy_unclaimed_mix',mix,[(3,1)],pressure=.85)
  yield make('campaign_fortune',fortune,[(2,1)],pressure=.92)
  yield make('timed_fortune',fortune,[(2,1)],pressure=.92)
  yield make('campaign_first_boss_random_card',fortune,[(1,1)],pressure=.92) # one fixed Power Unit separately
@@ -286,7 +394,7 @@ def cdf(probs):
 def runtime_tables(records=None):
  """Tables consumed by the native item picker. No rarity/eligibility change."""
  metrics,free,premium,_=build_model(records);pool={t:[i for i in sorted(metrics) if metrics[i]['tier']==t] for t in range(4)};out={}
- for name,tiers,pressure in [('free',range(2),.85),('premium',(2,3),1.),('mix',range(3),.85),('fortune',range(4),.92),('season',range(4),.90),('chapter',(3,),.85)]:
+ for name,tiers,pressure in [('free',range(3),.85),('premium',(2,3),1.),('mix',range(3),.85),('fortune',range(4),.92),('season',range(4),.90),('chapter',(3,),.85)]:
   for t in tiers:out[f'{name}{t}']=cdf(within_pool(pool[t],metrics,t,pressure_scale=pressure))
  return out
 
@@ -295,7 +403,7 @@ def distribute(context,metrics):
  probs={};cond={}
  for t,share in enumerate(tiers):
   if share<=0:continue
-  pool=[i for i in ids if metrics[i]['tier']==t];p=within_pool(pool,metrics,t,pressure_scale=pressure)
+  pool=[i for i in ids if metrics[i]['tier']==t];p=within_pool(pool,metrics,t,pressure_scale=pressure,prefer_natural_epic=name=='factory_20_review')
   if name.startswith('factory_'):
    mass=round(share*CDF_SCALE)
    for i,v in quantize_mass(p,mass).items():
@@ -318,7 +426,7 @@ def factory_probability_tables(records=None):
   n=int(ctx[0].split('_')[1]);out[n]=distribute(ctx,metrics)[0]
  # Kits are consumable boost materials, not equipment. One per allowed tier.
  ids=factory[15];tiers={i:byid[i]['specialStatus']for i in ids}
- assert len(ids)==len(set(tiers.values()))==4
+ assert len(ids)==len(set(tiers.values()))==2
  mass=factory_masses(15,ids,tiers)
  out[15]={i:mass[t]/CDF_SCALE for i,t in tiers.items()}
  assert set(out)==set(range(1,21))
@@ -339,7 +447,7 @@ def factory_runtime_tables(records=None):
 
 def generate(outdir='data'):
  metrics,free,premium,factory=build_model();out=Path(outdir);out.mkdir(parents=True,exist_ok=True)
- fields=['id','name','chain','tier','category','role','natural','end','premium_L_D','weight','endpoint_id','start_utility','tier_utility','end_utility','early_percentile','late_percentile','upgrade_power','upgrade_gold','boost_gold','transform_gold','ascend_gold','boost_steps','transforms','ascensions','score','strength_band']
+ fields=['id','name','chain','tier','category','role','natural','end','premium_L_D','weight','endpoint_id','start_utility','tier_utility','end_utility','start_fit','tier_fit','end_fit','early_percentile','late_percentile','raw_late_percentile','late_role_fit_percentile','meta_anchor','upgrade_power','upgrade_gold','boost_gold','transform_gold','ascend_gold','boost_steps','transforms','ascensions','score','strength_band']
  with (out/'loot_item_strength_review.csv').open('w',newline='',encoding='utf-8-sig') as f:
   w=csv.DictWriter(f,fieldnames=fields,extrasaction='ignore');w.writeheader()
   for i in sorted(metrics):w.writerow({k:(round(v,6) if isinstance(v,float) else v) for k,v in metrics[i].items()})
@@ -351,7 +459,11 @@ def generate(outdir='data'):
    for i,p in sorted(probs.items()):
     m=metrics[i];atleast=sum(cw*(1-(1-p)**n) for n,cw in counts)
     w.writerow([name,i,m['name'],TIER_NAMES[m['tier']],m['category'],f"{m['score']:.6f}",m['strength_band'],f'{cond[i]*100:.8f}',f'{p*100:.8f}',f'{atleast*100:.8f}',sum(n*cw for n,cw in counts),'local evidence-calibrated estimate, not original item odds'])
-   summary[name]={'eligible':len(probs),'mass_by_rarity':{TIER_NAMES[t]:sum(p for i,p in probs.items() if metrics[i]['tier']==t) for t in range(4)},'premium_L_D_per_card':sum(p for i,p in probs.items() if metrics[i]['premium_L_D']),'category_mass':{c:sum(p for i,p in probs.items() if metrics[i]['category']==c) for c in CATEGORY_PRIOR},'mean_cards':sum(n*cw for n,cw in counts),'min_card_chance':min(probs.values()),'max_card_chance':max(probs.values())}
+   summary[name]={'eligible':len(probs),'mass_by_rarity':{TIER_NAMES[t]:sum(p for i,p in probs.items() if metrics[i]['tier']==t) for t in range(4)},'premium_L_D_per_card':sum(p for i,p in probs.items() if metrics[i]['premium_L_D']),
+       'legendary_mass_by_start':{TIER_NAMES[t]:sum(p for i,p in probs.items() if metrics[i]['tier']==3 and metrics[i]['natural']==t) for t in range(4)},
+       'legendary_mean_per_item_by_start':{TIER_NAMES[t]:statistics.mean([p for i,p in probs.items() if metrics[i]['tier']==3 and metrics[i]['natural']==t] or [0]) for t in range(4)},
+       'chance_any_legendary_per_box':sum(cw*(1-(1-sum(p for i,p in probs.items() if metrics[i]['tier']==3))**n) for n,cw in counts),
+       'chance_any_premium_per_box':sum(cw*(1-(1-sum(p for i,p in probs.items() if metrics[i]['premium_L_D']))**n) for n,cw in counts),'category_mass':{c:sum(p for i,p in probs.items() if metrics[i]['category']==c) for c in CATEGORY_PRIOR},'mean_cards':sum(n*cw for n,cw in counts),'min_card_chance':min(probs.values()),'max_card_chance':max(probs.values())}
   
  # Large seeded Monte Carlo sanity, keeping error tolerances statistical.
  rng=random.Random(67);checks={}
@@ -359,7 +471,8 @@ def generate(outdir='data'):
   probs=tables[name];ids=list(probs);draws=rng.choices(ids,weights=list(probs.values()),k=100000);counts=Counter(metrics[i]['tier'] for i in draws);premium_count=sum(metrics[i]['premium_L_D'] for i in draws)
   expected=summary[name]['mass_by_rarity'];assert all(abs(counts[t]/len(draws)-expected[TIER_NAMES[t]])<.007 for t in range(4));assert abs(premium_count/len(draws)-summary[name]['premium_L_D_per_card'])<.007
   checks[name]={'draws':len(draws),'rarity_counts':{TIER_NAMES[t]:counts[t] for t in range(4)},'premium_L_D':premium_count}
- report={'config':CONFIG,'item_rows':len(metrics),'contexts':summary,'seeded_checks':checks,'meta_end_anchors':META_END,'early_staple_anchors':EARLY_STAPLES,'sources':['https://www.reddit.com/r/SuperMechs/comments/1ibc0x2/premium_packs_research/','https://www.reddit.com/r/SuperMechs/comments/1jyqcda','https://community.supermechs.com/topic/10441-an-in-depth-introduction-to-supermechs/']+META_SOURCES,'note':'Role/category strength model; aggregate observations, not original server item-level odds. Runtime uses integer CDF units (1,000,000 conditional per tier); factory proposed separately.'}
+ kit_rows=factory_probability_tables()[15]
+ report={'config':CONFIG,'factory15_power_kit_probabilities':kit_rows,'item_rows':len(metrics),'contexts':summary,'seeded_checks':checks,'meta_end_anchors':META_END,'early_staple_anchors':EARLY_STAPLES,'meta_soft_caps':META_SOFT_CAP,'fixed_level_milestones':{'200':11841,'250':13301},'sources':['https://www.reddit.com/r/SuperMechs/comments/1ibc0x2/premium_packs_research/','https://www.reddit.com/r/SuperMechs/comments/1jyqcda','https://community.supermechs.com/topic/10441-an-in-depth-introduction-to-supermechs/']+META_SOURCES,'note':'Role/category strength model; aggregate observations, not original server item-level odds. Runtime uses integer CDF units (1,000,000 conditional per tier); factory tables compiled from exact integer masses; early and premium level cards follow their existing native picker.'}
  (out/'loot_balance_summary_review.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
  print(f'{len(metrics)} eligible item-tier starts; {len(summary)} contexts; {sum(s["eligible"] for s in summary.values())} nonzero chances; seeded checks PASS')
  return metrics,tables,report
