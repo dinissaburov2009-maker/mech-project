@@ -59,7 +59,7 @@ public class LocalArena {
         s.pending=0;
         if(result=="cancel") return true;
         var completedAt:Number=new Date().time;LocalArenaSeason.observe(s,completedAt);
-        if(result=="win") { s.wins++;s.streak=Math.max(0,s.streak)+1; }
+        if(result=="win") { if(eligible)LocalDailyQuests.recordRankedWin(s,completedAt);s.wins++;s.streak=Math.max(0,s.streak)+1; }
         else { s.losses++;s.streak=Math.min(0,s.streak)-1; }
         s.progress=progressAfter(int(s.progress),int(s.streak),result=="win",formatOf(s));
         LocalArenaSeason.observe(s,completedAt,eligible);
