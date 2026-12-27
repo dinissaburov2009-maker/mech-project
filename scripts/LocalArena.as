@@ -216,7 +216,23 @@ public class LocalArena {
         }
         return false;
     }
+    // Admin-only, in-memory local format selection. No mutation of the
+    // normal season format or persistent profile, and no unlock bypass.
+    private static var testFormat:int=0;
+    private static var testFormatOwner:Object=null;
+    public static function adminFormat(dm:Object):int {
+        return dm&&dm.myProfile&&dm.myProfile===testFormatOwner&&dm.player1PlayerID==dm.LOCAL_PLAYER_ID&&
+            (dm.gameType==1||dm.gameType==2)?testFormat:0;
+    }
+    public static function setAdminFormat(dm:Object,format:int):Boolean {
+        if(!dm||!dm.myProfile||dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||(dm.gameType!=1&&dm.gameType!=2)||
+           LocalArenaMatch.active||screens().isBattleOpened()||format<0||format>3||
+           (format>0&&firstUnavailable(dm,format)>0))return false;
+        testFormatOwner=dm.myProfile;testFormat=format;return true;
+    }
     public static function teamForRank(dm:Object,progress:int):int {
+        var manualFormat:int=adminFormat(dm);
+        if(manualFormat>0)return manualFormat;
         var rank:int=dm.getLadderRankByProgress(progress);
         var transition:int=dm.get1v1to2v2TransitionRank();
         if(rank<=dm.getTopRankBattlesMinimumRank())return localTopFormat(dm);
@@ -241,8 +257,8 @@ public class LocalArena {
         var top:Boolean=dm.getLadderRankByProgress(state.progress)<=dm.getTopRankBattlesMinimumRank();
         var fight:Object=screen.btnSearchForBattle_withMechsPerBattle;
         fight.mcBattleTypeBackground.gotoAndStop(top?"topRanks":"default");
-        fight.subText=top?"":mode;
-        fight.txtTopRanksSubTitle.htmlText=top?"Top ranks:<BR>"+mode:"";
+        fight.subText=top?"":(adminFormat(dm)>0?"Local test: ":"")+mode;
+        fight.txtTopRanksSubTitle.htmlText=top?(adminFormat(dm)>0?"Local test:<BR>":"Top ranks:<BR>")+mode:"";
         screen.mcTopRanksInfoButton.visible=top;
         screen.mcTopRanksInfoButton.removeEventListener(MouseEvent.CLICK,topInfo);
         if(top)screen.mcTopRanksInfoButton.addEventListener(MouseEvent.CLICK,topInfo,false,0,true);
@@ -250,7 +266,7 @@ public class LocalArena {
     private static function topInfo(e:MouseEvent):void {
         if(LocalArenaMatch.active)return;
         var dm:Object=data();
-        screens().screenConfirmation.displayCustomMessage("Competitive Seasons<BR>Top ranks use local "+localTopFormat(dm)+" VS "+localTopFormat(dm)+". Local weekly ledger only; no online reset.");
+        screens().screenConfirmation.displayCustomMessage(adminFormat(dm)>0?"Local test format. Regular local rank and rewards; reset in ADMIN to AUTO.":"Competitive Seasons<BR>Top ranks use local "+localTopFormat(dm)+" VS "+localTopFormat(dm)+". Local weekly ledger only; no online reset.");
     }
     // With no eligible captured active offer, the stock lobby instead uses
     // its original SuperMechs TV artwork. Keep only the authored inactive
