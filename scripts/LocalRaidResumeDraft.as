@@ -132,11 +132,17 @@ public class LocalRaidResumeDraft {
             "Unsupported Raid pickups/loot checkpoint");
         var progress:Array=cells(p.mission_progress,plan,false),damaged:Array=cells(p.mission_damagedEnemies,plan,true);
         need(walkable(plan,p.mission_playerPosition,progress),"Blocked Raid position");
-        var rows:Array=[],live:int=0;
-        for each(var row:Object in p.mission_mechStats){var r:Object=stats(row);rows.push(r);if(r.hp>0)live++;}
-        need(live>0&&rows[p.missionCurrentMechID-1].hp>0,"No live current Raid mech");
+        var rows:Array=[],firstLive:int=0;
+        for each(var row:Object in p.mission_mechStats){
+            var r:Object=stats(row);rows.push(r);
+            if(!firstLive&&r.hp>0)firstLive=rows.length;
+        }
+        need(firstLive>0,"No live Raid mech");
+        // Native fresh map init selects the first live mech. A dead prior
+        // selected slot must not prevent a stable surviving team checkpoint.
+        var active:int=rows[p.missionCurrentMechID-1].hp>0?p.missionCurrentMechID:firstLive;
         return {version:1,ticket:JSON.parse(JSON.stringify(t)),raidID:plan.raidID,team:plan.team,
-            equipment:equipment(dm,plan.team),position:p.mission_playerPosition,activeMech:p.missionCurrentMechID,
+            equipment:equipment(dm,plan.team),position:p.mission_playerPosition,activeMech:active,
             mode:p.mission_mode,difficulty:p.mission_difficulty,color:p.mission_colorID,flag:p.mission_flag,
             gold:p.mission_gold,xp:p.mission_xp,progress:progress,damaged:damaged,stats:rows,
             startPairs:startPairs(p.mission_startPositions,plan)};

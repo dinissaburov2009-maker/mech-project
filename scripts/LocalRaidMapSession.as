@@ -124,9 +124,17 @@ public class LocalRaidMapSession {
         if(!battleSave&&caller!=="missionBaseMap destroyMapObject")return true;
         var ended:Array=dm.mission_battleEnded_mechsStats,live:Array=dm.myProfile.mission_mechStats;
         if(battleSave){
-            // No checkpoint for an ongoing, defeated or unverified encounter.
+            // A victory requires its hostile cell to have been committed.
+            // Original handleBattleEndedPlayerLostOrQuit copies final HP/ammo
+            // and then clears row/column/type only on a changed, returned
+            // failed/quit battle. A surviving team must keep that damage,
+            // not resurrect on cold resume. Do not mark the enemy defeated.
             var pos:int=(dm.mission_battleRow-1)*plan.columns+dm.mission_battleColumn;
-            if(!ended||plan.required.indexOf(pos)<0||dm.myProfile.mission_progress.indexOf(pos)<0)return true;
+            var completed:Boolean=plan.required.indexOf(pos)>=0&&dm.myProfile.mission_progress.indexOf(pos)>=0;
+            var returned:Boolean=caller==="missionBaseMap battleEnded"&&dm.mission_battleEnded===true&&
+                dm.mission_battleEnded_playerWon===false&&dm.mission_battleRow===0&&dm.mission_battleColumn===0&&
+                dm.mission_battleEnemyType===""&&dm.myProfile.missionMechsAlive()>0;
+            if(!ended||(!completed&&!returned))return true;
         }
         if(ended){
             if(ended.length!=live.length)return true;

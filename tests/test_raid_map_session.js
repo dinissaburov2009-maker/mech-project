@@ -85,6 +85,38 @@ for(const c of [c468,c467]){
  cold.myProfile.missionID=0;cold.myProfile.mission_layout="";assert(ss.releaseAfterNativeClear(cold));assert(!ss.owns(cold));assert.strictEqual(cold.guestSharedObject.data[KEY].sequence,2);
  ss.begin(cold,c,Stats,Mission);assert(ss.finish(cold,"loss"));assert.strictEqual(cold.guestSharedObject.data[KEY].last.outcome,"loss");
 }
+// Native returned nonwin: exact HP and ammunition, zeroed encounter tracking,
+// no extra hostile progress, and a still-living team. Cold state cannot heal.
+{
+ const x=fixture(),s=session();const pn=planApi.build(c467),before=raw(x);
+ s.begin(x,c467,Stats,Mission);
+ const l=x.myProfile.mission_mechStats; x.myProfile.missionMechsAlive=()=>l.filter(r=>r.hp>0).length;
+ x.myProfile.missionCurrentMechID=2;l[1].hp=0;l[0].hp-=15;
+ const original=clone(x.guestSharedObject.data[KEY]);
+ Object.assign(x,{mission_battleEnded:true,mission_battleEnded_playerWon:false,mission_battleRow:2,mission_battleColumn:3,mission_battleEnemyType:"tank",mission_battleEnded_mechsStats:l.map(r=>({...r}))});
+ s.beforeNativeSave(x,"missionBaseMap battleEnded");assert.deepStrictEqual(clone(x.guestSharedObject.data[KEY]),original);
+ Object.assign(x,{mission_battleRow:0,mission_battleColumn:0,mission_battleEnemyType:""});
+ x.mission_battleEnded_mechsStats[0].hp--;s.beforeNativeSave(x,"missionBaseMap battleEnded");
+ assert.deepStrictEqual(clone(x.guestSharedObject.data[KEY]),original);
+ x.mission_battleEnded_mechsStats[0].hp=l[0].hp;
+ // A stale or midfight call may not write.
+ x.mission_battleEnded=false;s.beforeNativeSave(x,"missionBaseMap battleEnded");
+ assert.deepStrictEqual(clone(x.guestSharedObject.data[KEY]),original);
+ x.mission_battleEnded=true;s.beforeNativeSave(x,"missionBaseMap addProgress");
+ assert.deepStrictEqual(clone(x.guestSharedObject.data[KEY]),original);
+ s.beforeNativeSave(x,"missionBaseMap battleEnded");
+ const saved=clone(x.guestSharedObject.data[KEY]);
+ assert.strictEqual(saved.pending.activeMech,1);assert.strictEqual(saved.pending.stats[1].hp,0);
+ assert.strictEqual(saved.pending.stats[0].hp,l[0].hp);assert.deepStrictEqual(saved.pending.progress,[]);
+ assert.strictEqual(raw(x),before);
+ x.mission_battleEnded_mechsStats[0].hp=l[0].hp=0;
+ s.beforeNativeSave(x,"missionBaseMap battleEnded");
+ assert.deepStrictEqual(clone(x.guestSharedObject.data[KEY]),saved);
+ assert(s.finish(x,"loss"));assert.strictEqual(x.guestSharedObject.data[KEY].last.outcome,"loss");
+ const cold=fixture(),ss=session();cold.guestSharedObject.data[KEY]=saved;assert(ss.resume(cold,c467,Stats,Mission));
+ assert.strictEqual(cold.myProfile.missionCurrentMechID,1);assert.strictEqual(cold.myProfile.mission_mechStats[1].hp,0);
+ assert.strictEqual(cold.myProfile.mission_mechStats[0].hp,saved.pending.stats[0].hp);
+}
 for(const fail of [x=>x.guestSharedObject.flush=()=>"pending",x=>x.raidData.isRaidInProgress=()=>false,x=>x.guestSharedObject.data.profile.missionID=123,x=>x.myProfile.mission_layout="existing"]){
  const x=fixture(),s=session();fail(x);const before=raw(x);assert.throws(()=>s.begin(x,c468,Stats,Mission));assert(!s.owns(x));assert.strictEqual(raw(x),before);assert(!x.guestSharedObject.data[KEY]);
 }
