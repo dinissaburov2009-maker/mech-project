@@ -1,0 +1,9 @@
+story,chapter,path,mission,mode,source,preview_seconds,map_seconds,gold_preview,xp_preview,fuel_preview,token_preview,box_min,box_max,map_end_seconds,gold_collected,xp_collected,outcome,map_note
+0,5,main,1,1,DRZf3_oQ38g,34,37,3450,7200,5,5,0,1,105,3480,7180,victory,4-column enclosed map; twin central towers in two rows; loot and mech at top; two tanks near entry
+0,5,main,2,1,DRZf3_oQ38g,117,121,3450,7500,5,5,0,1,187,3600,7485,victory,4x5 inner grid; upper mech; four cylinders around central tank; two buggy encounters and loot
+0,5,main,3,1,DRZf3_oQ38g,200,204,3600,7800,5,5,0,1,270,3880,7780,victory,4-column enclosed map; four round structures on left; four ramps on right; two buggies at entry
+0,5,main,4,1,DRZf3_oQ38g,287,290,3750,8100,5,5,0,1,367,3590,8060,victory,central dense cluster; upper large and lower regular mech; two loot piles; lower center entry
+0,5,main,5,1,DRZf3_oQ38g,379,381,3900,8400,5,5,0,1,465,3680,8355,victory,two twin ramps at upper corners; two loot piles; central tank and mech; two buggies
+0,5,main,6,1,DRZf3_oQ38g,1415,1418,4200,8700,5,5,0,1,1490,4160,8650,victory,wide enclosed board; three top-row small objects; three ramps on right; entry below central tank
+0,5,main,7,1,DRZf3_oQ38g,1502,1506,4200,9000,5,5,0,1,1596,3840,8929,victory,wide enclosed board; three round structures at left; two bug encounters; two mechs and large boss-like silhouette at right
+0,5,main,8,1,DRZf3_oQ38g,1605,1617,6950,9450,10,5,0,1,1747,,,defeat_revive_prompt,6x9 boss board same visible pre-action geometry as 2024 solo Insane; no successful payout captured
