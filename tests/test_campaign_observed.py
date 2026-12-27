@@ -9,7 +9,7 @@ assert all(r["source"]=="NNuzNh0RHBg" and int(r["damage_type"]) in (1,2,3) and i
 team=Path("scripts/LocalCampaignTeam.as").read_text();opp=Path("scripts/OfflineOpponents.as").read_text()
 assert 'if(!loc||loc.bossID||loc.subType!=1)return 0;' in team
 sys.path.insert(0,str(Path('scripts').resolve()));from campaign_map_observations import layouts
-registry=layouts();assert len(registry)==54 and sum(k.startswith("0:") for k in registry)==4 and sum(k.startswith("1:") for k in registry)==27 and sum(k.startswith("3:") for k in registry)==23
+registry=layouts();assert len(registry)==58 and sum(k.startswith("0:") for k in registry)==4 and sum(k.startswith("1:") for k in registry)==29 and sum(k.startswith("3:") for k in registry)==25
 forum=registry['0:7:side:2'];assert (forum['rows'],forum['columns'],forum['startLocation'],forum['mode'])==(6,6,33,2) and 'M3_3_4_7_13' in forum['layout']
 for k in ('1:2:main:7','3:2:main:7'):
     v=registry[k]
@@ -21,7 +21,7 @@ assert 'int(layout.mode)!=mode' in team
 def grid(v):
     return (v['rows'],v['columns'],v['startLocation'],sorted((int(t),code) for g in v['layout'].split('|') for code,*pos in [g.split('_')] for t in pos))
 paired=[k for k in registry if k.startswith('1:') and '3:'+k[2:] in registry]
-assert len(paired)==12 and all(grid(registry[k])==grid(registry['3:'+k[2:]]) for k in paired)
+assert len(paired)==14 and all(grid(registry[k])==grid(registry['3:'+k[2:]]) for k in paired)
 assert 'if(story==1||story==3)' in team and 'layout=observedLayout(story==1?3:1,loc,mode)' in team
 assert team.index('var layout:Object=observedLayout(story,loc,mode)')<team.index('layout=observedLayout(story==1?3:1,loc,mode)')
 
@@ -33,6 +33,17 @@ for x in ev['candidates']:
     a,b=registry[k],registry['3:'+k[2:]]
     assert a['mode']==2 and b['mode']==1 and grid(a)==grid(b)
     assert a['layout']==x['layout'] and x['reachability']['unreachable']==[]
+# Additional Insane boss-pair candidates are scoped to mode2 only;
+# corroborating physical tank HUD matches captured body/leg stats, but the
+# visual grids are not recovered original server strings.
+late=json.loads(Path('data/original_campaign_map_crosschecks.json').read_text())
+assert len(late['mode2_team_boss_candidates'])==2
+for x in late['mode2_team_boss_candidates']:
+    assert len(x['locations'])==2 and all(r['story'] in (1,3) for r in x['locations'])
+    for r in x['locations']:
+        k=f"{r['story']}:{r['chapter']}:{r['path']}:{r['mission']}"; v=registry[k]
+        assert (v['rows'],v['columns'],v['startLocation'],v['mode'])==(x['rows'],x['columns'],x['start'],2)
+        assert v['layout']==x['proposed_layout'] and x['static_validation']['all_required_reachable']
 # JamAnime January 2025 screenshots explicitly label 3v3 Hard; new
 # map rows must be mode-scoped, not silently extended to Normal/Insane.
 hard_keys={'3:5:main:8','3:6:main:9','3:6:main:11','3:7:main:4','3:7:main:5','3:7:main:6'}
@@ -116,4 +127,4 @@ for tag,_,data in g.read_swf(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)[2]:
  assert all(k in strings and v["layout"] in strings for k,v in registry.items())
  break
 else:raise AssertionError("Missing compiled campaign evidence")
-print("38 mission elements; 54 mission-specific visually reconstructed maps, stable native fallback; captured reward corroboration; no saved map rewrite.")
+print("38 mission elements; 58 mission-specific visually reconstructed maps, stable native fallback; captured reward corroboration; no saved map rewrite.")

@@ -84,6 +84,7 @@ assert 'getSpecificMissionDB(story,slot)' in team and 'screen.getBattleCreditsCo
 assert 'mission.mechsStats=rows' in team and 'p.currentStoryID=story' in team
 assert 'private static function count(story:int):int{return story==1?2:story==3?3:0;}' in team
 
+late_evidence=json.loads(Path('data/original_campaign_map_crosschecks.json').read_text())
 tally=Counter(); team_selected={}
 assert 'var layoutStory:int=story==3?1:story;' in team
 assert 'uint(loc.campaignID)+31*layoutStory+7*uint(loc.chapterID)' in team
@@ -115,6 +116,13 @@ for story in (0,1,3):
     if mode in (1,2):
      donor=observed['3:'+key[2:]]
      assert {k:v for k,v in lay.items() if k!='mode'}=={k:v for k,v in donor.items() if k!='mode'}
+   if key in ('1:1:main:6','3:1:main:6','1:7:main:8','3:7:main:8'):
+    if mode==2:
+     assert origin=='observed' and lay['mode']==2
+     expected=next(c for c in late_evidence['mode2_team_boss_candidates'] if any(f"{x['story']}:{x['chapter']}:{x['path']}:{x['mission']}"==key for x in c['locations']))
+     assert (lay['rows'],lay['columns'],lay['startLocation'])==(expected['rows'],expected['columns'],expected['start'])
+     assert lay['layout']==expected['proposed_layout']
+    else:assert origin=='native_fallback'
    if key=='1:7:main:5':
     if mode==1:
      assert origin=='inferred_team_map_fallback' and (lay['rows'],lay['columns'],lay['startLocation'])==(4,7,25)
@@ -127,7 +135,7 @@ for story in (0,1,3):
    if origin=='roster_constrained_fallback' and number==7:assert c['M3']==3 and c['T3']==2 and c['J3']==2 and sum(n for k,n in c.items() if k.startswith('C'))==2
    if origin=='roster_constrained_fallback' and number==6:assert c['M2']==3
    if origin=='roster_constrained_fallback' and chapter==3:assert number==4 and c['TK']==6 and sum(n for k,n in c.items() if re.fullmatch(r'(?:[MTJ][123]|ME|TK|JP)',k))==6
-assert sum(tally.values())==684 and tally['observed']==134 and tally['inferred_team_map_fallback']>0
+assert sum(tally.values())==684 and tally['observed']==138 and tally['inferred_team_map_fallback']>0
 shared_fallbacks=0
 for slot,chapter,path,number,diff,boss in slots:
  for mode in range(3):
@@ -135,8 +143,8 @@ for slot,chapter,path,number,diff,boss in slots:
   if a[0]==b[0]=='native_fallback':
    assert a[1]==b[1],(slot,mode,'unobserved team geometry differs')
    shared_fallbacks+=1
-assert shared_fallbacks==124
-print('124 unobserved 2v2/3v3 mode/location pairs now share a stable native fallback; not recovered original maps.')
+assert shared_fallbacks==122
+print('122 unobserved 2v2/3v3 mode/location pairs now share a stable native fallback; not recovered original maps.')
 opp=Path('scripts/OfflineOpponents.as').read_text()
 assert 'if(tile>0)element=tile;' in opp
 assert 'else if(story==3&&element==0)element=LocalCampaignTeam.observedElement(1,mission);' in opp

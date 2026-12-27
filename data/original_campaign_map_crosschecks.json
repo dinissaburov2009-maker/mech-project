@@ -1,0 +1,336 @@
+{
+  "schema": "original_campaign_map_crosscheck_v1",
+  "source_pin": "ffac1b47314741d726117afa2dd7de9eeb0ef310",
+  "scope": "Evidence and optional mode2 source candidate, not recovered original server strings. No natively tested claim for new candidates. Existing donor four remain separate native-tested source pin.",
+  "coverage_at_pin": {
+    "distinct_locations": 228,
+    "direct_map_rows": 54,
+    "location_evidence_counts": {
+      "exact_server_capture": 1,
+      "visual_reconstruction": 53,
+      "missing_original_map": 174
+    },
+    "visual_mode_counts": {
+      "unknown": 43,
+      "2": 5,
+      "1": 6
+    },
+    "fallback_location_count": 31
+  },
+  "crosschecks": [
+    {
+      "story": 1,
+      "chapter": 5,
+      "path": "main",
+      "mission": 5,
+      "source": "https://community.supermechs.com/topic/8628-easiest-way-for-the-special-quest-destroy-75-structures/",
+      "source_date": "2024-05-25",
+      "reported_mode": "Normal",
+      "reported_structures": 24,
+      "reported_fuel": 4,
+      "visual_source": "https://youtu.be/NNuzNh0RHBg?t=520",
+      "visual_mission_label": 5,
+      "visual_structure_count": 24,
+      "visual_structure_type": "SI1",
+      "result": "corroborated count and captured Normal fuel; visual difficulty not displayed, exact map mode not proven"
+    },
+    {
+      "story": 1,
+      "chapter": 5,
+      "path": "main",
+      "mission": 4,
+      "source": "https://community.supermechs.com/topic/8628-easiest-way-for-the-special-quest-destroy-75-structures/",
+      "source_date": "2025-06-18",
+      "reported_mode": "unknown",
+      "reported_structures": 16,
+      "visual_source": "https://youtu.be/NNuzNh0RHBg?t=510",
+      "visual_mission_label": 4,
+      "visual_structure_count": 4,
+      "visual_structure_type": "SI1",
+      "visual_other_objects": "two CA3 crates and two X1 blocks",
+      "result": "conflict in structure counts, not mission order; possible mode/version/report difference, no runtime correction"
+    },
+    {
+      "source": "https://community.supermechs.com/topic/2972-can-someone-point-out-hottest-city-for-most-ennemis/",
+      "source_date": "2021-12-12",
+      "observation": "Community reports team clusters count once in campaign special enemy-kill quest.",
+      "native_reference": "extracted/bmmClientCC/scripts/net/battleMechsMulti/screens/missionBaseMap/BMScreenMissionBaseMap.as:1969-1994",
+      "native_behavior": "getEnemiesDestroyed increments once per changed enemy map tile; not a direct proof of local special quest scoring."
+    }
+  ],
+  "mode2_team_boss_candidates": [
+    {
+      "mode": 2,
+      "locations": [
+        {
+          "story": 1,
+          "chapter": 1,
+          "path": "main",
+          "mission": 6,
+          "name": "SHARK TOOTH",
+          "source": "https://youtu.be/Cywnzaxvo9Q?t=1020"
+        },
+        {
+          "story": 3,
+          "chapter": 1,
+          "path": "main",
+          "mission": 6,
+          "name": "ROADSTER",
+          "source": "https://youtu.be/Cywnzaxvo9Q?t=2980"
+        }
+      ],
+      "independent_archive": "https://youtu.be/aehSoVHJm-U?t=90",
+      "rows": 7,
+      "columns": 5,
+      "start": 33,
+      "proposed_layout": "X1_1_5_6_7_9_10_12_14_17_19|L1_2_3_4|SE1_8_13|CA3_11_15|M1_16_20|B2_18|SF1_26_27_29_30|T1_28|XX_31_32_34_35",
+      "confidence": {
+        "occupancy": "high corroborated by 2024 views, 2021 archive low-res before/after; tank overlaps player and later clear",
+        "M1_B2": "high yellow ordinary core, orange boss core",
+        "T1": "high for ROADSTER physical HUD matches exact PR58, T2/T3 do not; SHARK estimated HUD nearby PR22\u201324, no exact PR assertion",
+        "CA3": "medium: triangular cluster of three gray pieces, source not a server string",
+        "SE1_SF1": "high visible cylindrical and red twin-side structures",
+        "XX": "native center gate convention; invisible floors unverified"
+      },
+      "direct_tank_hud": {
+        "ROADSTER": {
+          "source": "https://youtu.be/Cywnzaxvo9Q?t=3010",
+          "observed": {
+            "HP": 966,
+            "E_approx": 334,
+            "H_approx": 334
+          },
+          "captured_PR": 58,
+          "expected_by_element": {
+            "1": {
+              "HP": 966,
+              "E": 334,
+              "H": 334
+            },
+            "2": {
+              "HP": 816,
+              "E": 334,
+              "H": 388
+            },
+            "3": {
+              "HP": 816,
+              "E": 388,
+              "H": 334
+            }
+          }
+        },
+        "SHARK_TOOTH": {
+          "source": "https://youtu.be/Cywnzaxvo9Q?t=1000",
+          "observed_approx": {
+            "HP": 570,
+            "E": 216,
+            "H": 216
+          },
+          "captured_PR": 22,
+          "nearby_PR_physical": [
+            {
+              "PR": 22,
+              "HP": 550,
+              "E": 208,
+              "H": 208
+            },
+            {
+              "PR": 23,
+              "HP": 564,
+              "E": 214,
+              "H": 214
+            },
+            {
+              "PR": 24,
+              "HP": 578,
+              "E": 220,
+              "H": 220
+            }
+          ],
+          "limitations": "HUD approximate, no exact PR match claim"
+        }
+      },
+      "limitations": "Visual reconstruction only; CA3 and invisible floors require native review. No native candidate test.",
+      "static_validation": {
+        "occupied": 29,
+        "permanent_blocked": 14,
+        "reachable": 21,
+        "required_enemy_cells": [
+          16,
+          18,
+          20,
+          28
+        ],
+        "required_loot_cells": [
+          2,
+          3,
+          4
+        ],
+        "all_required_reachable": true
+      }
+    },
+    {
+      "mode": 2,
+      "locations": [
+        {
+          "story": 1,
+          "chapter": 7,
+          "path": "main",
+          "mission": 8,
+          "name": "MADBOY",
+          "source": "https://youtu.be/Cywnzaxvo9Q?t=2540"
+        },
+        {
+          "story": 3,
+          "chapter": 7,
+          "path": "main",
+          "mission": 8,
+          "name": "HELL GATE",
+          "source": "https://youtu.be/Cywnzaxvo9Q?t=5960"
+        }
+      ],
+      "independent_pre_action_source": "https://youtu.be/BnccDt7Hhv4?t=65",
+      "independent_tank_clear_source": "https://youtu.be/BnccDt7Hhv4?t=155",
+      "rows": 8,
+      "columns": 9,
+      "start": 68,
+      "proposed_layout": "CA3_1_9|L1_3_4_5_6_7_12_13_15_16|X1_2_8_11_17_20_21_22_24_25_26|CA2_10_18|B1_14|CA1_19_27|M1_31_33|T1_38_44|SI1_46_54_55_63|SC1_49_51_57_58_60_61|XX_64_65_66_67_69_70_71_72",
+      "confidence": {
+        "occupancy": "high corroborated by 2022 and 2024 views",
+        "B1_M1": "high yellow overlay",
+        "T1": "high: physical T1 original MADBOY HUD matches captured PR100 exact HP/E/H; T2/T3 do not. 2022 independent source confirms both tanks; 3v3 HELL GATE physical subtype inferred from shared visual geometry.",
+        "CA3_CA2_CA1": "visually differentiated polygon cluster size",
+        "SI1_SC1": "visually differentiated lower structures",
+        "XX": "native center gate convention; invisible floors unverified"
+      },
+      "static_validation": {
+        "occupied": 48,
+        "permanent_blocked": 18,
+        "reachable": 54,
+        "required_enemy_cells": [
+          14,
+          31,
+          33,
+          38,
+          44
+        ],
+        "required_loot_cells": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          12,
+          13,
+          15,
+          16
+        ],
+        "all_required_reachable": true
+      },
+      "limitations": "Proposed mode2 map is visual reconstruction, not original server string. No native candidate test after disposable workspace reset. Invisible floors not independently established.",
+      "direct_tank_hud": {
+        "source": "https://youtu.be/Cywnzaxvo9Q?t=2680",
+        "source_seconds": [
+          2680,
+          2690,
+          2710,
+          2720,
+          2730
+        ],
+        "observed": {
+          "HP": 1490,
+          "E_approx": 524,
+          "H_approx": 524
+        },
+        "captured_PR": 100,
+        "expected_by_element": {
+          "1": {
+            "HP": 1490,
+            "E": 524,
+            "H": 524
+          },
+          "2": {
+            "HP": 1324,
+            "E": 524,
+            "H": 580
+          },
+          "3": {
+            "HP": 1324,
+            "E": 580,
+            "H": 524
+          }
+        }
+      }
+    }
+  ],
+  "captured_vehicle_catalog": {
+    "blob_sha": "fd2e20b949bc269924b8fa2d1daadc0a1b23f148",
+    "payload_sha256": "af2b0ed305df455e489dd5353d4941c9cac44004d858ef883f6c5cb011674bd8",
+    "method": "Original body+leg item fields HPBase/energyBase/heatBase summed at captured PR then multiplied by Insane2.0. No weapon-derived bonus presumed; physical matches observed HUD.",
+    "tank_chains": {
+      "1": [
+        24571,
+        23971
+      ],
+      "2": [
+        24721,
+        24121
+      ],
+      "3": [
+        23521,
+        23221
+      ]
+    },
+    "PR100": {
+      "1": {
+        "HP": 1490,
+        "E": 524,
+        "H": 524
+      },
+      "2": {
+        "HP": 1324,
+        "E": 524,
+        "H": 580
+      },
+      "3": {
+        "HP": 1324,
+        "E": 580,
+        "H": 524
+      }
+    },
+    "PR58": {
+      "1": {
+        "HP": 966,
+        "E": 334,
+        "H": 334
+      },
+      "2": {
+        "HP": 816,
+        "E": 334,
+        "H": 388
+      },
+      "3": {
+        "HP": 816,
+        "E": 388,
+        "H": 334
+      }
+    },
+    "PR130": {
+      "1": {
+        "HP": 1884,
+        "E": 628,
+        "H": 628
+      },
+      "2": {
+        "HP": 1616,
+        "E": 628,
+        "H": 718
+      },
+      "3": {
+        "HP": 1616,
+        "E": 718,
+        "H": 628
+      }
+    }
+  }
+}

@@ -26,7 +26,7 @@ def layouts():
         elif r['source']=='Cywnzaxvo9Q':
             # 2024 Insane storyboard stills matched against native vector
             # symbols, not recovered server strings. Explicitly mode-scoped.
-            assert (key,t) in {('1:2:main:7',1150),('3:2:main:7',3270),('1:5:main:8',1760),('1:6:main:11',2130)} and mode=='2'
+            assert (key,t) in {('1:2:main:7',1150),('3:2:main:7',3270),('1:5:main:8',1760),('1:6:main:11',2130),('1:1:main:6',1020),('3:1:main:6',2980),('1:7:main:8',2540),('3:7:main:8',5960)} and mode=='2'
             assert r['confidence']=='visual_boss_grid_shared'
         else:
             assert r['source']=={0:'sx6dsr4YaEE',1:'NNuzNh0RHBg',3:'VeJ2p5u7zOc'}[story] and t>0 and t%(5 if story==0 else 10)==0 and mode==''
