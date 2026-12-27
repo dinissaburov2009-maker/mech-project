@@ -66,7 +66,19 @@ assert enter.count(manager+get(529))==1
 init=body('BMDataManager','initializeLocalMode')[1]
 for scalar,id_ in [(55,529),(300,7047),(30,7046)]:
     assert b'\xd0\x25'+enc(scalar)+b'\x61'+enc(id_) in init
-_,_,old=native('../mech-v101-combined-lab/lab-output-v101-combined-r4/game.swf')
-for c,k in [('BMLevelUpManager','applyLevelUpData'),('BMPlayerSkillsManager','getSkillLevel'),('BMPlayerSkillsManager','getSkillCurrentLevelBonus'),('BMMechStatsResolver','getValueSub')]:
-    assert old(c,k)==body(c,k),(c,k)
+# Exact bytecode and headers independently extracted from the previously
+# delivered v101 and v102 R5 native SWFs (both agree on these four methods).
+# v101: 9679464fd878df68801b2600ff9d80db27f32e46d6e311442e379628343eeb2f
+# v102: 64033ccdefe721d723db0eb8e3fc31378d3b0f4432c440666f60cfec948580c5
+# Unlike the prior machine-specific temporary path, this works on clean CI.
+import hashlib
+baseline={
+    ('BMLevelUpManager','applyLevelUpData'):([7,7,12,13],'f3fe3f24ccfd06a473186f51e299b549b63865cc3d6caf663e852bda5026845f'),
+    ('BMPlayerSkillsManager','getSkillLevel'):([3,6,4,5],'e11b58267db00a6864c7dc9912d15fdc37bb65441a8635b896d18baa20ce5326'),
+    ('BMPlayerSkillsManager','getSkillCurrentLevelBonus'):([3,6,4,5],'2402864b367349413e1c578c7ee0179990345225fc6241df0dac892b0f2f6e7a'),
+    ('BMMechStatsResolver','getValueSub'):([6,11,3,4],'4ef9402e660a8dde579b8000f5bdba056cc4a528147546087f2696a824db55f7'),
+}
+for (c,k),(header,digest) in baseline.items():
+    got_header,code=body(c,k)
+    assert got_header==header and hashlib.sha256(code).hexdigest()==digest,(c,k)
 print('Fuel skills: all 12x12 captured level combinations, native fuel timer/refill/entry call sites, fresh initialization and unaffected skill/levelup bytecode verified.')

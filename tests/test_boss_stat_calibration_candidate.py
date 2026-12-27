@@ -63,15 +63,67 @@ print('PASS: 15 evidence-scoped stat-item cases; all other boss modes retain pri
 if len(sys.argv)>1:
     sys.path.insert(0,str(ROOT/'tools'))
     import local_campaign as game
+
+    def static_methods(abc,names):
+        # The shared game.parse() exposes instance traits only. Static methods
+        # are encoded in the subsequent class_info records, not instance_info.
+        r=game.Reader(abc,4)
+        for _ in range(2):
+            r.many(max(r.u()-1,0))
+        n=max(r.u()-1,0)
+        r.p+=8*n
+        for _ in range(max(r.u()-1,0)):
+            n=r.u();r.p+=n
+        for _ in range(max(r.u()-1,0)):
+            r.byte();r.u()
+        for _ in range(max(r.u()-1,0)):
+            r.many(r.u())
+        for _ in range(max(r.u()-1,0)):
+            kind=r.byte()
+            if kind in (7,13,9,14):r.many(2)
+            elif kind in (15,16,27,28):r.u()
+            elif kind==29:r.u();r.many(r.u())
+            else:raise AssertionError(kind)
+        for _ in range(r.u()):
+            n=r.u();r.u();r.many(n);r.u();flags=r.byte()
+            if flags&8:
+                for _ in range(r.u()):r.u();r.byte()
+            if flags&128:r.many(n)
+        for _ in range(r.u()):
+            r.u();r.many(2*r.u())
+        owners=[]
+        for _ in range(r.u()):
+            name=r.u();owners.append(names[name][2]);r.u()
+            if r.byte()&8:r.u()
+            r.many(r.u());r.u();r.traits()
+        result={}
+        for owner in owners:
+            r.u()
+            methods={names[n][2]:(n,m) for n,m in r.traits()}
+            result[owner]=methods
+        return result
+
     compiled=False
     for tag,_,data in game.read_swf(sys.argv[1])[2]:
         if tag!=82:continue
         abc=data[data.index(b'\0',4)+1:]
         names,classes,bodies=game.parse(abc)
         if 'OfflineBosses' not in classes:continue
-        assert 'boss' in classes['OfflineBosses']
-        assert 'calibratedPower' in classes['OfflineBosses']
-        assert 'Local boss calibration fallback' in game.string_ids(abc)
+        methods=static_methods(abc,names)['OfflineBosses']
+        for name in ('boss','calibratedPower','fixedSolo'):
+            assert name in methods and methods[name][1] in bodies
+        # Release compiler removes trace(); check the actual scope keys and
+        # invocation in the static boss method instead.
+        import re
+        strings=game.string_ids(abc)
+        assert {k for k in strings if re.fullmatch(r'[013]:[0-9]+:[012]:[A-Z ]+',k)}==set(cases)|set(boss.solo_fixed_stat_table())
+        r=game.Reader(abc,bodies[methods['boss'][1]][0])
+        n=r.many(5)[-1];code=abc[r.p:r.p+n]
+        ci=methods['calibratedPower'][0]
+        assert any(bytes([op])+game.enc(ci)+b'\x05' in code for op in (0x46,0x4c))
+        fi=methods['fixedSolo'][0]
+        assert any(bytes([op])+game.enc(fi)+b'\x06' in code for op in (0x46,0x4c,0x4f))
+
         compiled=True
     assert compiled, 'Candidate OfflineBosses class not in compiled SWF'
-    print('PASS: compiled candidate class present; no claim of Android battle execution')
+    print('PASS: compiled candidate static methods present; no claim of Android battle execution')

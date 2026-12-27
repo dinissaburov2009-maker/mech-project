@@ -1,7 +1,9 @@
 """Original captured enemy-only loadouts, including referenced deprecated records.
 Never add the enemy-only IDs to loot, ADMIN or player progression pools.
 """
-import base64,json,zlib,zipfile
+import base64,csv,json,zlib,zipfile
+from decimal import Decimal, ROUND_HALF_UP
+from pathlib import Path
 from offline_catalog import catalog,decode,encode,SOURCE,native_ids
 
 FIELDS={'torso','leg','sideWeapon1','sideWeapon2','sideWeapon3','sideWeapon4','topWeapon1','topWeapon2',
@@ -34,6 +36,56 @@ VERIFIED_POWER_CASES = (
 def verified_power_table():
     return {f"{story}:{slot}:{mode}:{name}":[pr,scale]
             for story,slot,mode,name,pr,scale in VERIFIED_POWER_CASES}
+
+def solo_fixed_stat_table():
+    """Native fixed-capacity inputs, before the stock difficulty multiplier.
+
+    Contemporary solo entry HUDs: 7 first-clear Normal, 7 Insane, BIGBOY
+    Hard. Other Hard values are explicitly inferred from that boss's Insane
+    capacity using the captured 1.5/2.0 multipliers; no weapon damage change.
+    Native fixed_* inputs are uint, so an odd Insane observed maximum can
+    differ by a single point; choose the lower of the equally near inputs.
+    """
+    def read(name):
+        with (Path('data')/name).open(newline='') as f:
+            return list(csv.DictReader(f))
+    econ={(r['story'],r['chapter'],r['mission'],r['mode']):r
+          for r in read('campaign_core_balance_review.csv') if r['boss']=='1'}
+    insane=[r for r in read('original_21_bosses_insane_hud.csv') if r['story']=='0']
+    normal=read('original_1v1_f2p_2025_hud.csv')+[
+        r for r in read('original_2025_2020_additional_boss_hud.csv')
+        if r['story']=='0' and r['difficulty']=='Normal_first_clear']
+    hard=[r for r in read('original_2025_2020_additional_boss_hud.csv')
+          if r['story']=='0' and r['difficulty']=='Hard']
+    assert len(insane)==len(normal)==7 and len(hard)==1
+    published={}
+    def add(r,mode,kind,target=None):
+        e=econ['0',r['chapter'],r['mission'],('Normal','Hard','Insane')[mode]]
+        scale=Decimal(e['difficulty_multiplier'])
+        actual=[int(r[k]) for k in ('max_hp','max_energy','max_heat')]
+        if target is not None:actual=target
+        def rounded(n):return int((Decimal(n)*scale).quantize(Decimal(1),rounding=ROUND_HALF_UP))
+        base=[min(range(max(1,int(Decimal(v)/scale)-2),int(Decimal(v)/scale)+4),
+                  key=lambda n:(abs(rounded(n)-v),n)) for v in actual]
+        applied=[rounded(n) for n in base]
+        assert max(abs(a-b) for a,b in zip(applied,actual))<=1
+        # Resist1 = physical, resist2 = heat, resist3 = energy. Do not scale.
+        shield=[int(r[k]) for k in ('physical_resistance','heat_resistance','energy_resistance')]
+        key=f"0:{e['location']}:{mode}:{r['display_name']}"
+        published[key]=[int(e['enemy_rating']),float(scale),*base,*shield,kind,actual,applied]
+    for r in normal:add(r,0,'observed_first_clear')
+    for r in insane:
+        add(r,2,'observed')
+        if r['display_name']=='BIGBOY':continue
+        # Hard is computed from exactly the same pre-difficulty capacities.
+        slot=econ['0',r['chapter'],r['mission'],'Insane']['location']
+        base=published[f"0:{slot}:2:{r['display_name']}"][2:5]
+        inferred=[int((Decimal(n)*Decimal('1.5')).quantize(Decimal(1),rounding=ROUND_HALF_UP)) for n in base]
+        add(r,1,'inferred_from_insane',inferred)
+    add(hard[0],1,'observed')
+    assert len(published)==21
+    return published
+
 
 def data():
     active,mapping,_=catalog()
@@ -76,6 +128,7 @@ public class OfflineBosses {
     private static const RECORDS:String="""+json.dumps(payload)+""";
     private static const CAPTURE:String="""+json.dumps(json.dumps(bosses,separators=(',',':')))+""";
     private static var bosses:Object;
+    private static const SOLO_FIXED:Object="""+json.dumps(solo_fixed_stat_table(),separators=(',',':'))+""";
     private static const FIELDS:Array="""+fields+""";
     private static const VERIFIED_POWER:Object="""+json.dumps(verified_power_table(),separators=(',',':'))+""";
     public static function install(db:Object):void {
@@ -114,6 +167,33 @@ public class OfflineBosses {
         }
         return fallback;
     }
+    // Native BMScreenBattle applies these fields before its original
+    // difficulty multiplier, so damage/regen, equipment and save flow
+    // stay native. Solo only: team members have not all been independently
+    // identified, and native boss fields would apply to every team member.
+    private static function fixedSolo(dm:Object,result:Object,story:int,location:int,name:String,mode:int):void {
+        try {
+            if(story!=0 || !dm || dm.player1PlayerID!=dm.LOCAL_PLAYER_ID ||
+               dm.guestSharedObject==null || dm.myProfile==null || dm.raidData==null ||
+               dm.raidData.isRaidInProgress() || dm.battleType!="mission" ||
+               dm.battleSubType!="boss" || dm.battleMechsPerPlayer!=1 ||
+               dm.computerMechStructures!=null || dm.myProfile.currentStoryID!=story ||
+               dm.myProfile.currentMissionSlot!=location || dm.myProfile.currentMissionMode!=mode)return;
+            var loc:Object=dm.singlePlayerM.getSpecificMissionDB(story,location);
+            if(!loc || loc.campaignID!=location || loc.bossID!=name)return;
+            var rule:Array=SOLO_FIXED[story+":"+location+":"+mode+":"+name];
+            if(!rule || MechAdmin.campaignValue(6,story,location,mode)!=rule[0] ||
+               MechAdmin.campaignValue(7,story,location,mode)!=rule[1])return;
+            if(!isNaN(dm.computerDifficultyMultiplier) && dm.computerDifficultyMultiplier!=rule[1])return;
+            if(mode==0 && dm.singlePlayerM.didCompleteSlot(story,location,mode))return;
+            result.fixed_hp=rule[2];
+            result.fixed_energyBase=rule[3];
+            result.fixed_heatBase=rule[4];
+            result.fixed_resist1=rule[5];
+            result.fixed_resist2=rule[6];
+            result.fixed_resist3=rule[7];
+        } catch(e:Error) { trace("Local solo boss fixed stats fallback",e.message); }
+    }
     // Use real captured roles and the original chain-by-power selector. When data
     // is absent, return null to the original offline fallback (never invent stats).
     public static function boss(story:int,location:int,name:String,mode:int):Object {
@@ -138,6 +218,7 @@ public class OfflineBosses {
                 if(!dm.itemsDB[selected]) throw new Error("Missing selected boss item "+selected);
                 result[field]=selected;
             }
+            fixedSolo(dm,result,story,location,String(row.name),mode);
             return result;
         } catch(e:Error) { trace("Local boss fallback",e.message); }
         return null;
