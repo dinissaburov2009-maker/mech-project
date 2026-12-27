@@ -98,6 +98,7 @@ echo "== tests/test_weight_overload.py"
 python3 tests/test_weight_overload.py out/patched.swf
 echo "== tests/test_boss_catalog.py"
 python3 tests/test_boss_catalog.py out/patched.swf
+python3 tests/test_boss_stat_calibration_candidate.py out/patched.swf
 echo "== tests/test_quest_claims.py"
 python3 tests/test_quest_claims.py out/patched.swf
 echo "== tests/test_direct_equip.py"
@@ -134,6 +135,13 @@ python3 tests/test_campaign_team.py out/patched.swf
 python3 tests/test_boss_map.py
 python3 tests/test_campaign_observed.py out/patched.swf
 python3 tests/test_campaign_matrix.py
+python3 tests/test_campaign_team_map_visual_candidates.py
+python3 tests/test_original_od5_insane_map.py
+python3 tests/test_original_1v1_insane_boss_geometry.py
+python3 tests/test_original_21_bosses_insane.py
+python3 tests/test_original_2025_2020_additional_boss_hud.py
+python3 tests/test_original_2022_jiyoon_f2p.py
+python3 tests/test_original_1v1_insane_gold_pickups.py
 python3 tests/test_campaign_revive.py out/patched.swf
 python3 tests/test_campaign_loot.py out/patched.swf
 echo "== tests/test_box_atomic.py"

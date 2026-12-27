@@ -8,8 +8,9 @@ assert len(rows)==len(set(map(key,rows)))==38
 assert all(r["source"]=="NNuzNh0RHBg" and int(r["damage_type"]) in (1,2,3) and int(r["source_seconds"]) in (10,340,470,610) for r in rows)
 team=Path("scripts/LocalCampaignTeam.as").read_text();opp=Path("scripts/OfflineOpponents.as").read_text()
 assert 'if(!loc||loc.bossID||loc.subType!=1)return 0;' in team
-sys.path.insert(0,str(Path('scripts').resolve()));from campaign_map_observations import layouts
-registry=layouts();assert len(registry)==59 and sum(k.startswith("0:") for k in registry)==5 and sum(k.startswith("1:") for k in registry)==29 and sum(k.startswith("3:") for k in registry)==25
+sys.path.insert(0,str(Path('scripts').resolve()));from campaign_map_observations import layouts,paired_rows
+registry=layouts();new_pairs=len(list(paired_rows()))//2
+assert len(registry)==60+2*new_pairs and sum(k.startswith("0:") for k in registry)==6 and sum(k.startswith("1:") for k in registry)==29+new_pairs and sum(k.startswith("3:") for k in registry)==25+new_pairs
 forum=registry['0:7:side:2'];assert (forum['rows'],forum['columns'],forum['startLocation'],forum['mode'])==(6,6,33,2) and 'M3_3_4_7_13' in forum['layout']
 for k in ('1:2:main:7','3:2:main:7'):
     v=registry[k]
@@ -21,7 +22,7 @@ assert 'int(layout.mode)!=mode' in team
 def grid(v):
     return (v['rows'],v['columns'],v['startLocation'],sorted((int(t),code) for g in v['layout'].split('|') for code,*pos in [g.split('_')] for t in pos))
 paired=[k for k in registry if k.startswith('1:') and '3:'+k[2:] in registry]
-assert len(paired)==14 and all(grid(registry[k])==grid(registry['3:'+k[2:]]) for k in paired)
+assert len(paired)==14+new_pairs and all(grid(registry[k])==grid(registry['3:'+k[2:]]) for k in paired)
 assert 'if(story==1||story==3)' in team and 'layout=observedLayout(story==1?3:1,loc,mode)' in team
 assert team.index('var layout:Object=observedLayout(story,loc,mode)')<team.index('layout=observedLayout(story==1?3:1,loc,mode)')
 
@@ -130,4 +131,4 @@ for tag,_,data in g.read_swf(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)[2]:
  assert all(k in strings and v["layout"] in strings for k,v in registry.items())
  break
 else:raise AssertionError("Missing compiled campaign evidence")
-print("38 mission elements; 59 mission-specific visually reconstructed maps, stable native fallback; captured reward corroboration; no saved map rewrite.")
+print(f"38 mission elements; {len(registry)} mission-specific visually reconstructed maps, stable native fallback; captured reward corroboration; no saved map rewrite.")
