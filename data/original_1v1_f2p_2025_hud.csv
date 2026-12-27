@@ -1,0 +1,5 @@
+story,chapter,path,mission,source,source_seconds,difficulty,display_name,max_hp,max_energy,max_heat,energy_resistance,heat_resistance,physical_resistance
+0,1,main,6,5CQRzA8JHq0,387,Normal_first_clear,RAMBOY,190,65,46,2,3,3
+0,2,main,7,5CQRzA8JHq0,655,Normal_first_clear,EXTERMINATOR,191,73,45,2,3,3
+0,3,main,7,5CQRzA8JHq0,983,Normal_first_clear,CYBER GOAT,250,44,44,3,3,2
+0,4,main,7,5CQRzA8JHq0,1221,Normal_first_clear,MOLOTOV,358,91,98,7,5,6

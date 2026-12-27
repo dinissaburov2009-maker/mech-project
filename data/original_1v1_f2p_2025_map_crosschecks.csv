@@ -1,0 +1,4 @@
+story,chapter,path,mission,source,source_seconds,difficulty,rows,columns,start,geometry_candidate,team_map_match,assessment
+0,1,main,1,5CQRzA8JHq0,171,Normal_first_clear,3,3,8,M1_5|L1_1_3,no,existing_visual_map_confirmed
+0,1,main,2,5CQRzA8JHq0,247,Normal_first_clear,4,3,11,M1_2|X1_7_9|CA1_5|J1_8|L1_1_3,no,existing_visual_map_confirmed
+0,3,main,4,5CQRzA8JHq0,850,Normal_first_clear,5,4,18,TK_2_3_6_7_10_11|SI1_9_12|L1_1_4|XX_17_20|SI2_5_8|CA1_13_16,no,existing_native_six_tank_fallback_geometry_confirmed_element_unknown
