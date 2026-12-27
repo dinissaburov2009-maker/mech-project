@@ -1,0 +1,7 @@
+# Shop v7 strict review
+
+Base: v6 role/meta model, same item statistics, legal item IDs and rarity mass. The owner selected the merged rule with Dot 67: in every shared source, **each** natural Legendary item's probability is at most 95% of the least likely natural Epic-start legendary. This is a local design constraint, not a claim about unpublished original odds. Stronger and weaker meta items remain differentiated where the hierarchy allows. Conditional transformable natural-L mass in Premium remains 44%; aggregate Legendary 15%, transformable natural L 6.6% per card. Five-card probabilities 55.6295% at least one Legendary and 28.9221% at least one transformable natural L.
+
+Verified: 466 legal equipment starts, 46 equipment source contexts and the kit-only #15, 19 strict shared sources, 2.3M sampled cards, 54k synthetic inventory scenarios, 3,406 native compiled CDF buckets. Strict average E-start Legendary / pure Legendary = 1.4993 in Premium. Synthetic inventory coverage does not claim real-player win rate. Historical v6 HTML remains separate, v7 visual exporter uses exact revised probabilities and original item thumbnails.
+
+Native source/compiled full test suite completed, exact game SWF hash 9809501254ea0f8da2149c2b2dd52d4a89d582091f08bbbd8ef1d5232a243923 on review commit 6e5a11c09bcec31c1fde29cf25f8bd1a6bd2cc50; independently rebuilt level baseline had all but one SWF tag byte-identical. Direct CDF and isolation assertions passed. This is not a claim of Android run-time install-over validation, nor a complete online server.

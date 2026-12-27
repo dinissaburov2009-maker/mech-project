@@ -1,0 +1,235 @@
+{
+  "version": 7,
+  "legal_equipment_card_starts": 466,
+  "equipment_families": 270,
+  "active_equipment_families": 274,
+  "mythical_only_families_excluded_from_box_pools": [
+    "Fractured Cyber Armor",
+    "Hollow Cyber Armor",
+    "Rusty Cyber Armor",
+    "Sabretooth"
+  ],
+  "random_equipment_contexts": 46,
+  "power_kit_recipe": {
+    "11681": 0.8,
+    "11691": 0.2
+  },
+  "premium_pack": {
+    "card_count": 5,
+    "chance_legendary_per_card": 0.15,
+    "chance_natural_premium_per_card": 0.066,
+    "expected_legendary_per_pack": 0.75,
+    "chance_at_least_one_legendary_per_pack": 0.5562946875000001,
+    "chance_at_least_one_natural_premium_per_pack": 0.28922133865257627,
+    "E_start_L_mean_card_pct": 0.08488173076923076,
+    "L_start_L_mean_card_pct": 0.05661428571428572
+  },
+  "item_examples": {
+    "Damaged Armor Annihilator": {
+      "id": 36573,
+      "natural_rarity": "Legendary",
+      "score": 0.9249999999999999,
+      "premium_per_card_pct": 0.036435,
+      "premium_pack_pct": 0.18204229743649103,
+      "premium_packs_expected_for_one": 549.3228848910069,
+      "15_packs_pct": 2.696111091637443,
+      "factory20_per_card_pct": 0.0514
+    },
+    "Fructured Basalt Annihilator": {
+      "id": 36664,
+      "natural_rarity": "Legendary",
+      "score": 0.9149999999999999,
+      "premium_per_card_pct": 0.036915,
+      "premium_pack_pct": 0.18443877857293733,
+      "premium_packs_expected_for_one": 542.1853298624749,
+      "15_packs_pct": 2.731147034228465,
+      "factory20_per_card_pct": 0.0519
+    },
+    "Broken Blizzard Annihilator": {
+      "id": 36755,
+      "natural_rarity": "Legendary",
+      "score": 0.9049999999999999,
+      "premium_per_card_pct": 0.037395,
+      "premium_pack_pct": 0.1868352136803475,
+      "premium_packs_expected_for_one": 535.2310093486334,
+      "15_packs_pct": 2.7661705296677552,
+      "factory20_per_card_pct": 0.0525
+    },
+    "Swoop": {
+      "id": 14151,
+      "natural_rarity": "Legendary",
+      "score": 0.9049999999999999,
+      "premium_per_card_pct": 0.037274999999999996,
+      "premium_pack_pct": 0.18623610921870704,
+      "premium_packs_expected_for_one": 536.9527983564382,
+      "15_packs_pct": 2.75741582249015,
+      "factory20_per_card_pct": 0.0524
+    },
+    "Red Rain": {
+      "id": 28908,
+      "natural_rarity": "Legendary",
+      "score": 0.745,
+      "premium_per_card_pct": 0.04929,
+      "premium_pack_pct": 0.2462071693107526,
+      "premium_packs_expected_for_one": 406.16201502152074,
+      "15_packs_pct": 3.6301327505804837,
+      "factory20_per_card_pct": 0.06620000000000001
+    },
+    "Valiant Sniper": {
+      "id": 19891,
+      "natural_rarity": "Legendary",
+      "score": 0.8942961038961039,
+      "premium_per_card_pct": 0.04059,
+      "premium_pack_pct": 0.20278531205039085,
+      "premium_packs_expected_for_one": 493.1323624422593,
+      "15_packs_pct": 2.998978826447929,
+      "factory20_per_card_pct": 0.0567
+    },
+    "Quad Core Booster": {
+      "id": 35998,
+      "natural_rarity": "Legendary",
+      "score": 0.9163578947368421,
+      "premium_per_card_pct": 0.05890499999999999,
+      "premium_pack_pct": 0.29417822442581176,
+      "premium_packs_expected_for_one": 339.92998698385577,
+      "15_packs_pct": 4.322953698628829,
+      "factory20_per_card_pct": 0.0823
+    },
+    "Overload Preventor": {
+      "id": 35816,
+      "natural_rarity": "Legendary",
+      "score": 0.9203263157894737,
+      "premium_per_card_pct": 0.058605,
+      "premium_pack_pct": 0.2926817466200937,
+      "premium_packs_expected_for_one": 341.6680444025156,
+      "15_packs_pct": 4.30141128253373,
+      "factory20_per_card_pct": 0.082
+    },
+    "Combined Engine Unit": {
+      "id": 35907,
+      "natural_rarity": "Legendary",
+      "score": 0.7949999999999999,
+      "premium_per_card_pct": 0.06855,
+      "premium_pack_pct": 0.3422804117630851,
+      "premium_packs_expected_for_one": 292.1581152859446,
+      "15_packs_pct": 5.0129984645404635,
+      "factory20_per_card_pct": 0.09179999999999999
+    },
+    "Platinum Plating": {
+      "id": 11841,
+      "natural_rarity": "Legendary",
+      "score": 0.855,
+      "premium_per_card_pct": 0.06379499999999999,
+      "premium_pack_pct": 0.3185682793477085,
+      "premium_packs_expected_for_one": 313.9044483799743,
+      "15_packs_pct": 4.673421214949347,
+      "factory20_per_card_pct": 0.0877
+    },
+    "Maximum Protector": {
+      "id": 13301,
+      "natural_rarity": "Legendary",
+      "score": 0.8049999999999999,
+      "premium_per_card_pct": 0.06808499999999999,
+      "premium_pack_pct": 0.33996175878264756,
+      "premium_packs_expected_for_one": 294.15073141780744,
+      "15_packs_pct": 4.9798433158930955,
+      "factory20_per_card_pct": 0.09179999999999999
+    },
+    "Defence Matrix": {
+      "id": 35725,
+      "natural_rarity": "Legendary",
+      "score": 0.875,
+      "premium_per_card_pct": 0.06216000000000001,
+      "premium_pack_pct": 0.31041385354324547,
+      "premium_packs_expected_for_one": 322.15057046759176,
+      "15_packs_pct": 4.556381543779464,
+      "factory20_per_card_pct": 0.08589999999999999
+    },
+    "Molten Platinum Vest": {
+      "id": 27954,
+      "natural_rarity": "Legendary",
+      "score": 0.8949999999999999,
+      "premium_per_card_pct": 0.03348,
+      "premium_pack_pct": 0.1672879464817867,
+      "premium_packs_expected_for_one": 597.7716990559592,
+      "15_packs_pct": 2.480146624853119,
+      "factory20_per_card_pct": 0.0473
+    },
+    "Frantic Brute": {
+      "id": 29306,
+      "natural_rarity": "Epic",
+      "score": 0.7849999999999999,
+      "premium_per_card_pct": 0.07293,
+      "premium_pack_pct": 0.3641185092675747,
+      "premium_packs_expected_for_one": 274.63586017956146,
+      "15_packs_pct": 5.32473897554585,
+      "factory20_per_card_pct": 0.09759999999999999
+    },
+    "Nightfall": {
+      "id": 17971,
+      "natural_rarity": "Epic",
+      "score": 0.743423076923077,
+      "premium_per_card_pct": 0.07293,
+      "premium_pack_pct": 0.3641185092675747,
+      "premium_packs_expected_for_one": 274.63586017956146,
+      "15_packs_pct": 5.32473897554585,
+      "factory20_per_card_pct": 0.0977
+    },
+    "Windforge": {
+      "id": 14291,
+      "natural_rarity": "Legendary",
+      "score": 0.23190689655172408,
+      "premium_per_card_pct": 0.06855,
+      "premium_pack_pct": 0.3422804117630851,
+      "premium_packs_expected_for_one": 292.1581152859446,
+      "15_packs_pct": 5.0129984645404635,
+      "factory20_per_card_pct": 0.09179999999999999
+    },
+    "Greedy": {
+      "id": 14011,
+      "natural_rarity": "Legendary",
+      "score": 0.09221340996168584,
+      "premium_per_card_pct": 0.06855,
+      "premium_pack_pct": 0.3422804117630851,
+      "premium_packs_expected_for_one": 292.1581152859446,
+      "15_packs_pct": 5.0129984645404635,
+      "factory20_per_card_pct": 0.09179999999999999
+    },
+    "Advanced Repulser": {
+      "id": 25164,
+      "natural_rarity": "Legendary",
+      "score": 0.22202435897435896,
+      "premium_per_card_pct": 0.06855,
+      "premium_pack_pct": 0.3422804117630851,
+      "premium_packs_expected_for_one": 292.1581152859446,
+      "15_packs_pct": 5.0129984645404635,
+      "factory20_per_card_pct": 0.09179999999999999
+    },
+    "Combined Storage Unit": {
+      "id": 36119,
+      "natural_rarity": "Epic",
+      "score": 0.3747915789473684,
+      "premium_per_card_pct": 0.13686,
+      "premium_pack_pct": 0.6824294957643917,
+      "premium_packs_expected_for_one": 146.53528404130546,
+      "15_packs_pct": 9.761615812863855,
+      "factory20_per_card_pct": 0.18309999999999998
+    },
+    "Unstable Power Cell": {
+      "id": 32555,
+      "natural_rarity": "Legendary",
+      "score": 0.875,
+      "premium_per_card_pct": 0.038880000000000005,
+      "premium_pack_pct": 0.19424889332168016,
+      "premium_packs_expected_for_one": 514.8034477313493,
+      "15_packs_pct": 2.874445693754446,
+      "factory20_per_card_pct": 0.0541
+    }
+  },
+  "guaranteed_sources": {
+    "level_200": 11841,
+    "level_250": 13301,
+    "first_boss_fortune_fixed_epic_power_unit": 11711
+  },
+  "note": "Local estimates using exact original ItemCache and observed rarity aggregates; no player-specific luck or guarantee; no claim exact hidden server odds; only active local sources. Real-money offers, clan server-only rewards, and ad bonus cards not fabricated."
+}

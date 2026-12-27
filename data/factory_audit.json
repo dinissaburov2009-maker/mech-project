@@ -774,58 +774,58 @@
     "all": {
       "L_count": 119,
       "E_count": 78,
-      "L_mean_pct": 0.07672268907563026,
-      "E_mean_pct": 0.1117474358974359,
-      "ratio": 0.6865722551884584
+      "L_mean_pct": 0.07549243697478991,
+      "E_mean_pct": 0.11362307692307691,
+      "ratio": 0.6644111303718563
     },
     "torso": {
       "L_count": 8,
       "E_count": 12,
-      "L_mean_pct": 0.0482125,
-      "E_mean_pct": 0.10251666666666666,
-      "ratio": 0.470289383840026
+      "L_mean_pct": 0.05231249999999999,
+      "E_mean_pct": 0.106425,
+      "ratio": 0.4915433403805496
     },
     "leg": {
       "L_count": 3,
       "E_count": 9,
-      "L_mean_pct": 0.05706666666666667,
-      "E_mean_pct": 0.11564444444444445,
-      "ratio": 0.4934665641813989
+      "L_mean_pct": 0.061933333333333326,
+      "E_mean_pct": 0.11943333333333332,
+      "ratio": 0.5185598660340497
     },
     "sideWeapon": {
       "L_count": 48,
       "E_count": 26,
-      "L_mean_pct": 0.0742375,
-      "E_mean_pct": 0.10242692307692307,
-      "ratio": 0.7247850249708986
+      "L_mean_pct": 0.07564375,
+      "E_mean_pct": 0.10615,
+      "ratio": 0.7126118699952897
     },
     "topWeapon": {
       "L_count": 24,
       "E_count": 11,
-      "L_mean_pct": 0.07214166666666666,
-      "E_mean_pct": 0.12033636363636363,
-      "ratio": 0.5995001385006673
+      "L_mean_pct": 0.07464583333333333,
+      "E_mean_pct": 0.11834545454545455,
+      "ratio": 0.6307452501664362
     },
     "drone": {
       "L_count": 15,
       "E_count": 14,
-      "L_mean_pct": 0.07431333333333334,
-      "E_mean_pct": 0.10347857142857142,
-      "ratio": 0.7181519063068039
+      "L_mean_pct": 0.07480666666666666,
+      "E_mean_pct": 0.10644285714285714,
+      "ratio": 0.7027870979286897
     },
     "module": {
       "L_count": 14,
       "E_count": 5,
-      "L_mean_pct": 0.10482142857142858,
-      "E_mean_pct": 0.17268,
-      "ratio": 0.6070270359707469
+      "L_mean_pct": 0.08957142857142857,
+      "E_mean_pct": 0.16394,
+      "ratio": 0.5463671378030289
     },
     "utility": {
       "L_count": 7,
       "E_count": 1,
-      "L_mean_pct": 0.09944285714285714,
-      "E_mean_pct": 0.1464,
-      "ratio": 0.6792544886807182
+      "L_mean_pct": 0.08297142857142857,
+      "E_mean_pct": 0.13899999999999998,
+      "ratio": 0.5969167523124358
     }
   },
   "runtime_atomicity": "Exact static CDF; same existing atomic charge, collect, capacity check, rollback, and profile save. Prior earned fixed kits unaffected.",

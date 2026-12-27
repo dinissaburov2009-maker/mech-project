@@ -96,17 +96,17 @@ def simulate():
   season=next(k for k in weighted if k.startswith(f"arena_season_rank_{a['season']}_"))
   result[style]={'assumptions':a,'checkpoints':{}}
   def counts(d):return {'timed_free':d*a['free'],a['arena_ctx']:d*a['arena'],'campaign_mix':d*a['campaign'],'campaign_fortune':2*(d//a['fortune_period']),'premium_pack':5*(d//a['pack_period']),season:3*(d//7)}
-  for name,probabilities in [('equal_within_rarity',base)]+([('weighted_v5',previous)] if previous else [])+[('weighted_v6',weighted)]:
+  for name,probabilities in [('equal_within_rarity',base)]+([('weighted_v6',previous)] if previous else [])+[('weighted_v7',weighted)]:
    rng=np.random.default_rng(20261226);inv=np.zeros((N,len(ids)),np.int32);prev=0
    for day in DAYS:
     pa=counts(prev);now=counts(day)
     for k,n in now.items():
      if n>pa[k]:inv+=rng.multinomial(n-pa[k],probabilities[k],size=N).astype(np.int32)
     result[style]['checkpoints'].setdefault(str(day),{})[name]=summarise(inv,rows,raw,ids,tiers);prev=day
- return {'profiles_per_scenario':N,'scenarios':result,'method':'Synthetic inventory-only sensitivity test. Daily counts and pack intervals are illustrative; not claimed as real F2P earnings. Excludes upgrades, quests/factory/economy gates, skill, fights, items already owned and guaranteed kits. Equal and v6 preserve identical rarity mass; v5 is previous native model, which lacks Epic in free boxes. Same-element 6-slot and transformable-coherent fit are inventory potential, not full competitive build.'}
+ return {'profiles_per_scenario':N,'scenarios':result,'method':'Synthetic inventory-only sensitivity test. Daily counts and pack intervals are illustrative; not claimed as real F2P earnings. Excludes upgrades, quests/factory/economy gates, skill, fights, items already owned and guaranteed kits. Equal, v6 and v7 preserve identical rarity mass; v6 is the previous non-strict native model. Same-element 6-slot and transformable-coherent fit are inventory potential, not full competitive build.'}
 if __name__=='__main__':
  result=simulate();OUT.write_text(json.dumps(result,indent=2)+'\n')
  for style,s in result['scenarios'].items():
   for day,t in s['checkpoints'].items():
-   w=t['weighted_v6'];b=t.get('weighted_v5',t['equal_within_rarity'])
+   w=t['weighted_v7'];b=t.get('weighted_v6',t['equal_within_rarity'])
    print(style,day, 'cards',w['cards']['median'],'legendary',w['legendary_cards']['median'],'S chance',w['legendary_s_percent'],'vs',b['legendary_s_percent'],'coherent fit',w['any_same_type_weight_fit_pct'],'vs',b['any_same_type_weight_fit_pct'],'dups',w['duplicates_pct']['median'],'vs',b['duplicates_pct']['median'])
