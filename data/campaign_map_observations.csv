@@ -59,3 +59,10 @@ story,chapter,path,mission,source,source_seconds,rows,columns,start,layout,confi
 3,7,main,8,Cywnzaxvo9Q,5960,8,9,68,CA3_1_9|L1_3_4_5_6_7_12_13_15_16|X1_2_8_11_17_20_21_22_24_25_26|CA2_10_18|B1_14|CA1_19_27|M1_31_33|T1_38_44|SI1_46_54_55_63|SC1_49_51_57_58_60_61|XX_64_65_66_67_69_70_71_72,visual_boss_grid_shared,2
 0,7,main,8,Cywnzaxvo9Q,830,7,9,59,CB1_1_9_46_48_52_54|X1_2_8_11_17_20_21_22_24_25_26|L3_3_7_12_16|L2_4_6_13_15|L1_5|B1_14|SI1_10_18_19_27|M2_30_31_33_34|T2_37_45|SB1_47_49_51_53|XX_55_56_57_58_60_61_62_63,visual_boss_grid,2
 0,7,main,5,T2-E7N-Vzws,937,5,6,27,CA1_5_6|J2_4|T2_22|L1_1_2|M2_8|SI1_16_17_18|SI2_10_11_12|XX_25_26_29_30|SC1_19,visual_grid_native_confirmed,2
+0,5,main,1,DRZf3_oQ38g,37,6,4,22,L2_2|SE1_6_7_14_15|CA1_10_11|M2_3|XX_21_24|T2_18_19,visual_native_template_hard_crossmode_candidate,
+0,5,main,2,DRZf3_oQ38g,121,4,5,18,L2_1|CA1_15|J3_11_19|SG1_7_8_9_12_14|M3_2|SA1_13|CA2_20,visual_native_template_hard_crossmode_candidate,
+0,5,main,3,DRZf3_oQ38g,204,6,4,22,M1_7|XX_21_24|CA1_17|SB1_4|J1_18_19|L1_3_8|SD1_1_5_9_13|SI1_15_16|SI2_11_12|CA2_20,visual_native_template_hard_crossmode_candidate,
+0,5,main,4,DRZf3_oQ38g,290,5,5,23,SH1_7_9|CA1_25|J2_18|L1_2_4|SF1_3_8|CA2_21|T2_12_14|M2_13,visual_native_template_hard_crossmode_candidate,
+0,5,main,5,DRZf3_oQ38g,381,5,5,23,CA1_12_13_14|SI2_1_5|L1_7_9|SI1_6_10|J3_17_19|M3_18|T3_8,visual_native_template_hard_crossmode_candidate,
+0,5,main,6,DRZf3_oQ38g,1418,5,6,27,CA1_5_6|J2_4|T2_22|L1_1_2|M2_8|SI1_16_17_18|SI2_10_11_12|XX_25_26_29_30|SC1_19,visual_native_template_hard_crossmode_candidate,
+0,5,main,7,DRZf3_oQ38g,1506,4,5,18,M3_9_10|L2_15|CA1_2|J3_7_8|CA3_12|SD1_1_6_11|SF1_5|XX_16_17_19_20|L1_14,visual_native_template_hard_crossmode_candidate,

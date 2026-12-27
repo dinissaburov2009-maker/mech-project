@@ -10,7 +10,7 @@ team=Path("scripts/LocalCampaignTeam.as").read_text();opp=Path("scripts/OfflineO
 assert 'if(!loc||loc.bossID||loc.subType!=1)return 0;' in team
 sys.path.insert(0,str(Path('scripts').resolve()));from campaign_map_observations import layouts,paired_rows
 registry=layouts();new_pairs=len(list(paired_rows()))//2
-assert len(registry)==60+2*new_pairs and sum(k.startswith("0:") for k in registry)==6 and sum(k.startswith("1:") for k in registry)==29+new_pairs and sum(k.startswith("3:") for k in registry)==25+new_pairs
+assert len(registry)==67+2*new_pairs and sum(k.startswith("0:") for k in registry)==13 and sum(k.startswith("1:") for k in registry)==29+new_pairs and sum(k.startswith("3:") for k in registry)==25+new_pairs
 forum=registry['0:7:side:2'];assert (forum['rows'],forum['columns'],forum['startLocation'],forum['mode'])==(6,6,33,2) and 'M3_3_4_7_13' in forum['layout']
 for k in ('1:2:main:7','3:2:main:7'):
     v=registry[k]

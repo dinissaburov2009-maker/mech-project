@@ -42,6 +42,20 @@ def layouts():
                 '3:7:main:6':'https://media.invisioncic.com/b306313/monthly_2025_01/OD6A.thumb.jpg.0e2b0f7fb47f13ff69c20841872c5c1a.jpg',
             }
             assert t==0 and ((key=='0:7:side:2' and mode=='2' and r['source']=='https://community.supermechs.com/topic/2972-can-someone-point-out-hottest-city-for-most-ennemis/') or (mode=='1' and archive.get(key)==r['source']))
+        elif r['source']=='DRZf3_oQ38g':
+            # Historical Hard occupies the same exact native template cells.
+            # Cross-mode use is a candidate; preserve typed enemy count, loot
+            # and native positions instead of arbitrary fallback rotation.
+            assert story==0 and chapter==5 and path=='main' and 1<=number<=7 and mode==''
+            spec=[(1,4,37,2),(1,5,121,3),(1,6,204,1),(1,7,290,2),(1,8,381,3),(1,9,1418,2),(2,3,1506,3)]
+            diff,index,seconds,element=spec[number-1]
+            assert t==seconds and r['confidence']=='visual_native_template_hard_crossmode_candidate'
+            native=Path('extracted/bmmClientCC/scripts/net/battleMechsMulti/managers/singlePlayer/BMSinglePlayerManager.as').read_text()
+            templates=[b for d,b in re.findall(r'_missionLayouts_regular\[(\d+)\]\.push\(\{(.*?)\}\);',native,re.S) if int(d)==diff]
+            a,b,c,raw=re.search(r'"rows":(\d+),\s*"columns":(\d+),\s*"startLocation":(\d+),\s*"layout":"([^"]+)"',templates[index]).groups()
+            assert (rs,cs,start)==tuple(map(int,(a,b,c)))
+            typed={'ME':f'M{element}','TK':f'T{element}','JP':f'J{element}'}
+            assert r['layout']=='|'.join(typed.get(g.split('_',1)[0],g.split('_',1)[0])+'_'+g.split('_',1)[1] for g in raw.split('|'))
         elif r['source']=='T2-E7N-Vzws':
             # Original 2022 OD5 Insane map, native geometry plus observed heat enemies.
             assert key=='0:7:main:5' and t==937 and mode=='2'

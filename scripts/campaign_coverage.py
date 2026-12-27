@@ -29,6 +29,7 @@ def coverage():
             confidence='exact_server_capture' if key=='0:1:main:1' else 'visual_reconstruction' if key in observed else 'missing_original_map'
             source=map_rows.get(key,{})
             mode=source.get('mode') or ('0' if story==0 and chapter==1 and path=='main' and mission<=3 else 'unknown')
+            if source.get('confidence')=='visual_native_template_hard_crossmode_candidate':mode='1;0/2_inferred'
             src=source.get('source','')
             if src and not src.startswith('https://'):src=f"https://www.youtube.com/watch?v={src}&t={source['source_seconds']}s"
             fallback=''
