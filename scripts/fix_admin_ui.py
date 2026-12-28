@@ -77,12 +77,13 @@ src = once(src, '    private static const QUESTS:String', """    public static f
         return OfflineBosses.boss(story,location,name,mode);
     }
     public static function bossColor(name:String):int { return OfflineBosses.color(name); }
-    public static function localRaidMapSaveGuard(dm:Object,caller:String):Boolean { return LocalRaidMapSession.beforeNativeSave(dm,caller); }
+    public static function localRaidMapSaveGuard(dm:Object,caller:String):Boolean { return LocalTitanCombatBridge.beforeNativeSave(dm)||LocalRaidMapSession.beforeNativeSave(dm,caller); }
     public static function localRaidMapActive():Boolean { return LocalRaidMapSession.owns(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance()); }
     public static function localRaidMapTeam(dm:Object):uint { return LocalRaidMapSession.team(dm); }
     public static function localRaidMapBossLegacy(dm:Object):Boolean { return LocalRaidMapPilot.bossUsesLegacy(dm); }
     public static function localRaidMapWin(screen:Object):Boolean { return LocalRaidMapPilot.win(screen); }
     public static function tryCampaignOpponent(dm:Object,id:Number,mech:int):Boolean {
+        if(LocalTitanCombatBridge.opponent(dm,id,mech))return true;
         if(LocalRaidMapSession.opponent(dm,id,mech))return true;
         if(LocalArenaMatch.wantsOpponent(dm,id,mech))return LocalArenaMatch.prepareOpponent(dm,id,mech);
         if(LocalCampaignTeam.beforeOpponent(dm,id,mech))return true;
@@ -91,8 +92,8 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function wrapLocalVS(screen:Object,callback:Function):Function {
         return LocalArenaReplay.isPlaying()?LocalArenaReplay.wrapVS(screen,callback):LocalVS.wrap(screen,callback);
     }
-    public static function finishArenaLocal(screen:Object,result:String,report:Object=null):Boolean { return LocalRaidMapSession.battleResult(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),screen,result,report)||LocalArenaMatch.finishLocally(screen,result); }
-    public static function returnArenaLobby(dm:Object):Boolean { return LocalArenaMatch.returnLobby(dm); }
+    public static function finishArenaLocal(screen:Object,result:String,report:Object=null):Boolean { return LocalTitanCombatBridge.terminal(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),screen,result,report)||LocalRaidMapSession.battleResult(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),screen,result,report)||LocalArenaMatch.finishLocally(screen,result); }
+    public static function returnArenaLobby(dm:Object):Boolean { return LocalTitanCombatBridge.returnLobby(dm)||LocalArenaMatch.returnLobby(dm); }
     public static function continueArenaResult(screen:Object):Boolean { return LocalArenaMatch.continueResult(screen); }
     public static function upgradeLocalArenaSkill(id:uint,callback:Function):void { LocalArenaEconomy.upgrade(id,callback); }
     public static function localArenaVSPreview(dm:Object,min:Number,max:Number):Object { return LocalArenaMatch.vsPreview(dm,min,max); }
@@ -154,11 +155,11 @@ src = once(src, '    private static const QUESTS:String', """    public static f
         return wins;
     }
     public static function localArenaSkipOpponentOverride():Boolean {
-        return localArenaFullCombat() || Object(getDefinitionByName("net.battleMechsMulti.data.BattleTypeResolver")).isClanBoss;
+        return LocalTitanCombatBridge.owns(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance()) || localArenaFullCombat() || Object(getDefinitionByName("net.battleMechsMulti.data.BattleTypeResolver")).isClanBoss;
     }
     public static function localArenaSkipDefenderFloor():Boolean {
         var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
-        return LocalArenaMatch.fullCombat(dm) || dm.gameType!=2;
+        return LocalTitanCombatBridge.owns(dm) || LocalArenaMatch.fullCombat(dm) || dm.gameType!=2;
     }
     public static function localArenaSkipDamageFloor():Boolean {
         return localArenaFullCombat() || !Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive();
@@ -167,7 +168,7 @@ src = once(src, '    private static const QUESTS:String', """    public static f
         // Native outer !userAutopilot branch has already checked that this
         // is the computer opponent. Its opponentProfile is dm.myProfile.
         var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
-        return LocalArenaMatch.fullCombat(dm) || dm.myProfile.winsVSComputer!=0;
+        return LocalTitanCombatBridge.owns(dm) || LocalArenaMatch.fullCombat(dm) || dm.myProfile.winsVSComputer!=0;
     }
     public static function localArenaRankedDumbRatio(pid:Number,battle:Object,own:Object,other:Object):int {return LocalArenaMatch.rankedDumbRatio(pid,battle,own,other);}
     public static function localArenaRankedWeapon(pid:Number,battle:Object):Object {return LocalArenaMatch.rankedWeapon(pid,battle);}
@@ -217,7 +218,7 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function localArenaBlockBonus():Boolean {return LocalArenaMatch.blockOfflineBonus();}
     public static function localArenaHidePveControls():void {LocalArenaMatch.hidePveControls();}
     public static function localArenaCloseSettled(screen:Object):Boolean {return LocalArenaMatch.closeSettledBattle(screen);}
-    public static function localArenaSurrenderConfirmed(screen:Object):Boolean {return LocalArenaMatch.surrenderConfirmed(screen);}
+    public static function localArenaSurrenderConfirmed(screen:Object):Boolean {return LocalTitanCombatBridge.surrender(screen)||LocalArenaMatch.surrenderConfirmed(screen);}
 
     public static function localArenaVisualReward(r:Object):Boolean {return LocalArenaMatch.isVisualReward(r);}
     public static function localCampaignLootBefore(dm:Object,story:int,loot:Array):void {LocalCampaignLoot.beforeCompletion(dm,story,loot);}
@@ -304,6 +305,7 @@ src = once(src, '    private static const QUESTS:String', """    public static f
         var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
         return LocalNews.guest(dm)?dm.LOCAL_PLAYER_ID:dm.ONLINE_PLAYER_ID;
     }
+    public static function localTitanHP(profile:Object):Object {return LocalTitanCombatBridge.startingHP(profile);}
     private static const QUESTS:String""")
 
 src = once(src, '    public static function consumeQuestReward(owner:Object,row:Object):Boolean {',
@@ -384,6 +386,11 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalDifficultyTouch.as").write_text(Path("scripts/LocalDifficultyTouch.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalClanPanel.as").write_text(Path("scripts/LocalClanPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalClanNativeShell.as").write_text(Path("scripts/LocalClanNativeShell.as").read_text(encoding="utf-8").replace("ENABLED:Boolean=false;","ENABLED:Boolean="+("true" if os.environ.get("MECH_CLAN_NATIVE_LAB")=="1" else "false")+";"),encoding="utf-8")
+    for titan in ["OfflineTitanBoss","LocalTitanAttemptLedger","LocalTitanBattleProof","LocalTitanCombatBridge"]:
+        source=Path("scripts/"+titan+".as").read_text(encoding="utf-8")
+        if titan=="LocalTitanCombatBridge":
+            source=source.replace("ENABLED:Boolean=false;","ENABLED:Boolean="+("true" if os.environ.get("MECH_TITAN_COMBAT_LAB")=="1" else "false")+";")
+        Path(work+"/admin/"+titan+".as").write_text(source,encoding="utf-8")
     Path(work + "/admin/LocalClanShopCatalog.as").write_text(Path("scripts/LocalClanShopCatalog.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalClanShopPreview.as").write_text(Path("scripts/LocalClanShopPreview.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalClanRewards.as").write_text(Path("scripts/LocalClanRewards.as").read_text(encoding="utf-8"),encoding="utf-8")
@@ -445,7 +452,7 @@ src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { Offlin
         if (op==22) { LocalArena.enter(menu); return; }
         if (op==23) { LocalArenaMatch.begin(menu); return; }
         if (op==24) { LocalArenaMatch.prepare(menu,p); return; }
-        if (op==25) { LocalArenaMatch.showQuit(); LocalRaidMapPilot.showQuit(); return; }
+        if (op==25) { LocalArenaMatch.showQuit(); LocalRaidMapPilot.showQuit(); LocalTitanCombatBridge.showQuit(); return; }
         if (op==26) { LocalArenaMatch.surrender(); return; }
         if (op==28) { LocalDaily.claim(menu); return; }
         if (op==29) { MechGraphics.savePreference(String(menu)); return; }
@@ -765,6 +772,12 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
         assert code.count(old)==count,(old.hex(),code.count(old),count)
         new=game.pad(b'\x62'+game.enc(local),len(old))
         return code.replace(old,new)
+    # Scoped offline Titan HP projection. Null returns original getter.
+    start,end,header,code,rest=method('BMPlayerProfile','clanBossHP')
+    assert code.startswith(b'\xd0\x30') and rest==b'\x00'
+    header[0]=max(header[0],3)
+    guard=b'\x60'+game.enc(cls)+b'\xd0\x46'+game.enc(byname('localTitanHP'))+b'\x01\x2a\x20'+game.jump(2,0x13)+b'\x74\x48\x29'
+    replace_method(start,end,header,code[:2]+guard+code[2:],rest)
     # Restore native NEWS using only carefully authored local release notes.
     # The original server path is byte-for-byte unchanged after each guard.
     start,end,header,code,rest=method('BMScreenTransitionsManager','openCommunityNews')

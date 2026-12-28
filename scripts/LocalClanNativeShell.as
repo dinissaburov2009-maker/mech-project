@@ -73,6 +73,9 @@ public class LocalClanNativeShell {
     if(hit(active.btnClaimRewards,e)){e.stopImmediatePropagation();legacy("rewards");return;}
     if(hit(active.btnClanRankingList,e)){e.stopImmediatePropagation();note("Global clan rankings unavailable offline.");return;}
    }
+   if(selected==3&&active&&LocalTitanCombatBridge.ENABLED&&hit(active.btnBattle,e)){
+    e.stopImmediatePropagation();var titanView:Object=close();LocalTitanCombatBridge.launch(titanView);return;
+   }
   }catch(err:Error){var v:Object=close();if(v&&v.parent)LocalClanPanel.open(v);}
  }
  private static function legacy(action:String):void {var v:Object=close();if(v&&v.parent)LocalClanPanel.openFromNative(v,action);}
@@ -95,6 +98,18 @@ public class LocalClanNativeShell {
   field(active,"txtTickets",String(LocalTitanTicketBridge.balance(d))+" / "+String(LocalTitanTicketLedger.REQUIRED)+" local tickets");
   field(active,"txtBossHP","");
   field(active,"txtTimerTitle",!clock?"Local cycle unavailable":clock.phase===3?"Local cycle inactive":"Local cycle day "+(clock.phase+1)+" / 3");
+  var v:Object=LocalTitanCombatBridge.preview(d);
+  if(v){
+   field(active,"txtBossName",v.boss.name);
+   field(active,"txtBossHP",String(v.hp)+" / "+String(v.boss.HP));
+   active.mcBossLevel.gotoAndStop(v.boss.level);active.mcBossLevel.visible=true;
+   active.mcBossThumb.initialize_avatarThumb(v.boss.battleAvatar);active.mcBossThumb.visible=true;
+   active.bossHPBar.initialize("yellow");active.bossHPBar.addSeparateorLines(5);
+   active.bossHPBar.setFill(v.hp/v.boss.HP,false);active.bossHPBar.visible=true;
+   active.btnBattle.visible=v.available;
+   tabHost.addChild(caption("LOCAL • Attempts "+v.used+" / 3 • No prizes",65,240,670,40));
+   return;
+  }
   tabHost.addChild(caption("Campaign victories earn local tickets. Titan battles and prizes are not activated in this build.",65,240,670,85));
  }
  private static function safeWeeks(d:Object):Array {try{return LocalClanRewards.weeks(d);}catch(e:Error){}return [];}
