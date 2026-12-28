@@ -571,7 +571,7 @@ public class LocalArenaMatch {
         return 1;
     }
     private static function choose(dm:Object,slot:int=1):Array {
-        return LocalArenaBots.choose(dm,slot,opponentSeed,int(opponentProgress));
+        return LocalArenaBots.choose(dm,slot,opponentSeed,int(opponentProgress),opponentLevel);
     }
     private static function ghostParts(dm:Object,ghost:Object,matchPaint:Boolean):Array {
         var result:Array=[];

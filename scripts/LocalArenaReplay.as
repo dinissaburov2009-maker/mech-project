@@ -19,6 +19,7 @@ public class LocalArenaReplay {
     private static const MAX_RECORD_BYTES:uint=65536,MAX_TOTAL_BYTES:uint=262144,MAX_REPLAYS:uint=6;
     private static var record:Object, failed:uint=0, backup:Object;
     private static var playbackStarter:int=1;
+    private static var playbackEntry:Object,playbackStore:Object,playbackRecord:Object;
     private static var playing:Boolean=false,started:Boolean=false,closing:Boolean=false,knownRanks:Boolean=false;
     private static var generation:uint=0,watchdog:uint=0,vsScreen:Object;
     private static var cancelStage:Stage,cancelArea:DisplayObject;
@@ -214,9 +215,9 @@ public class LocalArenaReplay {
             for(var i:int=history.length-1;i>=0;i--)if(history[i]&&history[i].replay) {
                 try {
                     var size:uint=bytes(history[i].replay);
-                    if(size>MAX_RECORD_BYTES||count>=MAX_REPLAYS||total+size>MAX_TOTAL_BYTES)delete history[i].replay;
+                    if(size>MAX_RECORD_BYTES||count>=MAX_REPLAYS||total+size>MAX_TOTAL_BYTES){delete history[i].replay;delete history[i].replayWatched;}
                     else {total+=size;count++;}
-                }catch(invalid:Error){delete history[i].replay;}
+                }catch(invalid:Error){delete history[i].replay;delete history[i].replayWatched;}
             }
         }catch(e:Error){trace("Arena replay retention",e.message);}
         finally {record=null;}
@@ -233,6 +234,7 @@ public class LocalArenaReplay {
     private static function typed(dm:Object,h:Object):Object {
         var r:Object=h.replay,T:Class=C("BMReplayData"),A:Class=C("BMReplayAction"),o:Object=new T();
         o.replayID=h.id;o.tsCreated=h.at;o.playerID1=dm.userID;o.playerID2=dm.LOCAL_OPPONENT_ID;
+        o.watched=LocalArenaReplayWatched.isWatched(h);
         if(o.playerID2==o.playerID1)o.playerID2=dm.REPLAY_PLAYER2_ID;
         // Native unpackReplay interprets level1/2 as ladder progress, not XP level.
         // Legacy local records did not capture progress; keep their replay
@@ -288,6 +290,7 @@ public class LocalArenaReplay {
                 inv1:dm["playerData"+own+"Inventory"],inv2:dm["playerData"+opponent+"Inventory"],
                 pd1:dm.playersData[own],pd2:dm.playersData[opponent],counter1:dm["player"+own+"playerItemIDCounter"],counter2:dm["player"+opponent+"playerItemIDCounter"]};
             playbackStarter=h.replay.hasOwnProperty("startingPlayer")?int(h.replay.startingPlayer):1;
+            playbackEntry=h;playbackStore=dm.guestSharedObject;playbackRecord=h.replay;
             playing=true;started=false;closing=false;knownRanks=recordedRanks(h.replay);generation++;
             dm.setGameTypeAndPlayers(4,5,"local replay");dm.userAutopilot=false;
             dm.battle_floorBuffsData={};dm.battleType="";dm.battleSubType="";
@@ -314,6 +317,7 @@ public class LocalArenaReplay {
                 callback();
                 if(!screens().isBattleOpened())throw Error("Replay battle unavailable");
                 started=true;clearTimeout(watchdog);watchdog=0;detachCancel();
+                if(playbackStore===data().guestSharedObject)LocalArenaReplayWatched.mark(playbackStore,playbackEntry,playbackRecord);
             }catch(e:Error){abort("Replay could not start");}
         };
     }
@@ -343,6 +347,7 @@ public class LocalArenaReplay {
     }
     private static function restoreGuest():void {
         clearTimeout(watchdog);watchdog=0;detachCancel();vsScreen=null;knownRanks=false;playbackStarter=1;
+        playbackEntry=null;playbackStore=null;playbackRecord=null;
         if(!backup){playing=false;started=false;closing=false;return;}
         var dm:Object=data(),s:Object=backup;backup=null;playing=false;started=false;closing=false;generation++;
         try {dm.setGameTypeAndPlayers(s.game,s.sub,"local replay return");}

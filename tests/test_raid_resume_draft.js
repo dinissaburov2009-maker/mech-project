@@ -54,7 +54,7 @@ for(const c of captures){
  const legacy=clone(snap);legacy.color=1;assert(api.restore(fresh,plan,t,legacy,Stats,Mission));
  assert.strictEqual(JSON.stringify(restored.damaged),JSON.stringify(d.myProfile.mission_damagedEnemies));
  assert.strictEqual(JSON.stringify(restored.startPositions),JSON.stringify(d.myProfile.mission_startPositions));
- for(const mutate of [s=>s.ticket.id++,s=>s.raidID++,s=>s.position=0,s=>s.position=plan.start-1,s=>s.progress.push(s.progress[0]),s=>s.progress.push(plan.start),
+ for(const mutate of [s=>s.ticket.id++,s=>s.ticket.scope="weekly-local",s=>s.ticket.rotationId="foreign",s=>s.raidID++,s=>s.position=0,s=>s.position=plan.start-1,s=>s.progress.push(s.progress[0]),s=>s.progress.push(plan.start),
   s=>s.damaged.push(plan.start),s=>s.stats[0].hp=s.stats[0].hpMax+1,s=>s.stats[plan.team-1].hp=0,
   s=>s.startPairs.push([...s.startPairs[0]]),s=>s.startPairs[0][1]=100,s=>s.difficulty=9,s=>s.color=309]){
    const bad=clone(snap);mutate(bad);assert.throws(()=>api.restore(fresh,plan,t,bad,Stats,Mission));

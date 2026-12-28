@@ -21,7 +21,7 @@ public class LocalRaidResumeDraft {
     private static function mapColor(v:*,plan:Object):Boolean {return v===1||v===301+int(plan.tier/2);}
     private static function sameTicket(a:Object,b:Object):Boolean {
         return a&&b&&a.id===b.id&&a.week===b.week&&a.day===b.day&&a.tier===b.tier&&
-            a.mapKey===b.mapKey&&a.missionID===b.missionID;
+            a.mapKey===b.mapKey&&a.missionID===b.missionID&&a.scope===b.scope&&a.rotationId===b.rotationId;
     }
     private static function guest(dm:Object):Boolean {
         return dm&&dm.myProfile&&dm.guestSharedObject&&dm.myPlayerData&&

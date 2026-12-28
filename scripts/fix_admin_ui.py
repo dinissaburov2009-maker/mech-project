@@ -350,6 +350,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalArenaAchievements.as").write_text(Path("scripts/LocalArenaAchievements.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaOrder.as").write_text(Path("scripts/LocalArenaOrder.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaReplay.as").write_text(Path("scripts/LocalArenaReplay.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalArenaReplayWatched.as").write_text(Path("scripts/LocalArenaReplayWatched.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaChat.as").write_text(Path("scripts/LocalArenaChat.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaGhost.as").write_text(Path("scripts/LocalArenaGhost.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaMatch.as").write_text(Path("scripts/LocalArenaMatch.as").read_text(encoding="utf-8"),encoding="utf-8")
