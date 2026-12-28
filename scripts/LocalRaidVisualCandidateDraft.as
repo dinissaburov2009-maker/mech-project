@@ -10,31 +10,51 @@ public class LocalRaidVisualCandidateDraft {
     private static function integral(n:*,lo:int,hi:int):Boolean {
         return typeof n=="number"&&isFinite(n)&&Math.floor(n)==n&&n>=lo&&n<=hi;
     }
+    // The pinned v1 encoding is the compact JSON array of reviewed scalar
+    // values. Construct it explicitly: native AIR's JSON stringifier and
+    // AVM2 integer coercions are not a cross-runtime fingerprint contract.
+    // These are ASCII identifier/geometry strings (no escaping needed).
+    private static function canonicalBody(v:*):String {
+        if(v is Array){
+            var parts:Array=[];
+            for(var i:int=0;i<v.length;i++)parts.push(canonicalBody(v[i]));
+            return "["+parts.join(",")+"]";
+        }
+        if(v is String){
+            need(/^[A-Za-z0-9_.:|\-]+$/.test(v),"Noncanonical visual candidate token");
+            return '"'+v+'"';
+        }
+        need(typeof v==="number"&&isFinite(v)&&Math.abs(v)<2147483648,"Noncanonical visual candidate number");
+        return String(v);
+    }
     private static function canonicalHash(s:String):String {
-        // Noncryptographic revision fingerprint: collision checks and the
-        // separately trusted expectedKey are still required by preview().
-        var h:uint=2166136261;
-        for(var i:int=0;i<s.length;i++)h=uint(h*31+s.charCodeAt(i));
-        var x:String=h.toString(16);
-        while(x.length<8)x="0"+x;
+        // Explicit Number remainder: every multiply/add is <2^53 and exact.
+        // Never coerce an intermediate >2^32 to signed/unsigned AVM2 int.
+        var h:Number=2166136261;
+        for(var i:int=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%4294967296;
+        // Render unsigned 32-bit value independent of native toString radix.
+        var x:String="",hex:String="0123456789abcdef";
+        for(i=0;i<8;i++){x=hex.charAt(h%16)+x;h=Math.floor(h/16);}
         return x;
     }
 
-    // keyFor() is a deterministic review aid, not authorisation. It binds all
-    // material fields using arrays, not AS3 object property enumeration order.
+    // keyFor() binds the original v1 ordered arrays, not property enumeration.
+    // Use explicit index order for every native Array.
     public static function keyFor(c:Object):String {
         var m:Object=c.mapLayout.layout,body:Array=[c.provenance,c.version,c.raidID,c.recordID,c.currentLevel,c.mechsPerPlayer,
             c.multiplier,c.multiplierEvidence,c.mapLayout.themeID,m.rows,m.columns,m.startLocation,m.layout];
-        for each(var r:Object in c.rosters){
-            var group:Array=[r.type,r.mapCount];
-            for each(var member:Object in r.members){
-                var target:Object=member.target,parts:Array=[];
-                for each(var p:Object in member.parts)parts.push([p.slot,p.item,p.color,p.colorEvidence,p.weaponEvidence]);
+        for(var i:int=0;i<c.rosters.length;i++){
+            var r:Object=c.rosters[i],group:Array=[r.type,r.mapCount];
+            for(var j:int=0;j<r.members.length;j++){
+                var member:Object=r.members[j],target:Object=member.target,parts:Array=[];
+                for(var k:int=0;k<member.parts.length;k++){
+                    var p:Object=member.parts[k];parts.push([p.slot,p.item,p.color,p.colorEvidence,p.weaponEvidence]);
+                }
                 group.push([target.hp,target.energy,target.heat,target.resistanceEHP,parts]);
             }
             body.push(group);
         }
-        return "visual-v1:"+c.raidID+":"+canonicalHash(JSON.stringify(body));
+        return "visual-v1:"+c.raidID+":"+canonicalHash(canonicalBody(body));
     }
 
     // Materialize a detached plan only; the existing captured-only session
