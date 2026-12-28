@@ -307,6 +307,26 @@ src = once(src, '    private static const QUESTS:String', """    public static f
 
 src = once(src, '    public static function consumeQuestReward(owner:Object,row:Object):Boolean {',
     '    public static function consumeQuestReward(owner:Object,row:Object):Boolean {\n        if(LocalDaily.consume(owner,row))return true;')
+# Opt-in persistence/binder diagnostic only. The existing native op74 runs
+# after raw profile construction and before its flush; op75 after the legacy
+# load route sets bonus=tokens. Do not activate weekly settlement here.
+src = once(src, '    public static function bindQuestReward(reward:Object,owner:Object,rows:Array):void {',
+    '    public static function bindQuestReward(reward:Object,owner:Object,rows:Array):void {\n        if(LocalRaidPrepaidRewards.bind(reward,owner,rows))return;')
+src = once(src, '        if(!owner||!row||!prepaidQuestOwners[owner]||prepaidQuestRows[row]!==prepaidQuestOwners[owner])return false;',
+    '        if(!LocalRaidPrepaidRewards.consume(owner,row)&&(!owner||!row||!prepaidQuestOwners[owner]||prepaidQuestRows[row]!==prepaidQuestOwners[owner]))return false;')
+src = once(src, '    private static const QUESTS:String', """    private static const RAID_WALLET_LAB:Boolean=__RAID_WALLET_LAB__;
+    private static function raidBonusSnapshot(dm:Object,restore:Boolean):void {
+        if(!RAID_WALLET_LAB||!dm||!dm.guestSharedObject||!dm.guestSharedObject.data.profile)return;
+        var raw:Object=dm.guestSharedObject.data.profile,live:Object=dm["player"+dm.LOCAL_PLAYER_ID+"Profile"];
+        if(!live)return;
+        try {
+            if(restore)LocalRaidDurableWallet.restoreBonus(raw,live);
+            else LocalRaidDurableWallet.saveBonus(raw,live);
+        }catch(e:Error){trace("Raid wallet LAB deferred: "+e.message);}
+    }
+    private static const QUESTS:String""")
+src = src.replace('__RAID_WALLET_LAB__','true' if __import__('os').environ.get('MECH_RAID_WALLET_LAB')=='1' else 'false')
+
 
 ui = Path('scripts/AdminUI.as').read_text(encoding='utf-8')
 # Native ADMIN UI now resolves imported exact-level records directly.
@@ -349,7 +369,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     from raid468_reference import generate as generate_raid468
     Path(work + "/admin/OfflineRaid468.as").write_text(generate_raid468(),encoding="utf-8")
     Path(work + "/admin/LocalRaidPanel.as").write_text(Path("scripts/LocalRaidPanel.as").read_text(encoding="utf-8").replace("MAP_PILOT:Boolean=false;", "MAP_PILOT:Boolean="+("true" if os.environ.get("MECH_RAID_MAP_LAB")=="1" else "false")+";").replace("MAP_PILOT_TIER4:Boolean=false;", "MAP_PILOT_TIER4:Boolean="+("true" if os.environ.get("MECH_RAID_MAP_LAB")=="1" and os.environ.get("MECH_RAID_MAP_LAB_CAPTURE")=="467" else "false")+";").replace("VISUAL_PILOT:Boolean=false;", "VISUAL_PILOT:Boolean="+("true" if os.environ.get("MECH_RAID_VISUAL_LAB")=="1" else "false")+";"),encoding="utf-8")
-    for raidSource in ("LocalRaidMapPlan","LocalRaidNativeDraft","LocalRaidResumeDraft","LocalRaidMapSession","LocalRaidMapPilot","LocalRaidBattleReportEvidence","LocalRaidVisualCandidateDraft","OfflineRaidVisualCandidates"):
+    for raidSource in ("LocalRaidMapPlan","LocalRaidNativeDraft","LocalRaidResumeDraft","LocalRaidMapSession","LocalRaidMapPilot","LocalRaidBattleReportEvidence","LocalRaidVisualCandidateDraft","OfflineRaidVisualCandidates","LocalRaidPrepaidRewards","LocalRaidDurableWallet","LocalRaidSettlementDraft","LocalRaidProgress"):
         Path(work + "/admin/"+raidSource+".as").write_text(Path("scripts/"+raidSource+".as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalDifficultyTouch.as").write_text(Path("scripts/LocalDifficultyTouch.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalClanPanel.as").write_text(Path("scripts/LocalClanPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
@@ -448,8 +468,8 @@ src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { Offlin
         if (op==125) { LocalNews.rendered(menu); return; }
         if (op==126) { LocalNews.closed(menu); return; }
         if (op==124) { var tutorialData:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(); LocalBase.captureTutorial(tutorialData); LocalTutorialStarter.grantAtCompletion(tutorialData); return; }
-        if (op==74) { LocalCampaignTeam.save(menu); LocalInventoryExpansion.remember(menu); LocalTitanTicketBridge.beforeNativeSave(menu); return; }
-        if (op==75) { LocalCampaignTeam.restore(menu); LocalMechShop.restore(menu); LocalInventoryExpansion.restore(menu); LocalLevelRewards.restore(menu); return; }
+        if (op==74) { LocalCampaignTeam.save(menu); LocalInventoryExpansion.remember(menu); LocalTitanTicketBridge.beforeNativeSave(menu); raidBonusSnapshot(menu,false); return; }
+        if (op==75) { LocalCampaignTeam.restore(menu); LocalMechShop.restore(menu); LocalInventoryExpansion.restore(menu); LocalLevelRewards.restore(menu); raidBonusSnapshot(menu,true); return; }
         if (op==76) { LocalCampaignTeam.completeOpponent(menu); return; }
         if (op==80) { LocalCampaignRevive.buy(menu); return; }
         if (op==81) { LocalCampaignRevive.arm(menu); return; }
