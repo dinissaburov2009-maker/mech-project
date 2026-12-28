@@ -53,16 +53,23 @@ package {
         // back with those changes. It excludes direct grants from existing Collector.
         public static function adminOffset(root:Object):Number {
             if(!root.hasOwnProperty("mechDailyAdminOffset"))return 0;
-            var n:Number=Number(root.mechDailyAdminOffset);
-            check(finiteWhole(n,4294967295),"Invalid admin offset");return n;
+            var raw:*=root.mechDailyAdminOffset,n:Number=Number(raw);
+            check(raw is Number&&finiteWhole(n,4294967295),"Invalid admin offset");return n;
         }
         public static function stageAdminGrant(root:Object,delta:Number):void {
             check(finiteWhole(delta,4294967295),"Invalid admin count");
+            if(delta==0)return;
             var n:Number=adminOffset(root)+delta;
             check(finiteWhole(n,4294967295),"Admin count overflow");root.mechDailyAdminOffset=n;
         }
-        public static function earnedItemCounter(root:Object,counter:Number):Number {
-            var n:Number=counter-adminOffset(root);check(finiteWhole(n,4294967295),"Invalid earned item count");return n;
+        // Native cold loading rebuilds the allocator from the highest
+        // surviving inventory ID. Subtract grant DELTAS, not lifetime offset
+        // from an allocator that can decrease after consuming/selling items.
+        public static function collectorDelta(beforeRaw:Number,nowRaw:Number,beforeAdmin:Number,nowAdmin:Number):Number {
+            if(!finiteWhole(beforeRaw,4294967295)||!finiteWhole(nowRaw,4294967295)||
+               !finiteWhole(beforeAdmin,4294967295)||!finiteWhole(nowAdmin,4294967295)||
+               nowRaw<beforeRaw||nowAdmin<beforeAdmin)return 0;
+            return Math.max(0,nowRaw-beforeRaw-(nowAdmin-beforeAdmin));
         }
         // Only authoritative guest claim marks from this UTC day count; native UI state
         // and button clicks do not. Champion is level-8 gated by the captured quest row.

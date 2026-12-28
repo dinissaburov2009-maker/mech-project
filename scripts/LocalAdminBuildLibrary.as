@@ -158,6 +158,9 @@ public class LocalAdminBuildLibrary {
         var limit:Object=p.inventorySizeState;
         if(count&&limit&&limit.maxSize>0&&!limit.isInGracePeriod()&&dm.getNumOfInventoryItemsForInventorySize()+count>limit.maxSize)throw Error("Недостаточно места в инвентаре.");
         var oldItems:Array=r.items,oldLength:int=holder.items.length,oldCounter:Number=holder.playerItemIDCounter,oldNew:int=p.newItemsPurchased.length,oldPerks:*=p.hasPerks,moved:Array=[];
+        var priorOffset:*=r.mechDailyAdminOffset,oldOffset:Number=count?LocalDailyQuests.adminOffset(r):0;
+        if(count&&(!integer(oldCounter,1,4294967295)||oldCounter+count>4294967295))throw Error("Неверный счётчик инвентаря.");
+        var granted:int=0;
         try {
             for each(var old:Object in holder.items)if(old.equipped==slot||planned.reused.some(function(entry:Object,i:int,a:Array):Boolean{return entry.row===old;})){
                 moved.push({row:old,equipped:old.equipped,equipmentID:old.equipmentID,equipmentType:old.equipmentType});
@@ -166,9 +169,13 @@ public class LocalAdminBuildLibrary {
             for each(var entry:Object in planned.reused){entry.row.equipped=slot;entry.row.setSlotName(entry.part.slot);}
             for each(var part:Object in planned.missing){
                 var suffix:Array=String(part.slot).match(/\d+$/);var idx:int=suffix?int(suffix[0]):0;
-                dm.addPlayerItemDataToInventory(dm.LOCAL_PLAYER_ID,part.item,0,idx,slot,part.power,part.color);
+                var expectedID:Number=oldCounter+granted;
+                if(dm.getPlayerItemData(dm.LOCAL_PLAYER_ID,expectedID))throw Error("Повторный ID детали.");
+                var added:uint=dm.addPlayerItemDataToInventory(dm.LOCAL_PLAYER_ID,part.item,0,idx,slot,part.power,part.color);
+                if(added!=expectedID)throw Error("Неверный ID детали.");
+                granted++;
             }
-            if(holder.items.length!=oldLength+count)throw Error("Неполная выдача деталей.");
+            if(holder.items.length!=oldLength+count||holder.playerItemIDCounter!=oldCounter+count||granted!=count)throw Error("Неполная выдача деталей.");
             dm.updateMechStructure(dm.LOCAL_PLAYER_ID,slot);holder.updateMechsWeight();
             // Recheck the resolved native structure, including the native HP
             // and actual weight, before the existing durable flush/rollback.
@@ -179,9 +186,14 @@ public class LocalAdminBuildLibrary {
             for each(part in planned.build.parts)expected[part.slot]=part.item+":"+part.power+":"+part.color;
             if(verify.parts.length!=planned.build.parts.length)throw Error("Не совпадает сборка.");
             for each(part in verify.parts)if(expected[part.slot]!=part.item+":"+part.power+":"+part.color)throw Error("Не совпадает слот "+part.slot);
-            r.items=holder.items.concat();if(dm.guestSharedObject.flush()!="flushed")throw Error("Не удалось сохранить экипировку.");
+            // Reusing an owned detail is not acquisition. Only missing
+            // parts actually granted by ADMIN increment the same-save exclusion.
+            if(count)LocalDailyQuests.stageAdminGrant(r,count);
+            r.items=holder.items.concat();
+            if(dm.guestSharedObject.flush()!="flushed"||(count&&LocalDailyQuests.adminOffset(r)!=oldOffset+count))throw Error("Не удалось сохранить экипировку.");
         }catch(e:Error){
             holder.items.length=oldLength;holder.playerItemIDCounter=oldCounter;p.newItemsPurchased.length=oldNew;p.hasPerks=oldPerks;
+            if(priorOffset===undefined)delete r.mechDailyAdminOffset;else r.mechDailyAdminOffset=priorOffset;
             for each(var m:Object in moved){m.row.equipped=m.equipped;m.row.equipmentID=m.equipmentID;m.row.equipmentType=m.equipmentType;}
             holder.updateExistingPlayerItemIDs();dm.updateMechStructure(dm.LOCAL_PLAYER_ID,slot);holder.updateMechsWeight();r.items=oldItems;
             try{dm.guestSharedObject.flush();}catch(ignored:Error){}throw e;
