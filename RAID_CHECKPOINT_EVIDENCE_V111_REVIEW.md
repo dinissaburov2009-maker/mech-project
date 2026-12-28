@@ -1,0 +1,10 @@
+# v111 Raid HP checkpoint evidence, source candidate
+
+Parent 032a2090d01303f7e5ef44cf40d7f6be1cf61a3f (calendar/evidence only on exact v111 7bf0288d).
+Retains two exact practice captures and existing map save ownership.
+
+- Native stable checkpoints now attach optional evidence to the same pending practice record: opening HP/max HP per mech, before/after remaining HP and newly cleared hostile cells, and terminal observation. Clips negative overkill HP to zero, never invents enemy/backfire hit counts, and does not compute original score.
+- Duplicate callbacks with identical HP and cleared cells do not append events; half battle snapshots still rejected by existing guards. Same SharedObject flush and rollback; capture identity, team and max HP must match. Old v111 pending records resume without writing, optional evidence begins partial on next stable checkpoint. Corrupt optional journal is not trusted and cannot block practice persistence. No new wallet mutation or score/prize. Incomplete evidence is flagged, not synthesized. Bound 128 observations; overflow retains a partial baseline. Fixed PvE rosters remain separate from any future shared bot identity.
+- Exact source translated JS tests: both 468/467 native mock flows, valid/foreign selection, duplicated stable callbacks, failed flush rollback, cold resume, old/malformed optional journal, terminal proof and nonwin/abort. Both pre-existing and new assertions pass.
+- Isolated real Apache Flex 4.16.1 compile using actual session, native plan/draft/resume, both generated exact rosters and calendar/ledger. Harness references methods through a displayed field, not optimized-away trace. SWF 17,487 bytes SHA256 1c06c4a105275df4486f644e7c1fee30e4eb27d0afab4ab86a4364b5498ec651. This is a compilation harness, NOT the game SWF or Android test.
+- Current v111 APK, Main, server, economy, Arena/Admin/Clan/Titan untouched. Next verify actual game SWF and Android native observed HP transitions, then hit-source instrumentation before even proposing a labelled score estimate. Exact original payouts and four missing stages remain unverified. No new APK.

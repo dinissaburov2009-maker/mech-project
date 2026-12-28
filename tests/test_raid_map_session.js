@@ -18,7 +18,7 @@ function trans(file,cls){
  s=s.replace(/\b(?:public|private) static function (\w+)\(([^)]*)\):\w+/g,(_,name,args)=>"function "+name+"("+args.replace(/:(?:\w+|\*)/g,"")+")");
  s=s.replace(/for each\(var (\w+):(?:\w+|\*) in ([^)]+)\)/g,"for (var $1 of $2)");
  s=s.replace(/\bvar (\w+):(?:\w+|\*)/g,"var $1").replace(/,(\w+):(?:Object|Array|String|Number|int)=/g,",$1=").replace(/\b([\w.]+) is Array\b/g,"Array.isArray($1)").replace(/\b([\w.]+) is String\b/g,'(typeof $1=="string")');
- return s.replace(".sort(Array.NUMERIC)",".sort((a,b)=>a-b)").replace(/ as Array/g,"").replace(/\bint\(/g,"Math.trunc(").replace(/\b([\w.]+) is Boolean\b/g,'(typeof $1=="boolean")').replace("function(a:Array,b:Array):Number","function(a,b)").replace(/for each\((\w+) in ([^)]+)\)/g,"for ($1 of $2)").replace(/catch\((\w+):Error\)/g,"catch($1)").replace(/,(\w+):(?:Boolean|\*)=/g,",$1=");
+ return s.replace(/\b([\w.]+\[\w+\]) is Array\b/g,"Array.isArray($1)").replace(".sort(Array.NUMERIC)",".sort((a,b)=>a-b)").replace(/ as Array/g,"").replace(/\bint\(/g,"Math.trunc(").replace(/\b([\w.]+) is Boolean\b/g,'(typeof $1=="boolean")').replace("function(a:Array,b:Array):Number","function(a,b)").replace(/for each\((\w+) in ([^)]+)\)/g,"for ($1 of $2)").replace(/catch\((\w+):Error\)/g,"catch($1)").replace(/,(\w+):(?:Boolean|\*)=/g,",$1=");
 }
 const planApi=vm.runInNewContext(trans("LocalRaidMapPlan.as","LocalRaidMapPlan")+"\n({build,encounter,inventoryRows,proof})");
 const api=vm.runInNewContext(trans("LocalRaidNativeDraft.as","LocalRaidNativeDraft")+"\n({mission,opponentVector,inventoryForActiveEncounter})",{LocalRaidMapPlan:planApi});
@@ -175,3 +175,68 @@ for(const c of [c468,c467]){
  assert.throws(()=>s.pendingTier(x,Stats,Mission));assert.strictEqual(writes,0);
 }
 console.log("PASS both exact selector captures, matched/mismatched equipment, corrupt identity/geometry/version fail closed, zero writes");
+
+// Observed native checkpoint evidence: no invented score/hit source, same
+// transaction and rollback as existing practice. Both exact captured layouts.
+for(const c of [c468,c467]){
+ const pn=planApi.build(c),x=fixture(),s=session(),before=raw(x);
+ const t=s.begin(x,c,Stats,Mission),l=x.myProfile.mission_mechStats;
+ const get=()=>clone(x.guestSharedObject.data[KEY]);
+ const start=get();assert(!start.pending.evidence.partial);
+ assert.deepStrictEqual(start.pending.evidence.current,clone(l.map(r=>[r.hp,r.hpMax])));
+ assert.deepStrictEqual(start.pending.evidence.events,[]);
+ const cell=pn.required[0];Object.assign(x,{mission_battleEnded:true,mission_battleEnded_playerWon:true,
+   mission_battleRow:Math.ceil(cell/pn.columns),mission_battleColumn:(cell-1)%pn.columns+1,mission_battleEnemyType:pn.tiles[cell].type});
+ l[0].hp-=47;x.myProfile.mission_playerPosition=cell;x.mission_battleEnded_mechsStats=l.map(r=>({...r}));
+ assert(s.beforeNativeSave(x,"missionBaseMap battleEnded"));assert.deepStrictEqual(get(),start);
+ x.myProfile.mission_progress.push(cell);
+ assert(s.beforeNativeSave(x,"missionBaseMap addProgress"));let stable=get();
+ assert.strictEqual(stable.pending.evidence.events.length,1);
+ assert.deepStrictEqual(stable.pending.evidence.events[0],{kind:"stable",before:start.pending.evidence.current,
+   after:clone(l.map(r=>[r.hp,r.hpMax])),added:[cell]});
+ assert(s.beforeNativeSave(x,"missionBaseMap battleEnded"));assert.deepStrictEqual(get(),stable);
+ assert(s.beforeNativeSave(x,"missionBaseMap destroyMapObject"));assert.deepStrictEqual(get(),stable);
+ // Flush failure must not persist the next observation or damage.
+ const cell2=pn.required[1];x.myProfile.mission_playerPosition=cell2;x.myProfile.mission_progress.push(cell2);
+ l[0].hp-=19;Object.assign(x,{mission_battleRow:Math.ceil(cell2/pn.columns),mission_battleColumn:(cell2-1)%pn.columns+1,mission_battleEnded_mechsStats:l.map(r=>({...r}))});
+ x.guestSharedObject.flush=()=> "pending";s.beforeNativeSave(x,"missionBaseMap addProgress");assert.deepStrictEqual(get(),stable);
+ x.guestSharedObject.flush=()=> "flushed";s.beforeNativeSave(x,"missionBaseMap addProgress");
+ stable=get();assert.strictEqual(stable.pending.evidence.events.length,2);
+ assert.strictEqual(stable.pending.evidence.events[1].before[0][0]-stable.pending.evidence.events[1].after[0][0],19);
+ assert.deepStrictEqual(stable.pending.evidence.events[1].added,[cell2]);
+ // Cold continuation keeps the exact prior sample chain; no reset or double.
+ const cold=fixture(),ss=session();cold.guestSharedObject.data[KEY]=clone(stable);assert(ss.resume(cold,c,Stats,Mission));
+ assert.deepStrictEqual(clone(cold.guestSharedObject.data[KEY]),stable);assert.strictEqual(raw(cold),before);
+ // Native full terminal proof, only actual final remaining HP (clamped).
+ cold.myProfile.mission_mechStats[0].hp=-13;
+ cold.myProfile.mission_progress=Array.from(pn.required);
+ cold.guestSharedObject.flush=()=> "pending";assert.throws(()=>ss.settle(cold,"win",pn.required.length,0));
+ assert.deepStrictEqual(clone(cold.guestSharedObject.data[KEY]),stable);
+ cold.guestSharedObject.flush=()=> "flushed";assert(ss.settle(cold,"win",pn.required.length,0));
+ const last=clone(cold.guestSharedObject.data[KEY].last);assert.strictEqual(last.id,t.id);
+ assert.strictEqual(last.evidence.events.length,3);assert.strictEqual(last.evidence.events[2].kind,"terminal");
+ assert.strictEqual(last.evidence.current[0][0],0);
+ assert.deepStrictEqual(last.evidence.events[2].added,Array.from(pn.required).filter(a=>a!==cell&&a!==cell2));
+ assert.strictEqual(last.evidence.partial,pn.required.length>3);
+ assert(!ss.settle(cold,"win",pn.required.length,0));assert.deepStrictEqual(clone(cold.guestSharedObject.data[KEY].last),last);
+ assert.strictEqual(raw(cold),before);
+}
+// Old v111 saved attempts have no evidence: resume unchanged, start partial
+// at the last known saved HP, even if a malformed optional journal exists.
+for(const corrupt of [false,true]){
+ const source=fixture(),ss=session();ss.begin(source,c467,Stats,Mission);
+ const old=clone(source.guestSharedObject.data[KEY]);
+ if(corrupt)old.pending.evidence.current[0][0]=42;else delete old.pending.evidence;
+ const x=fixture(),s=session();x.guestSharedObject.data[KEY]=clone(old);const before=raw(x);
+ assert(s.resume(x,c467,Stats,Mission));assert.deepStrictEqual(clone(x.guestSharedObject.data[KEY]),old);
+ const l=x.myProfile.mission_mechStats;l[1].hp=-9;l[0].hp-=21;x.myProfile.missionMechsAlive=()=>1;
+ Object.assign(x,{mission_battleEnded:true,mission_battleEnded_playerWon:false,mission_battleRow:0,
+  mission_battleColumn:0,mission_battleEnemyType:"",mission_battleEnded_mechsStats:l.map(r=>({...r}))});
+ s.beforeNativeSave(x,"missionBaseMap battleEnded");
+ const e=clone(x.guestSharedObject.data[KEY].pending.evidence);assert(e.partial);assert.strictEqual(e.events.length,1);
+ assert.deepStrictEqual(e.events[0].added,[]);assert.strictEqual(e.current[1][0],0);
+ assert.strictEqual(e.origin[0][0]-e.current[0][0],21);assert.strictEqual(raw(x),before);
+ assert(s.settle(x,"abort"));const f=clone(x.guestSharedObject.data[KEY].last);
+ assert.deepStrictEqual(f.evidence,e);assert.strictEqual(f.outcome,"abort");assert.strictEqual(raw(x),before);
+}
+console.log("PASS captured Raid HP checkpoint evidence, two exact layouts, stable/cold/legacy/corrupt/failed flush/terminal/dedup; no score or rewards.");

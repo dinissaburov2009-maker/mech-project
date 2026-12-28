@@ -56,6 +56,89 @@ public class LocalRaidMapSession {
         else need(LocalRaidResumeDraft.incompatible(dm,pn,t,s,statsCtor,missionCtor),"Invalid saved Raid practice; preserve it");
         return pn.tier+1;
     }
+    // Observations only. No original score formula, hit source, reward or
+    // ranking is implied. HP is clipped at zero (overkill is not remaining HP).
+    // Only the same atomic stable checkpoint as the practice map can append
+    // a sample. Earlier v111 saves without a journal start partial evidence.
+    private static function evidenceHP(rows:Array,team:int):Array {
+        need(rows is Array&&rows.length===team,"Invalid Raid evidence rows");
+        var out:Array=[];
+        for each(var row:Object in rows){
+            need(row&&integer(row.hp,-2147483647,2147483647)&&integer(row.hpMax,1,2147483647)&&row.hp<=row.hpMax,"Invalid Raid evidence HP");
+            out.push([Math.max(0,row.hp),row.hpMax]);
+        }
+        return out;
+    }
+    private static function evidenceCells(progress:Array,pn:Object):Array {
+        need(progress is Array,"Invalid Raid evidence progress");
+        var out:Array=[];
+        for each(var cell:int in pn.required)if(progress.indexOf(cell)>=0)out.push(cell);
+        return out;
+    }
+    private static function evidenceCopy(a:Object):Object {return JSON.parse(JSON.stringify(a));}
+    private static function evidenceEqual(a:Object,b:Object):Boolean {return JSON.stringify(a)===JSON.stringify(b);}
+    private static function evidenceVector(a:Array,origin:Array,team:int):Boolean {
+        if(!(a is Array)||a.length!==team||!(origin is Array)||origin.length!==team)return false;
+        for(var i:int=0;i<team;i++){
+            if(!(a[i] is Array)||!(origin[i] is Array)||a[i].length!==2||origin[i].length!==2||
+                !integer(a[i][1],1,2147483647)||!integer(a[i][0],0,a[i][1])||a[i][1]!==origin[i][1])return false;
+        }
+        return true;
+    }
+    private static function evidenceValid(e:Object,pn:Object,t:Object,old:Object):Boolean {
+        if(!e||e.version!==1||e.id!==t.id||e.mapKey!==t.mapKey||e.team!==pn.team||
+            !(e.partial is Boolean)||!(e.events is Array)||e.events.length>128||
+            !(e.initialClears is Array)||!evidenceVector(e.origin,e.origin,pn.team)||
+            !evidenceVector(e.current,e.origin,pn.team))return false;
+        var seen:Array=[],hp:Array=e.origin;
+        for each(var cell:* in e.initialClears){
+            if(!integer(cell,1,pn.rows*pn.columns)||pn.required.indexOf(cell)<0||seen.indexOf(cell)>=0)return false;
+            seen.push(cell);
+        }
+        if(!e.partial&&(seen.length!==0))return false;
+        for each(var event:Object in e.events){
+            if(!event||event.kind!=="stable"||!(event.added is Array)||
+                !evidenceEqual(event.before,hp)||!evidenceVector(event.after,e.origin,pn.team)||
+                (evidenceEqual(event.before,event.after)&&event.added.length===0))return false;
+            for each(cell in event.added){
+                if(!integer(cell,1,pn.rows*pn.columns)||pn.required.indexOf(cell)<0||seen.indexOf(cell)>=0)return false;
+                seen.push(cell);
+            }
+            hp=event.after;
+        }
+        var canonical:Array=[];
+        for each(cell in pn.required)if(seen.indexOf(cell)>=0)canonical.push(cell);
+        return evidenceEqual(hp,e.current)&&evidenceEqual(hp,evidenceHP(old.stats,pn.team))&&
+            evidenceEqual(canonical,evidenceCells(old.progress,pn));
+    }
+    private static function freshEvidence(pn:Object,t:Object,snap:Object,partial:Boolean):Object {
+        var hp:Array=evidenceHP(snap.stats,pn.team);
+        return {version:1,id:t.id,mapKey:t.mapKey,team:pn.team,partial:partial,
+            origin:hp,current:evidenceCopy(hp),initialClears:evidenceCells(snap.progress,pn),events:[]};
+    }
+    private static function nextEvidence(pn:Object,t:Object,old:Object,now:Object,kind:String):Object {
+        var e:Object=old.evidence;
+        if(!evidenceValid(e,pn,t,old))e=freshEvidence(pn,t,old,true);
+        else e=evidenceCopy(e);
+        var before:Array=evidenceHP(old.stats,pn.team),after:Array=evidenceHP(now.stats,pn.team);
+        var oldCells:Array=evidenceCells(old.progress,pn),newCells:Array=evidenceCells(now.progress,pn),added:Array=[];
+        // A missing/mutated native state is evidence unavailable, never
+        // manufactured HP or a silently cleared opponent.
+        if(!evidenceVector(after,e.origin,pn.team))return null;
+        for each(var cell:int in oldCells)if(newCells.indexOf(cell)<0)return null;
+        for each(cell in newCells)if(oldCells.indexOf(cell)<0)added.push(cell);
+        if(evidenceEqual(before,after)&&added.length===0)return e;
+        if(e.events.length>=128)return freshEvidence(pn,t,now,true);
+        if(added.length>1)e.partial=true; // Missing individual intermediate checkpoints.
+        e.events.push({kind:kind,before:before,after:after,added:added});
+        e.current=evidenceCopy(after);
+        return e;
+    }
+    // Telemetry must never prevent an otherwise legal existing practice save.
+    private static function observed(pn:Object,t:Object,old:Object,now:Object,kind:String):Object {
+        try{return nextEvidence(pn,t,old,now,kind);}catch(e:Error){trace("Raid evidence unavailable: "+e.message);return null;}
+        return null;
+    }
     // All writes are to one independent root key; the raw campaign stays idle.
     // No calls to native saveGuestData (which would serialize story 2).
     private static function commit(dm:Object,next:Object):void {
@@ -107,6 +190,7 @@ public class LocalRaidMapSession {
         try {
             bind(dm,pn,t,m);
             var snap:Object=LocalRaidResumeDraft.snapshot(dm,pn,t);
+            snap.evidence=freshEvidence(pn,t,snap,false);
             commit(dm,{version:1,sequence:id,pending:snap,last:r.last});
             return t;
         }catch(e:Error){unbind();throw e;}
@@ -179,6 +263,7 @@ public class LocalRaidMapSession {
             var r:Object=record(dm);
             need(r.pending&&matches(r.pending.ticket,ticket),"Foreign Raid checkpoint");
             var s:Object=LocalRaidResumeDraft.snapshot(dm,plan,ticket);
+            s.evidence=observed(plan,ticket,r.pending,s,"stable");
             commit(dm,{version:1,sequence:r.sequence,pending:s,last:r.last});
         }catch(e:Error){
             trace("Raid stable map checkpoint held: "+e.message);
@@ -218,7 +303,11 @@ public class LocalRaidMapSession {
         if(outcome==="win"&&!LocalRaidMapPlan.proof(plan,ticket,dm.myProfile,nativeTotal,nativeRemaining))return false;
         var r:Object=record(dm);
         if(!r.pending||!matches(r.pending.ticket,ticket))return false;
-        commit(dm,{version:1,sequence:r.sequence,pending:null,last:{id:ticket.id,mapKey:plan.key,outcome:outcome}});
+        // Only native map stats present at terminal, never estimated damage.
+        // The native win proof above is independent of evidence completeness.
+        var evidence:Object=observed(plan,ticket,r.pending,
+            {stats:dm.myProfile.mission_mechStats,progress:dm.myProfile.mission_progress},"terminal");
+        commit(dm,{version:1,sequence:r.sequence,pending:null,last:{id:ticket.id,mapKey:plan.key,outcome:outcome,evidence:evidence}});
         settled=true;return true;
     }
     public static function release(dm:Object):Boolean {
