@@ -82,6 +82,9 @@ public class LocalClanWarNativeController {
     }
     public static function startProof(dm:Object,battle:Object):Boolean {
         if(owner!==dm)return false;
+        // Native initializeBattleReport also runs after some forced-jump
+        // transitions. Never recapture starting HP from a mid-battle report.
+        if(phase==="battle"||phase==="settled")return screen===battle;
         need(ENABLED&&phase==="starting"&&prepared&&dm.battleMechsPerPlayer===3&&unchanged(dm),
             "Incomplete local War native start");
         var s:Object=LocalClanWarDurableStore.current(dm.guestSharedObject);

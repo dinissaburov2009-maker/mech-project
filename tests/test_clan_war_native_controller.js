@@ -111,6 +111,9 @@ eq(controller.prepareOpponent({},2,1),false);
 ok(controller.prepareOpponent(dm,2,1));const inv=dm.playerData2Inventory;
 eq(Object.keys(inv).length,builds.flat().length);ok(controller.prepareOpponent(dm,2,2));eq(dm.playerData2Inventory,inv);
 ok(controller.startProof(dm,b.screen));ok(controller.ownsBattle(dm,b.screen));
+// Native report reinitialization after forced jump must not reset original HP proof.
+b.screen.mechBattleDatas["1_1"].HP=500;ok(controller.startProof(dm,b.screen));
+eq(controller.startProof(dm,{mechBattleDatas:b.screen.mechBattleDatas}),false);
 dm.myProfile.gold+=100;dm.myProfile.XP+=5;ok(controller.beforeNativeSave(dm));eq(dm.myProfile.gold,123);eq(dm.myProfile.XP,789);
 for(let i=1;i<=3;i++)b.screen.mechBattleDatas["2_"+i].HP=0;
 calls=dm.guestSharedObject.calls;
