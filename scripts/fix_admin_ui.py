@@ -220,6 +220,26 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function localArenaHidePveControls():void {LocalArenaMatch.hidePveControls();}
     public static function localArenaCloseSettled(screen:Object):Boolean {return LocalArenaMatch.closeSettledBattle(screen);}
     public static function localArenaSurrenderConfirmed(screen:Object):Boolean {return LocalArenaMatch.surrenderConfirmed(screen);}
+    // Local guest Arena may swap native mech views while an emote is tapped.
+    // Keep the authored message selection/bubble, skip only unavailable
+    // visual body/animation access. Never suppress errors in unrelated modes.
+    private static function localArenaTauntScope(battle:Object):Boolean {
+        var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+        var sm:Object=Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance();
+        return LocalArenaMatch.battleRunning&&LocalArenaMatch.fullCombat(dm)&&sm.screenBattle===battle;
+    }
+    public static function localArenaTauntView(battle:Object,row:Object):Object {
+        if(!localArenaTauntScope(battle))return row.mechView;
+        if(!row||!row.mechView||!row.mechView.parent||!row.mechView.torso)return null;
+        return row.mechView;
+    }
+    public static function localArenaTauntAnimations(battle:Object,view:Object):Array {
+        var local:Boolean=localArenaTauntScope(battle);
+        if(local&&(!view||!view.parent||!view.torso))return ["local-view-unavailable"];
+        var animations:Array=view.getActiveAnimations();
+        return local&&!animations?["local-view-unavailable"]:animations;
+    }
+
 
     public static function localArenaVisualReward(r:Object):Boolean {return LocalArenaMatch.isVisualReward(r);}
     public static function localCampaignLootBefore(dm:Object,story:int,loot:Array):void {LocalCampaignLoot.beforeCompletion(dm,story,loot);}
@@ -913,6 +933,29 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
         assert len(code)==size and rest==b'\x00'
         guard=helper('localArenaFullCombat')+game.jump(len(early),0x12)+early
         replace_method(start,end,header,code[:2]+guard+code[2:],rest)
+    # In a local team swap, the selected mech row/view may not yet be built.
+    # Preserve the original activateTaunt message/localization and its
+    # native ready-view animation; make only the exact row/view accesses safe.
+    # Follow-on chat bubble positioning has the same nullable row access.
+    assert names[8749][2]=='mechView' and names[6719][2]=='getActiveAnimations'
+    def taunt_access(code,old,helper_name,local,count,assign=False):
+        assert len(old)>=5 and code.count(old)==count
+        replacement=(b'\x63'+game.enc(local) if assign else b'')+b'\x60'+game.enc(cls)+b'\xd0\x62'+game.enc(local)+b'\x46'+game.enc(byname(helper_name))+b'\x02'
+        # Jump out to the replacement expression, then resume at native
+        # coerce/length/conditional. Preserve all original branch offsets.
+        for _ in range(count):
+            at=code.index(old)
+            code=game.extend_at(code[:at]+b'\x02'*len(old)+code[at+len(old):],at,at+len(old),replacement,before=True)
+        return code
+    start,end,header,code,rest=method('BMScreenBattle','activateTaunt')
+    assert len(code)==1554 and code.startswith(b'\xd0\x30') and rest==b'\x00'
+    code=taunt_access(code,bytes.fromhex('2a630766ad44'),'localArenaTauntView',7,1,True)
+    code=taunt_access(code,bytes.fromhex('620846bf3400'),'localArenaTauntAnimations',8,1)
+    replace_method(start,end,header,code,rest)
+    start,end,header,code,rest=method('BMScreenBattle','chatBubblesHandler')
+    assert len(code)==339 and code.startswith(b'\xd0\x30') and rest==b'\x00'
+    code=taunt_access(code,bytes.fromhex('2a630466ad44'),'localArenaTauntView',4,2,True)
+    replace_method(start,end,header,code,rest)
     # Native emotes already implement a local-only message/taunt path in
     # BMScreenBattleInterfaceEmotes. Expose that authored panel in local
     # competitive Arena by substituting only the PVP UI checks, not gameType
