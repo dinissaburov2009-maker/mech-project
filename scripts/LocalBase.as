@@ -9,6 +9,8 @@ public class LocalBase {
     private static var busy:Boolean;
     public static var status:String = "waiting";
     private static const DB:String = __BASE_RULES__;
+    // User-observed original factory collection page size. Keep remainder ready.
+    private static const FACTORY_BATCH_LIMIT:int = 20;
 
     private static function check(ok:Boolean, message:String):void {
         if (!ok) throw new Error(message);
@@ -191,6 +193,17 @@ public class LocalBase {
         check(dm.getNumOfInventoryItemsForInventorySize()+added<=limit.maxSize,"Inventory full");
     }
 
+    // Current factory pools: recipe15 Power Units only; other recipes
+    // equipment only. Refuse impossible inventory capacity BEFORE RNG so
+    // retrying with insufficient space cannot consume a hidden draw.
+    private static function checkFactoryBatchSpace(dm:Object,player:Object,recipe:int,count:int):void {
+        var limit:Object=player.inventorySizeState;
+        if(!limit||limit.maxSize<=0||limit.isInGracePeriod())return;
+        var ignoreKits:Boolean=dm.getGeneralSetting("ignoreKitsForInventoryLimit",1)!=0;
+        var added:int=(recipe==15&&ignoreKits)?0:count;
+        check(dm.getNumOfInventoryItemsForInventorySize()+added<=limit.maxSize,"Inventory full");
+    }
+
     // The native BaseBuilding reward handler displays item cards. We have
     // already awarded and saved these exact IDs, so show the cards only:
     // never call handleGotRewardData again (would duplicate the inventory).
@@ -243,6 +256,7 @@ public class LocalBase {
             } else {
                 check(b.type==3,"factory required");
                 ready=bm.getNumberOfItemsReadyToBeCollected(p);
+                check(ready>=0&&ready<=b.itemsInQueue,"invalid factory ready count");
                 if (op==4) {
                     check(a>0 && a<=b.level && n>0 && n<=1000 && b.itemsInQueue+n<=1000
                         && (!b.itemsInQueue || b.itemTypeInQueue==a),"invalid queue");
@@ -264,8 +278,18 @@ public class LocalBase {
                         b.queueFinishTime=now;
                     }
                     check(ready>0,"nothing ready");
-                    take=craft(dm,b.itemTypeInQueue,ready);
-                    b.itemsInQueue-=ready;
+                    // A second click while existing native cards are open
+                    // must not claim another page behind their reveal.
+                    var screenClass:Object=getDefinitionByName("net.battleMechsMulti.managers.BMScreensManager");
+                    if(Object(screenClass).getInstance().isScreenOpened(screenClass.SCR_ITEM_CARDS))return;
+                    var batch:int=Math.min(ready,FACTORY_BATCH_LIMIT);
+                    check(cost<=player.gold&&(!tokens||tokens<=player.tokens),"insufficient funds");
+                    checkFactoryBatchSpace(dm,player,b.itemTypeInQueue,batch);
+                    take=craft(dm,b.itemTypeInQueue,batch);
+                    // Positive unfinished items retain their exact deadline.
+                    // For a paid skip, all are ready at now but only this
+                    // page is granted; later pages have zero token cost.
+                    b.itemsInQueue-=batch;
                 }
             }
         }

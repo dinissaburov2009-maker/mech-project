@@ -86,6 +86,9 @@ python3 tests/test_xp_ui.py out/patched.swf
 cp out/patched.swf "$T/factory-idle-before.swf"
 python3 scripts/fix_factory_idle.py out/patched.swf
 python3 tests/test_factory_idle.py "$T/factory-idle-before.swf" out/patched.swf
+cp out/patched.swf "$T/factory-batch20-before.swf"
+python3 scripts/fix_factory_cards20.py out/patched.swf
+python3 tests/test_factory_batch20.py "$T/factory-batch20-before.swf" out/patched.swf
 echo "== tests/test_graphics.py"
 python3 tests/test_graphics.py out/patched.swf
 echo "== tests/test_upgrade.py"
