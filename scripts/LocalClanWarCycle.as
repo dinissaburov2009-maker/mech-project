@@ -17,7 +17,7 @@ public class LocalClanWarCycle {
         if(!x||!integral(x.week,0,week-1)||!key(x.clan)||!x.summary||x.summary.local!==true||
             x.summary.scope!==LocalClanWarModel.SCOPE||x.summary.closed!==true||
             ["win","loss","tie","unresolved"].indexOf(x.summary.outcome)<0||
-            !integral(x.summary.personal,0,18000000))return false;
+            !LocalClanWarModel.validSummary(x.summary))return false;
         var p:Object=x.prize;
         return p===null||(p&&p.scope===LocalClanWarModel.SCOPE&&p.provenance==="local-preview"&&
             p.claimable===false&&p.week===x.week&&integral(p.box,900,905)&&integral(p.clanCoins,0,MAX));

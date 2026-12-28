@@ -12,7 +12,7 @@ function trans(file,names,env={}){
  .replace(/\b([\w.]+) is Boolean\b/g,'(typeof $1=="boolean")').replace(/catch\((\w+):Error\)/g,'catch($1)').replace(/\bint\(/g,'Math.trunc(');
  return vm.runInNewContext(s+'\n({'+names.join(',')+'})',env)
 }
-const api=trans(path.join(root,"scripts/LocalClanWarModel.as"),["SCOPE","POLICY","settings","validSettings","clockAt","team","validTeam","verifyRoster","estimate","fresh","valid","observe","reserve","finish","abandon","summary","prizePreview"]);
+const api=trans(path.join(root,"scripts/LocalClanWarModel.as"),["SCOPE","POLICY","settings","validSettings","clockAt","team","validTeam","verifyRoster","estimate","fresh","valid","observe","reserve","finish","abandon","summary","validSummary","displayScore","prizePreview"]);
 const raw=JSON.parse(fs.readFileSync(path.join(root,"original_server_data.json"),"utf8").replace(/^\uFEFF/,'')).generalSettings;
 const cfg=api.settings(raw);
 let n=0;function eq(a,b){n++;assert.strictEqual(JSON.stringify(a),JSON.stringify(b))}function ok(a){n++;assert.ok(a)}function bad(fn){n++;assert.throws(fn)}
@@ -100,4 +100,12 @@ bad(()=>storeAPI.current(m));eq(m.calls,0);eq(storeAPI.initialize(m,initial),fal
 let reordered=copy(s);reordered.current.settings=Object.fromEntries(Object.entries(reordered.current.settings).reverse());
 ok(cycle.valid(reordered));
 ok(cycle.matchesBase(reordered,cycle.observe(reordered,day(24))));
+// Archive shape checked before access by stock Last War. A malformed
+// archived summary must not reset or silently reclassify the save.
+ok(cycle.valid(s));ok(api.validSummary(s.lastWar.summary));
+for(const patch of [{roundScores:null},{battleCounts:[[0,0],[0,0]]},{allyRatio:1},{outcome:"win"},{ownerBattles:6}]){
+ const tampered=copy(s);Object.assign(tampered.lastWar.summary,patch);
+ ok(!cycle.valid(tampered));let cold=mock({...baseline,[cycle.KEY]:tampered});let before=JSON.stringify(cold.data);
+ bad(()=>storeAPI.current(cold));eq(cold.calls,0);eq(JSON.stringify(cold.data),before);
+}
 console.log("PASS",n,"cycle and one-root store checks: no same-week rejoin, prep defense update, stale proposal, cold resume, missed weeks, confirmed abandonment, active campaign isolation and uncertain-flush quarantine. No actual AIR or wallet reward.");

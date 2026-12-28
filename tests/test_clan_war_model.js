@@ -12,7 +12,7 @@ function trans(file,names){
  .replace(/\b([\w.]+) is Boolean\b/g,'(typeof $1=="boolean")').replace(/catch\((\w+):Error\)/g,'catch($1)').replace(/\bint\(/g,'Math.trunc(');
  return vm.runInNewContext(s+'\n({'+names.join(',')+'})')
 }
-const api=trans(path.join(root,"scripts/LocalClanWarModel.as"),["settings","validSettings","clockAt","team","validTeam","verifyRoster","estimate","fresh","valid","observe","reserve","finish","abandon","summary","prizePreview"]);
+const api=trans(path.join(root,"scripts/LocalClanWarModel.as"),["settings","validSettings","clockAt","team","validTeam","verifyRoster","estimate","fresh","valid","observe","reserve","finish","abandon","summary","validSummary","displayScore","selectionValid","prizePreview"]);
 const raw=JSON.parse(fs.readFileSync(path.join(root,"original_server_data.json"),"utf8").replace(/^\uFEFF/,'')).generalSettings;
 const cfg=api.settings(raw);
 let n=0;function eq(a,b){n++;assert.strictEqual(JSON.stringify(a),JSON.stringify(b))}function ok(a){n++;assert.ok(a)}function bad(fn){n++;assert.throws(fn)}
@@ -125,4 +125,30 @@ eq(a.state.allies[0].team.signature,team.signature);eq(a.ticket.offense,offense)
 eq(api.reserve(s,clock(4),"ally-1",B,"native-npc",offense),null);
 let ret=api.finish(a.state,a.ticket,{...a.ticket,nativeVerified:true,outcome:"win",ownStart:h,ownEnd:h,enemyStart:h,enemyEnd:z});
 ok(ret);eq(ret.state.attacks[0].offense,offense);eq(api.summary(ret.state).allyCap,5*1431);
+// Display source evidence, never present an unplayed round as a defeated clan.
+s=fresh();let display=api.summary(s);
+ok(api.validSummary(display));eq(api.displayScore(display,0,1),{label:"—",fill:0,status:"not-played"});
+eq(api.displayScore(display,1,3),{label:"—",fill:0,status:"not-played"});
+[s]=act(s,4,A,B,"loss",z,h);display=api.summary(s);ok(api.validSummary(display));
+eq(api.displayScore(display,0,1),{label:"0%",fill:0,status:"observed"});
+eq(api.displayScore(display,1,1),{label:"—",fill:0,status:"not-played"});
+eq(api.displayScore(display,0,3),{label:"PARTIAL",fill:0,status:"partial"});
+[s]=act(s,6,A,B);display=api.summary(s);ok(api.validSummary(display));
+eq(api.displayScore(display,0,2),{label:"20%",fill:.2,status:"observed"});
+eq(api.displayScore(display,0,3),{label:"10%",fill:.1,status:"observed"});
+s=api.observe(s,clock(8));display=api.summary(s);eq(display.outcome,"unresolved");ok(api.validSummary(display));
+eq(api.displayScore(display,1,3),{label:"—",fill:0,status:"not-played"});
+for(const bad of [null,{}, {...display,roundScores:null}, {...display,roundScores:[{},[0,0]]}, {...display,battleCounts:[{},[1,0]]}, {...display,battleCounts:[[0,0],[0,0]]}, {...display,allyRatio:NaN}, {...display,allyRatio:1}, {...display,personal:18000000}, {...display,ownerBattles:6}, {...display,outcome:"win"}]){
+ ok(!api.validSummary(bad));eq(api.displayScore(bad,0,1),null);
+}
+eq(api.displayScore(display,2,1),null);eq(api.displayScore(display,0,0),null);eq(api.displayScore(display,1,4),null);
+s=fresh();a=api.reserve(s,clock(4),A,B,"native-player");ret=api.abandon(a.state,a.ticket);display=api.summary(ret.state);
+eq(api.displayScore(display,0,1),{label:"—",fill:0,status:"not-played"});ok(api.validSummary(display));
+// A still-open opponent preview crossing round boundaries must not start
+// an unintended battle; same displayed opponent in same round remains valid.
+s=api.observe(fresh(),clock(4));let selected={week:s.week,round:1,index:0,id:s.enemies[0].id,signature:s.enemies[0].team.signature};
+ok(api.selectionValid(s,s.clan,selected));ok(api.selectionValid(api.observe(s,clock(5)),s.clan,selected));
+for(const bad of [{...selected,week:1},{...selected,round:2},{...selected,id:"enemy-2"},{...selected,index:1},{...selected,index:100},{...selected,signature:"stale"},null])ok(!api.selectionValid(s,s.clan,bad));
+ok(!api.selectionValid(s,"some-other-clan",selected));ok(!api.selectionValid(api.observe(s,clock(6)),s.clan,selected));
+a=api.reserve(s,clock(4),A,B,"native-player");ok(!api.selectionValid(a.state,s.clan,selected));ret=api.abandon(a.state,a.ticket);ok(!api.selectionValid(ret.state,s.clan,selected));
 console.log("PASS",n,"local Clan War source checks: native captured settings, exact per-mech PR cap, two rounds and 3 attacks, per-target best, actual-three-slot score hypothesis, no fake winner/prize, cold/rollback/abandon/invalid score protections.");

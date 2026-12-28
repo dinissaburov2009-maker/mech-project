@@ -18,7 +18,7 @@ public class LocalClanWarNativePanel {
         "module1","module2","module3","module4","module5","module6","module7","module8","drone","teleport","charge","harpoon","shield","perk"];
     private static const PAINT:Array=["torso","leg","sideWeapon1","sideWeapon2","sideWeapon3","sideWeapon4","topWeapon1","topWeapon2","drone"];
     private static var pane:Sprite,view:Object,dm:Object,clan:String,choose:Function,launch:Function,builds:Function,
-        abandon:Function,notice:Function,state:Object,cfg:Object,page:String="",target:int=0,prevTarget:TextField,nextTarget:TextField;
+        abandon:Function,notice:Function,state:Object,cfg:Object,page:String="",target:int=0,prevTarget:TextField,nextTarget:TextField,selected:Object;
     private static function need(v:Boolean,msg:String):void {if(!v)throw Error(msg);}
     private static function make(n:String):Object {var C:Class=getDefinitionByName(n) as Class;return new C();}
     private static function note(t:String):void {if(notice!=null)notice(t);}
@@ -69,11 +69,11 @@ public class LocalClanWarNativePanel {
     public static function close():void {
         if(pane&&pane.parent)pane.parent.removeChild(pane);
         pane=null;view=null;dm=null;clan=null;choose=null;launch=null;builds=null;notice=null;abandon=null;state=null;cfg=null;
-        prevTarget=null;nextTarget=null;page="";target=0;
+        prevTarget=null;nextTarget=null;selected=null;page="";target=0;
     }
     private static function newView(symbol:String):void {
         while(pane.numChildren)pane.removeChildAt(pane.numChildren-1);
-        view=make(symbol);pane.addChild(view as DisplayObject);prevTarget=null;nextTarget=null;
+        view=make(symbol);pane.addChild(view as DisplayObject);prevTarget=null;nextTarget=null;selected=null;
     }
     private static function renderHome():void {
         var w:Object=war(),c:Object=clock();
@@ -122,12 +122,13 @@ public class LocalClanWarNativePanel {
         hide(view,"mcClanOverview1");hide(view,"mcClanOverview2");hide(view,"mcMechsHolder1");hide(view,"mcMechsHolder2");hide(view,"mcMechsHolder3");
         hide(view,"mcMedal1");hide(view,"mcMedal2");hide(view,"mcTimer");hide(view,"mcReward");
         field(view,"txtRound","LOCAL WAR • ROUND "+r+" / 2");
-        var own:Number=s.roundScores[r-1][0]/s.enemyCap,enemy:Number=s.roundScores[r-1][1]/s.allyCap;
-        field(view,"txtScore1",percent(own));field(view,"txtScore2",percent(enemy));
-        view.mcScoreBar1.initialize("blue");view.mcScoreBar1.addSeparateorLines(4);view.mcScoreBar1.setFill(own,false);
-        view.mcScoreBar2.initialize("blue","left");view.mcScoreBar2.addSeparateorLines(4);view.mcScoreBar2.setFill(enemy,false);
+        var own:Object=LocalClanWarModel.displayScore(s,0,r),enemy:Object=LocalClanWarModel.displayScore(s,1,r);
+        need(own&&enemy,"Invalid local War score display");
+        field(view,"txtScore1",own.label);field(view,"txtScore2",enemy.label);
+        view.mcScoreBar1.initialize("blue");view.mcScoreBar1.addSeparateorLines(4);view.mcScoreBar1.setFill(own.fill,false);
+        view.mcScoreBar2.initialize("blue","left");view.mcScoreBar2.addSeparateorLines(4);view.mcScoreBar2.setFill(enemy.fill,false);
         pane.addChild(text("LOCAL ALLIES",75,108,265,30,18));pane.addChild(text("NPC DEFENDERS",465,108,265,30,18));
-        pane.addChild(text("No real online players. War score is local; prize not activated.",90,270,620,50,16));
+        pane.addChild(text("— = not played. Local War score; no online ranking or automatic prize.",90,270,620,50,16));
         button(view.btnInspectDefence,"YOUR DEFENSE",false);button(view.btnInspectOffence,"LOCAL TARGETS",false);
         button(view.btnBattle,w.pending?"ATTEMPT PENDING":"SELECT TARGET");view.btnBattle.subText=(w.settings.attacks-attacksUsed(w))+" / "+w.settings.attacks;
         if(w.pending)pane.addChild(text("Interrupted attempt: exact reservation must be abandoned before another attack.",60,425,680,38,14,0xFF7070));
@@ -137,10 +138,10 @@ public class LocalClanWarNativePanel {
         for each(var a:Object in w.attacks)if(a.round===r&&a.actor===w.owner&&a.target===id)return true;
         return false;
     }
-    private static function ownBest(w:Object,id:String):Number {
-        var best:Number=0,r:int=round(w);
-        for each(var a:Object in w.attacks)if(a.round===r&&a.actor===w.owner&&a.target===id)best=Math.max(best,a.score);
-        return best;
+    private static function ownAttack(w:Object,id:String):Object {
+        var r:int=round(w);
+        for each(var a:Object in w.attacks)if(a.round===r&&a.actor===w.owner&&a.target===id)return a;
+        return null;
     }
     private static function teamCap(t:Object):Number {var n:Number=0;for each(var v:Number in t.caps)n+=v;return n;}
     // Stock BMMechView artwork via native createMechIcon, with exact
@@ -158,11 +159,13 @@ public class LocalClanWarNativePanel {
     }
     private static function renderTarget():void {
         var w:Object=war();
-        target=Math.max(0,Math.min(w.enemies.length-1,target));var rival:Object=w.enemies[target],cap:Number=teamCap(rival.team),best:Number=ownBest(w,rival.id);
+        target=Math.max(0,Math.min(w.enemies.length-1,target));var rival:Object=w.enemies[target],cap:Number=teamCap(rival.team),attack:Object=ownAttack(w,rival.id);
+        var observed:Boolean=attack&&attack.verified&&attack.outcome!=="quit",best:Number=observed?attack.score:0;
         page="target";newView("BMScreenClanWarInspectPlayerOffence");
+        selected={week:w.week,round:round(w),index:target,id:rival.id,signature:rival.team.signature};
         field(view,"txtName","NPC DEFENDER "+(target+1)+" / "+w.enemies.length);
-        field(view,"txtInfo","LOCAL OPPONENT • "+cap+" MAX POINTS");field(view,"txtScore",percent(best/cap));
-        field(view,"txtMyBestAttack",usedTarget(w,rival.id)?"ATTACK USED":"NOT ATTACKED");
+        field(view,"txtInfo","LOCAL OPPONENT • "+cap+" MAX POINTS");field(view,"txtScore",observed?percent(best/cap):"—");
+        field(view,"txtMyBestAttack",observed?"ATTACK USED":attack?"ATTACK USED • NO RESULT":"NOT ATTACKED");
         view.mcScoreBar.initialize("blue");view.mcScoreBar.setFill(best/cap,false);
         for(var i:int=0;i<3;i++){
             var nativeThumb:DisplayObject=view["mcMechThumb"+i] as DisplayObject;
@@ -192,11 +195,12 @@ public class LocalClanWarNativePanel {
         field(view,"txtRound1","ROUND 1");field(view,"txtRound2","ROUND 2");field(view,"txtFinalScore","FINAL LOCAL SCORE");
         field(view,"txtResult",String(r.outcome).toUpperCase());
         for(var side:int=1;side<=2;side++)for(var row:int=1;row<=3;row++){
-            var ratio:Number=row===3?(side===1?r.allyRatio:r.enemyRatio):r.roundScores[row-1][side-1]/(side===1?r.enemyCap:r.allyCap);
-            field(view,"txtScore"+side+"_"+row,percent(ratio));
-            var bar:Object=view["mcScoreBar"+side+"_"+row];bar.initialize("blue",side===1?"right":"left");bar.setFill(ratio,false);
+            var display:Object=LocalClanWarModel.displayScore(r,side-1,row);
+            need(display!=null,"Invalid archived War score display");
+            field(view,"txtScore"+side+"_"+row,display.label);
+            var bar:Object=view["mcScoreBar"+side+"_"+row];bar.initialize("blue",side===1?"right":"left");bar.setFill(display.fill,false);
         }
-        pane.addChild(text("OFFLINE RESULT • NO AUTOMATIC PRIZES",100,405,600,34,16));
+        pane.addChild(text("— = NOT PLAYED • OFFLINE RESULT • NO AUTOMATIC PRIZES",100,405,600,34,16));
     }
     private static function hit(o:Object,e:MouseEvent):Boolean {
         var d:DisplayObject=o as DisplayObject;return d&&d.visible&&pane&&pane.stage&&d.stage===pane.stage&&d.getBounds(pane.stage).contains(e.stageX,e.stageY);
@@ -210,7 +214,11 @@ public class LocalClanWarNativePanel {
                 if(hit(view.btnJoin,e)){e.stopImmediatePropagation();register();return true;}
                 if(hit(view.btnLastWar,e)){e.stopImmediatePropagation();renderLast();return true;}
             }else if(page==="battle"&&hit(view.btnBattle,e)){
-                e.stopImmediatePropagation();if(war().pending){if(abandon!=null)abandon(war().pending);else note("An interrupted attack requires explicit abandonment.");return true;}
+                e.stopImmediatePropagation();var prior:Object=war();refresh();var current:Object=war();
+                if(!current||current.closed||current.clan!==clan||!prior||current.week!==prior.week||round(current)!==round(prior)){
+                    note("Local War round changed. Review the current round.");renderHome();return true;
+                }
+                if(current.pending){if(abandon!=null)abandon(current.pending);else note("An interrupted attack requires explicit abandonment.");return true;}
                 target=0;renderTarget();return true;
             }else if(page==="target"){
                 if(hit(prevTarget,e)||hit(nextTarget,e)){e.stopImmediatePropagation();target+=hit(prevTarget,e)?-1:1;renderTarget();return true;}
@@ -218,10 +226,12 @@ public class LocalClanWarNativePanel {
                 if(hit(view.btnMechBuilds,e)&&builds!=null){e.stopImmediatePropagation();builds();return true;}
                 if(hit(view.btnBattle,e)){
                     e.stopImmediatePropagation();refresh();var w:Object=war();
-                    if(!LocalClanWarNativeController.ENABLED||launch==null||w.pending||usedTarget(w,w.enemies[target].id)||attacksUsed(w)>=w.settings.attacks){note("Local attack unavailable.");return true;}
-                    // Native owner commits and starts exact ticket, then
-                    // closes this preview only after successful handoff.
-                    launch(clan,w.enemies[target].id);return true;
+                    if(!LocalClanWarNativeController.ENABLED||launch==null||!LocalClanWarModel.selectionValid(w,clan,selected)){
+                        note("Local attack unavailable or round changed. Review current targets.");renderHome();return true;
+                    }
+                    // Native owner commits and starts exact visible ticket,
+                    // then closes this preview after successful handoff.
+                    launch(clan,selected.id);return true;
                 }
             }else if(page==="last"&&hit(view.btnClose,e)){e.stopImmediatePropagation();renderHome();return true;}
         }catch(err:Error){note("Local War: "+err.message);return true;}

@@ -287,6 +287,51 @@ public class LocalClanWarModel {
         return {scope:SCOPE,local:true,closed:s.closed,roundScores:roundScores,battleCounts:battleCounts,
             allyCap:allyCap,enemyCap:enemyCap,personal:personal,ownerBattles:ownerBattles,allyRatio:mine,enemyRatio:theirs,outcome:outcome};
     }
+    // Validate the archived summary's presentation fields before any stock UI
+    // reads them. No score, prize or persistence format change. Missing/invalid
+    // evidence stays unavailable, not a fictional 0% result.
+    public static function validSummary(r:Object):Boolean {
+        if(!r||r.scope!==SCOPE||r.local!==true||!(r.closed is Boolean)||
+            !integral(r.allyCap,15,72000000)||!integral(r.enemyCap,15,72000000)||
+            !integral(r.personal,0,18000000)||!integral(r.ownerBattles,0,6)||
+            !(r.roundScores is Array)||r.roundScores.length!==2||
+            !(r.battleCounts is Array)||r.battleCounts.length!==2)return false;
+        for(var row:int=0;row<2;row++){
+            var scores:Object=r.roundScores[row],counts:Object=r.battleCounts[row];
+            if(!(scores is Array)||scores.length!==2||!(counts is Array)||counts.length!==2)return false;
+            for(var side:int=0;side<2;side++){
+                if(!integral(scores[side],0,side===0?r.enemyCap:r.allyCap)||!integral(counts[side],0,72)||
+                    (counts[side]===0&&scores[side]!==0))return false;
+            }
+        }
+        var own:Number=(r.roundScores[0][0]+r.roundScores[1][0])/(2*r.enemyCap);
+        var other:Number=(r.roundScores[0][1]+r.roundScores[1][1])/(2*r.allyCap);
+        if(typeof r.allyRatio!=="number"||typeof r.enemyRatio!=="number"||!isFinite(r.allyRatio)||!isFinite(r.enemyRatio)||
+            Math.abs(r.allyRatio-own)>0.0000000001||Math.abs(r.enemyRatio-other)>0.0000000001||
+            r.personal>r.roundScores[0][0]+r.roundScores[1][0]||r.ownerBattles>r.battleCounts[0][0]+r.battleCounts[1][0])return false;
+        var enough:Boolean=r.battleCounts[0][0]>0&&r.battleCounts[0][1]>0&&r.battleCounts[1][0]>0&&r.battleCounts[1][1]>0;
+        var expected:String=!r.closed||!enough?"unresolved":own>other?"win":own<other?"loss":"tie";
+        return r.outcome===expected;
+    }
+    // side 0=allies, 1=opponents; row 1/2=round, 3=combined.
+    // An observed zero is a genuine zero; a missing round is not.
+    public static function displayScore(r:Object,side:int,row:int):Object {
+        if(!validSummary(r)||side<0||side>1||row<1||row>3)return null;
+        var count:int=row===3?r.battleCounts[0][side]+r.battleCounts[1][side]:r.battleCounts[row-1][side];
+        if(count===0)return {label:"—",fill:0,status:"not-played"};
+        if(row===3&&(r.battleCounts[0][side]===0||r.battleCounts[1][side]===0))return {label:"PARTIAL",fill:0,status:"partial"};
+        var ratio:Number=row===3?(side===0?r.allyRatio:r.enemyRatio):r.roundScores[row-1][side]/(side===0?r.enemyCap:r.allyCap);
+        return {label:String(Math.round(ratio*1000)/10)+"%",fill:ratio,status:"observed"};
+    }
+    // A target shown before a calendar boundary cannot silently become a
+    // different round or different frozen opponent when the user clicks.
+    public static function selectionValid(w:Object,clan:String,selected:Object):Boolean {
+        if(!valid(w)||w.closed||w.pending||w.clan!==clan||!selected||selected.week!==w.week||
+            selected.round!==phase(w.day)||selected.round===0||!integral(selected.index,0,w.enemies.length-1))return false;
+        var target:Object=w.enemies[selected.index];
+        return target.id===selected.id&&target.team.signature===selected.signature&&
+            uses(w,selected.round,w.owner)<w.settings.attacks&&uses(w,selected.round,w.owner,target.id)===0;
+    }
     // Native preview: default box D..S => IDs 900..904; win advances
     // exactly one (S+ 905) and doubles floor(personal*ratio). The default
     // tier is an explicit LOCAL matchup choice, not a true clan rank.
