@@ -1,0 +1,756 @@
+{
+  "schema_version": 1,
+  "scope": "public video facts only, no account information, no native activation or hidden server formulas",
+  "source": "https://youtu.be/zRFDOj42FlQ",
+  "published": "2021-07-23",
+  "duration_seconds": 823.96,
+  "coordinates": "one-based row-major; gate row included where visible/inferred. Map themes and internal native strings not claimed.",
+  "records": [
+    {
+      "round": 7,
+      "tier": 1,
+      "team": 1,
+      "id": "R7-T1-1-2021",
+      "theme_visual": "desert",
+      "map_observation_seconds": 42,
+      "geometry_reference": "R1-T1-1",
+      "grid": {
+        "rows": 5,
+        "columns": 5,
+        "start": 23,
+        "ordinary_block_visual_cells": [
+          8,
+          9,
+          11,
+          12
+        ],
+        "gate_wall_inferred_cells": [
+          21,
+          22,
+          24,
+          25
+        ]
+      },
+      "groups": [
+        {
+          "role": "small wheeled",
+          "cells": [
+            18
+          ],
+          "observed_hud": [
+            {
+              "hp": 78,
+              "energy": 30,
+              "heat": 30,
+              "resistance_e_h_p": null,
+              "seconds": 45
+            }
+          ],
+          "notes": "representative only, no assumption all units at every repeated cell identical"
+        },
+        {
+          "role": "ordinary",
+          "cells": [
+            15
+          ],
+          "observed_hud": [
+            {
+              "hp": 184,
+              "energy": 30,
+              "heat": 24,
+              "resistance_e_h_p": null,
+              "seconds": 50
+            }
+          ],
+          "notes": "representative only, no assumption all units at every repeated cell identical"
+        },
+        {
+          "role": "boss",
+          "cells": [
+            1
+          ],
+          "observed_hud": [
+            {
+              "hp": 215,
+              "energy": 73,
+              "heat": 52,
+              "resistance_e_h_p": [
+                2,
+                3,
+                3
+              ],
+              "seconds": 58
+            }
+          ],
+          "notes": "representative only, no assumption all units at every repeated cell identical"
+        }
+      ],
+      "reward": {
+        "first_clear_preview_gold": 3000,
+        "first_clear_preview_tokens": 2,
+        "preview_seconds": 40,
+        "best_score": 1300,
+        "score_seconds": 64.5,
+        "awarded_gold": 3165,
+        "token_popup": 2,
+        "token_popup_seconds": 65
+      },
+      "notes": "geometry visually corroborated; no exact native tile string"
+    },
+    {
+      "round": 7,
+      "tier": 2,
+      "team": 1,
+      "id": "R7-T2-1-2021",
+      "theme_visual": "forest",
+      "map_observation_seconds": 71,
+      "geometry_reference": "R1-T2-1",
+      "grid": {
+        "rows": 5,
+        "columns": 7,
+        "start": 32,
+        "ordinary_block_visual_cells": [
+          8,
+          9,
+          10,
+          12,
+          13,
+          14
+        ],
+        "gate_wall_inferred_cells": [
+          29,
+          30,
+          31,
+          33,
+          34,
+          35
+        ]
+      },
+      "groups": [
+        {
+          "role": "tank",
+          "cells": [
+            16,
+            20
+          ],
+          "observed_hud": [
+            {
+              "hp": 242,
+              "energy": 108,
+              "heat": 108,
+              "resistance_e_h_p": null,
+              "seconds": 80
+            },
+            {
+              "hp": 242,
+              "energy": 108,
+              "heat": 108,
+              "resistance_e_h_p": null,
+              "seconds": 84
+            }
+          ],
+          "notes": "representative only, no assumption all units at every repeated cell identical"
+        },
+        {
+          "role": "ordinary",
+          "cells": [
+            23,
+            27
+          ],
+          "observed_hud": [
+            {
+              "hp": 437,
+              "energy": 78,
+              "heat": 86,
+              "resistance_e_h_p": null,
+              "seconds": 73
+            },
+            {
+              "hp": 437,
+              "energy": 78,
+              "heat": 86,
+              "resistance_e_h_p": null,
+              "seconds": 89
+            }
+          ],
+          "notes": "representative only, no assumption all units at every repeated cell identical"
+        },
+        {
+          "role": "boss",
+          "cells": [
+            4
+          ],
+          "observed_hud": [
+            {
+              "hp": 512,
+              "energy": 197,
+              "heat": 122,
+              "resistance_e_h_p": [
+                2,
+                3,
+                3
+              ],
+              "seconds": 96
+            }
+          ],
+          "notes": "representative only, no assumption all units at every repeated cell identical"
+        }
+      ],
+      "reward": {
+        "first_clear_preview_gold": 5000,
+        "first_clear_preview_tokens": 2,
+        "preview_seconds": 69,
+        "best_score": 2550,
+        "score_seconds": 106.3,
+        "awarded_gold": 5275,
+        "token_popup": null,
+        "token_popup_seconds": null
+      },
+      "notes": "geometry visually corroborated; no exact native tile string"
+    },
+    {
+      "round": 7,
+      "tier": 3,
+      "team": 1,
+      "id": "R7-T3-1-2021",
+      "theme_visual": "blue futuristic",
+      "map_observation_seconds": 110,
+      "geometry_reference": "R1-T3-1",
+      "grid": {
+        "rows": 6,
+        "columns": 7,
+        "start": 39,
+        "ordinary_block_visual_cells": [
+          9,
+          13,
+          17,
+          19,
+          25
+        ],
+        "gate_wall_inferred_cells": [
+          36,
+          37,
+          38,
+          40,
+          41,
+          42
+        ]
+      },
+      "groups": [
+        {
+          "role": "tank",
+          "cells": [
+            15,
+            21,
+            32
+          ],
+          "observed_hud": [
+            {
+              "hp": 393,
+              "energy": 147,
+              "heat": 147,
+              "resistance_e_h_p": [
+                2,
+                2,
+                3
+              ],
+              "seconds": 111.5
+            }
+          ],
+          "notes": "representative only, no assumption all units at every repeated cell identical"
+        },
+        {
+          "role": "ordinary",
+          "cells": [
+            10,
+            12
+          ],
+          "observed_hud": [
+            {
+              "hp": 825,
+              "energy": 107,
+              "heat": 117,
+              "resistance_e_h_p": [
+                3,
+                3,
+                2
+              ],
+              "seconds": 130
+            },
+            {
+              "hp": 825,
+              "energy": 107,
+              "heat": 117,
+              "resistance_e_h_p": [
+                3,
+                3,
+                2
+              ],
+              "seconds": 144
+            }
+          ],
+          "notes": "representative only, no assumption all units at every repeated cell identical"
+        },
+        {
+          "role": "boss",
+          "cells": [
+            18
+          ],
+          "observed_hud": [
+            {
+              "hp": 641,
+              "energy": 194,
+              "heat": 294,
+              "resistance_e_h_p": [
+                3,
+                2,
+                3
+              ],
+              "seconds": 170
+            }
+          ],
+          "notes": "representative only, no assumption all units at every repeated cell identical"
+        }
+      ],
+      "reward": {
+        "first_clear_preview_gold": 7000,
+        "first_clear_preview_tokens": 4,
+        "preview_seconds": 109,
+        "best_score": 3831,
+        "score_seconds": 190.45,
+        "awarded_gold": 7385,
+        "token_popup": 4,
+        "token_popup_seconds": 190.85
+      },
+      "notes": "geometry visually corroborated; no exact native tile string"
+    },
+    {
+      "round": 7,
+      "tier": 4,
+      "team": 2,
+      "id": "R7-T4-2-2021",
+      "theme_visual": "ice/snow",
+      "map_observation_seconds": 267,
+      "geometry_reference": "R1-T4-1",
+      "grid": {
+        "rows": 5,
+        "columns": 5,
+        "start": 23,
+        "ordinary_block_visual_cells": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          10,
+          11,
+          13,
+          15,
+          16,
+          20,
+          21,
+          22,
+          24,
+          25
+        ],
+        "gate_wall_inferred_cells": []
+      },
+      "groups": [
+        {
+          "role": "tank",
+          "cells": [
+            18
+          ],
+          "observed_hud": [
+            {
+              "hp": 448,
+              "energy": 150,
+              "heat": 150,
+              "resistance_e_h_p": [
+                5,
+                5,
+                7
+              ],
+              "seconds": 197.5
+            }
+          ],
+          "notes": "representative only, no assumption all units at every repeated cell identical"
+        },
+        {
+          "role": "ordinary",
+          "cells": [
+            12,
+            14
+          ],
+          "observed_hud": [
+            {
+              "hp": 853,
+              "energy": 160,
+              "heat": 190,
+              "resistance_e_h_p": [
+                7,
+                7,
+                22
+              ],
+              "seconds": 214
+            },
+            {
+              "hp": 921,
+              "energy": 170,
+              "heat": 170,
+              "resistance_e_h_p": [
+                7,
+                7,
+                22
+              ],
+              "seconds": 228
+            }
+          ],
+          "notes": "representative only, no assumption all units at every repeated cell identical"
+        },
+        {
+          "role": "boss",
+          "cells": [
+            8
+          ],
+          "observed_hud": [
+            {
+              "hp": 1008,
+              "energy": 260,
+              "heat": 180,
+              "resistance_e_h_p": [
+                7,
+                7,
+                5
+              ],
+              "seconds": 268.5
+            },
+            {
+              "hp": 923,
+              "energy": 180,
+              "heat": 170,
+              "resistance_e_h_p": [
+                7,
+                7,
+                5
+              ],
+              "seconds": 286
+            }
+          ],
+          "notes": "representative only, no assumption all units at every repeated cell identical"
+        }
+      ],
+      "reward": {
+        "first_clear_preview_gold": 9000,
+        "first_clear_preview_tokens": 4,
+        "preview_seconds": 195,
+        "best_score": 4986,
+        "score_seconds": 296,
+        "awarded_gold": 9495,
+        "token_popup": 4,
+        "token_popup_seconds": 296.7
+      },
+      "notes": "partial start view combined with later clear frames; terrain hypotheses only"
+    },
+    {
+      "round": 7,
+      "tier": 5,
+      "team": 2,
+      "id": "R7-T5-2-2021",
+      "theme_visual": "lava industrial",
+      "map_observation_seconds": 301,
+      "geometry_reference": "R1-T5-1",
+      "grid": {
+        "rows": 5,
+        "columns": 5,
+        "start": 23,
+        "ordinary_block_visual_cells": [
+          7,
+          9,
+          12,
+          13,
+          14
+        ],
+        "gate_wall_inferred_cells": [
+          21,
+          22,
+          24,
+          25
+        ]
+      },
+      "groups": [
+        {
+          "role": "tank",
+          "cells": [
+            18
+          ],
+          "observed_hud": [
+            {
+              "hp": 884,
+              "energy": 304,
+              "heat": 304,
+              "resistance_e_h_p": [
+                5,
+                5,
+                7
+              ],
+              "seconds": 304
+            }
+          ],
+          "notes": "representative only, no assumption all units at every repeated cell identical"
+        },
+        {
+          "role": "ordinary",
+          "cells": [
+            6,
+            10
+          ],
+          "observed_hud": [
+            {
+              "hp": 1740,
+              "energy": 362,
+              "heat": 342,
+              "resistance_e_h_p": [
+                7,
+                7,
+                26
+              ],
+              "seconds": 340
+            },
+            {
+              "hp": 1804,
+              "energy": 362,
+              "heat": 322,
+              "resistance_e_h_p": [
+                7,
+                7,
+                26
+              ],
+              "seconds": 365
+            }
+          ],
+          "notes": "representative only, no assumption all units at every repeated cell identical"
+        },
+        {
+          "role": "boss",
+          "cells": [
+            8
+          ],
+          "observed_hud": [
+            {
+              "hp": 1504,
+              "energy": 478,
+              "heat": 402,
+              "resistance_e_h_p": [
+                5,
+                7,
+                7
+              ],
+              "seconds": 430
+            },
+            {
+              "hp": 1998,
+              "energy": 242,
+              "heat": 516,
+              "resistance_e_h_p": [
+                5,
+                8,
+                5
+              ],
+              "seconds": 454
+            }
+          ],
+          "notes": "representative only, no assumption all units at every repeated cell identical"
+        }
+      ],
+      "reward": {
+        "first_clear_preview_gold": 10000,
+        "first_clear_preview_tokens": 6,
+        "preview_seconds": 298,
+        "best_score": 5852,
+        "score_seconds": 479,
+        "awarded_gold": 10550,
+        "token_popup": 6,
+        "token_popup_seconds": 480
+      },
+      "notes": "geometry visually corroborated; no exact native tile string"
+    },
+    {
+      "round": 7,
+      "tier": 6,
+      "team": 3,
+      "id": "R7-T6-3-2021",
+      "theme_visual": "purple ruined wasteland",
+      "map_observation_seconds": 485,
+      "geometry_reference": "R1-T6-1",
+      "grid": {
+        "rows": 6,
+        "columns": 5,
+        "start": 28,
+        "ordinary_block_visual_cells": [
+          1,
+          5,
+          6,
+          8,
+          10,
+          11,
+          13,
+          15,
+          18
+        ],
+        "gate_wall_inferred_cells": [
+          26,
+          27,
+          29,
+          30
+        ]
+      },
+      "groups": [
+        {
+          "role": "tank",
+          "cells": [
+            23
+          ],
+          "observed_hud": [
+            {
+              "hp": 1192,
+              "energy": 394,
+              "heat": 394,
+              "resistance_e_h_p": [
+                10,
+                10,
+                14
+              ],
+              "seconds": 486
+            }
+          ],
+          "notes": "representative only, no assumption all units at every repeated cell identical"
+        },
+        {
+          "role": "ordinary",
+          "cells": [
+            12,
+            14
+          ],
+          "observed_hud": [
+            {
+              "hp": 2440,
+              "energy": 444,
+              "heat": 444,
+              "resistance_e_h_p": [
+                14,
+                14,
+                42
+              ],
+              "seconds": 533
+            },
+            {
+              "hp": 2440,
+              "energy": 470,
+              "heat": 418,
+              "resistance_e_h_p": [
+                14,
+                14,
+                42
+              ],
+              "seconds": 564
+            },
+            {
+              "hp": 2332,
+              "energy": 444,
+              "heat": 470,
+              "resistance_e_h_p": [
+                14,
+                14,
+                42
+              ],
+              "seconds": 592
+            }
+          ],
+          "notes": "representative only, no assumption all units at every repeated cell identical"
+        },
+        {
+          "role": "boss",
+          "cells": [
+            3
+          ],
+          "observed_hud": [
+            {
+              "hp": 2218,
+              "energy": 418,
+              "heat": 542,
+              "resistance_e_h_p": [
+                34,
+                30,
+                34
+              ],
+              "seconds": 706
+            },
+            {
+              "hp": 1822,
+              "energy": 1046,
+              "heat": 470,
+              "resistance_e_h_p": [
+                10,
+                14,
+                14
+              ],
+              "seconds": 734
+            },
+            {
+              "hp": 3046,
+              "energy": 514,
+              "heat": 668,
+              "resistance_e_h_p": [
+                22,
+                16,
+                62
+              ],
+              "seconds": 775
+            }
+          ],
+          "notes": "representative only, no assumption all units at every repeated cell identical"
+        }
+      ],
+      "reward": {
+        "first_clear_preview_gold": null,
+        "first_clear_preview_tokens": null,
+        "preview_seconds": 483.5,
+        "best_score": 5867,
+        "score_seconds": 805,
+        "awarded_gold": 12660,
+        "token_popup": 8,
+        "token_popup_seconds": 806
+      },
+      "notes": "geometry visually corroborated; no exact native tile string"
+    }
+  ],
+  "leaderboard_totals": [
+    {
+      "seconds": 66,
+      "tier": 1,
+      "score": 1300
+    },
+    {
+      "seconds": 108,
+      "tier": 2,
+      "score": 3850
+    },
+    {
+      "seconds": 192,
+      "tier": 3,
+      "score": 7731
+    },
+    {
+      "seconds": 482,
+      "tier": 5,
+      "score": 18575
+    }
+  ],
+  "notes": [
+    "T2 best 2550, T3 best 3831; leaderboard after T3 is 50 higher than shown consecutive sum, likely montage/replay, not proven.",
+    "Later T5 total differs by 6 from T3 leaderboard plus T4 and T5 shown. Do not derive exact score formula from edited totals.",
+    "All 6 clear-gold values exactly +5.5% of base previews; not evidence of universal bonus. T6 base preview independently observed 2023/2024."
+  ]
+}
