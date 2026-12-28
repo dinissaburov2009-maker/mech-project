@@ -96,4 +96,8 @@ st=mock(st.disk);storeAPI=storage();s=storeAPI.current(st);ok(storeAPI.commit(st
 s=storeAPI.current(st);eq(s.clockDay,3);untouched();
 let malformed=copy(st.disk);malformed[cycle.KEY].current.pending={scope:"arena"};let m=mock(malformed);
 bad(()=>storeAPI.current(m));eq(m.calls,0);eq(storeAPI.initialize(m,initial),false);
+// Cold AMF can reorder two copies of the same captured configuration.
+let reordered=copy(s);reordered.current.settings=Object.fromEntries(Object.entries(reordered.current.settings).reverse());
+ok(cycle.valid(reordered));
+ok(cycle.matchesBase(reordered,cycle.observe(reordered,day(24))));
 console.log("PASS",n,"cycle and one-root store checks: no same-week rejoin, prep defense update, stale proposal, cold resume, missed weeks, confirmed abandonment, active campaign isolation and uncertain-flush quarantine. No actual AIR or wallet reward.");

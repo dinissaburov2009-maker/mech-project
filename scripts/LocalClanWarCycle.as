@@ -29,7 +29,7 @@ public class LocalClanWarCycle {
             !LocalClanWarModel.validSettings(s.settings)||!s.hasOwnProperty("current")||!s.hasOwnProperty("lastWar"))return false;
         if(s.lastWar!==null&&!validLast(s.lastWar,s.lastRegistered))return false;
         if(s.current===null)return s.lastRegistered===-1&&s.lastWar===null;
-        return LocalClanWarModel.valid(s.current)&&same(s.current.settings,s.settings)&&s.current.owner===s.owner&&
+        return LocalClanWarModel.valid(s.current)&&LocalClanWarModel.validSettings(s.current.settings)&&s.current.owner===s.owner&&
             s.current.week===s.lastRegistered&&s.current.clockWeek===s.clockWeek&&s.current.clockDay===s.clockDay;
     }
     // Local documented epoch, not an asserted original server reset. Native
