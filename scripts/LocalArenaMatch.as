@@ -11,6 +11,7 @@ import flash.text.TextFormat;
 import flash.utils.getDefinitionByName;
 import flash.utils.setTimeout;
 import flash.utils.clearTimeout;
+import flash.utils.getTimer;
 
 // A local bot session uses the original offline battle engine. Its ranks and
 // history are local only; it never alters the player's campaign or online stats.
@@ -33,6 +34,7 @@ public class LocalArenaMatch {
     private static var pickTrace:Array=[];
     private static var pickTraceStart:Number=0;
     private static var pickLastTick:Number=-1;
+    private static var pickNativeTicks:int=0,pickClockStart:int=0,pickNativeTickAt:int=0;
     private static function pickerPoint(event:String):void {
         if(teamCount<2||!id)return;
         if(!pickTraceStart)pickTraceStart=new Date().time;
@@ -42,7 +44,7 @@ public class LocalArenaMatch {
     public static function traceNativePicker(vs:Object,step:int,a:*,b:*):void {
         if(vs!==searchVS||(phase!="pick"&&phase!="battle"))return;
         try {
-            if(step==4){pickLastTick=int(new Date().time-pickTraceStart);return;}
+            if(step==4){pickLastTick=int(new Date().time-pickTraceStart);if(phase=="pick"){pickNativeTicks++;pickNativeTickAt=getTimer();}return;}
             if(step==1)pickerPoint("build:"+(a is Array?(a as Array).join("/"):"?"));
             else if(step==2)pickerPoint("move:"+a+"/"+b);
             else if(step==3)pickerPoint("readyNative");
@@ -722,6 +724,18 @@ public class LocalArenaMatch {
         LocalArenaTactics.reset();
         phase="";id=0;parts=null;teamParts=null;ownPickSlots=null;enemyPickSlots=null;teamCount=1;transitionPractice=false;pendingBattleStart=null;pending=null;prepared=false;saved=null;ranked=true;raidPractice=false;ghostNick=null;closing=false;
     }
+    // Native 30-tick countdown is what the player sees. Under slow AIR
+    // rendering it can lag behind a wall-clock timeout. Do not silently
+    // cancel while the original clock is still moving; still bound stalled
+    // or broken screens and allow the native Ready animation to finish.
+    private static function watchPickClock(matchID:uint):void {
+        if(id!=matchID||phase!="pick")return;
+        var now:int=getTimer(),elapsed:Number=Number(now)-pickClockStart,since:Number=Number(now)-pickNativeTickAt;
+        if(elapsed>=0&&elapsed<90000&&since>=0&&((pickNativeTicks<30&&since<5000)||(pickNativeTicks>=30&&since<750))){
+            timer=setTimeout(function():void{watchPickClock(matchID);},1000);return;
+        }
+        pickerPoint("pickTimeout");cancelSearch();
+    }
     private static function start():void {
         detachSearchInput();
         timer=0;clearTimeout(openWatchdog);openWatchdog=0;
@@ -778,10 +792,8 @@ public class LocalArenaMatch {
                         previews.push(itemStructure(teamParts[slot-1]));
                     }
                     if(previews.length==2)previews.push(null);
-                    timer=setTimeout(function():void{
-                        if(id==matchID&&phase=="pick")pickerPoint("pickTimeout");
-                        if(id==matchID&&phase=="pick")cancelSearch();
-                    },30000);
+                    pickNativeTicks=0;pickClockStart=getTimer();pickNativeTickAt=pickClockStart;
+                    timer=setTimeout(function():void{watchPickClock(matchID);},30000);
                     pickerPoint("pickAttach");attachSearchInput(searchVS,true);
                     pickerPoint("pickFlow");sm.screenVS.startPickMechFlow(previews);pickerPoint("pickFlowDone");
                 }else sm.screenVS.battleStarted(dm.playersData[dm.LOCAL_OPPONENT_ID].mechStructures[1]);

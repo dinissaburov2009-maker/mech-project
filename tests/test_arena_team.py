@@ -35,7 +35,8 @@ assert 'selected!=null&&selected.length==teamCount' in match
 assert 'chosenMechIDs=slots.slice()' in match and 'chosenMechIDs=botSlots' in match
 assert 'if(teamCount>1)pendingBattleStart=startBattle;' in match
 assert 'searchVS.addStartPVEBattleFunction(pendingBattleStart)' in match
-assert 'if(id==matchID&&phase=="pick")cancelSearch();' in match and '},30000);' in match
+assert 'if(id!=matchID||phase!="pick")return;' in match and 'watchPickClock(matchID);},30000);' in match
+assert 'pickNativeTicks<30&&since<5000' in match and 'elapsed<90000' in match
 assert 'searchVS.btnReady.dispatchEvent(new Event("HIT"))' in match and 'attachSearchInput(searchVS,true)' in match
 assert 'if(phase!="pick")return true;' in match
 assert 'if(teamCount>1)dm.battleMechsPerPlayer=1;' in match
