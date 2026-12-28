@@ -354,6 +354,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalTitanTicketBridge.as").write_text(Path("scripts/LocalTitanTicketBridge.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignLoot.as").write_text(Path("scripts/LocalCampaignLoot.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalLevelRewards.as").write_text(Path("scripts/LocalLevelRewards.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalTutorialStarter.as").write_text(Path("scripts/LocalTutorialStarter.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignRevive.as").write_text(Path("scripts/LocalCampaignRevive.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalGoldShop.as").write_text(Path("scripts/LocalGoldShop.as").read_text(encoding="utf-8"),encoding="utf-8")
     inventory_rules=json.loads(Path("data/local_inventory_expansion.json").read_text(encoding="utf-8"))
@@ -420,7 +421,7 @@ src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { Offlin
         if (op==119) { LocalInventoryExpansion.buy(menu); return; }
         if (op==120) { LocalInventoryExpansion.direct(menu); return; }
         if (op==121) { LocalInventoryExpansion.levelUp(menu,null); return; }
-        if (op==124) { LocalBase.captureTutorial(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance()); return; }
+        if (op==124) { var tutorialData:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(); LocalBase.captureTutorial(tutorialData); LocalTutorialStarter.grantAtCompletion(tutorialData); return; }
         if (op==74) { LocalCampaignTeam.save(menu); LocalInventoryExpansion.remember(menu); LocalTitanTicketBridge.beforeNativeSave(menu); return; }
         if (op==75) { LocalCampaignTeam.restore(menu); LocalMechShop.restore(menu); LocalInventoryExpansion.restore(menu); LocalLevelRewards.restore(menu); return; }
         if (op==76) { LocalCampaignTeam.completeOpponent(menu); return; }

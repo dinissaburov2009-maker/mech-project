@@ -99,6 +99,7 @@ echo "== tests/test_weight_overload.py"
 python3 tests/test_weight_overload.py out/patched.swf
 python3 tests/test_guest_mech_capacity.py out/patched.swf
 python3 tests/test_tutorial_factory_persistence.py out/patched.swf
+python3 tests/test_tutorial_starter_tokens.py out/patched.swf
 python3 tests/test_low_level_champion.py out/patched.swf
 python3 tests/test_arena_5000_catalog.py
 echo "== tests/test_boss_catalog.py"
