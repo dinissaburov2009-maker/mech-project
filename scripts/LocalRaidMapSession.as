@@ -10,13 +10,14 @@ public class LocalRaidMapSession {
         "mission_upgrades","mission_loot","mission_gold","mission_xp","mission_difficulty","mission_colorID",
         "mission_startPositions","mission_computerItems","mission_mode","mission_damagedEnemies","missionCurrentMechID","currentStoryID",
         "battlesVSComputer","winsVSComputer","campaignWins","campaignLosesStreak","winningStreakVSComputer","losingStreakVSComputer",
-        "missionsCompleted","lastBattleResult","lastXPGained","gold","tokens","XP","level","lastLevel","totalGoldGained","totalXPGained","battleCredits",
+        "missionsCompleted","lastBattleResult","lastXPGained","gold","tokens","tokens_bonus","XP","level","lastLevel","totalGoldGained","totalXPGained","battleCredits",
         "levelByItems","levelByItems_noLimitation","abortCurrentMission","wonLastBattleVSComputer"];
     private static const RAID:Array=["day","currentLevel","attemptedLevel","currentLevelHighestScore","missionStatus","themeID","layout","mechsPerPlayer","lastRaidReward"];
     private static var owner:Object, plan:Object, ticket:Object, baseline:Object;
     private static var settled:Boolean=false;
     private static const VISUAL_SCOPE:String="public-visual-practice";
     private static var pendingReport:Object;
+    private static var weeklyRotation:Object;
     public static var checkpointError:Function;
     private static function need(ok:Boolean,msg:String):void {if(!ok)throw Error(msg);}
     private static function integer(v:*,lo:int,hi:int):Boolean {return typeof v=="number"&&isFinite(v)&&Math.floor(v)==v&&v>=lo&&v<=hi;}
@@ -28,7 +29,7 @@ public class LocalRaidMapSession {
         return rawIdle(dm)&&dm.myProfile.missionID==0&&!dm.myProfile.mission_layout&&!dm.raidData.isRaidInProgress();
     }
     private static function matches(a:Object,b:Object):Boolean {
-        return a&&b&&a.id===b.id&&a.week===b.week&&a.day===b.day&&a.tier===b.tier&&a.mapKey===b.mapKey&&a.missionID===b.missionID&&a.scope===b.scope;
+        return a&&b&&a.id===b.id&&a.week===b.week&&a.day===b.day&&a.tier===b.tier&&a.mapKey===b.mapKey&&a.missionID===b.missionID&&a.scope===b.scope&&a.rotationId===b.rotationId;
     }
     private static function record(dm:Object):Object {
         var r:Object=dm.guestSharedObject.data[KEY];
@@ -202,7 +203,7 @@ public class LocalRaidMapSession {
             if(plan&&plan.captureEquivalent===false)owner.computerDifficultyMultiplier=baseline.multiplier;
             for each(k in RAID)owner.raidData[k]=baseline.raid[k];
         }
-        owner=null;plan=null;ticket=null;baseline=null;settled=false;checkpointError=null;pendingReport=null;
+        owner=null;plan=null;ticket=null;baseline=null;settled=false;checkpointError=null;pendingReport=null;weeklyRotation=null;
     }
     private static function bind(dm:Object,pn:Object,t:Object,m:Object,extra:Object=null):void {
         baseline=preserve(dm);owner=dm;plan=pn;ticket=t;
@@ -214,6 +215,84 @@ public class LocalRaidMapSession {
         p.mission_startingPosition=pn.start;p.missionCurrentMechID=extra?extra.activeMech:1;
         p.mission_colorID=m.colorID;p.mission_damagedEnemies=extra?extra.damaged:[];
         p.mission_startPositions=extra?extra.startPositions:[];p.mission_computerItems={};
+    }
+    private static function weeklyActive():Boolean {
+        return ticket&&ticket.scope==="weekly-local"&&weeklyRotation&&ticket.rotationId===weeklyRotation.id;
+    }
+    private static function blockPractice(dm:Object):void {
+        if(dm.guestSharedObject.data.hasOwnProperty("mechLocalRaidWeeklyV1"))
+            need(!LocalRaidWeeklyNativeStore.practiceBlockedByWeekly(dm),"Resume or discard saved weekly Raid first");
+    }
+    // Read-only plan/typed checkpoint validation for the disabled weekly UI.
+    // The local day can differ from tier after a missed day; never reinterpret
+    // old practice tickets or use the visible tile as a weekly reservation.
+    public static function weeklyStatus(dm:Object,statsCtor:Class,missionCtor:Class):Object {
+        need(LocalRaidWeeklyNativeStore.ENABLED&&selectorIdle(dm),"Weekly Raid unavailable; finish current activity");
+        var now:Number=new Date().time,base:Object=LocalRaidWeeklyNativeStore.read(dm,now);
+        var s:Object=base.session,p:Object=s.weekly.progress,pn:Object=base.plans[p.tier],pending:Boolean=s.checkpoint!==null,changed:Boolean=false;
+        if(pending){
+            var restored:Object=LocalRaidWeeklyCoordinator.resume(s,base.rotation,LocalRaidResumeDraft.equipment(dm,pn.team));
+            need(restored&&restored.ticket&&restored.ticket.tier===p.tier&&restored.ticket.mapKey===pn.key,"Foreign weekly Raid checkpoint");
+            if(restored.incompatible){
+                changed=LocalRaidResumeDraft.incompatible(dm,pn,restored.ticket,s.checkpoint,statsCtor,missionCtor);
+                need(changed,"Invalid weekly Raid equipment checkpoint; preserve it");
+            }else LocalRaidResumeDraft.restore(dm,pn,restored.ticket,s.checkpoint,statsCtor,missionCtor);
+        }
+        // Only after native typed validation may the pending clock advance.
+        base=LocalRaidWeeklyNativeStore.observe(dm,now);s=base.session;p=s.weekly.progress;pn=base.plans[p.tier];
+        return {week:p.week,day:p.day,tier:p.tier,best:p.best.concat(),wonDay:p.wonDay.concat(),total:LocalRaidProgress.total(p),
+            pending:pending,incompatible:changed,canStart:LocalRaidProgress.canStart(p),plan:pn,
+            revision:s.revision,ticket:pending?JSON.parse(JSON.stringify(s.checkpoint.ticket)):null,
+            last:s.weekly.last?JSON.parse(JSON.stringify(s.weekly.last)):null};
+    }
+    // Actual typed native weekly reservation: stage ticket in memory, bind
+    // map, snapshot exact starter HP/equipment/evidence; one commit of the
+    // coordinator session + settlement, no practice key or native raw save.
+    public static function beginWeekly(dm:Object,statsCtor:Class,missionCtor:Class):Object {
+        need(LocalRaidWeeklyNativeStore.ENABLED&&selectorIdle(dm),"Weekly Raid unavailable; finish current activity");
+        var now:Number=new Date().time,base:Object=LocalRaidWeeklyNativeStore.read(dm,now);
+        var a:Object=LocalRaidWeeklyCoordinator.prepareReserve(base.session,base.settlement,base.rotation,now);
+        need(a&&a.ticket,"No local weekly Raid attempt available");
+        var t:Object=a.ticket,pn:Object=base.plans[t.tier],m:Object=LocalRaidNativeDraft.mission(dm,pn,t.missionID,int(pn.tier/2),statsCtor,missionCtor);
+        try{
+            bind(dm,pn,t,m);weeklyRotation=base.rotation;
+            var snap:Object=LocalRaidResumeDraft.snapshot(dm,pn,t);
+            snap.evidence=freshEvidence(pn,t,snap,false);
+            var tx:Object=LocalRaidWeeklyCoordinator.reserve(base.session,base.settlement,base.rotation,new Date().time,snap);
+            need(tx&&matches(tx.ticket,t),"Local weekly Raid day changed; reopen menu");
+            LocalRaidWeeklyNativeStore.commit(dm,base,tx,baseline.profile);
+            return JSON.parse(JSON.stringify(t));
+        }catch(e:Error){unbind();throw e;}
+        return null;
+    }
+    public static function resumeWeekly(dm:Object,statsCtor:Class,missionCtor:Class):Boolean {
+        need(LocalRaidWeeklyNativeStore.ENABLED&&selectorIdle(dm),"Weekly Raid unavailable; finish current activity");
+        var now:Number=new Date().time,base:Object=LocalRaidWeeklyNativeStore.read(dm,now),s:Object=base.session;
+        if(!s.checkpoint)return false;
+        var pn:Object=base.plans[s.checkpoint.ticket.tier],a:Object=LocalRaidWeeklyCoordinator.resume(s,base.rotation,LocalRaidResumeDraft.equipment(dm,pn.team));
+        need(a&&!a.incompatible,"Weekly Raid equipment changed; confirm discard before starting again");
+        var restored:Object=LocalRaidResumeDraft.restore(dm,pn,a.ticket,a.checkpoint,statsCtor,missionCtor);
+        // Do not write a clock observation before full typed validation.
+        base=LocalRaidWeeklyNativeStore.observe(dm,now);
+        need(base.session.checkpoint&&matches(base.session.checkpoint.ticket,a.ticket),"Weekly Raid checkpoint changed");
+        try{bind(dm,pn,a.ticket,restored.mission,restored);weeklyRotation=base.rotation;return true;}
+        catch(e:Error){unbind();throw e;}
+        return false;
+    }
+    // Only the exact revision/ticket plus independently validated typed
+    // incompatible checkpoint may be explicitly abandoned; no reward.
+    public static function discardWeeklyIncompatible(dm:Object,expected:Object,statsCtor:Class,missionCtor:Class):Boolean {
+        need(LocalRaidWeeklyNativeStore.ENABLED&&selectorIdle(dm),"Weekly Raid unavailable; finish current activity");
+        if(!expected||!expected.ticket||expected.incompatible!==true)return false;
+        var now:Number=new Date().time,base:Object=LocalRaidWeeklyNativeStore.read(dm,now),s:Object=base.session;
+        if(!s.checkpoint||s.revision!==expected.revision||!matches(s.checkpoint.ticket,expected.ticket))return false;
+        var pn:Object=base.plans[s.checkpoint.ticket.tier];
+        var equipment:String=LocalRaidResumeDraft.equipment(dm,pn.team);
+        if(!LocalRaidResumeDraft.incompatible(dm,pn,s.checkpoint.ticket,s.checkpoint,statsCtor,missionCtor))return false;
+        var tx:Object=LocalRaidWeeklyCoordinator.discardIncompatible(s,base.settlement,LocalRaidWeeklyNativeStore.wallet(dm),
+            base.rotation,now,expected.ticket,expected.revision,equipment,true,true);
+        if(!tx)return false;
+        LocalRaidWeeklyNativeStore.commit(dm,base,tx);return true;
     }
     // Called only at the explicit captured-map practice entry, after screen,
     // guest and local-Arena guards. No active calendar week is fabricated.
@@ -230,6 +309,7 @@ public class LocalRaidMapSession {
     }
     private static function beginPlan(dm:Object,pn:Object,day:int,visual:Boolean,statsCtor:Class,missionCtor:Class):Object {
         need(!owner&&idle(dm),"Finish the current mission first");
+        blockPractice(dm);
         var r:Object=record(dm);
         need(r.pending===null&&r.sequence<LIMIT&&integer(day,0,5),"Resume saved Raid practice first");
         var id:int=r.sequence+1,t:Object={id:id,week:0,day:day,tier:pn.tier,mapKey:pn.key,missionID:LIMIT+id};
@@ -256,6 +336,7 @@ public class LocalRaidMapSession {
     }
     private static function resumePlan(dm:Object,pn:Object,day:int,visual:Boolean,statsCtor:Class,missionCtor:Class):Boolean {
         need(!owner&&idle(dm),"Finish the current mission first");
+        blockPractice(dm);
         var r:Object=record(dm);
         if(r.pending===null)return false;
         var t:Object=r.pending.ticket;
@@ -344,12 +425,17 @@ public class LocalRaidMapSession {
             for(var i:int=0;i<ended.length;i++)if(ended[i].hp!=live[i].hp||ended[i].bullets!=live[i].bullets||ended[i].rockets!=live[i].rockets)return true;
         }
         try {
-            var r:Object=record(dm);
-            need(r.pending&&matches(r.pending.ticket,ticket),"Foreign Raid checkpoint");
+            var weekly:Boolean=weeklyActive(),base:Object=weekly?LocalRaidWeeklyNativeStore.read(dm,new Date().time):null;
+            var r:Object=weekly?null:record(dm),old:Object=weekly?base.session.checkpoint:r.pending;
+            need(old&&matches(old.ticket,ticket),"Foreign Raid checkpoint");
             var s:Object=LocalRaidResumeDraft.snapshot(dm,plan,ticket);
-            s.evidence=observed(plan,ticket,r.pending,s,"stable");
-            var linked:Boolean=linkReport(s.evidence,r.pending,s,battleSave&&returned);
-            commit(dm,{version:1,sequence:r.sequence,pending:s,last:r.last});
+            s.evidence=observed(plan,ticket,old,s,"stable");
+            var linked:Boolean=linkReport(s.evidence,old,s,battleSave&&returned);
+            if(weekly){
+                var tx:Object=LocalRaidWeeklyCoordinator.checkpoint(base.session,base.settlement,base.rotation,new Date().time,s);
+                need(tx!==null,"Invalid local weekly Raid checkpoint");
+                LocalRaidWeeklyNativeStore.commit(dm,base,tx,baseline.profile);
+            }else commit(dm,{version:1,sequence:r.sequence,pending:s,last:r.last});
             if(linked)pendingReport=null;
         }catch(e:Error){
             trace("Raid stable map checkpoint held: "+e.message);
@@ -366,12 +452,14 @@ public class LocalRaidMapSession {
         var position:int=(dm.mission_battleRow-1)*plan.columns+dm.mission_battleColumn;
         var draft:Object=LocalRaidNativeDraft.inventoryForActiveEncounter(dm,plan,ticket,position,dm.battleSubType);
         if(plan.captureEquivalent===false){
-            need(ticket.scope===VISUAL_SCOPE,"Foreign visual practice ticket");
+            need(weeklyActive()||ticket.scope===VISUAL_SCOPE,"Foreign visual Raid ticket");
             var review:Object=OfflineRaidVisualCandidates.review(dm,ticket.mapKey);
             need(review.plan.key===plan.key&&review.plan.nativeShapeKey===plan.nativeShapeKey&&(review.multiplier===1.5||review.multiplier===2)&&
-                ticket.day===plan.tier&&draft.multiplier===1,"Untrusted visual practice multiplier");
+                (weeklyActive()?weeklyRotation.maps[plan.tier].multiplier===review.multiplier:ticket.day===plan.tier)&&draft.multiplier===1,
+                "Untrusted visual Raid multiplier");
             draft.multiplier=review.multiplier;
-        }else need(!ticket.hasOwnProperty("scope")&&draft.multiplier===1,"Invalid captured practice multiplier");
+        }else need((weeklyActive()?weeklyRotation.maps[plan.tier].multiplier===1:!ticket.hasOwnProperty("scope"))&&draft.multiplier===1,
+            "Invalid captured Raid multiplier");
         dm["playerData"+id+"Inventory"]=draft.inventory;dm["player"+id+"playerItemIDCounter"]=draft.nextID;
         dm.computerDifficultyMultiplier=draft.multiplier;
         return true;
@@ -395,14 +483,24 @@ public class LocalRaidMapSession {
     public static function settle(dm:Object,outcome:String,nativeTotal:int=0,nativeRemaining:int=0):Boolean {
         if(!owns(dm)||settled||!rawIdle(dm)||["win","abort","loss"].indexOf(outcome)<0)return false;
         if(outcome==="win"&&!LocalRaidMapPlan.proof(plan,ticket,dm.myProfile,nativeTotal,nativeRemaining))return false;
-        var r:Object=record(dm);
-        if(!r.pending||!matches(r.pending.ticket,ticket))return false;
+        var weekly:Boolean=weeklyActive(),base:Object=weekly?LocalRaidWeeklyNativeStore.read(dm,new Date().time):null;
+        var r:Object=weekly?null:record(dm),old:Object=weekly?base.session.checkpoint:r.pending;
+        if(!old||!matches(old.ticket,ticket))return false;
         // Only native map stats present at terminal, never estimated damage.
         // The native win proof above is independent of evidence completeness.
         var observedState:Object={stats:dm.myProfile.mission_mechStats,progress:dm.myProfile.mission_progress};
-        var evidence:Object=observed(plan,ticket,r.pending,observedState,"terminal");
-        var linked:Boolean=linkReport(evidence,r.pending,observedState,outcome!=="win");
-        commit(dm,{version:1,sequence:r.sequence,pending:null,last:{id:ticket.id,mapKey:plan.key,outcome:outcome,evidence:evidence}});
+        var evidence:Object=observed(plan,ticket,old,observedState,"terminal");
+        var linked:Boolean=linkReport(evidence,old,observedState,outcome!=="win");
+        if(weekly){
+            var terminal:Object=JSON.parse(JSON.stringify(ticket));terminal.outcome=outcome;terminal.evidence=evidence;
+            var tx:Object=LocalRaidWeeklyCoordinator.finish(base.session,base.settlement,LocalRaidWeeklyNativeStore.wallet(dm),
+                base.rotation,new Date().time,terminal,dm.myProfile,nativeTotal,nativeRemaining);
+            need(tx!==null,"Unproved weekly Raid terminal");
+            // Shared wallet commit updates baseline.profile after synchronous
+            // persistence. Native map result remains zero-grant; never
+            // unbind a successful weekly terminal to its older wallet.
+            LocalRaidWeeklyNativeStore.commit(dm,base,tx,baseline.profile);
+        }else commit(dm,{version:1,sequence:r.sequence,pending:null,last:{id:ticket.id,mapKey:plan.key,outcome:outcome,evidence:evidence}});
         if(linked)pendingReport=null;
         settled=true;return true;
     }
@@ -415,8 +513,14 @@ public class LocalRaidMapSession {
     // this keeps original raid branch, sound and map/battle cleanup intact.
     public static function releaseAfterNativeClear(dm:Object):Boolean {
         if(owner!==dm||!settled||!rawIdle(dm)||dm.myProfile.missionID!=0||dm.myProfile.mission_layout)return false;
-        var r:Object=record(dm);
-        need(r.pending===null&&r.last&&r.last.id===ticket.id&&r.last.mapKey===ticket.mapKey,"Incomplete Raid terminal record");
+        if(weeklyActive()){
+            var base:Object=LocalRaidWeeklyNativeStore.read(dm,new Date().time),s:Object=base.session;
+            need(s.checkpoint===null&&s.weekly.last&&s.weekly.last.id===ticket.id&&s.weekly.last.mapKey===ticket.mapKey&&
+                s.weekly.last.week===ticket.week&&s.weekly.last.tier===ticket.tier,"Incomplete weekly Raid terminal record");
+        }else {
+            var r:Object=record(dm);
+            need(r.pending===null&&r.last&&r.last.id===ticket.id&&r.last.mapKey===ticket.mapKey,"Incomplete Raid terminal record");
+        }
         unbind();return true;
     }
     // Tests and non-UI rollback can use immediate zero-reward finish.

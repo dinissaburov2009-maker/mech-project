@@ -15,6 +15,7 @@ public class LocalRaidPanel {
     private static const PKG:String="net.battleMechsMulti.managers.";
     private static const MAP:String="net.battleMechsMulti.screens.missionBaseMap.";
     private static var prepared:Object;
+    private static var weekly:Object;
     private static var selected:int=MAP_PILOT&&MAP_PILOT_TIER4?4:1;
     private static var pending:int=0;
     private static var problem:String="";
@@ -65,10 +66,23 @@ public class LocalRaidPanel {
     }
     public static function prepare():void {
         var dm:Object=data();
-        prepared=null;pending=0;problem="";
+        prepared=null;weekly=null;pending=0;problem="";
         try {
             LocalRaidMapSession.releaseAfterNativeClear(dm);
             if(!LocalRaidMapSession.selectorIdle(dm))throw Error("Finish the current mission first");
+            if(LocalRaidWeeklyNativeStore.ENABLED){
+                var S:Class=getDefinitionByName("net.battleMechsMulti.screens.missionBaseMap.BMMissionMechStats") as Class;
+                var M:Class=getDefinitionByName("net.battleMechsMulti.screens.missionBaseMap.BMMissionServerToClientStats") as Class;
+                weekly=LocalRaidMapSession.weeklyStatus(dm,S,M);selected=weekly.tier+1;pending=weekly.pending?selected:0;
+                var rd:Object=dm.raidData;
+                if(weekly.canStart||weekly.pending){
+                    var weeklyKey:String=visualKey(selected);
+                    if(weeklyKey)prepareVisual(dm,weeklyKey);else preparePilot(dm);
+                }else{rd.previewEnemiesCount=[];rd.previewMechStructures=[];}
+                rd.day=weekly.day+1;rd.currentLevel=weekly.tier;rd.currentLevelHighestScore=weekly.best[weekly.tier];
+                rd.missionStatus=weekly.best[weekly.tier]>0?"v":"x";rd.lastRaidReward=null;
+                return;
+            }
             pending=readPending(dm);
             if(pending)selected=pending;
             var key:String=visualKey(selected);
@@ -136,6 +150,18 @@ public class LocalRaidPanel {
         screen.mcTimer.visible=false;
         screen.txtRewards.text="No raid score or rewards";
         for(var i:int=1;i<=4;i++)screen["mcReward"+i].visible=false;
+        if(LocalRaidWeeklyNativeStore.ENABLED){
+            screen.txtPlayerCurrentDay.text="LOCAL WEEKLY RAID";
+            screen.btnBattle.text=prepared?(pending?"Resume Raid":weekly.best[weekly.tier]>0?"Improve Score":"Raid Battle"):"Unavailable";
+            screen.txtScore.text=weekly?"Tier "+(weekly.tier+1)+" • Best "+weekly.best[weekly.tier]+" • Total "+weekly.total:"Saved/current activity unavailable";
+            screen.txtTimeLeftTitle.text=weekly?(weekly.day<6?"Local day "+(weekly.day+1)+"/6":"Local settlement day"):"Local cycle unavailable";
+            screen.txtRewards.text=weekly&&prepared&&weekly.best[weekly.tier]===0?"First clear: local base rewards":"No new first-clear reward";
+            for(i=1;i<=6;i++){
+                var localDay:Object=screen["mcDay"+i];
+                localDay.initialize(i,weekly&&i===weekly.day+1?"current":"notCurrent",weekly&&weekly.wonDay.indexOf(i-1)>=0?"completed":weekly&&i===weekly.day+1&&prepared?"current":"locked");
+            }
+            return;
+        }
         // The native tier strip must never present fictitious completed days.
         for(i=1;i<=6;i++){
             var day:Object=screen["mcDay"+i];
@@ -180,8 +206,8 @@ public class LocalRaidPanel {
                dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||dm.raidData.isRaidInProgress()||
                Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive()||
                sm.screenRaidBattle!==screen||!sm.isScreenOpened("screenRaidBattle")||
-               sm.isScreenOpened("screenConfirmation")||sm.screenBlack.isActive())return;
-            for each(var tier:int in selectableTiers()){
+               sm.isScreenOpened("screenConfirmation")||sm.isScreenOpened("screenRaidClaimReward")||sm.screenBlack.isActive())return;
+            if(!LocalRaidWeeklyNativeStore.ENABLED)for each(var tier:int in selectableTiers()){
                 var tile:DisplayObject=screen["mcDay"+tier] as DisplayObject;
                 if(tile&&tile.visible&&tile.getBounds(inputStage).contains(e.stageX,e.stageY)){
                     e.stopImmediatePropagation();
@@ -251,6 +277,7 @@ public class LocalRaidPanel {
             if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||!dm.guestSharedObject||sm.isBattleOpened()||sm.screenRaidBattle!==screen||
                 !sm.isScreenOpened("screenRaidBattle")||sm.isScreenOpened("screenConfirmation")||sm.screenBlack.isActive()||
                 Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive())throw Error("Finish the current activity first");
+            if(LocalRaidWeeklyNativeStore.ENABLED){recoverPracticeReservation(dm);LocalRaidMapPilot.openWeekly(screen,weekly);return;}
             var live:int=readPending(dm);
             if(live&&live!==selected)throw Error("Resume the saved Tier "+live+" map first.");
             recoverPracticeReservation(dm);
@@ -258,7 +285,7 @@ public class LocalRaidPanel {
             else LocalRaidMapPilot.open(screen,prepared);
         }catch(e:Error){notice(e.message);}
     }
-    public static function leaderboard():void {notice("Offline practice has no online leaderboard.");}
+    public static function leaderboard():void {notice(LocalRaidWeeklyNativeStore.ENABLED?"Local weekly score has no live leaderboard.":"Offline practice has no online leaderboard.");}
     public static function rules():void {
         // Original rule text remains intact; only its first-line title marks
         // this display as reference rather than a live raid promise.

@@ -13,6 +13,41 @@ public class LocalRaidMapPilot {
         if(!LocalRaidPanel.visualEnabled()||!key){note("Visual Raid LAB unavailable");return;}
         openInternal(screen,null,key);
     }
+    public static function openWeekly(screen:Object,expected:Object):void {
+        var dm:Object=data(),sm:Object=screens();
+        try {
+            if(!LocalRaidWeeklyNativeStore.ENABLED||LocalArenaMatch.active||sm.isBattleOpened()||
+               sm.screenRaidBattle!==screen||!sm.isScreenOpened("screenRaidBattle")||
+               sm.isScreenOpened("screenConfirmation")||sm.isScreenOpened("screenRaidClaimReward")||sm.screenBlack.isActive()||
+               Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive())throw Error("Finish the current activity first");
+            var a:Object=dm.guestSharedObject.data.mechLocalArena;
+            if(a&&a.pending&&(!(a.pending is Array)||a.pending.length))throw Error("Finish the current local match first");
+            var S:Class=getDefinitionByName(MAP+"BMMissionMechStats") as Class,M:Class=getDefinitionByName(MAP+"BMMissionServerToClientStats") as Class;
+            var cur:Object=LocalRaidMapSession.weeklyStatus(dm,S,M);
+            if(!expected||expected.week!==cur.week||expected.day!==cur.day||expected.tier!==cur.tier||
+               expected.revision!==cur.revision||expected.pending!==cur.pending)throw Error("Local Raid changed; reopen the menu");
+            if(cur.incompatible){
+                sm.screenConfirmation.displayCustomYesNoQuestion("Equipment changed. Discard only the saved local weekly Raid attempt? No reward.",function(yes:Boolean):void {
+                    if(!yes)return;
+                    try{
+                        if(LocalArenaMatch.active||sm.isBattleOpened()||sm.screenRaidBattle!==screen||
+                           !sm.isScreenOpened("screenRaidBattle")||Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive())
+                            throw Error("Finish current activity first");
+                        var pendingArena:Object=dm.guestSharedObject.data.mechLocalArena;
+                        if(pendingArena&&pendingArena.pending&&(!(pendingArena.pending is Array)||pendingArena.pending.length))
+                            throw Error("Finish current local match first");
+                        if(!LocalRaidMapSession.discardWeeklyIncompatible(dm,cur,S,M))throw Error("Saved local Raid changed; nothing discarded");
+                        LocalRaidPanel.refreshAfterDiscard(screen);
+                    }catch(failure:Error){note(failure.message);}
+                });
+                return;
+            }
+            if(!cur.pending&&!cur.canStart)throw Error("Local Raid settlement day");
+            if(!LocalRaidMapSession.resumeWeekly(dm,S,M))LocalRaidMapSession.beginWeekly(dm,S,M);
+            LocalRaidMapSession.checkpointError=function(msg:String):void {note("Local weekly Raid checkpoint retained: "+msg);};
+            sm.screenRaidMenu.newMissionCreated();
+        }catch(e:Error){note(e.message);}
+    }
     private static function openInternal(screen:Object,capture:Object,key:String):void {
         var dm:Object=data(),sm:Object=screens();
         try {

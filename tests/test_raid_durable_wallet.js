@@ -9,7 +9,7 @@ function trans(file,cls,names,env={}){
  .replace(/for each\(var (\w+):(?:\w+|\*) in ([^)]+)\)/g,'for (var $1 of $2)')
  .replace(/for each\((\w+) in ([^)]+)\)/g,'for ($1 of $2)')
  .replace(/catch\((\w+):Error\)/g,'catch($1)')
- .replace(/\bprivate static var (\w+):\w+/g,"let $1").replace(/\bvar (\w+):(?:\w+|\*)/g,'var $1').replace(/,(\w+):(?:Number|int|Boolean|Array|Object)=/g,',$1=')
+ .replace(/\bprivate static var (\w+):\w+/g,"let $1").replace(/\bvar (\w+):(?:\w+|\*)/g,'var $1').replace(/,(\w+):(?:Number|int|Boolean|Array|Object|String)=/g,',$1=')
  .replace(/\b([\w.]+(?:\[\w+\])?) is Array\b/g,'Array.isArray($1)').replace(/\b([\w.]+) is String\b/g,'(typeof $1=="string")')
  .replace(/\b([\w.]+) is Boolean\b/g,'(typeof $1=="boolean")').replace(/\bint\(/g,'Math.trunc(');
  return vm.runInNewContext(s+'\n({'+names.join(',')+'})',env);
