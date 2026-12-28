@@ -13,11 +13,11 @@ function trans(file,cls){
  s=s.replace(/\bvar (\w+):(?:\w+|\*)/g,"var $1").replace(/,(\w+):(?:Object|Array|String|Number|int)=/g,",$1=")
   .replace(/\b([\w.]+) is Array\b/g,"Array.isArray($1)").replace(/\b([\w.]+) is String\b/g,'(typeof $1=="string")')
   .replace(/\b([\w.]+) is Boolean\b/g,'(typeof $1=="boolean")');
- return s.replace(".sort(Array.NUMERIC)",".sort((a,b)=>a-b)").replace(/\bint\(/g,"Math.trunc(")
+ return s.replace(".sort(Array.NUMERIC)",".sort((a,b)=>a-b)").replace(/ as Array/g,"").replace(/\bint\(/g,"Math.trunc(")
   .replace("function(a:Array,b:Array):Number","function(a,b)");
 }
 const planApi=vm.runInNewContext(trans("LocalRaidMapPlan.as","LocalRaidMapPlan")+"\n({build})");
-const api=vm.runInNewContext(trans("LocalRaidResumeDraft.as","LocalRaidResumeDraft")+"\n({equipment,snapshot,restore})");
+const api=vm.runInNewContext(trans("LocalRaidResumeDraft.as","LocalRaidResumeDraft")+"\n({equipment,snapshot,restore,incompatible})");
 const stats=["hp","hpMax","energy","energyRegeneration","heat","heatCooling","bullets","rockets","energyOrigin","energyRegenerationOrigin","heatOrigin","heatCoolingOrigin","bulletsOrigin","rocketsOrigin"];
 class Stats{constructor(){for(const k of stats)this[k]=0;this.missionOriginValuesCreated=false;}}
 class Mission{}

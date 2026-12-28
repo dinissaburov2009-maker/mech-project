@@ -108,6 +108,26 @@ public class LocalRaidMapSession {
         try{bind(dm,pn,t,restored.mission,restored);return true;}catch(e:Error){unbind();throw e;}
         return false;
     }
+    // Only the same exact captured map can offer discard, and only when
+    // current legal equipment differs from the previously frozen selection.
+    // Unknown/corrupt/other-map records are not silently erased.
+    public static function incompatible(dm:Object,capture:Object,statsCtor:Class,missionCtor:Class):String {
+        need(!owner&&idle(dm),"Finish the current mission first");
+        var pn:Object=LocalRaidMapPlan.build(capture),r:Object=record(dm);
+        if(r.pending===null)return null;
+        var t:Object=r.pending.ticket,s:Object=r.pending;
+        if(t.day!==capture.raidDay-1||t.tier!==pn.tier||t.mapKey!==pn.key||s.raidID!==pn.raidID||s.team!==pn.team)return null;
+        // Full geometry, progress, typed rows and fingerprint shape validated
+        // without applying anything or relaxing the normal resume entry.
+        if(!LocalRaidResumeDraft.incompatible(dm,pn,t,s,statsCtor,missionCtor))return null;
+        return JSON.stringify(s);
+    }
+    public static function discardIncompatible(dm:Object,capture:Object,proof:String,statsCtor:Class,missionCtor:Class):Boolean {
+        if(!proof||incompatible(dm,capture,statsCtor,missionCtor)!==proof)return false;
+        var r:Object=record(dm),t:Object=r.pending.ticket;
+        commit(dm,{version:1,sequence:r.sequence,pending:null,last:{id:t.id,mapKey:t.mapKey,outcome:"abort"}});
+        return true;
+    }
     public static function owns(dm:Object):Boolean {
         return owner===dm&&guest(dm)&&ticket!=null&&plan!=null&&dm.myProfile.missionID===ticket.missionID&&
             dm.myProfile.currentStoryID===2&&dm.myProfile.mission_layout===plan.layout&&dm.raidData.isRaidInProgress();

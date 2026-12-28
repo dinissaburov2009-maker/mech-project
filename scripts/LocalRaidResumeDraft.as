@@ -152,8 +152,31 @@ public class LocalRaidResumeDraft {
     // Unknown spoil/upgrade states intentionally fail closed; the two exact
     // captures contain no loot or upgrade cells. No score/reward claim here.
     public static function restore(dm:Object,plan:Object,t:Object,s:Object,statsCtor:Class,missionCtor:Class):Object {
+        need(s&&s.equipment===equipment(dm,plan.team),"Foreign Raid checkpoint");
+        return validated(dm,plan,t,s,statsCtor,missionCtor);
+    }
+    // A separate read-only predicate, never used to hydrate the active map.
+    // A valid but differently equipped pending checkpoint can be discarded
+    // only through an explicit confirmation; malformed data stays untouched.
+    public static function incompatible(dm:Object,plan:Object,t:Object,s:Object,statsCtor:Class,missionCtor:Class):Boolean {
+        if(!s||s.equipment===equipment(dm,plan.team))return false;
+        validated(dm,plan,t,s,statsCtor,missionCtor);
+        return true;
+    }
+    private static function validated(dm:Object,plan:Object,t:Object,s:Object,statsCtor:Class,missionCtor:Class):Object {
         need(guest(dm)&&ticketOK(t,plan)&&s&&s.version===1&&sameTicket(s.ticket,t)&&
-            s.raidID===plan.raidID&&s.team===plan.team&&s.equipment===equipment(dm,plan.team),"Foreign Raid checkpoint");
+            s.raidID===plan.raidID&&s.team===plan.team&&s.equipment is String&&s.equipment.length<=16384,"Foreign Raid checkpoint");
+        var fingerprint:Array=JSON.parse(s.equipment) as Array;
+        need(fingerprint&&fingerprint.length>0&&fingerprint.length<=plan.team*26,"Invalid saved Raid equipment");
+        var slots:Object={};
+        for each(var part:Array in fingerprint){
+            need(part&&part.length===7&&integral(part[0],1,plan.team)&&typeof part[1]=="string"&&
+                integral(part[2],0,8)&&integral(part[3],1,MAX)&&integral(part[4],0,255)&&
+                integral(part[5],0,MAX)&&integral(part[6],0,MAX),"Invalid saved Raid equipment");
+            var slotKey:String=part[0]+":"+part[1]+":"+part[2];
+            need(!slots[slotKey],"Duplicate saved Raid equipment slot");slots[slotKey]=true;
+        }
+        for(var slot:int=1;slot<=plan.team;slot++)need(slots[slot+":torso:0"]&&slots[slot+":leg:0"],"Incomplete saved Raid body");
         var p:Object=dm.myProfile,raw:Object=dm.guestSharedObject.data.profile;
         need(p.missionID==0&&!p.mission_layout&&raw&&raw.missionID==0&&!raw.mission_layout,
             "Existing native campaign must not be overwritten");

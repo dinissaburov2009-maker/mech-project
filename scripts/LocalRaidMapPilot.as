@@ -18,6 +18,24 @@ public class LocalRaidMapPilot {
             var a:Object=dm.guestSharedObject.data.mechLocalArena;
             if(a&&a.pending&&(!(a.pending is Array)||a.pending.length))throw Error("Finish the current local match first");
             var S:Class=getDefinitionByName(MAP+"BMMissionMechStats") as Class,M:Class=getDefinitionByName(MAP+"BMMissionServerToClientStats") as Class;
+            var proof:String=LocalRaidMapSession.incompatible(dm,capture,S,M);
+            if(proof!==null){
+                sm.screenConfirmation.displayCustomYesNoQuestion("Your mech equipment changed. Discard only the saved Raid practice? Campaign, items and rewards stay unchanged.",function(yes:Boolean):void {
+                    if(!yes)return;
+                    try {
+                        if(LocalArenaMatch.active||sm.isBattleOpened()||sm.screenRaidBattle!==screen||
+                            !sm.isScreenOpened("screenRaidBattle")||Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive())
+                            throw Error("Finish the current activity first");
+                        var pendingArena:Object=dm.guestSharedObject.data.mechLocalArena;
+                        if(pendingArena&&pendingArena.pending&&(!(pendingArena.pending is Array)||pendingArena.pending.length))
+                            throw Error("Finish the current local match first");
+                        if(!LocalRaidMapSession.discardIncompatible(dm,capture,proof,S,M))
+                            throw Error("Saved Raid practice changed; nothing discarded");
+                        note("Saved Raid practice discarded. Tap Map Practice to start again.");
+                    }catch(failure:Error){note(failure.message);}
+                });
+                return;
+            }
             if(!LocalRaidMapSession.resume(dm,capture,S,M))LocalRaidMapSession.begin(dm,capture,S,M);
             LocalRaidMapSession.checkpointError=function(msg:String):void {note("Raid practice checkpoint retained: "+msg);};
             sm.screenRaidMenu.newMissionCreated();

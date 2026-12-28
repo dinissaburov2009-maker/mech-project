@@ -18,7 +18,7 @@ function trans(file,cls){
  s=s.replace(/\b(?:public|private) static function (\w+)\(([^)]*)\):\w+/g,(_,name,args)=>"function "+name+"("+args.replace(/:(?:\w+|\*)/g,"")+")");
  s=s.replace(/for each\(var (\w+):(?:\w+|\*) in ([^)]+)\)/g,"for (var $1 of $2)");
  s=s.replace(/\bvar (\w+):(?:\w+|\*)/g,"var $1").replace(/,(\w+):(?:Object|Array|String|Number|int)=/g,",$1=").replace(/\b([\w.]+) is Array\b/g,"Array.isArray($1)").replace(/\b([\w.]+) is String\b/g,'(typeof $1=="string")');
- return s.replace(".sort(Array.NUMERIC)",".sort((a,b)=>a-b)").replace(/\bint\(/g,"Math.trunc(").replace(/\b([\w.]+) is Boolean\b/g,'(typeof $1=="boolean")').replace("function(a:Array,b:Array):Number","function(a,b)").replace(/for each\((\w+) in ([^)]+)\)/g,"for ($1 of $2)").replace(/catch\((\w+):Error\)/g,"catch($1)").replace(/,(\w+):(?:Boolean|\*)=/g,",$1=");
+ return s.replace(".sort(Array.NUMERIC)",".sort((a,b)=>a-b)").replace(/ as Array/g,"").replace(/\bint\(/g,"Math.trunc(").replace(/\b([\w.]+) is Boolean\b/g,'(typeof $1=="boolean")').replace("function(a:Array,b:Array):Number","function(a,b)").replace(/for each\((\w+) in ([^)]+)\)/g,"for ($1 of $2)").replace(/catch\((\w+):Error\)/g,"catch($1)").replace(/,(\w+):(?:Boolean|\*)=/g,",$1=");
 }
 const planApi=vm.runInNewContext(trans("LocalRaidMapPlan.as","LocalRaidMapPlan")+"\n({build,encounter,inventoryRows,proof})");
 const api=vm.runInNewContext(trans("LocalRaidNativeDraft.as","LocalRaidNativeDraft")+"\n({mission,opponentVector,inventoryForActiveEncounter})",{LocalRaidMapPlan:planApi});
@@ -41,8 +41,8 @@ function dm(){
  return obj;
 }
 
-const resumeApi=vm.runInNewContext(trans("LocalRaidResumeDraft.as","LocalRaidResumeDraft")+"\n({equipment,snapshot,restore})");
-function session(){return vm.runInNewContext(trans("LocalRaidMapSession.as","LocalRaidMapSession")+"\n({begin,resume,owns,beforeNativeSave,opponent,finish,team,battleResult,settle,release,releaseAfterNativeClear,isSettled})",{LocalRaidMapPlan:planApi,LocalRaidNativeDraft:api,LocalRaidResumeDraft:resumeApi,trace:()=>{},uint:Math.trunc});}
+const resumeApi=vm.runInNewContext(trans("LocalRaidResumeDraft.as","LocalRaidResumeDraft")+"\n({equipment,snapshot,restore,incompatible})");
+function session(){return vm.runInNewContext(trans("LocalRaidMapSession.as","LocalRaidMapSession")+"\n({begin,resume,incompatible,discardIncompatible,owns,beforeNativeSave,opponent,finish,team,battleResult,settle,release,releaseAfterNativeClear,isSettled})",{LocalRaidMapPlan:planApi,LocalRaidNativeDraft:api,LocalRaidResumeDraft:resumeApi,trace:()=>{},uint:Math.trunc});}
 const clone=x=>JSON.parse(JSON.stringify(x));
 function fixture(){const x=dm(),p=x.myProfile,root=x.guestSharedObject.data;
  Object.assign(p,{currentMissionSlot:-1,currentMissionMode:0,missionCurrentMechID:1,mission_mechStats:[],mission_progress:[],mission_upgrades:[],mission_loot:[],battlesVSComputer:30,winsVSComputer:20,campaignWins:9,missionsCompleted:7,battleCredits:50,mission_gold:0,mission_xp:0});
@@ -116,6 +116,38 @@ for(const c of [c468,c467]){
  const cold=fixture(),ss=session();cold.guestSharedObject.data[KEY]=saved;assert(ss.resume(cold,c467,Stats,Mission));
  assert.strictEqual(cold.myProfile.missionCurrentMechID,1);assert.strictEqual(cold.myProfile.mission_mechStats[1].hp,0);
  assert.strictEqual(cold.myProfile.mission_mechStats[0].hp,saved.pending.stats[0].hp);
+}
+// Explicit cold equipment mismatch recovery. No writes on merely
+// inspecting pending, no reset on cancellation, foreign/corrupt/active/stale
+// snapshots rejected, failed flush rollback, sequence preserved.
+{
+ const old=fixture(),os=session();os.begin(old,c467,Stats,Mission);
+ const saved=clone(old.guestSharedObject.data[KEY]);
+ const x=fixture(),s=session();x.guestSharedObject.data[KEY]=clone(saved);
+ const before=raw(x);
+ assert.strictEqual(s.incompatible(x,c467,Stats,Mission),null);
+ assert.strictEqual(s.incompatible(x,c468,Stats,Mission),null);
+ assert.strictEqual(s.discardIncompatible(x,c467,"",Stats,Mission),false);
+ x.myPlayerData.items[0].colorID=1;
+ const proof=s.incompatible(x,c467,Stats,Mission);assert(proof);
+ assert.strictEqual(raw(x),before);assert.deepStrictEqual(clone(x.guestSharedObject.data[KEY]),saved);
+ assert.throws(()=>s.resume(x,c467,Stats,Mission));
+ assert.strictEqual(s.discardIncompatible(x,c467,proof+"stale",Stats,Mission),false);
+ let changed=clone(saved);changed.pending.position=999;x.guestSharedObject.data[KEY]=changed;
+ assert.throws(()=>s.incompatible(x,c467,Stats,Mission));
+ changed=clone(saved);changed.pending.equipment="not JSON";x.guestSharedObject.data[KEY]=changed;
+ assert.throws(()=>s.incompatible(x,c467,Stats,Mission));
+ x.guestSharedObject.data[KEY]=clone(saved);x.myProfile.missionID=123;
+ assert.throws(()=>s.discardIncompatible(x,c467,proof,Stats,Mission));x.myProfile.missionID=0;
+ x.guestSharedObject.flush=()=>"pending";assert.throws(()=>s.discardIncompatible(x,c467,proof,Stats,Mission));
+ assert.deepStrictEqual(clone(x.guestSharedObject.data[KEY]),saved);assert.strictEqual(raw(x),before);
+ x.guestSharedObject.flush=()=>"flushed";
+ assert(s.discardIncompatible(x,c467,proof,Stats,Mission));
+ assert.strictEqual(x.guestSharedObject.data[KEY].pending,null);
+ assert.strictEqual(x.guestSharedObject.data[KEY].last.outcome,"abort");assert.strictEqual(raw(x),before);
+ assert.strictEqual(s.discardIncompatible(x,c467,proof,Stats,Mission),false);
+ let t=s.begin(x,c467,Stats,Mission);assert.strictEqual(t.id,2);assert.strictEqual(raw(x),before);
+ assert.throws(()=>s.incompatible(x,c467,Stats,Mission));
 }
 for(const fail of [x=>x.guestSharedObject.flush=()=>"pending",x=>x.raidData.isRaidInProgress=()=>false,x=>x.guestSharedObject.data.profile.missionID=123,x=>x.myProfile.mission_layout="existing"]){
  const x=fixture(),s=session();fail(x);const before=raw(x);assert.throws(()=>s.begin(x,c468,Stats,Mission));assert(!s.owns(x));assert.strictEqual(raw(x),before);assert(!x.guestSharedObject.data[KEY]);
