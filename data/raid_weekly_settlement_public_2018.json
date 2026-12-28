@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "source": "https://www.youtube.com/watch?v=qhj6tO6TYcM",
+  "published": "2018-02-05",
+  "scope": "public video UI observations only; old rank amounts are not contemporary reward policy",
+  "timeline": [
+    {"seconds": 109, "next_raid": "00:01"},
+    {"seconds": 110, "next_raid": "24:00:00", "loading": true},
+    {"seconds": 118, "modal": "RAID FINISHED", "rank": 116, "badge": "TOP 500", "button": "CLAIM REWARD"},
+    {"seconds": 119.5, "modal": "CLAIM REWARDS", "after_claim": true},
+    {"seconds": 121, "gold": 111050},
+    {"seconds": 124, "tokens": 150},
+    {"seconds": 125, "tokens_animation_remaining": 118},
+    {"seconds": 126, "tokens_animation_remaining": 84},
+    {"seconds": 128, "tokens_animation_remaining": 17},
+    {"seconds": 130, "modal": null, "current_raid": "RAID OVER"}
+  ],
+  "settled": {"rank": 116, "badge_top": 500, "score": 14384, "gold": 111050, "tokens": 150},
+  "post_claim_leaderboard": {"rank": 117, "score": 14384, "tier": 6, "gold": 110700, "tokens": 150},
+  "wallet_observation": {"gold_before": 1330095, "gold_after": 1441145, "gold_delta": 111050, "token_delta_confirmed": null, "notes": "edited video; later wallet does not establish isolated token delta; popup explicitly 150"},
+  "display": {"gold_first": true, "tokens_second": true, "auto_dismiss": true, "rank_frozen_despite_later_tie": true}
+}
