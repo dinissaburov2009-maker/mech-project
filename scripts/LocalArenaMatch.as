@@ -24,6 +24,7 @@ public class LocalArenaMatch {
     private static var parts:Array;
     private static var teamParts:Array;
     private static var previewIndex:uint=0;
+    private static var searchPreviews:Array;
     private static var ownPickSlots:Array;
     private static var enemyPickSlots:Array;
     private static var teamCount:int=1;
@@ -499,17 +500,71 @@ public class LocalArenaMatch {
         }
         return mech;
     }
-    public static function vsPreview(dm:Object,min:Number,max:Number):Object {
-        if((phase=="search"||phase=="starting"||phase=="battle")&&!raidPractice&&parts){
-            // Original matchmaking owns one animated shadow holder at a time.
-            // Cycle the whole staged local team across its normal callbacks
-            // rather than displaying only the first build repeatedly.
-            if(phase=="search"&&ranked&&teamParts&&teamParts.length>1){
-                var build:Array=teamParts[previewIndex%teamParts.length];
-                previewIndex=(previewIndex+1)%teamParts.length;
-                return itemStructure(build);
+    // Distinguish visible geometry by native item family, not cosmetic
+    // paints or level variants of the same chain. Exclude every actual
+    // selected rival team build, including the third selectable reserve.
+    private static function shadowKey(dm:Object,build:Array):String {
+        var visible:Array=[];
+        for each(var p:Array in build){
+            if(!p||["leg","torso","sideWeapon","topWeapon","drone"].indexOf(String(p[1]))<0)continue;
+            var item:Object=dm.itemsDB[p[0]];
+            if(!item)return "";
+            visible.push(String(p[1])+":"+int(p[2])+":"+String(item.chainID>0?item.chainID:item.itemID));
+        }
+        visible.sort();return visible.join("|");
+    }
+    private static function addShadow(dm:Object,build:Array,excluded:Object,seen:Object):void {
+        if(!build||build.length<3)return;
+        var key:String=shadowKey(dm,build);
+        if(!key||excluded[key]||seen[key])return;
+        seen[key]=true;searchPreviews.push(build);
+    }
+    private static function prepareSearchPreviews(dm:Object):void {
+        searchPreviews=[];previewIndex=0;
+        var excluded:Object={},seen:Object={};
+        for each(var chosen:Array in teamParts){var key:String=shadowKey(dm,chosen);if(key)excluded[key]=true;}
+        // Actual opponent seed is already fixed. Build detached visual
+        // previews from other eligible same-rank identities only.
+        var selectedStatus:String=LocalArenaBots.status;
+        try{
+            for each(var candidate:Object in LocalArenaLeague.previewRows(state,dm,opponentSeed,new Date().time)){
+                for(var slot:int=1;slot<=Math.min(teamCount,3)&&searchPreviews.length<6;slot++){
+                    var build:Array=LocalArenaBots.choose(dm,slot,candidate.seed,candidate.progress,candidate.level);
+                    addShadow(dm,build,excluded,seen);
+                }
+                if(searchPreviews.length>=6)break;
             }
-            return itemStructure(parts);
+        }finally{LocalArenaBots.status=selectedStatus;}
+        // Native original random preview is the bounded last resort only;
+        // it cannot become the selected rival, and is still filtered by
+        // visible family key. Never expose the actual selected build.
+        if(searchPreviews.length<2){
+            var pr:Number=dm.myPlayerData.getMechPowerRating(1,true);
+            for(var attempt:int=0;attempt<6&&searchPreviews.length<2;attempt++){
+                try{
+                    var random:Object=dm.createSpecificMechStructure_ItemBased(Math.max(0,pr-1),pr+1);
+                    var rows:Array=[];
+                    for each(var name:String in ["torso","leg","sideWeapon1","sideWeapon2","sideWeapon3","sideWeapon4","topWeapon1","topWeapon2","drone"]){
+                        var id:Number=Number(random[name]);if(!id||!dm.itemsDB[id])continue;
+                        var m:Array=/^(sideWeapon|topWeapon)([1-4])$/.exec(name);
+                        rows.push([id,m?m[1]:name,m?int(m[2]):0,0]);
+                    }
+                    if(random.torso>0&&random.leg>0)addShadow(dm,rows,excluded,seen);
+                }catch(e:Error){} // try next cosmetic candidate, never mutate battle
+            }
+        }
+        if(!searchPreviews.length)throw Error("Search previews unavailable. Please try again.");
+    }
+    public static function vsPreview(dm:Object,min:Number,max:Number):Object {
+        // Original shadow holder owns its slide/tint/cycling animation.
+        // Even a late fake-mech callback during resolving/picker/battle
+        // receives another detached shadow, never parts/teamParts. Actual
+        // reveal remains native battleStarted/startPickMechFlow below.
+        if(searchPreviews&&searchPreviews.length&&!raidPractice&&
+           ["search","starting","pick","battle"].indexOf(phase)>=0){
+            var build:Array=searchPreviews[previewIndex%searchPreviews.length];
+            previewIndex=(previewIndex+1)%searchPreviews.length;
+            return itemStructure(build);
         }
         return dm.createSpecificMechStructure_ItemBased(min,max);
     }
@@ -645,7 +700,7 @@ public class LocalArenaMatch {
             if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID || (dm.gameType!=1 && dm.gameType!=2)) throw Error("Local guest required");
             if(unfinishedCampaign(dm)) {screens().screenConfirmation.displayCustomMessage("Finish or abort your current campaign mission first.");return;}
             if(!dm.isMechReadyForBattle(1)) { screens().screenConfirmation.displayQuestionOrNotification("mechIsNotReady",1);return; }
-            ranked=ghost==null;raidPractice=raid&&!ranked;ghostNick=null;settledResult="";settledAt=NaN;coinAward=0;goldAward=xpAward=mixAward=0;premiumPaid=false;visualReward=null;transitionPractice=false;teamCount=1;
+            ranked=ghost==null;raidPractice=raid&&!ranked;ghostNick=null;searchPreviews=null;previewIndex=0;settledResult="";settledAt=NaN;coinAward=0;goldAward=xpAward=mixAward=0;premiumPaid=false;visualReward=null;transitionPractice=false;teamCount=1;
             state=dm.guestSharedObject.data.mechLocalArena;
             if(!state || state.version!=1) {state=LocalArena.fresh();dm.guestSharedObject.data.mechLocalArena=state;}
             var rank:int=dm.getLadderRankByProgress(state.progress);
@@ -691,6 +746,7 @@ public class LocalArenaMatch {
                 if(!next||next.length<3)throw Error("No suitable local team bot");
                 teamParts.push(next);
             }
+            if(!raidPractice)prepareSearchPreviews(dm);
             id=LocalArena.reserve(state);if(!id) throw Error("Local match reservation unavailable");
             if(ranked&&!transitionPractice&&!raidPractice){
                 var ownRank:int=dm.getLadderRankByProgress(state.progress),rivalRank:int=dm.getLadderRankByProgress(opponentProgress);
@@ -722,7 +778,7 @@ public class LocalArenaMatch {
         if(teamCount>1)try {data().battleMechsPerPlayer=1;}catch(modeError:Error){}
         try {if(state && id && state.pending==id) { LocalArena.settle(state,id,"cancel");flush(data()); }} catch(e:Error) {}
         LocalArenaTactics.reset();
-        phase="";id=0;parts=null;teamParts=null;ownPickSlots=null;enemyPickSlots=null;teamCount=1;transitionPractice=false;pendingBattleStart=null;pending=null;prepared=false;saved=null;ranked=true;raidPractice=false;ghostNick=null;closing=false;
+        phase="";id=0;parts=null;teamParts=null;searchPreviews=null;previewIndex=0;ownPickSlots=null;enemyPickSlots=null;teamCount=1;transitionPractice=false;pendingBattleStart=null;pending=null;prepared=false;saved=null;ranked=true;raidPractice=false;ghostNick=null;closing=false;
     }
     // Native 30-tick countdown is what the player sees. Under slow AIR
     // rendering it can lag behind a wall-clock timeout. Do not silently
@@ -1261,7 +1317,7 @@ public class LocalArenaMatch {
         if(teamCount>1)dm.battleMechsPerPlayer=1;
         detachSearchInput();detachExitInput();closeTransitionStarted=false;
         LocalArenaTactics.reset();
-        phase="";id=0;parts=null;teamParts=null;ownPickSlots=null;enemyPickSlots=null;teamCount=1;transitionPractice=false;pendingBattleStart=null;pending=null;saved=null;prepared=false;ranked=true;raidPractice=false;ghostNick=null;settledResult="";settledAt=NaN;closing=false;searchVS=null;nativeVSOpening=false;
+        phase="";id=0;parts=null;teamParts=null;searchPreviews=null;previewIndex=0;ownPickSlots=null;enemyPickSlots=null;teamCount=1;transitionPractice=false;pendingBattleStart=null;pending=null;saved=null;prepared=false;ranked=true;raidPractice=false;ghostNick=null;settledResult="";settledAt=NaN;closing=false;searchVS=null;nativeVSOpening=false;
         if(wasRaid)screens().screenTransitionsManager.mainMenu(true);
         else screens().screenTransitionsManager.multiplayerLadderClicked(true,false);
         return true;

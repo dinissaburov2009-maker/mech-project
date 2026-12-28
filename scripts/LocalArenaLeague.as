@@ -160,12 +160,12 @@ public class LocalArenaLeague {
         var now:Number=new Date().time,key:String=String(Math.floor(now/3600000))+":"+s.sequence;
         if(!force&&populationScreen===screen&&populationState===s&&populationKey==key)return;
         preparePopulation(s,dm,now);var pop:Object=populationSummary(s,dm,now);
-        // The native bitmap slot is narrow; at normal font size even 1 / 0
-        // previously clipped the availability count on a 1280x800 Android run.
+        // One original-style activity counter. Use the existing simulated
+        // ready schedule, never the static total roster or a live-user claim.
         var field:TextField=screen.txtPlayersInLobby as TextField;
         if(!field)return;
         var fmt:TextFormat=field.defaultTextFormat;
-        field.text="RIVALS: "+pop.count+" / READY: "+pop.ready;
+        field.text="ONLINE: "+pop.ready;
         field.setTextFormat(fmt);
         while(field.textWidth>field.width-6&&Number(fmt.size)>9){
             fmt.size=Number(fmt.size)-1;field.setTextFormat(fmt);
@@ -213,6 +213,33 @@ public class LocalArenaLeague {
         // Stable across retry/restart; previous actual rival still excluded.
         var slot:int=int((Number(sequence)*104729+Number(ownRank)*15485863)%pool.length);
         return pool[slot];
+    }
+    // Read-only candidate sample from the already prepared same-rank
+    // league. Never call select/sync/ensure, materialize identities, change
+    // rank/history or reserve a match for the cosmetic shadow animation.
+    public static function previewRows(s:Object,dm:Object,excludedSeed:uint,now:Number):Array {
+        var pool:Array=[],ready:Array=[],seen:Object={};
+        if(!s||!s.rivals||!s.rivals.rows||!validProgress(s.progress))return pool;
+        var rank:int=dm.getLadderRankByProgress(s.progress);
+        for each(var row:Object in s.rivals.rows){
+            if(!validRow(row)||uint(row.seed)===excludedSeed||seen[row.seed]||dm.getLadderRankByProgress(row.progress)!==rank)continue;
+            seen[row.seed]=true;
+            var level:Number=Number(row.level);
+            if(!isFinite(level)||level<1||level>250||level!==Math.floor(level))level=levelFor(row);
+            var view:Object={seed:uint(row.seed),progress:uint(row.progress),level:uint(level)};
+            if(LocalArenaPopulation.ready(int(row.seed),rank,now))ready.push(view);else pool.push(view);
+        }
+        var result:Array=[];
+        // Sample without replacement. Bound cost before consulting the live
+        // imported-catalog validator; ready shadows first, same-rank reserve
+        // shadows second if the ready cohort is unusually small.
+        for each(var source:Array in [ready,pool]){
+            while(source.length&&result.length<24){
+                var slot:int=int(Math.random()*source.length);
+                result.push(source.splice(slot,1)[0]);
+            }
+        }
+        return result;
     }
     private static function applyResult(s:Object,opponent:String,playerWon:Boolean,playedFormat:int=0):void {
         var key:String=keyFor(s,opponent),r:Object=lookup(s,data(),key);
