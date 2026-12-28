@@ -15,6 +15,7 @@ public class LocalRaidMapSession {
     private static const RAID:Array=["day","currentLevel","attemptedLevel","currentLevelHighestScore","missionStatus","themeID","layout","mechsPerPlayer","lastRaidReward"];
     private static var owner:Object, plan:Object, ticket:Object, baseline:Object;
     private static var settled:Boolean=false;
+    private static var pendingReport:Object;
     public static var checkpointError:Function;
     private static function need(ok:Boolean,msg:String):void {if(!ok)throw Error(msg);}
     private static function integer(v:*,lo:int,hi:int):Boolean {return typeof v=="number"&&isFinite(v)&&Math.floor(v)==v&&v>=lo&&v<=hi;}
@@ -104,6 +105,13 @@ public class LocalRaidMapSession {
                 if(!integer(cell,1,pn.rows*pn.columns)||pn.required.indexOf(cell)<0||seen.indexOf(cell)>=0)return false;
                 seen.push(cell);
             }
+            if(event.hasOwnProperty("report")){
+                var rr:Object=event.report;
+                if(!rr||!integer(rr.cell,1,pn.rows*pn.columns)||pn.required.indexOf(rr.cell)<0||
+                    ["youWon","youLost","playerQuit"].indexOf(rr.result)<0||
+                    !LocalRaidBattleReportEvidence.validSummary(rr.summary,pn.team)||
+                    (rr.result==="youWon"?event.added.indexOf(rr.cell)<0:event.added.length!==0))return false;
+            }
             hp=event.after;
         }
         var canonical:Array=[];
@@ -139,6 +147,32 @@ public class LocalRaidMapSession {
         try{return nextEvidence(pn,t,old,now,kind);}catch(e:Error){trace("Raid evidence unavailable: "+e.message);return null;}
         return null;
     }
+    // A native result may precede the map HP/checkpoint callback. Keep its
+    // summary in memory only, scoped to this ticket and hostile cell; append
+    // only once the same atomic stable checkpoint proves the transition.
+    private static function stageReport(dm:Object,result:String,report:Object):void {
+        pendingReport=null;
+        if(!report)return;
+        var cell:int=(dm.mission_battleRow-1)*plan.columns+dm.mission_battleColumn;
+        if(plan.required.indexOf(cell)<0||dm.myProfile.mission_progress.indexOf(cell)>=0)return;
+        try{
+            var m:Object=LocalRaidBattleReportEvidence.summarize(report,plan.team);
+            if(LocalRaidBattleReportEvidence.validSummary(m,plan.team))
+                pendingReport={id:ticket.id,mapKey:ticket.mapKey,cell:cell,result:result,summary:m};
+        }catch(e:Error){trace("Raid native report unavailable: "+e.message);}
+    }
+    private static function linkReport(e:Object,old:Object,now:Object,returned:Boolean):Boolean {
+        var rr:Object=pendingReport;
+        if(!rr||!e||rr.id!==ticket.id||rr.mapKey!==ticket.mapKey||e.events.length===0)return false;
+        var event:Object=e.events[e.events.length-1];
+        if(event.hasOwnProperty("report")||!evidenceEqual(event.before,evidenceHP(old.stats,plan.team))||
+            !evidenceEqual(event.after,evidenceHP(now.stats,plan.team)))return false;
+        if(rr.result==="youWon"){
+            if(old.progress.indexOf(rr.cell)>=0||now.progress.indexOf(rr.cell)<0||event.added.indexOf(rr.cell)<0)return false;
+        }else if(!returned||event.added.length!==0||evidenceEqual(event.before,event.after))return false;
+        event.report={cell:rr.cell,result:rr.result,summary:evidenceCopy(rr.summary)};
+        return true;
+    }
     // All writes are to one independent root key; the raw campaign stays idle.
     // No calls to native saveGuestData (which would serialize story 2).
     private static function commit(dm:Object,next:Object):void {
@@ -166,7 +200,7 @@ public class LocalRaidMapSession {
             owner.lastBattleCreditAddon=baseline.refuel;
             for each(k in RAID)owner.raidData[k]=baseline.raid[k];
         }
-        owner=null;plan=null;ticket=null;baseline=null;settled=false;checkpointError=null;
+        owner=null;plan=null;ticket=null;baseline=null;settled=false;checkpointError=null;pendingReport=null;
     }
     private static function bind(dm:Object,pn:Object,t:Object,m:Object,extra:Object=null):void {
         baseline=preserve(dm);owner=dm;plan=pn;ticket=t;
@@ -264,7 +298,9 @@ public class LocalRaidMapSession {
             need(r.pending&&matches(r.pending.ticket,ticket),"Foreign Raid checkpoint");
             var s:Object=LocalRaidResumeDraft.snapshot(dm,plan,ticket);
             s.evidence=observed(plan,ticket,r.pending,s,"stable");
+            var linked:Boolean=linkReport(s.evidence,r.pending,s,battleSave&&returned);
             commit(dm,{version:1,sequence:r.sequence,pending:s,last:r.last});
+            if(linked)pendingReport=null;
         }catch(e:Error){
             trace("Raid stable map checkpoint held: "+e.message);
             if(checkpointError!=null)checkpointError(e.message);
@@ -288,11 +324,12 @@ public class LocalRaidMapSession {
     // Native local per-fight settlement can otherwise index story 2 in the
     // campaign reward table. The original success callback still owns battle
     // HP/result animation and map return. This is practice: all rewards zero.
-    public static function battleResult(dm:Object,screen:Object,result:String):Boolean {
+    public static function battleResult(dm:Object,screen:Object,result:String,report:Object=null):Boolean {
         if(owner!==dm)return false;
         need(owns(dm)&&!settled&&dm.gameType==2&&dm.battleType=="mission"&&dm.player2PlayerID==dm.LOCAL_OPPONENT_ID,
             "Foreign map fight result");
         need(["youWon","youLost","playerQuit"].indexOf(result)>=0,"Unsupported map fight result");
+        stageReport(dm,result,report);
         screen.finishBattleVSComputerSuccess(0,0,0,0,null,dm.myProfile.ladderProgress,null);
         return true;
     }
@@ -305,9 +342,11 @@ public class LocalRaidMapSession {
         if(!r.pending||!matches(r.pending.ticket,ticket))return false;
         // Only native map stats present at terminal, never estimated damage.
         // The native win proof above is independent of evidence completeness.
-        var evidence:Object=observed(plan,ticket,r.pending,
-            {stats:dm.myProfile.mission_mechStats,progress:dm.myProfile.mission_progress},"terminal");
+        var observedState:Object={stats:dm.myProfile.mission_mechStats,progress:dm.myProfile.mission_progress};
+        var evidence:Object=observed(plan,ticket,r.pending,observedState,"terminal");
+        var linked:Boolean=linkReport(evidence,r.pending,observedState,outcome!=="win");
         commit(dm,{version:1,sequence:r.sequence,pending:null,last:{id:ticket.id,mapKey:plan.key,outcome:outcome,evidence:evidence}});
+        if(linked)pendingReport=null;
         settled=true;return true;
     }
     public static function release(dm:Object):Boolean {

@@ -41,8 +41,9 @@ function dm(){
  return obj;
 }
 
+const reportApi=vm.runInNewContext(trans("LocalRaidBattleReportEvidence.as","LocalRaidBattleReportEvidence")+"\n({summarize,validSummary})");
 const resumeApi=vm.runInNewContext(trans("LocalRaidResumeDraft.as","LocalRaidResumeDraft")+"\n({equipment,snapshot,restore,incompatible})");
-function session(){return vm.runInNewContext(trans("LocalRaidMapSession.as","LocalRaidMapSession")+"\n({selectorIdle,pendingTier,begin,resume,incompatible,discardIncompatible,owns,beforeNativeSave,opponent,finish,team,battleResult,settle,release,releaseAfterNativeClear,isSettled})",{LocalRaidMapPlan:planApi,LocalRaidNativeDraft:api,LocalRaidResumeDraft:resumeApi,OfflineRaid468:{snapshot:()=>c468},OfflineRaid:{snapshot:()=>c467},trace:()=>{},uint:Math.trunc});}
+function session(){return vm.runInNewContext(trans("LocalRaidMapSession.as","LocalRaidMapSession")+"\n({selectorIdle,pendingTier,begin,resume,incompatible,discardIncompatible,owns,beforeNativeSave,opponent,finish,team,battleResult,settle,release,releaseAfterNativeClear,isSettled})",{LocalRaidMapPlan:planApi,LocalRaidNativeDraft:api,LocalRaidResumeDraft:resumeApi,LocalRaidBattleReportEvidence:reportApi,OfflineRaid468:{snapshot:()=>c468},OfflineRaid:{snapshot:()=>c467},trace:()=>{},uint:Math.trunc});}
 const clone=x=>JSON.parse(JSON.stringify(x));
 function fixture(){const x=dm(),p=x.myProfile,root=x.guestSharedObject.data;
  Object.assign(p,{currentMissionSlot:-1,currentMissionMode:0,missionCurrentMechID:1,mission_mechStats:[],mission_progress:[],mission_upgrades:[],mission_loot:[],battlesVSComputer:30,winsVSComputer:20,campaignWins:9,missionsCompleted:7,battleCredits:50,mission_gold:0,mission_xp:0});
@@ -240,3 +241,61 @@ for(const corrupt of [false,true]){
  assert.deepStrictEqual(f.evidence,e);assert.strictEqual(f.outcome,"abort");assert.strictEqual(raw(x),before);
 }
 console.log("PASS captured Raid HP checkpoint evidence, two exact layouts, stable/cold/legacy/corrupt/failed flush/terminal/dedup; no score or rewards.");
+
+// Native report is staged at actual result (not during animation), committed
+// with exact stable cell/HP save; raw private report itself is not persisted.
+function nativeReport(beforeHP,afterHP){
+ const status=hp=>[2,hp,100,0,0,0,4,0,0,0,0,0,"X"].join("_");
+ return {replay:"2-FW-S1",status1:status(beforeHP)+status(afterHP),status2:status(500)+status(500),
+ playerDamage:[],opponentDamage:[{itemID:20,damage:beforeHP-afterHP}]};
+}
+for(const c of [c468,c467]){
+ const pn=planApi.build(c),x=fixture(),s=session(),before=raw(x);
+ s.begin(x,c,Stats,Mission);const l=x.myProfile.mission_mechStats,cell=pn.required[0],pre=l[0].hp;
+ const get=()=>clone(x.guestSharedObject.data[KEY]);
+ const initial=get();
+ Object.assign(x,{player2PlayerID:2,battleType:"mission",mission_battleEnded:true,mission_battleEnded_playerWon:true,
+  mission_battleRow:Math.ceil(cell/pn.columns),mission_battleColumn:(cell-1)%pn.columns+1,mission_battleEnemyType:pn.tiles[cell].type});
+ let calls=0;const screen={finishBattleVSComputerSuccess(){calls++}};
+ assert(s.battleResult(x,screen,"youWon",nativeReport(pre,pre-17)));assert.strictEqual(calls,1);
+ assert.deepStrictEqual(get(),initial);
+ x.myProfile.mission_playerPosition=cell;x.myProfile.mission_progress.push(cell);l[0].hp-=17;
+ x.mission_battleEnded_mechsStats=l.map(r=>({...r}));
+ x.guestSharedObject.flush=()=> "pending";s.beforeNativeSave(x,"missionBaseMap addProgress");assert.deepStrictEqual(get(),initial);
+ x.guestSharedObject.flush=()=> "flushed";s.beforeNativeSave(x,"missionBaseMap addProgress");const snap=get();
+ const event=snap.pending.evidence.events[0];assert.strictEqual(event.report.cell,cell);assert.strictEqual(event.report.result,"youWon");
+ assert.strictEqual(event.report.summary.opponent.positiveEntries,1);assert.strictEqual(event.report.summary.opponent.rawPositiveDamage,17);
+ assert.strictEqual(event.report.summary.completeActionStream,true);
+ if(pn.team===1)assert.strictEqual(event.report.summary.hpAttribution.opponentActionLoss,17);
+ else assert.strictEqual(event.report.summary.hpAttribution,null);
+ assert(!event.report.summary.replay&&!event.report.summary.status1);
+ s.beforeNativeSave(x,"missionBaseMap battleEnded");assert.deepStrictEqual(get(),snap);
+ const cold=fixture(),ss=session();cold.guestSharedObject.data[KEY]=clone(snap);assert(ss.resume(cold,c,Stats,Mission));
+ const l2=cold.myProfile.mission_mechStats,cell2=pn.required[1];
+ Object.assign(cold,{player2PlayerID:2,battleType:"mission",mission_battleEnded:true,mission_battleEnded_playerWon:true,
+  mission_battleRow:Math.ceil(cell2/pn.columns),mission_battleColumn:(cell2-1)%pn.columns+1,mission_battleEnemyType:pn.tiles[cell2].type});
+ assert(ss.battleResult(cold,screen,"youWon",{opponentDamage:[]})); // absent/invalid report does not break play
+ l2[0].hp-=5;cold.myProfile.mission_playerPosition=cell2;cold.myProfile.mission_progress.push(cell2);
+ cold.mission_battleEnded_mechsStats=l2.map(r=>({...r}));
+ ss.beforeNativeSave(cold,"missionBaseMap addProgress");
+ const resumed=clone(cold.guestSharedObject.data[KEY]).pending.evidence;
+ assert.strictEqual(resumed.events.length,2);assert.deepStrictEqual(resumed.events[0],event);assert(!resumed.events[1].report);
+ assert.strictEqual(raw(cold),before);
+}
+// Returned nonwin report is scoped to cell but never marks it cleared.
+{
+ const c=c468,pn=planApi.build(c),x=fixture(),s=session(),before=raw(x);s.begin(x,c,Stats,Mission);
+ const l=x.myProfile.mission_mechStats,cell=pn.required[0],pre=l[0].hp;
+ Object.assign(x,{player2PlayerID:2,battleType:"mission",mission_battleRow:Math.ceil(cell/pn.columns),
+ mission_battleColumn:(cell-1)%pn.columns+1,mission_battleEnemyType:pn.tiles[cell].type});
+ assert(s.battleResult(x,{finishBattleVSComputerSuccess(){}},"playerQuit",nativeReport(pre,pre-19)));
+ l[0].hp-=19;x.myProfile.missionMechsAlive=()=>1;
+ Object.assign(x,{mission_battleEnded:true,mission_battleEnded_playerWon:false,mission_battleRow:0,
+ mission_battleColumn:0,mission_battleEnemyType:"",mission_battleEnded_mechsStats:l.map(r=>({...r}))});
+ s.beforeNativeSave(x,"missionBaseMap battleEnded");
+ const e=clone(x.guestSharedObject.data[KEY]).pending.evidence;
+ assert.deepStrictEqual(e.events[0].added,[]);assert.strictEqual(e.events[0].report.result,"playerQuit");
+ assert.strictEqual(e.events[0].report.cell,cell);assert.strictEqual(e.events[0].report.summary.opponent.rawPositiveDamage,19);
+ assert.strictEqual(raw(x),before);
+}
+console.log("PASS native report staging + exact atomic checkpoint, zero raw report / score / payout, both team sizes, failed commit, cold, invalid, quit.");

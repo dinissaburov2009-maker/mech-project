@@ -91,7 +91,7 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function wrapLocalVS(screen:Object,callback:Function):Function {
         return LocalArenaReplay.isPlaying()?LocalArenaReplay.wrapVS(screen,callback):LocalVS.wrap(screen,callback);
     }
-    public static function finishArenaLocal(screen:Object,result:String):Boolean { return LocalRaidMapSession.battleResult(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),screen,result)||LocalArenaMatch.finishLocally(screen,result); }
+    public static function finishArenaLocal(screen:Object,result:String,report:Object=null):Boolean { return LocalRaidMapSession.battleResult(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),screen,result,report)||LocalArenaMatch.finishLocally(screen,result); }
     public static function returnArenaLobby(dm:Object):Boolean { return LocalArenaMatch.returnLobby(dm); }
     public static function continueArenaResult(screen:Object):Boolean { return LocalArenaMatch.continueResult(screen); }
     public static function upgradeLocalArenaSkill(id:uint,callback:Function):void { LocalArenaEconomy.upgrade(id,callback); }
@@ -334,7 +334,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     from raid468_reference import generate as generate_raid468
     Path(work + "/admin/OfflineRaid468.as").write_text(generate_raid468(),encoding="utf-8")
     Path(work + "/admin/LocalRaidPanel.as").write_text(Path("scripts/LocalRaidPanel.as").read_text(encoding="utf-8").replace("MAP_PILOT:Boolean=false;", "MAP_PILOT:Boolean="+("true" if os.environ.get("MECH_RAID_MAP_LAB")=="1" else "false")+";").replace("MAP_PILOT_TIER4:Boolean=false;", "MAP_PILOT_TIER4:Boolean="+("true" if os.environ.get("MECH_RAID_MAP_LAB")=="1" and os.environ.get("MECH_RAID_MAP_LAB_CAPTURE")=="467" else "false")+";"),encoding="utf-8")
-    for raidSource in ("LocalRaidMapPlan","LocalRaidNativeDraft","LocalRaidResumeDraft","LocalRaidMapSession","LocalRaidMapPilot"):
+    for raidSource in ("LocalRaidMapPlan","LocalRaidNativeDraft","LocalRaidResumeDraft","LocalRaidMapSession","LocalRaidMapPilot","LocalRaidBattleReportEvidence"):
         Path(work + "/admin/"+raidSource+".as").write_text(Path("scripts/"+raidSource+".as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalDifficultyTouch.as").write_text(Path("scripts/LocalDifficultyTouch.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalClanPanel.as").write_text(Path("scripts/LocalClanPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
@@ -1618,8 +1618,8 @@ rewrite('BMMechBattleData','createDrone',drone_power_color)
 
 
 assert [names[admin+i][2] for i in [9,10]]==['finishArenaLocal','returnArenaLobby']
-assert names[10503][2]=='_battleResult'
-finish=b'\x60'+game.enc(admin)+b'\xd0\xd0\x66'+game.enc(10503)+b'\x46'+game.enc(admin+9)+b'\x02\x12\x01\x00\x00\x47'
+assert names[10503][2]=='_battleResult' and names[10553][2]=='_battleReport'
+finish=b'\x60'+game.enc(admin)+b'\xd0\xd0\x66'+game.enc(10503)+b'\xd0\x66'+game.enc(10553)+b'\x46'+game.enc(admin+9)+b'\x03\x12\x01\x00\x00\x47'
 rewrite('BMScreenBattle','finishBattleVSComputerLocally',lambda code:code[:2]+finish+code[2:])
 ret=b'\x60'+game.enc(admin)+b'\xd0\x46'+game.enc(admin+10)+b'\x01\x12\x01\x00\x00\x47'
 rewrite('BMDataManager','battle_afterBattleFunctions',lambda code:code[:2]+ret+code[2:])

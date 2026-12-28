@@ -5,8 +5,8 @@ package {
 public class LocalRaidBattleReportEvidence {
     private static const MAX:Number=2147483647;
     private static const MAX_ROWS:int=4096;
-    private static function integral(n:Number,lo:Number,hi:Number):Boolean {
-        return isFinite(n)&&Math.floor(n)==n&&n>=lo&&n<=hi;
+    private static function integral(n:*,lo:Number,hi:Number):Boolean {
+        return typeof n==="number"&&isFinite(n)&&Math.floor(n)==n&&n>=lo&&n<=hi;
     }
     private static function decimal(s:String,lo:Number,hi:Number):Number {
         if(!/^-?(0|[1-9][0-9]*)$/.test(s))throw Error("Invalid native Raid status token");
@@ -47,6 +47,26 @@ public class LocalRaidBattleReportEvidence {
             else zeros++;
         }
         return {positiveEntries:hits,rawPositiveDamage:raw,zeroEntries:zeros,negativeEntries:heals,rawHealing:heal};
+    }
+    private static function damageOK(d:Object):Boolean {
+        return d&&integral(d.positiveEntries,0,MAX_ROWS)&&integral(d.zeroEntries,0,MAX_ROWS)&&
+            integral(d.negativeEntries,0,MAX_ROWS)&&d.positiveEntries+d.zeroEntries+d.negativeEntries<=MAX_ROWS&&
+            typeof d.rawPositiveDamage==="number"&&isFinite(d.rawPositiveDamage)&&d.rawPositiveDamage>=0&&d.rawPositiveDamage<=MAX_ROWS*MAX&&
+            typeof d.rawHealing==="number"&&isFinite(d.rawHealing)&&d.rawHealing>=0&&d.rawHealing<=MAX_ROWS*MAX&&
+            (d.rawPositiveDamage>0)===(d.positiveEntries>0)&&(d.rawHealing>0)===(d.negativeEntries>0);
+    }
+    public static function validSummary(r:Object,team:int):Boolean {
+        if(!r||r.version!==1||r.team!==team||team<1||team>3||
+            !(r.completeActionStream is Boolean)||!damageOK(r.player)||!damageOK(r.opponent))return false;
+        if(r.hpAttribution===null)return !r.completeActionStream||team>1;
+        if(!r.completeActionStream||team!==1)return false;
+        var h:Object=r.hpAttribution;
+        return h&&integral(h.start,0,MAX)&&integral(h.end,0,MAX)&&
+            integral(h.ownActionLoss,0,MAX_ROWS*MAX)&&integral(h.opponentActionLoss,0,MAX_ROWS*MAX)&&integral(h.gained,0,MAX_ROWS*MAX)&&
+            integral(h.ownActionLossEvents,0,MAX_ROWS)&&integral(h.opponentActionLossEvents,0,MAX_ROWS)&&
+            h.ownActionLossEvents+h.opponentActionLossEvents<=MAX_ROWS&&
+            (h.ownActionLoss>0)===(h.ownActionLossEvents>0)&&(h.opponentActionLoss>0)===(h.opponentActionLossEvents>0)&&
+            h.start+h.gained-h.ownActionLoss-h.opponentActionLoss===h.end;
     }
     public static function summarize(report:Object,team:int):Object {
         if(!report||team<1||team>3)throw Error("Invalid native Raid report");

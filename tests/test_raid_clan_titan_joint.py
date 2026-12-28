@@ -29,7 +29,7 @@ guard=one('BMDataManager','saveGuestData','localRaidMapSaveGuard',2)
 assert z[guard+len(b'\x46'+g.enc(ordered[1])+b'\x02'):guard+len(b'\x46'+g.enc(ordered[1])+b'\x02')+5]==g.jump(1,0x12)+b'\x47'
 pfx=one('MechAdmin','localRaidMapSaveGuard','beforeNativeSave',2)
 one('MechAdmin','localBase','beforeNativeSave',1)
-assert one('MechAdmin','finishArenaLocal','battleResult',3)<one('MechAdmin','finishArenaLocal','finishLocally',2)
+assert one('MechAdmin','finishArenaLocal','battleResult',4)<one('MechAdmin','finishArenaLocal','finishLocally',2)
 assert one('MechAdmin','tryCampaignOpponent','opponent',3)<one('MechAdmin','tryCampaignOpponent','wantsOpponent',3)
 # Source-level checks of the state domains; direct Raid commits never mutate
 # Clan/Arena/Titan, nor can a Raid map earn on Clan/Titan ordinary paths.
