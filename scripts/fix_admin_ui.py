@@ -11,6 +11,13 @@ def once(text, old, new):
 
 
 src = Path('scripts/fix_admin.py').read_text(encoding='utf-8')
+# Campaign WIN LOOT is presentation-only; the existing reward settlement stays authoritative.
+src = once(src, 'public static function campaignValue(field:int, story:int=-1, location:int=-1, mode:int=0):Number {',
+    'public static function campaignValue(field:int, story:int=-1, location:int=-1, mode:int=0):Number {\n        if(field>=9&&field<=13)return LocalCampaignMapLedger.value(field,story,location);')
+# The native single terminal already prevents duplicate payout. Add only
+# earned structure gold (not the displayed core ledger a second time).
+src = once(src, 'if (field==5) return row[1]+Math.floor(Math.random()*(row[2]-row[1]+1));',
+    'if (field==5) return row[1]+Math.floor(Math.random()*(row[2]-row[1]+1))+LocalCampaignMapLedger.value(14,-1,-1);')
 # APK economy: exact initial-tier IDs, not the pre-v38 legacy pool.
 shop_start = src.index('            var pool:Array=[];\n            for each(var it:Object in data.itemsDB)')
 shop_end = src.index('            if (!pool.length)', shop_start)
@@ -334,6 +341,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalCampaignTeam.as").write_text(team.replace("__CAMPAIGN_ELEMENT_TABLE__",json.dumps(observed,separators=(",",":"))).replace("__CAMPAIGN_LAYOUT_TABLE__",json.dumps(layout_table,separators=(",",":"))),encoding="utf-8")
     Path(work + "/admin/LocalBossMap.as").write_text(Path("scripts/LocalBossMap.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignLoot.as").write_text(Path("scripts/LocalCampaignLoot.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalCampaignMapLedger.as").write_text(Path("scripts/LocalCampaignMapLedger.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalLevelRewards.as").write_text(Path("scripts/LocalLevelRewards.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignRevive.as").write_text(Path("scripts/LocalCampaignRevive.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalGoldShop.as").write_text(Path("scripts/LocalGoldShop.as").read_text(encoding="utf-8"),encoding="utf-8")
