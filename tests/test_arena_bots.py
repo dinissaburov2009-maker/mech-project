@@ -117,7 +117,7 @@ if len(sys.argv)>1:
   if tag!=82:continue
   abc=data[data.index(b'\0',4)+1:]; names,classes,bodies=g.parse(abc)
   if 'LocalArenaBots' in {x[2] for x in names.values()}:
-   assert {'LocalArenaBotData','getProfiles','archetype','choose','validate','LocalArenaLeague','select'}<={x[2] for x in names.values()}
+   assert {'LocalArenaBotData','getProfiles','getVariants','archetype','choose','validate','LocalArenaLeague','select'}<={x[2] for x in names.values()}
    found=True
  assert found,'missing compiled local bot helpers'
 print(f'Arena bot roster: {sum(map(len,profiles))} original validated profiles, 6 archetypes, 158 stable identities × 3 slots, all 25 rank caps and migration/matching and {len(paint)} native paint IDs; no matching fallback needed.')

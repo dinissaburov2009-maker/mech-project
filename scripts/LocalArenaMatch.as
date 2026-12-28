@@ -186,6 +186,11 @@ public class LocalArenaMatch {
         // Return only an existing legal candidate; no new action or stats.
         var weapons:Array=battle.getBestWeaponsToFire(pid,dm.LOCAL_PLAYER_ID,true,true,true,true,true);
         if(!weapons||!weapons.length)return null;
+        try{
+            var resolver:Object=Object(getDefinitionByName(PKG+"skills.BMMechStatsResolver"));
+            var preferred:Object=LocalArenaTactics.preferWeapon(dm,battle,pid,weapons,opponentSeed,rank,resolver);
+            if(preferred)return preferred;
+        }catch(e:Error){trace("Local ranked contextual score",e.message);}
         for each(var weapon:Object in weapons){
             if(weapon&&(weapon.type=="sideWeapon"||weapon.type=="topWeapon")&&
                Number(weapon.equipmentID)>0&&isFinite(Number(weapon.damage)))return weapon;
