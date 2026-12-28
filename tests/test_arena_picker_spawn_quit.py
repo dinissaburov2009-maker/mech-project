@@ -47,7 +47,7 @@ assert 'surrenderRankCurrent(screen,match)' in s
 assert 'forceRank&&rankedResult&&sm.isBattleOpened()' in m
 assert 'p.lastLadderProgress=rankBefore;p.ladderProgress=state.progress;' in m
 settlement=m[m.index('private static function finishState'):m.index('public static function finishLocally')]
-assert 'LocalArena.settle(state,id,won?"win":"loss",result!="playerQuit")' in settlement
-assert 'if(result!="playerQuit")' in settlement and 'if(won && LocalArenaEconomy.remainingWins(state)>0)' in settlement
+assert 'LocalArena.settle(state,id,won?"win":"loss",result!="playerQuit",completedAt,teamCount)' in settlement
+assert 'if(result!="playerQuit")' in settlement and 'if(won && LocalArenaEconomy.remainingWins(state,completedAt)>0)' in settlement
 assert 'if(phase=="settled")return true;' in settlement
 print('Scoped native AVM2 hooks; 2v2/3v3 close timeline; protected rank status and no extra reward notice; one settlement source checks passed.')

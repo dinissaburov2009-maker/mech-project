@@ -35,7 +35,7 @@ arena=Path('scripts/LocalArena.as').read_text()
 settle=Path('scripts/LocalArenaMatch.as').read_text().split('private static function finishState',1)[1].split('status=(ranked?',1)[0]
 assert 'if(result=="cancel") return true;' in arena and 'if(result=="win") { if(eligible)LocalDailyQuests.recordRankedWin(s,completedAt);s.wins++' in arena
 assert 'if(ranked&&!transitionPractice)' in settle
-assert 'if(!LocalArena.settle(state,id,won?"win":"loss",result!="playerQuit"))return true;' in settle
+assert 'if(!LocalArena.settle(state,id,won?"win":"loss",result!="playerQuit",completedAt,teamCount))throw Error("Arena result ownership changed");' in settle
 assert settle.count('LocalArena.settle(state,id,"cancel")')==2
 assert settle.index('var snapshot:Object=JSON.parse(JSON.stringify(state))')<settle.index('LocalArena.settle(state,id,won?')<settle.index('dm.saveGuestData("local arena result")')<settle.index('flush(dm);')<settle.index('root.mechLocalArena=state=snapshot;')
 for p in Path('scripts').glob('*Admin*'):

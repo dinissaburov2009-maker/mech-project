@@ -89,7 +89,7 @@ public class LocalArenaLeague {
     // Local simulated profile level is deterministic and monotonic; it is
     // display metadata only, not a native stat modifier or an online profile.
     private static function levelFor(row:Object):uint {
-        return uint(Math.max(1,Math.min(250,11+Math.floor(Number(row.progress)*1.9)+int(row.seed)%7)));
+        return uint(Math.max(1,Math.min(250,1+Math.floor(Number(row.progress)*1.9)+int(row.seed)%7)));
     }
     private static function ensureLevel(row:Object):void {
         var level:Number=row.hasOwnProperty("level")?Number(row.level):0;
@@ -129,7 +129,7 @@ public class LocalArenaLeague {
         s.rivals={version:2,rows:rows};
         // A fresh ledger may have old history; v1 already includes it.
         if(!prior&&s.history is Array)for each(var h:Object in s.history){
-            if(h&&(h.result=="win"||h.result=="loss"))applyResult(s,String(h.opponent),h.result=="win");
+            if(h&&(h.result=="win"||h.result=="loss"))applyResult(s,String(h.opponent),h.result=="win",int(h.format));
         }
     }
     private static function keyFor(s:Object,opponent:String):String {
@@ -145,36 +145,36 @@ public class LocalArenaLeague {
         var key:String=keyFor(s,opponent),row:Object=lookup(s,data(),key);
         return validRow(row)?uint(row.progress):0;
     }
-    // Prefer the actual same-rank rivals, nearest real rank band otherwise.
+    // Select an available local profile of exactly the guest rank; wait otherwise.
     // Stable sorted keys + match sequence rotate them; avoid immediate repeat
     // when at least two comparable rivals exist. No rank mutation to match.
+    private static var populationScreen:Object,populationState:Object,populationKey:String="";
+    public static function preparePopulation(s:Object,dm:Object,now:Number):void {
+        ensure(s);LocalArenaPopulation.sync(s,dm,now,FIRST_VIRTUAL,VIRTUAL_COUNTS,virtualKey,virtualRow,validRow);
+    }
+    public static function populationSummary(s:Object,dm:Object,now:Number):Object {
+        return LocalArenaPopulation.summary(s,dm,now,validRow);
+    }
+    public static function refreshPopulationLobby(screen:Object,dm:Object,s:Object,force:Boolean=false):void {
+        if(!screen||!s||s.pending||LocalArenaMatch.active)return;
+        var now:Number=new Date().time,key:String=String(Math.floor(now/3600000))+":"+s.sequence;
+        if(!force&&populationScreen===screen&&populationState===s&&populationKey==key)return;
+        preparePopulation(s,dm,now);var pop:Object=populationSummary(s,dm,now);
+        screen.txtPlayersInLobby.htmlText="RIVALS: "+pop.count+" / AVAILABLE: "+pop.ready;screen.txtPlayersInLobby.visible=true;
+        if(dm.runAsMobile)screens().createMultipleTextsBitmap("menuMultiPlayerLadder_txtPlayersInLobby",[screen.txtPlayersInLobby],"",screen);
+        populationScreen=screen;populationState=s;populationKey=key;
+    }
     public static function select(s:Object,dm:Object,sequence:uint):Object {
-        ensure(s);
+        var now:Number=new Date().time;
+        preparePopulation(s,dm,now);
         if(!validProgress(s.progress))return null;
-        var ownRank:int=dm.getLadderRankByProgress(s.progress),best:int=25,pool:Array=[];
+        var ownRank:int=dm.getLadderRankByProgress(s.progress),pool:Array=[];
         for(var key:String in s.rivals.rows){
-            var row:Object=s.rivals.rows[key];if(!validRow(row))continue;
-            var distance:int=Math.abs(dm.getLadderRankByProgress(row.progress)-ownRank);
-            if(distance<best){best=distance;pool=[];}
-            if(distance==best)pool.push({nick:"BOT: "+key,progress:uint(row.progress),seed:uint(row.seed),level:uint(row.level)});
+            var row:Object=s.rivals.rows[key];
+            if(!validRow(row)||dm.getLadderRankByProgress(row.progress)!=ownRank||!LocalArenaPopulation.ready(int(row.seed),ownRank,now))continue;
+            pool.push({nick:"BOT: "+key,progress:uint(row.progress),seed:uint(row.seed),level:uint(row.level)});
         }
-        // Scan only default cohorts at least as close as the best stored
-        // rival. A previously fought identity keeps its saved progress, and
-        // must never appear a second time at its original default rank.
-        var first:int=FIRST_VIRTUAL;
-        for(var rank:int=1;rank<=25;rank++){
-            var end:int=first+int(VIRTUAL_COUNTS[rank-1]);
-            var d:int=Math.abs(rank-ownRank);
-            if(d<=best)for(var seed:int=first;seed<end;seed++){
-                var name:String=virtualKey(seed);
-                if(s.rivals.rows.hasOwnProperty(name))continue;
-                var candidate:Object=virtualRow(dm,seed,rank);if(!validRow(candidate))continue;
-                if(d<best){best=d;pool=[];}
-                if(d==best)pool.push({nick:"BOT: "+name,progress:uint(candidate.progress),seed:uint(candidate.seed),level:uint(candidate.level)});
-            }
-            first=end;
-        }
-        if(!pool.length)return null;
+        if(!pool.length)throw Error("No local rival ready at your rank. Try later.");
         pool.sortOn("nick");
         if(pool.length>1&&s.history is Array&&s.history.length){
             var last:String=keyFor(s,String(s.history[s.history.length-1].opponent));
@@ -187,21 +187,22 @@ public class LocalArenaLeague {
         var slot:int=int((Number(sequence)*104729+Number(ownRank)*15485863)%pool.length);
         return pool[slot];
     }
-    private static function applyResult(s:Object,opponent:String,playerWon:Boolean):void {
+    private static function applyResult(s:Object,opponent:String,playerWon:Boolean,playedFormat:int=0):void {
         var key:String=keyFor(s,opponent),r:Object=lookup(s,data(),key);
         if(!validRow(r))return;
         if(!s.rivals.rows.hasOwnProperty(key))s.rivals.rows[key]=r;
         if(playerWon){r.losses++;r.streak=Math.min(0,r.streak)-1;}
         else {r.wins++;r.streak=Math.max(0,r.streak)+1;}
-        r.progress=LocalArena.progressAfter(int(r.progress),int(r.streak),!playerWon,int(s.topFormat));
+        var protectionFormat:int=(playedFormat==1||playedFormat==2||playedFormat==3)?playedFormat:int(s.topFormat);
+        r.progress=LocalArena.progressAfter(int(r.progress),int(r.streak),!playerWon,protectionFormat);
         if(!playerWon)r.level=Math.max(uint(r.level),levelFor(r));
     }
     // Existing high-water match guard owns settlement. Migrate once without
     // replaying an already-migrated v1 ledger or counting a fresh history twice.
-    public static function record(s:Object,opponent:String,playerWon:Boolean):void {
+    public static function record(s:Object,opponent:String,playerWon:Boolean,playedFormat:int=0):void {
         var fresh:Boolean=!s.rivals||!s.rivals.rows;
         ensure(s);if(fresh)return;
-        applyResult(s,opponent,playerWon);
+        applyResult(s,opponent,playerWon,playedFormat);
     }
     private static var localRows:Object={};
     private static function screens():Object {return Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance();}
@@ -209,23 +210,13 @@ public class LocalArenaLeague {
         if(LocalArenaMatch.active)return;
         var dm:Object=data(),s:Object=dm.guestSharedObject.data.mechLocalArena;
         if(!s)return;
-        ensure(s);dm.guestSharedObject.flush();
+        preparePopulation(s,dm,new Date().time);
         var rows:Array=[{nick:"YOU",progress:int(s.progress),wins:int(s.wins),losses:int(s.losses),local:true}];
         for(var name:String in s.rivals.rows) {
             var r:Object=s.rivals.rows[name];if(!validRow(r))continue;
             rows.push({nick:"BOT: "+name,progress:int(r.progress),wins:int(r.wins),losses:int(r.losses),seed:uint(r.seed),level:uint(r.level),local:false});
         }
-        var first:int=FIRST_VIRTUAL;
-        for(var rank:int=1;rank<=25;rank++){
-            var end:int=first+int(VIRTUAL_COUNTS[rank-1]);
-            for(var seed:int=first;seed<end;seed++){
-                name=virtualKey(seed);
-                if(s.rivals.rows.hasOwnProperty(name))continue;
-                r=virtualRow(dm,seed,rank);if(!validRow(r))continue;
-                rows.push({nick:"BOT: "+name,progress:int(r.progress),wins:0,losses:0,seed:uint(r.seed),level:uint(r.level),local:false});
-            }
-            first=end;
-        }
+
         rows.sort(function(a:Object,b:Object):Number {
             if(a.progress!=b.progress)return b.progress-a.progress;
             return a.nick<b.nick?-1:a.nick>b.nick?1:0;
@@ -265,7 +256,8 @@ public class LocalArenaLeague {
     }
     public static function decorate(screen:Object):void {
         // Local weekly countdown; neither remote reset nor official standings.
-        screen.txtTitle.text=screen.getRankingType()=="clans"?"LOCAL CLANS RANKING":"LOCAL RIVALS: "+BOT_COUNT;
+        var dm:Object=data(),s:Object=dm.guestSharedObject.data.mechLocalArena,pop:Object=populationSummary(s,dm,new Date().time);
+        screen.txtTitle.text=screen.getRankingType()=="clans"?"CLAN RANKING":"RIVALS: "+pop.count;
         LocalArenaSeason.refreshLeague(screen);
         screen.btnClans.enableMe();screen.mcShowOnline.visible=screen.getRankingType()!="clans";
         screen.mcShowOnline.mouseEnabled=false;screen.mcShowOnline.mouseChildren=false;screen.mcShowOnline.alpha=0.5;

@@ -22,9 +22,9 @@ assert "Number(machine.imageID)!=Number(r[3])" in source and "dm.setLadderSeason
 assert "LocalArenaSeason.observe(s,completedAt);" in arena and "LocalArenaSeason.observe(s,completedAt,eligible);" in arena
 assert arena.index("LocalArenaSeason.observe(s,completedAt);")<arena.index('if(result=="win")')
 assert "if(result==\"cancel\") return true;" in arena
-assert "if(now>=Number(q.deadline))" in source and "q.closed.push({start:q.start,deadline:q.deadline,highestProgress:q.highestProgress})" in source
+assert "if(now>=Number(q.deadline))" in source and "q.closed.push(closed)" in source
 assert "if(p>Number(q.highestProgress))" in source and "Number(q.deadline)!=Number(q.start)+WEEK" in source
-assert "state.progress=" not in source and "q.rewards.push(makeReward" in source and "dm.myProfile.freePackages.push(int(r.box))" in source
+assert "state.progress=" not in source and "q.rewards.push(reward)" in source and "dm.myProfile.freePackages.push(int(r.box))" in source
 assert "save failed" in source and "if(old)s.season=old;else delete s.season" in source
 assert "state.topFormat=((format-1-int(elapsed%3)+3)%3)+1" in source
 assert "s.topFormat=oldFormat" in source
@@ -86,7 +86,7 @@ rules=json.loads(Path("data/local_arena_season_rewards.json").read_text())
 assert [(x[0],x[1]) for x in rules["tiers"]]==[(x[1],x[2]) for x in observed]
 assert all(sum(x[2])==sum(x[4])==100 and 0<=x[3]<=100 for x in rules["tiers"])
 assert all(a[2][3]<=b[2][3] and a[3]<=b[3] for a,b in zip(rules["tiers"],rules["tiers"][1:]))
-assert "if(q.played===true)q.rewards.push(makeReward" in source
+assert "if(q.played===true){" in source
 assert "LocalArenaSeason.credit(dm,state);" in Path("scripts/LocalArenaMatch.as").read_text()
 assert "if(r.credited===true)continue;" in source and "queue.splice(i,1)" in source
 assert "LocalArenaSeason.consumeReward(data,id)" in Path("scripts/fix_admin_ui.py").read_text()

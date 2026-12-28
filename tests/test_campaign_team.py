@@ -55,7 +55,13 @@ for owner,method,extra in [('BMScreenBattle','spawnMech',8),('BMScreenBattle','i
     old_receiver=b'\x60'+enc(1294)+b'\x66'+enc(17615)
     new_receiver=b'\x62'+enc(extra)+b'\x02'+b'\x66'+enc(17615)
     assert base.count(old_receiver)==1 and len(old_receiver)==len(new_receiver)
-    assert code(owner,method)==base[:2]+prefix+base[2:].replace(old_receiver,new_receiver,1)
+    expected=base[:2]+prefix+base[2:].replace(old_receiver,new_receiver,1)
+    if method=='initPlayerData':
+        ap,=[i for i,v in names.items() if v[2]=='localRankedInitialPveAP']
+        old_ap=bytes.fromhex('60852b66ef38');new_ap=b'\x62'+enc(extra)+b'\x66'+enc(ap)
+        assert expected.count(old_ap)==1 and len(old_ap)==len(new_ap)
+        expected=expected.replace(old_ap,new_ap,1)
+    assert code(owner,method)==expected
 ui=Path('scripts/fix_admin_ui.py').read_text()
 assert 'public static function get isCampaign():Boolean' in ui and 'if(nativeResolver.isCampaign)return true;' in ui
 assert 'return LocalCampaignTeam.isMissionBattle(' in ui

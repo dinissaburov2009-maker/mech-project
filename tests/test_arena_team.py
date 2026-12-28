@@ -18,7 +18,7 @@ assert 'SCR_1V1_TO_2V2_TRANSITION_WARNING' in match
 assert 'rank!=dm.get1v1to2v2TransitionRank()||teamCount!=2||LocalArena.pairReady(dm)' in match
 assert 'transitionPractice=true;teamCount=1' in match
 assert 'if(ranked&&!transitionPractice)' in match and 'else if(transitionPractice)' in match
-assert 'if(!LocalArena.settle(state,id,"cancel"))return true;' in match
+assert 'if(!LocalArena.settle(state,id,"cancel"))throw Error("Practice result ownership changed");' in match
 assert 'isBlockedFromPlayingInCompetitveBattles(teamCount>1?3:1)' in match
 assert 'mechIsOverWeight(teamCount>1?[1,2,3]:[1])' in match
 assert 'teamCount>1 && teamCount<=3 && dm.player1PlayerID==dm.LOCAL_PLAYER_ID' in match
@@ -84,7 +84,14 @@ for owner,method,extra in [('BMScreenBattle','spawnMech',8),('BMScreenBattle','i
     prefix=b'\x60'+g.enc(admin)+b'\x63'+g.enc(extra)
     old_receiver=b'\x60'+g.enc(1294)+b'\x66'+g.enc(17615)
     new_receiver=b'\x62'+g.enc(extra)+b'\x02'+b'\x66'+g.enc(17615)
-    assert base.count(old_receiver)==1 and patched==base[:2]+prefix+base[2:].replace(old_receiver,new_receiver,1)
+    assert base.count(old_receiver)==1
+    expected=base[:2]+prefix+base[2:].replace(old_receiver,new_receiver,1)
+    if method=='initPlayerData':
+        ap,=[i for i,v in names.items() if v[2]=='localRankedInitialPveAP']
+        native=bytes.fromhex('60852b66ef38');replacement=b'\x62'+g.enc(extra)+b'\x66'+g.enc(ap)
+        assert expected.count(native)==1 and len(native)==len(replacement)
+        expected=expected.replace(native,replacement,1)
+    assert patched==expected
 # Offline loader must actually initialize native rank state, not just
 # possess a captured table in its JSON constant pool. It intentionally
 # omits the online account parser; independently restore its two native

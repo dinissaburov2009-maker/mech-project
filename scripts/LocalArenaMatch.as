@@ -110,6 +110,7 @@ public class LocalArenaMatch {
     private static var prepared:Boolean;
     private static var closing:Boolean;
     private static var settledResult:String="";
+    private static var settledAt:Number=NaN;
     private static var coinAward:uint;
     private static var premiumPaid:Boolean=false;
     public static function get paidPremium():Boolean {return rankedResult&&premiumPaid;}
@@ -206,6 +207,12 @@ public class LocalArenaMatch {
     }
     public static function replayCaptureID():uint {
         return phase=="battle" && ranked && !raidPractice && !transitionPractice && teamCount>=1 && teamCount<=3 && state && state.pending==id?id:0;
+    }
+    public static function replayOpeningPlayer():int {
+        return replayCaptureID()?LocalArena.openingFor(state,id):0;
+    }
+    public static function rankedOpeningActive(dm:Object):Boolean {
+        return replayOpeningPlayer()!=0&&fullCombat(dm);
     }
     public static function get rankedResult():Boolean { return phase=="settled" && ranked && !raidPractice && !transitionPractice; }
     public static function get raidPracticeResult():Boolean { return phase=="settled" && raidPractice && !ranked && !transitionPractice; }
@@ -613,7 +620,7 @@ public class LocalArenaMatch {
             if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID || (dm.gameType!=1 && dm.gameType!=2)) throw Error("Local guest required");
             if(unfinishedCampaign(dm)) {screens().screenConfirmation.displayCustomMessage("Finish or abort your current campaign mission first.");return;}
             if(!dm.isMechReadyForBattle(1)) { screens().screenConfirmation.displayQuestionOrNotification("mechIsNotReady",1);return; }
-            ranked=ghost==null;raidPractice=raid&&!ranked;ghostNick=null;settledResult="";coinAward=0;goldAward=xpAward=mixAward=0;premiumPaid=false;visualReward=null;transitionPractice=false;teamCount=1;
+            ranked=ghost==null;raidPractice=raid&&!ranked;ghostNick=null;settledResult="";settledAt=NaN;coinAward=0;goldAward=xpAward=mixAward=0;premiumPaid=false;visualReward=null;transitionPractice=false;teamCount=1;
             state=dm.guestSharedObject.data.mechLocalArena;
             if(!state || state.version!=1) {state=LocalArena.fresh();dm.guestSharedObject.data.mechLocalArena=state;}
             var rank:int=dm.getLadderRankByProgress(state.progress);
@@ -659,7 +666,11 @@ public class LocalArenaMatch {
                 if(!next||next.length<3)throw Error("No suitable local team bot");
                 teamParts.push(next);
             }
-            id=LocalArena.reserve(state);if(!id) throw Error("A local match is already pending");
+            id=LocalArena.reserve(state);if(!id) throw Error("Local match reservation unavailable");
+            if(ranked&&!transitionPractice&&!raidPractice){
+                var ownRank:int=dm.getLadderRankByProgress(state.progress),rivalRank:int=dm.getLadderRankByProgress(opponentProgress);
+                if(!LocalArena.stageOpening(state,id,ownRank,rivalRank,ownRank==rivalRank?Math.random():0))throw Error("Invalid ranked opening");
+            }
             pickTrace=[];pickTraceStart=0;pickLastTick=-1;pickerPoint("reserved");
             saved=capture(dm.myProfile);
             if(!ranked)botName=raidPractice?"RAID BOT: Captured 1":"GHOST: "+ghostNick;
@@ -705,6 +716,11 @@ public class LocalArenaMatch {
                 if(id!=matchID||phase!="starting")return;
                 if(!ok||!prepared) { restore(dm.myProfile);cancelSearch();sm.screenConfirmation.displayCustomMessage("Local bot unavailable");return; }
                 try {
+                if(ranked&&!transitionPractice&&!raidPractice){
+                    var startingSide:int=LocalArena.openingFor(state,matchID);
+                    if(!startingSide)throw Error("Ranked opening reservation unavailable");
+                    dm.battleData.startingPlayer=startingSide;
+                }
                 restore(dm.myProfile);phase=teamCount>1?"pick":"battle";status=phase=="pick"?"arena native team selection "+id:"arena battle "+id;
                 // Match original regular themes 1..8 after the packaged
                 // generalLibraryExt loads in the native pre-init sequence.
@@ -907,6 +923,12 @@ public class LocalArenaMatch {
     private static function finishState(result:String):Boolean {
         if(phase=="settled")return true;
         if(phase!="battle"||!state||!id) return false;
+        if(state.pending!=id)throw Error("Arena reservation no longer owns this result");
+        if(["youWon","youLost","playerQuit","opponentQuit"].indexOf(result)<0)throw Error("Unknown native arena result");
+        // The entire ranked terminal transaction shares this one timestamp.
+        // In particular high-win quote, daily ledger, clan week and season
+        // rollover cannot disagree if native completion spans UTC midnight.
+        var completedAt:Number=new Date().time;
         var dm:Object=data();
         var won:Boolean=result=="youWon"||result=="opponentQuit";
         restore(dm.myProfile);
@@ -919,19 +941,21 @@ public class LocalArenaMatch {
         var priorClan:*=LocalClanRewards.backup(dm);
         rankBefore=uint(snapshot.progress);
         var packages:Array=p.freePackages.concat(), priorProgress:Number=p.ladderProgress, priorLast:Number=p.lastLadderProgress;
+        var priorSkills:Array=p.skills is Array?p.skills.concat():null;
         try {
         if(ranked&&!transitionPractice) {
+            if(!LocalArena.openingFor(state,id))throw Error("Ranked opening reservation changed");
             var beforeRank:int=dm.getLadderRankByProgress(state.progress);
-            var wantedGold:uint=won?LocalArenaEconomy.winGold(state,beforeRank):LocalArenaEconomy.lossGold(state);
-            var wantedXP:uint=won?LocalArenaEconomy.winXP(state,beforeRank):25;
+            var wantedGold:uint=won?LocalArenaEconomy.winGold(state,beforeRank,completedAt):LocalArenaEconomy.lossGold(state);
+            var wantedXP:uint=won?LocalArenaEconomy.winXP(state,beforeRank,completedAt):25;
             premiumPaid=result!="playerQuit"&&LocalArenaEconomy.premiumActive();
             wantedGold=LocalArenaEconomy.premiumAmount(wantedGold,won,premiumPaid);
             wantedXP=LocalArenaEconomy.premiumAmount(wantedXP,won,premiumPaid);
-            if(!LocalArena.settle(state,id,won?"win":"loss",result!="playerQuit"))return true;
-            if(won&&!raidPractice&&state.history.length)LocalClanRewards.stageWin(dm,id,Number(state.history[state.history.length-1].at)*1000);
+            if(!LocalArena.settle(state,id,won?"win":"loss",result!="playerQuit",completedAt,teamCount))throw Error("Arena result ownership changed");
+            if(won&&!raidPractice&&state.history.length)LocalClanRewards.stageWin(dm,id,completedAt);
             LocalArenaSeason.credit(dm,state);
-            if(won && LocalArenaEconomy.remainingWins(state)>0) {
-                coinAward=LocalArenaEconomy.award(state,beforeRank,premiumPaid);mixAward=1;
+            if(won && LocalArenaEconomy.remainingWins(state,completedAt)>0) {
+                coinAward=LocalArenaEconomy.award(state,beforeRank,premiumPaid,completedAt);mixAward=1;
                 LocalArenaEconomy.queueMix(state,beforeRank,id);
                 p.freePackages.push(1000);
             }
@@ -950,13 +974,13 @@ public class LocalArenaMatch {
                 }
             }
             if(state.history.length){state.history[state.history.length-1].opponent=botName;state.history[state.history.length-1].coins=coinAward;state.history[state.history.length-1].gold=goldAward;state.history[state.history.length-1].xp=xpAward;state.history[state.history.length-1].mix=mixAward;state.history[state.history.length-1].premium=premiumPaid;}
-            LocalArenaLeague.record(state,botName,won);
+            LocalArenaLeague.record(state,botName,won,teamCount);
             if(result=="youWon"||result=="youLost")LocalArenaReplay.attach(dm,state,id,won?"win":"loss");
         } else if(transitionPractice){
             // Native transition fallback explicitly promises no prizes/rank.
-            if(!LocalArena.settle(state,id,"cancel"))return true;
+            if(!LocalArena.settle(state,id,"cancel"))throw Error("Practice result ownership changed");
         } else {
-            if(!LocalArena.settle(state,id,"cancel"))return true;
+            if(!LocalArena.settle(state,id,"cancel"))throw Error("Practice result ownership changed");
             if(raidPractice) {
                 if(!(state.raidPracticeHistory is Array))state.raidPracticeHistory=[];
                 state.raidPracticeHistory.push({id:id,raidID:467,mech:1,result:won?"win":"loss",at:Math.floor(new Date().time/1000)});
@@ -970,26 +994,40 @@ public class LocalArenaMatch {
 
         dm.myProfile.lastLadderProgress=rankBefore;
         dm.myProfile.ladderProgress=state.progress;
-        LocalArenaEconomy.sync(dm);
+        LocalArenaEconomy.sync(dm,completedAt);
+        var expectedArena:String=JSON.stringify(state),stagedClan:*=LocalClanRewards.backup(dm);
+        var expectedClan:String=stagedClan===undefined?null:JSON.stringify(stagedClan);
         dm.saveGuestData("local arena result");
         flush(dm);
-        if(root.profile.gold!=p.gold || root.profile.XP!=p.XP || root.profile.battleCredits!=p.battleCredits || root.profile.freePackages!=p.getFreePackagesString())throw Error("Arena reward save mismatch");
+        var savedClan:*=LocalClanRewards.backup(dm);
+        if(root.profile.gold!=p.gold || root.profile.XP!=p.XP || root.profile.battleCredits!=p.battleCredits || root.profile.freePackages!=p.getFreePackagesString()||
+           root.mechLocalArena!==state||JSON.stringify(root.mechLocalArena)!=expectedArena||state.pending!==0||
+           (savedClan===undefined?null:JSON.stringify(savedClan))!==expectedClan)throw Error("Arena reward save mismatch");
         // Later native cleanup calls restore; retain committed economy fields.
         saved=capture(p);
-        settledResult=result;phase="settled";LocalArenaTurnClock.clear();LocalBattleRecovery.stop();detachExitInput();closeTransitionStarted=false;
+        settledResult=result;settledAt=completedAt;phase="settled";
         }catch(e:Error){
             root.mechLocalArena=state=snapshot;
             LocalClanRewards.restore(dm,priorClan);
             if(priorLevels===undefined)delete root.mechLevelRewards;else root.mechLevelRewards=priorLevels;
             for(var key:String in before)p[key]=before[key];
-            p.freePackages=packages;p.ladderProgress=priorProgress;p.lastLadderProgress=priorLast;
+            p.freePackages=packages;p.ladderProgress=priorProgress;p.lastLadderProgress=priorLast;p.skills=priorSkills;
             p.battleCredits=priorFuel;dm.lastBattleCreditAddon=priorFuelStamp;
             LocalLevelRewards.restore(dm);
             try{dm.battleCreditsManager.setBattleCredits(priorFuel);}catch(fuelUI:Error){}
             goldAward=xpAward=coinAward=mixAward=0;premiumPaid=false;
-            try{LocalArenaEconomy.sync(dm);dm.saveGuestData("arena reward rollback");flush(dm);}catch(rollback:Error){}
+            // The snapshot includes the prior daily clock, skills and coins.
+            // Do not call sync here; it normalizes the ledger and could advance
+            // midnight despite the failed result. Restore exact native fields.
+            try{dm.saveGuestData("arena reward rollback");flush(dm);}catch(rollback:Error){}
             throw e;
         }
+        // Native visual/timer cleanup runs only after the durable terminal
+        // commit. A UI exception must not roll back an already settled win.
+        try{LocalArenaTurnClock.clear();}catch(clockUI:Error){trace("Arena clock cleanup",clockUI.message);}
+        try{LocalBattleRecovery.stop();}catch(recoveryUI:Error){trace("Arena recovery cleanup",recoveryUI.message);}
+        try{detachExitInput();}catch(inputUI:Error){trace("Arena input cleanup",inputUI.message);}
+        closeTransitionStarted=false;
         status=(ranked?"arena ":"ghost ")+(won?"win":"loss")+" rank "+dm.getLadderRankByProgress(state.progress);
         return true;
     }
@@ -1009,7 +1047,7 @@ public class LocalArenaMatch {
         restore(dm.myProfile);
         dm.myProfile.ladderProgress=state.progress;
         dm.myProfile.lastLadderProgress=rankBefore;
-        LocalArenaEconomy.sync(dm);
+        LocalArenaEconomy.sync(dm,settledAt);
         dm.saveGuestData("local arena native result");flush(dm);
         decorateResult();setTimeout(decorateResult,600);setTimeout(decorateResult,1800);setTimeout(restoreNativeContinue,3500);setTimeout(restoreNativeContinue,8000);
         return true;
@@ -1186,7 +1224,7 @@ public class LocalArenaMatch {
         var wasRaid:Boolean=raidPractice;
         if(teamCount>1)dm.battleMechsPerPlayer=1;
         detachSearchInput();detachExitInput();closeTransitionStarted=false;
-        phase="";id=0;parts=null;teamParts=null;ownPickSlots=null;enemyPickSlots=null;teamCount=1;transitionPractice=false;pendingBattleStart=null;pending=null;saved=null;prepared=false;ranked=true;raidPractice=false;ghostNick=null;settledResult="";closing=false;searchVS=null;nativeVSOpening=false;
+        phase="";id=0;parts=null;teamParts=null;ownPickSlots=null;enemyPickSlots=null;teamCount=1;transitionPractice=false;pendingBattleStart=null;pending=null;saved=null;prepared=false;ranked=true;raidPractice=false;ghostNick=null;settledResult="";settledAt=NaN;closing=false;searchVS=null;nativeVSOpening=false;
         if(wasRaid)screens().screenTransitionsManager.mainMenu(true);
         else screens().screenTransitionsManager.multiplayerLadderClicked(true,false);
         return true;

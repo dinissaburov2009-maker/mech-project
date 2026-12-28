@@ -29,8 +29,9 @@ public class LocalArenaSeason {
     private static function startAt(now:Number):Number {
         return SATURDAY+Math.floor((now-SATURDAY)/WEEK)*WEEK;
     }
-    public static function defaultTopFormat():int {
-        var elapsed:int=int(Math.floor((new Date().time-REFERENCE_WEEK)/WEEK));
+    public static function defaultTopFormat(now:Number=NaN):int {
+        if(isNaN(now))now=new Date().time;
+        var elapsed:int=int(Math.floor((now-REFERENCE_WEEK)/WEEK));
         return ((1-elapsed%3+3)%3)+1;
     }
     // Called inside ranked settlement before and after the actual progress
@@ -45,6 +46,9 @@ public class LocalArenaSeason {
             state.season={version:1,start:start,deadline:start+WEEK,highestProgress:p,closed:[],played:completed,rewards:[]};
             return true;
         }
+        // A real win with a backwards wall clock still counts in ranked
+        // history, but cannot update or qualify a future tracked season.
+        if(now<Number(q.start))return false;
         var changed:Boolean=false;
         if(!(q.rewards is Array)){q.rewards=[];changed=true;}
         if(q.played===undefined){
@@ -57,13 +61,22 @@ public class LocalArenaSeason {
         }
         if(now>=Number(q.deadline)){
             // Archive only the tracked season, not imaginary missed weeks.
-            q.closed.push({start:q.start,deadline:q.deadline,highestProgress:q.highestProgress});
-            if(q.played===true)q.rewards.push(makeReward(Number(q.start),int(q.highestProgress)));
+            // Preserve observed final ladder progress and which local prize
+            // was actually generated, even after its queued box is claimed.
+            // Original server's newLadderProgress is not in the capture;
+            // this local policy retains the player's real rank and stars.
+            var closed:Object={start:q.start,deadline:q.deadline,highestProgress:q.highestProgress,
+                closingProgress:p,played:q.played===true,rewardBox:0};
+            if(q.played===true){
+                var reward:Object=makeReward(Number(q.start),int(q.highestProgress));
+                q.rewards.push(reward);closed.rewardBox=reward.box;
+            }
+            q.closed.push(closed);
 
             if(q.closed.length>12)q.closed.shift();
             // Observed local weeks rotate; persisted manual ADMIN setting stays
             // authoritative. New profiles use capture-anchored local phase.
-            var format:int=(state.topFormat==1||state.topFormat==2||state.topFormat==3)?int(state.topFormat):defaultTopFormat();
+            var format:int=(state.topFormat==1||state.topFormat==2||state.topFormat==3)?int(state.topFormat):defaultTopFormat(now);
             var elapsed:Number=Math.max(1,Math.floor((start-Number(q.start))/WEEK));
             state.topFormat=((format-1-int(elapsed%3)+3)%3)+1;
             q.start=start;q.deadline=start+WEEK;q.highestProgress=p;q.played=completed;

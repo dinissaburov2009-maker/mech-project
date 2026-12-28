@@ -58,7 +58,7 @@ assert 'saveGuestData' not in raidroute and 'trackEvent' not in raidroute
 local=Path('scripts/LocalArenaMatch.as').read_text()
 assert 'phase=="settled" && raidPractice && !ranked && !transitionPractice' in local
 assert 'phase=="settled" && ranked && !raidPractice && !transitionPractice' in local
-assert local.index('dm.saveGuestData("local arena result");')<local.index('settledResult=result;phase="settled"')<local.index('screen.finishBattleVSComputerSuccess(0,0,0,0,null,state.progress,null);')<local.index('dm.saveGuestData("local arena native result");')
+assert local.index('dm.saveGuestData("local arena result");')<local.index('settledResult=result;settledAt=completedAt;phase="settled"')<local.index('screen.finishBattleVSComputerSuccess(0,0,0,0,null,state.progress,null);')<local.index('dm.saveGuestData("local arena native result");')
 # Model the newly classified branch, before original mission access.
 def classify(playing, tutorial, game_type, ranked, phase, battle_type, subtype, guest, local_opp, raid=False, transition=False, clan=False):
     if raid:return 'raid early return'

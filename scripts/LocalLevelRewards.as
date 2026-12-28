@@ -55,6 +55,12 @@ public class LocalLevelRewards {
         if(next<=oldLevel)return;
         var old:Object=state(dm),high:int=old?Math.max(oldLevel,int(old.high)):oldLevel;
         if(next<=high)return;
+        dm.guestSharedObject.data[KEY]=queueThrough(dm,old,high,next);
+        // Actual earned XP settlement persists this immutable queue together
+        // with XP and fuel. It is still the only automatic gameplay route.
+        schedule(dm);
+    }
+    private static function queueThrough(dm:Object,old:Object,high:int,next:int):Object {
         var q:Array=old?old.pending.concat():[];
         for(var l:int=high+1;l<=next;l++){
             var box:int=boxFor(l),card:int=0;
@@ -64,10 +70,46 @@ public class LocalLevelRewards {
             }
             q.push({level:l,card:card});
         }
-        dm.guestSharedObject.data[KEY]={v:1,high:next,pending:q};
-        // The native battle/arena settlement saves this immutable queue
-        // alongside XP and fuel. No currencies granted on ADMIN/reload.
-        schedule(dm);
+        return {v:1,high:Math.max(high,next),pending:q};
+    }
+    // Explicit ADMIN action only. Existing or migrated levels are a high-water
+    // floor, never a request to reconstruct historical rewards. A decrease
+    // does not erase pending notifications or make old levels pay again.
+    public static function adminSetLevel(dm:Object,next:int,newXP:Number):int {
+        if(!local(dm))throw Error("Finish the tutorial before changing the test level");
+        if(busy||dm.myProfile.hasPandingLevelUp)throw Error("Claim the open level reward first");
+        if(next<1||next>250||!isFinite(newXP)||newXP<0||newXP!=int(newXP)||
+           newXP!=dm.getXpForLevel(next)||dm.getLevelForXp(int(newXP),1)!=next)throw Error("Invalid test level");
+        var p:Object=dm.myProfile,root:Object=dm.guestSharedObject.data,
+            old:Object=state(dm),prior:*=root[KEY],oldXP:Number=p.XP,oldLevel:int=p.level,oldLast:int=p.lastLevel,
+            oldFuel:int=p.battleCredits,oldFuelStamp:Number=dm.lastBattleCreditAddon;
+        if(!isFinite(oldXP)||oldXP<0||oldXP!=int(oldXP)||oldLevel<1||oldLevel>250)throw Error("Invalid saved test level");
+        // Preserve observed level AND XP-derived level if an old ADMIN ever
+        // left mismatched counters. No unearned retroactive backlog.
+        var high:int=Math.max(3,oldLevel,int(dm.getLevelForXp(int(oldXP),1)),old?int(old.high):3);
+        var staged:Object=queueThrough(dm,old,high,next);
+        var expected:String=JSON.stringify(staged);
+        try{
+            root[KEY]=staged;p.XP=int(newXP);p.level=next;p.lastLevel=next;
+            // Exactly the normal local level-up fuel refill, once for a
+            // genuinely new ADMIN high-water crossing, not on re-raising.
+            if(next>high)LocalCampaignLoot.refillForEarnedXP(dm,Number(dm.getXpForLevel(high)),high);
+            dm.saveGuestData("admin level");
+            if(dm.guestSharedObject.flush()!="flushed"||root.profile.XP!=p.XP||
+               root.profile.level!=p.level||root.profile.battleCredits!=p.battleCredits||
+               root.profile.lastBattleCreditAddon!=dm.lastBattleCreditAddon||JSON.stringify(root[KEY])!=expected)throw Error("Test level save failed");
+        }catch(e:Error){
+            p.XP=oldXP;p.level=oldLevel;p.lastLevel=oldLast;p.battleCredits=oldFuel;dm.lastBattleCreditAddon=oldFuelStamp;
+            if(prior===undefined)delete root[KEY];else root[KEY]=prior;
+            try{dm.saveGuestData("admin level rollback");dm.guestSharedObject.flush();}catch(rollback:Error){}
+            throw e;
+        }
+        // Present only after durable save. Same native popups/claim path as
+        // earned level-ups; no special direct ADMIN wallet/item grant.
+        var due:int=0;
+        for each(var row:Object in staged.pending)if(int(row.level)<=next)due++;
+        restore(dm);
+        return due;
     }
     // Restore after profile loading and from the Arena's rollback.
     public static function restore(dm:Object):void {

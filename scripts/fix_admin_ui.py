@@ -289,6 +289,10 @@ src = once(src, '    private static const QUESTS:String', """    public static f
         return sm.isSpriteInCoordinates(xp?holder.mcTooltip_XP:holder.mcTooltip_level,holder.x,holder.y);
     }
     public static function localLevelRewardClaim(row:Object):Boolean {return LocalLevelRewards.claim(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),row);}
+    public static function get localRankedInitialPveAP():Boolean {
+        var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+        return dm.playingVSComputer&&!LocalArenaMatch.rankedOpeningActive(dm);
+    }
     private static const QUESTS:String""")
 
 src = once(src, '    public static function consumeQuestReward(owner:Object,row:Object):Boolean {',
@@ -322,6 +326,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalArenaBots.as").write_text(Path("scripts/LocalArenaBots.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaGhostPanel.as").write_text(Path("scripts/LocalArenaGhostPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaLeague.as").write_text(Path("scripts/LocalArenaLeague.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalArenaPopulation.as").write_text(Path("scripts/LocalArenaPopulation.as").read_text(encoding="utf-8"),encoding="utf-8")
     seasonRules=json.loads(Path("data/local_arena_season_rewards.json").read_text(encoding="utf-8"))
     tiers=seasonRules["tiers"]
     assert seasonRules["version"]==1 and len(tiers)==9
@@ -1326,7 +1331,16 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
         prefix=b'\x60'+game.enc(cls)+b'\x63'+game.enc(extra)
         new=b'\x62'+game.enc(extra)+b'\x02'+b'\x66'+game.enc(17615)
         assert len(new)==len(old)
-        replace_method(start,end,header,code[:2]+prefix+code[2:].replace(old,new,1),rest)
+        code=code.replace(old,new,1)
+        if name=='initPlayerData':
+            # Suppress the PVE human AP=1 exception only for ranked local
+            # opening. Native current player AP=1, other AP=2, all formats.
+            native_ap=bytes.fromhex('60852b66ef38')
+            assert code.count(native_ap)==1
+            ap_hook=b'\x62'+game.enc(extra)+b'\x66'+game.enc(byname('localRankedInitialPveAP'))
+            assert len(ap_hook)==len(native_ap)
+            code=code.replace(native_ap,ap_hook,1)
+        replace_method(start,end,header,code[:2]+prefix+code[2:],rest)
     # Native zero-HP defender must stay zero to settle loss naturally.
     skip_training_branch('BMScreenBattle','setNewDataForDefender',703,
         '60852b66ab36600a66e3910114060000',28)
