@@ -34,7 +34,7 @@ win=helper('localRaidMapWin',b'\xd0',1);done=body('BMScreenMissionBaseMap','miss
 assert done[732:732+len(win)]==win and done[732+len(win)]==0x11 and jump_target(done,732+len(win))==1015
 src=Path('scripts/fix_admin_ui.py').read_text();p=Path('scripts/LocalRaidPanel.as').read_text();s=Path('scripts/LocalRaidMapSession.as').read_text()
 assert 'os.environ.get("MECH_RAID_MAP_LAB")=="1" else "false"' in src
-assert 'if(MAP_PILOT){LocalRaidMapPilot.open(screen,prepared);return;}' in p and 'LocalRaidMapSession.releaseAfterNativeClear(dm)' in p
+assert 'LocalRaidMapPilot.open(screen,prepared);' in p and 'LocalRaidMapSession.releaseAfterNativeClear(dm)' in p
 assert 'LocalRaidMapSession.battleResult' in src and 'LocalRaidMapPilot.abort(menu)' in src
 assert 'screen.finishBattleVSComputerSuccess(0,0,0,0,null,dm.myProfile.ladderProgress,null)' in s
 print('PASS native team, boss-null fallback, local-request argument, terminal campaign payout bypass and no next-mission route, default false LAB entry; native normal fallbacks retained.')

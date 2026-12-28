@@ -1,5 +1,4 @@
-// Native captured-map LAB route only. Keep the public offline practice entry
-// untouched unless the separate build flag deliberately enables this pilot.
+// Native captured-map practice route. Only validated offline captures are selectable.
 package {
 import flash.utils.getDefinitionByName;
 import flash.utils.setTimeout;
@@ -31,6 +30,7 @@ public class LocalRaidMapPilot {
                             throw Error("Finish the current local match first");
                         if(!LocalRaidMapSession.discardIncompatible(dm,capture,proof,S,M))
                             throw Error("Saved Raid practice changed; nothing discarded");
+                        LocalRaidPanel.refreshAfterDiscard(screen);
                         note("Saved Raid practice discarded. Tap Map Practice to start again.");
                     }catch(failure:Error){note(failure.message);}
                 });

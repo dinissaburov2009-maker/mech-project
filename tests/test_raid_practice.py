@@ -8,7 +8,7 @@ assert 'beginRaidPractice' in s and 'state.raidPracticeHistory' in s and 'ranked
 assert 'if(wasRaid)screens().screenTransitionsManager.mainMenu(true)' in s
 assert 'No ranked or coin rewards' in s
 assert 'No raid score or rewards' in Path('scripts/LocalRaidPanel.as').read_text()
-assert 'previewMechStructures=[mech]' in Path('scripts/LocalRaidPanel.as').read_text()
+assert 'previewMechStructures=structs' in Path('scripts/LocalRaidPanel.as').read_text()
 sys.path.insert(0,str(Path('tools').resolve()));import local_campaign as g
 for tag,_,data in g.read_swf(sys.argv[1] if len(sys.argv)>1 else g.OUT_SWF)[2]:
  if tag!=82:continue

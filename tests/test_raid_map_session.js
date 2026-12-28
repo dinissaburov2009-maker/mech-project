@@ -42,7 +42,7 @@ function dm(){
 }
 
 const resumeApi=vm.runInNewContext(trans("LocalRaidResumeDraft.as","LocalRaidResumeDraft")+"\n({equipment,snapshot,restore,incompatible})");
-function session(){return vm.runInNewContext(trans("LocalRaidMapSession.as","LocalRaidMapSession")+"\n({begin,resume,incompatible,discardIncompatible,owns,beforeNativeSave,opponent,finish,team,battleResult,settle,release,releaseAfterNativeClear,isSettled})",{LocalRaidMapPlan:planApi,LocalRaidNativeDraft:api,LocalRaidResumeDraft:resumeApi,trace:()=>{},uint:Math.trunc});}
+function session(){return vm.runInNewContext(trans("LocalRaidMapSession.as","LocalRaidMapSession")+"\n({selectorIdle,pendingTier,begin,resume,incompatible,discardIncompatible,owns,beforeNativeSave,opponent,finish,team,battleResult,settle,release,releaseAfterNativeClear,isSettled})",{LocalRaidMapPlan:planApi,LocalRaidNativeDraft:api,LocalRaidResumeDraft:resumeApi,OfflineRaid468:{snapshot:()=>c468},OfflineRaid:{snapshot:()=>c467},trace:()=>{},uint:Math.trunc});}
 const clone=x=>JSON.parse(JSON.stringify(x));
 function fixture(){const x=dm(),p=x.myProfile,root=x.guestSharedObject.data;
  Object.assign(p,{currentMissionSlot:-1,currentMissionMode:0,missionCurrentMechID:1,mission_mechStats:[],mission_progress:[],mission_upgrades:[],mission_loot:[],battlesVSComputer:30,winsVSComputer:20,campaignWins:9,missionsCompleted:7,battleCredits:50,mission_gold:0,mission_xp:0});
@@ -153,3 +153,25 @@ for(const fail of [x=>x.guestSharedObject.flush=()=>"pending",x=>x.raidData.isRa
  const x=fixture(),s=session();fail(x);const before=raw(x);assert.throws(()=>s.begin(x,c468,Stats,Mission));assert(!s.owns(x));assert.strictEqual(raw(x),before);assert(!x.guestSharedObject.data[KEY]);
 }
 console.log("PASS native captured-map transaction with exact two capture plans, reserve/checkpoint/cold/reindex/zero-credit win/loss/abort and failed flush rollback; translated production source, not Android");
+
+// Selector locks both capture identities and validates every pending field read-only.
+for(const c of [c468,c467]){
+ const tier=c.currentLevel+1,source=fixture(),ss=session();
+ ss.begin(source,c,Stats,Mission);
+ const saved=clone(source.guestSharedObject.data[KEY]);
+ const x=fixture(),s=session();let writes=0;x.guestSharedObject.flush=()=>{writes++;return "flushed";};
+ assert.strictEqual(s.pendingTier(x,Stats,Mission),0);
+ x.guestSharedObject.data[KEY]=clone(saved);
+ const rawBefore=JSON.stringify(x.guestSharedObject.data);
+ assert.strictEqual(s.pendingTier(x,Stats,Mission),tier);
+ x.myPlayerData.items[0].colorID=1;
+ assert.strictEqual(s.pendingTier(x,Stats,Mission),tier);
+ assert.strictEqual(JSON.stringify(x.guestSharedObject.data),rawBefore);
+ for(const mutate of [s=>s.pending.ticket.tier=1,s=>s.pending.ticket.day=(s.pending.ticket.day+1)%6,s=>s.pending.ticket.mapKey+='bad',s=>s.pending.team=3,s=>s.pending.raidID=999,s=>s.pending.position=999,s=>s.pending.equipment='not JSON',s=>s.version=2]){
+   const bad=clone(saved);mutate(bad);x.guestSharedObject.data[KEY]=bad;const unchanged=JSON.stringify(x.guestSharedObject.data);
+   assert.throws(()=>s.pendingTier(x,Stats,Mission));assert.strictEqual(JSON.stringify(x.guestSharedObject.data),unchanged);
+ }
+ x.guestSharedObject.data[KEY]=clone(saved);x.myProfile.missionID=123;
+ assert.throws(()=>s.pendingTier(x,Stats,Mission));assert.strictEqual(writes,0);
+}
+console.log("PASS both exact selector captures, matched/mismatched equipment, corrupt identity/geometry/version fail closed, zero writes");

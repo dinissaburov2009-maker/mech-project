@@ -41,6 +41,21 @@ public class LocalRaidMapSession {
         if(r.last!==null)need(integer(r.last.id,1,r.sequence)&&["win","abort","loss"].indexOf(r.last.outcome)>=0&&r.last.mapKey is String&&r.last.mapKey.length<=128,"Invalid Raid practice history");
         return r;
     }
+    // A selector may inspect a pending capture without binding or writing.
+    public static function selectorIdle(dm:Object):Boolean {return !owner&&idle(dm);}
+    public static function pendingTier(dm:Object,statsCtor:Class,missionCtor:Class):int {
+        need(selectorIdle(dm),"Finish the current mission first");
+        var r:Object=record(dm);
+        if(r.pending===null)return 0;
+        var s:Object=r.pending,t:Object=s.ticket;
+        need(t.tier===0||t.tier===3,"Unknown saved Raid tier; preserve it");
+        var c:Object=t.tier===0?OfflineRaid468.snapshot():OfflineRaid.snapshot(),pn:Object=LocalRaidMapPlan.build(c);
+        need(pn.tier===t.tier&&pn.raidID===(t.tier===0?468:467)&&pn.team===(t.tier===0?1:2)&&
+            t.day===c.raidDay-1&&t.mapKey===pn.key&&s.raidID===pn.raidID&&s.team===pn.team,"Unknown saved Raid map; preserve it");
+        if(s.equipment===LocalRaidResumeDraft.equipment(dm,pn.team))LocalRaidResumeDraft.restore(dm,pn,t,s,statsCtor,missionCtor);
+        else need(LocalRaidResumeDraft.incompatible(dm,pn,t,s,statsCtor,missionCtor),"Invalid saved Raid practice; preserve it");
+        return pn.tier+1;
+    }
     // All writes are to one independent root key; the raw campaign stays idle.
     // No calls to native saveGuestData (which would serialize story 2).
     private static function commit(dm:Object,next:Object):void {

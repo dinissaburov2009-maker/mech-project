@@ -34,8 +34,8 @@ p=Path('scripts/LocalRaidPanel.as').read_text()
 assert 'rd.layout=row.mapLayout.layout.layout;' in p
 assert 'if(roster.mapCount==0)continue;' in p and 'roster.members.length!=row.mechsPerPlayer' in p
 assert 'rd.previewEnemiesCount=counts;' in p and 'rd.previewMechStructures=structs;' in p
-assert 'rd.mechsPerPlayer=row.mechsPerPlayer;' in p and '1v1 Practice' in p
-assert 'No raid score or rewards' in p and 'LocalArenaMatch.beginRaidPractice' in p
+assert 'rd.mechsPerPlayer=row.mechsPerPlayer;' in p and 'Map Practice' in p
+assert 'No raid score or rewards' in p and 'LocalRaidMapPilot.open' in p
 assert 'LocalRaidProgress' not in p # no fabricated progress for ghost practice
 assert 'raid_create' not in p and 'raid_getData' not in p
 print('PASS: 8 exact captured members, 6 displayed, 5 encounter groups, all item stats/colors/slots preserved. 5 enemy-only IDs excluded from all drop pools. No full-map/score/reward claim.')
@@ -57,7 +57,19 @@ assert 'if(e.target===inputScreen)bindPracticeStage();' in p
 assert 'LocalArena.settle(s,uint(id),"cancel")' in p
 assert 'id!=seq' in p and 'screens().isBattleOpened()' in p and 'root.profile.missionID||root.profile.mission_layout' in p
 assert 's.pending=oldPending;try{dm.guestSharedObject.flush();}' in p
-assert p.index('recoverPracticeReservation(dm);') < p.index('LocalArenaMatch.beginRaidPractice(screen,')
+assert p.index('recoverPracticeReservation(dm);') < p.index('LocalRaidMapPilot.open(screen,')
 print('PASS stale reservation recovery cancellation-only guards; native test separate.')
 
 assert 'oldPending is Array&&oldPending.length==0' in p and 'if(emptyLegacy)s.pending=0;' in p
+# Explicit two-capture selector does not imply official calendar progression.
+assert 'for each(var tier:int in [1,4])' in p
+assert 'prepared&&(i===1||i===4)&&(!pending||pending===i)' in p
+assert 'if(pending)selected=pending;' in p
+assert 'if(live&&live!==selected)throw Error' in p
+assert 'if(live){pending=live;notice(' in p
+assert 'readPending(dm)!==0)return;' in p
+assert 'sm.removeScreen("screenRaidBattle");sm.addScreen("screenRaidBattle");' in p
+assert 'rd.currentLevelHighestScore=0;' in p
+assert 'rd.lastRaidReward=null;' in p
+assert 'LocalArenaMatch.beginRaidPractice' not in p
+print('PASS explicit Tier 1/4 selection, pending lock, native panel replacement and no legacy ghost fallback; Android separately required.')
