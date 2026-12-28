@@ -1045,6 +1045,7 @@ public class LocalArenaMatch {
             wantedXP=LocalArenaEconomy.premiumAmount(wantedXP,won,premiumPaid);
             if(!LocalArena.settle(state,id,won?"win":"loss",result!="playerQuit",completedAt,teamCount))throw Error("Arena result ownership changed");
             if(won&&!raidPractice&&state.history.length)LocalClanRewards.stageWin(dm,id,completedAt);
+            else if(!won&&!raidPractice&&state.history.length)LocalClanRewards.stageLoss(dm,id,completedAt);
             LocalArenaSeason.credit(dm,state);
             if(won && LocalArenaEconomy.remainingWins(state,completedAt)>0) {
                 coinAward=LocalArenaEconomy.award(state,beforeRank,premiumPaid,completedAt);mixAward=1;
