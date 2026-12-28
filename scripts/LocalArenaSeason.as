@@ -168,6 +168,7 @@ public class LocalArenaSeason {
         var q:Object=tracked(data());if(!q)return;
         screen.txtSeasonTitle.text="Local season ends in";
         screen.txtSeasonTimeLeft.text=timeText(q);
+        LocalArenaSeasonCeremony.offer(screen);
     }
     public static function refreshLeague(screen:Object):void {
         if(!screen||!screen.parent)return;
