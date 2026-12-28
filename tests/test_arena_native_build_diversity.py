@@ -1,4 +1,6 @@
-"""Exact imported catalog and source-policy oracle; not Android combat."""
+"""Exact imported catalog and lower/mid-rank source-policy oracle; not Android combat.
+Top rank 1–5 now use coherent meta family generation; see test_arena_meta_roster.py.
+"""
 import sys
 from pathlib import Path
 sys.path.insert(0,str(Path('scripts').resolve()))
@@ -102,7 +104,7 @@ assert len(seeds)==2500 and len(set(seeds))==2500
 # Audit every actual initial identity + three slots as it progresses through
 # every future rank. Distinct build is real native item IDs+equipment slots.
 metrics=[]
-for rank in range(25,0,-1):
+for rank in range(25,5,-1):
  c=Counter();base=Counter();chains=Counter();changes=0;maxpr=0;meanpr=0;actual=Counter();teams=set()
  for seed in seeds:
   team=[]
@@ -118,7 +120,6 @@ for rank in range(25,0,-1):
   teams.add(tuple(team))
  assert sum(c.values())==7500
  assert len(c)>len(base) and len(chains)>len(base)//2
- if rank<=5:assert len(c)>5000 and max(c.values())<50
  if rank in (1,5,10,15,20):assert len(teams)==2500
  metrics.append(dict(rank=rank,original=len(base),unique=len(c),chainMixes=len(chains),maxRepeat=max(c.values()),changed=changes,meanPR=round(meanpr/7500,2),maxPR=maxpr,currentUnique=len(actual),currentChoices=sum(actual.values()),uniqueTeams=len(teams)))
  print(metrics[-1],flush=True)
@@ -135,7 +136,7 @@ for rows in P:
 # Demotion keeps the strongest-earned preference one rank within the same
 # five-rank band, while actual rank caps remain hard validation constraints.
 ordinarySame=retainedSame=0;demotion=0
-for oldrank in range(1,25):
+for oldrank in range(6,25):
  newrank=oldrank+1;oldprogress=band[oldrank][-1];newprogress=band[newrank][-1]
  for seed in seeds[::10]:
   level=1+math.floor(oldprogress*1.9)+seed%7
@@ -152,4 +153,4 @@ assert "var retained:int=retainedBuildRank" in source and "Math.min(actualCap,wa
 assert "candidate.chainID==old.chainID" in source and "candidate.powerRating<power-6" in source
 assert "candidate.damageType!=old.damageType" in source
 assert "if(validate(dm,result,budget,cap))break;" in source
-print("PASS",sum(m["currentChoices"] for m in metrics),"actual roster slot choices;",187500,"future-rank slot choices; demotions",demotion,"ordinary retained",ordinarySame,"earned retained",retainedSame,flush=True)
+print("PASS",sum(m["currentChoices"] for m in metrics),"actual roster slot choices;",150000,"lower/mid future-rank slot choices; demotions",demotion,"ordinary retained",ordinarySame,"earned retained",retainedSame,flush=True)

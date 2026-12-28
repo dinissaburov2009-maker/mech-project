@@ -13,7 +13,7 @@ public class LocalArenaBots {
     private static const VALUABLE:Array=[9,510,511]; // 100 T
     private static const ELITE:Array=[520,521,522,530,531]; // 200–300 T
     private static var patternValidated:Object={};
-    private static var profileCache:Object={},variantCache:Object={};
+    private static var profileCache:Object={},variantCache:Object={},metaCache:Object={};
     public static var status:String="arena bot idle";
     private static function identity(sequence:uint):int{return int(sequence%NAMES.length);}
     public static function botName(sequence:uint):String{return "BOT: "+NAMES[identity(sequence)];}
@@ -199,6 +199,35 @@ public class LocalArenaBots {
         }
         return result;
     }
+    // Top league uses prevalidated whole reference archetypes with premium
+    // armor, resource modules, resistance and intentional weapon synergy.
+    // Stable rank/identity/slot selection does not independently shuffle
+    // unrelated weapons. The same chosen team is used for preview and battle.
+    private static function metaGroup(seed:uint,slot:int):int {
+        var order:Array=[0,1,1,2,0,1,0,2];
+        return int(order[(seed+slot-1)%order.length]);
+    }
+    private static function metaRows(group:int,index:int):Array {
+        var key:String=group+":"+index;
+        if(!metaCache[key])metaCache[key]=LocalArenaBotData.getMetaProfiles(group,index);
+        return metaCache[key];
+    }
+    private static function chooseMeta(dm:Object,sequence:uint,slot:int,budget:int,cap:int,color:int):Array {
+        // Keep team slots distinct by role; close/distance and counter builds
+        // are mixed by the stable roster's preferences, not player gear.
+        var group:int=metaGroup(sequence,slot),count:int=LocalArenaBotData.getMetaCount(group);
+        var first:int=int((Number(cosmeticRoll(sequence,1,351))+(slot-1)*Math.floor(count/3))%count);
+        for(var offset:int=0;offset<count;offset++){
+            var index:int=(first+offset)%count;
+            for each(var row:Array in metaRows(group,index)){
+                if(row[0]<=budget&&row[1]<=cap&&row[2]<=dm.weightMax&&validate(dm,row[3],budget,cap)){
+                    status="rival seed "+sequence+" meta "+group+"/"+index+" PR "+row[0]+" paint "+color;
+                    return colored(dm,row[3],color,sequence,slot);
+                }
+            }
+        }
+        status="No valid top league build";return null;
+    }
     public static function choose(dm:Object,slot:int,sequence:uint,progress:int,level:uint=0):Array {
         if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||slot<1||slot>3)return null;
         var rank:int=dm.getLadderRankByProgress(progress),limit:Array=caps(rank);
@@ -209,6 +238,7 @@ public class LocalArenaBots {
         var budget:int=buildBudget(retained,int(limit[0]),sequence,slot);
         var paintRank:int=effectivePaintRank(dm,rank,sequence,progress,level);
         var color:int=paint(dm,sequence,slot,paintRank,level),which:int=archetype(sequence,slot);
+        if(rank<=5)return chooseMeta(dm,sequence,slot,budget,int(limit[1]),color);
         // Prefer stable identity's theme, with other exact archetype profiles
         // only if its DB cannot be resolved. Never regenerate a random
         // inventory for a ranked identity when the exact catalog is missing.

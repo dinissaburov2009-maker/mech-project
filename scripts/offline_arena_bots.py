@@ -211,5 +211,11 @@ def generate():
     alternatives=variants()
     packed=",\n".join(json.dumps(json.dumps(p,separators=(",",":"))) for p in alternatives)
     assert all(len(json.dumps(p,separators=(",",":")))<60000 for p in alternatives)
-    return 'package { public class LocalArenaBotData { private static const ROWS:Array=['+literals+']; private static const VARIANTS:Array=['+packed+']; public static function getProfiles(id:int):Array{return JSON.parse(ROWS[id]) as Array;} public static function getVariants(id:int):Array{return JSON.parse(VARIANTS[id]) as Array;} } }'
+    # Top ranks use whole coherent meta-inspired loadouts; each family/style
+    # list has budget-compatible variants of exactly the same weapon core.
+    from offline_arena_meta import meta_profiles
+    meta=meta_profiles()
+    m='['+','.join('['+','.join(json.dumps(json.dumps(f,separators=(",",":"))) for f in g)+']' for g in meta)+']'
+    assert all(len(json.dumps(f,separators=(",",":")))<60000 for g in meta for f in g)
+    return 'package { public class LocalArenaBotData { private static const ROWS:Array=['+literals+']; private static const VARIANTS:Array=['+packed+']; private static const META:Array='+m+'; public static function getProfiles(id:int):Array{return JSON.parse(ROWS[id]) as Array;} public static function getVariants(id:int):Array{return JSON.parse(VARIANTS[id]) as Array;} public static function getMetaCount(group:int):int{return META[group].length;} public static function getMetaProfiles(group:int,id:int):Array{return JSON.parse(META[group][id]) as Array;} } }'
 if __name__=="__main__":generate()
