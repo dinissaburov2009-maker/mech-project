@@ -93,10 +93,34 @@ public class LocalAdminBuildLibrary {
         var rows:Array=entries(dm);if(index<0||index>=rows.length)throw Error("Сборка не найдена.");
         rows.splice(index,1);store(dm,rows);
     }
+    // A saved draft may remain incomplete or illegal so it can be edited. The
+    // resolved final set, however, must obey the native Workshop equip rules
+    // before inventory lookup/grant or creating an Arena training opponent.
+    private static function checkExecutable(dm:Object,build:Object,training:Boolean):void {
+        var resistance:uint=0,noJump:Boolean=false,fireJump:Boolean=false;
+        for each(var part:Object in build.parts){
+            var d:Object=dm.itemsDB[int(part.item)],slot:String=String(part.slot);
+            if(d.type=="module"){
+                var mask:uint=(d.resist1>0?1:0)|(d.resist2>0?2:0)|(d.resist3>0?4:0);
+                if((resistance&mask)!=0)throw Error("Нельзя совмещать модули с одинаковым сопротивлением.");
+                resistance|=mask;
+            }
+            if(slot=="leg")noJump=d.isNoJumpingLeg;
+            if((d.type=="sideWeapon"||d.type=="topWeapon")&&d.isFireJumpWeapon)fireJump=true;
+        }
+        if(noJump&&fireJump)throw Error("Эти ноги несовместимы с оружием, требующим прыжка.");
+        // Native BattleData applies overload HP penalty to player1 (or PvP)
+        // only. Until a ghost-specific native penalty is independently proven,
+        // reject overloaded ghosts rather than give the local opponent free HP.
+        var limit:Number=Number(dm.weightMax)+(training?0:Number(dm.weightOverload));
+        if(!isFinite(limit)||!isFinite(Number(build.weight))||Number(build.weight)>limit)
+            throw Error(training?"Тренировка с перегрузом пока недоступна.":"Превышен допустимый вес меха.");
+    }
     // Never use rows equipped in other mechs. Reserve each exact inventory
     // object once, preferring the current slot, then an unequipped item.
     public static function plan(dm:Object,row:Object,slot:int):Object {
         guest(dm);var clean:Object=validate(dm,row);if(clean.unknown.length)throw Error("Уточни неизвестные детали перед загрузкой.");
+        checkExecutable(dm,clean,false);
         if(slot<1||slot>slots(dm)||!dm.myPlayerData.mechStructures[slot])throw Error("Слот недоступен.");
         var reused:Array=[],missing:Array=[],taken:Object={};
         for each(var part:Object in clean.parts){
@@ -134,6 +158,9 @@ public class LocalAdminBuildLibrary {
         var limit:Object=p.inventorySizeState;
         if(count&&limit&&limit.maxSize>0&&!limit.isInGracePeriod()&&dm.getNumOfInventoryItemsForInventorySize()+count>limit.maxSize)throw Error("Недостаточно места в инвентаре.");
         var oldItems:Array=r.items,oldLength:int=holder.items.length,oldCounter:Number=holder.playerItemIDCounter,oldNew:int=p.newItemsPurchased.length,oldPerks:*=p.hasPerks,moved:Array=[];
+        var priorOffset:*=r.mechDailyAdminOffset,oldOffset:Number=count?LocalDailyQuests.adminOffset(r):0;
+        if(count&&(!integer(oldCounter,1,4294967295)||oldCounter+count>4294967295))throw Error("Неверный счётчик инвентаря.");
+        var granted:int=0;
         try {
             for each(var old:Object in holder.items)if(old.equipped==slot||planned.reused.some(function(entry:Object,i:int,a:Array):Boolean{return entry.row===old;})){
                 moved.push({row:old,equipped:old.equipped,equipmentID:old.equipmentID,equipmentType:old.equipmentType});
@@ -142,18 +169,31 @@ public class LocalAdminBuildLibrary {
             for each(var entry:Object in planned.reused){entry.row.equipped=slot;entry.row.setSlotName(entry.part.slot);}
             for each(var part:Object in planned.missing){
                 var suffix:Array=String(part.slot).match(/\d+$/);var idx:int=suffix?int(suffix[0]):0;
-                dm.addPlayerItemDataToInventory(dm.LOCAL_PLAYER_ID,part.item,0,idx,slot,part.power,part.color);
+                var expectedID:Number=oldCounter+granted;
+                if(dm.getPlayerItemData(dm.LOCAL_PLAYER_ID,expectedID))throw Error("Повторный ID детали.");
+                var added:uint=dm.addPlayerItemDataToInventory(dm.LOCAL_PLAYER_ID,part.item,0,idx,slot,part.power,part.color);
+                if(added!=expectedID)throw Error("Неверный ID детали.");
+                granted++;
             }
-            if(holder.items.length!=oldLength+count)throw Error("Неполная выдача деталей.");
+            if(holder.items.length!=oldLength+count||holder.playerItemIDCounter!=oldCounter+count||granted!=count)throw Error("Неполная выдача деталей.");
             dm.updateMechStructure(dm.LOCAL_PLAYER_ID,slot);holder.updateMechsWeight();
+            // Recheck the resolved native structure, including the native HP
+            // and actual weight, before the existing durable flush/rollback.
+            if(dm.mechIsOverWeight([slot])||dm.doesMechHaveInvalidHPDueToOverload(slot)||dm.getStationaryMechsWithFireJumpWeapons([slot]).length)
+                throw Error("Сборка не прошла проверку мастерской.");
             // Verify exact reconstituted slots before the one durable commit.
             var verify:Object=snapshot(dm,slot,planned.build.name),expected:Object={};
             for each(part in planned.build.parts)expected[part.slot]=part.item+":"+part.power+":"+part.color;
             if(verify.parts.length!=planned.build.parts.length)throw Error("Не совпадает сборка.");
             for each(part in verify.parts)if(expected[part.slot]!=part.item+":"+part.power+":"+part.color)throw Error("Не совпадает слот "+part.slot);
-            r.items=holder.items.concat();if(dm.guestSharedObject.flush()!="flushed")throw Error("Не удалось сохранить экипировку.");
+            // Reusing an owned detail is not acquisition. Only missing
+            // parts actually granted by ADMIN increment the same-save exclusion.
+            if(count)LocalDailyQuests.stageAdminGrant(r,count);
+            r.items=holder.items.concat();
+            if(dm.guestSharedObject.flush()!="flushed"||(count&&LocalDailyQuests.adminOffset(r)!=oldOffset+count))throw Error("Не удалось сохранить экипировку.");
         }catch(e:Error){
             holder.items.length=oldLength;holder.playerItemIDCounter=oldCounter;p.newItemsPurchased.length=oldNew;p.hasPerks=oldPerks;
+            if(priorOffset===undefined)delete r.mechDailyAdminOffset;else r.mechDailyAdminOffset=priorOffset;
             for each(var m:Object in moved){m.row.equipped=m.equipped;m.row.equipmentID=m.equipmentID;m.row.equipmentType=m.equipmentType;}
             holder.updateExistingPlayerItemIDs();dm.updateMechStructure(dm.LOCAL_PLAYER_ID,slot);holder.updateMechsWeight();r.items=oldItems;
             try{dm.guestSharedObject.flush();}catch(ignored:Error){}throw e;
@@ -162,6 +202,7 @@ public class LocalAdminBuildLibrary {
     }
     public static function ghost(dm:Object,row:Object):Object {
         guest(dm);var clean:Object=validate(dm,row);if(clean.unknown.length)throw Error("Уточни неизвестные детали перед тренировкой.");
+        checkExecutable(dm,clean,true);
         var parts:Array=[];
         for each(var part:Object in clean.parts){
             if(TripleEclipse.isCustom(part.item))throw Error("Тренировка с кастомным предметом пока недоступна.");

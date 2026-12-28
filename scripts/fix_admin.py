@@ -144,11 +144,16 @@ public class MechAdmin extends Sprite {
             var d:Object=questDisk.data;
             var day:int=Math.floor(new Date().time/86400000);
             var count:int=profile.missionsCompleted, items:Number=data.myPlayerData.playerItemIDCounter;
+            var guestRoot:Object=data.guestSharedObject.data,adminItems:Number=NaN;
+            // Keep other quests usable if an invalid Collector sidecar is
+            // encountered. No Collector progress is inferred in that case.
+            try{adminItems=LocalDailyQuests.adminOffset(guestRoot);}
+            catch(offsetError:Error){trace("Collector admin offset",offsetError.message);}
             if (!d.paid) { d.paid={}; d.seen={}; }
             if(d.day!=null && day<Number(d.day))return; // do not revisit prior UTC claims
             if (d.day==null || day>d.day) {
                 d.day=day; d.wins=0; d.items=0;
-                d.lastCount=count; d.lastItems=items;
+                d.lastCount=count; d.lastItems=items; d.lastAdminOffset=adminItems;
                 for each(var dailyID:int in [1,2,3,4,5,6]){delete d.paid[dailyID];delete d.seen[dailyID];}
             }
             // The guest save is authoritative for completed claims, even if
@@ -164,8 +169,11 @@ public class MechAdmin extends Sprite {
                 d.paid[5]=true; d.paid[6]=true;
             }
             d.wins+=Math.max(0,count-d.lastCount);
-            d.items+=Math.max(0,items-d.lastItems);
-            d.lastCount=count; d.lastItems=items;
+            // Old mirror used a raw counter and the old ADMIN offset had
+            // no caller. Do not remove any already-earned/claimed progress.
+            var oldAdminOffset:Number=d.hasOwnProperty("lastAdminOffset")?Number(d.lastAdminOffset):0;
+            d.items+=LocalDailyQuests.collectorDelta(Number(d.lastItems),items,oldAdminOffset,adminItems);
+            d.lastCount=count; d.lastItems=items; d.lastAdminOffset=adminItems;
             // The authored world-map mission table excludes loot/chest tiles.
             // Count each actually completed mission in each difficulty once;
             // replay flags describe an already completed slot, not extra stars.
@@ -211,7 +219,6 @@ public class MechAdmin extends Sprite {
                     }
                 }
             }
-            var guestRoot:Object=data.guestSharedObject.data;
             var values:Object={missionsCompleted:d.wins,itemsAcquired:d.items,
                 ladderWins:LocalDailyQuests.arenaWins(guestRoot.mechLocalArena,day),fuseItems:LocalDailyQuests.fusionCount(guestRoot,day),
                 completeAllDailyQuests:LocalDailyQuests.championClaims(guestRoot,day,int(profile.level)),

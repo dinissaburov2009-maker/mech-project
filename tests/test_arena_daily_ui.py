@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path('tools').resolve()));import local_campaign as g
 arena=Path('scripts/LocalArena.as').read_text(); economy=Path('scripts/LocalArenaEconomy.as').read_text(); rules=json.loads(Path('data/local_arena_economy.json').read_text())
 assert rules['daily_win_limit']==5 and rules['day_boundary']=='UTC'
-assert 'Number(s.coinDay)<day()) {s.coinDay=day();s.dailyWins=0;}' in economy
+assert 'Number(s.coinDay)<current) {s.coinDay=current;s.dailyWins=0;}' in economy
 assert 'return (Number(s.coinDay)+1)*86400000' in economy
 assert 'Math.max(0,Math.ceil((deadline-new Date().time)/1000))' in economy
 assert 'if(s && Number(s.coinDay)!=priorDay)dm.guestSharedObject.flush()' in economy

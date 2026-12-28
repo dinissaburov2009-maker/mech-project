@@ -51,19 +51,64 @@ public class LocalArena {
         return {version:1,progress:1,wins:0,losses:0,streak:0,sequence:0,pending:0,history:[],topFormat:LocalArenaSeason.defaultTopFormat()};
     }
     public static function reserve(s:Object):uint {
-        if(s.pending) return 0;
-        s.pending=++s.sequence;return s.pending;
+        // Preserve the saved high-water mark; an invalid/wrapped sequence
+        // cannot own a native result or accidentally recycle an older match ID.
+        if(!s||s.pending!==0||!(s.sequence is Number)||!isFinite(Number(s.sequence))||
+           Number(s.sequence)!=Math.floor(Number(s.sequence))||Number(s.sequence)<0||Number(s.sequence)>=4294967295||
+           !(s.history is Array))return 0;
+        if(s.history.length&&(!lastHistoryIDValid(s,Number(s.sequence))))return 0;
+        delete s.pendingOpening;s.pending=++s.sequence;return s.pending;
     }
-    public static function settle(s:Object,id:uint,result:String,eligible:Boolean=true):Boolean {
-        if(!id || s.pending!=id || ["win","loss","cancel"].indexOf(result)<0) return false;
-        s.pending=0;
+    public static function chooseStarter(ownRank:int,rivalRank:int,tieRoll:Number):int {
+        if(ownRank<1||ownRank>25||rivalRank<1||rivalRank>25)return 0;
+        if(ownRank!=rivalRank)return ownRank>rivalRank?1:2;
+        if(!isFinite(tieRoll)||tieRoll<0||tieRoll>=1)return 0;
+        return tieRoll<0.5?1:2;
+    }
+    public static function openingFor(s:Object,id:uint):int {
+        if(!s||!id||s.pending!==id||s.sequence!==id)return 0;
+        var o:Object=s.pendingOpening;
+        if(!o||o.id!==id||(o.startingPlayer!==1&&o.startingPlayer!==2)||
+           !(o.ownRank is Number)||!(o.rivalRank is Number)||
+           o.ownRank!=Math.floor(o.ownRank)||o.rivalRank!=Math.floor(o.rivalRank)||
+           o.ownRank<1||o.ownRank>25||o.rivalRank<1||o.rivalRank>25)return 0;
+        var side:int=chooseStarter(int(o.ownRank),int(o.rivalRank),o.startingPlayer==1?0:0.5);
+        return side==o.startingPlayer?side:0;
+    }
+    public static function stageOpening(s:Object,id:uint,ownRank:int,rivalRank:int,tieRoll:Number):int {
+        if(!s||!id||s.pending!==id||s.sequence!==id)return 0;
+        if(s.hasOwnProperty("pendingOpening"))return openingFor(s,id);
+        var side:int=chooseStarter(ownRank,rivalRank,tieRoll);
+        if(side)s.pendingOpening={id:id,startingPlayer:side,ownRank:ownRank,rivalRank:rivalRank};
+        return side;
+    }
+    private static function lastHistoryIDValid(s:Object,limit:Number):Boolean {
+        var row:Object=s.history[s.history.length-1];
+        return Boolean(row&&row.id is Number&&isFinite(Number(row.id))&&Number(row.id)==Math.floor(Number(row.id))&&Number(row.id)>=1&&Number(row.id)<=limit);
+    }
+    public static function settle(s:Object,id:uint,result:String,eligible:Boolean=true,completedAt:Number=NaN,playedFormat:int=0):Boolean {
+        if(!s || !id || s.pending!=id || ["win","loss","cancel"].indexOf(result)<0 || (result=="win"&&!eligible)) return false;
+        if(result!="cancel"){
+            // A stale/duplicate native callback cannot reuse a committed ID,
+            // even if an interrupted or malformed reservation says otherwise.
+            if(s.sequence!==id||!(s.history is Array)||(s.history.length&&!lastHistoryIDValid(s,Number(id)-1)))return false;
+            if(isNaN(completedAt))completedAt=new Date().time;
+            if(!isFinite(completedAt)||completedAt<0||completedAt>8640000000000000)return false;
+        }
+        var starter:int=openingFor(s,id);
+        delete s.pendingOpening;s.pending=0;
         if(result=="cancel") return true;
-        var completedAt:Number=new Date().time;LocalArenaSeason.observe(s,completedAt);
+        // A battle begun before a weekly boundary still played its reserved
+        // format. Rollover is attributed to completion time, not match start.
+        var protectionFormat:int=(playedFormat==1||playedFormat==2||playedFormat==3)?playedFormat:formatOf(s);
+        LocalArenaSeason.observe(s,completedAt);
         if(result=="win") { if(eligible)LocalDailyQuests.recordRankedWin(s,completedAt);s.wins++;s.streak=Math.max(0,s.streak)+1; }
         else { s.losses++;s.streak=Math.min(0,s.streak)-1; }
-        s.progress=progressAfter(int(s.progress),int(s.streak),result=="win",formatOf(s));
+        s.progress=progressAfter(int(s.progress),int(s.streak),result=="win",protectionFormat);
         LocalArenaSeason.observe(s,completedAt,eligible);
-        s.history.push({id:id,result:result,progress:s.progress,at:Math.floor(completedAt/1000)});
+        var historyRow:Object={id:id,result:result,progress:s.progress,format:protectionFormat,at:Math.floor(completedAt/1000)};
+        if(starter)historyRow.startingPlayer=starter;
+        s.history.push(historyRow);
         if(s.history.length>50) s.history.shift();
         return true;
     }
@@ -82,7 +127,7 @@ public class LocalArena {
         var s:Object=root.mechLocalArena;
         if(!s || s.version!=1) { s=fresh();root.mechLocalArena=s; }
         if(s.topFormat!=1 && s.topFormat!=2 && s.topFormat!=3)s.topFormat=LocalArenaSeason.defaultTopFormat();
-        if(s.pending && !LocalArenaMatch.active) { s.pending=0; } // restart cancels incomplete matches
+        if(s.pending && !LocalArenaMatch.active) { delete s.pendingOpening;s.pending=0; } // restart cancels incomplete matches
         if(dm.guestSharedObject.flush()!="flushed") throw Error("Arena storage unavailable");
         return s;
     }
@@ -122,6 +167,7 @@ public class LocalArena {
         try{
             var s:Object=LocalArenaEconomy.dailyState(data());
             if(!s)return;
+            LocalArenaLeague.refreshPopulationLobby(screen,data(),s);
             LocalArenaSeason.refreshLobby(screen);
             var key:String=s.coinDay+":"+LocalArenaEconomy.remainingWins(s)+":"+s.progress+":"+formatOf(s);
             if(dailyRowScreen!==screen||dailyRowKey!=key){refreshFormat(screen,data(),s);rewardRow(screen,s);}
@@ -334,17 +380,13 @@ public class LocalArena {
             // A count of actual offline identity catalog entries, not live
             // human users, sessions or a remote server lobby count. The
             // original-looking native heading previously omitted the count.
-            var heading:String="LOCAL RIVALS: "+LocalArenaLeague.BOT_COUNT;
-            screen.txtPlayersInLobby.htmlText=heading;screen.txtPlayersInLobby.visible=true;
+            LocalArenaLeague.refreshPopulationLobby(screen,dm,state,true);
             screen.txtSeasonTitle.text=stockText("multiplayerLadder_seasonEndsIn");screen.txtSeasonTitle.visible=true;
             screen.txtSeasonTimeLeft.text="";screen.txtSeasonTimeLeft.visible=true;
             LocalArenaSeason.refreshLobby(screen);
             inactiveBottomArt(screen);
             try {rewardRow(screen,state);}catch(rewardError:Error) {hide(screen,"winningRewardPredicationDisplay");}
             winningWall(screen,dm,state);
-            if(dm.runAsMobile){
-                sm.createMultipleTextsBitmap("menuMultiPlayerLadder_txtPlayersInLobby",[screen.txtPlayersInLobby],"",screen);
-            }
             try {
                 screen.mcLadderRankDisplay.addRank();
                 // Original authored star stripe slides out from the rank badge.

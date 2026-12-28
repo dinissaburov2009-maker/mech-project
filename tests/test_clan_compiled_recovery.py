@@ -13,8 +13,8 @@ for tag,_,data in g.read_swf(sys.argv[1])[2]:
         ids=[i for i,v in names.items() if v[2]==name]; assert ids,name
         return sorted([j for i in ids for op in [0x46,0x4f] for j in range(len(code)) if code.startswith(bytes([op])+g.enc(i)+bytes([argc]),j)])
     finish=body('LocalArenaMatch','finishState')
-    backup=positions(finish,'backup',1); settle=positions(finish,'settle',4); stage=positions(finish,'stageWin',3); restore=positions(finish,'restore',2)
-    assert len(backup)==len(stage)==len(restore)==1 and settle and backup[0]<settle[0]<stage[0]<restore[0],(backup,settle,stage,restore)
+    backup=positions(finish,'backup',1); settle=positions(finish,'settle',6); stage=positions(finish,'stageWin',3); restore=positions(finish,'restore',2)
+    assert len(backup)==3 and len(settle)==len(stage)==len(restore)==1 and backup[0]<settle[0]<stage[0]<backup[1]<backup[2]<restore[0],(backup,settle,stage,restore)
     claim=body('LocalClanRewards','claim')
     mark=positions(claim,'mark',4);persist=positions(claim,'saveGuestData',1);rollback=positions(claim,'restore',2);flush=positions(claim,'flush',0)
     assert len(mark)==1 and len(persist)==2 and len(rollback)==1 and len(flush)>=2

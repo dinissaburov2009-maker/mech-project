@@ -104,7 +104,7 @@ rows[chosen]['losses']+=1;rows[chosen]['progress']=max(1,rows[chosen]['progress'
 assert all(rows[k]==original[k] for k in rows if k!=chosen)
 assert all(rows[n]==legacy_rows[n] for n in names)
 assert 's.rivals={version:2,rows:rows}' in league and 'if(!prior&&s.history is Array)' in league
-assert 'Number(sequence)*104729+Number(ownRank)*15485863' in league and 'return pool[slot]' in league and 'distance==best' in league
+assert 'Number(sequence)*104729+Number(ownRank)*15485863' in league and 'return pool[slot]' in league and 'dm.getLadderRankByProgress(row.progress)!=ownRank' in league and 'LocalArenaPopulation.ready(int(row.seed),ownRank,now)' in league
 assert 'if(pool.length>1&&s.history is Array&&s.history.length)' in league
 assert 'id:Number=row.local?dm.userID:91000+row.seed' in league
 assert 'item.isOnline=false' in league

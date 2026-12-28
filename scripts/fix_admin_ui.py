@@ -289,6 +289,20 @@ src = once(src, '    private static const QUESTS:String', """    public static f
         return sm.isSpriteInCoordinates(xp?holder.mcTooltip_XP:holder.mcTooltip_level,holder.x,holder.y);
     }
     public static function localLevelRewardClaim(row:Object):Boolean {return LocalLevelRewards.claim(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(),row);}
+    public static function get localRankedInitialPveAP():Boolean {
+        var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+        return dm.playingVSComputer&&!LocalArenaMatch.rankedOpeningActive(dm);
+    }
+    public static function localNewsPrepare():Boolean {
+        return LocalNews.prepare(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance());
+    }
+    public static function localNewsGuest():Boolean {
+        return LocalNews.guest(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance());
+    }
+    public static function get localNewsProfileID():Number {
+        var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+        return LocalNews.guest(dm)?dm.LOCAL_PLAYER_ID:dm.ONLINE_PLAYER_ID;
+    }
     private static const QUESTS:String""")
 
 src = once(src, '    public static function consumeQuestReward(owner:Object,row:Object):Boolean {',
@@ -322,6 +336,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalArenaBots.as").write_text(Path("scripts/LocalArenaBots.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaGhostPanel.as").write_text(Path("scripts/LocalArenaGhostPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaLeague.as").write_text(Path("scripts/LocalArenaLeague.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalArenaPopulation.as").write_text(Path("scripts/LocalArenaPopulation.as").read_text(encoding="utf-8"),encoding="utf-8")
     seasonRules=json.loads(Path("data/local_arena_season_rewards.json").read_text(encoding="utf-8"))
     tiers=seasonRules["tiers"]
     assert seasonRules["version"]==1 and len(tiers)==9
@@ -333,8 +348,8 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/OfflineRaid.as").write_text(generate_raid(),encoding="utf-8")
     from raid468_reference import generate as generate_raid468
     Path(work + "/admin/OfflineRaid468.as").write_text(generate_raid468(),encoding="utf-8")
-    Path(work + "/admin/LocalRaidPanel.as").write_text(Path("scripts/LocalRaidPanel.as").read_text(encoding="utf-8").replace("MAP_PILOT:Boolean=false;", "MAP_PILOT:Boolean="+("true" if os.environ.get("MECH_RAID_MAP_LAB")=="1" else "false")+";").replace("MAP_PILOT_TIER4:Boolean=false;", "MAP_PILOT_TIER4:Boolean="+("true" if os.environ.get("MECH_RAID_MAP_LAB")=="1" and os.environ.get("MECH_RAID_MAP_LAB_CAPTURE")=="467" else "false")+";"),encoding="utf-8")
-    for raidSource in ("LocalRaidMapPlan","LocalRaidNativeDraft","LocalRaidResumeDraft","LocalRaidMapSession","LocalRaidMapPilot","LocalRaidBattleReportEvidence"):
+    Path(work + "/admin/LocalRaidPanel.as").write_text(Path("scripts/LocalRaidPanel.as").read_text(encoding="utf-8").replace("MAP_PILOT:Boolean=false;", "MAP_PILOT:Boolean="+("true" if os.environ.get("MECH_RAID_MAP_LAB")=="1" else "false")+";").replace("MAP_PILOT_TIER4:Boolean=false;", "MAP_PILOT_TIER4:Boolean="+("true" if os.environ.get("MECH_RAID_MAP_LAB")=="1" and os.environ.get("MECH_RAID_MAP_LAB_CAPTURE")=="467" else "false")+";").replace("VISUAL_PILOT:Boolean=false;", "VISUAL_PILOT:Boolean="+("true" if os.environ.get("MECH_RAID_VISUAL_LAB")=="1" else "false")+";"),encoding="utf-8")
+    for raidSource in ("LocalRaidMapPlan","LocalRaidNativeDraft","LocalRaidResumeDraft","LocalRaidMapSession","LocalRaidMapPilot","LocalRaidBattleReportEvidence","LocalRaidVisualCandidateDraft","OfflineRaidVisualCandidates"):
         Path(work + "/admin/"+raidSource+".as").write_text(Path("scripts/"+raidSource+".as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalDifficultyTouch.as").write_text(Path("scripts/LocalDifficultyTouch.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalClanPanel.as").write_text(Path("scripts/LocalClanPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
@@ -362,6 +377,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalCampaignLoot.as").write_text(Path("scripts/LocalCampaignLoot.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignMapLedger.as").write_text(Path("scripts/LocalCampaignMapLedger.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalLevelRewards.as").write_text(Path("scripts/LocalLevelRewards.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalNews.as").write_text(Path("scripts/LocalNews.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalTutorialStarter.as").write_text(Path("scripts/LocalTutorialStarter.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignRevive.as").write_text(Path("scripts/LocalCampaignRevive.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalGoldShop.as").write_text(Path("scripts/LocalGoldShop.as").read_text(encoding="utf-8"),encoding="utf-8")
@@ -429,6 +445,8 @@ src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { Offlin
         if (op==119) { LocalInventoryExpansion.buy(menu); return; }
         if (op==120) { LocalInventoryExpansion.direct(menu); return; }
         if (op==121) { LocalInventoryExpansion.levelUp(menu,null); return; }
+        if (op==125) { LocalNews.rendered(menu); return; }
+        if (op==126) { LocalNews.closed(menu); return; }
         if (op==124) { var tutorialData:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(); LocalBase.captureTutorial(tutorialData); LocalTutorialStarter.grantAtCompletion(tutorialData); return; }
         if (op==74) { LocalCampaignTeam.save(menu); LocalInventoryExpansion.remember(menu); LocalTitanTicketBridge.beforeNativeSave(menu); return; }
         if (op==75) { LocalCampaignTeam.restore(menu); LocalMechShop.restore(menu); LocalInventoryExpansion.restore(menu); LocalLevelRewards.restore(menu); return; }
@@ -713,6 +731,39 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
         assert code.count(old)==count,(old.hex(),code.count(old),count)
         new=game.pad(b'\x62'+game.enc(local),len(old))
         return code.replace(old,new)
+    # Restore native NEWS using only carefully authored local release notes.
+    # The original server path is byte-for-byte unchanged after each guard.
+    start,end,header,code,rest=method('BMScreenTransitionsManager','openCommunityNews')
+    assert len(code)==73 and rest==b'\x00' and code.startswith(b'\xd0\x30')
+    ready=helper('localNewsPrepare')+game.jump(1,0x11)+b'\x47'
+    replace_method(start,end,header,code[:2]+ready+code[2:],rest)
+    start,end,header,code,rest=method('BMNewsHandler','setNews')
+    online_read=bytes.fromhex('60852b669538')
+    assert names[5509][2]=='dataM' and names[7189][2]=='ONLINE_PLAYER_ID'
+    assert len(code)==209 and code.count(online_read)==1 and rest==b'\x00' and code.startswith(b'\xd0\x30')
+    extra=header[1];assert extra==6;header[1]+=1
+    prefix=b'\x60'+game.enc(cls)+b'\x63'+game.enc(extra)
+    scoped=b'\x62'+game.enc(extra)+b'\x66'+game.enc(byname('localNewsProfileID'))
+    assert len(scoped)==len(online_read)
+    replace_method(start,end,header,code[:2]+prefix+code[2:].replace(online_read,scoped,1),rest)
+    # Explicit local browsing always returns both curated lists, including
+    # already read notes. Do not send lobby_setLastNewsID to a live server.
+    start,end,header,code,rest=method('BMNewsHandler','getNews')
+    regular_return=bytes.fromhex('d066bd4bd066be4b560248')
+    assert len(code)==144 and code.count(regular_return)==1 and rest==b'\x00' and code.startswith(b'\xd0\x30')
+    assert names[9661][2]=='_stickyNewsItems' and names[9662][2]=='_regularNewsItems'
+    local_news=helper('localNewsGuest')+game.jump(len(regular_return),0x12)+regular_return
+    replace_method(start,end,header,code[:2]+local_news+code[2:],rest)
+    # No unsolicited local launch-time news; user opens it from Settings.
+    start,end,header,code,rest=method('BMNewsHandler','hasNewNews')
+    assert len(code)==62 and rest==b'\x00' and code.startswith(b'\xd0\x30')
+    replace_method(start,end,header,code[:2]+helper('localNewsGuest')+game.jump(2,0x12)+b'\x27\x48'+code[2:],rest)
+    start,end,header,code,rest=method('BMScreenNews','refreshScreen')
+    assert len(code)==520 and code.endswith(b'\x47') and rest==b'\x00'
+    replace_method(start,end,header,code[:-1]+dispatch(125,0)+b'\x47',rest)
+    start,end,header,code,rest=method('BMScreenNews','removeMe')
+    assert len(code)==72 and code.startswith(b'\xd0\x30') and rest==b'\x00'
+    replace_method(start,end,header,code[:2]+dispatch(126,0)+code[2:],rest)
     # Native class static private method is not indexed by the instance
     # trait parser. Its original method id and complete bytecode are checked.
     # Substitute only PVP-bot classification; keep both mission reads, all
@@ -1326,7 +1377,16 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
         prefix=b'\x60'+game.enc(cls)+b'\x63'+game.enc(extra)
         new=b'\x62'+game.enc(extra)+b'\x02'+b'\x66'+game.enc(17615)
         assert len(new)==len(old)
-        replace_method(start,end,header,code[:2]+prefix+code[2:].replace(old,new,1),rest)
+        code=code.replace(old,new,1)
+        if name=='initPlayerData':
+            # Suppress the PVE human AP=1 exception only for ranked local
+            # opening. Native current player AP=1, other AP=2, all formats.
+            native_ap=bytes.fromhex('60852b66ef38')
+            assert code.count(native_ap)==1
+            ap_hook=b'\x62'+game.enc(extra)+b'\x66'+game.enc(byname('localRankedInitialPveAP'))
+            assert len(ap_hook)==len(native_ap)
+            code=code.replace(native_ap,ap_hook,1)
+        replace_method(start,end,header,code[:2]+prefix+code[2:],rest)
     # Native zero-HP defender must stay zero to settle loss naturally.
     skip_training_branch('BMScreenBattle','setNewDataForDefender',703,
         '60852b66ab36600a66e3910114060000',28)

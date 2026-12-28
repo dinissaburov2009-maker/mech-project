@@ -35,7 +35,7 @@ assert 'quitNotice' not in m and 'showDeferredSurrenderNotice' not in m
 assert 'No reward available.' not in m and 'attachExitInput(notice' not in m
 finish=m[m.index('public static function finishLocally'):m.index('public static function resultReady')]
 assert finish.index('finishState(result)')<finish.index('dismissArenaQuitPrompt(screens())')<finish.index('screen.finishBattleVSComputerSuccess')
-assert 'settledResult=result;phase="settled"' in m
+assert 'settledResult=result;settledAt=completedAt;phase="settled"' in m
 # Deterministic native order model: the confirmation epilogue removes only
 # its own dialog, then the deferred call opens rank with no extra notice.
 opened='quitBattleVSComputer';queue=[];losses=0;rank=93;wallet=417412

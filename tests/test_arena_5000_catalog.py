@@ -111,10 +111,10 @@ assert 'name.indexOf("BOT: ")==0?name.substr(5):name' in league
 assert 'item.playerName=row.local?row.nick:displayNick(row.nick)' in league
 assert 'displayNick(r.nick)+"<BR>Rank "' in league
 assert 'opponent.playerName=ranked?LocalArenaLeague.displayNick(botName):botName' in match
-assert '.opponent=botName;' in match and 'LocalArenaLeague.record(state,botName,won);' in match
+assert '.opponent=botName;' in match and 'LocalArenaLeague.record(state,botName,won,teamCount);' in match
 assert 'LocalArenaLeague.displayNick(String(h.opponent))' in lobby
 assert 'o.playerName2=LocalArenaLeague.displayNick(r.name2)' in replay
-assert '"LOCAL RIVALS: "+LocalArenaLeague.BOT_COUNT' in lobby and '"LOCAL RIVALS: "+BOT_COUNT' in league
+assert 'LocalArenaLeague.refreshPopulationLobby(screen,dm,state,true)' in lobby and '"RIVALS: "+pop.count' in league
 assert 'item.isOnline=false' in league and 'if(i>=50&&Math.abs(i-own)>25)continue;' in league
 assert 'Number(sequence)*104729+Number(ownRank)*15485863' in league
-print(f'5000 unique catalog identities, rank bands {250}/{1850}/{2900}, {checks} exact initial slots, 25 rank cohorts × 100 selections, min unique {min_unique}, sparse global placements {placements}; names projected for display only.')
+print(f'5000 unique reserve catalog identities (not active profile count), rank bands {250}/{1850}/{2900}, {checks} exact initial slots, 25 rank cohorts × 100 selections, min unique {min_unique}, sparse global placements {placements}; names projected for display only.')

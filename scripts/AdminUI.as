@@ -546,12 +546,34 @@
         if(!eligible(d)||dm.itemsDB[d.itemID]!==d)throw Error("Недоступный ID.");
         if(qty!=1&&qty!=5&&qty!=10)throw Error("Неверное количество.");
         var pd:Object=dm.playersData[dm.player1PlayerID],p:Object=dm.myProfile;
-        if(!pd||!pd.items||!p.newItemsPurchased)throw Error("Инвентарь не готов.");
+        if(!pd||!pd.items||!p.newItemsPurchased||!dm.guestSharedObject)throw Error("Инвентарь не готов.");
+        var root:Object=dm.guestSharedObject.data,priorOffset:*=root.mechDailyAdminOffset,oldPerks:*=p.hasPerks;
         var oldLength:int=pd.items.length,oldCounter:Number=pd.playerItemIDCounter,oldNew:int=p.newItemsPurchased.length;
+        var oldOffset:Number=LocalDailyQuests.adminOffset(root);
+        if(!isFinite(oldCounter)||oldCounter!=Math.floor(oldCounter)||oldCounter<1||oldCounter+qty>4294967295)throw Error("Неверный счётчик инвентаря.");
         try {
-            for(var i:int=0;i<qty;i++)dm.addPlayerItemDataToInventory(dm.player1PlayerID,d.itemID,0,0,0,d.minPowerToHave);
+            for(var i:int=0;i<qty;i++){
+                var expected:Number=oldCounter+i;
+                if(dm.getPlayerItemData(dm.player1PlayerID,expected))throw Error("Повторный ID выдачи.");
+                var added:uint=dm.addPlayerItemDataToInventory(dm.player1PlayerID,d.itemID,0,0,0,d.minPowerToHave);
+                if(added!=expected)throw Error("Неверный ID выдачи.");
+                var item:Object=dm.getPlayerItemData(dm.player1PlayerID,added);
+                if(!item||item.itemID!=d.itemID)throw Error("Неверный предмет выдачи.");
+            }
+            if(pd.items.length!=oldLength+qty||pd.playerItemIDCounter!=oldCounter+qty)throw Error("Неполная выдача.");
+            // Exclude only the actual newly allocated ADMIN rows, in the
+            // same durable inventory save. Collector's earned path is unchanged.
+            LocalDailyQuests.stageAdminGrant(root,qty);
             saveLocal(dm,"admin");
-        }catch(e:Error){pd.items.length=oldLength;pd.playerItemIDCounter=oldCounter;p.newItemsPurchased.length=oldNew;pd.updateExistingPlayerItemIDs();throw e;}
+            if(dm.guestSharedObject.flush()!="flushed"||root.items.length!=pd.items.length||
+               LocalDailyQuests.adminOffset(root)!=oldOffset+qty)throw Error("Не удалось сохранить выдачу.");
+        }catch(e:Error){
+            pd.items.length=oldLength;pd.playerItemIDCounter=oldCounter;p.newItemsPurchased.length=oldNew;p.hasPerks=oldPerks;
+            if(priorOffset===undefined)delete root.mechDailyAdminOffset;else root.mechDailyAdminOffset=priorOffset;
+            pd.updateExistingPlayerItemIDs();
+            try{saveLocal(dm,"admin grant rollback");dm.guestSharedObject.flush();}catch(rollback:Error){trace("Admin grant rollback",rollback.message);}
+            throw e;
+        }
         // The new edge entry may leave the native inventory screen mounted.
         // Refresh only after a successful save, not while mutating the data.
         try{var sm:Object=manager("BMScreensManager"),C:Object=getDefinitionByName(PKG+"BMScreensManager");
@@ -582,15 +604,15 @@
         put(btn("Уровень OK",160,38,0x176EBB,function():void {
             var s:String=profileLevelInput.text;
             if(!/^\d+$/.test(s)||Number(s)<profile().level||Number(s)>LEVELS.length)throw Error("Только повышение до Lv "+LEVELS.length);
-            setProfileLevel(int(s));draw();say("Уровень сохранён. Без дополнительных наград.");
+            finishProfileLevel(setProfileLevel(int(s)));
         }),474,257);
-        put(label("без наград",0,0,128,12,0xBCD7E9),644,267);
+        put(label("с наградами",0,0,128,12,0xBCD7E9),644,267);
         put(btn("Пропустить обучение",250,44,0x6B4FD8,function():void {
             var dm:Object=localOutsideBattle();dm.myProfile.tutorialLevel=Object(getDefinitionByName(PKG+"BMTutorialManager")).TUTORIAL_LEVEL_COMPLETED;
             saveLocal(dm,"admin");
             say("Обучение пропущено. Перезапусти игру.");
         }),20,300);
-        put(label("Игрок: прямое изменение уровня — без выдачи наград.",0,0,730,13,0xBCD7E9),20,360);
+        put(label("Новые уровни дают награды один раз. Для получения вернись в главное меню.",0,0,730,13,0xBCD7E9),20,360);
         put(label("Ресурсы сохраняются в локальном профиле.",0,0,730,13,0xBCD7E9),20,384);
     }
     private function arenaCoins():void {
@@ -715,18 +737,26 @@
         say("Локальный ранг: "+rank+". Без наград и изменения инвентаря.");
     }
     private function profile():Object { return manager("BMDataManager").myProfile; }
-    private function setProfileLevel(level:int):void {
+    private function setProfileLevel(level:int):int {
         var dm:Object=localOutsideBattle(),p:Object=dm.myProfile;
         if(level<p.level||level>LEVELS.length)throw Error("Нельзя уменьшить уровень.");
-        if(level==p.level)return;
-        var oldLevel:int=p.level,oldLast:int=p.lastLevel,oldXp:Number=p.XP;
-        try{p.XP=LEVELS[level-1];p.level=level;p.lastLevel=level;saveLocal(dm,"admin level");}
-        catch(e:Error){p.XP=oldXp;p.level=oldLevel;p.lastLevel=oldLast;throw e;}
+        // Same-level button remains a no-op, preserving partial earned XP.
+        if(level==p.level)return 0;
+        return LocalLevelRewards.adminSetLevel(dm,level,Number(LEVELS[level-1]));
+    }
+    private function finishProfileLevel(due:int):void {
+        draw();
+        say(due>0?"Уровень сохранён. Наград: "+due+". Вернись в меню для получения.":"Уровень сохранён. Новых наград нет.");
+        try{var sm:Object=manager("BMScreensManager");if(sm.screenTopBar)sm.screenTopBar.refreshScreen(false,true);}
+        catch(uiError:Error){trace("Admin level display",uiError.message);}
+        // A floating panel may cover the normal level-up modal in the lobby.
+        // Leave the settings panel with its instructions; it closes normally.
+        if(due>0&&panelOrigin!="settings")closePanel();
     }
     private function addButton(key:String,v:Number):Sprite {
         return btn("+"+v,150,44,0x1F8A5B,function():void {
             var dm:Object=localOutsideBattle(),p:Object=dm.myProfile;
-            if(key=="level")setProfileLevel(Math.min(LEVELS.length,p.level+v));
+            if(key=="level"){finishProfileLevel(setProfileLevel(Math.min(LEVELS.length,p.level+v)));return;}
             else {
                 var before:Number=Number(p[key]);
                 try{p[key]=Math.min(2000000000,before+v);saveLocal(dm,"admin");}

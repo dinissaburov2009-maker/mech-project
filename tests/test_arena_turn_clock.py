@@ -12,7 +12,7 @@ assert 'pending=true' in s and 'sm.screenBattleInterfaceBottom.isEnabled())bound
 assert 'pending=false;consumed=true;' in s and 'battle.timerNotice();' in s and 'battle.shutDownLocally(ap)' in s
 assert s.index('try {battle.shutDownLocally(ap);}')<s.index('try {battle.timerNotice();}')
 assert 'ap<=0||ap!=Math.floor(ap)||ap>Number(p.APMax)' in s
-assert 'phase="settled";LocalArenaTurnClock.clear()' in match and 'LocalArenaTurnClock.clear();\n        restore(dm.myProfile)' in match
+assert 'settledAt=completedAt;phase="settled";' in match and 'try{LocalArenaTurnClock.clear();}catch(clockUI:Error)' in match and 'LocalArenaTurnClock.clear();\n        restore(dm.myProfile)' in match
 assert 'new Timer(' not in s and 'gameType=' not in s and 'remoteM' not in s and 'socketM' not in s
 # Expiry oracle: pending animation consumes only remaining AP at real boundary.
 class Turn:

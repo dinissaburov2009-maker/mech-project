@@ -7,11 +7,11 @@ assert [rules[x] for x in ('base_win_gold','base_win_xp','base_loss_gold','base_
 m=Path('scripts/LocalArenaMatch.as').read_text(); e=Path('scripts/LocalArenaEconomy.as').read_text(); s=Path('scripts/fix_admin.py').read_text()
 rank=m[m.index('private static function finishState'):m.index('public static function finishLocally')]
 assert rank.index('LocalArena.settle(state,id,won?') < rank.index('p.freePackages.push(1000)') < rank.index('dm.saveGuestData("local arena result")') < rank.index('flush(dm);') < rank.index('phase="settled"')
-assert 'if(won && LocalArenaEconomy.remainingWins(state)>0)' in rank and 'root.mechLocalArena=state=snapshot' in rank and 'p.freePackages=packages' in rank
+assert 'if(won && LocalArenaEconomy.remainingWins(state,completedAt)>0)' in rank and 'root.mechLocalArena=state=snapshot' in rank and 'p.freePackages=packages' in rank
 assert 'result!="playerQuit"' in rank and 'ranked&&!transitionPractice' in rank
 assert 'visualReward!=null && r===visualReward' in m and 'screen.finishBattleVSComputerSuccess(0,0,0,0,null,state.progress,null)' in m
 assert rules['observed_rank18_high_win_gold']==3750
-assert 'return goldWithPerk(s,uint(remainingWins(s)>0?HIGH_GOLD[rank]:ORDINARY_GOLD[rank]));' in e and 's.dailyWins>=DAILY_LIMIT' in e
+assert 'return goldWithPerk(s,uint(remainingWins(s,now)>0?HIGH_GOLD[rank]:ORDINARY_GOLD[rank]));' in e and 'if(remainingWins(s,now)==0)return 0;' in e
 assert rules['high_gold_by_rank'][18:20]==[3750,3450] and rules['high_xp_by_rank'][19]==250 and rules['high_xp_by_rank'][18]==325
 for key in ('high_gold_by_rank','ordinary_gold_by_rank','high_xp_by_rank','coins_by_rank'):
     values=rules[key][1:]; assert len(values)==25 and all(a>=b>0 for a,b in zip(values,values[1:]))
@@ -73,8 +73,8 @@ assert 'closeSettledBattle(screen);' in m[m.index("public static function surren
 
 # Original physical rank-19 observation; documented estimated rank curve.
 assert rules['observed_rank19_high_win_xp']==250
-assert 'return remainingWins(s)>0?HIGH_XP[Math.max(1,Math.min(25,rank))]:100;' in e
-assert rank.index('wantedXP:uint=won?LocalArenaEconomy.winXP(state,beforeRank):25') < rank.index('LocalArenaEconomy.award(state,beforeRank,premiumPaid)')
+assert 'return remainingWins(s,now)>0?HIGH_XP[Math.max(1,Math.min(25,rank))]:100;' in e
+assert rank.index('wantedXP:uint=won?LocalArenaEconomy.winXP(state,beforeRank,completedAt):25') < rank.index('LocalArenaEconomy.award(state,beforeRank,premiumPaid,completedAt)')
 for rank_id,remaining,expected in [(19,4,250),(19,0,100),(18,4,325),(20,4,240),(1,4,495)]:
     assert (rules['high_xp_by_rank'][rank_id] if remaining>0 else 100)==expected
 print('Observed rank-19 high regular XP scoped before daily award; premium applied separately at settlement.')

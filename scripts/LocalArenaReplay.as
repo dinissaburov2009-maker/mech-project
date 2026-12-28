@@ -18,6 +18,7 @@ public class LocalArenaReplay {
     private static const MAX_ACTIONS:uint=400;
     private static const MAX_RECORD_BYTES:uint=65536,MAX_TOTAL_BYTES:uint=262144,MAX_REPLAYS:uint=6;
     private static var record:Object, failed:uint=0, backup:Object;
+    private static var playbackStarter:int=1;
     private static var playing:Boolean=false,started:Boolean=false,closing:Boolean=false,knownRanks:Boolean=false;
     private static var generation:uint=0,watchdog:uint=0,vsScreen:Object;
     private static var cancelStage:Stage,cancelArea:DisplayObject;
@@ -104,7 +105,9 @@ public class LocalArenaReplay {
             if(map<2||map>30||count<1||count>3)throw Error("Unsupported replay map");
             for(var key:String in dm.battle_floorBuffsData)throw Error("Unsupported floor buffs");
             var p:Object=dm["player"+dm.player1PlayerID+"Profile"],q:Object=dm["player"+dm.player2PlayerID+"Profile"];
-            record={v:count==1?1:2,count:count,id:id,map:map,background:int(dm.battle_backgroundID),name1:String(p.playerName),name2:String(q.playerName),
+            var starter:int=LocalArenaMatch.replayOpeningPlayer();
+            if(!starter||dm.battleData.startingPlayer!=starter)throw Error("Invalid ranked opening");
+            record={startingPlayer:starter,v:count==1?1:2,count:count,id:id,map:map,background:int(dm.battle_backgroundID),name1:String(p.playerName),name2:String(q.playerName),
                 level1:int(p.level),level2:int(q.level),progress1:int(p.ladderProgress),progress2:int(q.ladderProgress),skills1:skillList(dm,p),skills2:skillList(dm,q),
                 gear1:captureGear(dm,b,dm.player1PlayerID,count),gear2:captureGear(dm,b,dm.player2PlayerID,count),
                 actions:[],status1:[copyStatus(t,1,map,count)],status2:[copyStatus(t,2,map,count)],turns:0};
@@ -162,6 +165,8 @@ public class LocalArenaReplay {
             for each(var s:Object in status)if(!validStatus(s,r.map,count))return false;
             if(status[0].HP<=0||status[0].mechID!=1)return false;
         }
+        if(r.hasOwnProperty("startingPlayer")&&(r.startingPlayer!==1&&r.startingPlayer!==2||
+           r.status1[0].AP!=(r.startingPlayer==1?1:2)||r.status2[0].AP!=(r.startingPlayer==2?1:2)))return false;
         // Native PvE and replay both automatically spawn the first surviving
         // slot after destruction. Only accept that actual recorded sequence.
         // Voluntary switchMech uses its original action's exact battle index.
@@ -196,10 +201,14 @@ public class LocalArenaReplay {
     }
     // Called after ranked settlement appends the real history entry and
     // before its existing atomic guest flush. Replay failure never fails loot.
+    private static function matchingOpening(h:Object,r:Object):Boolean {
+        return h.hasOwnProperty("startingPlayer")==r.hasOwnProperty("startingPlayer")&&
+            (!h.hasOwnProperty("startingPlayer")||h.startingPlayer===r.startingPlayer);
+    }
     public static function attach(dm:Object,state:Object,id:uint,result:String):void {
         try {
             var r:Object=complete(dm,id,result),history:Array=state.history as Array;
-            if(!r||!history||!history.length||history[history.length-1].id!=id)return;
+            if(!r||!history||!history.length||history[history.length-1].id!=id||!matchingOpening(history[history.length-1],r))return;
             history[history.length-1].replay=r;
             var total:uint=0,count:uint=0;
             for(var i:int=history.length-1;i>=0;i--)if(history[i]&&history[i].replay) {
@@ -243,13 +252,13 @@ public class LocalArenaReplay {
     private static function find(dm:Object,id:uint):Object {
         var state:Object=dm.guestSharedObject.data.mechLocalArena;
         if(!state||!(state.history is Array))return null;
-        for each(var h:Object in state.history)if(h.id==id&&h.replay&&bytes(h.replay)<=MAX_RECORD_BYTES&&valid(dm,h.replay,id,h.result))return h;
+        for each(var h:Object in state.history)if(h.id==id&&h.replay&&matchingOpening(h,h.replay)&&bytes(h.replay)<=MAX_RECORD_BYTES&&valid(dm,h.replay,id,h.result))return h;
         return null;
     }
     private static function list(dm:Object):void {
         dm.replaysDB_online={};var state:Object=dm.guestSharedObject.data.mechLocalArena;
         if(state&&state.history is Array)for each(var h:Object in state.history)try{
-            if(h.replay&&bytes(h.replay)<=MAX_RECORD_BYTES&&valid(dm,h.replay,h.id,h.result))dm.replaysDB_online[h.id]=typed(dm,h);
+            if(h.replay&&matchingOpening(h,h.replay)&&bytes(h.replay)<=MAX_RECORD_BYTES&&valid(dm,h.replay,h.id,h.result))dm.replaysDB_online[h.id]=typed(dm,h);
         }catch(e:Error){}
         dm.replays_loaded=true;
     }
@@ -278,6 +287,7 @@ public class LocalArenaReplay {
                 own:own,opponent:opponent,profile1:dm["player"+own+"Profile"],profile2:dm["player"+opponent+"Profile"],
                 inv1:dm["playerData"+own+"Inventory"],inv2:dm["playerData"+opponent+"Inventory"],
                 pd1:dm.playersData[own],pd2:dm.playersData[opponent],counter1:dm["player"+own+"playerItemIDCounter"],counter2:dm["player"+opponent+"playerItemIDCounter"]};
+            playbackStarter=h.replay.hasOwnProperty("startingPlayer")?int(h.replay.startingPlayer):1;
             playing=true;started=false;closing=false;knownRanks=recordedRanks(h.replay);generation++;
             dm.setGameTypeAndPlayers(4,5,"local replay");dm.userAutopilot=false;
             dm.battle_floorBuffsData={};dm.battleType="";dm.battleSubType="";
@@ -300,6 +310,7 @@ public class LocalArenaReplay {
         return function():void {
             if(!isPlaying()||closing||started||token!=generation||vsScreen!==screen)return;
             try {
+                data().battleData.startingPlayer=playbackStarter;
                 callback();
                 if(!screens().isBattleOpened())throw Error("Replay battle unavailable");
                 started=true;clearTimeout(watchdog);watchdog=0;detachCancel();
@@ -331,7 +342,7 @@ public class LocalArenaReplay {
         return 2; // swallow the online cancel path, including duplicate taps
     }
     private static function restoreGuest():void {
-        clearTimeout(watchdog);watchdog=0;detachCancel();vsScreen=null;knownRanks=false;
+        clearTimeout(watchdog);watchdog=0;detachCancel();vsScreen=null;knownRanks=false;playbackStarter=1;
         if(!backup){playing=false;started=false;closing=false;return;}
         var dm:Object=data(),s:Object=backup;backup=null;playing=false;started=false;closing=false;generation++;
         try {dm.setGameTypeAndPlayers(s.game,s.sub,"local replay return");}

@@ -15,7 +15,10 @@ public class LocalArenaEconomy {
     private static const MIX_CARDS:Array=__MIX_CARDS_BY_RANK__;
     private static const MIX_RARITY:Array=__MIX_RARITY__;
     private static function data():Object {return Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();}
-    private static function day():int {return int(new Date().time/86400000);}
+    private static function day(now:Number=NaN):int {
+        if(isNaN(now))now=new Date().time;
+        return int(Math.floor(now/86400000));
+    }
     public static var status:String="local perks idle";
     private static function guest(dm:Object):Boolean {return dm.player1PlayerID==dm.LOCAL_PLAYER_ID && dm.guestSharedObject && dm.myProfile;}
     private static var workshopPreviewDepth:uint=0;
@@ -91,23 +94,24 @@ public class LocalArenaEconomy {
         }catch(e:Error){return base;}
         return base;
     }
-    private static function init(s:Object):void {
+    private static function init(s:Object,now:Number=NaN):void {
+        var current:int=day(now);
         if(!s.hasOwnProperty("coins")||!isFinite(Number(s.coins))||s.coins<0)s.coins=0;
         s.coins=Math.min(2000000000,Math.floor(s.coins));
-        if(!s.hasOwnProperty("coinDay")||!isFinite(Number(s.coinDay))||Number(s.coinDay)<day()) {s.coinDay=day();s.dailyWins=0;}
+        if(!s.hasOwnProperty("coinDay")||!isFinite(Number(s.coinDay))||Number(s.coinDay)<current) {s.coinDay=current;s.dailyWins=0;}
         if(!s.hasOwnProperty("dailyWins")||!isFinite(Number(s.dailyWins)))s.dailyWins=0;
         s.dailyWins=Math.max(0,Math.min(DAILY_LIMIT,int(s.dailyWins)));
         if(!(s.skills is Array))s.skills=[];
     }
-    public static function getState(dm:Object):Object {
+    public static function getState(dm:Object,now:Number=NaN):Object {
         if(!guest(dm))return null;
         var root:Object=dm.guestSharedObject.data,s:Object=root.mechLocalArena;
         if(!s||s.version!=1) {s=LocalArena.fresh();root.mechLocalArena=s;}
-        init(s);return s;
+        init(s,now);return s;
     }
-    public static function sync(dm:Object):Boolean {
+    public static function sync(dm:Object,now:Number=NaN):Boolean {
         try {
-            var s:Object=getState(dm),m:Object=dm.playerSkillsManager;
+            var s:Object=getState(dm,now),m:Object=dm.playerSkillsManager;
             if(!s || !m || !m.arePlayerSkillsEnabled || !m.skillsData || m.skillsData.length!=24)return false;
             var levels:Array=[];
             for(var i:int=0;i<24;i++) {
@@ -166,9 +170,10 @@ public class LocalArenaEconomy {
         catch(e:Error){ return false; }
         return false;
     }
-    public static function award(s:Object,rank:int,premium:Boolean=false):uint {
-        init(s);
-        if(s.dailyWins>=DAILY_LIMIT)return 0;
+    public static function award(s:Object,rank:int,premium:Boolean=false,now:Number=NaN):uint {
+        // Award only against the same UTC day used for the high-win quote.
+        // Clock rollback keeps the later counter but never opens it early.
+        if(remainingWins(s,now)==0)return 0;
         var before:Number=s.coins;
         s.dailyWins++;s.coins=Math.min(2000000000,Number(s.coins)+premiumAmount(COINS[Math.max(1,Math.min(25,rank))],true,premium));
         return uint(s.coins-before);
@@ -176,9 +181,9 @@ public class LocalArenaEconomy {
     // Captured base PvP win/loss and original rank-19 result, rank-18 preview.
     // Other ranks use a conservative configurable reconstruction, not server odds.
     // One local MIX per first five wins is an explicit offline estimate.
-    public static function winGold(s:Object,rank:int):uint {
+    public static function winGold(s:Object,rank:int,now:Number=NaN):uint {
         rank=Math.max(1,Math.min(25,rank));
-        return goldWithPerk(s,uint(remainingWins(s)>0?HIGH_GOLD[rank]:ORDINARY_GOLD[rank]));
+        return goldWithPerk(s,uint(remainingWins(s,now)>0?HIGH_GOLD[rank]:ORDINARY_GOLD[rank]));
     }
     // Native captured goldPVP skill is a percentage increase (1..23%).
     // Only the validated local paid level affects this own ranked payout.
@@ -198,8 +203,8 @@ public class LocalArenaEconomy {
     public static function lossGold(s:Object):uint {return goldWithPerk(s,250);}
     // Physically observed original rank-19 high win: 250 regular XP.
     // Other ranks are local balancing estimates; this is the regular base.
-    public static function winXP(s:Object,rank:int):uint {
-        return remainingWins(s)>0?HIGH_XP[Math.max(1,Math.min(25,rank))]:100;
+    public static function winXP(s:Object,rank:int,now:Number=NaN):uint {
+        return remainingWins(s,now)>0?HIGH_XP[Math.max(1,Math.min(25,rank))]:100;
     }
     // Actual prediction samples: R23 two items, R18 three. Freeze local
     // item IDs in the same ranked settlement as the one visible MIX box.
@@ -229,7 +234,11 @@ public class LocalArenaEconomy {
     public static function backupMix(dm:Object):Array {return mixQueue(dm).concat();}
     public static function consumeMix(dm:Object):void {var q:Array=mixQueue(dm);if(!q||!q.length)throw Error("No saved MIX reward");q.shift();}
     public static function restoreMix(dm:Object,old:Array):void {dm.guestSharedObject.data.mechLocalArena.mixClaims=old;}
-    public static function remainingWins(s:Object):uint {init(s);return DAILY_LIMIT-s.dailyWins;}
+    public static function remainingWins(s:Object,now:Number=NaN):uint {
+        if(isNaN(now))now=new Date().time;
+        init(s,now);
+        return Number(s.coinDay)==day(now)?DAILY_LIMIT-s.dailyWins:0;
+    }
     public static function nextCoins(s:Object,rank:int,premium:Boolean=false):uint {return remainingWins(s)>0?Math.min(premiumAmount(COINS[Math.max(1,Math.min(25,rank))],true,premium),2000000000-Number(s.coins)):0;}
     // Presentation reads the exact local UTC cycle. No server time, odds or
     // reward values are manufactured here; midnight only resets daily wins.

@@ -11,6 +11,7 @@ import flash.display.Stage;
 public class LocalRaidPanel {
     private static const MAP_PILOT:Boolean=false;
     private static const MAP_PILOT_TIER4:Boolean=false;
+    private static const VISUAL_PILOT:Boolean=false;
     private static const PKG:String="net.battleMechsMulti.managers.";
     private static const MAP:String="net.battleMechsMulti.screens.missionBaseMap.";
     private static var prepared:Object;
@@ -39,8 +40,27 @@ public class LocalRaidPanel {
         if(!mech.leg||!mech.torso)throw Error("Incomplete captured RAID structure");
         return mech;
     }
+    // The four video-derived candidates are selectable only in an explicit LAB
+    // build. Normal clients leave the original two exact captures unchanged.
+    public static function visualEnabled():Boolean {return VISUAL_PILOT;}
+    private static function selectableTiers():Array {return VISUAL_PILOT?[1,2,3,4,5,6]:[1,4];}
+    private static function visualKey(tier:int):String {
+        if(!VISUAL_PILOT)return null;
+        var keys:Array=OfflineRaidVisualCandidates.keys();
+        if(tier===2)return keys[0];if(tier===3)return keys[1];
+        if(tier===5)return keys[2];if(tier===6)return keys[3];return null;
+    }
     private static function readPending(dm:Object):int {
         var S:Class=getDefinitionByName(MAP+"BMMissionMechStats") as Class,M:Class=getDefinitionByName(MAP+"BMMissionServerToClientStats") as Class;
+        // Route only a known visual scope through the independently validating
+        // registry. Other/malformed scopes still fail closed in pendingTier.
+        var root:Object=dm.guestSharedObject.data,r:Object=root.mechLocalRaidMapPractice;
+        if(VISUAL_PILOT&&r&&r.pending&&r.pending.ticket&&r.pending.ticket.scope==="public-visual-practice"){
+            var key:String=LocalRaidMapSession.pendingVisualKey(dm,S,M);
+            var pn:Object=OfflineRaidVisualCandidates.review(dm,key).plan;
+            if(visualKey(pn.tier+1)!==key)throw Error("Unknown saved visual Raid tier; preserve it");
+            return pn.tier+1;
+        }
         return LocalRaidMapSession.pendingTier(dm,S,M);
     }
     public static function prepare():void {
@@ -51,7 +71,8 @@ public class LocalRaidPanel {
             if(!LocalRaidMapSession.selectorIdle(dm))throw Error("Finish the current mission first");
             pending=readPending(dm);
             if(pending)selected=pending;
-            preparePilot(dm);
+            var key:String=visualKey(selected);
+            if(key)prepareVisual(dm,key);else preparePilot(dm);
         }catch(e:Error){
             // Native preview initializer reads array.length even on an empty
             // panel. No saved state is touched, including malformed records.
@@ -77,6 +98,29 @@ public class LocalRaidPanel {
         rd.layout=row.mapLayout.layout.layout;rd.mechsPerPlayer=row.mechsPerPlayer;rd.lastRaidReward=null;
         rd.previewEnemiesCount=counts;rd.previewMechStructures=structs;prepared=row;
     }
+    private static function prepareVisual(dm:Object,key:String):void {
+        var pn:Object=OfflineRaidVisualCandidates.review(dm,key).plan,rd:Object=dm.raidData;
+        if(!VISUAL_PILOT||pn.tier+1!==selected||pn.captureEquivalent!==false||pn.activatable!==false)throw Error("Invalid visual LAB preview");
+        var C:Class=getDefinitionByName("net.battleMechsMulti.mobiles.BMMechStructure") as Class;
+        var counts:Array=[],structs:Array=[];
+        for each(var role:String in ["jeep","tank","mech","boss"]){
+            var count:int=0,memberGroup:Array=null;
+            for each(var cell:int in pn.required){
+                var enc:Object=LocalRaidMapPlan.encounter(pn,cell,role);
+                if(enc){count++;if(memberGroup===null)memberGroup=enc.members;}
+            }
+            if(count){
+                if(!memberGroup||memberGroup.length!==pn.team)throw Error("Visual Raid preview roster mismatch");
+                counts.push(count);for each(var member:Array in memberGroup)structs.push(previewMech(dm,C,member));
+            }
+        }
+        if(counts.length!==3||structs.length!==counts.length*pn.team)throw Error("Incomplete visual Raid preview");
+        rd.day=pn.tier+1;rd.currentLevel=pn.tier;rd.attemptedLevel=-1;
+        rd.currentLevelHighestScore=0;rd.missionStatus="x";rd.themeID=pn.theme;
+        rd.layout=pn.layout;rd.mechsPerPlayer=pn.team;rd.lastRaidReward=null;
+        rd.previewEnemiesCount=counts;rd.previewMechStructures=structs;
+        prepared={visual:true,key:key,plan:pn};
+    }
     public static function decorate(screen:Object):void {
         screen.btnMechBuilds.visible=false;
         screen.btnBattle_short.visible=false;
@@ -87,15 +131,15 @@ public class LocalRaidPanel {
         if(prepared)screen.btnBattle.enableMe();else screen.btnBattle.disableMe();
         attachPracticeInput(screen);
         screen.txtPlayerCurrentDay.text="OFFLINE PRACTICE";
-        screen.txtScore.text=prepared?(pending?"Saved map • Tier "+selected:"Tap Tier 1 or 4"):"Saved/current activity unavailable";
-        screen.txtTimeLeftTitle.text=prepared?(selected===4?"2v2 • 5 groups":"1v1 • 3 groups"):"Practice locked";
+        screen.txtScore.text=prepared?(pending?"Saved map • Tier "+selected:VISUAL_PILOT?"Tap Tier 1–6":"Tap Tier 1 or 4"):"Saved/current activity unavailable";
+        screen.txtTimeLeftTitle.text=prepared?(prepared.visual?(prepared.plan.team+"v"+prepared.plan.team+" • "+prepared.plan.required.length+" groups (LAB)"):(selected===4?"2v2 • 5 groups":"1v1 • 3 groups")):"Practice locked";
         screen.mcTimer.visible=false;
         screen.txtRewards.text="No raid score or rewards";
         for(var i:int=1;i<=4;i++)screen["mcReward"+i].visible=false;
         // The native tier strip must never present fictitious completed days.
         for(i=1;i<=6;i++){
             var day:Object=screen["mcDay"+i];
-            day.initialize(i,prepared&&i===selected?"current":"notCurrent",prepared&&(i===1||i===4)&&(!pending||pending===i)?"current":"locked");
+            day.initialize(i,prepared&&i===selected?"current":"notCurrent",prepared&&selectableTiers().indexOf(i)>=0&&(!pending||pending===i)?"current":"locked");
         }
     }
     // Offline native panel can render while BMIntractable's original
@@ -137,7 +181,7 @@ public class LocalRaidPanel {
                Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive()||
                sm.screenRaidBattle!==screen||!sm.isScreenOpened("screenRaidBattle")||
                sm.isScreenOpened("screenConfirmation")||sm.screenBlack.isActive())return;
-            for each(var tier:int in [1,4]){
+            for each(var tier:int in selectableTiers()){
                 var tile:DisplayObject=screen["mcDay"+tier] as DisplayObject;
                 if(tile&&tile.visible&&tile.getBounds(inputStage).contains(e.stageX,e.stageY)){
                     e.stopImmediatePropagation();
@@ -152,7 +196,7 @@ public class LocalRaidPanel {
         }catch(failure:Error){trace("Offline RAID practice input: "+failure.message);}
     }
     private static function choose(screen:Object,tier:int):void {
-        if(switching||tier===selected)return;
+        if(switching||tier===selected||selectableTiers().indexOf(tier)<0)return;
         var dm:Object=data(),live:int=readPending(dm);
         if(live){pending=live;notice("Resume the saved Tier "+live+" map first.");return;}
         var sm:Object=screens();switching=true;
@@ -210,7 +254,8 @@ public class LocalRaidPanel {
             var live:int=readPending(dm);
             if(live&&live!==selected)throw Error("Resume the saved Tier "+live+" map first.");
             recoverPracticeReservation(dm);
-            LocalRaidMapPilot.open(screen,prepared);
+            if(VISUAL_PILOT&&prepared.visual)LocalRaidMapPilot.openVisual(screen,prepared.key);
+            else LocalRaidMapPilot.open(screen,prepared);
         }catch(e:Error){notice(e.message);}
     }
     public static function leaderboard():void {notice("Offline practice has no online leaderboard.");}

@@ -8,7 +8,12 @@ public class LocalRaidMapPilot {
     private static function data():Object {return Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();}
     private static function screens():Object {return Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance();}
     private static function note(msg:String):void {screens().screenConfirmation.displayCustomMessage(msg);}
-    public static function open(screen:Object,capture:Object):void {
+    public static function open(screen:Object,capture:Object):void {openInternal(screen,capture,null);}
+    public static function openVisual(screen:Object,key:String):void {
+        if(!LocalRaidPanel.visualEnabled()||!key){note("Visual Raid LAB unavailable");return;}
+        openInternal(screen,null,key);
+    }
+    private static function openInternal(screen:Object,capture:Object,key:String):void {
         var dm:Object=data(),sm:Object=screens();
         try {
             if(LocalArenaMatch.active||sm.isBattleOpened()||sm.screenRaidBattle!==screen||!sm.isScreenOpened("screenRaidBattle")||
@@ -17,7 +22,7 @@ public class LocalRaidMapPilot {
             var a:Object=dm.guestSharedObject.data.mechLocalArena;
             if(a&&a.pending&&(!(a.pending is Array)||a.pending.length))throw Error("Finish the current local match first");
             var S:Class=getDefinitionByName(MAP+"BMMissionMechStats") as Class,M:Class=getDefinitionByName(MAP+"BMMissionServerToClientStats") as Class;
-            var proof:String=LocalRaidMapSession.incompatible(dm,capture,S,M);
+            var proof:String=key?LocalRaidMapSession.visualIncompatible(dm,key,S,M):LocalRaidMapSession.incompatible(dm,capture,S,M);
             if(proof!==null){
                 sm.screenConfirmation.displayCustomYesNoQuestion("Your mech equipment changed. Discard only the saved Raid practice? Campaign, items and rewards stay unchanged.",function(yes:Boolean):void {
                     if(!yes)return;
@@ -28,7 +33,7 @@ public class LocalRaidMapPilot {
                         var pendingArena:Object=dm.guestSharedObject.data.mechLocalArena;
                         if(pendingArena&&pendingArena.pending&&(!(pendingArena.pending is Array)||pendingArena.pending.length))
                             throw Error("Finish the current local match first");
-                        if(!LocalRaidMapSession.discardIncompatible(dm,capture,proof,S,M))
+                        if(!(key?LocalRaidMapSession.discardVisualIncompatible(dm,key,proof,S,M):LocalRaidMapSession.discardIncompatible(dm,capture,proof,S,M)))
                             throw Error("Saved Raid practice changed; nothing discarded");
                         LocalRaidPanel.refreshAfterDiscard(screen);
                         note("Saved Raid practice discarded. Tap Map Practice to start again.");
@@ -36,7 +41,9 @@ public class LocalRaidMapPilot {
                 });
                 return;
             }
-            if(!LocalRaidMapSession.resume(dm,capture,S,M))LocalRaidMapSession.begin(dm,capture,S,M);
+            if(key){
+                if(!LocalRaidMapSession.resumeVisualPractice(dm,key,S,M))LocalRaidMapSession.beginVisualPractice(dm,key,S,M);
+            }else if(!LocalRaidMapSession.resume(dm,capture,S,M))LocalRaidMapSession.begin(dm,capture,S,M);
             LocalRaidMapSession.checkpointError=function(msg:String):void {note("Raid practice checkpoint retained: "+msg);};
             sm.screenRaidMenu.newMissionCreated();
         }catch(e:Error){note(e.message);}
