@@ -1710,6 +1710,18 @@ local_flag=raid_helper('localRaidMapActive')+game.jump(3,0x12)+b'\x27\x63\x05'
 rewrite('BMSinglePlayerManager','startBattle_phase1',lambda code:code[:2]+local_flag+code[2:])
 recommend=raid_helper('localRaidMapActive')+game.jump(3,0x12)+b'\x24\xff\x48'
 rewrite('BMScreenMissionBaseMap','getNextMissionRecommendationSlot',lambda code:code[:2]+recommend+code[2:])
+# Captured Raid deliberately uses the native local PVE engine, not the
+# campaign tutorial. Its frozen profile may have winsVSComputer==1, so the
+# normal initStompUnlocked incorrectly opens the tutorial on every Raid run.
+# Clear only this battle-local display flag for our exact owned Raid map.
+def raid_no_stomp_tutorial(code):
+    flag=raid_q('_stompUnlocked_displayNow')
+    reset=b'\xd0\x27\x68'+game.enc(flag)
+    assert len(code)==103 and code.count(reset)==2
+    scoped=raid_helper('localRaidMapActive')+game.jump(len(reset)+1,0x12)+reset+b'\x47'
+    return code[:2]+scoped+code[2:]
+rewrite('BMScreenBattle','initStompUnlocked',raid_no_stomp_tutorial)
+
 
 assert names[admin+8][2]=='wrapLocalVS'
 def wrap_vs(code):
