@@ -39,6 +39,11 @@ package {
             for each(var p:Object in q.periods) {
                 if(!p||typeof p!="object"||!validWeek(p.start)||Number(p.start)<=last||Number(p.start)>Number(q.start)||
                    !integral(p.wins,0,MAX)||!(p.claimed is Array)||p.claimed.length>RULES.length)return false;
+                // Old week rows did not record losses. Optional denominator
+                // remains a marked lower bound until a fresh tracked week.
+                if(p.hasOwnProperty("battles")||p.hasOwnProperty("battlesExact")){
+                    if(!integral(p.battles,Number(p.wins),MAX)||!(p.battlesExact is Boolean))return false;
+                }
                 var seen:Object={};
                 for each(var j:* in p.claimed) {
                     if(!integral(j,0,RULES.length-1)||seen[String(j)]||Number(p.wins)<Number(RULES[int(j)][0])||RULES[int(j)][1]=="box")return false;
@@ -49,30 +54,53 @@ package {
             return last==Number(q.start);
         }
         // Pure reducer: old object never mutates; compact inactive periods.
+        // New clan creation initializes this exact empty ledger atomically.
+        // Old clans without any win ledger may already have lost matches;
+        // recordBattle's conservative legacy bootstrap cannot claim 0 losses.
+        public static function newLedger(created:Number,now:Number):Object {
+            if(!integral(created,1,8640000000000)||!isFinite(now)||now<created*1000||now<SATURDAY)throw Error("Invalid clan creation clock");
+            var start:Number=startAt(now);
+            return {version:1,created:created,start:start,lastMatch:0,periods:[{start:start,wins:0,claimed:[],battles:0,battlesExact:true}]};
+        }
         public static function record(old:Object,created:Number,match:Number,now:Number):Object {
+            return recordBattle(old,created,match,now,true);
+        }
+        public static function recordBattle(old:Object,created:Number,match:Number,now:Number,won:Boolean):Object {
             if(!integral(created,1,8640000000000)||!integral(match,1,4294967295)||!isFinite(now)||now<SATURDAY||now<created*1000)return old;
             var start:Number=startAt(now),q:Object;
-            if(old==null){q={version:1,created:created,start:start,lastMatch:0,periods:[{start:start,wins:0,claimed:[]}]};}
+            if(old==null){q={version:1,created:created,start:start,lastMatch:0,periods:[{start:start,wins:0,claimed:[],battles:0,battlesExact:false}]};}
             else {
                 if(!valid(old,created)||match<=Number(old.lastMatch)||start<Number(old.start))return old;
                 q=clone(old);
                 if(start>Number(q.start)) {
                     var prior:Object=q.periods[q.periods.length-1];
                     if(Number(prior.wins)<50)q.periods.pop();
-                    q.start=start;q.periods.push({start:start,wins:0,claimed:[]});
+                    q.start=start;q.periods.push({start:start,wins:0,claimed:[],battles:0,battlesExact:true});
                 }
             }
             var current:Object=q.periods[q.periods.length-1];
-            current.wins=Math.min(MAX,Number(current.wins)+1); q.lastMatch=match;
+            if(!current.hasOwnProperty("battles")){
+                current.battles=Number(current.wins);current.battlesExact=false;
+            }
+            current.battles=Math.min(MAX,Number(current.battles)+1);
+            if(won)current.wins=Math.min(MAX,Number(current.wins)+1);
+            q.lastMatch=match;
             return q;
+        }
+        // Count only a finite verified denominator; never infer legacy losses.
+        public static function battleLabel(p:Object):String {
+            if(!p||!integral(p.wins,0,MAX))return "Weekly wins unavailable";
+            if(p.battlesExact!==true||!integral(p.battles,Number(p.wins),MAX))return String(p.wins)+" wins / — battles";
+            var percent:int=Number(p.battles)>0?int(Math.ceil(Number(p.wins)*100/Number(p.battles))):0;
+            return p.wins+" / "+p.battles+" battles ("+percent+"%)";
         }
         public static function view(old:Object,created:Number,now:Number):Array {
             var start:Number=startAt(now);
-            if(old==null)return [{start:start,wins:0,claimed:[]}];
+            if(old==null)return [{start:start,wins:0,claimed:[],battles:0,battlesExact:false}];
             if(!valid(old,created))throw Error("Local clan rewards storage invalid");
             var out:Array=[];
             for each(var p:Object in old.periods)if(Number(p.wins)>=50||Number(p.start)==Math.max(start,Number(old.start)))out.push(clone(p));
-            if(start>Number(old.start))out.push({start:start,wins:0,claimed:[]});
+            if(start>Number(old.start))out.push({start:start,wins:0,claimed:[],battles:0,battlesExact:true});
             return out;
         }
         public static function mark(old:Object,created:Number,start:Number,index:int):Object {
@@ -98,11 +126,13 @@ package {
         }
         // Staged inside existing arena finish transaction. Caller owns flush and
         // rollback; invalid or stale ledger never blocks a legitimate arena win.
-        public static function stageWin(dm:Object,id:uint,now:Number):void {
+        public static function stageWin(dm:Object,id:uint,now:Number):void {stageBattle(dm,id,now,true);}
+        public static function stageLoss(dm:Object,id:uint,now:Number):void {stageBattle(dm,id,now,false);}
+        private static function stageBattle(dm:Object,id:uint,now:Number,won:Boolean):void {
             try {
                 var c:Object=clan(dm);if(!c)return;
                 var root:Object=dm.guestSharedObject.data,old:Object=root[KEY];
-                var q:Object=record(old,Number(c.createdAt),id,now);
+                var q:Object=recordBattle(old,Number(c.createdAt),id,now,won);
                 if(q!==old)root[KEY]=q;
             }catch(e:Error){trace("Local clan milestone staging deferred",e.message);}
         }
