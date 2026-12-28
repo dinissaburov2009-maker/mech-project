@@ -1,0 +1,983 @@
+{
+  "description": "Actual Android synthetic Tier1 captured map #468; no owner data. Summary from exact SOL snapshots only, not raw saves.",
+  "game_swf_sha256": "ee677ec1dca807410535797ddc1d64931c6a76a7dd4b96872961bcbd9085aa03",
+  "seed_sha256": "894208d5ff0bf66947d1b243bc7108f383683f1e4544fc644781e3699ad62b19",
+  "snapshots": {
+    "raid-after1": {
+      "arena_sha256": "653def2d9185e5730e8784fee6ecc3e2099a7c4fc224fc4097c42fb186c60e57",
+      "changed_root_vs_start": [
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "b0f72d6cee04c31e13fd3e05d6a98ce20b2d397f8cb067b09c6729d44ad0734b",
+      "last": null,
+      "pending": {
+        "evidence": {
+          "current": [
+            [
+              941,
+              941
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                18
+              ],
+              "after": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            }
+          ],
+          "id": 1,
+          "initialClears": [],
+          "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+          "origin": [
+            [
+              941,
+              941
+            ]
+          ],
+          "partial": false,
+          "team": 1,
+          "version": 1
+        },
+        "position": 23,
+        "progress": [
+          18
+        ]
+      },
+      "profile_sha256": "59e847d589c9851803c22be1650688ec781b41c116a4c6d81bbe3e6189a980bc",
+      "raw_sha256": "ec13379a6b2ff0f4c9571eb9547feb865b213433b101806960b799bb8b6095e3",
+      "sequence": 1,
+      "wallet": {
+        "XP": 254015,
+        "battleCredits": 60,
+        "gold": 140256,
+        "level": 27,
+        "tokens": 0
+      }
+    },
+    "raid-boss": {
+      "arena_sha256": "653def2d9185e5730e8784fee6ecc3e2099a7c4fc224fc4097c42fb186c60e57",
+      "changed_root_vs_start": [
+        "mechBaseSnapshot",
+        "mechBoxState",
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "b0f72d6cee04c31e13fd3e05d6a98ce20b2d397f8cb067b09c6729d44ad0734b",
+      "last": null,
+      "pending": {
+        "evidence": {
+          "current": [
+            [
+              888,
+              941
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                18
+              ],
+              "after": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                15
+              ],
+              "after": [
+                [
+                  888,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            }
+          ],
+          "id": 1,
+          "initialClears": [],
+          "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+          "origin": [
+            [
+              941,
+              941
+            ]
+          ],
+          "partial": false,
+          "team": 1,
+          "version": 1
+        },
+        "position": 14,
+        "progress": [
+          18,
+          15
+        ]
+      },
+      "profile_sha256": "59e847d589c9851803c22be1650688ec781b41c116a4c6d81bbe3e6189a980bc",
+      "raw_sha256": "b583fec20238ce3a6438cb46c35a58a758b6d5c904909df2525c0b5a8cc94cc6",
+      "sequence": 1,
+      "wallet": {
+        "XP": 254015,
+        "battleCredits": 60,
+        "gold": 140256,
+        "level": 27,
+        "tokens": 0
+      }
+    },
+    "raid-cold-home": {
+      "arena_sha256": "653def2d9185e5730e8784fee6ecc3e2099a7c4fc224fc4097c42fb186c60e57",
+      "changed_root_vs_start": [
+        "mechBaseSnapshot",
+        "mechBoxState",
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "b0f72d6cee04c31e13fd3e05d6a98ce20b2d397f8cb067b09c6729d44ad0734b",
+      "last": null,
+      "pending": {
+        "evidence": {
+          "current": [
+            [
+              941,
+              941
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                18
+              ],
+              "after": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            }
+          ],
+          "id": 1,
+          "initialClears": [],
+          "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+          "origin": [
+            [
+              941,
+              941
+            ]
+          ],
+          "partial": false,
+          "team": 1,
+          "version": 1
+        },
+        "position": 23,
+        "progress": [
+          18
+        ]
+      },
+      "profile_sha256": "59e847d589c9851803c22be1650688ec781b41c116a4c6d81bbe3e6189a980bc",
+      "raw_sha256": "90e944264ced5fe5be672ae17e7542ddefce8cd4da54aa8a29f5b8cc6b163dd2",
+      "sequence": 1,
+      "wallet": {
+        "XP": 254015,
+        "battleCredits": 60,
+        "gold": 140256,
+        "level": 27,
+        "tokens": 0
+      }
+    },
+    "raid-cold-menu": {
+      "arena_sha256": "653def2d9185e5730e8784fee6ecc3e2099a7c4fc224fc4097c42fb186c60e57",
+      "changed_root_vs_start": [
+        "mechBaseSnapshot",
+        "mechBoxState",
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "b0f72d6cee04c31e13fd3e05d6a98ce20b2d397f8cb067b09c6729d44ad0734b",
+      "last": null,
+      "pending": {
+        "evidence": {
+          "current": [
+            [
+              941,
+              941
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                18
+              ],
+              "after": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            }
+          ],
+          "id": 1,
+          "initialClears": [],
+          "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+          "origin": [
+            [
+              941,
+              941
+            ]
+          ],
+          "partial": false,
+          "team": 1,
+          "version": 1
+        },
+        "position": 23,
+        "progress": [
+          18
+        ]
+      },
+      "profile_sha256": "59e847d589c9851803c22be1650688ec781b41c116a4c6d81bbe3e6189a980bc",
+      "raw_sha256": "90e944264ced5fe5be672ae17e7542ddefce8cd4da54aa8a29f5b8cc6b163dd2",
+      "sequence": 1,
+      "wallet": {
+        "XP": 254015,
+        "battleCredits": 60,
+        "gold": 140256,
+        "level": 27,
+        "tokens": 0
+      }
+    },
+    "raid-cold-resume": {
+      "arena_sha256": "653def2d9185e5730e8784fee6ecc3e2099a7c4fc224fc4097c42fb186c60e57",
+      "changed_root_vs_start": [
+        "mechBaseSnapshot",
+        "mechBoxState",
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "b0f72d6cee04c31e13fd3e05d6a98ce20b2d397f8cb067b09c6729d44ad0734b",
+      "last": null,
+      "pending": {
+        "evidence": {
+          "current": [
+            [
+              941,
+              941
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                18
+              ],
+              "after": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            }
+          ],
+          "id": 1,
+          "initialClears": [],
+          "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+          "origin": [
+            [
+              941,
+              941
+            ]
+          ],
+          "partial": false,
+          "team": 1,
+          "version": 1
+        },
+        "position": 23,
+        "progress": [
+          18
+        ]
+      },
+      "profile_sha256": "59e847d589c9851803c22be1650688ec781b41c116a4c6d81bbe3e6189a980bc",
+      "raw_sha256": "90e944264ced5fe5be672ae17e7542ddefce8cd4da54aa8a29f5b8cc6b163dd2",
+      "sequence": 1,
+      "wallet": {
+        "XP": 254015,
+        "battleCredits": 60,
+        "gold": 140256,
+        "level": 27,
+        "tokens": 0
+      }
+    },
+    "raid-continued": {
+      "arena_sha256": "653def2d9185e5730e8784fee6ecc3e2099a7c4fc224fc4097c42fb186c60e57",
+      "changed_root_vs_start": [
+        "mechBaseSnapshot",
+        "mechBoxState",
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "b0f72d6cee04c31e13fd3e05d6a98ce20b2d397f8cb067b09c6729d44ad0734b",
+      "last": {
+        "evidence": {
+          "current": [
+            [
+              885,
+              941
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                18
+              ],
+              "after": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                15
+              ],
+              "after": [
+                [
+                  888,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                1
+              ],
+              "after": [
+                [
+                  885,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  888,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            }
+          ],
+          "id": 1,
+          "initialClears": [],
+          "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+          "origin": [
+            [
+              941,
+              941
+            ]
+          ],
+          "partial": false,
+          "team": 1,
+          "version": 1
+        },
+        "id": 1,
+        "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+        "outcome": "win"
+      },
+      "pending": null,
+      "profile_sha256": "59e847d589c9851803c22be1650688ec781b41c116a4c6d81bbe3e6189a980bc",
+      "raw_sha256": "f2e965db20b7f895f4e2508726d5bf976e41c98bf22ca1f68b8116e3da197270",
+      "sequence": 1,
+      "wallet": {
+        "XP": 254015,
+        "battleCredits": 60,
+        "gold": 140256,
+        "level": 27,
+        "tokens": 0
+      }
+    },
+    "raid-menu": {
+      "arena_sha256": "745839ba69754e9ad7476840964d18d9911ec535e8b1f9420e7cf4502df2f0bc",
+      "changed_root_vs_start": [
+        "mechLocalArena",
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "b0f72d6cee04c31e13fd3e05d6a98ce20b2d397f8cb067b09c6729d44ad0734b",
+      "last": null,
+      "pending": null,
+      "profile_sha256": "59e847d589c9851803c22be1650688ec781b41c116a4c6d81bbe3e6189a980bc",
+      "raw_sha256": "ca5711a467ebb9842431a83841fcff270c31e4dc5690db305045158d1f7e1c2e",
+      "sequence": null,
+      "wallet": {
+        "XP": 254015,
+        "battleCredits": 60,
+        "gold": 140256,
+        "level": 27,
+        "tokens": 0
+      }
+    },
+    "raid-mid2": {
+      "arena_sha256": "653def2d9185e5730e8784fee6ecc3e2099a7c4fc224fc4097c42fb186c60e57",
+      "changed_root_vs_start": [
+        "mechBaseSnapshot",
+        "mechBoxState",
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "b0f72d6cee04c31e13fd3e05d6a98ce20b2d397f8cb067b09c6729d44ad0734b",
+      "last": null,
+      "pending": {
+        "evidence": {
+          "current": [
+            [
+              888,
+              941
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                18
+              ],
+              "after": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                15
+              ],
+              "after": [
+                [
+                  888,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            }
+          ],
+          "id": 1,
+          "initialClears": [],
+          "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+          "origin": [
+            [
+              941,
+              941
+            ]
+          ],
+          "partial": false,
+          "team": 1,
+          "version": 1
+        },
+        "position": 14,
+        "progress": [
+          18,
+          15
+        ]
+      },
+      "profile_sha256": "59e847d589c9851803c22be1650688ec781b41c116a4c6d81bbe3e6189a980bc",
+      "raw_sha256": "b583fec20238ce3a6438cb46c35a58a758b6d5c904909df2525c0b5a8cc94cc6",
+      "sequence": 1,
+      "wallet": {
+        "XP": 254015,
+        "battleCredits": 60,
+        "gold": 140256,
+        "level": 27,
+        "tokens": 0
+      }
+    },
+    "raid-result": {
+      "arena_sha256": "653def2d9185e5730e8784fee6ecc3e2099a7c4fc224fc4097c42fb186c60e57",
+      "changed_root_vs_start": [
+        "mechBaseSnapshot",
+        "mechBoxState",
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "b0f72d6cee04c31e13fd3e05d6a98ce20b2d397f8cb067b09c6729d44ad0734b",
+      "last": {
+        "evidence": {
+          "current": [
+            [
+              885,
+              941
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                18
+              ],
+              "after": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                15
+              ],
+              "after": [
+                [
+                  888,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                1
+              ],
+              "after": [
+                [
+                  885,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  888,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            }
+          ],
+          "id": 1,
+          "initialClears": [],
+          "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+          "origin": [
+            [
+              941,
+              941
+            ]
+          ],
+          "partial": false,
+          "team": 1,
+          "version": 1
+        },
+        "id": 1,
+        "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+        "outcome": "win"
+      },
+      "pending": null,
+      "profile_sha256": "59e847d589c9851803c22be1650688ec781b41c116a4c6d81bbe3e6189a980bc",
+      "raw_sha256": "f2e965db20b7f895f4e2508726d5bf976e41c98bf22ca1f68b8116e3da197270",
+      "sequence": 1,
+      "wallet": {
+        "XP": 254015,
+        "battleCredits": 60,
+        "gold": 140256,
+        "level": 27,
+        "tokens": 0
+      }
+    },
+    "raid-returned": {
+      "arena_sha256": "653def2d9185e5730e8784fee6ecc3e2099a7c4fc224fc4097c42fb186c60e57",
+      "changed_root_vs_start": [
+        "mechBaseSnapshot",
+        "mechBoxState",
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "b0f72d6cee04c31e13fd3e05d6a98ce20b2d397f8cb067b09c6729d44ad0734b",
+      "last": {
+        "evidence": {
+          "current": [
+            [
+              885,
+              941
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                18
+              ],
+              "after": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                15
+              ],
+              "after": [
+                [
+                  888,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                1
+              ],
+              "after": [
+                [
+                  885,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  888,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            }
+          ],
+          "id": 1,
+          "initialClears": [],
+          "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+          "origin": [
+            [
+              941,
+              941
+            ]
+          ],
+          "partial": false,
+          "team": 1,
+          "version": 1
+        },
+        "id": 1,
+        "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+        "outcome": "win"
+      },
+      "pending": null,
+      "profile_sha256": "59e847d589c9851803c22be1650688ec781b41c116a4c6d81bbe3e6189a980bc",
+      "raw_sha256": "9cfb3fa88a075952e2e78d4fd341360b6faa9de6bd142219aa7a85615db64a5d",
+      "sequence": 1,
+      "wallet": {
+        "XP": 254015,
+        "battleCredits": 60,
+        "gold": 140256,
+        "level": 27,
+        "tokens": 0
+      }
+    },
+    "raid-start": {
+      "arena_sha256": "653def2d9185e5730e8784fee6ecc3e2099a7c4fc224fc4097c42fb186c60e57",
+      "changed_root_vs_start": [],
+      "item_count": 28,
+      "items_sha256": "b0f72d6cee04c31e13fd3e05d6a98ce20b2d397f8cb067b09c6729d44ad0734b",
+      "last": null,
+      "pending": {
+        "evidence": {
+          "current": [
+            [
+              941,
+              941
+            ]
+          ],
+          "events": [],
+          "id": 1,
+          "initialClears": [],
+          "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+          "origin": [
+            [
+              941,
+              941
+            ]
+          ],
+          "partial": false,
+          "team": 1,
+          "version": 1
+        },
+        "position": 23,
+        "progress": []
+      },
+      "profile_sha256": "59e847d589c9851803c22be1650688ec781b41c116a4c6d81bbe3e6189a980bc",
+      "raw_sha256": "928ec64ced7c521c7f33ac9579cf9b1cb916fab51ee459dd9e4e7443a9d1bc28",
+      "sequence": 1,
+      "wallet": {
+        "XP": 254015,
+        "battleCredits": 60,
+        "gold": 140256,
+        "level": 27,
+        "tokens": 0
+      }
+    },
+    "raid-stopped": {
+      "arena_sha256": "653def2d9185e5730e8784fee6ecc3e2099a7c4fc224fc4097c42fb186c60e57",
+      "changed_root_vs_start": [
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "b0f72d6cee04c31e13fd3e05d6a98ce20b2d397f8cb067b09c6729d44ad0734b",
+      "last": null,
+      "pending": {
+        "evidence": {
+          "current": [
+            [
+              941,
+              941
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                18
+              ],
+              "after": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            }
+          ],
+          "id": 1,
+          "initialClears": [],
+          "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+          "origin": [
+            [
+              941,
+              941
+            ]
+          ],
+          "partial": false,
+          "team": 1,
+          "version": 1
+        },
+        "position": 23,
+        "progress": [
+          18
+        ]
+      },
+      "profile_sha256": "59e847d589c9851803c22be1650688ec781b41c116a4c6d81bbe3e6189a980bc",
+      "raw_sha256": "ec13379a6b2ff0f4c9571eb9547feb865b213433b101806960b799bb8b6095e3",
+      "sequence": 1,
+      "wallet": {
+        "XP": 254015,
+        "battleCredits": 60,
+        "gold": 140256,
+        "level": 27,
+        "tokens": 0
+      }
+    },
+    "raid-terminal": {
+      "arena_sha256": "653def2d9185e5730e8784fee6ecc3e2099a7c4fc224fc4097c42fb186c60e57",
+      "changed_root_vs_start": [
+        "mechBaseSnapshot",
+        "mechBoxState",
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "b0f72d6cee04c31e13fd3e05d6a98ce20b2d397f8cb067b09c6729d44ad0734b",
+      "last": {
+        "evidence": {
+          "current": [
+            [
+              885,
+              941
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                18
+              ],
+              "after": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                15
+              ],
+              "after": [
+                [
+                  888,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                1
+              ],
+              "after": [
+                [
+                  885,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  888,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            }
+          ],
+          "id": 1,
+          "initialClears": [],
+          "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+          "origin": [
+            [
+              941,
+              941
+            ]
+          ],
+          "partial": false,
+          "team": 1,
+          "version": 1
+        },
+        "id": 1,
+        "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+        "outcome": "win"
+      },
+      "pending": null,
+      "profile_sha256": "59e847d589c9851803c22be1650688ec781b41c116a4c6d81bbe3e6189a980bc",
+      "raw_sha256": "f2e965db20b7f895f4e2508726d5bf976e41c98bf22ca1f68b8116e3da197270",
+      "sequence": 1,
+      "wallet": {
+        "XP": 254015,
+        "battleCredits": 60,
+        "gold": 140256,
+        "level": 27,
+        "tokens": 0
+      }
+    }
+  },
+  "source_commit": "f17417a97f91ecc951ddd1f72f5a24bcb933b421",
+  "wrapper_apk_sha256": "5ffd2272b49b2227774ac09a724ae9298cf60f924ba966f68904228ba4807140"
+}

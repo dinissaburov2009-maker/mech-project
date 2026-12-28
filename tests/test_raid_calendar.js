@@ -11,7 +11,7 @@ function translate(file,cls){
  return s;
 }
 const p=vm.runInNewContext(translate("LocalRaidProgress","LocalRaidProgress")+"\n({fresh,clone,valid,total,observe,canStart,reserve,finish})");
-const c=vm.runInNewContext(translate("LocalRaidCalendar","LocalRaidCalendar")+"\n({locate,fresh,observe})",{LocalRaidProgress:p,int:Math.trunc});
+const c=vm.runInNewContext(translate("LocalRaidCalendar","LocalRaidCalendar")+"\n({locate,fresh,observe,locateAtAnchor,freshAtAnchor,observeAtAnchor})",{LocalRaidProgress:p,int:Math.trunc});
 let n=0;function eq(a,b){n++;assert.strictEqual(a,b)}function ok(a){n++;assert.ok(a)}function bad(fn){n++;assert.throws(fn)}
 const D=86400000;
 for(let anchor=20000;anchor<20007;anchor++){
@@ -50,4 +50,21 @@ eq(p.finish(s,t,true,100,true),null);
 for(let x of [-1,NaN,Infinity,1.5,8640000000000001])bad(()=>c.locate(x,0));
 for(let x of [-1,NaN,Infinity,1.5,100000001])bad(()=>c.locate(at(0),x));
 bad(()=>c.locate(at(0)-1,anchor));eq(c.locate(at(0),anchor).day,0);
+// Original timestamp is evidence for a non-midnight reset, not proof of
+// the universal week anchor. Explicit sample chosen from reported day5.
+const capturedReset=1797928569000,capturedNow=1797934309000,explicitAnchor=capturedReset-4*D;
+let q=c.locateAtAnchor(capturedNow,explicitAnchor);eq(q.day,4);eq(q.secondsLeft,80660);
+eq(q.nextDayMs,capturedReset+D);
+for(let start of [0,1,1234567,explicitAnchor]){
+ for(let day=0;day<14;day++)for(let offset of [0,1,D-1000,D-1]){
+  const r=c.locateAtAnchor(start+day*D+offset,start);
+  eq(r.week,Math.floor(day/7));eq(r.day,day%7);eq(r.secondsLeft,Math.ceil((D-offset)/1000));
+ }
+}
+s=c.freshAtAnchor(explicitAnchor,explicitAnchor);
+t=p.reserve(s,"test-offset");c.observeAtAnchor(s,explicitAnchor+D,explicitAnchor);eq(s.day,0);eq(s.clockDay,1);
+ok(p.finish(s,t,true,100,true));eq(s.day,1);eq(s.tier,1);
+c.observeAtAnchor(s,explicitAnchor+6*D,explicitAnchor);ok(!p.canStart(s));
+c.observeAtAnchor(s,explicitAnchor+7*D,explicitAnchor);eq(s.week,1);eq(s.archive[0].total,100);eq(p.total(s),0);
+bad(()=>c.locateAtAnchor(explicitAnchor-1,explicitAnchor));bad(()=>c.locateAtAnchor(0,NaN));
 console.log("PASS staged Raid UTC calendar:",n,"checks; no original weekly anchor, score or payout asserted.");
