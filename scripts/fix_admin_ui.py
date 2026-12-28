@@ -293,6 +293,16 @@ src = once(src, '    private static const QUESTS:String', """    public static f
         var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
         return dm.playingVSComputer&&!LocalArenaMatch.rankedOpeningActive(dm);
     }
+    public static function localNewsPrepare():Boolean {
+        return LocalNews.prepare(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance());
+    }
+    public static function localNewsGuest():Boolean {
+        return LocalNews.guest(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance());
+    }
+    public static function get localNewsProfileID():Number {
+        var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+        return LocalNews.guest(dm)?dm.LOCAL_PLAYER_ID:dm.ONLINE_PLAYER_ID;
+    }
     private static const QUESTS:String""")
 
 src = once(src, '    public static function consumeQuestReward(owner:Object,row:Object):Boolean {',
@@ -367,6 +377,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalCampaignLoot.as").write_text(Path("scripts/LocalCampaignLoot.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignMapLedger.as").write_text(Path("scripts/LocalCampaignMapLedger.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalLevelRewards.as").write_text(Path("scripts/LocalLevelRewards.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalNews.as").write_text(Path("scripts/LocalNews.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalTutorialStarter.as").write_text(Path("scripts/LocalTutorialStarter.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignRevive.as").write_text(Path("scripts/LocalCampaignRevive.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalGoldShop.as").write_text(Path("scripts/LocalGoldShop.as").read_text(encoding="utf-8"),encoding="utf-8")
@@ -434,6 +445,8 @@ src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { Offlin
         if (op==119) { LocalInventoryExpansion.buy(menu); return; }
         if (op==120) { LocalInventoryExpansion.direct(menu); return; }
         if (op==121) { LocalInventoryExpansion.levelUp(menu,null); return; }
+        if (op==125) { LocalNews.rendered(menu); return; }
+        if (op==126) { LocalNews.closed(menu); return; }
         if (op==124) { var tutorialData:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(); LocalBase.captureTutorial(tutorialData); LocalTutorialStarter.grantAtCompletion(tutorialData); return; }
         if (op==74) { LocalCampaignTeam.save(menu); LocalInventoryExpansion.remember(menu); LocalTitanTicketBridge.beforeNativeSave(menu); return; }
         if (op==75) { LocalCampaignTeam.restore(menu); LocalMechShop.restore(menu); LocalInventoryExpansion.restore(menu); LocalLevelRewards.restore(menu); return; }
@@ -718,6 +731,39 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
         assert code.count(old)==count,(old.hex(),code.count(old),count)
         new=game.pad(b'\x62'+game.enc(local),len(old))
         return code.replace(old,new)
+    # Restore native NEWS using only carefully authored local release notes.
+    # The original server path is byte-for-byte unchanged after each guard.
+    start,end,header,code,rest=method('BMScreenTransitionsManager','openCommunityNews')
+    assert len(code)==73 and rest==b'\x00' and code.startswith(b'\xd0\x30')
+    ready=helper('localNewsPrepare')+game.jump(1,0x11)+b'\x47'
+    replace_method(start,end,header,code[:2]+ready+code[2:],rest)
+    start,end,header,code,rest=method('BMNewsHandler','setNews')
+    online_read=bytes.fromhex('60852b669538')
+    assert names[5509][2]=='dataM' and names[7189][2]=='ONLINE_PLAYER_ID'
+    assert len(code)==209 and code.count(online_read)==1 and rest==b'\x00' and code.startswith(b'\xd0\x30')
+    extra=header[1];assert extra==6;header[1]+=1
+    prefix=b'\x60'+game.enc(cls)+b'\x63'+game.enc(extra)
+    scoped=b'\x62'+game.enc(extra)+b'\x66'+game.enc(byname('localNewsProfileID'))
+    assert len(scoped)==len(online_read)
+    replace_method(start,end,header,code[:2]+prefix+code[2:].replace(online_read,scoped,1),rest)
+    # Explicit local browsing always returns both curated lists, including
+    # already read notes. Do not send lobby_setLastNewsID to a live server.
+    start,end,header,code,rest=method('BMNewsHandler','getNews')
+    regular_return=bytes.fromhex('d066bd4bd066be4b560248')
+    assert len(code)==144 and code.count(regular_return)==1 and rest==b'\x00' and code.startswith(b'\xd0\x30')
+    assert names[9661][2]=='_stickyNewsItems' and names[9662][2]=='_regularNewsItems'
+    local_news=helper('localNewsGuest')+game.jump(len(regular_return),0x12)+regular_return
+    replace_method(start,end,header,code[:2]+local_news+code[2:],rest)
+    # No unsolicited local launch-time news; user opens it from Settings.
+    start,end,header,code,rest=method('BMNewsHandler','hasNewNews')
+    assert len(code)==62 and rest==b'\x00' and code.startswith(b'\xd0\x30')
+    replace_method(start,end,header,code[:2]+helper('localNewsGuest')+game.jump(2,0x12)+b'\x27\x48'+code[2:],rest)
+    start,end,header,code,rest=method('BMScreenNews','refreshScreen')
+    assert len(code)==520 and code.endswith(b'\x47') and rest==b'\x00'
+    replace_method(start,end,header,code[:-1]+dispatch(125,0)+b'\x47',rest)
+    start,end,header,code,rest=method('BMScreenNews','removeMe')
+    assert len(code)==72 and code.startswith(b'\xd0\x30') and rest==b'\x00'
+    replace_method(start,end,header,code[:2]+dispatch(126,0)+code[2:],rest)
     # Native class static private method is not indexed by the instance
     # trait parser. Its original method id and complete bytecode are checked.
     # Substitute only PVP-bot classification; keep both mission reads, all

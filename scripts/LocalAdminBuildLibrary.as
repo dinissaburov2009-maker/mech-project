@@ -93,10 +93,34 @@ public class LocalAdminBuildLibrary {
         var rows:Array=entries(dm);if(index<0||index>=rows.length)throw Error("Сборка не найдена.");
         rows.splice(index,1);store(dm,rows);
     }
+    // A saved draft may remain incomplete or illegal so it can be edited. The
+    // resolved final set, however, must obey the native Workshop equip rules
+    // before inventory lookup/grant or creating an Arena training opponent.
+    private static function checkExecutable(dm:Object,build:Object,training:Boolean):void {
+        var resistance:uint=0,noJump:Boolean=false,fireJump:Boolean=false;
+        for each(var part:Object in build.parts){
+            var d:Object=dm.itemsDB[int(part.item)],slot:String=String(part.slot);
+            if(d.type=="module"){
+                var mask:uint=(d.resist1>0?1:0)|(d.resist2>0?2:0)|(d.resist3>0?4:0);
+                if((resistance&mask)!=0)throw Error("Нельзя совмещать модули с одинаковым сопротивлением.");
+                resistance|=mask;
+            }
+            if(slot=="leg")noJump=d.isNoJumpingLeg;
+            if((d.type=="sideWeapon"||d.type=="topWeapon")&&d.isFireJumpWeapon)fireJump=true;
+        }
+        if(noJump&&fireJump)throw Error("Эти ноги несовместимы с оружием, требующим прыжка.");
+        // Native BattleData applies overload HP penalty to player1 (or PvP)
+        // only. Until a ghost-specific native penalty is independently proven,
+        // reject overloaded ghosts rather than give the local opponent free HP.
+        var limit:Number=Number(dm.weightMax)+(training?0:Number(dm.weightOverload));
+        if(!isFinite(limit)||!isFinite(Number(build.weight))||Number(build.weight)>limit)
+            throw Error(training?"Тренировка с перегрузом пока недоступна.":"Превышен допустимый вес меха.");
+    }
     // Never use rows equipped in other mechs. Reserve each exact inventory
     // object once, preferring the current slot, then an unequipped item.
     public static function plan(dm:Object,row:Object,slot:int):Object {
         guest(dm);var clean:Object=validate(dm,row);if(clean.unknown.length)throw Error("Уточни неизвестные детали перед загрузкой.");
+        checkExecutable(dm,clean,false);
         if(slot<1||slot>slots(dm)||!dm.myPlayerData.mechStructures[slot])throw Error("Слот недоступен.");
         var reused:Array=[],missing:Array=[],taken:Object={};
         for each(var part:Object in clean.parts){
@@ -146,6 +170,10 @@ public class LocalAdminBuildLibrary {
             }
             if(holder.items.length!=oldLength+count)throw Error("Неполная выдача деталей.");
             dm.updateMechStructure(dm.LOCAL_PLAYER_ID,slot);holder.updateMechsWeight();
+            // Recheck the resolved native structure, including the native HP
+            // and actual weight, before the existing durable flush/rollback.
+            if(dm.mechIsOverWeight([slot])||dm.doesMechHaveInvalidHPDueToOverload(slot)||dm.getStationaryMechsWithFireJumpWeapons([slot]).length)
+                throw Error("Сборка не прошла проверку мастерской.");
             // Verify exact reconstituted slots before the one durable commit.
             var verify:Object=snapshot(dm,slot,planned.build.name),expected:Object={};
             for each(part in planned.build.parts)expected[part.slot]=part.item+":"+part.power+":"+part.color;
@@ -162,6 +190,7 @@ public class LocalAdminBuildLibrary {
     }
     public static function ghost(dm:Object,row:Object):Object {
         guest(dm);var clean:Object=validate(dm,row);if(clean.unknown.length)throw Error("Уточни неизвестные детали перед тренировкой.");
+        checkExecutable(dm,clean,true);
         var parts:Array=[];
         for each(var part:Object in clean.parts){
             if(TripleEclipse.isCustom(part.item))throw Error("Тренировка с кастомным предметом пока недоступна.");
