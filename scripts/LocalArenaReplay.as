@@ -226,9 +226,20 @@ public class LocalArenaReplay {
         var T:Class=C("BMReplayStatus"),o:Object=new T();
         for each(var k:String in VALUES)o[k]=s[k];o.drone=s.drone;o.shield=s.shield;return o;
     }
-    private static function typedGear(s:Object,n:int):Object {
+    private static function typedGear(dm:Object,s:Object,n:int):Object {
         var T:Class=C("BMMechStructure"),o:Object=new T("itemID");o.initialize(n,1);
-        for(var k:String in s){o[k]=s[k].id;if(o.hasOwnProperty(k+"_colorID"))o[k+"_colorID"]=s[k].color;}
+        for(var k:String in s){
+            o[k]=s[k].id;
+            if(o.hasOwnProperty(k+"_colorID")){
+                var color:uint=uint(s[k].color);
+                // The live local owner uses native power coloring when the
+                // recorded optional paint is zero. Native replay is explicit
+                // colorID mode. Reproduce the exact earned item-stage color
+                // on owner previews and playback, without editing the record.
+                if(n==1&&color==0)color=uint(dm.getItemIDPowerColorID(int(s[k].id)));
+                o[k+"_colorID"]=color;
+            }
+        }
         return o;
     }
     private static function typed(dm:Object,h:Object):Object {
@@ -243,7 +254,7 @@ public class LocalArenaReplay {
         o.battleMechsPerPlayer=countFor(r);o.mapStepsTotal=r.map;o.numberOfTurns=r.turns;o.quitPlayerID=-1;
         o.wonPlayerID=h.result=="win"?o.playerID1:o.playerID2;
         for(var position:int=1;position<=o.battleMechsPerPlayer;position++){
-            o.player1MechStructures[position]=typedGear(gearFor(r,1,position),1);o.player2MechStructures[position]=typedGear(gearFor(r,2,position),2);
+            o.player1MechStructures[position]=typedGear(dm,gearFor(r,1,position),1);o.player2MechStructures[position]=typedGear(dm,gearFor(r,2,position),2);
         }
         o.player1Skills=r.skills1.concat();o.player2Skills=r.skills2.concat();
         for each(var x:Object in r.actions){var a:Object=new A();a.playerNumber=x.player;a.actionName=x.name=="fireWeapon"?"fire":x.name;a.equipmentType=x.equipmentType;a.equipmentID=x.equipmentID;a.motionType=x.motion;a.specialAbilities=x.abilities.concat();if(x.name=="switchMech")a.mechID=x.mechID;o.actions.push(a);}
