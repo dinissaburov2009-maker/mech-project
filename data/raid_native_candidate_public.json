@@ -1,0 +1,1338 @@
+{
+  "schema_version": 1,
+  "scope": "Public video-derived, stat-compatible native candidate parts; no captured account records or exact original inventory claims. All activation disabled.",
+  "records": [
+    {
+      "record_id": "R1-T5-1-2024",
+      "round": 1,
+      "tier": 5,
+      "team": 1,
+      "provenance": "video-derived-candidate",
+      "activatable": false,
+      "candidate_raid_id": 1900001051,
+      "theme_id": 5,
+      "multiplier": 2,
+      "power_rating_hypothesis": 50,
+      "native_map_codes_hypothesis": {
+        "18": "T3",
+        "6": "M3",
+        "10": "M3",
+        "8": "B3"
+      },
+      "enemies": [
+        {
+          "cell": 18,
+          "role": "TK",
+          "name": "Tank",
+          "target": [
+            740,
+            356,
+            304,
+            7,
+            5,
+            5
+          ],
+          "raw": [
+            370,
+            178,
+            152,
+            7,
+            5,
+            5
+          ],
+          "parts": {
+            "torso": [
+              23570,
+              63559
+            ],
+            "leg": [
+              23270,
+              63710
+            ],
+            "sideWeapon1": [
+              18980,
+              18980
+            ]
+          },
+          "weapon_evidence": "Malice Beam 30.8s hovered: displayed 112–182 electric damage, 102 energy drain, 6 regeneration drain and costs 17E/6H; matches PR50 catalog under 2x hypothesis. Other weapons and actual slots unknown."
+        },
+        {
+          "cell": 6,
+          "role": "ME",
+          "name": "Debree",
+          "target": [
+            1376,
+            418,
+            322,
+            26,
+            7,
+            7
+          ],
+          "raw": [
+            688,
+            209,
+            161,
+            26,
+            7,
+            7
+          ],
+          "parts": {
+            "torso": [
+              22920,
+              22920
+            ],
+            "leg": [
+              11320,
+              11320
+            ],
+            "module1": [
+              11830,
+              11830
+            ],
+            "module2": [
+              11980,
+              11980
+            ],
+            "module3": [
+              11980,
+              11980
+            ],
+            "module4": [
+              12430,
+              12430
+            ],
+            "module5": [
+              12430,
+              12430
+            ],
+            "module6": [
+              13150,
+              13150
+            ],
+            "sideWeapon1": [
+              18980,
+              18980
+            ],
+            "topWeapon1": [
+              19440,
+              19440
+            ]
+          },
+          "weapon_evidence": "Same silhouette and HUD profile as Solomon Miner; direct weapon tooltip not retained for this cell. Candidate shared ME roster only."
+        },
+        {
+          "cell": 10,
+          "role": "ME",
+          "name": "Solomon Miner",
+          "target": [
+            1376,
+            418,
+            322,
+            26,
+            7,
+            7
+          ],
+          "raw": [
+            688,
+            209,
+            161,
+            26,
+            7,
+            7
+          ],
+          "parts": {
+            "torso": [
+              22920,
+              22920
+            ],
+            "leg": [
+              11320,
+              11320
+            ],
+            "module1": [
+              11830,
+              11830
+            ],
+            "module2": [
+              11980,
+              11980
+            ],
+            "module3": [
+              11980,
+              11980
+            ],
+            "module4": [
+              12430,
+              12430
+            ],
+            "module5": [
+              12430,
+              12430
+            ],
+            "module6": [
+              13150,
+              13150
+            ],
+            "sideWeapon1": [
+              18980,
+              18980
+            ],
+            "topWeapon1": [
+              19440,
+              19440
+            ]
+          },
+          "weapon_evidence": "Malice Beam t95 and Grim Cobra t94 tooltip damage/drain/regeneration/cost & push candidate signatures, visually plausible. Other weapons and actual slots unknown."
+        },
+        {
+          "cell": 8,
+          "role": "BS",
+          "name": "BASE DEFENDER MARK 5",
+          "target": [
+            1998,
+            242,
+            516,
+            5,
+            8,
+            5
+          ],
+          "raw": [
+            999,
+            121,
+            258,
+            5,
+            8,
+            5
+          ],
+          "parts": {
+            "torso": [
+              25503,
+              25503
+            ],
+            "leg": [
+              10880,
+              10880
+            ],
+            "module1": [
+              11830,
+              11830
+            ],
+            "module2": [
+              11830,
+              11830
+            ],
+            "module3": [
+              11830,
+              11830
+            ],
+            "module4": [
+              11980,
+              11980
+            ],
+            "module5": [
+              12580,
+              12580
+            ],
+            "module6": [
+              12580,
+              12580
+            ],
+            "sideWeapon1": [
+              26305,
+              26305
+            ],
+            "sideWeapon2": [
+              15630,
+              15630
+            ],
+            "sideWeapon3": [
+              16230,
+              16230
+            ]
+          },
+          "weapon_evidence": "Heat Bomb at134s, Sikanda at134.75s, Devouring Paws leg t135, FireStorm t137.5 tooltip matches under PR50/2x. Other visible slots unresolved."
+        }
+      ],
+      "alternative_fit_counts": {
+        "ordinary_PR50": 2,
+        "boss_PR50": 2
+      },
+      "alternative_fit_note": "Other ordinary leg is Sizzling Rollers (wheels, rejected on visible walking legs); boss can substitute 3 Heat Engines for 2 Heat Capsule Units. No uniqueness claim outside same-PR50 search, zero-stat modules/unknown weapons/AI unverified."
+    },
+    {
+      "record_id": "R1-T6-1-2023",
+      "round": 1,
+      "tier": 6,
+      "team": 1,
+      "provenance": "video-derived-candidate",
+      "activatable": false,
+      "candidate_raid_id": 1900001061,
+      "theme_id": 6,
+      "multiplier": 2,
+      "power_rating_hypothesis": 70,
+      "native_map_codes_hypothesis": {
+        "23": "T1",
+        "12": "M1",
+        "14": "M1",
+        "3": "B1"
+      },
+      "enemies": [
+        {
+          "cell": 3,
+          "role": "BS",
+          "name": "boss",
+          "target": [
+            1708,
+            522,
+            726,
+            14,
+            10,
+            27
+          ],
+          "raw": [
+            854,
+            261,
+            363,
+            14,
+            10,
+            27
+          ],
+          "parts": {
+            "torso": [
+              27963,
+              27963
+            ],
+            "leg": [
+              10710,
+              50029
+            ],
+            "module1": [
+              12000,
+              12000
+            ],
+            "module2": [
+              12000,
+              12000
+            ],
+            "module3": [
+              12000,
+              12000
+            ],
+            "module4": [
+              12450,
+              12450
+            ],
+            "module5": [
+              12450,
+              12450
+            ],
+            "module6": [
+              12450,
+              12450
+            ],
+            "module7": [
+              12450,
+              12450
+            ],
+            "topWeapon1": [
+              28086,
+              28086
+            ],
+            "sideWeapon1": [
+              17150,
+              17150
+            ],
+            "drone": [
+              27385,
+              27385
+            ]
+          },
+          "weapon_evidence": [
+            {
+              "candidate_original_id": 28086,
+              "candidate_installed_id": 28086,
+              "timestamps_seconds": [
+                178
+              ],
+              "match_reason": "Heat damage range190–370, heat98, cooling damage10, heat resistance loss16, pull2, cost51H (native PR70 unique).",
+              "exact_original_item_id_verified": false,
+              "scaled_raw_damage_range": [
+                190,
+                370
+              ],
+              "cost_energy_heat": [
+                0,
+                51
+              ],
+              "scaled_debuff_resistance_e_h_p": [
+                0,
+                16,
+                0
+              ],
+              "scaled_heat_damage": 98,
+              "scaled_cooling_damage": 10,
+              "push": -2
+            },
+            {
+              "candidate_original_id": 17150,
+              "candidate_installed_id": 17150,
+              "timestamps_seconds": [
+                179
+              ],
+              "match_reason": "Heat damage range244–308, heat130, costs10E/20H (native PR70 unique).",
+              "exact_original_item_id_verified": false,
+              "scaled_raw_damage_range": [
+                244,
+                308
+              ],
+              "cost_energy_heat": [
+                10,
+                20
+              ],
+              "scaled_debuff_resistance_e_h_p": [
+                0,
+                0,
+                0
+              ],
+              "scaled_heat_damage": 130,
+              "scaled_cooling_damage": 0,
+              "push": 0
+            },
+            {
+              "candidate_original_id": 27385,
+              "candidate_installed_id": 27385,
+              "timestamps_seconds": [
+                186,
+                187,
+                188
+              ],
+              "match_reason": "Heat-drone appears, cost20H, player heat +50, HP −6 against resist112; FlameWave consistent, no readable item name.",
+              "exact_original_item_id_verified": false,
+              "scaled_raw_damage_range": [
+                92,
+                168
+              ],
+              "cost_energy_heat": [
+                0,
+                20
+              ],
+              "scaled_debuff_resistance_e_h_p": [
+                0,
+                0,
+                0
+              ],
+              "scaled_heat_damage": 50,
+              "scaled_cooling_damage": 0,
+              "push": 1
+            }
+          ]
+        },
+        {
+          "cell": 12,
+          "role": "ME",
+          "name": "mech 1",
+          "target": [
+            2440,
+            444,
+            444,
+            14,
+            14,
+            42
+          ],
+          "raw": [
+            1220,
+            222,
+            222,
+            14,
+            14,
+            42
+          ],
+          "parts": {
+            "torso": [
+              21310,
+              21310
+            ],
+            "leg": [
+              10420,
+              10420
+            ],
+            "module1": [
+              11850,
+              11850
+            ],
+            "module2": [
+              11850,
+              11850
+            ],
+            "module3": [
+              12000,
+              12000
+            ],
+            "module4": [
+              12000,
+              12000
+            ],
+            "module5": [
+              12450,
+              12450
+            ],
+            "module6": [
+              12450,
+              12450
+            ],
+            "module7": [
+              12890,
+              12890
+            ],
+            "topWeapon1": [
+              19600,
+              50141
+            ],
+            "sideWeapon1": [
+              16550,
+              16550
+            ],
+            "drone": [
+              13580,
+              13580
+            ]
+          },
+          "weapon_evidence": [
+            {
+              "candidate_original_id": 16550,
+              "candidate_installed_id": 16550,
+              "timestamps_seconds": [
+                54
+              ],
+              "match_reason": "Gold damage 214–472, push1, physical resist loss12, zero cost (native PR70 unique).",
+              "exact_original_item_id_verified": false,
+              "scaled_raw_damage_range": [
+                214,
+                472
+              ],
+              "cost_energy_heat": [
+                0,
+                0
+              ],
+              "scaled_debuff_resistance_e_h_p": [
+                0,
+                0,
+                12
+              ],
+              "scaled_heat_damage": 0,
+              "scaled_cooling_damage": 0,
+              "push": 1
+            },
+            {
+              "candidate_original_id": 19600,
+              "candidate_installed_id": 50141,
+              "timestamps_seconds": [
+                117
+              ],
+              "match_reason": "Same visual ordinary type as second fight, exact signature seen there, candidate shared only.",
+              "exact_original_item_id_verified": false,
+              "scaled_raw_damage_range": [
+                246,
+                414
+              ],
+              "cost_energy_heat": [
+                20,
+                20
+              ],
+              "scaled_debuff_resistance_e_h_p": [
+                0,
+                0,
+                18
+              ],
+              "scaled_heat_damage": 0,
+              "scaled_cooling_damage": 0,
+              "push": 0
+            },
+            {
+              "candidate_original_id": 13580,
+              "candidate_installed_id": 13580,
+              "timestamps_seconds": [
+                59,
+                60
+              ],
+              "match_reason": "Physical drone appears; 10E/10H and physical resist loss8 support Void, no readable name.",
+              "exact_original_item_id_verified": false,
+              "scaled_raw_damage_range": [
+                158,
+                204
+              ],
+              "cost_energy_heat": [
+                10,
+                10
+              ],
+              "scaled_debuff_resistance_e_h_p": [
+                0,
+                0,
+                8
+              ],
+              "scaled_heat_damage": 0,
+              "scaled_cooling_damage": 0,
+              "push": 0
+            }
+          ]
+        },
+        {
+          "cell": 14,
+          "role": "ME",
+          "name": "mech 2",
+          "target": [
+            2440,
+            444,
+            444,
+            14,
+            14,
+            42
+          ],
+          "raw": [
+            1220,
+            222,
+            222,
+            14,
+            14,
+            42
+          ],
+          "parts": {
+            "torso": [
+              21310,
+              21310
+            ],
+            "leg": [
+              10420,
+              10420
+            ],
+            "module1": [
+              11850,
+              11850
+            ],
+            "module2": [
+              11850,
+              11850
+            ],
+            "module3": [
+              12000,
+              12000
+            ],
+            "module4": [
+              12000,
+              12000
+            ],
+            "module5": [
+              12450,
+              12450
+            ],
+            "module6": [
+              12450,
+              12450
+            ],
+            "module7": [
+              12890,
+              12890
+            ],
+            "topWeapon1": [
+              19600,
+              50141
+            ],
+            "sideWeapon1": [
+              16550,
+              16550
+            ],
+            "drone": [
+              13580,
+              13580
+            ]
+          },
+          "weapon_evidence": [
+            {
+              "candidate_original_id": 19600,
+              "candidate_installed_id": 50141,
+              "timestamps_seconds": [
+                117
+              ],
+              "match_reason": "Gold damage 246–414, costs20E/20H, physical resistance loss18 (native PR70 unique).",
+              "exact_original_item_id_verified": false,
+              "scaled_raw_damage_range": [
+                246,
+                414
+              ],
+              "cost_energy_heat": [
+                20,
+                20
+              ],
+              "scaled_debuff_resistance_e_h_p": [
+                0,
+                0,
+                18
+              ],
+              "scaled_heat_damage": 0,
+              "scaled_cooling_damage": 0,
+              "push": 0
+            },
+            {
+              "candidate_original_id": 16550,
+              "candidate_installed_id": 16550,
+              "timestamps_seconds": [
+                54
+              ],
+              "match_reason": "Same visual ordinary type as first fight, exact signature seen there, candidate shared only.",
+              "exact_original_item_id_verified": false,
+              "scaled_raw_damage_range": [
+                214,
+                472
+              ],
+              "cost_energy_heat": [
+                0,
+                0
+              ],
+              "scaled_debuff_resistance_e_h_p": [
+                0,
+                0,
+                12
+              ],
+              "scaled_heat_damage": 0,
+              "scaled_cooling_damage": 0,
+              "push": 1
+            },
+            {
+              "candidate_original_id": 13580,
+              "candidate_installed_id": 13580,
+              "timestamps_seconds": [
+                123,
+                124
+              ],
+              "match_reason": "Physical drone appears; 10E/10H and physical resist loss8 support Void, no readable name.",
+              "exact_original_item_id_verified": false,
+              "scaled_raw_damage_range": [
+                158,
+                204
+              ],
+              "cost_energy_heat": [
+                10,
+                10
+              ],
+              "scaled_debuff_resistance_e_h_p": [
+                0,
+                0,
+                8
+              ],
+              "scaled_heat_damage": 0,
+              "scaled_cooling_damage": 0,
+              "push": 0
+            }
+          ]
+        },
+        {
+          "cell": 23,
+          "role": "TK",
+          "name": "Tank",
+          "target": [
+            1192,
+            394,
+            394,
+            10,
+            10,
+            14
+          ],
+          "raw": [
+            596,
+            197,
+            197,
+            10,
+            10,
+            14
+          ],
+          "parts": {
+            "torso": [
+              24640,
+              62975
+            ],
+            "leg": [
+              24040,
+              63126
+            ],
+            "topWeapon1": [
+              19600,
+              50141
+            ]
+          },
+          "weapon_evidence": [
+            {
+              "candidate_original_id": 19600,
+              "candidate_installed_id": 50141,
+              "timestamps_seconds": [
+                24
+              ],
+              "match_reason": "Gold damage 246–414, costs 20E/20H, physical resistance loss 18 (native PR70 unique exact signature).",
+              "exact_original_item_id_verified": false,
+              "scaled_raw_damage_range": [
+                246,
+                414
+              ],
+              "cost_energy_heat": [
+                20,
+                20
+              ],
+              "scaled_debuff_resistance_e_h_p": [
+                0,
+                0,
+                18
+              ],
+              "scaled_heat_damage": 0,
+              "scaled_cooling_damage": 0,
+              "push": 0
+            }
+          ]
+        }
+      ],
+      "alternative_fit_counts": {
+        "ordinary_PR70": 2,
+        "boss_PR70": 20
+      },
+      "alternative_fit_note": "Power Bottoms chosen visually over equal-stat Iron Boots; boss Scorching Feet chosen tentatively from five equal-HP legs and four module patterns. Two exact ordinary/20 exact boss same-PR70 fits; unseen slots/AI unknown.",
+      "alternative_exact_fits": {
+        "ordinary": [
+          {
+            "torso_original_id": 21310,
+            "leg_original_id": 10220,
+            "module_original_id_options": [
+              [
+                11850
+              ],
+              [
+                11850
+              ],
+              [
+                12000
+              ],
+              [
+                12000
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ],
+              [
+                12890
+              ]
+            ]
+          },
+          {
+            "torso_original_id": 21310,
+            "leg_original_id": 10420,
+            "module_original_id_options": [
+              [
+                11850
+              ],
+              [
+                11850
+              ],
+              [
+                12000
+              ],
+              [
+                12000
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ],
+              [
+                12890
+              ]
+            ]
+          }
+        ],
+        "boss": [
+          {
+            "torso_original_id": 27963,
+            "leg_original_id": 10710,
+            "module_original_id_options": [
+              [
+                12000
+              ],
+              [
+                12000
+              ],
+              [
+                12000
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ]
+            ]
+          },
+          {
+            "torso_original_id": 27963,
+            "leg_original_id": 10710,
+            "module_original_id_options": [
+              [
+                12000
+              ],
+              [
+                12000
+              ],
+              [
+                12000
+              ],
+              [
+                12450
+              ],
+              [
+                12600
+              ],
+              [
+                12600
+              ]
+            ]
+          },
+          {
+            "torso_original_id": 27963,
+            "leg_original_id": 10710,
+            "module_original_id_options": [
+              [
+                12150
+              ],
+              [
+                12150
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ]
+            ]
+          },
+          {
+            "torso_original_id": 27963,
+            "leg_original_id": 10710,
+            "module_original_id_options": [
+              [
+                12150
+              ],
+              [
+                12150
+              ],
+              [
+                12450
+              ],
+              [
+                12600
+              ],
+              [
+                12600
+              ]
+            ]
+          },
+          {
+            "torso_original_id": 27963,
+            "leg_original_id": 11200,
+            "module_original_id_options": [
+              [
+                12000
+              ],
+              [
+                12000
+              ],
+              [
+                12000
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ]
+            ]
+          },
+          {
+            "torso_original_id": 27963,
+            "leg_original_id": 11200,
+            "module_original_id_options": [
+              [
+                12000
+              ],
+              [
+                12000
+              ],
+              [
+                12000
+              ],
+              [
+                12450
+              ],
+              [
+                12600
+              ],
+              [
+                12600
+              ]
+            ]
+          },
+          {
+            "torso_original_id": 27963,
+            "leg_original_id": 11200,
+            "module_original_id_options": [
+              [
+                12150
+              ],
+              [
+                12150
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ]
+            ]
+          },
+          {
+            "torso_original_id": 27963,
+            "leg_original_id": 11200,
+            "module_original_id_options": [
+              [
+                12150
+              ],
+              [
+                12150
+              ],
+              [
+                12450
+              ],
+              [
+                12600
+              ],
+              [
+                12600
+              ]
+            ]
+          },
+          {
+            "torso_original_id": 27963,
+            "leg_original_id": 11510,
+            "module_original_id_options": [
+              [
+                12000
+              ],
+              [
+                12000
+              ],
+              [
+                12000
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ]
+            ]
+          },
+          {
+            "torso_original_id": 27963,
+            "leg_original_id": 11510,
+            "module_original_id_options": [
+              [
+                12000
+              ],
+              [
+                12000
+              ],
+              [
+                12000
+              ],
+              [
+                12450
+              ],
+              [
+                12600
+              ],
+              [
+                12600
+              ]
+            ]
+          },
+          {
+            "torso_original_id": 27963,
+            "leg_original_id": 11510,
+            "module_original_id_options": [
+              [
+                12150
+              ],
+              [
+                12150
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ]
+            ]
+          },
+          {
+            "torso_original_id": 27963,
+            "leg_original_id": 11510,
+            "module_original_id_options": [
+              [
+                12150
+              ],
+              [
+                12150
+              ],
+              [
+                12450
+              ],
+              [
+                12600
+              ],
+              [
+                12600
+              ]
+            ]
+          },
+          {
+            "torso_original_id": 27963,
+            "leg_original_id": 26995,
+            "module_original_id_options": [
+              [
+                12000
+              ],
+              [
+                12000
+              ],
+              [
+                12000
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ]
+            ]
+          },
+          {
+            "torso_original_id": 27963,
+            "leg_original_id": 26995,
+            "module_original_id_options": [
+              [
+                12000
+              ],
+              [
+                12000
+              ],
+              [
+                12000
+              ],
+              [
+                12450
+              ],
+              [
+                12600
+              ],
+              [
+                12600
+              ]
+            ]
+          },
+          {
+            "torso_original_id": 27963,
+            "leg_original_id": 26995,
+            "module_original_id_options": [
+              [
+                12150
+              ],
+              [
+                12150
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ]
+            ]
+          },
+          {
+            "torso_original_id": 27963,
+            "leg_original_id": 26995,
+            "module_original_id_options": [
+              [
+                12150
+              ],
+              [
+                12150
+              ],
+              [
+                12450
+              ],
+              [
+                12600
+              ],
+              [
+                12600
+              ]
+            ]
+          },
+          {
+            "torso_original_id": 27963,
+            "leg_original_id": 27205,
+            "module_original_id_options": [
+              [
+                12000
+              ],
+              [
+                12000
+              ],
+              [
+                12000
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ]
+            ]
+          },
+          {
+            "torso_original_id": 27963,
+            "leg_original_id": 27205,
+            "module_original_id_options": [
+              [
+                12000
+              ],
+              [
+                12000
+              ],
+              [
+                12000
+              ],
+              [
+                12450
+              ],
+              [
+                12600
+              ],
+              [
+                12600
+              ]
+            ]
+          },
+          {
+            "torso_original_id": 27963,
+            "leg_original_id": 27205,
+            "module_original_id_options": [
+              [
+                12150
+              ],
+              [
+                12150
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ],
+              [
+                12450
+              ]
+            ]
+          },
+          {
+            "torso_original_id": 27963,
+            "leg_original_id": 27205,
+            "module_original_id_options": [
+              [
+                12150
+              ],
+              [
+                12150
+              ],
+              [
+                12450
+              ],
+              [
+                12600
+              ],
+              [
+                12600
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
