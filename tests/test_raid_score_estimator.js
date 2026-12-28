@@ -45,3 +45,7 @@ const actualTerminal=actual.snapshots["report-victory"].last;
 const actualPlan={key:actualTerminal.mapKey,team:1,required:[1,15,18]};
 x=api.estimate(actualPlan,actualTerminal,policy);ok(!x.available);eq(x.score,null);
 console.log("PASS actual cross-build evidence with old missing report refused; no retroactively fabricated score.");
+const actualFresh=JSON.parse(fs.readFileSync(path.resolve(__dirname,"../qa/raid-v111-native-report-fresh-evidence.json"),"utf8"));
+const fresh=actualFresh.snapshots["report-fresh-victory"].last;
+x=api.estimate({key:fresh.mapKey,team:1,required:[1,15,18]},fresh,policy);ok(x.available);ok(x.score>=1&&x.score<=1300);eq(x.ownActionLoss,53);eq(x.opponentActionLoss,3);
+console.log("PASS native fresh repeat evidence with example LOCAL policy:",JSON.stringify(x));

@@ -1,0 +1,1369 @@
+{
+  "description": "Synthetic Android native repeat Tier1, ticket 2, all three original battle reports, zero practice payouts, no owner save data.",
+  "game_swf_sha256": "266f8316d6e8d0d29a7b29414098df0b5d1ebf3dfc205a1554a9475e78e36fc4",
+  "seed_sha256": "7eca59cab07b31019c31a1ebc3b1c922d278d7d716afb065efea85763edb3796",
+  "snapshots": {
+    "report-fresh-continue": {
+      "arena_sha256": "653def2d9185e5730e8784fee6ecc3e2099a7c4fc224fc4097c42fb186c60e57",
+      "changed_root_vs_start": [
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "b0f72d6cee04c31e13fd3e05d6a98ce20b2d397f8cb067b09c6729d44ad0734b",
+      "last": {
+        "evidence": {
+          "current": [
+            [
+              885,
+              941
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                18
+              ],
+              "after": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable",
+              "report": {
+                "cell": 18,
+                "result": "youWon",
+                "summary": {
+                  "completeActionStream": true,
+                  "hpAttribution": {
+                    "end": 941,
+                    "gained": 0,
+                    "opponentActionLoss": 0,
+                    "opponentActionLossEvents": 0,
+                    "ownActionLoss": 0,
+                    "ownActionLossEvents": 0,
+                    "start": 941
+                  },
+                  "opponent": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 0,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 0,
+                    "zeroEntries": 0
+                  },
+                  "player": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 1,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 101,
+                    "zeroEntries": 1
+                  },
+                  "team": 1,
+                  "version": 1
+                }
+              }
+            },
+            {
+              "added": [
+                15
+              ],
+              "after": [
+                [
+                  888,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable",
+              "report": {
+                "cell": 15,
+                "result": "youWon",
+                "summary": {
+                  "completeActionStream": true,
+                  "hpAttribution": {
+                    "end": 888,
+                    "gained": 0,
+                    "opponentActionLoss": 0,
+                    "opponentActionLossEvents": 0,
+                    "ownActionLoss": 53,
+                    "ownActionLossEvents": 1,
+                    "start": 941
+                  },
+                  "opponent": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 0,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 0,
+                    "zeroEntries": 2
+                  },
+                  "player": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 3,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 334,
+                    "zeroEntries": 1
+                  },
+                  "team": 1,
+                  "version": 1
+                }
+              }
+            },
+            {
+              "added": [
+                1
+              ],
+              "after": [
+                [
+                  885,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  888,
+                  941
+                ]
+              ],
+              "kind": "stable",
+              "report": {
+                "cell": 1,
+                "result": "youWon",
+                "summary": {
+                  "completeActionStream": true,
+                  "hpAttribution": {
+                    "end": 885,
+                    "gained": 0,
+                    "opponentActionLoss": 3,
+                    "opponentActionLossEvents": 1,
+                    "ownActionLoss": 0,
+                    "ownActionLossEvents": 0,
+                    "start": 888
+                  },
+                  "opponent": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 1,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 3,
+                    "zeroEntries": 2
+                  },
+                  "player": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 2,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 254,
+                    "zeroEntries": 1
+                  },
+                  "team": 1,
+                  "version": 1
+                }
+              }
+            }
+          ],
+          "id": 2,
+          "initialClears": [],
+          "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+          "origin": [
+            [
+              941,
+              941
+            ]
+          ],
+          "partial": false,
+          "team": 1,
+          "version": 1
+        },
+        "id": 2,
+        "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+        "outcome": "win"
+      },
+      "pending": null,
+      "profile_sha256": "59e847d589c9851803c22be1650688ec781b41c116a4c6d81bbe3e6189a980bc",
+      "raw_sha256": "702fedf84f4ca9f15d15e107a449556953333593a4a959327a16964a4f9d8ed6",
+      "sequence": 2,
+      "wallet": {
+        "XP": 254015,
+        "battleCredits": 60,
+        "gold": 140256,
+        "level": 27,
+        "tokens": 0
+      }
+    },
+    "report-fresh-first": {
+      "arena_sha256": "653def2d9185e5730e8784fee6ecc3e2099a7c4fc224fc4097c42fb186c60e57",
+      "changed_root_vs_start": [
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "b0f72d6cee04c31e13fd3e05d6a98ce20b2d397f8cb067b09c6729d44ad0734b",
+      "last": {
+        "evidence": {
+          "current": [
+            [
+              884,
+              941
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                18
+              ],
+              "after": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                15
+              ],
+              "after": [
+                [
+                  888,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable",
+              "report": {
+                "cell": 15,
+                "result": "youWon",
+                "summary": {
+                  "completeActionStream": true,
+                  "hpAttribution": {
+                    "end": 888,
+                    "gained": 0,
+                    "opponentActionLoss": 0,
+                    "opponentActionLossEvents": 0,
+                    "ownActionLoss": 53,
+                    "ownActionLossEvents": 1,
+                    "start": 941
+                  },
+                  "opponent": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 0,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 0,
+                    "zeroEntries": 2
+                  },
+                  "player": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 3,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 265,
+                    "zeroEntries": 1
+                  },
+                  "team": 1,
+                  "version": 1
+                }
+              }
+            },
+            {
+              "added": [
+                1
+              ],
+              "after": [
+                [
+                  884,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  888,
+                  941
+                ]
+              ],
+              "kind": "stable",
+              "report": {
+                "cell": 1,
+                "result": "youWon",
+                "summary": {
+                  "completeActionStream": true,
+                  "hpAttribution": {
+                    "end": 884,
+                    "gained": 0,
+                    "opponentActionLoss": 4,
+                    "opponentActionLossEvents": 1,
+                    "ownActionLoss": 0,
+                    "ownActionLossEvents": 0,
+                    "start": 888
+                  },
+                  "opponent": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 1,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 4,
+                    "zeroEntries": 2
+                  },
+                  "player": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 2,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 318,
+                    "zeroEntries": 1
+                  },
+                  "team": 1,
+                  "version": 1
+                }
+              }
+            }
+          ],
+          "id": 1,
+          "initialClears": [],
+          "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+          "origin": [
+            [
+              941,
+              941
+            ]
+          ],
+          "partial": false,
+          "team": 1,
+          "version": 1
+        },
+        "id": 1,
+        "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+        "outcome": "win"
+      },
+      "pending": {
+        "evidence": {
+          "current": [
+            [
+              941,
+              941
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                18
+              ],
+              "after": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable",
+              "report": {
+                "cell": 18,
+                "result": "youWon",
+                "summary": {
+                  "completeActionStream": true,
+                  "hpAttribution": {
+                    "end": 941,
+                    "gained": 0,
+                    "opponentActionLoss": 0,
+                    "opponentActionLossEvents": 0,
+                    "ownActionLoss": 0,
+                    "ownActionLossEvents": 0,
+                    "start": 941
+                  },
+                  "opponent": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 0,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 0,
+                    "zeroEntries": 0
+                  },
+                  "player": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 1,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 101,
+                    "zeroEntries": 1
+                  },
+                  "team": 1,
+                  "version": 1
+                }
+              }
+            }
+          ],
+          "id": 2,
+          "initialClears": [],
+          "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+          "origin": [
+            [
+              941,
+              941
+            ]
+          ],
+          "partial": false,
+          "team": 1,
+          "version": 1
+        },
+        "position": 23,
+        "progress": [
+          18
+        ],
+        "ticket": {
+          "day": 1,
+          "id": 2,
+          "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+          "missionID": 1000000002.0,
+          "tier": 0,
+          "week": 0
+        }
+      },
+      "profile_sha256": "59e847d589c9851803c22be1650688ec781b41c116a4c6d81bbe3e6189a980bc",
+      "raw_sha256": "2079bfe6c781aefc439fee1b2204d620ae9a8bd4c74e091d2660377c29037a56",
+      "sequence": 2,
+      "wallet": {
+        "XP": 254015,
+        "battleCredits": 60,
+        "gold": 140256,
+        "level": 27,
+        "tokens": 0
+      }
+    },
+    "report-fresh-home": {
+      "arena_sha256": "653def2d9185e5730e8784fee6ecc3e2099a7c4fc224fc4097c42fb186c60e57",
+      "changed_root_vs_start": [
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "b0f72d6cee04c31e13fd3e05d6a98ce20b2d397f8cb067b09c6729d44ad0734b",
+      "last": {
+        "evidence": {
+          "current": [
+            [
+              884,
+              941
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                18
+              ],
+              "after": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                15
+              ],
+              "after": [
+                [
+                  888,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable",
+              "report": {
+                "cell": 15,
+                "result": "youWon",
+                "summary": {
+                  "completeActionStream": true,
+                  "hpAttribution": {
+                    "end": 888,
+                    "gained": 0,
+                    "opponentActionLoss": 0,
+                    "opponentActionLossEvents": 0,
+                    "ownActionLoss": 53,
+                    "ownActionLossEvents": 1,
+                    "start": 941
+                  },
+                  "opponent": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 0,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 0,
+                    "zeroEntries": 2
+                  },
+                  "player": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 3,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 265,
+                    "zeroEntries": 1
+                  },
+                  "team": 1,
+                  "version": 1
+                }
+              }
+            },
+            {
+              "added": [
+                1
+              ],
+              "after": [
+                [
+                  884,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  888,
+                  941
+                ]
+              ],
+              "kind": "stable",
+              "report": {
+                "cell": 1,
+                "result": "youWon",
+                "summary": {
+                  "completeActionStream": true,
+                  "hpAttribution": {
+                    "end": 884,
+                    "gained": 0,
+                    "opponentActionLoss": 4,
+                    "opponentActionLossEvents": 1,
+                    "ownActionLoss": 0,
+                    "ownActionLossEvents": 0,
+                    "start": 888
+                  },
+                  "opponent": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 1,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 4,
+                    "zeroEntries": 2
+                  },
+                  "player": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 2,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 318,
+                    "zeroEntries": 1
+                  },
+                  "team": 1,
+                  "version": 1
+                }
+              }
+            }
+          ],
+          "id": 1,
+          "initialClears": [],
+          "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+          "origin": [
+            [
+              941,
+              941
+            ]
+          ],
+          "partial": false,
+          "team": 1,
+          "version": 1
+        },
+        "id": 1,
+        "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+        "outcome": "win"
+      },
+      "pending": null,
+      "profile_sha256": "59e847d589c9851803c22be1650688ec781b41c116a4c6d81bbe3e6189a980bc",
+      "raw_sha256": "7eca59cab07b31019c31a1ebc3b1c922d278d7d716afb065efea85763edb3796",
+      "sequence": 1,
+      "wallet": {
+        "XP": 254015,
+        "battleCredits": 60,
+        "gold": 140256,
+        "level": 27,
+        "tokens": 0
+      }
+    },
+    "report-fresh-home-return": {
+      "arena_sha256": "653def2d9185e5730e8784fee6ecc3e2099a7c4fc224fc4097c42fb186c60e57",
+      "changed_root_vs_start": [
+        "mechBoxState",
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "b0f72d6cee04c31e13fd3e05d6a98ce20b2d397f8cb067b09c6729d44ad0734b",
+      "last": {
+        "evidence": {
+          "current": [
+            [
+              885,
+              941
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                18
+              ],
+              "after": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable",
+              "report": {
+                "cell": 18,
+                "result": "youWon",
+                "summary": {
+                  "completeActionStream": true,
+                  "hpAttribution": {
+                    "end": 941,
+                    "gained": 0,
+                    "opponentActionLoss": 0,
+                    "opponentActionLossEvents": 0,
+                    "ownActionLoss": 0,
+                    "ownActionLossEvents": 0,
+                    "start": 941
+                  },
+                  "opponent": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 0,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 0,
+                    "zeroEntries": 0
+                  },
+                  "player": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 1,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 101,
+                    "zeroEntries": 1
+                  },
+                  "team": 1,
+                  "version": 1
+                }
+              }
+            },
+            {
+              "added": [
+                15
+              ],
+              "after": [
+                [
+                  888,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable",
+              "report": {
+                "cell": 15,
+                "result": "youWon",
+                "summary": {
+                  "completeActionStream": true,
+                  "hpAttribution": {
+                    "end": 888,
+                    "gained": 0,
+                    "opponentActionLoss": 0,
+                    "opponentActionLossEvents": 0,
+                    "ownActionLoss": 53,
+                    "ownActionLossEvents": 1,
+                    "start": 941
+                  },
+                  "opponent": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 0,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 0,
+                    "zeroEntries": 2
+                  },
+                  "player": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 3,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 334,
+                    "zeroEntries": 1
+                  },
+                  "team": 1,
+                  "version": 1
+                }
+              }
+            },
+            {
+              "added": [
+                1
+              ],
+              "after": [
+                [
+                  885,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  888,
+                  941
+                ]
+              ],
+              "kind": "stable",
+              "report": {
+                "cell": 1,
+                "result": "youWon",
+                "summary": {
+                  "completeActionStream": true,
+                  "hpAttribution": {
+                    "end": 885,
+                    "gained": 0,
+                    "opponentActionLoss": 3,
+                    "opponentActionLossEvents": 1,
+                    "ownActionLoss": 0,
+                    "ownActionLossEvents": 0,
+                    "start": 888
+                  },
+                  "opponent": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 1,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 3,
+                    "zeroEntries": 2
+                  },
+                  "player": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 2,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 254,
+                    "zeroEntries": 1
+                  },
+                  "team": 1,
+                  "version": 1
+                }
+              }
+            }
+          ],
+          "id": 2,
+          "initialClears": [],
+          "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+          "origin": [
+            [
+              941,
+              941
+            ]
+          ],
+          "partial": false,
+          "team": 1,
+          "version": 1
+        },
+        "id": 2,
+        "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+        "outcome": "win"
+      },
+      "pending": null,
+      "profile_sha256": "59e847d589c9851803c22be1650688ec781b41c116a4c6d81bbe3e6189a980bc",
+      "raw_sha256": "8183fc3f82182cc693d4ec4228ca0a6e07474f45293d8081ad2c8863b245767e",
+      "sequence": 2,
+      "wallet": {
+        "XP": 254015,
+        "battleCredits": 60,
+        "gold": 140256,
+        "level": 27,
+        "tokens": 0
+      }
+    },
+    "report-fresh-menu": {
+      "arena_sha256": "653def2d9185e5730e8784fee6ecc3e2099a7c4fc224fc4097c42fb186c60e57",
+      "changed_root_vs_start": [
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "b0f72d6cee04c31e13fd3e05d6a98ce20b2d397f8cb067b09c6729d44ad0734b",
+      "last": {
+        "evidence": {
+          "current": [
+            [
+              884,
+              941
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                18
+              ],
+              "after": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                15
+              ],
+              "after": [
+                [
+                  888,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable",
+              "report": {
+                "cell": 15,
+                "result": "youWon",
+                "summary": {
+                  "completeActionStream": true,
+                  "hpAttribution": {
+                    "end": 888,
+                    "gained": 0,
+                    "opponentActionLoss": 0,
+                    "opponentActionLossEvents": 0,
+                    "ownActionLoss": 53,
+                    "ownActionLossEvents": 1,
+                    "start": 941
+                  },
+                  "opponent": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 0,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 0,
+                    "zeroEntries": 2
+                  },
+                  "player": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 3,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 265,
+                    "zeroEntries": 1
+                  },
+                  "team": 1,
+                  "version": 1
+                }
+              }
+            },
+            {
+              "added": [
+                1
+              ],
+              "after": [
+                [
+                  884,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  888,
+                  941
+                ]
+              ],
+              "kind": "stable",
+              "report": {
+                "cell": 1,
+                "result": "youWon",
+                "summary": {
+                  "completeActionStream": true,
+                  "hpAttribution": {
+                    "end": 884,
+                    "gained": 0,
+                    "opponentActionLoss": 4,
+                    "opponentActionLossEvents": 1,
+                    "ownActionLoss": 0,
+                    "ownActionLossEvents": 0,
+                    "start": 888
+                  },
+                  "opponent": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 1,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 4,
+                    "zeroEntries": 2
+                  },
+                  "player": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 2,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 318,
+                    "zeroEntries": 1
+                  },
+                  "team": 1,
+                  "version": 1
+                }
+              }
+            }
+          ],
+          "id": 1,
+          "initialClears": [],
+          "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+          "origin": [
+            [
+              941,
+              941
+            ]
+          ],
+          "partial": false,
+          "team": 1,
+          "version": 1
+        },
+        "id": 1,
+        "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+        "outcome": "win"
+      },
+      "pending": null,
+      "profile_sha256": "59e847d589c9851803c22be1650688ec781b41c116a4c6d81bbe3e6189a980bc",
+      "raw_sha256": "7eca59cab07b31019c31a1ebc3b1c922d278d7d716afb065efea85763edb3796",
+      "sequence": 1,
+      "wallet": {
+        "XP": 254015,
+        "battleCredits": 60,
+        "gold": 140256,
+        "level": 27,
+        "tokens": 0
+      }
+    },
+    "report-fresh-start": {
+      "arena_sha256": "653def2d9185e5730e8784fee6ecc3e2099a7c4fc224fc4097c42fb186c60e57",
+      "changed_root_vs_start": [],
+      "item_count": 28,
+      "items_sha256": "b0f72d6cee04c31e13fd3e05d6a98ce20b2d397f8cb067b09c6729d44ad0734b",
+      "last": {
+        "evidence": {
+          "current": [
+            [
+              884,
+              941
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                18
+              ],
+              "after": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                15
+              ],
+              "after": [
+                [
+                  888,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable",
+              "report": {
+                "cell": 15,
+                "result": "youWon",
+                "summary": {
+                  "completeActionStream": true,
+                  "hpAttribution": {
+                    "end": 888,
+                    "gained": 0,
+                    "opponentActionLoss": 0,
+                    "opponentActionLossEvents": 0,
+                    "ownActionLoss": 53,
+                    "ownActionLossEvents": 1,
+                    "start": 941
+                  },
+                  "opponent": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 0,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 0,
+                    "zeroEntries": 2
+                  },
+                  "player": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 3,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 265,
+                    "zeroEntries": 1
+                  },
+                  "team": 1,
+                  "version": 1
+                }
+              }
+            },
+            {
+              "added": [
+                1
+              ],
+              "after": [
+                [
+                  884,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  888,
+                  941
+                ]
+              ],
+              "kind": "stable",
+              "report": {
+                "cell": 1,
+                "result": "youWon",
+                "summary": {
+                  "completeActionStream": true,
+                  "hpAttribution": {
+                    "end": 884,
+                    "gained": 0,
+                    "opponentActionLoss": 4,
+                    "opponentActionLossEvents": 1,
+                    "ownActionLoss": 0,
+                    "ownActionLossEvents": 0,
+                    "start": 888
+                  },
+                  "opponent": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 1,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 4,
+                    "zeroEntries": 2
+                  },
+                  "player": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 2,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 318,
+                    "zeroEntries": 1
+                  },
+                  "team": 1,
+                  "version": 1
+                }
+              }
+            }
+          ],
+          "id": 1,
+          "initialClears": [],
+          "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+          "origin": [
+            [
+              941,
+              941
+            ]
+          ],
+          "partial": false,
+          "team": 1,
+          "version": 1
+        },
+        "id": 1,
+        "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+        "outcome": "win"
+      },
+      "pending": {
+        "evidence": {
+          "current": [
+            [
+              941,
+              941
+            ]
+          ],
+          "events": [],
+          "id": 2,
+          "initialClears": [],
+          "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+          "origin": [
+            [
+              941,
+              941
+            ]
+          ],
+          "partial": false,
+          "team": 1,
+          "version": 1
+        },
+        "position": 23,
+        "progress": [],
+        "ticket": {
+          "day": 1,
+          "id": 2,
+          "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+          "missionID": 1000000002.0,
+          "tier": 0,
+          "week": 0
+        }
+      },
+      "profile_sha256": "59e847d589c9851803c22be1650688ec781b41c116a4c6d81bbe3e6189a980bc",
+      "raw_sha256": "e09f12c2e83b0296a37979e7def0900281a91f13f0c7ba1c3114faa8f699f56f",
+      "sequence": 2,
+      "wallet": {
+        "XP": 254015,
+        "battleCredits": 60,
+        "gold": 140256,
+        "level": 27,
+        "tokens": 0
+      }
+    },
+    "report-fresh-victory": {
+      "arena_sha256": "653def2d9185e5730e8784fee6ecc3e2099a7c4fc224fc4097c42fb186c60e57",
+      "changed_root_vs_start": [
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "b0f72d6cee04c31e13fd3e05d6a98ce20b2d397f8cb067b09c6729d44ad0734b",
+      "last": {
+        "evidence": {
+          "current": [
+            [
+              885,
+              941
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                18
+              ],
+              "after": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable",
+              "report": {
+                "cell": 18,
+                "result": "youWon",
+                "summary": {
+                  "completeActionStream": true,
+                  "hpAttribution": {
+                    "end": 941,
+                    "gained": 0,
+                    "opponentActionLoss": 0,
+                    "opponentActionLossEvents": 0,
+                    "ownActionLoss": 0,
+                    "ownActionLossEvents": 0,
+                    "start": 941
+                  },
+                  "opponent": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 0,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 0,
+                    "zeroEntries": 0
+                  },
+                  "player": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 1,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 101,
+                    "zeroEntries": 1
+                  },
+                  "team": 1,
+                  "version": 1
+                }
+              }
+            },
+            {
+              "added": [
+                15
+              ],
+              "after": [
+                [
+                  888,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  941,
+                  941
+                ]
+              ],
+              "kind": "stable",
+              "report": {
+                "cell": 15,
+                "result": "youWon",
+                "summary": {
+                  "completeActionStream": true,
+                  "hpAttribution": {
+                    "end": 888,
+                    "gained": 0,
+                    "opponentActionLoss": 0,
+                    "opponentActionLossEvents": 0,
+                    "ownActionLoss": 53,
+                    "ownActionLossEvents": 1,
+                    "start": 941
+                  },
+                  "opponent": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 0,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 0,
+                    "zeroEntries": 2
+                  },
+                  "player": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 3,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 334,
+                    "zeroEntries": 1
+                  },
+                  "team": 1,
+                  "version": 1
+                }
+              }
+            },
+            {
+              "added": [
+                1
+              ],
+              "after": [
+                [
+                  885,
+                  941
+                ]
+              ],
+              "before": [
+                [
+                  888,
+                  941
+                ]
+              ],
+              "kind": "stable",
+              "report": {
+                "cell": 1,
+                "result": "youWon",
+                "summary": {
+                  "completeActionStream": true,
+                  "hpAttribution": {
+                    "end": 885,
+                    "gained": 0,
+                    "opponentActionLoss": 3,
+                    "opponentActionLossEvents": 1,
+                    "ownActionLoss": 0,
+                    "ownActionLossEvents": 0,
+                    "start": 888
+                  },
+                  "opponent": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 1,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 3,
+                    "zeroEntries": 2
+                  },
+                  "player": {
+                    "negativeEntries": 0,
+                    "positiveEntries": 2,
+                    "rawHealing": 0,
+                    "rawPositiveDamage": 254,
+                    "zeroEntries": 1
+                  },
+                  "team": 1,
+                  "version": 1
+                }
+              }
+            }
+          ],
+          "id": 2,
+          "initialClears": [],
+          "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+          "origin": [
+            [
+              941,
+              941
+            ]
+          ],
+          "partial": false,
+          "team": 1,
+          "version": 1
+        },
+        "id": 2,
+        "mapKey": "468:0:1:1:X1_8_9_11_12|B3_1|J1_18|M1_15|XX_21_22_24_25",
+        "outcome": "win"
+      },
+      "pending": null,
+      "profile_sha256": "59e847d589c9851803c22be1650688ec781b41c116a4c6d81bbe3e6189a980bc",
+      "raw_sha256": "702fedf84f4ca9f15d15e107a449556953333593a4a959327a16964a4f9d8ed6",
+      "sequence": 2,
+      "wallet": {
+        "XP": 254015,
+        "battleCredits": 60,
+        "gold": 140256,
+        "level": 27,
+        "tokens": 0
+      }
+    }
+  },
+  "source_commit": "38a7cc6514eb89581874d94d63d7a1cff04782a6",
+  "wrapper_apk_sha256": "5ffd2272b49b2227774ac09a724ae9298cf60f924ba966f68904228ba4807140"
+}
