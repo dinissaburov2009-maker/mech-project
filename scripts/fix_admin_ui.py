@@ -368,6 +368,8 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     assert seasonRules["version"]==1 and len(tiers)==9
     assert all(len(r)==5 and sum(r[2])==100 and sum(r[4])==100 and 0<=r[3]<=100 and min(r[2]+r[4])>=0 for r in tiers)
     Path(work + "/admin/LocalArenaSeason.as").write_text(Path("scripts/LocalArenaSeason.as").read_text(encoding="utf-8").replace("__SEASON_REWARD_TIERS__",json.dumps(tiers,separators=(",",":"))),encoding="utf-8")
+    Path(work + "/admin/LocalArenaSeasonCeremonyDraft.as").write_text(Path("scripts/LocalArenaSeasonCeremonyDraft.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalArenaSeasonCeremony.as").write_text(Path("scripts/LocalArenaSeasonCeremony.as").read_text(encoding="utf-8").replace("ENABLED:Boolean=false;","ENABLED:Boolean="+("true" if os.environ.get("MECH_ARENA_SEASON_CEREMONY_LAB")=="1" else "false")+";"),encoding="utf-8")
     Path(work + "/admin/LocalBattleRecovery.as").write_text(Path("scripts/LocalBattleRecovery.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignFinish.as").write_text(Path("scripts/LocalCampaignFinish.as").read_text(encoding="utf-8"),encoding="utf-8")
     from offline_raid import generate as generate_raid

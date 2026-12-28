@@ -206,7 +206,7 @@ public class LocalArenaTactics {
         if(!dest||dest===selected)return false;
         // Only native queue call: original switch consumes AP, records replay
         // and spawns the intact selected reserve. No call to remoteM.
-        battle.switchMechLocally(dest);
+        try{battle.switchMechLocally(dest);}catch(queueError:Error){trace("Local ranked switch queue",queueError.message);return false;}
         lastTurn=turn;pendingFrom=selected;pendingTo=dest;count++;
         return true;
     }

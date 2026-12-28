@@ -75,7 +75,7 @@ for(let mutate of [
  a=>a.rows[a.pid+"_2"].mechID=1,a=>a.rows[a.pid+"_2"].HP=NaN,
  a=>a.rows[a.pid+"_2"].energy=0,a=>a.dm.battleData.map.stepsTotal=3,
  a=>a.b.getWeaponsUnfired=()=>null,a=>a.players[a.foe]=null,
- a=>a.b.getWeaponsUnfired=()=>{throw Error("preflight");}
+ a=>a.b.getWeaponsUnfired=()=>{throw Error("preflight");},a=>a.b.switchMechLocally=()=>{throw Error("queue");}
 ]){
  let bad=fixture();mutate(bad);eq(bad.call(19),false);eq(bad.queue.length,0);
 }
