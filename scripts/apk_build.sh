@@ -83,6 +83,9 @@ echo "== scripts/fix_admin_ui.py"
 python3 scripts/fix_admin_ui.py
 python3 scripts/fix_xp_ui.py out/patched.swf
 python3 tests/test_xp_ui.py out/patched.swf
+cp out/patched.swf "$T/factory-idle-before.swf"
+python3 scripts/fix_factory_idle.py out/patched.swf
+python3 tests/test_factory_idle.py "$T/factory-idle-before.swf" out/patched.swf
 echo "== tests/test_graphics.py"
 python3 tests/test_graphics.py out/patched.swf
 echo "== tests/test_upgrade.py"
