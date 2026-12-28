@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "raid-local-merit-v1",
+  "scope": "proposed deterministic OFFLINE merit benchmarks; not original official thresholds or live player ranks",
+  "caps": [1300,2600,3900,5200,6500,7800],
+  "observed_perfect_tiers": [1,2,3,4],
+  "extrapolated_caps": [5,6],
+  "weights": {"own_action_hp_loss":0.69,"opponent_action_hp_loss":1,"unattributed_net_hp_loss":1,"positive_opponent_report_entry":48},
+  "score_observations": [
+    {"source":"https://youtu.be/zRFDOj42FlQ","tier":2,"seconds":106.3,"score":2550,"initial_hp":2073,"final_hp":2072,"own_loss":null,"enemy_loss":null,"positive_entries":null,"note":"A one-hit hostile-loss scenario predicts 2550 but action count not proved from full report."},
+    {"source":"https://youtu.be/zRFDOj42FlQ","tier":3,"seconds":190.45,"score":3831,"initial_hp":1907,"final_hp":1896,"own_loss":null,"enemy_loss":null,"positive_entries":null,"note":"A one-hit hostile-loss scenario predicts 3829 (rounding), not exact evidence."},
+    {"source":"https://youtu.be/bptNalCcnVU","tier":5,"seconds":182,"score":5975,"initial_hp":4085,"final_hp":3651,"own_loss":432,"enemy_loss":2,"positive_entries":null,"note":"One positive enemy report entry hypothesis predicts 5974; report entry count unknown."},
+    {"source":"https://youtu.be/hGrfayrK2H8","tier":5,"seconds":358,"score":6344,"note":"Exceeds 6000; unknown team total start HP."},
+    {"source":"https://youtu.be/0zpEvuP81TI","tier":6,"seconds":690,"score":6754,"note":"Exceeds 6000; native team action attribution unavailable."},
+    {"source":"https://www.reddit.com/r/SuperMechs/comments/1k91p5v/","tier":1,"loss":56,"enemy_score":1205,"self_score":1288,"note":"Community controlled comparison, no initial max HP or complete report."}
+  ],
+  "brackets": [
+    [27200,1,340000,500,"public-price"],[26900,2,300000,400,"public-price"],[26396,3,260000,300,"public-price"],
+    [25644,4,245200,250,"public-price"],[24900,9,212900,250,"public-price"],[23500,36,157650,175,"public-price"],
+    [22500,59,138000,150,"public-price"],[21000,80,125850,150,"public-price"],[18000,116,111050,150,"historical-price-2018"],
+    [15000,250,90000,100,"local-model"],[13000,500,70000,50,"local-model"],[9000,1000,50000,35,"local-model"],
+    [6500,1500,35000,25,"local-model"],[3900,2500,22000,20,"local-model"],[1300,5000,10000,10,"local-model"],[1,10000,1000,5,"local-model"]
+  ],
+  "evidence": {
+    "public_rank_price":"data/raid_public_replay_leaderboard_observations.json",
+    "historic_rank116_price":"data/raid_weekly_settlement_public_2018.json",
+    "community_35_tokens_four_stages":"https://www.reddit.com/r/SuperMechs/comments/1qf8hog/",
+    "community_typical_six_days":"https://www.reddit.com/r/SuperMechs/comments/196i62c/"
+  },
+  "limitations": [
+    "There is no original live standings database offline. Every threshold is locally chosen and conservative; interim video ranks are not final rank thresholds.",
+    "The 2018 rank-116 price is historical only. Lower placement prices and modern exact rank rewards remain unknown; these are local game economy choices.",
+    "Native team report lacks reliable actor-by-slot attribution. All observed team HP losses use unattributed net loss rather than assuming backfire.",
+    "Policy ID must be durably associated with weekly ledger before recording scores. No legacy score conversion and no LAB reward/settlement."
+  ]
+}
