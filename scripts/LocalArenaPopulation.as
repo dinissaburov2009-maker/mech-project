@@ -24,6 +24,63 @@ public class LocalArenaPopulation {
     // One representative pair per rival/day at most. Preserve bot star mass,
     // use one-star local background outcomes (no streak bonus), and never
     // alter guest history, economy, inventory or the real-match ledger.
+    private static function activityBudget(seed:int,rank:int,day:int):int {
+        var off:int=rank<=5?5:rank<=10?9:rank<=15?13:rank<=20?17:22;
+        if(hash(seed,day,7)%100<off)return 0;
+        var trait:int=hash(seed,0,31)%100,n:int=hash(seed,day,32);
+        if(rank<=5){if(trait<10)return 60+n%41;if(trait<35)return 25+n%26;return 6+n%19;}
+        if(rank<=10){if(trait<8)return 35+n%31;return 6+n%25;}
+        if(rank<=15)return 3+n%22;
+        if(rank<=20)return 2+n%15;
+        return 1+n%9;
+    }
+    private static function counter(row:Object,key:String):Number {
+        var n:Number=row.hasOwnProperty(key)?Number(row[key]):0;
+        return isFinite(n)&&n>=0&&n<=2147483647&&n==Math.floor(n)?n:-1;
+    }
+    // Condensed LOCAL practice activity, no individual native battle or
+    // rank/reward event. Pair equal-rank neighbours with similar activity
+    // budgets once per day; one simulated win always equals one simulated loss.
+    // These counters are separate from ranked W/L, streaks and actual history.
+    private static function activityResults(rows:Object,dm:Object,day:int,valid:Function):int {
+        var cohorts:Array=[],budgets:Object={},seen:Object={},rank:int,key:String,played:int=0;
+        for(rank=1;rank<=25;rank++)cohorts.push([]);
+        for(key in rows){
+            var row:Object=rows[key];if(!valid(row)||seen[row.seed])continue;
+            rank=dm.getLadderRankByProgress(row.progress);if(rank<1||rank>25)continue;
+            seen[row.seed]=true;
+            if(row.hasOwnProperty("simulatedActivityDay")){
+                var last:Number=counter(row,"simulatedActivityDay");
+                if(last<0||last>=MAX_DAY||last>=day)continue;
+            }
+            var budget:int=activityBudget(int(row.seed),rank,day);
+            if(budget>0){budgets[key]=budget;cohorts[rank-1].push(key);}
+        }
+        for(rank=1;rank<=25;rank++){
+            var pool:Array=cohorts[rank-1];
+            pool.sort(function(a:String,b:String):Number {
+                var d:int=int(budgets[b])-int(budgets[a]);if(d!=0)return d;
+                var x:int=hash(int(rows[a].seed),day,33),y:int=hash(int(rows[b].seed),day,33);
+                return x!=y?x-y:int(rows[a].seed)-int(rows[b].seed);
+            });
+            for(var i:int=0;i+1<pool.length;i+=2){
+                var ak:String=pool[i],bk:String=pool[i+1],a:Object=rows[ak],b:Object=rows[bk];
+                var aw:Number=counter(a,"simulatedPracticeWins"),al:Number=counter(a,"simulatedPracticeLosses"),
+                    bw:Number=counter(b,"simulatedPracticeWins"),bl:Number=counter(b,"simulatedPracticeLosses");
+                if(Math.min(aw,al,bw,bl)<0)continue;
+                var n:int=Math.min(int(budgets[ak]),int(budgets[bk]));
+                var spread:int=Math.max(1,int(n/4)),wins:int=Math.max(0,Math.min(n,int(n/2)+hash(int(a.seed),day,34)%(2*spread+1)-spread));
+                if(Math.max(aw+wins,al+n-wins,bw+n-wins,bl+wins)>2147483647)continue;
+                a=cloneRow(a);b=cloneRow(b);
+                a.simulatedPracticeWins=aw+wins;a.simulatedPracticeLosses=al+n-wins;
+                b.simulatedPracticeWins=bw+n-wins;b.simulatedPracticeLosses=bl+wins;
+                a.simulatedActivityDay=day;b.simulatedActivityDay=day;
+                a.simulatedPracticeToday=n;b.simulatedPracticeToday=n;
+                rows[ak]=a;rows[bk]=b;played+=n;
+            }
+        }
+        return played;
+    }
     private static function cloneRow(row:Object):Object {
         var copy:Object={};for(var key:String in row)copy[key]=row[key];return copy;
     }
@@ -38,7 +95,10 @@ public class LocalArenaPopulation {
         if(stayInRank&&(dm.getLadderRankByProgress(ap)!=ar||dm.getLadderRankByProgress(bp)!=br))return false;
         // Reject corrupt counters rather than renumbering an existing identity.
         if(!isFinite(Number(a.wins))||!isFinite(Number(b.losses))||Number(a.wins)<0||Number(b.losses)<0||Number(a.wins)>=2147483647||Number(b.losses)>=2147483647)return false;
+        var sw:Number=counter(a,"simulatedRankedWins"),sl:Number=counter(b,"simulatedRankedLosses");
+        if(sw<0||sl<0||Math.max(sw,sl)>=2147483647)return false;
         a=cloneRow(a);b=cloneRow(b);
+        a.simulatedRankedWins=sw+1;b.simulatedRankedLosses=sl+1;
         a.progress=ap;b.progress=bp;a.wins++;b.losses++;
         a.streak=Math.max(0,int(a.streak))+1;b.streak=Math.min(0,int(b.streak))-1;
         a.level=Math.max(uint(a.level),uint(levelFor(a)));
@@ -190,8 +250,10 @@ public class LocalArenaPopulation {
         }
         if(prior!==undefined&&progressFor!=null&&levelFor!=null){
             var firstDay:int=Math.max(int(prior.day)+1,today-6);
-            for(var simulatedDay:int=firstDay;simulatedDay<=today;simulatedDay++)
+            for(var simulatedDay:int=firstDay;simulatedDay<=today;simulatedDay++){
                 dailyResults(rows,dm,simulatedDay,int(s.topFormat),valid,progressFor,levelFor);
+                activityResults(rows,dm,simulatedDay,valid);
+            }
         }
         try{
             s.rivals.rows=rows;s.population={version:1,day:today,joined:joined};

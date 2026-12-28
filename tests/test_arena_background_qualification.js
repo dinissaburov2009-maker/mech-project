@@ -11,7 +11,7 @@ function extract(source,name){
     return source.slice(a,i).replace(/(?:private|public) static function/g,"function")
         .replace(/:\s*(?:Object|String|Number|int|uint|Boolean|Function|Array|void|Error)(?=[\s,)=;{])/g,"");
 }
-const methods=["hash","gcd","stride","ready","cloneRow","balancedPair","dailyResults","qualify","refillRank"];
+const methods=["hash","gcd","stride","ready","cloneRow","counter","balancedPair","dailyResults","qualify","refillRank"];
 // Exact native captured rankPerLadderProgressList band widths (rank1..25).
 const widths=[7,7,7,7,7,6,6,6,6,6,5,5,5,5,5,4,4,4,4,4,3,3,3,3,3];
 const map=[0],lo=[],hi=[];

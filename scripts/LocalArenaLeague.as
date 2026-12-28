@@ -231,7 +231,9 @@ public class LocalArenaLeague {
         var rows:Array=[{nick:"YOU",progress:int(s.progress),wins:int(s.wins),losses:int(s.losses),local:true}];
         for(var name:String in s.rivals.rows) {
             var r:Object=s.rivals.rows[name];if(!validRow(r))continue;
-            rows.push({nick:"BOT: "+name,progress:int(r.progress),wins:int(r.wins),losses:int(r.losses),seed:uint(r.seed),level:uint(r.level),local:false});
+            rows.push({nick:"BOT: "+name,progress:int(r.progress),wins:int(r.wins),losses:int(r.losses),seed:uint(r.seed),level:uint(r.level),local:false,
+                simulatedRankedWins:uint(r.simulatedRankedWins),simulatedRankedLosses:uint(r.simulatedRankedLosses),
+                simulatedPracticeWins:uint(r.simulatedPracticeWins),simulatedPracticeLosses:uint(r.simulatedPracticeLosses)});
         }
 
         rows.sort(function(a:Object,b:Object):Number {
@@ -288,7 +290,7 @@ public class LocalArenaLeague {
     public static function inspect(id:Number):void {
         var r:Object=localRows[id];if(!r)return;
         if(r.clan){screens().screenConfirmation.displayCustomMessage(r.nick+"<BR>"+r.members+"/24 local members<BR>Offline clan, no live ranking.");return;}
-        screens().screenConfirmation.displayCustomMessage(displayNick(r.nick)+"<BR>Rank "+data().getLadderRankByProgress(r.progress)+" • Progress "+r.progress+"/125<BR>"+r.wins+" W / "+r.losses+" L<BR>Local simulated records only.");
+        screens().screenConfirmation.displayCustomMessage(displayNick(r.nick)+"<BR>Rank "+data().getLadderRankByProgress(r.progress)+" • Progress "+r.progress+"/125<BR>"+r.wins+" W / "+r.losses+" L<BR>Local records; aggregate simulation: "+(uint(r.simulatedRankedWins)+uint(r.simulatedRankedLosses))+" ranked, "+(uint(r.simulatedPracticeWins)+uint(r.simulatedPracticeLosses))+" practice.");
     }
 }
 }
