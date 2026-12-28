@@ -1,0 +1,470 @@
+{
+  "schema_version": 1,
+  "scope": "Visual evidence of same-raid repeated Tier5 and leaderboard prize previews; not weekly settlement or hidden scoring formula.",
+  "source": "https://www.youtube.com/watch?v=QT9OZWmMHmk",
+  "source_year": 2023,
+  "duration_seconds": 406.573,
+  "tier": 5,
+  "round": null,
+  "team": 1,
+  "map": {
+    "rows": 5,
+    "columns": 5,
+    "start": 23,
+    "ordinary_block_visual_cells": [
+      7,
+      9,
+      12,
+      13,
+      14
+    ],
+    "gate_wall_inferred_cells": [
+      21,
+      22,
+      24,
+      25
+    ],
+    "tank": [
+      18
+    ],
+    "ordinary": [
+      6,
+      10
+    ],
+    "boss": [
+      8
+    ],
+    "seconds": [
+      58,
+      173,
+      303
+    ],
+    "notes": "Same geometry as Round1 solo Tier5 and Round3 2v2, not evidence that round is known. Tank crater after initial group; final board confirms all four cells. Ordinary displayed names vary between replays (Mythical Theory, Explosive Turret, Debree, Black Mirror, Holster IV), stats remain identical; name does not identify a fixed exact roster."
+  },
+  "fresh_hud_samples": [
+    {
+      "family": "tank",
+      "hp": 740,
+      "energy": 356,
+      "heat": 304,
+      "resistance_e_h_p": [
+        7,
+        5,
+        5
+      ],
+      "seconds": 44
+    },
+    {
+      "family": "ordinary",
+      "hp": 1376,
+      "energy": 418,
+      "heat": 322,
+      "resistance_e_h_p": [
+        26,
+        7,
+        7
+      ],
+      "seconds": 175
+    },
+    {
+      "family": "ordinary",
+      "hp": 1376,
+      "energy": 418,
+      "heat": 322,
+      "resistance_e_h_p": [
+        26,
+        7,
+        7
+      ],
+      "seconds": 289
+    },
+    {
+      "family": "boss",
+      "hp": 1998,
+      "energy": 242,
+      "heat": 516,
+      "resistance_e_h_p": [
+        5,
+        8,
+        5
+      ],
+      "seconds": 110,
+      "notes": "BASE DEFENDER MARK 5 at full HP, energy and zero current heat. Fresh caps match Round1 T5."
+    }
+  ],
+  "start": {
+    "best_score": 4318,
+    "total": 16556,
+    "rank": 59,
+    "prize_preview_gold": 138000,
+    "prize_preview_tokens": 150,
+    "leaderboard_seconds": 30,
+    "best_seconds": 39,
+    "days_left": 2
+  },
+  "attempts": [
+    {
+      "score": 4103,
+      "label": "SCORE",
+      "best_after": 4318,
+      "total_after": 16556,
+      "rank_after": 59,
+      "prize_preview_gold": 138000,
+      "prize_preview_tokens": 150,
+      "score_seconds": 142,
+      "leaderboard_seconds": 147,
+      "initial_hp": 2135,
+      "final_hp": 1745,
+      "gold_delta": 0,
+      "token_delta": 0
+    },
+    {
+      "score": 4686,
+      "label": "BEST SCORE",
+      "best_after": 4686,
+      "total_after": 16924,
+      "rank_after": 45,
+      "prize_preview_gold": 148750,
+      "prize_preview_tokens": 175,
+      "score_seconds": 247,
+      "leaderboard_seconds": 252,
+      "initial_hp": 2135,
+      "final_hp": 1866,
+      "gold_delta": 0,
+      "token_delta": 0
+    },
+    {
+      "score": 4948,
+      "label": "BEST SCORE",
+      "best_after": 4948,
+      "total_after": 17186,
+      "rank_after": 36,
+      "prize_preview_gold": 157650,
+      "prize_preview_tokens": 175,
+      "score_seconds": 355,
+      "leaderboard_seconds": 360,
+      "initial_hp": 2135,
+      "final_hp": 1979,
+      "gold_delta": 0,
+      "token_delta": 0
+    }
+  ],
+  "prize_preview_rows": [
+    {
+      "source": "https://www.youtube.com/watch?v=bGUkDAvQaK8",
+      "seconds": 589,
+      "rows": [
+        [
+          1,
+          340000,
+          500
+        ],
+        [
+          2,
+          300000,
+          400
+        ],
+        [
+          3,
+          260000,
+          300
+        ],
+        [
+          4,
+          245200,
+          250
+        ],
+        [
+          5,
+          236300,
+          250
+        ],
+        [
+          6,
+          229050,
+          250
+        ],
+        [
+          7,
+          222900,
+          250
+        ],
+        [
+          8,
+          217600,
+          250
+        ],
+        [
+          9,
+          212900,
+          250
+        ]
+      ]
+    },
+    {
+      "source": "https://www.youtube.com/watch?v=bGUkDAvQaK8",
+      "seconds": 385.3,
+      "rows": [
+        [
+          72,
+          130050,
+          150
+        ],
+        [
+          73,
+          129500,
+          150
+        ],
+        [
+          74,
+          128950,
+          150
+        ],
+        [
+          75,
+          128400,
+          150
+        ],
+        [
+          76,
+          127900,
+          150
+        ],
+        [
+          77,
+          127350,
+          150
+        ],
+        [
+          78,
+          126850,
+          150
+        ],
+        [
+          79,
+          126350,
+          150
+        ],
+        [
+          80,
+          125850,
+          150
+        ]
+      ]
+    },
+    {
+      "source": "https://www.youtube.com/watch?v=bGUkDAvQaK8",
+      "seconds": 385.1,
+      "rows": [
+        [
+          63,
+          135350,
+          150
+        ]
+      ]
+    },
+    {
+      "source": "https://www.youtube.com/watch?v=QT9OZWmMHmk",
+      "seconds": 30,
+      "rows": [
+        [
+          55,
+          140800,
+          150
+        ],
+        [
+          56,
+          140050,
+          150
+        ],
+        [
+          57,
+          139350,
+          150
+        ],
+        [
+          58,
+          138650,
+          150
+        ],
+        [
+          59,
+          138000,
+          150
+        ],
+        [
+          60,
+          137300,
+          150
+        ],
+        [
+          62,
+          136000,
+          150
+        ],
+        [
+          63,
+          135350,
+          150
+        ]
+      ]
+    },
+    {
+      "source": "https://www.youtube.com/watch?v=QT9OZWmMHmk",
+      "seconds": 252,
+      "rows": [
+        [
+          41,
+          152500,
+          175
+        ],
+        [
+          42,
+          151500,
+          175
+        ],
+        [
+          43,
+          150600,
+          175
+        ],
+        [
+          44,
+          149650,
+          175
+        ],
+        [
+          45,
+          148750,
+          175
+        ],
+        [
+          46,
+          147900,
+          175
+        ],
+        [
+          47,
+          147050,
+          175
+        ],
+        [
+          48,
+          146200,
+          175
+        ],
+        [
+          49,
+          145400,
+          175
+        ]
+      ]
+    },
+    {
+      "source": "https://www.youtube.com/watch?v=QT9OZWmMHmk",
+      "seconds": 360,
+      "rows": [
+        [
+          32,
+          162350,
+          175
+        ],
+        [
+          33,
+          161150,
+          175
+        ],
+        [
+          34,
+          159950,
+          175
+        ],
+        [
+          35,
+          158800,
+          175
+        ],
+        [
+          36,
+          157650,
+          175
+        ],
+        [
+          37,
+          156550,
+          175
+        ],
+        [
+          38,
+          155500,
+          175
+        ],
+        [
+          39,
+          154450,
+          175
+        ],
+        [
+          40,
+          153450,
+          175
+        ]
+      ]
+    },
+    {
+      "source": "https://www.youtube.com/watch?v=MCmHl7jq40g",
+      "seconds": 63,
+      "rows": [
+        [
+          2,
+          300000,
+          400
+        ]
+      ]
+    },
+    {
+      "source": "https://www.youtube.com/watch?v=MCmHl7jq40g",
+      "seconds": 252,
+      "rows": [
+        [
+          5,
+          236300,
+          250
+        ]
+      ]
+    },
+    {
+      "source": "https://www.youtube.com/watch?v=MCmHl7jq40g",
+      "seconds": 398.3,
+      "rows": [
+        [
+          7,
+          222900,
+          250
+        ]
+      ]
+    },
+    {
+      "source": "https://www.youtube.com/watch?v=MCmHl7jq40g",
+      "seconds": 708,
+      "rows": [
+        [
+          4,
+          245200,
+          250
+        ]
+      ]
+    }
+  ],
+  "prize_row_order": [
+    "rank",
+    "gold",
+    "tokens"
+  ],
+  "limits": [
+    "Current leaderboard prize is preview only; no actual weekly claim or final Last Raid settlement observed in these public videos.",
+    "Observed rank prizes repeat across 2021 and 2023, but missing brackets must not be extrapolated as exact.",
+    "No individual scoring coefficients proven. Three same-map runs change build/attacks, not controlled damage-only comparisons.",
+    "The aggregate of earlier Tier1–4 best scores equals 12238, their breakdown is unknown."
+  ]
+}
