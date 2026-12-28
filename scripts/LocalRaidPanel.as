@@ -145,6 +145,7 @@ public class LocalRaidPanel {
         if(prepared)screen.btnBattle.enableMe();else screen.btnBattle.disableMe();
         attachPracticeInput(screen);
         screen.txtPlayerCurrentDay.text="OFFLINE PRACTICE";
+        screen.txtScore.visible=true;
         screen.txtScore.text=prepared?(pending?"Saved map • Tier "+selected:VISUAL_PILOT?"Tap Tier 1–6":"Tap Tier 1 or 4"):"Saved/current activity unavailable";
         screen.txtTimeLeftTitle.text=prepared?(prepared.visual?(prepared.plan.team+"v"+prepared.plan.team+" • "+prepared.plan.required.length+" groups (LAB)"):(selected===4?"2v2 • 5 groups":"1v1 • 3 groups")):"Practice locked";
         screen.mcTimer.visible=false;
@@ -162,7 +163,11 @@ public class LocalRaidPanel {
             if(LocalRaidMapPilot.FIRST_CLEAR_PRESENTATION&&weekly&&prepared&&weekly.best[weekly.tier]===0){
                 var preview:Object=LocalRaidFirstClearEconomy.basePreview(weekly.tier);
                 if(preview&&preview.claimable===false){
-                    screen.txtRewards.text="Local first-clear preview";
+                    // Native score field overlaps the reward cards. On a first clear
+                    // Best is necessarily zero; preserve total in the header and
+                    // reserve the lower row solely for actual reward previews.
+                    screen.txtScore.visible=false;
+                    screen.txtRewards.text="First clear • Total "+weekly.total;
                     var goldRow:Object=screen.mcReward1,tokenRow:Object=screen.mcReward2;
                     goldRow.text=String(preview.gold);goldRow.setIconByType("gold");goldRow.visible=true;
                     tokenRow.text=String(preview.tokens);tokenRow.setIconByType("tokens");tokenRow.visible=true;
