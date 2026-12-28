@@ -1,0 +1,1968 @@
+{
+  "schema_version": 1,
+  "scope": "visual observations of five supplied original Super Mechs gameplay videos; not native server rows; no exact item IDs, theme IDs, or native tile subtype IDs inferred",
+  "coordinates": "one-based row-major; gate row included where visible/inferred; geometry only, internal representation unverified",
+  "hud_order": "HP, E capacity, H capacity; resistances electric, heat, physical; null means unknown or not safely readable",
+  "sources": {
+    "r1_all": {
+      "url": "https://www.youtube.com/watch?v=k2uKR1tKja0",
+      "duration_seconds": 316.48,
+      "year": 2021
+    },
+    "r1_t5": {
+      "url": "https://www.youtube.com/watch?v=bptNalCcnVU",
+      "duration_seconds": 184.651,
+      "year": 2024
+    },
+    "r1_t6": {
+      "url": "https://www.youtube.com/watch?v=eIRdmRRCTVw",
+      "duration_seconds": 209.676,
+      "year": 2023
+    },
+    "r7_t6": {
+      "url": "https://www.youtube.com/watch?v=0zpEvuP81TI",
+      "duration_seconds": 693.96,
+      "year": 2024
+    },
+    "r5_all": {
+      "url": "https://www.youtube.com/watch?v=bGUkDAvQaK8",
+      "duration_seconds": 1108.08,
+      "year": 2021
+    }
+  },
+  "records": [
+    {
+      "id": "R1-T1-1",
+      "source": "r1_all",
+      "round": 1,
+      "tier": 1,
+      "team": 1,
+      "theme_visual": "desert",
+      "map_observation_seconds": [
+        17.5,
+        18.2
+      ],
+      "grid": {
+        "rows": 5,
+        "columns": 5,
+        "start": 23,
+        "ordinary_block_visual_cells": [
+          8,
+          9,
+          11,
+          12
+        ],
+        "gate_wall_inferred_cells": [
+          21,
+          22,
+          24,
+          25
+        ],
+        "groups": [
+          {
+            "visual_family": "small wheeled",
+            "cells": [
+              18
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 78,
+                "energy": 30,
+                "heat": 30,
+                "resistance_e_h_p": null,
+                "seconds": 19.5
+              }
+            ],
+            "notes": null
+          },
+          {
+            "visual_family": "green ordinary mech",
+            "cells": [
+              15
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 184,
+                "energy": 30,
+                "heat": 24,
+                "resistance_e_h_p": null,
+                "seconds": 26.5
+              }
+            ],
+            "notes": null
+          },
+          {
+            "visual_family": "black blue-core boss",
+            "cells": [
+              1
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 215,
+                "energy": 73,
+                "heat": 52,
+                "resistance_e_h_p": [
+                  2,
+                  3,
+                  3
+                ],
+                "seconds": 35
+              }
+            ],
+            "notes": null
+          }
+        ]
+      },
+      "reward": {
+        "first_clear_preview_gold": null,
+        "first_clear_preview_tokens": null,
+        "preview_seconds": null,
+        "best_or_reported_score": 1300,
+        "score_seconds": 40.2,
+        "awarded_gold": null,
+        "award_gold_seconds": null
+      },
+      "player_hp": {
+        "initial": [
+          2849
+        ],
+        "final": [
+          2849
+        ]
+      },
+      "notes": "Replay, no gold or token payout shown."
+    },
+    {
+      "id": "R1-T2-1",
+      "source": "r1_all",
+      "round": 1,
+      "tier": 2,
+      "team": 1,
+      "theme_visual": "forest",
+      "map_observation_seconds": [
+        41.8,
+        42.5,
+        43
+      ],
+      "grid": {
+        "rows": 5,
+        "columns": 7,
+        "start": 32,
+        "ordinary_block_visual_cells": [
+          8,
+          9,
+          10,
+          12,
+          13,
+          14
+        ],
+        "gate_wall_inferred_cells": [
+          29,
+          30,
+          31,
+          33,
+          34,
+          35
+        ],
+        "groups": [
+          {
+            "visual_family": "upper green tank-like",
+            "cells": [
+              16,
+              20
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 216,
+                "energy": 108,
+                "heat": 119,
+                "resistance_e_h_p": null,
+                "seconds": 52
+              }
+            ],
+            "notes": "two encounters, HUD repeated"
+          },
+          {
+            "visual_family": "lower orange-core green mech-like",
+            "cells": [
+              23,
+              27
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 267,
+                "energy": 59,
+                "heat": 113,
+                "resistance_e_h_p": null,
+                "seconds": 46
+              }
+            ],
+            "notes": "two encounters; map sprites overlap vertically"
+          },
+          {
+            "visual_family": "black blue-core boss",
+            "cells": [
+              4
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 512,
+                "energy": 197,
+                "heat": 122,
+                "resistance_e_h_p": [
+                  2,
+                  3,
+                  3
+                ],
+                "seconds": 67
+              }
+            ],
+            "notes": null
+          }
+        ]
+      },
+      "reward": {
+        "first_clear_preview_gold": null,
+        "first_clear_preview_tokens": null,
+        "preview_seconds": null,
+        "best_or_reported_score": 2600,
+        "score_seconds": 75.4,
+        "awarded_gold": null,
+        "award_gold_seconds": null
+      },
+      "player_hp": {
+        "initial": [
+          2117
+        ],
+        "final": [
+          2117
+        ]
+      },
+      "notes": "Replay, no gold or token payout shown."
+    },
+    {
+      "id": "R1-T3-1",
+      "source": "r1_all",
+      "round": 1,
+      "tier": 3,
+      "team": 1,
+      "theme_visual": "blue futuristic",
+      "map_observation_seconds": [
+        77.5
+      ],
+      "grid": {
+        "rows": 6,
+        "columns": 7,
+        "start": 39,
+        "ordinary_block_visual_cells": [
+          9,
+          13,
+          17,
+          19,
+          25
+        ],
+        "gate_wall_inferred_cells": [
+          36,
+          37,
+          38,
+          40,
+          41,
+          42
+        ],
+        "groups": [
+          {
+            "visual_family": "orange tank-like",
+            "cells": [
+              15,
+              21,
+              32
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 335,
+                "energy": 170,
+                "heat": 147,
+                "resistance_e_h_p": [
+                  3,
+                  2,
+                  2
+                ],
+                "seconds": 78
+              }
+            ],
+            "notes": "3 encounters, repeated HUD"
+          },
+          {
+            "visual_family": "orange blue-core mech",
+            "cells": [
+              10,
+              12
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 620,
+                "energy": 161,
+                "heat": 155,
+                "resistance_e_h_p": [
+                  2,
+                  3,
+                  3
+                ],
+                "seconds": 90.5
+              }
+            ],
+            "notes": "2 encounters"
+          },
+          {
+            "visual_family": "black yellow-core boss",
+            "cells": [
+              18
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 816,
+                "energy": 146,
+                "heat": 146,
+                "resistance_e_h_p": [
+                  3,
+                  3,
+                  2
+                ],
+                "seconds": 110
+              }
+            ],
+            "notes": null
+          }
+        ]
+      },
+      "reward": {
+        "first_clear_preview_gold": 7000,
+        "first_clear_preview_tokens": 4,
+        "preview_seconds": 76,
+        "best_or_reported_score": 3900,
+        "score_seconds": 120.5,
+        "awarded_gold": 7385,
+        "award_gold_seconds": 120.5
+      },
+      "player_hp": {
+        "initial": [
+          2117
+        ],
+        "final": [
+          2117
+        ]
+      },
+      "notes": "4 tokens separately shown t121"
+    },
+    {
+      "id": "R1-T4-1",
+      "source": "r1_all",
+      "round": 1,
+      "tier": 4,
+      "team": 1,
+      "theme_visual": "ice/snow",
+      "map_observation_seconds": [
+        122.5,
+        124.8
+      ],
+      "grid": {
+        "rows": 5,
+        "columns": 5,
+        "start": 23,
+        "ordinary_block_visual_cells": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          10,
+          11,
+          13,
+          15,
+          16,
+          20,
+          21,
+          22,
+          24,
+          25
+        ],
+        "gate_wall_inferred_cells": [],
+        "groups": [
+          {
+            "visual_family": "orange tank-like",
+            "cells": [
+              18
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 448,
+                "energy": 150,
+                "heat": 150,
+                "resistance_e_h_p": [
+                  5,
+                  5,
+                  7
+                ],
+                "seconds": 123.5
+              }
+            ],
+            "notes": null
+          },
+          {
+            "visual_family": "orange mech",
+            "cells": [
+              12,
+              14
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 921,
+                "energy": 170,
+                "heat": 170,
+                "resistance_e_h_p": [
+                  7,
+                  7,
+                  22
+                ],
+                "seconds": 135
+              }
+            ],
+            "notes": "two encounters"
+          },
+          {
+            "visual_family": "black orange-core boss",
+            "cells": [
+              8
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 714,
+                "energy": 160,
+                "heat": 250,
+                "resistance_e_h_p": [
+                  7,
+                  5,
+                  7
+                ],
+                "seconds": 145
+              }
+            ],
+            "notes": null
+          }
+        ]
+      },
+      "reward": {
+        "first_clear_preview_gold": 9000,
+        "first_clear_preview_tokens": 4,
+        "preview_seconds": 121.5,
+        "best_or_reported_score": 4528,
+        "score_seconds": 151.1,
+        "awarded_gold": 9495,
+        "award_gold_seconds": 151.1
+      },
+      "player_hp": {
+        "initial": [
+          2295
+        ],
+        "final": [
+          2227
+        ]
+      },
+      "notes": "4 tokens separately shown t151.3. No perimeter gate wall visible."
+    },
+    {
+      "id": "R1-T5-1",
+      "source": "r1_all",
+      "round": 1,
+      "tier": 5,
+      "team": 1,
+      "theme_visual": "lava industrial",
+      "map_observation_seconds": [
+        153.5
+      ],
+      "grid": {
+        "rows": 5,
+        "columns": 5,
+        "start": 23,
+        "ordinary_block_visual_cells": [
+          7,
+          9,
+          12,
+          13,
+          14
+        ],
+        "gate_wall_inferred_cells": [
+          21,
+          22,
+          24,
+          25
+        ],
+        "groups": [
+          {
+            "visual_family": "red tank-like",
+            "cells": [
+              18
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 740,
+                "energy": 356,
+                "heat": 304,
+                "resistance_e_h_p": [
+                  7,
+                  5,
+                  5
+                ],
+                "seconds": 154.5
+              }
+            ],
+            "notes": null
+          },
+          {
+            "visual_family": "red blue-core mech",
+            "cells": [
+              6,
+              10
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 1376,
+                "energy": 418,
+                "heat": 322,
+                "resistance_e_h_p": [
+                  26,
+                  7,
+                  7
+                ],
+                "seconds": 165
+              }
+            ],
+            "notes": "two encounters"
+          },
+          {
+            "visual_family": "black blue-core boss",
+            "cells": [
+              8
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 1998,
+                "energy": 242,
+                "heat": 516,
+                "resistance_e_h_p": [
+                  5,
+                  8,
+                  5
+                ],
+                "seconds": 195
+              }
+            ],
+            "notes": null
+          }
+        ]
+      },
+      "reward": {
+        "first_clear_preview_gold": null,
+        "first_clear_preview_tokens": null,
+        "preview_seconds": null,
+        "best_or_reported_score": 5295,
+        "score_seconds": 210.5,
+        "awarded_gold": null,
+        "award_gold_seconds": null
+      },
+      "player_hp": {
+        "initial": [
+          2350
+        ],
+        "final": [
+          2219
+        ]
+      },
+      "notes": "Replay, no gold/token payout shown."
+    },
+    {
+      "id": "R1-T6-1",
+      "source": "r1_all",
+      "round": 1,
+      "tier": 6,
+      "team": 1,
+      "theme_visual": "purple ruined wasteland",
+      "map_observation_seconds": [
+        219,
+        220
+      ],
+      "grid": {
+        "rows": 6,
+        "columns": 5,
+        "start": 28,
+        "ordinary_block_visual_cells": [
+          1,
+          5,
+          6,
+          8,
+          10,
+          11,
+          13,
+          15,
+          18
+        ],
+        "gate_wall_inferred_cells": [
+          26,
+          27,
+          29,
+          30
+        ],
+        "groups": [
+          {
+            "visual_family": "red tank-like",
+            "cells": [
+              23
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 1192,
+                "energy": 394,
+                "heat": 394,
+                "resistance_e_h_p": null,
+                "seconds": 221.5
+              }
+            ],
+            "notes": "HUD resistance affected by attack at t221.5; corroborated fresh in 2023 source"
+          },
+          {
+            "visual_family": "red yellow-core mech",
+            "cells": [
+              12,
+              14
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 2440,
+                "energy": 444,
+                "heat": 444,
+                "resistance_e_h_p": [
+                  14,
+                  14,
+                  42
+                ],
+                "seconds": 230.5
+              }
+            ],
+            "notes": "two encounters"
+          },
+          {
+            "visual_family": "black yellow-core boss",
+            "cells": [
+              3
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 1708,
+                "energy": 522,
+                "heat": 726,
+                "resistance_e_h_p": [
+                  14,
+                  10,
+                  27
+                ],
+                "seconds": 272.5
+              }
+            ],
+            "notes": null
+          }
+        ]
+      },
+      "reward": {
+        "first_clear_preview_gold": null,
+        "first_clear_preview_tokens": null,
+        "preview_seconds": null,
+        "best_or_reported_score": 4327,
+        "score_seconds": 283.7,
+        "awarded_gold": null,
+        "award_gold_seconds": null
+      },
+      "player_hp": {
+        "initial": [
+          2386
+        ],
+        "final": [
+          797
+        ]
+      },
+      "notes": "Previous best 4986 at t218: 4327 is current reported replay score, not improved best. No gold/token payout shown."
+    },
+    {
+      "id": "R1-T5-1-2024",
+      "source": "r1_t5",
+      "round": 1,
+      "tier": 5,
+      "team": 1,
+      "theme_visual": "lava industrial",
+      "map_observation_seconds": [
+        0,
+        26
+      ],
+      "grid": {
+        "rows": 5,
+        "columns": 5,
+        "start": 23,
+        "ordinary_block_visual_cells": [
+          7,
+          9,
+          12,
+          13,
+          14
+        ],
+        "gate_wall_inferred_cells": [
+          21,
+          22,
+          24,
+          25
+        ],
+        "groups": [
+          {
+            "visual_family": "Tank",
+            "cells": [
+              18
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 740,
+                "energy": 356,
+                "heat": 304,
+                "resistance_e_h_p": [
+                  7,
+                  5,
+                  5
+                ],
+                "seconds": 31
+              }
+            ],
+            "notes": null
+          },
+          {
+            "visual_family": "Debree",
+            "cells": [
+              6
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 1376,
+                "energy": 418,
+                "heat": 322,
+                "resistance_e_h_p": [
+                  26,
+                  7,
+                  7
+                ],
+                "seconds": 57
+              }
+            ],
+            "notes": null
+          },
+          {
+            "visual_family": "Solomon Miner",
+            "cells": [
+              10
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 1376,
+                "energy": 418,
+                "heat": 322,
+                "resistance_e_h_p": [
+                  26,
+                  7,
+                  7
+                ],
+                "seconds": 94
+              }
+            ],
+            "notes": null
+          },
+          {
+            "visual_family": "BASE DEFENDER MARK 5",
+            "cells": [
+              8
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 1998,
+                "energy": 242,
+                "heat": 516,
+                "resistance_e_h_p": [
+                  5,
+                  8,
+                  5
+                ],
+                "seconds": 135
+              }
+            ],
+            "notes": null
+          }
+        ]
+      },
+      "reward": {
+        "first_clear_preview_gold": 10000,
+        "first_clear_preview_tokens": 6,
+        "preview_seconds": 22,
+        "best_or_reported_score": 5975,
+        "score_seconds": 182,
+        "awarded_gold": 10550,
+        "award_gold_seconds": 182
+      },
+      "player_hp": {
+        "initial": [
+          4085
+        ],
+        "final": [
+          3651
+        ],
+        "after_each": [
+          3941,
+          3797,
+          3653,
+          3651
+        ],
+        "observed_self_cost": 432
+      },
+      "notes": "Three self-costs −144 each from tooltip; only 2 further HP lost in boss fight. No token accrual in this run. Gold delta verified."
+    },
+    {
+      "id": "R1-T6-1-2023",
+      "source": "r1_t6",
+      "round": 1,
+      "tier": 6,
+      "team": 1,
+      "theme_visual": "purple ruined wasteland",
+      "map_observation_seconds": [
+        0,
+        20,
+        21
+      ],
+      "grid": {
+        "rows": 6,
+        "columns": 5,
+        "start": 28,
+        "ordinary_block_visual_cells": [
+          1,
+          5,
+          6,
+          8,
+          10,
+          11,
+          13,
+          15,
+          18
+        ],
+        "gate_wall_inferred_cells": [
+          26,
+          27,
+          29,
+          30
+        ],
+        "groups": [
+          {
+            "visual_family": "Tank",
+            "cells": [
+              23
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 1192,
+                "energy": 394,
+                "heat": 394,
+                "resistance_e_h_p": [
+                  10,
+                  10,
+                  14
+                ],
+                "seconds": 24
+              }
+            ],
+            "notes": null
+          },
+          {
+            "visual_family": "mech 1",
+            "cells": [
+              12
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 2440,
+                "energy": 444,
+                "heat": 444,
+                "resistance_e_h_p": [
+                  14,
+                  14,
+                  42
+                ],
+                "seconds": 54
+              }
+            ],
+            "notes": null
+          },
+          {
+            "visual_family": "mech 2",
+            "cells": [
+              14
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 2440,
+                "energy": 444,
+                "heat": 444,
+                "resistance_e_h_p": [
+                  14,
+                  14,
+                  42
+                ],
+                "seconds": 117
+              }
+            ],
+            "notes": null
+          },
+          {
+            "visual_family": "boss",
+            "cells": [
+              3
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 1708,
+                "energy": 522,
+                "heat": 726,
+                "resistance_e_h_p": [
+                  14,
+                  10,
+                  27
+                ],
+                "seconds": 178
+              }
+            ],
+            "notes": null
+          }
+        ]
+      },
+      "reward": {
+        "first_clear_preview_gold": 12000,
+        "first_clear_preview_tokens": 8,
+        "preview_seconds": 18,
+        "best_or_reported_score": 6225,
+        "score_seconds": 207,
+        "awarded_gold": 12660,
+        "award_gold_seconds": 207
+      },
+      "player_hp": {
+        "initial": [
+          3725
+        ],
+        "final": [
+          3317
+        ],
+        "after_each": [
+          3551,
+          3473,
+          3397,
+          3317
+        ]
+      },
+      "notes": "Boss shows heat/explosive attacks despite physical raid title. Nine sandbags remain intact at t200. Final token line not visible."
+    },
+    {
+      "id": "R5-T1-1",
+      "source": "r5_all",
+      "round": 5,
+      "tier": 1,
+      "team": 1,
+      "theme_visual": "desert",
+      "map_observation_seconds": [
+        59
+      ],
+      "grid": {
+        "rows": 5,
+        "columns": 5,
+        "start": 23,
+        "ordinary_block_visual_cells": [
+          8,
+          9,
+          11,
+          12
+        ],
+        "gate_wall_inferred_cells": [
+          21,
+          22,
+          24,
+          25
+        ],
+        "groups": [
+          {
+            "visual_family": "small wheeled",
+            "cells": [
+              18
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 60,
+                "energy": 30,
+                "heat": 35,
+                "resistance_e_h_p": null,
+                "seconds": 61
+              }
+            ],
+            "notes": null
+          },
+          {
+            "visual_family": "green ordinary",
+            "cells": [
+              15
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 121,
+                "energy": 24,
+                "heat": 50,
+                "resistance_e_h_p": null,
+                "seconds": 71
+              }
+            ],
+            "notes": null
+          },
+          {
+            "visual_family": "black boss",
+            "cells": [
+              1
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 184,
+                "energy": 42,
+                "heat": 36,
+                "resistance_e_h_p": null,
+                "seconds": 79
+              }
+            ],
+            "notes": null
+          }
+        ]
+      },
+      "reward": {
+        "first_clear_preview_gold": 3000,
+        "first_clear_preview_tokens": 2,
+        "preview_seconds": 57,
+        "best_or_reported_score": 1300,
+        "score_seconds": 90,
+        "awarded_gold": null,
+        "award_gold_seconds": null
+      },
+      "player_hp": {
+        "initial": [
+          2627
+        ],
+        "final": [
+          2627
+        ]
+      },
+      "notes": "Score from Tier1 leaderboard t90, not victory dialog; video cut removes payout."
+    },
+    {
+      "id": "R5-T2-1",
+      "source": "r5_all",
+      "round": 5,
+      "tier": 2,
+      "team": 1,
+      "theme_visual": "forest",
+      "map_observation_seconds": [
+        92,
+        93
+      ],
+      "grid": {
+        "rows": 5,
+        "columns": 7,
+        "start": 32,
+        "ordinary_block_visual_cells": [
+          8,
+          9,
+          10,
+          12,
+          13,
+          14
+        ],
+        "gate_wall_inferred_cells": [
+          29,
+          30,
+          31,
+          33,
+          34,
+          35
+        ],
+        "groups": [
+          {
+            "visual_family": "upper green tank-like",
+            "cells": [
+              16,
+              20
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 216,
+                "energy": 108,
+                "heat": 119,
+                "resistance_e_h_p": null,
+                "seconds": 105
+              }
+            ],
+            "notes": null
+          },
+          {
+            "visual_family": "lower orange-core green mech-like",
+            "cells": [
+              23,
+              27
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 267,
+                "energy": 59,
+                "heat": 113,
+                "resistance_e_h_p": null,
+                "seconds": 96
+              }
+            ],
+            "notes": null
+          },
+          {
+            "visual_family": "black red-core boss",
+            "cells": [
+              4
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 365,
+                "energy": 59,
+                "heat": 140,
+                "resistance_e_h_p": null,
+                "seconds": 127
+              }
+            ],
+            "notes": null
+          }
+        ]
+      },
+      "reward": {
+        "first_clear_preview_gold": 5000,
+        "first_clear_preview_tokens": 2,
+        "preview_seconds": 90.3,
+        "best_or_reported_score": 2600,
+        "score_seconds": 134,
+        "awarded_gold": 5275,
+        "award_gold_seconds": 134
+      },
+      "player_hp": {
+        "initial": [
+          2432
+        ],
+        "final": [
+          2432
+        ]
+      },
+      "notes": "2 tokens separately shown t135. Same geometry as R1; boss stats differ."
+    },
+    {
+      "id": "R5-T3-1",
+      "source": "r5_all",
+      "round": 5,
+      "tier": 3,
+      "team": 1,
+      "theme_visual": "blue futuristic",
+      "map_observation_seconds": [
+        139,
+        140
+      ],
+      "grid": {
+        "rows": 6,
+        "columns": 7,
+        "start": 39,
+        "ordinary_block_visual_cells": [
+          9,
+          13,
+          17,
+          19,
+          25
+        ],
+        "gate_wall_inferred_cells": [
+          36,
+          37,
+          38,
+          40,
+          41,
+          42
+        ],
+        "groups": [
+          {
+            "visual_family": "orange tank-like",
+            "cells": [
+              15,
+              21,
+              32
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 335,
+                "energy": 147,
+                "heat": 170,
+                "resistance_e_h_p": null,
+                "seconds": 142
+              }
+            ],
+            "notes": null
+          },
+          {
+            "visual_family": "orange red-core mech",
+            "cells": [
+              10,
+              12
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 566,
+                "energy": 117,
+                "heat": 161,
+                "resistance_e_h_p": null,
+                "seconds": 174
+              }
+            ],
+            "notes": null
+          },
+          {
+            "visual_family": "black boss",
+            "cells": [
+              18
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 797,
+                "energy": 137,
+                "heat": 117,
+                "resistance_e_h_p": null,
+                "seconds": 213
+              }
+            ],
+            "notes": null
+          }
+        ]
+      },
+      "reward": {
+        "first_clear_preview_gold": 7000,
+        "first_clear_preview_tokens": 4,
+        "preview_seconds": 137,
+        "best_or_reported_score": 3623,
+        "score_seconds": 231,
+        "awarded_gold": 7385,
+        "award_gold_seconds": 231
+      },
+      "player_hp": {
+        "initial": [
+          2432
+        ],
+        "final": [
+          2378
+        ]
+      },
+      "notes": "Gold shown; token screen not retained in cut. 3 tank-like +2 mech +1 boss preview."
+    },
+    {
+      "id": "R5-T4-2",
+      "source": "r5_all",
+      "round": 5,
+      "tier": 4,
+      "team": 2,
+      "theme_visual": "ice field",
+      "map_observation_seconds": [
+        237,
+        238
+      ],
+      "grid": {
+        "rows": 6,
+        "columns": 5,
+        "start": 28,
+        "ordinary_block_visual_cells": [
+          7,
+          8,
+          9,
+          10,
+          12,
+          17,
+          18,
+          19
+        ],
+        "gate_wall_inferred_cells": [
+          26,
+          27,
+          29,
+          30
+        ],
+        "groups": [
+          {
+            "visual_family": "orange tank-like",
+            "cells": [
+              14,
+              23
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 366,
+                "energy": 150,
+                "heat": 180,
+                "resistance_e_h_p": [
+                  5,
+                  7,
+                  5
+                ],
+                "seconds": 239
+              }
+            ],
+            "notes": "observed repeated sample; not proof every member identical"
+          },
+          {
+            "visual_family": "orange ordinary",
+            "cells": [
+              13,
+              21
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 583,
+                "energy": 120,
+                "heat": 210,
+                "resistance_e_h_p": [
+                  7,
+                  22,
+                  7
+                ],
+                "seconds": 281
+              }
+            ],
+            "notes": "two groups. Other observed native cap reduced after attacks."
+          },
+          {
+            "visual_family": "boss pair",
+            "cells": [
+              5
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 988,
+                "energy": 210,
+                "heat": 160,
+                "resistance_e_h_p": [
+                  5,
+                  7,
+                  7
+                ],
+                "seconds": 351
+              },
+              {
+                "hp": 923,
+                "energy": 180,
+                "heat": 170,
+                "resistance_e_h_p": [
+                  7,
+                  7,
+                  5
+                ],
+                "seconds": 367
+              }
+            ],
+            "notes": null
+          }
+        ]
+      },
+      "reward": {
+        "first_clear_preview_gold": 9000,
+        "first_clear_preview_tokens": 4,
+        "preview_seconds": 235,
+        "best_or_reported_score": 5200,
+        "score_seconds": 383.4,
+        "awarded_gold": 9495,
+        "award_gold_seconds": 383.4
+      },
+      "player_hp": {
+        "initial_active": 1849,
+        "final_active": 1849
+      },
+      "notes": "No net HP loss for active mech (reserve HP not inspected). Subsequent leaderboard cumulative 12937 may include improved earlier tier; do not subtract to infer actual tier score."
+    },
+    {
+      "id": "R5-T5-2",
+      "source": "r5_all",
+      "round": 5,
+      "tier": 5,
+      "team": 2,
+      "theme_visual": "lava industrial",
+      "map_observation_seconds": [
+        388
+      ],
+      "grid": {
+        "rows": 6,
+        "columns": 7,
+        "start": 39,
+        "ordinary_block_visual_cells": [
+          9,
+          10,
+          11,
+          13,
+          16,
+          20,
+          23,
+          24,
+          25,
+          26,
+          27
+        ],
+        "gate_wall_inferred_cells": [
+          36,
+          37,
+          38,
+          40,
+          41,
+          42
+        ],
+        "groups": [
+          {
+            "visual_family": "red tank-like",
+            "cells": [
+              12,
+              32
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 740,
+                "energy": 304,
+                "heat": 356,
+                "resistance_e_h_p": [
+                  5,
+                  7,
+                  5
+                ],
+                "seconds": 390
+              }
+            ],
+            "notes": "observed repeated sample"
+          },
+          {
+            "visual_family": "red ordinary",
+            "cells": [
+              1,
+              7
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 1270,
+                "energy": 242,
+                "heat": 408,
+                "resistance_e_h_p": [
+                  7,
+                  26,
+                  7
+                ],
+                "seconds": 455
+              }
+            ],
+            "notes": "observed repeated sample"
+          },
+          {
+            "visual_family": "boss pair",
+            "cells": [
+              17
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 1432,
+                "energy": 322,
+                "heat": 498,
+                "resistance_e_h_p": [
+                  7,
+                  5,
+                  7
+                ],
+                "seconds": 536
+              },
+              {
+                "hp": 2300,
+                "energy": 422,
+                "heat": 506,
+                "resistance_e_h_p": [
+                  7,
+                  5,
+                  7
+                ],
+                "seconds": 564
+              }
+            ],
+            "notes": null
+          }
+        ]
+      },
+      "reward": {
+        "first_clear_preview_gold": 10000,
+        "first_clear_preview_tokens": 6,
+        "preview_seconds": 386,
+        "best_or_reported_score": 6000,
+        "score_seconds": 586.3,
+        "awarded_gold": 10550,
+        "award_gold_seconds": 586.3
+      },
+      "player_hp": {
+        "initial_active": 1849,
+        "final_active": 1117,
+        "reserve_seen_full": 3377
+      },
+      "notes": "6 tokens separately shown t586.9. Heat/energy differs from Round1. No cap proved by score alone."
+    },
+    {
+      "id": "R5-T6-3",
+      "source": "r5_all",
+      "round": 5,
+      "tier": 6,
+      "team": 3,
+      "theme_visual": "purple ruined wasteland",
+      "map_observation_seconds": [
+        616,
+        617
+      ],
+      "grid": {
+        "rows": 7,
+        "columns": 9,
+        "start": 59,
+        "ordinary_block_visual_cells": [
+          3,
+          7,
+          12,
+          16,
+          21,
+          25,
+          30,
+          31,
+          33,
+          34
+        ],
+        "gate_wall_inferred_cells": [
+          55,
+          56,
+          57,
+          58,
+          60,
+          61,
+          62,
+          63
+        ],
+        "groups": [
+          {
+            "visual_family": "red wheeled small",
+            "cells": [
+              48,
+              49,
+              51,
+              52
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 664,
+                "energy": 262,
+                "heat": 310,
+                "resistance_e_h_p": [
+                  10,
+                  14,
+                  10
+                ],
+                "seconds": 851
+              }
+            ],
+            "notes": "4 groups; observed repeated HUD samples, not all 12 individual units"
+          },
+          {
+            "visual_family": "red tracked",
+            "cells": [
+              22,
+              23,
+              24
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 994,
+                "energy": 394,
+                "heat": 464,
+                "resistance_e_h_p": [
+                  10,
+                  14,
+                  10
+                ],
+                "seconds": 899
+              }
+            ],
+            "notes": "3 groups; observed repeated HUD samples, not all 9 individual units"
+          },
+          {
+            "visual_family": "red ordinary trio",
+            "cells": [
+              32
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 2176,
+                "energy": 314,
+                "heat": 568,
+                "resistance_e_h_p": [
+                  14,
+                  42,
+                  14
+                ],
+                "seconds": 619
+              },
+              {
+                "hp": 2340,
+                "energy": 314,
+                "heat": 542,
+                "resistance_e_h_p": [
+                  14,
+                  42,
+                  14
+                ],
+                "seconds": 650
+              },
+              {
+                "hp": 2218,
+                "energy": 314,
+                "heat": 542,
+                "resistance_e_h_p": [
+                  14,
+                  42,
+                  14
+                ],
+                "seconds": 676
+              }
+            ],
+            "notes": "second unit capacity read before further debuff; first two sampled after entry"
+          },
+          {
+            "visual_family": "boss trio",
+            "cells": [
+              5
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 1624,
+                "energy": 548,
+                "heat": 574,
+                "resistance_e_h_p": [
+                  34,
+                  34,
+                  30
+                ],
+                "seconds": 1029
+              },
+              {
+                "hp": 1434,
+                "energy": 700,
+                "heat": 522,
+                "resistance_e_h_p": null,
+                "seconds": 1044
+              },
+              {
+                "hp": 2218,
+                "energy": 418,
+                "heat": 542,
+                "resistance_e_h_p": [
+                  34,
+                  30,
+                  34
+                ],
+                "seconds": 1051
+              }
+            ],
+            "notes": null
+          }
+        ]
+      },
+      "reward": {
+        "first_clear_preview_gold": null,
+        "first_clear_preview_tokens": null,
+        "preview_seconds": null,
+        "best_or_reported_score": 6709,
+        "score_seconds": 1090,
+        "awarded_gold": null,
+        "award_gold_seconds": null
+      },
+      "player_hp": {
+        "initial": [
+          2010,
+          2072,
+          3369
+        ],
+        "last_seen": [
+          1786,
+          857,
+          2379
+        ]
+      },
+      "notes": "Nine map groups; last screen only BEST SCORE 6709, no payout shown. 3v3 title confirmed by tabs and fights. Variant not same geometry as R1/R7. Base 12000/8 corroborated other sources, not separately visible for this run."
+    },
+    {
+      "id": "R7-T6-3",
+      "source": "r7_t6",
+      "round": 7,
+      "tier": 6,
+      "team": 3,
+      "theme_visual": "purple ruined wasteland",
+      "map_observation_seconds": [
+        0,
+        68,
+        70
+      ],
+      "grid": {
+        "rows": 6,
+        "columns": 5,
+        "start": 28,
+        "ordinary_block_visual_cells": [
+          1,
+          5,
+          6,
+          8,
+          10,
+          11,
+          13,
+          15,
+          18
+        ],
+        "gate_wall_inferred_cells": [
+          26,
+          27,
+          29,
+          30
+        ],
+        "groups": [
+          {
+            "visual_family": "Tank",
+            "cells": [
+              23
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 1192,
+                "energy": 394,
+                "heat": 394,
+                "resistance_e_h_p": [
+                  10,
+                  10,
+                  14
+                ],
+                "seconds": 72
+              },
+              {
+                "hp": 1192,
+                "energy": 394,
+                "heat": 394,
+                "resistance_e_h_p": [
+                  10,
+                  10,
+                  14
+                ],
+                "seconds": 120
+              },
+              {
+                "hp": 1192,
+                "energy": 394,
+                "heat": 394,
+                "resistance_e_h_p": [
+                  10,
+                  10,
+                  14
+                ],
+                "seconds": 149
+              }
+            ],
+            "notes": null
+          },
+          {
+            "visual_family": "Model1337",
+            "cells": [
+              12
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 2440,
+                "energy": 444,
+                "heat": 444,
+                "resistance_e_h_p": [
+                  14,
+                  14,
+                  42
+                ],
+                "seconds": 176
+              },
+              {
+                "hp": 2440,
+                "energy": 470,
+                "heat": 418,
+                "resistance_e_h_p": [
+                  14,
+                  14,
+                  42
+                ],
+                "seconds": 237
+              },
+              {
+                "hp": 2332,
+                "energy": 444,
+                "heat": 470,
+                "resistance_e_h_p": [
+                  14,
+                  14,
+                  42
+                ],
+                "seconds": 300
+              }
+            ],
+            "notes": null
+          },
+          {
+            "visual_family": "Hammer RX",
+            "cells": [
+              14
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 2440,
+                "energy": 444,
+                "heat": 444,
+                "resistance_e_h_p": [
+                  14,
+                  14,
+                  42
+                ],
+                "seconds": 346
+              },
+              {
+                "hp": 2440,
+                "energy": 470,
+                "heat": 418,
+                "resistance_e_h_p": [
+                  14,
+                  14,
+                  42
+                ],
+                "seconds": 404
+              },
+              {
+                "hp": 2332,
+                "energy": 444,
+                "heat": 470,
+                "resistance_e_h_p": [
+                  14,
+                  14,
+                  42
+                ],
+                "seconds": 485
+              }
+            ],
+            "notes": null
+          },
+          {
+            "visual_family": "BASE DEFENDER MARK 6",
+            "cells": [
+              3
+            ],
+            "observed_unit_hud": [
+              {
+                "hp": 2218,
+                "energy": 418,
+                "heat": 542,
+                "resistance_e_h_p": [
+                  34,
+                  30,
+                  34
+                ],
+                "seconds": 530
+              },
+              {
+                "hp": 1822,
+                "energy": 1046,
+                "heat": 470,
+                "resistance_e_h_p": [
+                  10,
+                  14,
+                  14
+                ],
+                "seconds": 590
+              },
+              {
+                "hp": 3046,
+                "energy": 514,
+                "heat": 668,
+                "resistance_e_h_p": [
+                  22,
+                  16,
+                  62
+                ],
+                "seconds": 658
+              }
+            ],
+            "notes": null
+          }
+        ]
+      },
+      "reward": {
+        "first_clear_preview_gold": 12000,
+        "first_clear_preview_tokens": 8,
+        "preview_seconds": 65,
+        "best_or_reported_score": 6754,
+        "score_seconds": 690,
+        "awarded_gold": 12660,
+        "award_gold_seconds": 690
+      },
+      "player_hp": {
+        "initial": [
+          1951,
+          1969,
+          2959
+        ],
+        "last_seen": [
+          80,
+          1969,
+          2957
+        ]
+      },
+      "notes": "Actual gold +12660 and tokens +8 verified wallet delta. 12 individual units; self-cost −144 observed t349. Same map geometry as R1 solo, different roster."
+    }
+  ],
+  "reward_summary": {
+    "first_clear_gold": [
+      3000,
+      5000,
+      7000,
+      9000,
+      10000,
+      12000
+    ],
+    "first_clear_tokens": [
+      2,
+      2,
+      4,
+      4,
+      6,
+      8
+    ],
+    "base_gold_total": 46000,
+    "first_clear_token_total": 26,
+    "observed_gold_ratio": 1.055,
+    "not_exact_formula": "Nine observed payout/preview pairs match +5.5 percent (tiers 2–6, multiple recordings). Cause/bonus source unverified; do not hardcode globally. Score and weekly rank rewards are separate."
+  },
+  "limitations": [
+    "Repeated visual geometry does not mean identical native roster, difficulty, equipment IDs or map token keys.",
+    "Scores displayed as BEST SCORE may include prior attempts; one video explicitly shows lower current score on replay.",
+    "No official score cap for Tier 5 or 6. 1300,2600,3900,5200 are observed perfect-like results, not independently established caps. Do not equate score to remaining HP.",
+    "No exact server payout formula, no weekly full reward table, no current 2026 rotation confirmation. No APK, no live changes."
+  ]
+}
