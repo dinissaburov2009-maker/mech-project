@@ -21,11 +21,13 @@ public class LocalRaidScoreEstimator {
     // policy cap and coefficients are explicitly LOCAL, must not be silently
     // inferred from a missing server table. Higher enemy-action or event
     // penalty remains a hypothesis to calibrate against actual recordings.
+    public static function validPolicy(policy:Object):Boolean {
+        return policy&&policy.provenance==="local-estimate"&&integral(policy.cap,1,1000000)&&
+            weight(policy.ownWeight)&&weight(policy.enemyWeight)&&weight(policy.unknownWeight)&&
+            policy.enemyWeight>=policy.ownWeight&&integral(policy.enemyPositiveEntryPenalty,0,policy.cap);
+    }
     public static function estimate(plan:Object,terminal:Object,policy:Object):Object {
-        if(!policy||policy.provenance!=="local-estimate"||!integral(policy.cap,1,1000000)||
-            !weight(policy.ownWeight)||!weight(policy.enemyWeight)||!weight(policy.unknownWeight)||
-            policy.enemyWeight<policy.ownWeight||!integral(policy.enemyPositiveEntryPenalty,0,policy.cap))
-            return unavailable("Explicit local policy required");
+        if(!validPolicy(policy))return unavailable("Explicit local policy required");
         if(!plan||!(plan.required is Array)||plan.required.length===0||!(plan.team>=1&&plan.team<=3)||!terminal||
             terminal.outcome!=="win"||terminal.mapKey!==plan.key||!integral(terminal.id,1,MAX))
             return unavailable("Full-map victory required");
