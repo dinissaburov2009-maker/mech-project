@@ -106,6 +106,7 @@ def review(parts,damage):
         elif typ in ("sideWeapon","topWeapon","drone"):
             assert r["damageType"]==damage
             weapons.append(r)
+    if not legal_equipment(parts,db):return None
     if not {("torso",0),("leg",0),("sideWeapon",1)}<=seen or not weapons or weight>1000 or base["HPBase"]<=0:return None
     if any(w["costEnergy"]>base["energyBase"] or w["costHeat"]>base["heatBase"] for w in weapons):return None
     # Native turns allow two attacks. The selected storage/regeneration/cooling
@@ -135,10 +136,80 @@ def profiles():
         assert built and built[0][0]<=2 and built[-1][0]>=120,(name,built[0],built[-1])
         result.append(built)
     return result
+
+def role_code(typ,idx):
+    return {"torso":1,"leg":2,"sideWeapon":10,"topWeapon":20,"drone":30,"module":40,"teleport":60,"charge":61,"harpoon":62}[typ]+idx
+
+def resistance_mask(row):
+    return tuple(i for i in (1,2,3) if row["resist"+str(i)]>0)
+
+def jump_weapon(row):
+    return row["pushSelf"]!=0 and "shotgun" not in row["animation"]
+
+def legal_equipment(parts,db):
+    resist=set();jump=True;fire=False
+    for ident,typ,idx in parts:
+        row=db[ident]
+        if typ=="module":
+            mask=set(resistance_mask(row))
+            if resist&mask:return False
+            resist.update(mask)
+        if typ=="leg":jump=row["stepsPerJump"]>0
+        if jump_weapon(row):fire=True
+    return jump or not fire
+
+def alternative_score(base,other):
+    typ=base["type"]
+    if other["type"]!=typ or other["itemID"]==base["itemID"]:return None
+    if other["weight"]>base["weight"]+({"torso":45,"leg":30,"module":12}.get(typ,22)):return None
+    def d(k,floor=1):return abs(base[k]-other[k])/max(abs(base[k]),abs(other[k]),floor)
+    weight=d("weight",20)
+    if typ in ("sideWeapon","topWeapon","drone"):
+        if other["damageType"]!=base["damageType"] or jump_weapon(other)!=jump_weapon(base):return None
+        if abs(other["rangeBase"]-base["rangeBase"])>2 or abs((other["rangeBase"]+other["rangeAddon"])-(base["rangeBase"]+base["rangeAddon"]))>3:return None
+        if other["damageBase"]+other["damageAddon"]<.65*(base["damageBase"]+base["damageAddon"]):return None
+        if other["costHeat"]>base["costHeat"]+45 or other["costEnergy"]>base["costEnergy"]+45:return None
+        if other["uses"]>0 and (base["uses"]==0 or other["uses"]<max(1,base["uses"]//2)):return None
+        return 2*weight+2*d("rangeBase",2)+1.4*d("rangeAddon",2)+d("damageBase",50)+d("damageAddon",50)+d("costEnergy",25)+d("costHeat",25)+d("damageHeat",25)+d("damageEnergy",25)+.6*d("push",1)
+    if typ in ("torso","leg"):
+        if other["damageType"]!=base["damageType"] or other["HPBase"]<.72*base["HPBase"]:return None
+        if typ=="leg" and (other["stepsPerJump"]>0)!=(base["stepsPerJump"]>0):return None
+        return 2*weight+2*d("HPBase",100)+d("energyBase",25)+d("energyAddon",20)+d("heatBase",25)+d("heatAddon",20)+d("stepsPerWalk",1)+d("stepsPerJump",1)
+    if typ=="module":
+        if other["subType"]!=base["subType"] or resistance_mask(other)!=resistance_mask(base):return None
+        if base["HPBase"] and other["HPBase"]<.70*base["HPBase"]:return None
+        # Avoid swapping a battery into a heat-only engine or vice versa.
+        for k in ("energyBase","heatBase","energyAddon","heatAddon"):
+            if base[k]>0 and other[k]<.45*base[k]:return None
+        return weight+2*d("HPBase",40)+d("energyBase",20)+d("energyAddon",15)+d("heatBase",20)+d("heatAddon",15)
+    return None
+
+@lru_cache(maxsize=1)
+def variants():
+    db,_=records();ends=[r for r in db.values() if r["specialStatus"]==10 and r["upgradeToItemID"]==-1]
+    result=[]
+    for _,damage,recipe in ARCHETYPES:
+        roster=[]
+        for role,threshold,*primary in recipe:
+            typ,idx=slot(role);base=db[primary[0]]
+            candidates=[]
+            for other in ends:
+                n=alternative_score(base,other)
+                if n is not None:candidates.append((n,other["itemID"]))
+            candidates.sort()
+            ids=[i for _,i in candidates[:6]]
+            # Exact chains, not custom stats or mixed rarity IDs.
+            if ids:roster.append([role_code(typ,idx),[chain(i) for i in ids]])
+        result.append(roster)
+    return result
+
 def generate():
     data=profiles()
     print("Arena bot archetypes:",[(a[0],len(p),p[0][0],p[-1][0],p[-1][2]) for a,p in zip(ARCHETYPES,data)])
     # Keep individual constants small and runtime decoding per archetype.
     literals=",\n".join(json.dumps(json.dumps(p,separators=(",",":"))) for p in data)
-    return 'package { public class LocalArenaBotData { private static const ROWS:Array=['+literals+']; public static function getProfiles(id:int):Array{return JSON.parse(ROWS[id]) as Array;} } }'
+    alternatives=variants()
+    packed=",\n".join(json.dumps(json.dumps(p,separators=(",",":"))) for p in alternatives)
+    assert all(len(json.dumps(p,separators=(",",":")))<60000 for p in alternatives)
+    return 'package { public class LocalArenaBotData { private static const ROWS:Array=['+literals+']; private static const VARIANTS:Array=['+packed+']; public static function getProfiles(id:int):Array{return JSON.parse(ROWS[id]) as Array;} public static function getVariants(id:int):Array{return JSON.parse(VARIANTS[id]) as Array;} } }'
 if __name__=="__main__":generate()

@@ -13,7 +13,7 @@ public class LocalArenaBots {
     private static const VALUABLE:Array=[9,510,511]; // 100 T
     private static const ELITE:Array=[520,521,522,530,531]; // 200–300 T
     private static var patternValidated:Object={};
-    private static var profileCache:Object={};
+    private static var profileCache:Object={},variantCache:Object={};
     public static var status:String="arena bot idle";
     private static function identity(sequence:uint):int{return int(sequence%NAMES.length);}
     public static function botName(sequence:uint):String{return "BOT: "+NAMES[identity(sequence)];}
@@ -112,7 +112,7 @@ public class LocalArenaBots {
     // No custom/legacy item can enter a ranked bot's authored inventory.
     private static function validate(dm:Object,parts:Array,budget:Number,cap:int):Boolean {
         if(!parts||parts.length<3||parts.length>24)return false;
-        var seen:Object={},weight:Number=0,score:Number=0,hp:Number=0,energy:Number=0,regen:Number=0,heat:Number=0,cooling:Number=0,weapon:Boolean=false,attacks:Array=[];
+        var seen:Object={},weight:Number=0,score:Number=0,hp:Number=0,energy:Number=0,regen:Number=0,heat:Number=0,cooling:Number=0,weapon:Boolean=false,attacks:Array=[],resistMask:int=0,noJump:Boolean=false,fireJump:Boolean=false;
         for each(var p:Array in parts){
             if(!p||p.length<3)return false;
             var id:Number=Number(p[0]),type:String=String(p[1]),idx:Number=Number(p[2]),key:String=type+":"+idx;
@@ -122,6 +122,14 @@ public class LocalArenaBots {
             if(type=="sideWeapon"||type=="topWeapon"||type=="module"){
                 if(!(idx>=1)||idx!=Math.floor(idx)||idx>dm.maxEquipment[type])return false;
             }else if(idx!=0||["torso","leg","drone","teleport","charge","harpoon"].indexOf(type)<0)return false;
+            // Original Workshop blocks overlapping resistance MODULES and
+            // recoil/fire-jump weapons on non-jumping legs.
+            if(type=="module"){
+                var mask:int=(r.resist1>0?1:0)|(r.resist2>0?2:0)|(r.resist3>0?4:0);
+                if((resistMask&mask)!=0)return false;resistMask|=mask;
+            }
+            if(type=="leg"&&r.stepsPerJump==0)noJump=true;
+            if(r.pushSelf!=0&&String(r.animation).indexOf("shotgun")<0)fireJump=true;
             seen[key]=true;weight+=r.weight;score+=r.powerRating*r.weight*(type=="drone"?2:1);
             if(type=="torso"||type=="leg"||type=="module"){
                 hp+=r.HPBase;energy+=r.energyBase;regen+=r.energyAddon;heat+=r.heatBase;cooling+=r.heatAddon;
@@ -130,11 +138,65 @@ public class LocalArenaBots {
                 attacks.push(r);
             }
         }
+        if(noJump&&fireJump)return false;
         if(!seen["torso:0"]||!seen["leg:0"]||!weapon||!(hp>0)||weight>Math.min(1000,dm.weightMax)||Math.ceil(score/1000)>budget)return false;
         for each(r in attacks){
             if(r.costEnergy>energy||r.costHeat>heat||2*r.costEnergy>energy+regen||2*r.costHeat>heat+cooling)return false;
         }
         return true;
+    }
+    private static function roleCode(type:String,idx:int):int {
+        var roles:Object={torso:1,leg:2,sideWeapon:10,topWeapon:20,drone:30,module:40,teleport:60,charge:61,harpoon:62};
+        return int(roles[type])+idx;
+    }
+    private static function variants(which:int):Object {
+        if(!variantCache[which]){
+            var map:Object={},rows:Array=LocalArenaBotData.getVariants(which);
+            for each(var row:Array in rows)map[row[0]]=row[1];
+            variantCache[which]=map;
+        }
+        return variantCache[which];
+    }
+    private static function buildBudget(rank:int,actualCap:int,sequence:uint,slot:int):int {
+        var limit:Array=caps(rank),strength:Number=0.35+0.10*((sequence+slot-1)%7);
+        var wanted:int=rank<=5?int(limit[0])-int((sequence+slot-1)%3):
+            int(Math.round(Number(limit[2])+(Number(limit[0])-Number(limit[2]))*strength));
+        return Math.min(actualCap,wanted);
+    }
+    private static function retainedBuildRank(dm:Object,rank:int,seed:uint,progress:int,level:uint):int {
+        // Keep earned loadout preferences across a small adjacent demotion,
+        // never across the 5-rank strength bands. Current hard cap is applied
+        // separately, so a lower-rank rival cannot retain unfair excess PR.
+        var earned:int=effectivePaintRank(dm,rank,seed,progress,level);
+        var bandStart:int=1+int((rank-1)/5)*5;
+        return Math.max(bandStart,rank-1,earned);
+    }
+    private static function vary(dm:Object,base:Array,which:int,seed:uint,slot:int,budget:int,cap:int):Array {
+        var result:Array=base.concat(),alternatives:Object=variants(which);
+        for(var i:int=0;i<base.length;i++){
+            var p:Array=base[i],code:int=roleCode(String(p[1]),int(p[2]));
+            var list:Array=alternatives[code] as Array;
+            // Keep a recognizable archetype. Identity-specific choices use
+            // role code rather than array index, so adding a new slot as gear
+            // progresses does not reroll another owned-looking item.
+            if(!list||!list.length||cosmeticRoll(seed,slot,100+code+which*71)%100>=68)continue;
+            var old:Object=dm.itemsDB[p[0]],power:int=int(old.powerRating);
+            var first:int=cosmeticRoll(seed,slot,200+code+which*71)%list.length;
+            for(var attempt:int=0;attempt<Math.min(3,list.length);attempt++){
+                var chain:Array=list[(first+attempt)%list.length];
+                var candidate:Object=null;
+                for(var j:int=chain.length-1;j>=0;j--){
+                    var q:Object=dm.itemsDB[chain[j]];
+                    if(q&&q.powerRating<=power){candidate=q;break;}
+                }
+                if(!candidate||candidate.chainID==old.chainID||candidate.type!=old.type||candidate.powerRating<power-6)continue;
+                if((p[1]=="sideWeapon"||p[1]=="topWeapon"||p[1]=="drone")&&candidate.damageType!=old.damageType)continue;
+                result[i]=[candidate.itemID,p[1],p[2]];
+                if(validate(dm,result,budget,cap))break;
+                result[i]=p;
+            }
+        }
+        return result;
     }
     public static function choose(dm:Object,slot:int,sequence:uint,progress:int,level:uint=0):Array {
         if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||slot<1||slot>3)return null;
@@ -142,9 +204,8 @@ public class LocalArenaBots {
         // The build belongs to this stable identity and its saved rank, not
         // to the guest's current equipment. High ranks use strong profiles;
         // lower ranks retain six distinct deterministic strength bands.
-        var strength:Number=0.35+0.10*((sequence+slot-1)%7);
-        var budget:int=rank<=5?int(limit[0])-int((sequence+slot-1)%3):
-            int(Math.round(Number(limit[2])+(Number(limit[0])-Number(limit[2]))*strength));
+        var retained:int=retainedBuildRank(dm,rank,sequence,progress,level);
+        var budget:int=buildBudget(retained,int(limit[0]),sequence,slot);
         var paintRank:int=effectivePaintRank(dm,rank,sequence,progress,level);
         var color:int=paint(dm,sequence,slot,paintRank,level),which:int=archetype(sequence,slot);
         // Prefer stable identity's theme, with other exact archetype profiles
@@ -156,7 +217,8 @@ public class LocalArenaBots {
                 var row:Array=rows[i];
                 if(row[0]<=budget&&row[1]<=limit[1]&&row[2]<=dm.weightMax&&validate(dm,row[3],budget,limit[1])){
                     status="rival seed "+sequence+" archetype "+((which+offset)%6)+" PR "+row[0]+" paint "+color;
-                    return colored(dm,row[3],color,sequence,slot);
+                    var variant:Array=vary(dm,row[3],(which+offset)%6,sequence,slot,budget,int(limit[1]));
+                    return colored(dm,variant,color,sequence,slot);
                 }
             }
         }
