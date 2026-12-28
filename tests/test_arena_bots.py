@@ -40,7 +40,7 @@ def caps(rank):
 paint=list(map(int,re.search(r'PAINT:Array=\[([^]]+)\]',s).group(1).split(',')))
 native_colors={int(i) for i in re.findall(r'colorsDB\[(\d+)\] =',Path('extracted/bmmClientCC/scripts/net/battleMechsMulti/managers/BMDataManager.as').read_text())}
 assert len(set(paint))==len(paint) and all(1<=x<=21 and x in native_colors for x in paint)
-assert 'dm.colorsDB.hasOwnProperty(want)' in s and 'visible?color:0' in s
+assert 'dm.colorsDB.hasOwnProperty(want)' in s and 'visible?(painted?color:defaultColor):0' in s and 'dm.getItemIDPowerColorID(int(p[0]))' in s
 assert 'score+=r.powerRating*r.weight*(type=="drone"?2:1)' in s
 assert 'weight>Math.min(1000,dm.weightMax)' in s and '!OfflineCatalog.imported(id)' in s and 'r.isDeprecated' in s
 assert 'parts=choose(dm,1);' in match and 'else {var valid:Object=LocalArenaGhost.validate' in match

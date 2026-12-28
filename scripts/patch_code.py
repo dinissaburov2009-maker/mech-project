@@ -117,7 +117,7 @@ def parse(abc):
         # Native raid base classes and their timeline linkage subclasses have
         # identical short names. Preserve the native method traits when the
         # linkage class is later encountered with no methods.
-        if class_name in ("BMScreenRaidMenu", "BMScreenRaidBattle"):
+        if class_name in ("BMScreenRaidMenu", "BMScreenRaidBattle", "BMScreenRaidClaimReward"):
             classes.setdefault(class_name, {}).update(methods)
         else:
             classes[class_name] = methods

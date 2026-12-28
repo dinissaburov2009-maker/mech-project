@@ -19,7 +19,121 @@ public class LocalArenaPopulation {
         if(s&&s.rivals&&s.rivals.rows)for each(var row:Object in s.rivals.rows)if(valid(row)){count++;if(ready(int(row.seed),dm.getLadderRankByProgress(row.progress),now))available++;}
         return {count:count,ready:available};
     }
-    public static function sync(s:Object,dm:Object,now:Number,first:int,counts:Array,keyFor:Function,rowFor:Function,valid:Function):Boolean {
+    // Compact deterministic LOCAL league simulation. These are aggregate
+    // simulated rank results, not native battles, online users or replays.
+    // One representative pair per rival/day at most. Preserve bot star mass,
+    // use one-star local background outcomes (no streak bonus), and never
+    // alter guest history, economy, inventory or the real-match ledger.
+    private static function cloneRow(row:Object):Object {
+        var copy:Object={};for(var key:String in row)copy[key]=row[key];return copy;
+    }
+    private static function balancedPair(rows:Object,winKey:String,loseKey:String,dm:Object,format:int,valid:Function,progressFor:Function,levelFor:Function,stayInRank:Boolean):Boolean {
+        if(winKey==loseKey)return false;
+        var a:Object=rows[winKey],b:Object=rows[loseKey];
+        if(!valid(a)||!valid(b)||a.seed==b.seed)return false;
+        var ar:int=dm.getLadderRankByProgress(a.progress),br:int=dm.getLadderRankByProgress(b.progress);
+        if(ar<1||ar>25||br<1||br>25||Math.abs(ar-br)>1)return false;
+        var ap:int=progressFor(int(a.progress),1,true,format),bp:int=progressFor(int(b.progress),-1,false,format);
+        if(ap!=int(a.progress)+1||bp!=int(b.progress)-1)return false;
+        if(stayInRank&&(dm.getLadderRankByProgress(ap)!=ar||dm.getLadderRankByProgress(bp)!=br))return false;
+        // Reject corrupt counters rather than renumbering an existing identity.
+        if(!isFinite(Number(a.wins))||!isFinite(Number(b.losses))||Number(a.wins)<0||Number(b.losses)<0||Number(a.wins)>=2147483647||Number(b.losses)>=2147483647)return false;
+        a=cloneRow(a);b=cloneRow(b);
+        a.progress=ap;b.progress=bp;a.wins++;b.losses++;
+        a.streak=Math.max(0,int(a.streak))+1;b.streak=Math.min(0,int(b.streak))-1;
+        a.level=Math.max(uint(a.level),uint(levelFor(a)));
+        rows[winKey]=a;rows[loseKey]=b;
+        return true;
+    }
+    private static function dailyResults(rows:Object,dm:Object,day:int,format:int,valid:Function,progressFor:Function,levelFor:Function):int {
+        var cohorts:Array=[],rank:int,key:String,seen:Object={},made:int=0;
+        for(rank=1;rank<=25;rank++)cohorts.push([]);
+        for(key in rows){
+            var row:Object=rows[key];if(!valid(row)||seen[row.seed])continue;
+            rank=dm.getLadderRankByProgress(row.progress);if(rank<1||rank>25)continue;
+            seen[row.seed]=true;cohorts[rank-1].push(key);
+        }
+        // Beginner loss protection prevents a balanced ranked pair. A protected
+        // or cap-bound pair is skipped, rather than inventing extra stars.
+        for(rank=1;rank<=19;rank++){
+            var pool:Array=cohorts[rank-1];
+            pool.sort(function(a:String,b:String):Number {
+                var x:int=hash(int(rows[a].seed),day,21),y:int=hash(int(rows[b].seed),day,21);
+                return x!=y?x-y:int(rows[a].seed)-int(rows[b].seed);
+            });
+            for(var i:int=0;i+1<pool.length;i+=2){
+                var left:String=pool[i],right:String=pool[i+1];
+                var reverse:Boolean=hash(int(rows[left].seed),day,22)%2==0;
+                if(balancedPair(rows,reverse?right:left,reverse?left:right,dm,format,valid,progressFor,levelFor,true))made++;
+            }
+        }
+        return made;
+    }
+    // A long strong-guest streak can exhaust an entire rank because only
+    // guest matches demote actual opponents. Qualifying results redistribute
+    // existing rival stars in bounded local batches. Never invent a rank,
+    // create an identity or adjust the guest. Commit only a successful batch.
+    private static function qualify(rows:Object,dm:Object,target:int,format:int,valid:Function,progressFor:Function,levelFor:Function,budget:Object=null):Boolean {
+        if(target<1||target>19)return false;
+        if(!budget)budget={left:126};
+        var candidates:Array=[],key:String,row:Object;
+        for(key in rows){
+            row=rows[key];if(!valid(row))continue;
+            var rank:int=dm.getLadderRankByProgress(row.progress);
+            if(rank==target)return false;
+            if(rank>target&&rank<=19)candidates.push(key);
+        }
+        candidates.sort(function(a:String,b:String):Number {
+            var d:int=int(rows[b].progress)-int(rows[a].progress);return d!=0?d:int(rows[a].seed)-int(rows[b].seed);
+        });
+        if(!candidates.length)return false;
+        var win:String=candidates[0];
+        // At most eighteen adjoining bands, each <= seven stars. Stop at
+        // 126 representative results; ordinary rank1 refill is one or a few.
+        while(int(budget.left)>0){
+            row=rows[win];rank=dm.getLadderRankByProgress(row.progress);
+            if(rank==target)return true;
+            if(rank<=target||rank>19)return false;
+            var donors:Array=[];
+            for(key in rows){
+                if(key==win)continue;
+                var donor:Object=rows[key];if(!valid(donor)||donor.seed==row.seed)continue;
+                var dr:int=dm.getLadderRankByProgress(donor.progress);
+                if(dr>=1&&dr<=19&&Math.abs(dr-rank)<=1&&progressFor(int(donor.progress),-1,false,format)==int(donor.progress)-1)donors.push(key);
+            }
+            donors.sort(function(a:String,b:String):Number {
+                var ra:int=dm.getLadderRankByProgress(rows[a].progress),rb:int=dm.getLadderRankByProgress(rows[b].progress);
+                var da:int=Math.abs(ra-rank),db:int=Math.abs(rb-rank);
+                var delta:int=da-db;if(delta!=0)return delta;delta=int(rows[b].progress)-int(rows[a].progress);return delta!=0?delta:int(rows[a].seed)-int(rows[b].seed);
+            });
+            if(!donors.length){
+                // An intervening empty cohort can be rebuilt first from the
+                // next lower band. All nested pairs share one hard budget.
+                if(rank>=19||!qualify(rows,dm,rank+1,format,valid,progressFor,levelFor,budget))return false;
+                continue;
+            }
+            if(!balancedPair(rows,win,donors[0],dm,format,valid,progressFor,levelFor,false))return false;
+            budget.left--;
+        }
+        return dm.getLadderRankByProgress(rows[win].progress)==target;
+    }
+    public static function refillRank(s:Object,dm:Object,target:int,valid:Function,progressFor:Function,levelFor:Function):Boolean {
+        if(!s||!s.rivals||!s.rivals.rows||s.pending||!dm||!dm.myProfile||dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||(dm.gameType!=1&&dm.gameType!=2)||!dm.guestSharedObject||dm.guestSharedObject.data.mechLocalArena!==s)return false;
+        var oldRows:Object=s.rivals.rows,rows:Object={};
+        for(var name:String in oldRows)rows[name]=oldRows[name];
+        if(!qualify(rows,dm,target,int(s.topFormat),valid,progressFor,levelFor))return false;
+        try{
+            s.rivals.rows=rows;
+            if(dm.guestSharedObject.flush()!="flushed")throw Error("Local rank refill storage unavailable");
+            return true;
+        }catch(e:Error){
+            s.rivals.rows=oldRows;
+            try{dm.guestSharedObject.flush();}catch(rollback:Error){trace("Local rank refill rollback",rollback.message);}
+            throw e;
+        }
+        return false;
+    }
+    public static function sync(s:Object,dm:Object,now:Number,first:int,counts:Array,keyFor:Function,rowFor:Function,valid:Function,progressFor:Function=null,levelFor:Function=null):Boolean {
         var today:int=dayAt(now);
         if(today<0||!s||!s.rivals||!s.rivals.rows||s.pending||!dm||!dm.myProfile||dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||(dm.gameType!=1&&dm.gameType!=2)||!dm.guestSharedObject||dm.guestSharedObject.data.mechLocalArena!==s)return false;
         var prior:*=s.hasOwnProperty("population")?s.population:undefined;
@@ -73,6 +187,11 @@ public class LocalArenaPopulation {
                 if(!valid(row))throw Error("Invalid local recruit");
                 rows[name]=row;occupied[seed]=true;size++;joined++;budget--;
             }
+        }
+        if(prior!==undefined&&progressFor!=null&&levelFor!=null){
+            var firstDay:int=Math.max(int(prior.day)+1,today-6);
+            for(var simulatedDay:int=firstDay;simulatedDay<=today;simulatedDay++)
+                dailyResults(rows,dm,simulatedDay,int(s.topFormat),valid,progressFor,levelFor);
         }
         try{
             s.rivals.rows=rows;s.population={version:1,day:today,joined:joined};

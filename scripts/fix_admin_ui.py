@@ -326,6 +326,9 @@ src = once(src, '    private static const QUESTS:String', """    private static 
     }
     private static const QUESTS:String""")
 src = src.replace('__RAID_WALLET_LAB__','true' if __import__('os').environ.get('MECH_RAID_WALLET_LAB')=='1' else 'false')
+src = once(src, '    private static const RAID_WALLET_LAB:Boolean=', '    private static const RAID_CLAIM_LAB:Boolean=__RAID_CLAIM_LAB__;\n    private static const RAID_WALLET_LAB:Boolean=')
+src = src.replace('__RAID_CLAIM_LAB__','true' if __import__('os').environ.get('MECH_RAID_WALLET_LAB')=='1' and __import__('os').environ.get('MECH_RAID_CLAIM_LAB')=='1' else 'false')
+
 
 
 ui = Path('scripts/AdminUI.as').read_text(encoding='utf-8')
@@ -369,10 +372,11 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     from raid468_reference import generate as generate_raid468
     Path(work + "/admin/OfflineRaid468.as").write_text(generate_raid468(),encoding="utf-8")
     Path(work + "/admin/LocalRaidPanel.as").write_text(Path("scripts/LocalRaidPanel.as").read_text(encoding="utf-8").replace("MAP_PILOT:Boolean=false;", "MAP_PILOT:Boolean="+("true" if os.environ.get("MECH_RAID_MAP_LAB")=="1" else "false")+";").replace("MAP_PILOT_TIER4:Boolean=false;", "MAP_PILOT_TIER4:Boolean="+("true" if os.environ.get("MECH_RAID_MAP_LAB")=="1" and os.environ.get("MECH_RAID_MAP_LAB_CAPTURE")=="467" else "false")+";").replace("VISUAL_PILOT:Boolean=false;", "VISUAL_PILOT:Boolean="+("true" if os.environ.get("MECH_RAID_VISUAL_LAB")=="1" else "false")+";"),encoding="utf-8")
-    for raidSource in ("LocalRaidMapPlan","LocalRaidNativeDraft","LocalRaidResumeDraft","LocalRaidMapSession","LocalRaidMapPilot","LocalRaidBattleReportEvidence","LocalRaidVisualCandidateDraft","OfflineRaidVisualCandidates","LocalRaidPrepaidRewards","LocalRaidDurableWallet","LocalRaidSettlementDraft","LocalRaidProgress"):
+    for raidSource in ("LocalRaidMapPlan","LocalRaidNativeDraft","LocalRaidResumeDraft","LocalRaidMapSession","LocalRaidMapPilot","LocalRaidBattleReportEvidence","LocalRaidVisualCandidateDraft","OfflineRaidVisualCandidates","LocalRaidPrepaidRewards","LocalRaidDurableWallet","LocalRaidSettlementDraft","LocalRaidProgress","LocalRaidClaimPanel"):
         Path(work + "/admin/"+raidSource+".as").write_text(Path("scripts/"+raidSource+".as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalDifficultyTouch.as").write_text(Path("scripts/LocalDifficultyTouch.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalClanPanel.as").write_text(Path("scripts/LocalClanPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalClanNativeShell.as").write_text(Path("scripts/LocalClanNativeShell.as").read_text(encoding="utf-8").replace("ENABLED:Boolean=false;","ENABLED:Boolean="+("true" if os.environ.get("MECH_CLAN_NATIVE_LAB")=="1" else "false")+";"),encoding="utf-8")
     Path(work + "/admin/LocalClanShopCatalog.as").write_text(Path("scripts/LocalClanShopCatalog.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalClanShopPreview.as").write_text(Path("scripts/LocalClanShopPreview.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalClanRewards.as").write_text(Path("scripts/LocalClanRewards.as").read_text(encoding="utf-8"),encoding="utf-8")
@@ -465,6 +469,9 @@ src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { Offlin
         if (op==119) { LocalInventoryExpansion.buy(menu); return; }
         if (op==120) { LocalInventoryExpansion.direct(menu); return; }
         if (op==121) { LocalInventoryExpansion.levelUp(menu,null); return; }
+        if (op==122) { if(RAID_CLAIM_LAB)LocalRaidClaimPanel.claim(menu); return; }
+        if (op==123) { if(RAID_CLAIM_LAB)LocalRaidClaimPanel.decorate(menu); return; }
+        if (op==127) { if(RAID_CLAIM_LAB)LocalRaidClaimPanel.openPending(menu); return; }
         if (op==125) { LocalNews.rendered(menu); return; }
         if (op==126) { LocalNews.closed(menu); return; }
         if (op==124) { var tutorialData:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance(); LocalBase.captureTutorial(tutorialData); LocalTutorialStarter.grantAtCompletion(tutorialData); return; }
@@ -490,7 +497,7 @@ src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { Offlin
         if (op==102) { LocalArenaChat.decorate(menu); return; }
         if (op==103) { LocalArenaChat.frame(menu); return; }
         if (op==104) { LocalArenaChat.unavailable(); return; }
-        if (op==31) { LocalClanPanel.open(Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().screenMainMenu); return; }
+        if (op==31) { var clanView:Object=Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().screenMainMenu; if(!LocalClanNativeShell.open(clanView))LocalClanPanel.open(clanView); return; }
         if (op==32) { LocalDifficultyTouch.install(menu,p); return; }
         if (op==33) { LocalClanPanel.createNative(menu); return; }
         if (op==34) { LocalArenaGhostPanel.open(menu); return; }
@@ -1208,6 +1215,18 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     start,end,header,code,rest=method('BMScreenTransitionsManager','raidMenuClicked')
     assert len(code)==47 and names[16362][2]=='openRaidMenuSub' and rest==b'\x00'
     replace_method(start,end,header,b'\xd0\x30'+dispatch(30,0)+b'\xd0\x4f'+game.enc(16362)+b'\x00\x47',rest)
+    # Offline weekly claim is only an opt-in LAB path for a durable pending
+    # local record. Retain the native initTabs then no stock remote claim.
+    start,end,header,code,rest=method('BMScreenRaidMenu','onAddedToStage')
+    prefix=bytes.fromhex('d0305df01260466688a501d066dd7e4ff01202d04fe07e00')
+    assert len(code)==52 and code.startswith(prefix) and rest==b'\x00'
+    replace_method(start,end,header,prefix+dispatch(127,0)+b'\x47',rest)
+    start,end,header,code,rest=method('BMScreenRaidClaimReward','initialize')
+    assert len(code)==58 and code.startswith(b'\xd0\x30') and code.endswith(b'\x47') and rest==b'\x00'
+    replace_method(start,end,header,code[:-1]+dispatch(123,0)+b'\x47',rest)
+    start,end,header,code,rest=method('BMScreenRaidClaimReward','onClaimClicked')
+    assert len(code)==52 and code.startswith(b'\xd0\x30') and rest==b'\x00'
+    replace_method(start,end,header,b'\xd0\x30'+dispatch(122,0)+b'\x47',rest)
     # Native menu initializes tabs and handlers; omit only the day/server gating.
     start,end,header,code,rest=method('BMScreenRaidMenu','initTabs')
     anchor=bytes.fromhex('60852b66ff3566cc4d24010f0d0000d060ca95014fe77e0110090000d060cb95014fe77e0147')

@@ -13,13 +13,32 @@ public class LocalRaidPrepaidRewards {
     // Receipt is the durable LocalRaidSettlementDraft.claim result. Its
     // identity-bound display object is separate from the numeric receipt.
     public static function arm(reward:Object,receipt:Object):void {
+        need(receipt&&receipt.receipt&&receipt.receipt.key is String&&
+            receipt.receipt.key.indexOf("raid-final-v1:")===0&&receipt.receipt.key.length>14,"Invalid weekly Raid display receipt");
+        armExact(reward,receipt);
+    }
+    // A separate first-clear route accepts only the native weekly terminal
+    // transaction receipt, not a local practice or an arbitrary prize preview.
+    public static function armFirst(reward:Object,receipt:Object):void {
+        need(receipt&&receipt.receipt&&receipt.result,"Invalid first-clear Raid receipt");
+        var r:Object=receipt.receipt,result:Object=receipt.result;
+        need(r.kind==="local-first-clear"&&r.policy==="raid-local-merit-v1"&&
+            amount(r.week)&&amount(r.tier)&&r.tier<=5&&amount(r.id)&&r.id>0&&
+            r.key==="raid-first-v1:"+r.week+":"+r.tier+":"+r.id&&
+            r.gold===[3000,5000,7000,9000,10000,12000][r.tier]&&r.tokens===[2,2,4,4,6,8][r.tier]&&
+            result.id===r.id&&result.week===r.week&&result.tier===r.tier&&
+            result.scored===true&&result.outcome==="win"&&result.ledger&&result.ledger.firstClear===true,
+            "Invalid first-clear Raid receipt");
+        armExact(reward,receipt);
+    }
+    private static function armExact(reward:Object,receipt:Object):void {
         need(pending===null,"Another Raid display is armed");
         need(reward&&receipt&&receipt.displayOnly===true&&receipt.network===false&&receipt.reward&&receipt.receipt&&
             amount(receipt.reward.gold)&&amount(receipt.reward.tokens)&&receipt.reward.gold+receipt.reward.tokens>0&&
             reward.gold===receipt.reward.gold&&reward.tokens===receipt.reward.tokens&&
-            receipt.receipt.gold===reward.gold&&receipt.receipt.tokens===reward.tokens&&receipt.receipt.key is String&&
-            receipt.receipt.key.length>0&&receipt.receipt.key.indexOf("raid-final-v1:")===0,"Invalid prepaid Raid display receipt");
-        need(!reward.xp&&!reward.clanCoins&&!reward.battleCredits&&(!reward.items||reward.items.length===0)&&
+            receipt.receipt.gold===reward.gold&&receipt.receipt.tokens===reward.tokens,"Invalid prepaid Raid display receipt");
+        need(!reward.xp&&!reward.clanCoins&&!reward.battleCredits&&!reward.arenaCoins&&!reward.clanBossTickets&&
+            !reward.vanityCoins&&!reward.nukes&&(!reward.items||reward.items.length===0)&&
             (!reward.boxes||reward.boxes.length===0)&&!reward.hasBoxFragments&&!reward.levelUpData,"Unsupported Raid display contents");
         pending={reward:reward,expected:[]};
         if(reward.gold>0)pending.expected.push({type:"gold",amount:reward.gold});

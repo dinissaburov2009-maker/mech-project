@@ -8,7 +8,7 @@ import flash.text.TextFormat;
 import flash.utils.getDefinitionByName;
 
 // A local simulated ranking table, never an official leaderboard.
-// Rival records are based only on matches against this local guest.
+// Rival records include actual guest results and aggregate local simulation.
 public class LocalArenaLeague {
     private static const PKG:String="net.battleMechsMulti.managers.";
     private static const NAMES:Array=["Raven","Atlas","Copper","Echo","Nova","Valkyrie","Circuit","Granite"];
@@ -17,7 +17,7 @@ public class LocalArenaLeague {
     private static function bound(v:Number):int {return Math.max(1,Math.min(125,int(v)));}
     private static const BOTS_PER_RANK:int=6;
     // Local roster: 158 backwards-compatible stored identities + 4,842
-    // virtual identities. No background simulation, online users or timers.
+    // virtual identities. Bounded aggregate local background results only; no online users or timers.
     public static const BOT_COUNT:int=5000;
     private static const FIRST_VIRTUAL:int=158;
     private static const VIRTUAL_COUNT:int=4842;
@@ -98,8 +98,8 @@ public class LocalArenaLeague {
     }
     // v1's eight local rivals keep their existing progress/history. Seed
     // six stable new identities in each exact native rank band, once only.
-    // No fabricated background battles or real players; progress changes
-    // only through the existing actual guest-match result transaction.
+    // Background ranking activity is explicitly aggregate local simulation;
+    // real guest-match history retains the existing transaction.
     public static function ensure(s:Object):void {
         if(s.rivals&&s.rivals.version==2&&s.rivals.rows){
             for each(var existing:Object in s.rivals.rows)if(validRow(existing))ensureLevel(existing);
@@ -145,12 +145,12 @@ public class LocalArenaLeague {
         var key:String=keyFor(s,opponent),row:Object=lookup(s,data(),key);
         return validRow(row)?uint(row.progress):0;
     }
-    // Select an available local profile of exactly the guest rank; wait otherwise.
+    // Prefer a scheduled local profile of exactly the guest rank; bounded on-demand refill otherwise.
     // Stable sorted keys + match sequence rotate them; avoid immediate repeat
     // when at least two comparable rivals exist. No rank mutation to match.
     private static var populationScreen:Object,populationState:Object,populationKey:String="";
     public static function preparePopulation(s:Object,dm:Object,now:Number):void {
-        ensure(s);LocalArenaPopulation.sync(s,dm,now,FIRST_VIRTUAL,VIRTUAL_COUNTS,virtualKey,virtualRow,validRow);
+        ensure(s);LocalArenaPopulation.sync(s,dm,now,FIRST_VIRTUAL,VIRTUAL_COUNTS,virtualKey,virtualRow,validRow,LocalArena.progressAfter,levelFor);
     }
     public static function populationSummary(s:Object,dm:Object,now:Number):Object {
         return LocalArenaPopulation.summary(s,dm,now,validRow);
@@ -174,7 +174,24 @@ public class LocalArenaLeague {
             if(!validRow(row)||dm.getLadderRankByProgress(row.progress)!=ownRank||!LocalArenaPopulation.ready(int(row.seed),ownRank,now))continue;
             pool.push({nick:"BOT: "+key,progress:uint(row.progress),seed:uint(row.seed),level:uint(row.level)});
         }
-        if(!pool.length)throw Error("No local rival ready at your rank. Try later.");
+        if(!pool.length){
+            // Invite a same-rank simulated rival on demand when its normal
+            // schedule has no ready rows; if the entire rank is exhausted,
+            // first commit a bounded local qualifying batch. No cross-rank
+            // guest match and no changes to guest rank or wallet.
+            for(key in s.rivals.rows){
+                row=s.rivals.rows[key];
+                if(validRow(row)&&dm.getLadderRankByProgress(row.progress)==ownRank)
+                    pool.push({nick:"BOT: "+key,progress:uint(row.progress),seed:uint(row.seed),level:uint(row.level)});
+            }
+            if(!pool.length&&LocalArenaPopulation.refillRank(s,dm,ownRank,validRow,LocalArena.progressAfter,levelFor))
+                for(key in s.rivals.rows){
+                    row=s.rivals.rows[key];
+                    if(validRow(row)&&dm.getLadderRankByProgress(row.progress)==ownRank)
+                        pool.push({nick:"BOT: "+key,progress:uint(row.progress),seed:uint(row.seed),level:uint(row.level)});
+                }
+            if(!pool.length)throw Error("No local rival ready at your rank. Try later.");
+        }
         pool.sortOn("nick");
         if(pool.length>1&&s.history is Array&&s.history.length){
             var last:String=keyFor(s,String(s.history[s.history.length-1].opponent));
