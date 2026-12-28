@@ -1,0 +1,179 @@
+{
+  "description": "Synthetic legal max mythic team, not earned/winning-rate model, no actual player data",
+  "source_sha256": "b23117495b4d153812bff7afe52ae741a571eead7d5bab9424cd742ef10737a1",
+  "sha256": "a95c1ef4ed21d28c0abe3f195b8fc35af336feb76d0307a7b2cf2ebaa3bc150d",
+  "team": [
+    {
+      "slot": 1,
+      "weight": 995,
+      "stats": {
+        "HPBase": 2360,
+        "energyBase": 558,
+        "energyAddon": 302,
+        "heatBase": 460,
+        "heatAddon": 270,
+        "resist1": 91,
+        "resist2": 39,
+        "resist3": 98
+      },
+      "parts": [
+        {
+          "id": 40980,
+          "name": "Rusty Energy Armor",
+          "power": 656590
+        },
+        {
+          "id": 41556,
+          "name": "Massive Stone Feet",
+          "power": 525180
+        },
+        {
+          "id": 40092,
+          "name": "BackBreaker",
+          "power": 525180
+        },
+        {
+          "id": 40220,
+          "name": "Dark Eagle",
+          "power": 656590
+        },
+        {
+          "id": 40196,
+          "name": "Ejection Blast",
+          "power": 656590
+        },
+        {
+          "id": 40276,
+          "name": "Frantic Brute",
+          "power": 525180
+        },
+        {
+          "id": 41340,
+          "name": "Lazy Falcon",
+          "power": 656590
+        },
+        {
+          "id": 41316,
+          "name": "Selfish Protector",
+          "power": 525180
+        },
+        {
+          "id": 41580,
+          "name": "Quad Core Booster",
+          "power": 656590
+        },
+        {
+          "id": 41580,
+          "name": "Quad Core Booster",
+          "power": 656590
+        },
+        {
+          "id": 41580,
+          "name": "Quad Core Booster",
+          "power": 656590
+        },
+        {
+          "id": 41540,
+          "name": "Overload Preventor",
+          "power": 656590
+        },
+        {
+          "id": 41612,
+          "name": "Defence Matrix",
+          "power": 656590
+        },
+        {
+          "id": 41268,
+          "name": "SuperCharge Protector",
+          "power": 656590
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "weight": 995,
+      "stats": {
+        "HPBase": 2360,
+        "energyBase": 484,
+        "energyAddon": 270,
+        "heatBase": 534,
+        "heatAddon": 302,
+        "resist1": 91,
+        "resist2": 39,
+        "resist3": 98
+      },
+      "parts": [
+        {
+          "id": 40460,
+          "name": "Fractured Heat Armor",
+          "power": 656590
+        },
+        {
+          "id": 41556,
+          "name": "Massive Stone Feet",
+          "power": 525180
+        },
+        {
+          "id": 40092,
+          "name": "BackBreaker",
+          "power": 525180
+        },
+        {
+          "id": 40220,
+          "name": "Dark Eagle",
+          "power": 656590
+        },
+        {
+          "id": 40196,
+          "name": "Ejection Blast",
+          "power": 656590
+        },
+        {
+          "id": 40276,
+          "name": "Frantic Brute",
+          "power": 525180
+        },
+        {
+          "id": 41340,
+          "name": "Lazy Falcon",
+          "power": 656590
+        },
+        {
+          "id": 41316,
+          "name": "Selfish Protector",
+          "power": 525180
+        },
+        {
+          "id": 41580,
+          "name": "Quad Core Booster",
+          "power": 656590
+        },
+        {
+          "id": 41580,
+          "name": "Quad Core Booster",
+          "power": 656590
+        },
+        {
+          "id": 41580,
+          "name": "Quad Core Booster",
+          "power": 656590
+        },
+        {
+          "id": 41540,
+          "name": "Overload Preventor",
+          "power": 656590
+        },
+        {
+          "id": 41612,
+          "name": "Defence Matrix",
+          "power": 656590
+        },
+        {
+          "id": 41268,
+          "name": "SuperCharge Protector",
+          "power": 656590
+        }
+      ]
+    }
+  ]
+}
