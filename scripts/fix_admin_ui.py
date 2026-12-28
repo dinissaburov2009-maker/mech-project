@@ -82,6 +82,8 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     public static function localRaidMapTeam(dm:Object):uint { return LocalRaidMapSession.team(dm); }
     public static function localRaidMapBossLegacy(dm:Object):Boolean { return LocalRaidMapPilot.bossUsesLegacy(dm); }
     public static function localRaidMapWin(screen:Object):Boolean { return LocalRaidMapPilot.win(screen); }
+    public static function localRaidEarnedPrizes(screen:Object):Boolean { return LocalRaidMapPilot.showEarnedPrizes(screen); }
+    public static function localRaidResultScore():uint { return LocalRaidMapPilot.displayedScore(); }
     public static function tryCampaignOpponent(dm:Object,id:Number,mech:int):Boolean {
         if(LocalRaidMapSession.opponent(dm,id,mech))return true;
         if(LocalArenaMatch.wantsOpponent(dm,id,mech))return LocalArenaMatch.prepareOpponent(dm,id,mech);
@@ -380,6 +382,8 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     for raidSource in ("LocalRaidMapPlan","LocalRaidNativeDraft","LocalRaidResumeDraft","LocalRaidMapSession","LocalRaidMapPilot","LocalRaidBattleReportEvidence","LocalRaidVisualCandidateDraft","OfflineRaidVisualCandidates","LocalRaidPrepaidRewards","LocalRaidDurableWallet","LocalRaidSettlementDraft","LocalRaidProgress","LocalRaidClaimPanel","LocalRaidWeeklyCoordinator","LocalRaidWeeklyDraft","LocalRaidCalendar","LocalRaidScoreEstimator","LocalRaidBenchmarkPolicy","LocalRaidFirstClearEconomy"):
         Path(work + "/admin/"+raidSource+".as").write_text(Path("scripts/"+raidSource+".as").read_text(encoding="utf-8"),encoding="utf-8")
     raid_weekly_enabled=all(os.environ.get(k)=="1" for k in ("MECH_RAID_WEEKLY_LAB","MECH_RAID_WALLET_LAB","MECH_RAID_CLAIM_LAB","MECH_RAID_VISUAL_LAB"))
+    raid_first_display_enabled=raid_weekly_enabled and os.environ.get("MECH_RAID_FIRST_CLEAR_PRESENTATION_LAB")=="1"
+    Path(work + "/admin/LocalRaidMapPilot.as").write_text(Path("scripts/LocalRaidMapPilot.as").read_text(encoding="utf-8").replace("FIRST_CLEAR_PRESENTATION:Boolean=false;","FIRST_CLEAR_PRESENTATION:Boolean="+("true" if raid_first_display_enabled else "false")+";"),encoding="utf-8")
     Path(work + "/admin/LocalRaidWeeklyNativeStore.as").write_text(Path("scripts/LocalRaidWeeklyNativeStore.as").read_text(encoding="utf-8").replace("ENABLED:Boolean=false;","ENABLED:Boolean="+("true" if raid_weekly_enabled else "false")+";"),encoding="utf-8")
     Path(work + "/admin/LocalDifficultyTouch.as").write_text(Path("scripts/LocalDifficultyTouch.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalClanPanel.as").write_text(Path("scripts/LocalClanPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
@@ -976,7 +980,14 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     assert len(code)==298 and code.startswith(b'\xd0\x30') and rest==b'\x00'
     guard=b'\x60'+game.enc(cls)+b'\xd0\x46'+game.enc(earned)+b'\x01'+game.jump(1,0x12)+b'\x47'
     stage=b'\x60'+game.enc(cls)+b'\x62\x05\x4f'+game.enc(byname('localCampaignLootStage'))+b'\x01'
-    replace_method(start,end,header,code[:2]+guard+stage+code[2:],rest)
+    raid_display=b'\x60'+game.enc(cls)+b'\xd0\x46'+game.enc(byname('localRaidEarnedPrizes'))+b'\x01'+game.jump(1,0x12)+b'\x47'
+    replace_method(start,end,header,code[:2]+guard+raid_display+stage+code[2:],rest)
+    # Native original score getter is untouched unless an exact, durably
+    # committed local terminal is currently on the stock battle result.
+    start,end,header,code,rest=method('BMRaidData','raidLastMissionScore')
+    assert len(code)==36 and code.startswith(b'\xd0\x30') and rest==b'\x00'
+    score=helper('localRaidResultScore')+b'\x2a'+game.jump(1,0x12)+b'\x48\x29'
+    replace_method(start,end,header,code[:2]+score+code[2:],rest)
     start,end,header,code,rest=method('BMScreenBattle','closeScreenSuccess')
     assert code.startswith(b'\xd0\x30') and rest==b'\x00'
     guard=b'\x60'+game.enc(cls)+b'\xd0\x46'+game.enc(byname('localArenaCloseSettled'))+b'\x01'+game.jump(1,0x12)+b'\x47'

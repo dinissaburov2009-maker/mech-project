@@ -3,6 +3,8 @@ package {
 import flash.utils.getDefinitionByName;
 import flash.utils.setTimeout;
 public class LocalRaidMapPilot {
+    public static const FIRST_CLEAR_PRESENTATION:Boolean=false;
+    private static var renderingWeekly:Boolean=false;
     private static const PKG:String="net.battleMechsMulti.managers.";
     private static const MAP:String="net.battleMechsMulti.screens.missionBaseMap.";
     private static function data():Object {return Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();}
@@ -93,6 +95,37 @@ public class LocalRaidMapPilot {
     }
     public static function bossUsesLegacy(dm:Object):Boolean {
         return dm.computerMechStructures==null&&!LocalRaidMapSession.owns(dm);
+    }
+    // Native setPrizes is presentation-only; the existing [] mission
+    // settlement remains authoritative and adds zero currency. Recursion
+    // guard allows exactly one stock render with the already credited values.
+    public static function showEarnedPrizes(screen:Object):Boolean {
+        if(!FIRST_CLEAR_PRESENTATION||renderingWeekly||!LocalRaidWeeklyNativeStore.ENABLED)return false;
+        var dm:Object=data(),sm:Object=screens();
+        if(!screen||sm.screenBattleResult!==screen||!sm.isScreenOpened("screenBattleResult"))return false;
+        var tx:Object=LocalRaidMapSession.committedWeeklyDisplay(dm,true);
+        if(!tx)return false;
+        var reward:Object=null;
+        renderingWeekly=true;
+        try{
+            var R:Class=getDefinitionByName("net.battleMechsMulti.data.BMRewardData") as Class;
+            reward=new R({gold:tx.receipt.gold,tokens:tx.receipt.tokens});
+            LocalRaidPrepaidRewards.armFirst(reward,tx);
+            // Stock BMScreenBattleResult only opens giveRewardPopup if
+            // items, boxes or fragments are present; armFirst forbids them.
+            // No call to giveRewardPopup, no reward credit or native save.
+            screen.setPrizes(reward.gold,0,0,0,reward);
+            return true;
+        }catch(e:Error){trace("Saved Raid reward display unavailable: "+e.message);}
+        finally{if(reward)LocalRaidPrepaidRewards.clear(reward);renderingWeekly=false;}
+        return false;
+    }
+    public static function displayedScore():uint {
+        if(!FIRST_CLEAR_PRESENTATION||!LocalRaidWeeklyNativeStore.ENABLED)return 0;
+        var dm:Object=data(),sm:Object=screens();
+        if(!sm.isScreenOpened("screenBattleResult"))return 0;
+        var tx:Object=LocalRaidMapSession.committedWeeklyDisplay(dm);
+        return tx?uint(tx.result.score):0;
     }
     public static function win(map:Object):Boolean {
         var dm:Object=data();if(!LocalRaidMapSession.owns(dm))return false;

@@ -152,10 +152,22 @@ public class LocalRaidPanel {
         for(var i:int=1;i<=4;i++)screen["mcReward"+i].visible=false;
         if(LocalRaidWeeklyNativeStore.ENABLED){
             screen.txtPlayerCurrentDay.text="LOCAL WEEKLY RAID";
-            screen.btnBattle.text=prepared?(pending?"Resume Raid":weekly.best[weekly.tier]>0?"Improve Score":"Raid Battle"):"Unavailable";
+            screen.btnBattle.text=prepared?(pending?"Resume Raid":weekly.best[weekly.tier]>0?"Replay":"Raid Battle"):"Unavailable";
             screen.txtScore.text=weekly?"Tier "+(weekly.tier+1)+" • Best "+weekly.best[weekly.tier]+" • Total "+weekly.total:(problem?problem:"Saved Raid unavailable");
             screen.txtTimeLeftTitle.text=weekly?(weekly.day<6?"Local day "+(weekly.day+1)+"/6":"Local settlement day"):"Unavailable";
             screen.txtRewards.text=weekly&&prepared&&weekly.best[weekly.tier]===0?"First clear: local base rewards":"No new first-clear reward";
+            // This is the configured LOCAL potential reward, never a claim
+            // receipt. Earned actual values only display at native result
+            // after the exact durable commit.
+            if(LocalRaidMapPilot.FIRST_CLEAR_PRESENTATION&&weekly&&prepared&&weekly.best[weekly.tier]===0){
+                var preview:Object=LocalRaidFirstClearEconomy.basePreview(weekly.tier);
+                if(preview&&preview.claimable===false){
+                    screen.txtRewards.text="Local first-clear preview";
+                    var goldRow:Object=screen.mcReward1,tokenRow:Object=screen.mcReward2;
+                    goldRow.text=String(preview.gold);goldRow.setIconByType("gold");goldRow.visible=true;
+                    tokenRow.text=String(preview.tokens);tokenRow.setIconByType("tokens");tokenRow.visible=true;
+                }
+            }
             for(i=1;i<=6;i++){
                 var localDay:Object=screen["mcDay"+i];
                 localDay.initialize(i,weekly&&i===weekly.day+1?"current":"notCurrent",weekly&&weekly.wonDay.indexOf(i-1)>=0?"completed":weekly&&i===weekly.day+1&&prepared?"current":"locked");
@@ -285,7 +297,11 @@ public class LocalRaidPanel {
             else LocalRaidMapPilot.open(screen,prepared);
         }catch(e:Error){notice(e.message);}
     }
-    public static function leaderboard():void {notice(LocalRaidWeeklyNativeStore.ENABLED?"Local weekly score has no live leaderboard.":"Offline practice has no online leaderboard.");}
+    public static function leaderboard():void {
+        if(LocalRaidWeeklyNativeStore.ENABLED){
+            notice(weekly?"Your local weekly total: "+weekly.total+". No live leaderboard; local score and prizes use the reviewed local policy.":"No live leaderboard. Local week unavailable.");
+        }else notice("Offline practice has no online leaderboard.");
+    }
     public static function rules():void {
         // Original rule text remains intact; only its first-line title marks
         // this display as reference rather than a live raid promise.
@@ -294,7 +310,7 @@ public class LocalRaidPanel {
         try {
             var field:Object=sm.screenRaidRules.txtRules;
             var end:int=String(field.text).search(/[\r\n]/);
-            var label:String="OFFLINE RULES REFERENCE";
+            var label:String=LocalRaidWeeklyNativeStore.ENABLED?"ORIGINAL RULES REFERENCE — LOCAL CYCLE":"OFFLINE RULES REFERENCE";
             if(end<=0 || String(field.text).substr(0,end)==label)return;
             var fmt:Object=field.getTextFormat(0,1);
             field.replaceText(0,end,label);

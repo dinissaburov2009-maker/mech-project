@@ -18,6 +18,8 @@ public class LocalRaidMapSession {
     private static const VISUAL_SCOPE:String="public-visual-practice";
     private static var pendingReport:Object;
     private static var weeklyRotation:Object;
+    private static var weeklyDisplayTx:Object;
+    private static var weeklyDisplayTaken:Boolean=false;
     public static var checkpointError:Function;
     private static function need(ok:Boolean,msg:String):void {if(!ok)throw Error(msg);}
     private static function integer(v:*,lo:int,hi:int):Boolean {return typeof v=="number"&&isFinite(v)&&Math.floor(v)==v&&v>=lo&&v<=hi;}
@@ -203,7 +205,7 @@ public class LocalRaidMapSession {
             if(plan&&plan.captureEquivalent===false)owner.computerDifficultyMultiplier=baseline.multiplier;
             for each(k in RAID)owner.raidData[k]=baseline.raid[k];
         }
-        owner=null;plan=null;ticket=null;baseline=null;settled=false;checkpointError=null;pendingReport=null;weeklyRotation=null;
+        owner=null;plan=null;ticket=null;baseline=null;settled=false;checkpointError=null;pendingReport=null;weeklyRotation=null;weeklyDisplayTx=null;weeklyDisplayTaken=false;
     }
     private static function bind(dm:Object,pn:Object,t:Object,m:Object,extra:Object=null):void {
         baseline=preserve(dm);owner=dm;plan=pn;ticket=t;
@@ -499,10 +501,33 @@ public class LocalRaidMapSession {
             // Shared wallet commit updates baseline.profile after synchronous
             // persistence. Native map result remains zero-grant; never
             // unbind a successful weekly terminal to its older wallet.
-            LocalRaidWeeklyNativeStore.commit(dm,base,tx,baseline.profile);
+            weeklyDisplayTx=LocalRaidWeeklyNativeStore.commit(dm,base,tx,baseline.profile);
+            weeklyDisplayTaken=false;
         }else commit(dm,{version:1,sequence:r.sequence,pending:null,last:{id:ticket.id,mapKey:plan.key,outcome:outcome,evidence:evidence}});
         if(linked)pendingReport=null;
         settled=true;return true;
+    }
+    // Ephemeral display handoff only AFTER commitWeekly returned success.
+    // Never reconstruct a receipt from a history entry or from a preview.
+    // Root identity and both live/raw wallet must STILL match this committed
+    // transaction; no stale/replayed reward, no screen-triggered credits.
+    public static function committedWeeklyDisplay(dm:Object,take:Boolean=false):Object {
+        if(!owns(dm)||!settled||!weeklyActive()||!weeklyDisplayTx||!rawIdle(dm))return null;
+        var tx:Object=weeklyDisplayTx,root:Object=dm.guestSharedObject.data,r:Object=tx.result,w:Object=tx.wallet;
+        if(!r||!w||r.outcome!=="win"||r.scored!==true||r.id!==ticket.id||r.week!==ticket.week||
+           r.tier!==ticket.tier||r.mapKey!==ticket.mapKey||tx.network!==false||
+           root.mechLocalRaidWeeklyV1!==tx.session||root.mechLocalRaidSettlementV1!==tx.settlement||
+           !tx.session.weekly.last||tx.session.weekly.last.id!==r.id||tx.session.weekly.last.score!==r.score||
+           tx.session.checkpoint!==null||!integer(r.score,1,1000000))return null;
+        var live:Object=dm.myProfile,raw:Object=root.profile,f:Object=baseline.profile;
+        for each(var k:String in ["gold","tokens","tokens_bonus"]){
+            if(w[k]!==live[k]||w[k]!==raw[k]||w[k]!==f[k])return null;
+        }
+        if(take){
+            if(weeklyDisplayTaken||!tx.receipt||tx.displayOnly!==true)return null;
+            weeklyDisplayTaken=true;
+        }
+        return JSON.parse(JSON.stringify(tx));
     }
     public static function release(dm:Object):Boolean {
         if(!isSettled(dm))return false;
