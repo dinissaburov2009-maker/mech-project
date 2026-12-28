@@ -1,0 +1,1399 @@
+{
+  "description": "Actual Android synthetic Tier4 captured map #467; no owner data. Summary from exact SOL snapshots only, not raw saves.",
+  "game_swf_sha256": "ee677ec1dca807410535797ddc1d64931c6a76a7dd4b96872961bcbd9085aa03",
+  "seed_sha256": "a95c1ef4ed21d28c0abe3f195b8fc35af336feb76d0307a7b2cf2ebaa3bc150d",
+  "snapshots": {
+    "tier4-after1": {
+      "arena_sha256": "26299d18f52629aa9b760c9fe5318f6aeb048e79d05811b6cdd6c65b91c0fb85",
+      "changed_root_vs_start": [
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "cb45161fe389ce650b983ceae05e9c6ba0722fbb6002595566deaa1d48aedc8a",
+      "last": {
+        "id": 1,
+        "mapKey": "467:3:2:4:X1_10_11_12_18_23_25_27_30_34|B3_4|M3_2_6|XX_36_37_38_40_41_42|T3_24_26",
+        "outcome": "loss"
+      },
+      "pending": {
+        "evidence": {
+          "current": [
+            [
+              2246,
+              2360
+            ],
+            [
+              2360,
+              2360
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                24
+              ],
+              "after": [
+                [
+                  2246,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  2360,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            }
+          ],
+          "id": 2,
+          "initialClears": [],
+          "mapKey": "467:3:2:4:X1_10_11_12_18_23_25_27_30_34|B3_4|M3_2_6|XX_36_37_38_40_41_42|T3_24_26",
+          "origin": [
+            [
+              2360,
+              2360
+            ],
+            [
+              2360,
+              2360
+            ]
+          ],
+          "partial": false,
+          "team": 2,
+          "version": 1
+        },
+        "position": 31,
+        "progress": [
+          24
+        ]
+      },
+      "profile_sha256": "46f08909c6ebc8dc7394821e30f723d8d4d02b19cf3bcd43eb55f8dfde6beac4",
+      "raw_sha256": "8267201ff57318ef0172a14d31b9779ee45877fb34a90ba27dab7302a983d88c",
+      "sequence": 2,
+      "wallet": {
+        "XP": 1796570,
+        "battleCredits": 57,
+        "gold": 595616,
+        "level": 56,
+        "tokens": 1
+      }
+    },
+    "tier4-continued": {
+      "arena_sha256": "26299d18f52629aa9b760c9fe5318f6aeb048e79d05811b6cdd6c65b91c0fb85",
+      "changed_root_vs_start": [
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "cb45161fe389ce650b983ceae05e9c6ba0722fbb6002595566deaa1d48aedc8a",
+      "last": {
+        "evidence": {
+          "current": [
+            [
+              1431,
+              2360
+            ],
+            [
+              2360,
+              2360
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                24
+              ],
+              "after": [
+                [
+                  2246,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  2360,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                26
+              ],
+              "after": [
+                [
+                  2137,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  2246,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                6
+              ],
+              "after": [
+                [
+                  1919,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  2137,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                2
+              ],
+              "after": [
+                [
+                  1699,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  1919,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                4
+              ],
+              "after": [
+                [
+                  1431,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  1699,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            }
+          ],
+          "id": 2,
+          "initialClears": [],
+          "mapKey": "467:3:2:4:X1_10_11_12_18_23_25_27_30_34|B3_4|M3_2_6|XX_36_37_38_40_41_42|T3_24_26",
+          "origin": [
+            [
+              2360,
+              2360
+            ],
+            [
+              2360,
+              2360
+            ]
+          ],
+          "partial": false,
+          "team": 2,
+          "version": 1
+        },
+        "id": 2,
+        "mapKey": "467:3:2:4:X1_10_11_12_18_23_25_27_30_34|B3_4|M3_2_6|XX_36_37_38_40_41_42|T3_24_26",
+        "outcome": "win"
+      },
+      "pending": null,
+      "profile_sha256": "46f08909c6ebc8dc7394821e30f723d8d4d02b19cf3bcd43eb55f8dfde6beac4",
+      "raw_sha256": "0241df04051edd0821088a7d14c4a1389dfc71a50c7f9ceb38a6c1f53ef2cfe9",
+      "sequence": 2,
+      "wallet": {
+        "XP": 1796570,
+        "battleCredits": 57,
+        "gold": 595616,
+        "level": 56,
+        "tokens": 1
+      }
+    },
+    "tier4-fight1": {
+      "arena_sha256": "26299d18f52629aa9b760c9fe5318f6aeb048e79d05811b6cdd6c65b91c0fb85",
+      "changed_root_vs_start": [],
+      "item_count": 28,
+      "items_sha256": "cb45161fe389ce650b983ceae05e9c6ba0722fbb6002595566deaa1d48aedc8a",
+      "last": {
+        "id": 1,
+        "mapKey": "467:3:2:4:X1_10_11_12_18_23_25_27_30_34|B3_4|M3_2_6|XX_36_37_38_40_41_42|T3_24_26",
+        "outcome": "loss"
+      },
+      "pending": {
+        "evidence": {
+          "current": [
+            [
+              2360,
+              2360
+            ],
+            [
+              2360,
+              2360
+            ]
+          ],
+          "events": [],
+          "id": 2,
+          "initialClears": [],
+          "mapKey": "467:3:2:4:X1_10_11_12_18_23_25_27_30_34|B3_4|M3_2_6|XX_36_37_38_40_41_42|T3_24_26",
+          "origin": [
+            [
+              2360,
+              2360
+            ],
+            [
+              2360,
+              2360
+            ]
+          ],
+          "partial": false,
+          "team": 2,
+          "version": 1
+        },
+        "position": 39,
+        "progress": []
+      },
+      "profile_sha256": "46f08909c6ebc8dc7394821e30f723d8d4d02b19cf3bcd43eb55f8dfde6beac4",
+      "raw_sha256": "a8b70aedbdf0208c67e037b4b4a535fe6e5b3f781779a16ef835800cdd31162b",
+      "sequence": 2,
+      "wallet": {
+        "XP": 1796570,
+        "battleCredits": 57,
+        "gold": 595616,
+        "level": 56,
+        "tokens": 1
+      }
+    },
+    "tier4-finalcheck": {
+      "arena_sha256": "26299d18f52629aa9b760c9fe5318f6aeb048e79d05811b6cdd6c65b91c0fb85",
+      "changed_root_vs_start": [
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "cb45161fe389ce650b983ceae05e9c6ba0722fbb6002595566deaa1d48aedc8a",
+      "last": {
+        "id": 1,
+        "mapKey": "467:3:2:4:X1_10_11_12_18_23_25_27_30_34|B3_4|M3_2_6|XX_36_37_38_40_41_42|T3_24_26",
+        "outcome": "loss"
+      },
+      "pending": {
+        "evidence": {
+          "current": [
+            [
+              1919,
+              2360
+            ],
+            [
+              2360,
+              2360
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                24
+              ],
+              "after": [
+                [
+                  2246,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  2360,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                26
+              ],
+              "after": [
+                [
+                  2137,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  2246,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                6
+              ],
+              "after": [
+                [
+                  1919,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  2137,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            }
+          ],
+          "id": 2,
+          "initialClears": [],
+          "mapKey": "467:3:2:4:X1_10_11_12_18_23_25_27_30_34|B3_4|M3_2_6|XX_36_37_38_40_41_42|T3_24_26",
+          "origin": [
+            [
+              2360,
+              2360
+            ],
+            [
+              2360,
+              2360
+            ]
+          ],
+          "partial": false,
+          "team": 2,
+          "version": 1
+        },
+        "position": 13,
+        "progress": [
+          24,
+          26,
+          6
+        ]
+      },
+      "profile_sha256": "46f08909c6ebc8dc7394821e30f723d8d4d02b19cf3bcd43eb55f8dfde6beac4",
+      "raw_sha256": "b1c9e591c0d10c5caf9033ca96aadaffd2807fbec44aa364f0b00ada83f1496d",
+      "sequence": 2,
+      "wallet": {
+        "XP": 1796570,
+        "battleCredits": 57,
+        "gold": 595616,
+        "level": 56,
+        "tokens": 1
+      }
+    },
+    "tier4-home-return": {
+      "arena_sha256": "26299d18f52629aa9b760c9fe5318f6aeb048e79d05811b6cdd6c65b91c0fb85",
+      "changed_root_vs_start": [
+        "mechBoxState",
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "cb45161fe389ce650b983ceae05e9c6ba0722fbb6002595566deaa1d48aedc8a",
+      "last": {
+        "evidence": {
+          "current": [
+            [
+              1431,
+              2360
+            ],
+            [
+              2360,
+              2360
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                24
+              ],
+              "after": [
+                [
+                  2246,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  2360,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                26
+              ],
+              "after": [
+                [
+                  2137,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  2246,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                6
+              ],
+              "after": [
+                [
+                  1919,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  2137,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                2
+              ],
+              "after": [
+                [
+                  1699,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  1919,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                4
+              ],
+              "after": [
+                [
+                  1431,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  1699,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            }
+          ],
+          "id": 2,
+          "initialClears": [],
+          "mapKey": "467:3:2:4:X1_10_11_12_18_23_25_27_30_34|B3_4|M3_2_6|XX_36_37_38_40_41_42|T3_24_26",
+          "origin": [
+            [
+              2360,
+              2360
+            ],
+            [
+              2360,
+              2360
+            ]
+          ],
+          "partial": false,
+          "team": 2,
+          "version": 1
+        },
+        "id": 2,
+        "mapKey": "467:3:2:4:X1_10_11_12_18_23_25_27_30_34|B3_4|M3_2_6|XX_36_37_38_40_41_42|T3_24_26",
+        "outcome": "win"
+      },
+      "pending": null,
+      "profile_sha256": "46f08909c6ebc8dc7394821e30f723d8d4d02b19cf3bcd43eb55f8dfde6beac4",
+      "raw_sha256": "8496182dbee277aa255413d72b55a49c9db808070087bc46c120123edf23e25f",
+      "sequence": 2,
+      "wallet": {
+        "XP": 1796570,
+        "battleCredits": 57,
+        "gold": 595616,
+        "level": 56,
+        "tokens": 1
+      }
+    },
+    "tier4-menu4": {
+      "arena_sha256": "4a19cd782664b598f3b240c5b53ad9c0acf06227cf4367034d74bd271dc8150c",
+      "changed_root_vs_start": [
+        "mechLocalArena",
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "cb45161fe389ce650b983ceae05e9c6ba0722fbb6002595566deaa1d48aedc8a",
+      "last": {
+        "id": 1,
+        "mapKey": "467:3:2:4:X1_10_11_12_18_23_25_27_30_34|B3_4|M3_2_6|XX_36_37_38_40_41_42|T3_24_26",
+        "outcome": "loss"
+      },
+      "pending": null,
+      "profile_sha256": "46f08909c6ebc8dc7394821e30f723d8d4d02b19cf3bcd43eb55f8dfde6beac4",
+      "raw_sha256": "1ae62c0b2fdf860388d8f22604b56256119d3c7c1f474230c9fc8e8e94489200",
+      "sequence": 1,
+      "wallet": {
+        "XP": 1796570,
+        "battleCredits": 57,
+        "gold": 595616,
+        "level": 56,
+        "tokens": 1
+      }
+    },
+    "tier4-now": {
+      "arena_sha256": "26299d18f52629aa9b760c9fe5318f6aeb048e79d05811b6cdd6c65b91c0fb85",
+      "changed_root_vs_start": [
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "cb45161fe389ce650b983ceae05e9c6ba0722fbb6002595566deaa1d48aedc8a",
+      "last": {
+        "id": 1,
+        "mapKey": "467:3:2:4:X1_10_11_12_18_23_25_27_30_34|B3_4|M3_2_6|XX_36_37_38_40_41_42|T3_24_26",
+        "outcome": "loss"
+      },
+      "pending": {
+        "evidence": {
+          "current": [
+            [
+              2137,
+              2360
+            ],
+            [
+              2360,
+              2360
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                24
+              ],
+              "after": [
+                [
+                  2246,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  2360,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                26
+              ],
+              "after": [
+                [
+                  2137,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  2246,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            }
+          ],
+          "id": 2,
+          "initialClears": [],
+          "mapKey": "467:3:2:4:X1_10_11_12_18_23_25_27_30_34|B3_4|M3_2_6|XX_36_37_38_40_41_42|T3_24_26",
+          "origin": [
+            [
+              2360,
+              2360
+            ],
+            [
+              2360,
+              2360
+            ]
+          ],
+          "partial": false,
+          "team": 2,
+          "version": 1
+        },
+        "position": 33,
+        "progress": [
+          24,
+          26
+        ]
+      },
+      "profile_sha256": "46f08909c6ebc8dc7394821e30f723d8d4d02b19cf3bcd43eb55f8dfde6beac4",
+      "raw_sha256": "287e46b3543b596da010ce191900847e9d6cdf590c5998586354743ed4bf941d",
+      "sequence": 2,
+      "wallet": {
+        "XP": 1796570,
+        "battleCredits": 57,
+        "gold": 595616,
+        "level": 56,
+        "tokens": 1
+      }
+    },
+    "tier4-result": {
+      "arena_sha256": "26299d18f52629aa9b760c9fe5318f6aeb048e79d05811b6cdd6c65b91c0fb85",
+      "changed_root_vs_start": [
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "cb45161fe389ce650b983ceae05e9c6ba0722fbb6002595566deaa1d48aedc8a",
+      "last": {
+        "evidence": {
+          "current": [
+            [
+              1431,
+              2360
+            ],
+            [
+              2360,
+              2360
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                24
+              ],
+              "after": [
+                [
+                  2246,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  2360,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                26
+              ],
+              "after": [
+                [
+                  2137,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  2246,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                6
+              ],
+              "after": [
+                [
+                  1919,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  2137,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                2
+              ],
+              "after": [
+                [
+                  1699,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  1919,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                4
+              ],
+              "after": [
+                [
+                  1431,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  1699,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            }
+          ],
+          "id": 2,
+          "initialClears": [],
+          "mapKey": "467:3:2:4:X1_10_11_12_18_23_25_27_30_34|B3_4|M3_2_6|XX_36_37_38_40_41_42|T3_24_26",
+          "origin": [
+            [
+              2360,
+              2360
+            ],
+            [
+              2360,
+              2360
+            ]
+          ],
+          "partial": false,
+          "team": 2,
+          "version": 1
+        },
+        "id": 2,
+        "mapKey": "467:3:2:4:X1_10_11_12_18_23_25_27_30_34|B3_4|M3_2_6|XX_36_37_38_40_41_42|T3_24_26",
+        "outcome": "win"
+      },
+      "pending": null,
+      "profile_sha256": "46f08909c6ebc8dc7394821e30f723d8d4d02b19cf3bcd43eb55f8dfde6beac4",
+      "raw_sha256": "0241df04051edd0821088a7d14c4a1389dfc71a50c7f9ceb38a6c1f53ef2cfe9",
+      "sequence": 2,
+      "wallet": {
+        "XP": 1796570,
+        "battleCredits": 57,
+        "gold": 595616,
+        "level": 56,
+        "tokens": 1
+      }
+    },
+    "tier4-returned": {
+      "arena_sha256": "26299d18f52629aa9b760c9fe5318f6aeb048e79d05811b6cdd6c65b91c0fb85",
+      "changed_root_vs_start": [
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "cb45161fe389ce650b983ceae05e9c6ba0722fbb6002595566deaa1d48aedc8a",
+      "last": {
+        "evidence": {
+          "current": [
+            [
+              1431,
+              2360
+            ],
+            [
+              2360,
+              2360
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                24
+              ],
+              "after": [
+                [
+                  2246,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  2360,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                26
+              ],
+              "after": [
+                [
+                  2137,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  2246,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                6
+              ],
+              "after": [
+                [
+                  1919,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  2137,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                2
+              ],
+              "after": [
+                [
+                  1699,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  1919,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                4
+              ],
+              "after": [
+                [
+                  1431,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  1699,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            }
+          ],
+          "id": 2,
+          "initialClears": [],
+          "mapKey": "467:3:2:4:X1_10_11_12_18_23_25_27_30_34|B3_4|M3_2_6|XX_36_37_38_40_41_42|T3_24_26",
+          "origin": [
+            [
+              2360,
+              2360
+            ],
+            [
+              2360,
+              2360
+            ]
+          ],
+          "partial": false,
+          "team": 2,
+          "version": 1
+        },
+        "id": 2,
+        "mapKey": "467:3:2:4:X1_10_11_12_18_23_25_27_30_34|B3_4|M3_2_6|XX_36_37_38_40_41_42|T3_24_26",
+        "outcome": "win"
+      },
+      "pending": null,
+      "profile_sha256": "46f08909c6ebc8dc7394821e30f723d8d4d02b19cf3bcd43eb55f8dfde6beac4",
+      "raw_sha256": "0241df04051edd0821088a7d14c4a1389dfc71a50c7f9ceb38a6c1f53ef2cfe9",
+      "sequence": 2,
+      "wallet": {
+        "XP": 1796570,
+        "battleCredits": 57,
+        "gold": 595616,
+        "level": 56,
+        "tokens": 1
+      }
+    },
+    "tier4-start": {
+      "arena_sha256": "26299d18f52629aa9b760c9fe5318f6aeb048e79d05811b6cdd6c65b91c0fb85",
+      "changed_root_vs_start": [],
+      "item_count": 28,
+      "items_sha256": "cb45161fe389ce650b983ceae05e9c6ba0722fbb6002595566deaa1d48aedc8a",
+      "last": {
+        "id": 1,
+        "mapKey": "467:3:2:4:X1_10_11_12_18_23_25_27_30_34|B3_4|M3_2_6|XX_36_37_38_40_41_42|T3_24_26",
+        "outcome": "loss"
+      },
+      "pending": {
+        "evidence": {
+          "current": [
+            [
+              2360,
+              2360
+            ],
+            [
+              2360,
+              2360
+            ]
+          ],
+          "events": [],
+          "id": 2,
+          "initialClears": [],
+          "mapKey": "467:3:2:4:X1_10_11_12_18_23_25_27_30_34|B3_4|M3_2_6|XX_36_37_38_40_41_42|T3_24_26",
+          "origin": [
+            [
+              2360,
+              2360
+            ],
+            [
+              2360,
+              2360
+            ]
+          ],
+          "partial": false,
+          "team": 2,
+          "version": 1
+        },
+        "position": 39,
+        "progress": []
+      },
+      "profile_sha256": "46f08909c6ebc8dc7394821e30f723d8d4d02b19cf3bcd43eb55f8dfde6beac4",
+      "raw_sha256": "a8b70aedbdf0208c67e037b4b4a535fe6e5b3f781779a16ef835800cdd31162b",
+      "sequence": 2,
+      "wallet": {
+        "XP": 1796570,
+        "battleCredits": 57,
+        "gold": 595616,
+        "level": 56,
+        "tokens": 1
+      }
+    },
+    "tier4-terminal": {
+      "arena_sha256": "26299d18f52629aa9b760c9fe5318f6aeb048e79d05811b6cdd6c65b91c0fb85",
+      "changed_root_vs_start": [
+        "mechLocalRaidMapPractice"
+      ],
+      "item_count": 28,
+      "items_sha256": "cb45161fe389ce650b983ceae05e9c6ba0722fbb6002595566deaa1d48aedc8a",
+      "last": {
+        "evidence": {
+          "current": [
+            [
+              1431,
+              2360
+            ],
+            [
+              2360,
+              2360
+            ]
+          ],
+          "events": [
+            {
+              "added": [
+                24
+              ],
+              "after": [
+                [
+                  2246,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  2360,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                26
+              ],
+              "after": [
+                [
+                  2137,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  2246,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                6
+              ],
+              "after": [
+                [
+                  1919,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  2137,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                2
+              ],
+              "after": [
+                [
+                  1699,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  1919,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            },
+            {
+              "added": [
+                4
+              ],
+              "after": [
+                [
+                  1431,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "before": [
+                [
+                  1699,
+                  2360
+                ],
+                [
+                  2360,
+                  2360
+                ]
+              ],
+              "kind": "stable"
+            }
+          ],
+          "id": 2,
+          "initialClears": [],
+          "mapKey": "467:3:2:4:X1_10_11_12_18_23_25_27_30_34|B3_4|M3_2_6|XX_36_37_38_40_41_42|T3_24_26",
+          "origin": [
+            [
+              2360,
+              2360
+            ],
+            [
+              2360,
+              2360
+            ]
+          ],
+          "partial": false,
+          "team": 2,
+          "version": 1
+        },
+        "id": 2,
+        "mapKey": "467:3:2:4:X1_10_11_12_18_23_25_27_30_34|B3_4|M3_2_6|XX_36_37_38_40_41_42|T3_24_26",
+        "outcome": "win"
+      },
+      "pending": null,
+      "profile_sha256": "46f08909c6ebc8dc7394821e30f723d8d4d02b19cf3bcd43eb55f8dfde6beac4",
+      "raw_sha256": "0241df04051edd0821088a7d14c4a1389dfc71a50c7f9ceb38a6c1f53ef2cfe9",
+      "sequence": 2,
+      "wallet": {
+        "XP": 1796570,
+        "battleCredits": 57,
+        "gold": 595616,
+        "level": 56,
+        "tokens": 1
+      }
+    }
+  },
+  "source_commit": "f17417a97f91ecc951ddd1f72f5a24bcb933b421",
+  "wrapper_apk_sha256": "5ffd2272b49b2227774ac09a724ae9298cf60f924ba966f68904228ba4807140"
+}
