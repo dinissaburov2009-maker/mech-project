@@ -369,7 +369,7 @@ src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { Offlin
         if (op==22) { LocalArena.enter(menu); return; }
         if (op==23) { LocalArenaMatch.begin(menu); return; }
         if (op==24) { LocalArenaMatch.prepare(menu,p); return; }
-        if (op==25) { LocalArenaMatch.showQuit(); return; }
+        if (op==25) { LocalArenaMatch.showQuit(); LocalRaidMapPilot.showQuit(); return; }
         if (op==26) { LocalArenaMatch.surrender(); return; }
         if (op==28) { LocalDaily.claim(menu); return; }
         if (op==29) { MechGraphics.savePreference(String(menu)); return; }

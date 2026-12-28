@@ -23,6 +23,14 @@ public class LocalRaidMapPilot {
             sm.screenRaidMenu.newMissionCreated();
         }catch(e:Error){note(e.message);}
     }
+    // Native local game type hides Quit after the first turn. Scope the
+    // existing post-enable hook to our explicitly owned practice map only.
+    public static function showQuit():void {
+        var dm:Object=data();
+        if(LocalRaidMapSession.owns(dm)&&!LocalRaidMapSession.isSettled(dm)&&
+            dm.battleType==="mission"&&dm.player2PlayerID==dm.LOCAL_OPPONENT_ID&&screens().isBattleOpened())
+            screens().screenBattleInterfaceTop.btnQuit.visible=true;
+    }
     public static function bossUsesLegacy(dm:Object):Boolean {
         return dm.computerMechStructures==null&&!LocalRaidMapSession.owns(dm);
     }

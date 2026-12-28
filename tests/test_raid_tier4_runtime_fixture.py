@@ -22,3 +22,17 @@ assert all(x['missionOriginValuesCreated'] is True for x in s['stats'])
 cold=d['r11-cold-team-map.sol'];assert cold['profile']==c['profile'] and cold['items']==c['items'] and cold['mechLocalArena']==c['mechLocalArena'] and cold['mechLocalRaidMapPractice']==c['mechLocalRaidMapPractice']
 assert set(k for k in c.keys()|cold.keys() if c.get(k)!=cold.get(k))=={'mechBoxState','mechBaseSnapshot'}
 print('PASS recorded R11 native Android Tier4 2v2 map start, actual completed first tank squad and cold restore; exact two HP rows/active checkpoint/position, all raw profile, 81 items and Arena unchanged. Evidence replay only.')
+
+second=d['r11-team-two-squads.sol'];assert second['profile']==c['profile'] and second['items']==c['items'] and second['mechLocalArena']==c['mechLocalArena']
+assert set(k for k in c.keys()|second.keys() if c.get(k)!=second.get(k))=={'mechLocalRaidMapPractice','mechBoxState','mechBaseSnapshot'}
+r=second['mechLocalRaidMapPractice'];s=r['pending'];assert r['sequence']==1 and r['last'] is None
+assert s['progress']==[24,26] and s['position']==33 and s['activeMech']==1 and s['startPairs']==[[24,4,5],[26,2,7]]
+assert [(x['hp'],x['hpMax']) for x in s['stats']]==[(1047,1328),(76,970)]
+print('PASS recorded second native Tier4 2v2 enemy squad, preserved actual synthetic profile and checkpoint; evidence replay only.')
+
+loss=d['r11-team-loss.sol'];home=d['r11-team-loss-home.sol']
+assert loss['profile']==c['profile'] and loss['items']==c['items'] and loss['mechLocalArena']==c['mechLocalArena']
+assert set(k for k in c.keys()|loss.keys() if c.get(k)!=loss.get(k))=={'mechLocalRaidMapPractice','mechBoxState','mechBaseSnapshot'}
+r=loss['mechLocalRaidMapPractice'];assert r['pending'] is None and r['sequence']==1 and r['last']=={'id':1,'mapKey':s['ticket']['mapKey'],'outcome':'loss'}
+assert set(k for k in home.keys()|loss.keys() if home.get(k)!=loss.get(k))=={'mechBoxState'}
+print('PASS recorded actual R11 Tier4 team defeat and Continue/home; terminal loss, no pending, exact inventory/profile/Arena, no rewards. Evidence replay only.')
