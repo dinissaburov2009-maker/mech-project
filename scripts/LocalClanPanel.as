@@ -29,6 +29,8 @@ public class LocalClanPanel {
     private static var rewardWeek:int=-1;
     private static var returnToNative:Boolean=false;
     private static var previewName:String=null;
+    private static var selectedMember:int=-1;
+    private static var selectedCode:String=null;
     private static function data():Object {return Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();}
     private static function screens():Object {return Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance();}
     private static function label(s:String,x:int,y:int,w:int,h:int,size:int=16,color:uint=0xFFFFFF):TextField {
@@ -69,7 +71,7 @@ public class LocalClanPanel {
         if(dm.guestSharedObject.data.hasOwnProperty("mechLocalClan")&&!state(dm)){
             screens().screenConfirmation.displayCustomMessage("Local clan data is invalid; preserved for recovery.");return;
         }
-        owner=screen;page=0;index=-1;previewName=null;
+        owner=screen;page=0;index=-1;previewName=null;selectedMember=-1;selectedCode=null;
         if(!state(dm)){
             var sm:Object=screens();
             sm.addScreen("screenClanCreate");sm.screenClanCreate.refreshScreen();sm.screenClanCreate.txtInputName.maxChars=24;
@@ -126,17 +128,22 @@ public class LocalClanPanel {
         panel.addChild(label("Private saved ghosts. No live members or server rewards; local milestones below.",55,88,690,34,15));
         if(!s){close();return;}else{
             panel.addChild(label(s.name+"   •   Members "+(s.members.length+1)+"/"+MAX_MEMBERS,60,125,680,32,20,0xF5D17A));
-            panel.addChild(label("OWNER  •  YOU",60,160,330,25,16));
+            panel.addChild(label("OWNER  •  YOU",60,160,255,25,16));
+            panel.addChild(button("REMOVE GHOST",330,145,145,removeGhost));
             panel.addChild(button("WEEKLY REWARDS",490,145,250,function():void{rewardWeek=-1;renderRewards();}));
             var pages:int=Math.max(1,Math.ceil(s.members.length/5));page=Math.max(0,Math.min(pages-1,page));
-            for(var i:int=page*5;i<Math.min(s.members.length,page*5+5);i++){
-                var member:Object;
-                try{member=LocalArenaGhost.validate(dm,String(s.members[i]));}catch(e:Error){continue;}
-                panel.addChild(label("GHOST  •  "+member.nick+"  •  "+member.weight+" kg",65,187+(i-page*5)*25,680,24,16));
+            if(selectedMember<page*5||selectedMember>=Math.min(s.members.length,page*5+5)||String(s.members[selectedMember])!==selectedCode){
+                selectedMember=-1;selectedCode=null;
             }
-            panel.addChild(button("<",60,316,45,function():void{page--;render();}));
+            for(var i:int=page*5;i<Math.min(s.members.length,page*5+5);i++){
+                var member:Object,title:String;
+                try{member=LocalArenaGhost.validate(dm,String(s.members[i]));title="GHOST  •  "+member.nick+"  •  "+member.weight+" kg";}
+                catch(e:Error){title="Unavailable saved ghost (remove or preserve)";}
+                panel.addChild(memberRow(title,i,String(s.members[i]),187+(i-page*5)*25));
+            }
+            panel.addChild(button("<",60,316,45,function():void{page--;selectedMember=-1;selectedCode=null;render();}));
             panel.addChild(label("Roster "+(page+1)+"/"+pages,120,326,167,25,15));
-            panel.addChild(button(">",290,316,45,function():void{page++;render();}));
+            panel.addChild(button(">",290,316,45,function():void{page++;selectedMember=-1;selectedCode=null;render();}));
             panel.addChild(button("<",360,316,45,function():void{pick(-1);}));
             picker=label("",410,325,273,27,15);panel.addChild(picker);
             panel.addChild(button(">",695,316,45,function():void{pick(1);}));
@@ -150,6 +157,47 @@ public class LocalClanPanel {
         message=label("",60,408,512,37,14,0xD6E4EE);panel.addChild(message);
         panel.addChild(button(returnToNative?"BACK":"CLOSE",600,408,140,leave));
         (owner as DisplayObjectContainer).addChild(panel);
+    }
+    private static function memberRow(title:String,slot:int,code:String,y:int):Sprite {
+        var row:Sprite=new Sprite();row.x=60;row.y=y;row.buttonMode=true;
+        var chosen:Boolean=selectedMember==slot&&selectedCode===code;
+        row.graphics.beginFill(chosen?0x185D7C:0x0B2137);row.graphics.drawRect(0,0,680,24);row.graphics.endFill();
+        row.addChild(label((chosen?"> ":"  ")+title,5,0,670,24,16,chosen?0xF5D17A:0xFFFFFF));
+        row.addEventListener(MouseEvent.CLICK,function(event:MouseEvent):void {
+            event.stopImmediatePropagation();
+            var d:Object=data(),c:Object=state(d);
+            if(!c||slot>=c.members.length||String(c.members[slot])!==code)return;
+            selectedMember=slot;selectedCode=code;render();
+            if(message)message.text="Ghost selected. REMOVE GHOST only removes this roster copy.";
+        });
+        return row;
+    }
+    // Snapshot the exact roster reference; no wallet/inventory/ghost-library edits.
+    // The local guest transaction is durable or restored as a unit.
+    private static function persistRoster(dm:Object,s:Object,next:Array):void {
+        if(!dm||!s||!next||next.length>=MAX_MEMBERS||!dm.myProfile||dm.myProfile.clanID!==0||
+           dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||(dm.gameType!=1&&dm.gameType!=2)||LocalArenaMatch.active||
+           LocalArenaReplay.isPlaying()||screens().isBattleOpened()||state(dm)!==s)throw Error("Local roster unavailable");
+        var root:Object=dm.guestSharedObject.data,old:Array=s.members;
+        try{
+            s.members=next;dm.saveGuestData("local clan roster");
+            if(dm.guestSharedObject.flush()!="flushed"||root.mechLocalClan!==s||JSON.stringify(root.mechLocalClan.members)!==JSON.stringify(next))throw Error("Clan storage unavailable");
+        }catch(e:Error){
+            s.members=old;
+            try{dm.saveGuestData("local clan roster rollback");dm.guestSharedObject.flush();}catch(rollback:Error){}
+            throw e;
+        }
+    }
+    private static function removeGhost():void {
+        var dm:Object=data(),s:Object=state(dm);
+        if(!s||selectedMember<0||selectedMember>=s.members.length||selectedCode===null||String(s.members[selectedMember])!==selectedCode){
+            if(message)message.text="Select a member row first.";return;
+        }
+        try{
+            var next:Array=s.members.concat();next.splice(selectedMember,1);persistRoster(dm,s,next);
+            selectedMember=-1;selectedCode=null;render();
+            if(message)message.text="Ghost removed from clan. Saved build remains in Arena.";
+        }catch(e:Error){if(message)message.text=e.message;}
     }
     private static function renderRewards(notice:String=""):void {
         if(!panel||!owner)return;
@@ -167,7 +215,7 @@ public class LocalClanPanel {
             var w:Object=weeks[rewardWeek],date:Date=new Date(Number(w.start));
             var stamp:String=date.getUTCFullYear()+"-"+(date.getUTCMonth()+1)+"-"+date.getUTCDate();
             panel.addChild(button("<",56,115,45,function():void{rewardWeek=Math.max(0,rewardWeek-1);renderRewards();}));
-            panel.addChild(label(stamp+" UTC  •  "+w.wins+" wins  •  "+(rewardWeek+1)+"/"+weeks.length,112,123,559,26,17,0xF5D17A));
+            panel.addChild(label(stamp+" UTC  •  "+LocalClanRewards.battleLabel(w)+"  •  "+(rewardWeek+1)+"/"+weeks.length,112,123,559,26,17,0xF5D17A));
             panel.addChild(button(">",690,115,45,function():void{rewardWeek++;renderRewards();}));
             for(var i:int=0;i<9;i++){
                 var r:Array=LocalClanRewards.rule(i),y:int=158+i*24;
@@ -200,12 +248,18 @@ public class LocalClanPanel {
         var name:String=String(screen.txtInputName.text).replace(/^\s+|\s+$/g,"");
         if(name.length<3||name.length>24||/[\x00-\x1f<>&]/.test(name)){sm.screenConfirmation.displayCustomMessage("Enter a valid clan name (3–24 characters).");return;}
         if(p.gold<COST){sm.screenConfirmation.displayCustomMessage("Not enough gold.");return;}
-        var old:Number=p.gold;
+        var old:Number=p.gold,priorRewards:*=LocalClanRewards.backup(dm),createdNow:Number=new Date().time;
+        if(priorRewards!==undefined&&priorRewards!==null){sm.screenConfirmation.displayCustomMessage("Previous clan reward data preserved; recovery required before creating a new clan.");return;}
         try{
-            p.gold-=COST;root.mechLocalClan={version:1,name:name,createdAt:Math.floor(new Date().time/1000),members:[]};
+            p.gold-=COST;root.mechLocalClan={version:1,name:name,createdAt:Math.floor(createdNow/1000),members:[]};
+            root.mechLocalClanRewards=LocalClanRewards.newLedger(Number(root.mechLocalClan.createdAt),createdNow);
             dm.saveGuestData("local clan create");
-            if(dm.guestSharedObject.flush()!="flushed"||root.profile.gold!=p.gold)throw Error("Clan storage unavailable");
-        }catch(e:Error){p.gold=old;delete root.mechLocalClan;dm.saveGuestData("local clan rollback");sm.screenConfirmation.displayCustomMessage(e.message);return;}
+            if(dm.guestSharedObject.flush()!="flushed"||root.profile.gold!=p.gold||!root.mechLocalClanRewards)throw Error("Clan storage unavailable");
+        }catch(e:Error){
+            p.gold=old;delete root.mechLocalClan;LocalClanRewards.restore(dm,priorRewards);
+            try{dm.saveGuestData("local clan rollback");dm.guestSharedObject.flush();}catch(rollback:Error){}
+            sm.screenConfirmation.displayCustomMessage(e.message);return;
+        }
         if(sm.stagePointer)sm.stagePointer.focus=null;
         screen.backClicked();
         if(sm.screenTopBar)sm.screenTopBar.refreshScreen(false,true);
@@ -229,14 +283,12 @@ public class LocalClanPanel {
         var dm:Object=data(),s:Object=state(dm),rows:Array=saved(dm);
         if(!s||index<0||index>=rows.length){message.text="Select a saved ghost first.";return;}
         if(s.members.length>=MAX_MEMBERS-1){message.text="Local clan full.";return;}
-        var before:Array=s.members.concat();
         try{
             var member:Object=LocalArenaGhost.validate(dm,String(rows[index])),key:String=identity(member);
             for each(var old:String in s.members)try{if(identity(LocalArenaGhost.validate(dm,old))==key){message.text="Already in local clan.";return;}}catch(e:Error){}
-            s.members.push(JSON.stringify(member));
-            dm.saveGuestData("local clan roster");if(dm.guestSharedObject.flush()!="flushed")throw Error("Clan storage unavailable");
+            var next:Array=s.members.concat();next.push(JSON.stringify(member));persistRoster(dm,s,next);
             render();message.text="Added "+member.nick+" as an offline ghost.";
-        }catch(err:Error){s.members=before;dm.saveGuestData("local clan roster rollback");message.text=err.message;}
+        }catch(err:Error){message.text=err.message;}
     }
     private static function validName(name:String):Boolean {
         return name.length>=3&&name.length<=24&&!/[\x00-\x1f<>&]/.test(name);
@@ -267,6 +319,6 @@ public class LocalClanPanel {
         close();
         if(back&&view&&view.parent)LocalClanNativeShell.open(view);
     }
-    private static function close():void {if(panel&&panel.parent)panel.parent.removeChild(panel);panel=null;owner=null;message=null;picker=null;previewName=null;returnToNative=false;}
+    private static function close():void {if(panel&&panel.parent)panel.parent.removeChild(panel);panel=null;owner=null;message=null;picker=null;previewName=null;returnToNative=false;selectedMember=-1;selectedCode=null;}
 }
 }
