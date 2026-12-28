@@ -105,7 +105,48 @@ public class LocalArenaPopulation {
         rows[winKey]=a;rows[loseKey]=b;
         return true;
     }
-    private static function dailyResults(rows:Object,dm:Object,day:int,format:int,valid:Function,progressFor:Function,levelFor:Function):int {
+    // Persist only a tiny, deterministic representative sample of actual
+    // successful local ranked pairs. Nothing is visible before the population
+    // transaction commits; no native battle, replay, or guest reward is made.
+    private static const AMBIENT_MAX:int=10;
+    private static function rememberPair(sample:Array,rows:Object,day:int,winner:String,loser:String):void {
+        if(!sample||!rows[winner]||!rows[loser])return;
+        var a:int=int(rows[winner].seed),b:int=int(rows[loser].seed);
+        if(a<0||a>=5000||b<0||b>=5000||a==b)return;
+        sample.push({day:day,winner:winner,loser:loser,winnerSeed:a,loserSeed:b});
+        sample.sort(function(x:Object,y:Object):Number {
+            var px:int=hash(int(x.winnerSeed)+5000*int(x.loserSeed),day,67);
+            var py:int=hash(int(y.winnerSeed)+5000*int(y.loserSeed),day,67);
+            return px!=py?px-py:int(x.winnerSeed)-int(y.winnerSeed);
+        });
+        if(sample.length>AMBIENT_MAX)sample.pop();
+    }
+    // Old v1 population saves have no sample. Do not synthesize history from
+    // their aggregate counters. Corrupt/stale/missing rows are safely ignored.
+    // Read-only, current day only; rotate a bounded pair of entries each hour.
+    public static function ambientPairs(s:Object,now:Number):Array {
+        var day:int=dayAt(now),out:Array=[],eligible:Array=[],seen:Object={};
+        if(day<0||!s||!s.population||s.population.version!==1||s.population.day!==day||
+           !(s.population.feed is Array)||s.population.feed.length>AMBIENT_MAX||!s.rivals||!s.rivals.rows)return out;
+        var rows:Object=s.rivals.rows;
+        for each(var pair:Object in s.population.feed){
+            if(!pair||pair.day!==day||!(pair.winner is String)||!(pair.loser is String)||pair.winner==pair.loser||
+               !rows.hasOwnProperty(pair.winner)||!rows.hasOwnProperty(pair.loser))continue;
+            var a:Object=rows[pair.winner],b:Object=rows[pair.loser];
+            if(!a||!b||pair.winnerSeed!==a.seed||pair.loserSeed!==b.seed||
+               !isFinite(Number(a.seed))||!isFinite(Number(b.seed))||a.seed<0||a.seed>=5000||b.seed<0||b.seed>=5000||
+               Number(a.seed)!=Math.floor(Number(a.seed))||Number(b.seed)!=Math.floor(Number(b.seed))||
+               a.seed==b.seed||counter(a,"simulatedRankedWins")<1||counter(b,"simulatedRankedLosses")<1)continue;
+            var token:String=String(a.seed)+":"+String(b.seed);
+            if(seen[token])continue;
+            seen[token]=true;eligible.push({winner:String(pair.winner),loser:String(pair.loser)});
+        }
+        if(!eligible.length)return out;
+        var offset:int=int(Math.floor(now/HOUR)%eligible.length);
+        for(var i:int=0;i<Math.min(2,eligible.length);i++)out.push(eligible[(offset+i)%eligible.length]);
+        return out;
+    }
+    private static function dailyResults(rows:Object,dm:Object,day:int,format:int,valid:Function,progressFor:Function,levelFor:Function,sample:Array=null):int {
         var cohorts:Array=[],rank:int,key:String,seen:Object={},made:int=0;
         for(rank=1;rank<=25;rank++)cohorts.push([]);
         for(key in rows){
@@ -124,7 +165,11 @@ public class LocalArenaPopulation {
             for(var i:int=0;i+1<pool.length;i+=2){
                 var left:String=pool[i],right:String=pool[i+1];
                 var reverse:Boolean=hash(int(rows[left].seed),day,22)%2==0;
-                if(balancedPair(rows,reverse?right:left,reverse?left:right,dm,format,valid,progressFor,levelFor,true))made++;
+                var winner:String=reverse?right:left,loser:String=reverse?left:right;
+                if(balancedPair(rows,winner,loser,dm,format,valid,progressFor,levelFor,true)){
+                    made++;
+                    rememberPair(sample,rows,day,winner,loser);
+                }
             }
         }
         return made;
@@ -248,15 +293,16 @@ public class LocalArenaPopulation {
                 rows[name]=row;occupied[seed]=true;size++;joined++;budget--;
             }
         }
+        var feed:Array=[];
         if(prior!==undefined&&progressFor!=null&&levelFor!=null){
             var firstDay:int=Math.max(int(prior.day)+1,today-6);
             for(var simulatedDay:int=firstDay;simulatedDay<=today;simulatedDay++){
-                dailyResults(rows,dm,simulatedDay,int(s.topFormat),valid,progressFor,levelFor);
+                dailyResults(rows,dm,simulatedDay,int(s.topFormat),valid,progressFor,levelFor,simulatedDay==today?feed:null);
                 activityResults(rows,dm,simulatedDay,valid);
             }
         }
         try{
-            s.rivals.rows=rows;s.population={version:1,day:today,joined:joined};
+            s.rivals.rows=rows;s.population={version:1,day:today,joined:joined,feed:feed};
             if(dm.guestSharedObject.flush()!="flushed")throw Error("Local population storage unavailable");
             return true;
         }catch(e:Error){
