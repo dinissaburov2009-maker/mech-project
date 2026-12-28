@@ -15,6 +15,7 @@ public class LocalRaidMapSession {
     private static const RAID:Array=["day","currentLevel","attemptedLevel","currentLevelHighestScore","missionStatus","themeID","layout","mechsPerPlayer","lastRaidReward"];
     private static var owner:Object, plan:Object, ticket:Object, baseline:Object;
     private static var settled:Boolean=false;
+    private static const VISUAL_SCOPE:String="public-visual-practice";
     private static var pendingReport:Object;
     public static var checkpointError:Function;
     private static function need(ok:Boolean,msg:String):void {if(!ok)throw Error(msg);}
@@ -27,7 +28,7 @@ public class LocalRaidMapSession {
         return rawIdle(dm)&&dm.myProfile.missionID==0&&!dm.myProfile.mission_layout&&!dm.raidData.isRaidInProgress();
     }
     private static function matches(a:Object,b:Object):Boolean {
-        return a&&b&&a.id===b.id&&a.week===b.week&&a.day===b.day&&a.tier===b.tier&&a.mapKey===b.mapKey&&a.missionID===b.missionID;
+        return a&&b&&a.id===b.id&&a.week===b.week&&a.day===b.day&&a.tier===b.tier&&a.mapKey===b.mapKey&&a.missionID===b.missionID&&a.scope===b.scope;
     }
     private static function record(dm:Object):Object {
         var r:Object=dm.guestSharedObject.data[KEY];
@@ -49,7 +50,7 @@ public class LocalRaidMapSession {
         var r:Object=record(dm);
         if(r.pending===null)return 0;
         var s:Object=r.pending,t:Object=s.ticket;
-        need(t.tier===0||t.tier===3,"Unknown saved Raid tier; preserve it");
+        need((t.tier===0||t.tier===3)&&!t.hasOwnProperty("scope"),"Unknown saved Raid tier; preserve it");
         var c:Object=t.tier===0?OfflineRaid468.snapshot():OfflineRaid.snapshot(),pn:Object=LocalRaidMapPlan.build(c);
         need(pn.tier===t.tier&&pn.raidID===(t.tier===0?468:467)&&pn.team===(t.tier===0?1:2)&&
             t.day===c.raidDay-1&&t.mapKey===pn.key&&s.raidID===pn.raidID&&s.team===pn.team,"Unknown saved Raid map; preserve it");
@@ -187,7 +188,7 @@ public class LocalRaidMapSession {
         }
     }
     private static function preserve(dm:Object):Object {
-        var copy:Object={profile:{},raid:{},slot:dm.myProfile.currentMissionSlot,mode:dm.myProfile.currentMissionMode,refuel:dm.lastBattleCreditAddon};
+        var copy:Object={profile:{},raid:{},slot:dm.myProfile.currentMissionSlot,mode:dm.myProfile.currentMissionMode,refuel:dm.lastBattleCreditAddon,multiplier:dm.computerDifficultyMultiplier};
         for each(var k:String in FIELDS)copy.profile[k]=dm.myProfile[k];
         for each(k in RAID)copy.raid[k]=dm.raidData[k];
         return copy;
@@ -198,6 +199,7 @@ public class LocalRaidMapSession {
             for each(var k:String in FIELDS)p[k]=baseline.profile[k];
             p.setCurrentMissionSlot(baseline.slot);p.setCurrentMissionMode(baseline.mode);
             owner.lastBattleCreditAddon=baseline.refuel;
+            if(plan&&plan.captureEquivalent===false)owner.computerDifficultyMultiplier=baseline.multiplier;
             for each(k in RAID)owner.raidData[k]=baseline.raid[k];
         }
         owner=null;plan=null;ticket=null;baseline=null;settled=false;checkpointError=null;pendingReport=null;
@@ -216,30 +218,66 @@ public class LocalRaidMapSession {
     // Called only at the explicit captured-map practice entry, after screen,
     // guest and local-Arena guards. No active calendar week is fabricated.
     public static function begin(dm:Object,capture:Object,statsCtor:Class,missionCtor:Class):Object {
+        need(capture&&integer(capture.raidDay,1,6),"Invalid captured Raid day");
+        return beginPlan(dm,LocalRaidMapPlan.build(capture),capture.raidDay-1,false,statsCtor,missionCtor);
+    }
+    // Explicit isolated LAB driver. Current production selector does not call
+    // this; no visual candidate ever silently replaces an exact capture.
+    public static function beginVisualPractice(dm:Object,key:String,statsCtor:Class,missionCtor:Class):Object {
+        need(selectorIdle(dm),"Finish the current mission first");
+        var review:Object=OfflineRaidVisualCandidates.review(dm,key);
+        return beginPlan(dm,review.plan,review.plan.tier,true,statsCtor,missionCtor);
+    }
+    private static function beginPlan(dm:Object,pn:Object,day:int,visual:Boolean,statsCtor:Class,missionCtor:Class):Object {
         need(!owner&&idle(dm),"Finish the current mission first");
-        var pn:Object=LocalRaidMapPlan.build(capture),r:Object=record(dm);
-        need(r.pending===null&&r.sequence<LIMIT&&integer(capture.raidDay,1,6),"Resume saved Raid practice first");
-        var id:int=r.sequence+1,t:Object={id:id,week:0,day:capture.raidDay-1,tier:pn.tier,mapKey:pn.key,missionID:LIMIT+id};
+        var r:Object=record(dm);
+        need(r.pending===null&&r.sequence<LIMIT&&integer(day,0,5),"Resume saved Raid practice first");
+        var id:int=r.sequence+1,t:Object={id:id,week:0,day:day,tier:pn.tier,mapKey:pn.key,missionID:LIMIT+id};
+        if(visual)t.scope=VISUAL_SCOPE;
         var m:Object=LocalRaidNativeDraft.mission(dm,pn,t.missionID,int(pn.tier/2),statsCtor,missionCtor);
         try {
             bind(dm,pn,t,m);
             var snap:Object=LocalRaidResumeDraft.snapshot(dm,pn,t);
             snap.evidence=freshEvidence(pn,t,snap,false);
             commit(dm,{version:1,sequence:id,pending:snap,last:r.last});
-            return t;
+            return JSON.parse(JSON.stringify(t));
         }catch(e:Error){unbind();throw e;}
         return null;
     }
     // Explicit re-entry only, never raw native campaign load or auto-scoring.
     public static function resume(dm:Object,capture:Object,statsCtor:Class,missionCtor:Class):Boolean {
+        need(capture&&integer(capture.raidDay,1,6),"Invalid captured Raid day");
+        return resumePlan(dm,LocalRaidMapPlan.build(capture),capture.raidDay-1,false,statsCtor,missionCtor);
+    }
+    public static function resumeVisualPractice(dm:Object,key:String,statsCtor:Class,missionCtor:Class):Boolean {
+        need(selectorIdle(dm),"Finish the current mission first");
+        var review:Object=OfflineRaidVisualCandidates.review(dm,key);
+        return resumePlan(dm,review.plan,review.plan.tier,true,statsCtor,missionCtor);
+    }
+    private static function resumePlan(dm:Object,pn:Object,day:int,visual:Boolean,statsCtor:Class,missionCtor:Class):Boolean {
         need(!owner&&idle(dm),"Finish the current mission first");
-        var pn:Object=LocalRaidMapPlan.build(capture),r:Object=record(dm);
+        var r:Object=record(dm);
         if(r.pending===null)return false;
         var t:Object=r.pending.ticket;
-        need(t.day===capture.raidDay-1,"Different captured Raid day");
+        need(t.day===day&&(visual?t.scope===VISUAL_SCOPE:!t.hasOwnProperty("scope")),"Different Raid day or scope");
         var restored:Object=LocalRaidResumeDraft.restore(dm,pn,t,r.pending,statsCtor,missionCtor);
         try{bind(dm,pn,t,restored.mission,restored);return true;}catch(e:Error){unbind();throw e;}
         return false;
+    }
+    // Explicit candidate-only selector read. A capture (or malformed record)
+    // is never implicitly resumed, cleared or reinterpreted as a visual map.
+    public static function pendingVisualKey(dm:Object,statsCtor:Class,missionCtor:Class):String {
+        need(selectorIdle(dm),"Finish the current mission first");
+        var r:Object=record(dm);
+        if(r.pending===null)return null;
+        var t:Object=r.pending.ticket,s:Object=r.pending;
+        need(t.scope===VISUAL_SCOPE,"Saved practice belongs to a different scope");
+        var pn:Object=OfflineRaidVisualCandidates.review(dm,t.mapKey).plan;
+        need(t.day===pn.tier&&t.tier===pn.tier&&s.raidID===pn.raidID&&s.team===pn.team,"Unknown visual Raid map");
+        if(s.equipment===LocalRaidResumeDraft.equipment(dm,pn.team))
+            LocalRaidResumeDraft.restore(dm,pn,t,s,statsCtor,missionCtor);
+        else need(LocalRaidResumeDraft.incompatible(dm,pn,t,s,statsCtor,missionCtor),"Invalid saved visual practice");
+        return pn.key;
     }
     // Only the same exact captured map can offer discard, and only when
     // current legal equipment differs from the previously frozen selection.
@@ -249,7 +287,7 @@ public class LocalRaidMapSession {
         var pn:Object=LocalRaidMapPlan.build(capture),r:Object=record(dm);
         if(r.pending===null)return null;
         var t:Object=r.pending.ticket,s:Object=r.pending;
-        if(t.day!==capture.raidDay-1||t.tier!==pn.tier||t.mapKey!==pn.key||s.raidID!==pn.raidID||s.team!==pn.team)return null;
+        if(t.hasOwnProperty("scope")||t.day!==capture.raidDay-1||t.tier!==pn.tier||t.mapKey!==pn.key||s.raidID!==pn.raidID||s.team!==pn.team)return null;
         // Full geometry, progress, typed rows and fingerprint shape validated
         // without applying anything or relaxing the normal resume entry.
         if(!LocalRaidResumeDraft.incompatible(dm,pn,t,s,statsCtor,missionCtor))return null;
@@ -257,6 +295,18 @@ public class LocalRaidMapSession {
     }
     public static function discardIncompatible(dm:Object,capture:Object,proof:String,statsCtor:Class,missionCtor:Class):Boolean {
         if(!proof||incompatible(dm,capture,statsCtor,missionCtor)!==proof)return false;
+        var r:Object=record(dm),t:Object=r.pending.ticket;
+        commit(dm,{version:1,sequence:r.sequence,pending:null,last:{id:t.id,mapKey:t.mapKey,outcome:"abort"}});
+        return true;
+    }
+    public static function visualIncompatible(dm:Object,key:String,statsCtor:Class,missionCtor:Class):String {
+        if(pendingVisualKey(dm,statsCtor,missionCtor)!==key)return null;
+        var r:Object=record(dm),s:Object=r.pending,pn:Object=OfflineRaidVisualCandidates.review(dm,key).plan;
+        if(!LocalRaidResumeDraft.incompatible(dm,pn,s.ticket,s,statsCtor,missionCtor))return null;
+        return JSON.stringify(s);
+    }
+    public static function discardVisualIncompatible(dm:Object,key:String,proof:String,statsCtor:Class,missionCtor:Class):Boolean {
+        if(!proof||visualIncompatible(dm,key,statsCtor,missionCtor)!==proof)return false;
         var r:Object=record(dm),t:Object=r.pending.ticket;
         commit(dm,{version:1,sequence:r.sequence,pending:null,last:{id:t.id,mapKey:t.mapKey,outcome:"abort"}});
         return true;
@@ -315,6 +365,13 @@ public class LocalRaidMapSession {
         need(owns(dm)&&!settled&&id==dm.LOCAL_OPPONENT_ID&&slot>=1&&slot<=plan.team,"Unexpected Raid opponent route");
         var position:int=(dm.mission_battleRow-1)*plan.columns+dm.mission_battleColumn;
         var draft:Object=LocalRaidNativeDraft.inventoryForActiveEncounter(dm,plan,ticket,position,dm.battleSubType);
+        if(plan.captureEquivalent===false){
+            need(ticket.scope===VISUAL_SCOPE,"Foreign visual practice ticket");
+            var review:Object=OfflineRaidVisualCandidates.review(dm,ticket.mapKey);
+            need(review.plan.key===plan.key&&review.plan.nativeShapeKey===plan.nativeShapeKey&&(review.multiplier===1.5||review.multiplier===2)&&
+                ticket.day===plan.tier&&draft.multiplier===1,"Untrusted visual practice multiplier");
+            draft.multiplier=review.multiplier;
+        }else need(!ticket.hasOwnProperty("scope")&&draft.multiplier===1,"Invalid captured practice multiplier");
         dm["playerData"+id+"Inventory"]=draft.inventory;dm["player"+id+"playerItemIDCounter"]=draft.nextID;
         dm.computerDifficultyMultiplier=draft.multiplier;
         return true;
