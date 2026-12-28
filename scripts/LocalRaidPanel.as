@@ -153,8 +153,8 @@ public class LocalRaidPanel {
         if(LocalRaidWeeklyNativeStore.ENABLED){
             screen.txtPlayerCurrentDay.text="LOCAL WEEKLY RAID";
             screen.btnBattle.text=prepared?(pending?"Resume Raid":weekly.best[weekly.tier]>0?"Improve Score":"Raid Battle"):"Unavailable";
-            screen.txtScore.text=weekly?"Tier "+(weekly.tier+1)+" • Best "+weekly.best[weekly.tier]+" • Total "+weekly.total:"Saved/current activity unavailable";
-            screen.txtTimeLeftTitle.text=weekly?(weekly.day<6?"Local day "+(weekly.day+1)+"/6":"Local settlement day"):"Local cycle unavailable";
+            screen.txtScore.text=weekly?"Tier "+(weekly.tier+1)+" • Best "+weekly.best[weekly.tier]+" • Total "+weekly.total:(problem?problem:"Saved Raid unavailable");
+            screen.txtTimeLeftTitle.text=weekly?(weekly.day<6?"Local day "+(weekly.day+1)+"/6":"Local settlement day"):"Unavailable";
             screen.txtRewards.text=weekly&&prepared&&weekly.best[weekly.tier]===0?"First clear: local base rewards":"No new first-clear reward";
             for(i=1;i<=6;i++){
                 var localDay:Object=screen["mcDay"+i];
