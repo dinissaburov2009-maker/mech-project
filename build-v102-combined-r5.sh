@@ -85,6 +85,18 @@ python3 tests/test_shop_meta_balance_v6.py
 python3 tests/test_shop_strict_hierarchy.py
 echo "== scripts/fix_admin_ui.py"
 python3 scripts/fix_admin_ui.py
+python3 scripts/fix_xp_ui.py out/patched.swf
+python3 tests/test_xp_ui.py out/patched.swf
+cp out/patched.swf "$T/pre-factory-idle.swf"
+python3 scripts/fix_factory_idle.py out/patched.swf
+python3 tests/test_factory_idle.py "$T/pre-factory-idle.swf" out/patched.swf
+cp out/patched.swf "$T/pre-factory-cards20.swf"
+python3 scripts/fix_factory_cards20.py out/patched.swf
+python3 tests/test_factory_batch20.py "$T/pre-factory-cards20.swf" out/patched.swf
+python3 scripts/fix_campaign_map_ledger.py out/patched.swf
+python3 tests/test_campaign_map_ledger.py out/patched.swf
+node tests/test_campaign_map_ledger.js
+python3 tests/test_campaign_morning_runtime_fixture.py
 python3 tests/test_shop_native_cdf_v6.py out/patched.swf
 echo "== tests/test_graphics.py"
 python3 tests/test_graphics.py out/patched.swf

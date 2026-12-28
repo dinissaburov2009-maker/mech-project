@@ -88,7 +88,7 @@ public class LocalRaidPanel {
         attachPracticeInput(screen);
         screen.txtPlayerCurrentDay.text="OFFLINE PRACTICE";
         screen.txtScore.text=prepared?(pending?"Saved map • Tier "+selected:"Tap Tier 1 or 4"):"Saved/current activity unavailable";
-        screen.txtTimeLeftTitle.text=prepared?(selected===4?"#467 • 2v2 • 5 enemies":"#468 • 1v1 • 3 enemies"):"Practice locked";
+        screen.txtTimeLeftTitle.text=prepared?(selected===4?"2v2 • 5 groups":"1v1 • 3 groups"):"Practice locked";
         screen.mcTimer.visible=false;
         screen.txtRewards.text="No raid score or rewards";
         for(var i:int=1;i<=4;i++)screen["mcReward"+i].visible=false;
