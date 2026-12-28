@@ -85,6 +85,8 @@ python3 tests/test_shop_meta_balance_v6.py
 python3 tests/test_shop_strict_hierarchy.py
 echo "== scripts/fix_admin_ui.py"
 python3 scripts/fix_admin_ui.py
+python3 scripts/fix_campaign_hud.py out/patched.swf
+python3 tests/test_campaign_hud.py out/patched.swf
 python3 tests/test_shop_native_cdf_v6.py out/patched.swf
 echo "== tests/test_graphics.py"
 python3 tests/test_graphics.py out/patched.swf
