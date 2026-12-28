@@ -159,6 +159,14 @@ public class LocalArenaMatch {
            !dm.playersData[pid]||!(dm.playersData[pid].AP>=1)||opponentProgress<1||opponentProgress>125)return 0;
         return dm.getLadderRankByProgress(opponentProgress);
     }
+    // Only the active ranked local team's native AI boundary may enqueue a
+    // voluntary reserve switch. No practice, ghost or player-autopilot path.
+    public static function rankedSwitch(pid:Number,caller:String):Boolean {
+        var dm:Object=data(),b:Object=screens().screenBattle;
+        var rank:int=rankedRobotRank(dm,pid,b),match:uint=replayCaptureID();
+        if(rank==0||!match)return false;
+        return LocalArenaTactics.trySwitch(dm,b,pid,rank,match,teamCount,caller);
+    }
     public static function rankedDumbRatio(pid:Number,battle:Object,own:Object,other:Object):int {
         var dm:Object=data(),rank:int=rankedRobotRank(dm,pid,battle);
         if(rank==0)return -1; // original campaign/tutorial behavior
@@ -706,6 +714,7 @@ public class LocalArenaMatch {
         if(!raidPractice)LocalArena.setSearching(pending,false);
         if(teamCount>1)try {data().battleMechsPerPlayer=1;}catch(modeError:Error){}
         try {if(state && id && state.pending==id) { LocalArena.settle(state,id,"cancel");flush(data()); }} catch(e:Error) {}
+        LocalArenaTactics.reset();
         phase="";id=0;parts=null;teamParts=null;ownPickSlots=null;enemyPickSlots=null;teamCount=1;transitionPractice=false;pendingBattleStart=null;pending=null;prepared=false;saved=null;ranked=true;raidPractice=false;ghostNick=null;closing=false;
     }
     private static function start():void {
@@ -1234,6 +1243,7 @@ public class LocalArenaMatch {
         var wasRaid:Boolean=raidPractice;
         if(teamCount>1)dm.battleMechsPerPlayer=1;
         detachSearchInput();detachExitInput();closeTransitionStarted=false;
+        LocalArenaTactics.reset();
         phase="";id=0;parts=null;teamParts=null;ownPickSlots=null;enemyPickSlots=null;teamCount=1;transitionPractice=false;pendingBattleStart=null;pending=null;saved=null;prepared=false;ranked=true;raidPractice=false;ghostNick=null;settledResult="";settledAt=NaN;closing=false;searchVS=null;nativeVSOpening=false;
         if(wasRaid)screens().screenTransitionsManager.mainMenu(true);
         else screens().screenTransitionsManager.multiplayerLadderClicked(true,false);

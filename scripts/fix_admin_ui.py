@@ -171,6 +171,7 @@ src = once(src, '    private static const QUESTS:String', """    public static f
     }
     public static function localArenaRankedDumbRatio(pid:Number,battle:Object,own:Object,other:Object):int {return LocalArenaMatch.rankedDumbRatio(pid,battle,own,other);}
     public static function localArenaRankedWeapon(pid:Number,battle:Object):Object {return LocalArenaMatch.rankedWeapon(pid,battle);}
+    public static function localArenaRankedSwitch(pid:Number,caller:String):Boolean {return LocalArenaMatch.rankedSwitch(pid,caller);}
     public static function localArenaTeamCount(dm:Object,type:String,subType:String):uint {
         return LocalArenaMatch.nativeTeamCount(dm,type,subType);
     }
@@ -353,6 +354,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/LocalArenaChat.as").write_text(Path("scripts/LocalArenaChat.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaGhost.as").write_text(Path("scripts/LocalArenaGhost.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaMatch.as").write_text(Path("scripts/LocalArenaMatch.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalArenaTactics.as").write_text(Path("scripts/LocalArenaTactics.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaTurnClock.as").write_text(Path("scripts/LocalArenaTurnClock.as").read_text(encoding="utf-8"),encoding="utf-8")
     from offline_arena_bots import generate as generate_arena_bots
     Path(work + "/admin/LocalArenaBotData.as").write_text(generate_arena_bots(),encoding="utf-8")
@@ -1380,6 +1382,17 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
         extra=header[1];assert extra<128
         header[1]+=1
         prefix=b'\x60'+game.enc(cls)+b'\x63'+game.enc(extra)
+        if name=='executeTurn':
+            # Before native AI decision/reset, queue only the scoped native
+            # one-AP reserve switch. If accepted, clear the same private
+            # desiredWeaponInfo as original full-AP turn and return once.
+            # False resumes the exact previously-patched native AI.
+            switch_name,=[i for i,v in names.items() if v[2]=='localArenaRankedSwitch']
+            assert names[8879][2]=='desiredWeaponInfo'
+            clear=b'\xd0\x20\x68'+game.enc(8879)+b'\x47'
+            assert code.count(clear[:-1])==1
+            dispatch_switch=b'\x60'+game.enc(cls)+b'\xd1\xd2\x46'+game.enc(switch_name)+b'\x02'
+            prefix+=dispatch_switch+game.jump(len(clear),0x12)+clear
         check=b'\x62'+game.enc(extra)+b'\x46'+game.enc(cls+predicate)+b'\x00'
         check=game.pad(check,len(anchor)-4)+b'\x11'+anchor[-3:]
         assert len(check)==len(anchor)

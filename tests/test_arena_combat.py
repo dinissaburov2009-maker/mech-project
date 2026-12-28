@@ -61,6 +61,13 @@ for owner,method,raw,predicate,extra in [
     pos=base.index(anchor);resume=pos+len(anchor)
     original_branch=resume-4;target=destination(base,original_branch)
     prefix=b'\x60'+g.enc(admin)+b'\x63'+g.enc(extra)
+    if method=='executeTurn':
+        switch_name,=[i for i,v in names.items() if v[2]=='localArenaRankedSwitch']
+        assert oldnames[8879][2]=='desiredWeaponInfo'
+        clear=b'\xd0\x20\x68'+g.enc(8879)+b'\x47'
+        assert base.count(clear[:-1])==1
+        switch=b'\x60'+g.enc(admin)+b'\xd1\xd2\x46'+g.enc(switch_name)+b'\x02'
+        prefix+=switch+g.jump(len(clear),0x12)+clear
     assert patched[:2]==base[:2] and patched[2:2+len(prefix)]==prefix
     p=pos+len(prefix);r=resume+len(prefix)
     assert patched[2+len(prefix):p]==base[2:pos] and patched[r:]==base[resume:]
