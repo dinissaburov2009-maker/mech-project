@@ -160,8 +160,18 @@ public class LocalArenaLeague {
         var now:Number=new Date().time,key:String=String(Math.floor(now/3600000))+":"+s.sequence;
         if(!force&&populationScreen===screen&&populationState===s&&populationKey==key)return;
         preparePopulation(s,dm,now);var pop:Object=populationSummary(s,dm,now);
-        screen.txtPlayersInLobby.htmlText="RIVALS: "+pop.count+" / AVAILABLE: "+pop.ready;screen.txtPlayersInLobby.visible=true;
-        if(dm.runAsMobile)screens().createMultipleTextsBitmap("menuMultiPlayerLadder_txtPlayersInLobby",[screen.txtPlayersInLobby],"",screen);
+        // The native bitmap slot is narrow; at normal font size even 1 / 0
+        // previously clipped the availability count on a 1280x800 Android run.
+        var field:TextField=screen.txtPlayersInLobby as TextField;
+        if(!field)return;
+        var fmt:TextFormat=field.defaultTextFormat;
+        field.text="RIVALS: "+pop.count+" / READY: "+pop.ready;
+        field.setTextFormat(fmt);
+        while(field.textWidth>field.width-6&&Number(fmt.size)>9){
+            fmt.size=Number(fmt.size)-1;field.setTextFormat(fmt);
+        }
+        field.visible=true;
+        if(dm.runAsMobile)screens().createMultipleTextsBitmap("menuMultiPlayerLadder_txtPlayersInLobby",[field],"",screen);
         populationScreen=screen;populationState=s;populationKey=key;
     }
     public static function select(s:Object,dm:Object,sequence:uint):Object {

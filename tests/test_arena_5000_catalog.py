@@ -115,6 +115,9 @@ assert '.opponent=botName;' in match and 'LocalArenaLeague.record(state,botName,
 assert 'LocalArenaLeague.displayNick(String(h.opponent))' in lobby
 assert 'o.playerName2=LocalArenaLeague.displayNick(r.name2)' in replay
 assert 'LocalArenaLeague.refreshPopulationLobby(screen,dm,state,true)' in lobby and '"RIVALS: "+pop.count' in league
+assert '" / READY: "+pop.ready' in league
+assert 'field.textWidth>field.width-6' in league and 'Number(fmt.size)>9' in league
+assert '[field],"",screen' in league
 assert 'item.isOnline=false' in league and 'if(i>=50&&Math.abs(i-own)>25)continue;' in league
 assert 'Number(sequence)*104729+Number(ownRank)*15485863' in league
 print(f'5000 unique reserve catalog identities (not active profile count), rank bands {250}/{1850}/{2900}, {checks} exact initial slots, 25 rank cohorts × 100 selections, min unique {min_unique}, sparse global placements {placements}; names projected for display only.')
