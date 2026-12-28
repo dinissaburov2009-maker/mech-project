@@ -1,7 +1,7 @@
 from pathlib import Path
 league=Path('scripts/LocalArenaLeague.as').read_text()
 assert 'LocalArenaSeason.refreshLeague(screen)' in league and 'getLadderRankByProgress' in league
-assert 'LOCAL PLAYERS RANKING' in league and 'nick:"BOT: "+name' in league
+assert '"LOCAL RIVALS: "+BOT_COUNT' in league and 'nick:"BOT: "+name' in league
 season=Path("scripts/LocalArenaSeason.as").read_text()
 assert 'screen.txtCountdown.text=txt' in season and 'Local season ends in' in season
 assert 'var fresh:Boolean=!s.rivals||!s.rivals.rows;' in league and 'ensure(s);if(fresh)return;' in league

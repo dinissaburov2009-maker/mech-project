@@ -228,7 +228,7 @@ public class LocalArenaReplay {
         // Native unpackReplay interprets level1/2 as ladder progress, not XP level.
         // Legacy local records did not capture progress; keep their replay
         // playable but hide both unknown rank badges rather than inventing ranks.
-        o.playerName1=r.name1;o.playerName2=r.name2;o.level1=recordedRanks(r)?r.progress1:1;o.level2=recordedRanks(r)?r.progress2:1;o.flag1="";o.flag2="";
+        o.playerName1=r.name1;o.playerName2=LocalArenaLeague.displayNick(r.name2);o.level1=recordedRanks(r)?r.progress1:1;o.level2=recordedRanks(r)?r.progress2:1;o.flag1="";o.flag2="";
         o.battleMechsPerPlayer=countFor(r);o.mapStepsTotal=r.map;o.numberOfTurns=r.turns;o.quitPlayerID=-1;
         o.wonPlayerID=h.result=="win"?o.playerID1:o.playerID2;
         for(var position:int=1;position<=o.battleMechsPerPlayer;position++){

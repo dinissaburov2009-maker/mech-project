@@ -68,6 +68,12 @@ public class LocalArenaLeague {
         var seed:int=virtualSeed(key);
         return seed>=FIRST_VIRTUAL?virtualRow(dm,seed,virtualRank(seed)):null;
     }
+    // Display-only projection. Keep every legacy/internal BOT: key intact in
+    // history, settlement and the stable virtual identity inverse. This
+    // roster is explicitly marked LOCAL in the lobby and leaderboard.
+    public static function displayNick(name:String):String {
+        return name&&name.indexOf("BOT: ")==0?name.substr(5):name;
+    }
     private static function newKey(serial:int):String {
         var digits:String="000"+String(serial);
         return NAMES[(serial-1)%NAMES.length]+"-A"+digits.substr(digits.length-3);
@@ -174,7 +180,12 @@ public class LocalArenaLeague {
             var last:String=keyFor(s,String(s.history[s.history.length-1].opponent));
             if(last)for(var i:int=0;i<pool.length;i++)if(pool[i].nick=="BOT: "+last){pool.splice(i,1);break;}
         }
-        return pool[sequence%pool.length];
+        // A prime stride below the exact 53-bit Number precision bound
+        // spreads early matches over the whole sorted same-rank cohort,
+        // instead of repeatedly selecting the first alphabetical handles.
+        // Stable across retry/restart; previous actual rival still excluded.
+        var slot:int=int((Number(sequence)*104729+Number(ownRank)*15485863)%pool.length);
+        return pool[slot];
     }
     private static function applyResult(s:Object,opponent:String,playerWon:Boolean):void {
         var key:String=keyFor(s,opponent),r:Object=lookup(s,data(),key);
@@ -230,7 +241,7 @@ public class LocalArenaLeague {
             if(i>=50&&Math.abs(i-own)>25)continue;
             var row:Object=rows[i],item:Object=new C(),id:Number=row.local?dm.userID:91000+row.seed;
             if(!row.local&&row.seed>=FIRST_VIRTUAL)id=192000+row.seed;
-            item.playerID=id;item.playerName=row.nick;item.overallRank=i+1;
+            item.playerID=id;item.playerName=row.local?row.nick:displayNick(row.nick);item.overallRank=i+1;
             item.ladderProgress=row.progress;item.arenaPoints=row.progress;
             item.level=row.local?dm.myProfile.level:row.level;item.isOnline=false;
             list[id]=item;localRows[id]=row;
@@ -254,7 +265,7 @@ public class LocalArenaLeague {
     }
     public static function decorate(screen:Object):void {
         // Local weekly countdown; neither remote reset nor official standings.
-        screen.txtTitle.text=screen.getRankingType()=="clans"?"LOCAL CLANS RANKING":"LOCAL PLAYERS RANKING";
+        screen.txtTitle.text=screen.getRankingType()=="clans"?"LOCAL CLANS RANKING":"LOCAL RIVALS: "+BOT_COUNT;
         LocalArenaSeason.refreshLeague(screen);
         screen.btnClans.enableMe();screen.mcShowOnline.visible=screen.getRankingType()!="clans";
         screen.mcShowOnline.mouseEnabled=false;screen.mcShowOnline.mouseChildren=false;screen.mcShowOnline.alpha=0.5;
@@ -268,7 +279,7 @@ public class LocalArenaLeague {
     public static function inspect(id:Number):void {
         var r:Object=localRows[id];if(!r)return;
         if(r.clan){screens().screenConfirmation.displayCustomMessage(r.nick+"<BR>"+r.members+"/24 local members<BR>Offline clan, no live ranking.");return;}
-        screens().screenConfirmation.displayCustomMessage(r.nick+"<BR>Rank "+data().getLadderRankByProgress(r.progress)+" • Progress "+r.progress+"/125<BR>"+r.wins+" W / "+r.losses+" L<BR>Local simulated records only.");
+        screens().screenConfirmation.displayCustomMessage(displayNick(r.nick)+"<BR>Rank "+data().getLadderRankByProgress(r.progress)+" • Progress "+r.progress+"/125<BR>"+r.wins+" W / "+r.losses+" L<BR>Local simulated records only.");
     }
 }
 }

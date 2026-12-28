@@ -98,7 +98,7 @@ public class LocalCampaignLoot {
         return true;
     }
     public static function beforeCompletion(dm:Object,story:int,loot:Array):void {
-        pending=null;pendingLevelXP=null;
+        pending=null;pendingLevelXP=null;LocalTitanTicketBridge.clearMark();
         if(!local(dm)||!loot||[0,1,3].indexOf(story)<0)return;
         var p:Object=dm.myProfile,slot:int=p.currentMissionSlot;
         if(p.currentStoryID!=story||p.missionID!=slot+1)return;
@@ -139,6 +139,7 @@ public class LocalCampaignLoot {
             var p:Object=dm.myProfile;
             if(p.currentStoryID==mark.story&&p.currentMissionSlot==mark.slot&&p.missionID==mark.slot+1&&
                 p.getCurrentMissionProgress(mark.story)=="v"&&Number(p.XP)-Number(mark.xp)==Number(reward.xp)){
+                LocalTitanTicketBridge.stageWin(dm,mark,reward);
                 refillForEarnedXP(dm,Number(mark.xp),int(mark.level));
                 LocalLevelRewards.stage(dm,Number(mark.xp),int(mark.level));
             }

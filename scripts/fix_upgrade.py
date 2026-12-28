@@ -1,15 +1,11 @@
 """BMUpgradeManager.doUpgarde() без сервера.
 
-После обучения игра отправляет слияние на сервер (socketM, офлайн его нет: #1009).
-Само слияние клиент умеет считать локально (onUpgardeComplete), этим пользуется
-обучение. В начало doUpgarde добавляется:
-    if (!tutorialM.isTutorialActive()) {
-        _targetPlayerItemID = param1; _sourcePlayerItemIDs = param2;
-        onUpgardeComplete(); return;
-    }
-В onUpgardeComplete после изменения предмета и расходования материалов
-обновляем индекс предметов и фиксируем профиль до анимации результата.
-Ветка обучения остаётся как была. Запускать после local_campaign.
+Вне обучения первый короткий путь передаёт private bound updateUpgradeChanges
+в MechAdmin.localDailyFusion. Снимок предметов/золота и счётчик реально
+потраченных материалов фиксируются вместе; ошибки откатываются. Затем
+сбрасываются исходные private fields, а штатный success UI вызывается только
+при успешном результате. Оригинальный tutorial path и native calculations
+остаются неизменными. Запускать после local_campaign, до fix_admin_ui.
 """
 import sys
 from pathlib import Path
@@ -54,28 +50,40 @@ def patch(abc):
     complete = used('onUpgardeComplete', (0x4f, 0x46))[1]
     active = used('isTutorialActive', (0x46,))[1]
 
-    local = (b'\xd0\xd1\x61' + enc(target) + b'\xd0\xd2\x61' + enc(source)
-             + b'\xd0\x4f' + enc(complete) + b'\x00\x47')
-    check = (getter('tutorialM') + b'\x46' + enc(active) + b'\x00'
-             + b'\x11' + len(local).to_bytes(3, 'little'))  # iftrue: в оригинал
-    new = b'\xd0\x30' + check + local + code[2:]
-    header[0] = max(header[0], 2)
-    body = b''.join(map(enc, header)) + enc(len(new)) + new + rest
-    # The original updateUpgradeChanges removes each source before changing
-    # the target ID, so the existingItemsIDs index still points at the old
-    # target. Save after fixing it, before onUpgradeSuccess can throw in UI.
+    # Build offline transaction before the native field reset, using a private bound
+    # MethodClosure. No execution of onUpgardeComplete (would mutate twice).
     cstart,cend,cheader=bodies[classes['BMUpgradeManager']['onUpgardeComplete'][1]]
     cr=game.Reader(abc,cstart);cr.many(4);clen=cr.u()
     ccode=abc[cr.p:cr.p+clen];crest=abc[cr.p+clen:cend]
     anchor=bytes.fromhex('d0d066fa45d066fb454ffe4502')
-    assert ccode.count(anchor)==1 and crest==b'\x00'
+    reset=bytes.fromhex('d024ff68fa45d02068fb45')
+    assert ccode.count(anchor+reset)==1 and crest==b'\x00'
+    mutation=8958
+    assert names[mutation][2]=='updateUpgradeChanges' and names[mutation][1]==names[target][1]==names[source][1]
+    assert enc(mutation)==bytes.fromhex('fe45')
+    tail=ccode[ccode.index(anchor+reset)+len(anchor+reset):]
+    assert tail==bytes.fromhex('60862b6025668f9301469a3f01120a000060862b66da3d4fc16a0047')
+    cls,=[i for i,v in names.items() if v[2]=='MechAdmin']
+    helper,=[i for i,v in names.items() if v[2]=='localDailyFusion']
+    assert names[cls][:2]==names[helper][:2]
+    bind=(b'\x60'+enc(cls)+getter('dataM')+b'\xd1\xd2\xd3\xd0\x66'+enc(mutation)
+          +b'\x46'+enc(helper)+b'\x05')
+    # Boolean return remains beneath reset assignments; false skips success UI.
+    local=(b'\xd0\xd1\x61'+enc(target)+b'\xd0\xd2\x61'+enc(source)+bind+reset
+           +game.jump(len(tail),0x12)+tail+b'\x47')
+    check=(getter('tutorialM')+b'\x46'+enc(active)+b'\x00'+game.jump(len(local),0x11))
+    new=b'\xd0\x30'+check+local+code[2:]
+    header[0]=max(header[0],6)
+    body=b''.join(map(enc,header))+enc(len(new))+new+rest
+    # Existing native completion hook remains untouched for tutorial and any
+    # legacy direct caller. The non-tutorial doUpgarde no longer calls it.
     assert names[7284][2]=='myPlayerData'
     assert names[9056][2]=='updateExistingPlayerItemIDs'
     player=getter('dataM')+b'\x66'+enc(7284)
     commit=(player+b'\x4f'+enc(9056)+b'\x00'
             +getter('dataM')+b'\x2c'+enc(strings['saveGuestData'])
             +b'\x4f'+enc(SAVE_GUEST_DATA)+b'\x01')
-    skip=getter('tutorialM')+b'\x46'+enc(active)+b'\x00\x11'+len(commit).to_bytes(3,'little')
+    skip=getter('tutorialM')+b'\x46'+enc(active)+b'\x00'+game.jump(len(commit),0x11)
     ccode=ccode.replace(anchor,anchor+skip+commit)
     cheader[0]=max(cheader[0],3)
     cbody=b''.join(map(enc,cheader))+enc(len(ccode))+ccode+crest

@@ -292,6 +292,7 @@ public class LocalCampaignTeam {
         if(!guest(dm)||!n||tutorial())return;
         entering=true;
         var old:Object={},progress:Array,oldProgress:*,oldLength:int=0,root:Object=dm.guestSharedObject.data,oldResume:Object=root.mechCampaignResume,oldTeam:Object=root.mechCampaignTeam;
+        var oldTitan:Object=LocalTitanTicketBridge.backup(dm);
         var slot:int=p.currentMissionSlot,mode:int=p.currentMissionMode,oldStory:int=p.currentStoryID,oldFuel:int=p.battleCredits,oldStamp:Number=dm.lastBattleCreditAddon,mutated:Boolean=false;
         try {
             if(p.hasClanBossReward)throw Error("Collect the clan boss reward first.");
@@ -329,6 +330,7 @@ public class LocalCampaignTeam {
             // before persisting it. Resumed missions retain their saved layout.
             LocalBossMap.prepare(dm);
             LocalCampaignResume.record(dm);
+            LocalTitanTicketBridge.beginCreated(dm);
             dm.saveGuestData("local campaign team create");
             if(dm.guestSharedObject.flush()!="flushed"||root.profile.battleCredits!=oldFuel-cost||
                !root.mechCampaignTeam||root.mechCampaignTeam.rows.length!=n||root.mechCampaignTeam.id!=p.missionID)
@@ -340,6 +342,7 @@ public class LocalCampaignTeam {
                 progress.length=oldLength;if(slot<oldLength)progress[slot]=oldProgress;
                 dm.lastBattleCreditAddon=oldStamp;dm.battleCreditsManager.setBattleCredits(oldFuel);
                 root.mechCampaignResume=oldResume;root.mechCampaignTeam=oldTeam;
+                LocalTitanTicketBridge.restore(dm,oldTitan);
                 dm.saveGuestData("local campaign team rollback");dm.guestSharedObject.flush();
             }catch(rollback:Error){trace("Campaign team rollback",rollback.message);}
             entering=false;notice(e.message);return;

@@ -5,13 +5,22 @@ sys.path.insert(0,str(Path('tools').resolve()))
 import local_campaign as game
 with zipfile.ZipFile('reports/capture.zip') as archive:
     rules=json.loads(archive.read('original_capture_clean.json'))['initial']['questsData']
-ids=(1,3,1043,1044,1045,1049,1050,1051,1130,1131,1132,1023,1024)+tuple(range(1001,1022))+tuple(range(5001,5043))
-assert len(ids)==len(set(ids))==76
+rules["6"]=json.loads(Path("original_server_data.json").read_text(encoding="utf-8-sig"))["questsData"]["6"]
+ids=(1,2,3,4,5,6,1043,1044,1045,1049,1050,1051,1130,1131,1132,1023,1024)+tuple(range(1001,1022))+tuple(range(5001,5043))
+arena=(4001,4002,4003,1040,1041,1042)
+ids+=arena
+assert len(ids)==len(set(ids))==86
 for i in ids:
     assert rules[str(i)]["isActive"]==1
     reward=rules[str(i)]['reward']
-    assert (reward['gold']>0)!=(reward['tokens']>0)
-    assert not any(v for k,v in reward.items() if k not in ('gold','tokens'))
+    if i==2:
+        assert reward['battleCredits']==20 and not any(v for k,v in reward.items() if k!='battleCredits')
+    elif i==1042:
+        assert reward['items']==[{'itemID':11711}]
+        assert not any(v for k,v in reward.items() if k!='items')
+    else:
+        assert (reward['gold']>0)!=(reward['tokens']>0)
+        assert not any(v for k,v in reward.items() if k not in ('gold','tokens'))
 chapters={(r['storyID'],r['campaignLevel'],r['difficulty']):r['requiredProgress'] for i in ids if (r:=rules[str(i)])['subType']=='completeChapter'}
 assert chapters=={(s,c,d):(6,7,7,7,8,11,8)[c-1] for s in (0,1,3) for c in range(1,8) for d in range(1,4)}
 for i in ids:
@@ -33,11 +42,16 @@ assert 'readyByID[claim]===true && player && player.isReadyToClaim' in source an
 assert '"1":["mapProgress1Normal","mapProgress1Hard","mapProgress1Insane"]' in source
 assert 'private static const QUEST_LAB:Boolean=false' in source and 'if(QUEST_LAB)' in source
 assert 'SharedObject.getLocal("mechQuestDiagnosticLab1")' in source
-assert source.index('data.guestSharedObject.data.mechQuestClaims=marks') < source.index('saveLocal(data,"quests-prepaid")') < source.index('q.onClaimReward(claim,reward)')
+legacy_claim=source.split('// The captured local quests have exactly one currency reward.',1)[1]
+assert legacy_claim.index('data.guestSharedObject.data.mechQuestClaims=marks') < legacy_claim.index('saveLocal(data,"quests-prepaid")') < legacy_claim.index('presentPrepaidQuest(q,claim,reward)')
 assert 'confirmed[claimKey]==-1 || confirmed[claimKey]==d.day' in source
-assert 'row.type!=prepaidQuest.type || row.amount!=prepaidQuest.amount' in source
-assert 'screens.screenDisplayReward!==owner' in source
-assert 'prepaidQuest=null' in source
+assert 'prepaidQuest.reward!==reward' in source
+assert 'prepaidQuestRows:Dictionary=new Dictionary(true)' in source
+assert 'prepaidQuestOwners:Dictionary=new Dictionary(true)' in source
+assert 'prepaidQuestRows[rows[0]]=prepaidQuestOwners[owner]' in source
+assert 'prepaidQuestRows[row]!==prepaidQuestOwners[owner]' in source
+assert 'finally {prepaidQuest=null;}' in source
+assert 'catch(refreshError:Error)' in source
 
 def methods(path):
     for tag,_,data in game.read_swf(path)[2]:
@@ -93,7 +107,7 @@ for flags,expected in [(['v','v','v'],(3,False)),(['c'],(0,False)),(['v','v','v'
     assert (n,boss)==expected
     assert (n>=6 and boss)==(expected==(6,True))
 
-print('All 76 original local quest rewards (63 chapter, 2 first difficulty, 11 prior); atomic guest marker, explicit reset retained, native popup guard verified.')
+print('All 86 original local quest rewards (63 chapter, 2 first difficulty, 11 prior, 4 newly staged daily variants); atomic guest marker, explicit reset retained, native popup guard verified.')
 
 # AIR's absent-key integer coercion is not zero in the measured runtime.
 # Explicit key checks (not default integer conversion) are required.

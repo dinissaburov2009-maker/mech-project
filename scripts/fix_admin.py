@@ -35,6 +35,8 @@ import flash.text.TextField;
 import flash.text.TextFieldType;
 import flash.text.TextFormat;
 import flash.utils.Timer;
+import flash.utils.setTimeout;
+import flash.utils.Dictionary;
 import flash.utils.describeType;
 import flash.utils.getDefinitionByName;
 
@@ -72,20 +74,61 @@ public class MechAdmin extends Sprite {
         return row[field];
     }
 
+    // doUpgarde passes the private native bound updateUpgradeChanges method.
+    // Failure is closed and committed state is never passed to success UI twice.
+    public static function localDailyFusion(data:Object,target:Number,sources:Array,boost:Boolean,mutate:Function):Boolean {
+        try {
+            LocalDailyQuests.commitFusion(data,target,sources,boost,function():void {mutate(target,sources);},LocalDailyQuests.today(new Date().time));
+            return true;
+        } catch(e:Error) {
+            trace("Local fusion transaction",e.message);
+            LocalBase.status="Fusion: "+e.message;
+            try {
+                var screenType:Object=Object(getDefinitionByName(PKG+"BMScreensManager"));
+                var screens:Object=screenType.getInstance();
+                for each(var key:String in [screenType.SCR_HANGER_BOOST_COMPLETE,screenType.SCR_HANGER_TRANSFORM_COMPLETE,screenType.SCR_CONFIRMATION])
+                    if(screens.isScreenOpened(key))screens.removeScreen(key);
+                screens.screenConfirmation.displayCustomMessage("Upgrade not saved. Please try again.");
+            } catch(uiError:Error) {trace("Fusion error popup",uiError.message);}
+            return false;
+        }
+        return false;
+    }
     private static const QUESTS:String = __LOCAL_QUESTS__;
     private static const QUEST_LAB:Boolean=false; // diagnostic build only, never production
     private static var questDisk:SharedObject;
     private static var syncing:Boolean;
     private static var prepaidQuest:Object;
-    // Native display reward may animate after the guest balance has already
-    // been atomically saved. Skip exactly the one precredited quest reward.
+    // Native giveRewardPopup allocates fresh BMDisplayRewardData objects. Bind
+    // only the row of the exact claimed BMRewardData to its exact screen owner.
+    // Weak keys disappear with the row; neither amount-matching nor a stale
+    // screen identity can suppress a later unrelated reward. Keep row mapping
+    // even after first animation so an accidental repeat is still presentation-only.
+    private static const prepaidQuestRows:Dictionary=new Dictionary(true);
+    private static const prepaidQuestOwners:Dictionary=new Dictionary(true);
+    private static var nextQuestOwner:Number=0;
+    public static function bindQuestReward(reward:Object,owner:Object,rows:Array):void {
+        if(!prepaidQuest || prepaidQuest.reward!==reward)return;
+        if(!owner || !rows || rows.length!=1 || !rows[0] || rows[0].type!=prepaidQuest.type || rows[0].amount!=prepaidQuest.amount)
+            throw Error("Unexpected native prepaid quest popup");
+        // Numeric values in both weak maps avoid owner -> row reference cycles.
+        if(!prepaidQuestOwners[owner])prepaidQuestOwners[owner]=++nextQuestOwner;
+        prepaidQuestRows[rows[0]]=prepaidQuestOwners[owner];
+    }
     public static function consumeQuestReward(owner:Object,row:Object):Boolean {
-        if (!prepaidQuest || !row || row.type!=prepaidQuest.type || row.amount!=prepaidQuest.amount) return false;
-        var screens:Object=Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance();
-        if (screens.screenDisplayReward!==owner || (prepaidQuest.owner && prepaidQuest.owner!==owner)) return false;
-        prepaidQuest=null;
-        if (screens.screenTopBar) screens.screenTopBar.refreshScreen(false,true);
+        if(!owner||!row||!prepaidQuestOwners[owner]||prepaidQuestRows[row]!==prepaidQuestOwners[owner])return false;
+        // Presentation must never throw after recognising durable payment.
+        try {
+            var screens:Object=Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance();
+            if(screens.screenDisplayReward===owner&&screens.screenTopBar)screens.screenTopBar.refreshScreen(false,true);
+        } catch(refreshError:Error) {trace("Quest reward top bar",refreshError.message);}
         return true;
+    }
+    private static function presentPrepaidQuest(q:Object,claim:int,reward:Object):void {
+        prepaidQuest.reward=reward;
+        try {q.onClaimReward(claim,reward);}
+        catch(uiError:Error){trace("Quest reward popup",uiError.message);}
+        finally {prepaidQuest=null;} // clear only pending exact reward, never bound row
     }
     private static function saveLocal(data:Object,reason:String):void {
         try { data.saveGuestData(reason); }
@@ -102,17 +145,23 @@ public class MechAdmin extends Sprite {
             var day:int=Math.floor(new Date().time/86400000);
             var count:int=profile.missionsCompleted, items:Number=data.myPlayerData.playerItemIDCounter;
             if (!d.paid) { d.paid={}; d.seen={}; }
+            if(d.day!=null && day<Number(d.day))return; // do not revisit prior UTC claims
             if (d.day==null || day>d.day) {
                 d.day=day; d.wins=0; d.items=0;
                 d.lastCount=count; d.lastItems=items;
-                delete d.paid[1]; delete d.paid[3];
-                delete d.seen[1]; delete d.seen[3];
+                for each(var dailyID:int in [1,2,3,4,5,6]){delete d.paid[dailyID];delete d.seen[dailyID];}
             }
             // The guest save is authoritative for completed claims, even if
             // the app stopped before the separate quest-counter store flushed.
             var confirmed:Object=data.guestSharedObject.data.mechQuestClaims;
             if (confirmed) for (var claimKey:String in confirmed) {
                 if (confirmed[claimKey]==-1 || confirmed[claimKey]==d.day) d.paid[claimKey]=true;
+            }
+            LocalArenaAchievements.syncPaid(d.paid,confirmed);
+            // The low/high level Champion variants represent one bonus.
+            // Read only the durable guest marks, never overwrite a history mark.
+            if(LocalDailyQuests.championPaid(data.guestSharedObject.data,day)){
+                d.paid[5]=true; d.paid[6]=true;
             }
             d.wins+=Math.max(0,count-d.lastCount);
             d.items+=Math.max(0,items-d.lastItems);
@@ -162,21 +211,32 @@ public class MechAdmin extends Sprite {
                     }
                 }
             }
+            var guestRoot:Object=data.guestSharedObject.data;
             var values:Object={missionsCompleted:d.wins,itemsAcquired:d.items,
+                ladderWins:LocalDailyQuests.arenaWins(guestRoot.mechLocalArena,day),fuseItems:LocalDailyQuests.fusionCount(guestRoot,day),
+                completeAllDailyQuests:LocalDailyQuests.championClaims(guestRoot,day,int(profile.level)),
                 goldGained:profile.totalGoldGained,buyItemBoxes:profile.itemBoxesBought_guest,
                 completeMissionsAny:stars,completedFirstMissionInDifficulty2:hard,completedFirstMissionInDifficulty3:insane};
+            // Both native rows share subtype ladderWins; daily and lifetime are distinct counters.
+            var lifetimeArenaWins:Number=LocalArenaAchievements.rankedWins(data);
             var rules:Object=JSON.parse(QUESTS);
-            var daily:Object={}, achievements:Object={}, progress:Object={}, readyByID:Object={};
+            var daily:Object={}, achievements:Object={}, progress:Object={}, readyByID:Object={}, visibleRules:Object={};
             var alertID:int=0;
             for each(var rule:Object in rules) {
                 var id:int=rule.questID;
+                // Native BMQuestData does not include minLevel/maxLevel and canShowQuest
+                // returns true for non-star rows. Replicate server visibility locally.
+                if(rule.type==1&&((rule.minLevel>=0&&profile.level<rule.minLevel)||(rule.maxLevel>=0&&profile.level>rule.maxLevel)))continue;
+                visibleRules[id]=rule;
                 var key:String=rule.storyID+":"+rule.difficulty+":"+rule.campaignLevel;
                 var isChapter:Boolean=rule.subType=="completeChapter";
                 var rawValue:Number=isChapter ? (chapters.hasOwnProperty(key) ? Number(chapters[key]) : 0) :
-                    (values.hasOwnProperty(rule.subType) ? Number(values[rule.subType]) : 0);
+                    (rule.type==2&&rule.subType=="ladderWins" ? lifetimeArenaWins :
+                    (values.hasOwnProperty(rule.subType) ? Number(values[rule.subType]) : 0));
                 if(!isFinite(rawValue)||rawValue<0)rawValue=0;
                 var raw:int=int(Math.min(2147483647,Math.floor(rawValue)));
                 var amount:int=Math.min(rule.requiredProgress,raw);
+                if((id==5||id==6)&&d.paid[id])amount=rule.requiredProgress;
                 var open:Boolean=(!rule.previousQuestID || d.paid[rule.previousQuestID]) &&
                     (rule.minLevel<0 || profile.level>=rule.minLevel) && (rule.maxLevel<0 || profile.level<=rule.maxLevel);
                 // Captured chapter achievement is a boss victory, not just
@@ -190,7 +250,7 @@ public class MechAdmin extends Sprite {
                 progress[id]=amount;
                 if (finished && !d.paid[id] && !d.seen[id] && (!alertID || id==1130)) alertID=id;
             }
-            q.parseQuestData(rules);
+            q.parseQuestData(visibleRules);
             q.parsePlayerQuestData(progress,daily,achievements,null);
             if(QUEST_LAB) {
                 questDiag.chapters=chapters;questDiag.chapterBoss=chapterBoss;questDiag.alertID=alertID;
@@ -210,9 +270,60 @@ public class MechAdmin extends Sprite {
                 menu.mcQuestsMiniPanel.onQuestsDataUpdated();
             }
             if (claim) {
+                var screenClass:Object=Object(getDefinitionByName(PKG+"BMScreensManager"));
+                var screenManager:Object=screenClass.getInstance();
+                if(screenManager.isScreenOpened(screenClass.SCR_DISPLAY_REWARD))return;
                 var player:Object=q.getPlayerQuest(claim);
                 if (readyByID[claim]===true && player && player.isReadyToClaim && !d.paid[claim]) {
                     var reward:Object=q.getQuest(claim).reward;
+                    if(rules[claim].type==1){
+                        prepaidQuest=LocalDailyQuests.claimDaily(data,claim,day,reward);
+                        d.paid[claim]=true;
+                        // Champion counts durable claim marks, not completed tasks.
+                        // Native onClaimReward redraws but does not change its
+                        // progress dictionary. Rebind the existing player rows
+                        // before that redraw; preserve the exact reward object.
+                        var championID:int=LocalDailyQuests.championID(int(profile.level));
+                        if(claim>=1&&claim<=4&&daily[championID])try {
+                            var championClaims:int=LocalDailyQuests.championClaims(guestRoot,day,int(profile.level));
+                            if(d.paid[championID])championClaims=rules[championID].requiredProgress;
+                            progress[championID]=championClaims;
+                            daily[championID].completed=championClaims>=rules[championID].requiredProgress;
+                            daily[claim].rewarded=true;
+                            q.parsePlayerQuestData(progress,daily,achievements,null);
+                        } catch(championUIError:Error) {trace("Champion post-claim refresh",championUIError.message);}
+                        // The native renderer receives the original BMRewardData; its
+                        // common addRewardToProfile guard also handles battleCredits.
+                        presentPrepaidQuest(q,claim,reward);
+                        try {if(claim==2)data.battleCreditsManager.setBattleCredits(profile.battleCredits);}
+                        catch(fuelUIError:Error){trace("Daily fuel callback",fuelUIError.message);}
+                        questDisk.flush();
+                        return;
+                    }
+                    if(LocalArenaAchievements.supported(claim)){
+                        var arenaReceipt:Object=LocalArenaAchievements.claim(data,claim,reward);
+                        d.paid[claim]=true;
+                        // Refresh the unlocked successor immediately when past
+                        // actual wins already satisfy it; the next claim still
+                        // re-parses and checks the authoritative guest marker.
+                        var arenaNext:int=int(q.getQuest(claim).nextQuestID);
+                        if(LocalArenaAchievements.supported(arenaNext)){
+                            var arenaNextRow:Object=q.getPlayerQuest(arenaNext);
+                            if(arenaNextRow&&!arenaNextRow.rewarded&&LocalArenaAchievements.rankedWins(data)>=q.getQuest(arenaNext).requiredProgress)arenaNextRow.completed=true;
+                        }
+                        if(arenaReceipt.itemID){
+                            // Already committed fixed item. Calling native onClaimReward
+                            // would add it a second time before showing reward cards.
+                            player.rewarded=true;
+                            try {q.onQuestDataUpdated();LocalArenaAchievements.reveal(arenaReceipt);}
+                            catch(itemUI:Error){trace("Arena fixed achievement popup",itemUI.message);}
+                        }else {
+                            prepaidQuest={type:"tokens",amount:arenaReceipt.tokens};
+                            presentPrepaidQuest(q,claim,reward);
+                        }
+                        questDisk.flush();
+                        return;
+                    }
                     // The captured local quests have exactly one currency reward.
                     if (!reward || (reward.gold>0)==(reward.tokens>0) || reward.xp || reward.items.length || reward.boxes.length)
                         throw new Error("Unsupported local quest reward");
@@ -237,10 +348,7 @@ public class MechAdmin extends Sprite {
                     d.paid[claim]=true;
                     // The native popup only animates this already credited amount.
                     prepaidQuest={type:reward.gold>0 ? "gold" : "tokens", amount:reward.gold>0 ? reward.gold : reward.tokens};
-                    try {
-                        q.onClaimReward(claim,reward);
-                        if (prepaidQuest) prepaidQuest.owner=Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().screenDisplayReward;
-                    } catch (uiFailure:Error) { prepaidQuest=null; trace("Quest reward popup",uiFailure.message); }
+                    presentPrepaidQuest(q,claim,reward);
                     questDisk.flush();
                 } else q.onQuestDataUpdated();
             } else {
@@ -414,7 +522,22 @@ public class MechAdmin extends Sprite {
 
     public static function localBase(op:int, menu:Object, p:int=0, a:int=0, n:int=0):void {
         if (op==51 || (op>=11 && op<=14)) { shop(op,menu,p,a); return; }
-        if (op==9 || op==10) { quests(null,p); return; }
+        if (op==9) {
+            // Native addScreen initializes BMScreenQuests before registering it as
+            // open; the stock socket reply is asynchronous. Let the native
+            // open animation choose its tab before publishing the local data.
+            try {
+                var questData:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
+                var questProfile:Object=questData.myProfile;
+                var questManager:Object=questData.questsManager;
+                setTimeout(function():void {
+                    if(questData.myProfile===questProfile && questData.questsManager===questManager)
+                        quests(null);
+                },1);
+            } catch(questLoadError:Error) {trace("Quest deferred load",questLoadError.message);}
+            return;
+        }
+        if (op==10) { quests(null,p); return; }
         if (op==8) {
             try {
                 var dm:Object = Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
@@ -825,14 +948,35 @@ def compile_admin():
     boxes = [row for row in initial["gachaMachinesData"] if row["gachaMachineID"] in (2,5)]
     if {b["gachaMachineID"]: b["costTokens"] for b in boxes} != {2:75,5:335}:
         raise ValueError("Unexpected shop catalog")
-    quest_ids = (1,3,1043,1044,1045,1049,1050,1051,1130,1131,1132,1023,1024) + tuple(range(1001,1022)) + tuple(range(5001,5043))
+    quest_ids = (1,2,3,4,5,1043,1044,1045,1049,1050,1051,1130,1131,1132,1023,1024) + tuple(range(1001,1022)) + tuple(range(5001,5043))
+    arena_achievement_rows = {4001:(1,None,4002,5,None),4002:(3,4001,4003,7,None),4003:(5,4002,None,10,None),
+                              1040:(50,None,1041,5,None),1041:(100,1040,1042,10,None),1042:(1000,1041,None,0,11711)}
+    quest_ids += tuple(arena_achievement_rows)
     quests = {str(i): initial["questsData"][str(i)] for i in quest_ids}
-    if any(v["isActive"] != 1 or ((v["reward"]["gold"]>0)==(v["reward"]["tokens"]>0)) or any(x for k,x in v["reward"].items() if k not in ("gold","tokens")) for v in quests.values()):
+    # The fresh low-level original capture (22 Dec, v7610) contains #6
+    # rather than lvl8+ row #5. Preserve this captured row, not an invented one.
+    low=reference["questsData"]["6"]
+    if (low["title"],low["body"],low["previousQuestID"],low["nextQuestID"],low["icon"],low["order"])!=("ID:5","ID:5",None,None,"quest_trophy_icon",5):
+        raise ValueError("Unexpected original low-level Champion row")
+    quests["6"]=low
+    for i,expected_row in arena_achievement_rows.items():
+        row=quests[str(i)]; threshold,previous,following,tokens,item=expected_row; reward=row["reward"]
+        if (row["isActive"],row["type"],row["subType"],row["minLevel"],row["maxLevel"],row["requiredProgress"],row["previousQuestID"],row["nextQuestID"])!=(1,2,"ladderWins",-1,-1,threshold,previous,following):
+            raise ValueError("Unexpected original Arena achievement route")
+        if reward["tokens"]!=tokens or reward["items"]!=([{"itemID":item}] if item else []) or any(x for k,x in reward.items() if k not in ("tokens","items")):
+            raise ValueError("Unexpected original Arena achievement reward")
+    daily_rows={1:("missionsCompleted",3,-1,"gold",5000),2:("ladderWins",3,8,"battleCredits",20),3:("itemsAcquired",20,-1,"gold",4500),4:("fuseItems",15,-1,"gold",5000),5:("completeAllDailyQuests",4,8,"tokens",10),6:("completeAllDailyQuests",3,-1,"tokens",10)}
+    for i,(sub,req,min_level,currency,amount) in daily_rows.items():
+        q=quests[str(i)]
+        if (q["isActive"],q["type"],q["subType"],q["requiredProgress"],q["minLevel"],q["maxLevel"],q["reward"][currency])!=(1,1,sub,req,min_level,7 if i==6 else -1,amount) or any(x for k,x in q["reward"].items() if k!=currency):
+            raise ValueError("Unexpected daily quest reward")
+    if quests["2"]["body"]!="Win 5 Arena Battle":raise ValueError("Review original warrior display")
+    if any(v["isActive"] != 1 or ((v["reward"]["gold"]>0)==(v["reward"]["tokens"]>0)) or any(x for k,x in v["reward"].items() if k not in ("gold","tokens")) for k,v in quests.items() if int(k) not in daily_rows and int(k) not in arena_achievement_rows):
         raise ValueError("Unexpected quest reward")
     chapter_counts=(6,7,7,7,8,11,8)
     observed={(v["storyID"],v["campaignLevel"],v["difficulty"]):v["requiredProgress"] for v in quests.values() if v["subType"]=="completeChapter"}
     expected={(story,ch,mode):chapter_counts[ch-1] for story in (0,1,3) for ch in range(1,8) for mode in range(1,4)}
-    if len(quests)!=76 or observed!=expected:
+    if len(quests)!=86 or observed!=expected:
         raise ValueError("Unexpected captured campaign achievements")
     if set(rules["structures"]) != {"1", "2", "3"}:
         raise ValueError("Unexpected base rules")

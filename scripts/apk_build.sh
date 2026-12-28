@@ -81,6 +81,8 @@ echo "== tests/test_catalog.py"
 python3 tests/test_catalog.py
 echo "== scripts/fix_admin_ui.py"
 python3 scripts/fix_admin_ui.py
+python3 scripts/fix_xp_ui.py out/patched.swf
+python3 tests/test_xp_ui.py out/patched.swf
 echo "== tests/test_graphics.py"
 python3 tests/test_graphics.py out/patched.swf
 echo "== tests/test_upgrade.py"
@@ -95,6 +97,10 @@ python3 tests/test_campaign_scaling.py out/patched.swf
 python3 tests/test_campaign_vehicles.py out/patched.swf
 echo "== tests/test_weight_overload.py"
 python3 tests/test_weight_overload.py out/patched.swf
+python3 tests/test_guest_mech_capacity.py out/patched.swf
+python3 tests/test_tutorial_factory_persistence.py out/patched.swf
+python3 tests/test_low_level_champion.py out/patched.swf
+python3 tests/test_arena_5000_catalog.py
 echo "== tests/test_boss_catalog.py"
 python3 tests/test_boss_catalog.py out/patched.swf
 echo "== tests/test_quest_claims.py"

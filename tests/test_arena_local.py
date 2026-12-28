@@ -9,8 +9,8 @@ assert len(ranks)==126 and ranks[1]==25 and ranks[-1]==1
 state=Path('scripts/LocalArena.as').read_text()
 assert 's.pending!=id' in state and 'Math.min(125,before+(streak>=3?2:1))' in state and 'Math.max(1,before-1)' in state
 assert 'if(rank>=20)return before;' in state and 'if(rank<=5&&format!=2)return Math.max(dm.getLadderProgressBaseByRank(5),before-1);' in state
-assert 'stockText("multiplayerLadder_playersInLobby")' in state and 'dm.guestSharedObject.data' in state
-assert 'replace(/%PLAYERS%/g,"")' in state and 'stockText("multiplayerLadder_seasonEndsIn")' in state
+assert '"LOCAL RIVALS: "+LocalArenaLeague.BOT_COUNT' in state and 'dm.guestSharedObject.data' in state
+assert 'stockText("multiplayerLadder_seasonEndsIn")' in state
 match=Path('scripts/LocalArenaMatch.as').read_text()
 assert 'dm.gameType!=1 && dm.gameType!=2' in match
 assert 'pid==dm.LOCAL_OPPONENT_ID' in match and 'mech>=1 && mech<=teamCount' in match and 'dm.player1PlayerID!=dm.LOCAL_PLAYER_ID' in match

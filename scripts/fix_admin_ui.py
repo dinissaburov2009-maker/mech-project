@@ -43,14 +43,26 @@ def apk_factory(local):
     return once(local, 'var pick:Object = pool[int(Math.random()*pool.length)];\n            result.push(pick.itemID);',
                 'var pick:int = OfflineCatalog.factoryPick(recipe,Math.random());\n            check(pool.indexOf(pick)>=0&&dm.itemsDB[pick]!=null, "missing original factory item");\n            result.push(pick);')
 
+# Native completion (tutorial 7 -> 8) writes the guest profile after granting
+# the two base tutorial items. Capture the authored factory before that exact
+# native save, retaining original control-flow and all other tutorial writes.
+src = once(src, '    # Native saveGuestData used to clear/flush the whole SOL before writing', """    start,end,header,code,rest=method('BMTutorialManager','setTutorialLevel')
+    save=bytes.fromhex('60852b2ca3454fd53a01')
+    assert code.count(save)==1 and code.endswith(save+b'\\x47') and rest==b'\\x00' and names[7509][2]=='saveGuestData'
+    at=code.index(save)
+    replace_method(start,end,header,game.extend_at(code,at,at+len(save),dispatch(124,0),before=True),rest)
+    # Native saveGuestData used to clear/flush the whole SOL before writing""")
+
 src = once(src, 'import flash.display.Sprite;', 'import flash.display.Sprite;\nimport flash.desktop.Clipboard;\nimport flash.desktop.ClipboardFormats;')
+# Original Titan preview uses an explicit, local-clan-gated candidate table.
+src = once(src, '        var row:Array;\n        try {\n            if (!missions)', '        if(field==9){var titanData:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();return LocalTitanTicketBridge.preview(titanData,story,location,mode);}\n        var row:Array;\n        try {\n            if (!missions)')
 
 src = once(src, '    private static const QUESTS:String', """    public static function get localEarlyPveInterface():Boolean {
         var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
         return dm.playingVSComputer && !(LocalArenaMatch.battleRunning && dm.player1PlayerID==dm.LOCAL_PLAYER_ID && dm.battleType=="regular");
     }
     public static function localUpgradeTarget(manager:Object):Array { return LocalUpgradeResult.target(manager); }
-    public static function localTransformOutline(clip:Object):Object { return LocalUpgradeResult.outline(clip); }
+    public static function localTransformOutline(clip:Object,rarityColor:uint):Object { return LocalUpgradeResult.outline(clip,rarityColor); }
     public static function localUpgradeClick(manager:Object,event:MouseEvent):Boolean { return LocalUpgradeResult.click(manager,event); }
     public static function tripleNoop():void {}
     public static function tripleFilteredBonus(db:Object):Object { return TripleEclipse.bonusData(db); }
@@ -171,7 +183,7 @@ src = once(src, '    private static const QUESTS:String', """    public static f
         return LocalArenaMatch.tooltipMech(pid,player);
     }
     public static function resumeLocalCampaign(screen:Object):Boolean { return LocalCampaignResume.open(screen); }
-    public static function recordLocalCampaign(dm:Object):void { LocalCampaignTeam.prepareSoloMap(dm); LocalBossMap.prepare(dm); LocalCampaignResume.record(dm); }
+    public static function recordLocalCampaign(dm:Object):void { LocalCampaignTeam.prepareSoloMap(dm); LocalBossMap.prepare(dm); LocalCampaignResume.record(dm); LocalTitanTicketBridge.beginCreated(dm); }
     public static function localArenaEarnedPrizes(r:Object):Boolean {return LocalArenaMatch.showEarnedPrizes(r);}
     public static function localGhostAvatarPve():Boolean {
         var dm:Object=Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();
@@ -291,6 +303,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     Path(work + "/admin/OfflineVehicles.as").write_text(generate_vehicles(),encoding="utf-8")
     Path(work + "/admin/OfflineOpponents.as").write_text(Path("scripts/OfflineOpponents.as").read_text(encoding="utf-8"), encoding="utf-8")
     Path(work + "/admin/LocalArena.as").write_text(Path("scripts/LocalArena.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalArenaAchievements.as").write_text(Path("scripts/LocalArenaAchievements.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaOrder.as").write_text(Path("scripts/LocalArenaOrder.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaReplay.as").write_text(Path("scripts/LocalArenaReplay.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalArenaChat.as").write_text(Path("scripts/LocalArenaChat.as").read_text(encoding="utf-8"),encoding="utf-8")
@@ -318,6 +331,9 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
         Path(work + "/admin/"+raidSource+".as").write_text(Path("scripts/"+raidSource+".as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalDifficultyTouch.as").write_text(Path("scripts/LocalDifficultyTouch.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalClanPanel.as").write_text(Path("scripts/LocalClanPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalClanShopCatalog.as").write_text(Path("scripts/LocalClanShopCatalog.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalClanShopPreview.as").write_text(Path("scripts/LocalClanShopPreview.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalClanRewards.as").write_text(Path("scripts/LocalClanRewards.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignResume.as").write_text(Path("scripts/LocalCampaignResume.as").read_text(encoding="utf-8"),encoding="utf-8")
     import csv
     observed={}
@@ -333,6 +349,9 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     team=Path("scripts/LocalCampaignTeam.as").read_text(encoding="utf-8")
     Path(work + "/admin/LocalCampaignTeam.as").write_text(team.replace("__CAMPAIGN_ELEMENT_TABLE__",json.dumps(observed,separators=(",",":"))).replace("__CAMPAIGN_LAYOUT_TABLE__",json.dumps(layout_table,separators=(",",":"))),encoding="utf-8")
     Path(work + "/admin/LocalBossMap.as").write_text(Path("scripts/LocalBossMap.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/OfflineTitanTickets.as").write_text(Path("scripts/OfflineTitanTickets.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalTitanTicketLedger.as").write_text(Path("scripts/LocalTitanTicketLedger.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalTitanTicketBridge.as").write_text(Path("scripts/LocalTitanTicketBridge.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignLoot.as").write_text(Path("scripts/LocalCampaignLoot.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalLevelRewards.as").write_text(Path("scripts/LocalLevelRewards.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalCampaignRevive.as").write_text(Path("scripts/LocalCampaignRevive.as").read_text(encoding="utf-8"),encoding="utf-8")
@@ -353,6 +372,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
     assert 0<localRules["daily_win_coins"]<=100 and 0<localRules["daily_win_limit"]<=10
     Path(work + "/admin/LocalArenaEconomy.as").write_text(Path("scripts/LocalArenaEconomy.as").read_text(encoding="utf-8").replace("__DAILY_COINS__",str(localRules["daily_win_coins"])).replace("__DAILY_LIMIT__",str(localRules["daily_win_limit"])).replace("__HIGH_GOLD__",json.dumps(localRules["high_gold_by_rank"])).replace("__ORDINARY_GOLD__",json.dumps(localRules["ordinary_gold_by_rank"])).replace("__HIGH_XP__",json.dumps(localRules["high_xp_by_rank"])).replace("__COINS_BY_RANK__",json.dumps(localRules["coins_by_rank"])).replace("__MIX_CARDS_BY_RANK__",json.dumps(localRules["mix_cards_by_rank"])).replace("__MIX_RARITY__",json.dumps(localRules["mix_rarity_weights"])),encoding="utf-8")
     Path(work + "/admin/LocalDaily.as").write_text(Path("scripts/LocalDaily.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalDailyQuests.as").write_text(Path("scripts/LocalDailyQuests.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalVS.as").write_text(Path("scripts/LocalVS.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/MechGraphics.as").write_text(Path("scripts/MechGraphics.as").read_text(encoding="utf-8"), encoding="utf-8")
     Path(work + "/admin/LocalUpgradeResult.as").write_text(Path("scripts/LocalUpgradeResult.as").read_text(encoding="utf-8"), encoding="utf-8")
@@ -400,7 +420,8 @@ src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { Offlin
         if (op==119) { LocalInventoryExpansion.buy(menu); return; }
         if (op==120) { LocalInventoryExpansion.direct(menu); return; }
         if (op==121) { LocalInventoryExpansion.levelUp(menu,null); return; }
-        if (op==74) { LocalCampaignTeam.save(menu); LocalInventoryExpansion.remember(menu); return; }
+        if (op==124) { LocalBase.captureTutorial(Object(getDefinitionByName(PKG+"BMDataManager")).getInstance()); return; }
+        if (op==74) { LocalCampaignTeam.save(menu); LocalInventoryExpansion.remember(menu); LocalTitanTicketBridge.beforeNativeSave(menu); return; }
         if (op==75) { LocalCampaignTeam.restore(menu); LocalMechShop.restore(menu); LocalInventoryExpansion.restore(menu); LocalLevelRewards.restore(menu); return; }
         if (op==76) { LocalCampaignTeam.completeOpponent(menu); return; }
         if (op==80) { LocalCampaignRevive.buy(menu); return; }
@@ -876,6 +897,14 @@ src = once(src, '    for start,end,body in sorted(edits,reverse=True):', r"""
     boxgrant=bytes.fromhex('d066f238d16682044f8e4801')
     assert code.count(boxgrant)==1 and names[9230][2]=='addFreePackages'
     grant=b'\x60'+game.enc(cls)+b'\xd0\xd1\x4f'+game.enc(byname('localCampaignLootVisual'))+b'\x02'
+    # Exact original row binding occurs after native addScreen but before
+    # refreshScreen of the newly allocated reward Array. Pass original reward
+    # object identity (param1), exact screen owner, and exact Array-local6.
+    tail=bytes.fromhex('60862b66863e6206d2274fbc510347')
+    assert code.endswith(tail) and len(code)==1292 and names[7942][2]=='screenDisplayReward'
+    binder=b'\x60'+game.enc(cls)+b'\xd1'+bytes.fromhex('60862b66863e6206')+b'\x4f'+game.enc(byname('bindQuestReward'))+b'\x03'
+    assert code.count(tail)==1
+    code=code[:-len(tail)]+binder+tail
     replace_method(start,end,header,code[:2]+guard+code[2:].replace(boxgrant,game.pad(grant,len(boxgrant))),rest)
     start,end,header,code,rest=method('BMScreenBattleResult','refreshScreen')
     tip=bytes.fromhex('d066ff820160852b66ee3526d146e70b0261ef05')
@@ -1496,12 +1525,15 @@ def transform_level_color(code):
     replacement=dm+b'\x62\x04'+paint+b'\x2a\x24\x00'+game.jump(len(fallback),0x14)+fallback+apply
     assert len(code)==124 and code.count(old)==1
     code=code.replace(old,replacement)
-    # Use the exact native rarity GlowFilter and native animation return.
-    # The previous software-rasterized silhouette scaled with the 3x reveal,
-    # making a much heavier outline than the original. No artificial bitmap.
+    # Native createItemShadowImage still builds the exact outline with its
+    # original rarity color. Only a local mobile GPU renderer needs software
+    # realization; helper otherwise returns the unmodified native wrapper.
     original_return=bytes.fromhex('60de0a6204d227240062052660852b66da3446b88b010748')
     assert code.endswith(original_return)
-    return code
+    outline,=[i for i,v in names.items() if v[2]=='localTransformOutline']
+    movieclip,=[i for i,v in names.items() if v[0]==7 and v[2]=='MovieClip']
+    call=b'\x60'+game.enc(admin)+original_return[:-1]+b'\x62\x05\x46'+game.enc(outline)+b'\x02\x80'+game.enc(movieclip)+b'\x48'
+    return code[:-len(original_return)]+call
 rewrite('BMScreenHangerTransformComplete','createItemImage',transform_level_color)
 # Call returns null for an unavailable boss. Retain the old fallback then.
 find=b'\x60'+game.enc(admin)+b'\xd1\xd2\xd3\x62\x04\x46'+game.enc(admin+4)+b'\x04'

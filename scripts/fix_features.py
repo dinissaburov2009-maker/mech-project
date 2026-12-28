@@ -141,6 +141,13 @@ def patch(abc):
     # Both original captures agree on the real weight rules. The outer
     # server parser assigns these separately from generalSettings.
     general = data['general']
+    # The guest inventory is deserialized before the deferred socket loader.
+    # Native default is 3, but the original configuration permits 6 owned
+    # mech slots. A valid equipped row in slots 4..6 otherwise indexes an
+    # undefined structure in BMPlayerData.updateMechsWeight on cold startup.
+    inventory_max = general.get('inventoryMaxMechs')
+    if type(inventory_max) is not int or inventory_max != 6:
+        raise ValueError('Review captured inventory mech capacity')
     weights = {'weightMax': 1000, 'weightOverload': 10, 'weightOverloadHPPenalty': 15}
     for key, expected in weights.items():
         if general.get(key) != expected or (key != 'weightMax' and settings.get(key) != expected):
@@ -276,7 +283,12 @@ def patch(abc):
         raise ValueError("Таблица уровней: %d вызовов" % code.count(setter))
     at = code.index(setter) + len(setter)
     code = code[:at] + b'\xd0' + parsed('levels') + setter + code[at:]
-    code = code[:2] + b'\xd0' + parsed('settings') + b'\x61' + game.enc(found[0]) + code[2:-1]
+    # Apply the same native field before the guest load/createPlayerData, not
+    # after it. Use the actual public multiname from the captured native
+    # general-parameters setter. Leave the later setter and all saved rows
+    # intact; no unlock change, no unequip, no inventory rewrite.
+    capacity = b'\xd0\x24' + bytes([inventory_max]) + b'\x61' + mn(SET, 'inventoryMaxMechs', socket)
+    code = code[:2] + capacity + b'\xd0' + parsed('settings') + b'\x61' + game.enc(found[0]) + code[2:-1]
     g = Guarded(len(code), trace, ids)
     g.step('start', socket_ref + b'\x20' * argc + b'\x4f' + game.enc(loader_name) + game.enc(argc))
     header[0] = max(header[0], 6 + argc)

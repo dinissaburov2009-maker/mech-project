@@ -32,7 +32,7 @@ public class LocalArena {
             for(var i:int=Math.max(0,state.history.length-5);i<state.history.length;i++){
                 var h:Object=state.history[i];
                 if(!h.opponent)continue;
-                var bot:String=String(h.opponent);
+                var bot:String=LocalArenaLeague.displayNick(String(h.opponent));
                 var player1:String=h.result=="win"?own:bot;
                 var player2:String=h.result=="win"?bot:own;
                 var line:String=dm.replaceStringInText(template,"%PLAYER1%","<FONT COLOR='#FF9900'>"+escapeHTML(player1)+"</FONT>");
@@ -59,7 +59,7 @@ public class LocalArena {
         s.pending=0;
         if(result=="cancel") return true;
         var completedAt:Number=new Date().time;LocalArenaSeason.observe(s,completedAt);
-        if(result=="win") { s.wins++;s.streak=Math.max(0,s.streak)+1; }
+        if(result=="win") { if(eligible)LocalDailyQuests.recordRankedWin(s,completedAt);s.wins++;s.streak=Math.max(0,s.streak)+1; }
         else { s.losses++;s.streak=Math.min(0,s.streak)-1; }
         s.progress=progressAfter(int(s.progress),int(s.streak),result=="win",formatOf(s));
         LocalArenaSeason.observe(s,completedAt,eligible);
@@ -331,10 +331,10 @@ public class LocalArena {
             try {screen.mcArenaShopReminder.visible=dm.playerSkillsManager.canPlayerBuyHighestLevelAvailableSkill();}catch(skillError:Error) {hide(screen,"mcArenaShopReminder");}
             setSearching(screen,LocalArenaMatch.active);
             if(!screen.btnChangeMechsOrder.visible)screen.btnChangeMechsOrder.disableMe();
-            // Original localized heading with the unobserved online count
-            // omitted; no false player counts or season timer. Local balance
-            // uses the client's own arena-coins localization.
-            var heading:String=stockText("multiplayerLadder_playersInLobby").replace(/%PLAYERS%/g,"").replace(/[:\s]+$/,"");
+            // A count of actual offline identity catalog entries, not live
+            // human users, sessions or a remote server lobby count. The
+            // original-looking native heading previously omitted the count.
+            var heading:String="LOCAL RIVALS: "+LocalArenaLeague.BOT_COUNT;
             screen.txtPlayersInLobby.htmlText=heading;screen.txtPlayersInLobby.visible=true;
             screen.txtSeasonTitle.text=stockText("multiplayerLadder_seasonEndsIn");screen.txtSeasonTitle.visible=true;
             screen.txtSeasonTimeLeft.text="";screen.txtSeasonTimeLeft.visible=true;

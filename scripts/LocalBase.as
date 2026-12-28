@@ -33,6 +33,58 @@ public class LocalBase {
         try {disk.data.snapshot=value;disk.flush();}
         catch(e:Error) {trace("Old base state mirror",e.message);}
     }
+    // Native base-building tutorial changes BMBaseBuildingManager.state
+    // directly (not via LocalBase.run). Stage 7 -> 8 occurs only after the
+    // original two crafted reward cards are granted and the queue is empty.
+    // Capture that authored factory into the existing guest root immediately
+    // before native setTutorialLevel saves the same profile/price/items.
+    // No extra grant, currency change, or intermediate flush.
+    public static function captureTutorial(dm:Object):void {
+        try {
+            if(!dm || dm.player1PlayerID!=dm.LOCAL_PLAYER_ID || (dm.gameType!=1&&dm.gameType!=2) ||
+               !dm.myProfile || dm.myProfile.tutorialLevel!=8 || !dm.guestSharedObject) return;
+            var root:Object=dm.guestSharedObject.data;
+            if(!root || !root.profile || root.profile.tutorialLevel!=7) return;
+            var bm:Object=dm.baseBuildingManager;
+            var state:Object=bm.state;
+            var positions:Array=state.getPositionsWithStructures();
+            if(positions.length!=3 || positions.indexOf(0)<0 || positions.indexOf(1)<0 || positions.indexOf(2)<0) return;
+            var h:Object=state.getStructureState(0), m:Object=state.getStructureState(1), f:Object=state.getStructureState(2);
+            var now:Number=bm.now;
+            if(!h||h.type!=1||h.level!=1||h.upgradeFinishTime!=0||
+               !m||m.type!=2||m.level!=1||m.upgradeFinishTime!=0||m.goldMineLastCollectTime>now||
+               !f||f.type!=3||f.level!=1||f.upgradeFinishTime>now||f.itemFactoryQueueFinishTime>now||
+               f.itemFactoryItemsInQueue!=0||f.itemFactoryItemTypeInQueue!=1) return;
+            var next:Object;
+            if(root.hasOwnProperty("mechBaseSnapshot")) {
+                // Merge into the exact untouched starting base only; never
+                // replace a previously built factory, moved/advanced base,
+                // gold-mine clock or unreadable older save with tutorial data.
+                if(!(root.mechBaseSnapshot is String)||!root.mechBaseSnapshot) return;
+                next=JSON.parse(root.mechBaseSnapshot);
+                var count:int=0;
+                for(var key:String in next) count++;
+                if(count!=2||!next[0]||next[0].type!=1||next[0].level!=1||next[0].upgradeFinishTime!=0||
+                   !next[1]||next[1].type!=2||next[1].level!=1||next[1].upgradeFinishTime!=0||
+                   !(next[1].lastCollectTime is Number)||!isFinite(next[1].lastCollectTime)) return;
+                shift(next,-offset(now));
+                if(next[1].lastCollectTime<0||next[1].lastCollectTime>now) return;
+            } else {
+                next={"0":{type:1,level:1,upgradeFinishTime:0},
+                      "1":{type:2,level:1,upgradeFinishTime:0,lastCollectTime:m.goldMineLastCollectTime}};
+            }
+            next[2]={type:3,level:1,upgradeFinishTime:f.upgradeFinishTime,queueFinishTime:f.itemFactoryQueueFinishTime,
+                     itemsInQueue:0,itemTypeInQueue:1};
+            // Prepare both in-memory representations before publishing the
+            // new root; the existing native guest writer then commits once.
+            var wire:Object=JSON.parse(JSON.stringify(next));
+            shift(wire,offset(now));
+            var encoded:String=JSON.stringify(wire);
+            root.mechBaseSnapshot=encoded;
+            slots=next;
+            status="tutorial factory captured";
+        } catch(e:Error) {trace("Tutorial factory capture skipped",e.message);}
+    }
     private static function init(dm:Object, bm:Object):void {
         bm.parseRules(JSON.parse(DB));
         dm.generalSettings.enableBaseBuilding = 1;

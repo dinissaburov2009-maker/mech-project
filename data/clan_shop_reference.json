@@ -1,0 +1,126 @@
+{
+  "clanShop": [
+    {
+      "ID": 1,
+      "cost": 300,
+      "isActive": 1,
+      "itemID": 1,
+      "shopCategory": 2
+    },
+    {
+      "ID": 2,
+      "cost": 800,
+      "isActive": 1,
+      "itemID": 11740,
+      "shopCategory": 4
+    },
+    {
+      "ID": 3,
+      "cost": 5000,
+      "isActive": 1,
+      "itemID": 7,
+      "shopCategory": 3
+    },
+    {
+      "ID": 5,
+      "cost": 500,
+      "isActive": 1,
+      "itemID": 3,
+      "shopCategory": 6
+    },
+    {
+      "ID": 6,
+      "cost": 2000,
+      "isActive": 1,
+      "itemID": 5,
+      "shopCategory": 1
+    },
+    {
+      "ID": 7,
+      "cost": 50,
+      "isActive": 1,
+      "itemID": 11810,
+      "shopCategory": 4
+    }
+  ],
+  "clanShopDecoded": {
+    "1": "50000 gold; 300 clan coins",
+    "2": "Epic Power Unit level 30; 800 clan coins",
+    "3": "Lumberjack starter pack 7002; 5000 clan coins",
+    "5": "72-hour Premium; 500 clan coins",
+    "6": "Premium Pack; 2000 clan coins",
+    "7": "Rare Iron Plating level 20; 50 clan coins"
+  },
+  "kinShop": [
+    {
+      "ID": 8,
+      "cost": 20,
+      "isActive": 1,
+      "itemID": 2,
+      "shopCategory": 0
+    },
+    {
+      "ID": 9,
+      "cost": 150,
+      "isActive": 1,
+      "itemID": 1,
+      "shopCategory": 2
+    },
+    {
+      "ID": 10,
+      "cost": 500,
+      "isActive": 1,
+      "itemID": 10,
+      "shopCategory": 0
+    }
+  ],
+  "kinShopDecoded": {
+    "10": "10 tokens; 500 Kin",
+    "8": "2 tokens; 20 Kin",
+    "9": "50000 gold; 150 Kin"
+  },
+  "lumberjack": {
+    "charge": 13391,
+    "drone": 14381,
+    "harpoon": 15031,
+    "leg": 10411,
+    "mechColorID": 7,
+    "module1": 11811,
+    "module1Multiplier": 1,
+    "module2": 12711,
+    "module2Multiplier": 1,
+    "module3": 12261,
+    "module3Multiplier": 1,
+    "module4": 12851,
+    "module4Multiplier": 1,
+    "module5": 0,
+    "module5Multiplier": 1,
+    "module6": 0,
+    "module6Multiplier": 1,
+    "module7": 0,
+    "module7Multiplier": 1,
+    "module8": 0,
+    "module8Multiplier": 1,
+    "nukes": 0,
+    "packID": 7002,
+    "perk": 0,
+    "sideWeapon1": 0,
+    "sideWeapon2": 16511,
+    "sideWeapon3": 16061,
+    "sideWeapon4": 18351,
+    "skin": 0,
+    "teleport": 10031,
+    "topWeapon1": 19301,
+    "topWeapon2": 0,
+    "torso": 21011
+  },
+  "premiumPack": {
+    "costGold": 0,
+    "costTokens": 335,
+    "gachaMachineID": 5,
+    "imageNumber": 3,
+    "isSingleItem": false,
+    "name": "gachaMachine_premiumPack"
+  },
+  "source": "Three authorized original captures: identical Clan and Kin catalog, starter pack #7002 and premium pack #5 metadata. No runtime wallet or delivery."
+}
