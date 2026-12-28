@@ -34,7 +34,8 @@ assert 'ownPickSlots.push(3);enemyPickSlots.push(3)' in match
 assert 'slot<=rosterCount' in match and 'slot<=teamParts.length' in match
 assert 'seen[slot]||ownPickSlots.indexOf(slot)<0' in match
 assert 'chosenMechIDs=slots.slice()' in match
-assert 'botSlots=[[1,2],[1,3],[2,3]][id%3].slice()' in match
+assert 'LocalArenaTactics.chooseOpening(dm,ownPickSlots,enemyPickSlots,teamParts,' in match
+assert 'dm.battleData.player2.chosenMechIDs=botSlots' in match
 assert 'b.getMechStructure(pid,player.selectedMechID)' in match
 assert 'expected.dispatchEvent(new Event("HIT"))' in match
 assert 'ownPickSlots.length<=teamCount' not in match and 'button as DisplayObject' in match

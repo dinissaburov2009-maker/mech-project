@@ -22,28 +22,46 @@ public class LocalArena {
     private static function escapeHTML(value:String):String {
         return value.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
     }
-    // The original winning wall template/colors, fed only by completed
-    // local matches. No fabricated live wall, names, matches or online count.
-    private static function winningWall(screen:Object,dm:Object,state:Object):void {
+    // Original winning-wall template: completed guest matches plus at most
+    // two committed representative LOCAL league results. No native replay or
+    // real-player claim is made for those background pair settlements.
+    private static var winningWallScreen:Object,winningWallState:Object,winningWallKey:String="";
+    private static function wallLine(dm:Object,template:String,player1:String,player2:String):String {
+        var line:String=dm.replaceStringInText(template,"%PLAYER1%","<FONT COLOR='#FF9900'>"+escapeHTML(player1)+"</FONT>");
+        line=dm.replaceStringInText(line,"%PLAYER2%","<FONT COLOR='#FF9900'>"+escapeHTML(player2)+"</FONT>");
+        return line+(/<br\s*\/?\s*>$/i.test(line)?"":"<BR>");
+    }
+    private static function winningWall(screen:Object,dm:Object,state:Object,force:Boolean=false):void {
+        if(!screen||!dm||!state||state.pending||LocalArenaMatch.active)return;
+        var now:Number=new Date().time,key:String=String(Math.floor(now/3600000))+":"+state.sequence+":"+(state.population?String(state.population.day):"");
+        if(!force&&winningWallScreen===screen&&winningWallState===state&&winningWallKey==key)return;
         screen.txtWinningWall.text="";
         var template:String=stockText("multiplayerChat_winningWallMessage"), history:String="";
         var own:String=String(dm.myProfile.playerName);
         if(template.indexOf("%PLAYER1%")>=0&&template.indexOf("%PLAYER2%")>=0&&own.length){
-            for(var i:int=Math.max(0,state.history.length-5);i<state.history.length;i++){
+            var ambient:Array=LocalArenaPopulation.ambientPairs(state,now),guests:Array=[];
+            var limit:int=5-ambient.length;
+            // Keep at least the three newest completed guest results; skip
+            // aborted/no-op rows and never change or reclassify their ledger.
+            if(state.history is Array)for(var i:int=state.history.length-1;i>=0&&guests.length<limit;i--){
                 var h:Object=state.history[i];
-                if(!h.opponent)continue;
+                if(!h||!h.opponent||(h.result!="win"&&h.result!="loss"))continue;
+                guests.unshift(h);
+            }
+            for(i=0;i<ambient.length;i++){
+                var pair:Object=ambient[i];
+                if(i==0)history+="<FONT COLOR='#AAAAAA'>Local league (simulated): </FONT>";
+                history+=wallLine(dm,template,LocalArenaLeague.displayNick("BOT: "+pair.winner),LocalArenaLeague.displayNick("BOT: "+pair.loser));
+            }
+            for each(h in guests){
                 var bot:String=LocalArenaLeague.displayNick(String(h.opponent));
-                var player1:String=h.result=="win"?own:bot;
-                var player2:String=h.result=="win"?bot:own;
-                var line:String=dm.replaceStringInText(template,"%PLAYER1%","<FONT COLOR='#FF9900'>"+escapeHTML(player1)+"</FONT>");
-                line=dm.replaceStringInText(line,"%PLAYER2%","<FONT COLOR='#FF9900'>"+escapeHTML(player2)+"</FONT>");
-                history+=line;
-                if(!/<br\s*\/?\s*>$/i.test(line))history+="<BR>";
+                history+=wallLine(dm,template,h.result=="win"?own:bot,h.result=="win"?bot:own);
             }
         }
         screen.txtWinningWall.visible=true;
         if(history)screen.addWinningWallMessage(history);
         else if(dm.runAsMobile)screen.createWinningWallMobileBitmap();
+        winningWallScreen=screen;winningWallState=state;winningWallKey=key;
     }
     public static var status:String="arena lab";
     private static const laidOut:Dictionary=new Dictionary(true);
@@ -169,6 +187,7 @@ public class LocalArena {
             if(!s)return;
             LocalArenaLeague.refreshPopulationLobby(screen,data(),s);
             LocalArenaSeason.refreshLobby(screen);
+            winningWall(screen,data(),s);
             var key:String=s.coinDay+":"+LocalArenaEconomy.remainingWins(s)+":"+s.progress+":"+formatOf(s);
             if(dailyRowScreen!==screen||dailyRowKey!=key){refreshFormat(screen,data(),s);rewardRow(screen,s);}
         }catch(e:Error){trace("Local arena daily row",e.message);}
@@ -386,7 +405,7 @@ public class LocalArena {
             LocalArenaSeason.refreshLobby(screen);
             inactiveBottomArt(screen);
             try {rewardRow(screen,state);}catch(rewardError:Error) {hide(screen,"winningRewardPredicationDisplay");}
-            winningWall(screen,dm,state);
+            winningWall(screen,dm,state,true);
             try {
                 screen.mcLadderRankDisplay.addRank();
                 // Original authored star stripe slides out from the rank badge.

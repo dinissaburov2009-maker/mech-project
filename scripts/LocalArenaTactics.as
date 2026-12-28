@@ -141,6 +141,162 @@ public class LocalArenaTactics {
         }
         return best;
     }
+    // Team preview exposes visible chassis and attached equipment, not private
+    // modules, perks, selected order or battle resources. The bot may infer a
+    // matchup, but cannot know which rival mech is being picked.
+    private static function previewMech():Object {
+        return {hp:0,en:0,regen:0,heat:0,cool:0,res:[0,0,0,0],attacks:[]};
+    }
+    private static function stat(v:*):Number {
+        var n:Number=Number(v);
+        return isFinite(n)&&n>=0&&n<=1000000?n:0;
+    }
+    private static function addPreview(out:Object,it:Object,t:String):void {
+        if(!it||it.type!==t)return;
+        if(t=="torso"||t=="leg"||t=="module"){
+            out.hp+=stat(it.HPBase);out.en+=stat(it.energyBase);out.regen+=stat(it.energyAddon);
+            out.heat+=stat(it.heatBase);out.cool+=stat(it.heatAddon);
+            for(var k:int=1;k<=3;k++)out.res[k]+=stat(it["resist"+k]);
+        }else if(t=="sideWeapon"||t=="topWeapon"||t=="drone"){
+            if(!whole(it.damageType,1,3))return;
+            var base:Number=stat(it.damageBase)+stat(it.damageAddon)*0.5;
+            out.attacks.push({kind:it.damageType,damage:base,drain:stat(it.damageEnergy),
+                burn:stat(it.damageHeat),costE:stat(it.costEnergy),costH:stat(it.costHeat),
+                range:stat(it.rangeAddon),weight:t=="drone"?0.55:1});
+        }
+    }
+    // Read exactly the cards that were shown in the native picker. Do not
+    // read the rival's modules, perks, selectedMechID or chosenMechIDs.
+    private static function visiblePreview(dm:Object,slot:int):Object {
+        var m:Object=dm.myPlayerData.mechStructures[slot];
+        if(!m)return null;
+        var out:Object=previewMech(),keys:Array=["torso","leg","sideWeapon1","sideWeapon2",
+            "sideWeapon3","sideWeapon4","topWeapon1","topWeapon2"];
+        for(var i:int=0;i<keys.length;i++){
+            var key:String=keys[i];
+            var ref:Number=Number(m[key]);
+            if(!whole(ref,1,2147483647))continue;
+            var item:Object=dm.getPlayerItemData(dm.LOCAL_PLAYER_ID,ref);
+            var t:String=key.replace(/[0-9]+$/,"");
+            if(item)addPreview(out,dm.itemsDB[item.itemID],t);
+        }
+        // Concealed modules remain an estimate, never read. Broad modest
+        // allowance avoids treating every visible chassis as a naked mech.
+        out.hp+=Math.max(150,out.hp*.22);
+        out.en+=120;out.regen+=60;out.heat+=120;out.cool+=60;
+        return out.attacks.length?out:null;
+    }
+    private static function ownPreview(dm:Object,parts:Array):Object {
+        if(!parts)return null;
+        var out:Object=previewMech();
+        for(var i:int=0;i<parts.length;i++){
+            var p:Array=parts[i];if(p&&p.length>=3)addPreview(out,dm.itemsDB[p[0]],String(p[1]));
+        }
+        return out.attacks.length?out:null;
+    }
+    // Opening pressure is a conservative preference, not damage simulation.
+    // Energy-free/low-cost attackers are less susceptible to draining;
+    // high cooling, capacity and resistance reduce the opposing pressure.
+    private static function pressure(a:Object,b:Object):Number {
+        var best:Number=0,second:Number=0,energyThreat:Number=0,heatThreat:Number=0;
+        for(var i:int=0;i<b.attacks.length;i++){
+            var w:Object=b.attacks[i];
+            energyThreat=Math.max(energyThreat,w.drain);
+            heatThreat=Math.max(heatThreat,w.burn);
+        }
+        var eStress:Number=Math.min(2,energyThreat/Math.max(40,a.regen+a.en*.20));
+        var hStress:Number=Math.min(2,heatThreat/Math.max(40,a.cool+a.heat*.20));
+        for(var k:int=0;k<a.attacks.length;k++){
+            w=a.attacks[k];
+            var effective:Number=w.damage>0?Math.max(1,w.damage-b.res[w.kind]):0;
+            var score:Number=effective/Math.max(300,b.hp)
+                +.38*Math.min(2,w.drain/Math.max(40,b.regen+b.en*.22))
+                +.38*Math.min(2,w.burn/Math.max(40,b.cool+b.heat*.22));
+            score*=Math.min(1,.76+w.range*.055)*w.weight;
+            score-=.14*eStress*Math.min(1,w.costE/Math.max(30,a.regen+a.en*.16));
+            score-=.14*hStress*Math.min(1,w.costH/Math.max(30,a.cool+a.heat*.16));
+            score=Math.max(0,score);
+            if(score>best){second=best;best=score;}else if(score>second)second=score;
+        }
+        return best*.72+second*.28;
+    }
+    private static function matchup(a:Object,b:Object):Number {
+        return pressure(a,b)-pressure(b,a)*.88;
+    }
+    private static function openingRoll(seed:uint,matchID:uint,salt:int):Number {
+        var n:uint=uint((Number(seed)*48271+Number(matchID)*196613+Number(salt)*104729+1)%2147483647);
+        n^=n<<13;n^=n>>>17;n^=n<<5;
+        n=uint(Number(n>>>0)*1664525+1013904223);
+        n^=n<<13;n^=n>>>17;n^=n<<5;
+        return Number(n>>>0)/4294967296;
+    }
+    // Rank/identity-dependent selection across every legal ordered lineup.
+    // Skilled rivals usually choose well; weaker rivals are noisier, and
+    // a small minority at every rank may commit a plausible preference error.
+    public static function chooseOpening(dm:Object,seenSlots:Array,eligible:Array,
+        builds:Array,team:int,rank:int,seed:uint,matchID:uint):Array {
+        var fallback:Array=eligible?eligible.slice(0,team):[];
+        if(!dm||!seenSlots||!eligible||!builds||!matchID||rank<1||rank>25||
+            (team!=2&&team!=3)||seenSlots.length<team||seenSlots.length>3||
+            eligible.length<team||eligible.length>3)return fallback;
+        try{
+            var foes:Array=[],bots:Object={},seen:Object={},slot:int;
+            for(var f:int=0;f<seenSlots.length;f++){
+                slot=seenSlots[f];
+                if(!whole(slot,1,3)||seen[slot])return fallback;
+                seen[slot]=true;
+                var foe:Object=visiblePreview(dm,slot);if(!foe)return fallback;
+                foes.push(foe);
+            }
+            seen={};
+            for(var eidx:int=0;eidx<eligible.length;eidx++){
+                slot=eligible[eidx];
+                if(!whole(slot,1,3)||seen[slot])return fallback;
+                seen[slot]=true;
+                var bot:Object=ownPreview(dm,builds[slot-1]);if(!bot)return fallback;
+                bots[slot]=bot;
+            }
+            var matrix:Object={};
+            for(var bi:int=0;bi<eligible.length;bi++){
+                slot=eligible[bi];var results:Array=[];
+                for(var fi:int=0;fi<foes.length;fi++)results.push(matchup(bots[slot],foes[fi]));
+                matrix[slot]=results;
+            }
+            var leadNoise:Number=rank<=5?.035:rank<=10?.11:rank<=15?.19:.36;
+            var errorRate:Number=rank<=5?.10:rank<=10?.16:rank<=15?.23:.36;
+            var ignoreMatchup:Boolean=openingRoll(seed,matchID,71)<errorRate;
+            var best:Number=-1e30,bestOrder:Array=fallback;
+            for(var i:int=0;i<eligible.length;i++)for(var k:int=0;k<eligible.length;k++){
+                var first:int=eligible[i],second:int=eligible[k];
+                if(first==second)continue;
+                for(var q:int=0;q<eligible.length;q++){
+                    var third:int=eligible[q];
+                    if(team==3&&(third==first||third==second))continue;
+                    if(team==2&&third!=eligible[0])continue;
+                    var lead:Array=matrix[first],reserve:Array=matrix[second];
+                    var leadMean:Number=0,leadWorst:Number=1e30,backup:Number=0,tail:Number=0;
+                    for(var j:int=0;j<foes.length;j++){
+                        leadMean+=lead[j];leadWorst=Math.min(leadWorst,lead[j]);
+                        backup+=Math.max(lead[j],reserve[j],team==3?matrix[third][j]:-1e30);
+                        tail+=reserve[j]*(team==3?.7:1)+(team==3?matrix[third][j]*.3:0);
+                    }
+                    // Robust lead, complementary backup, small preference for
+                    // a strong second over third. No oracle of the first human.
+                    var rating:Number=.52*leadMean/foes.length+.16*leadWorst
+                        +.24*backup/foes.length+.08*tail/foes.length;
+                    var salt:int=1000+first*100+second*10+(team==3?third:0);
+                    var chance:Number=openingRoll(seed,matchID,salt);
+                    var score:Number=ignoreMatchup?chance:rating+(chance-.5)*leadNoise;
+                    if(score>best){
+                        best=score;bestOrder=team==3?[first,second,third]:[first,second];
+                    }
+                }
+            }
+            return bestOrder;
+        }catch(e:Error){trace("Local ranked team preview",e.message);return fallback;}
+        return fallback;
+    }
+
     // Pure decision. Health retreat needs an appreciably healthier reserve;
     // a pressure retreat also needs an affordable in-range reserve weapon.
     public static function choose(dm:Object,battle:Object,bt:Object,pid:Number,selected:int,team:int,rank:int):int {

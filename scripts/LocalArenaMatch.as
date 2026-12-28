@@ -616,13 +616,13 @@ public class LocalArenaMatch {
         // Native selectionUpdate stores clicks in order for either format.
         // The battle maps positions via chosenMechIDs, without re-equipping.
         dm.battleData.player1.chosenMechIDs=slots.slice();
-        var botSlots:Array=teamSlots();
-        if(teamCount==2&&enemyPickSlots.length==3)botSlots=[[1,2],[1,3],[2,3]][id%3].slice();
+        var botSlots:Array=LocalArenaTactics.chooseOpening(dm,ownPickSlots,enemyPickSlots,teamParts,
+            teamCount,dm.getLadderRankByProgress(opponentProgress),opponentSeed,id);
         dm.battleData.player2.chosenMechIDs=botSlots;pickerPoint("chosenStored");
         phase="battle";status="arena battle "+id;
         if(pendingBattleStart==null){cancelSearch();return true;}
         pickerPoint("confirmClose");searchVS.addStartPVEBattleFunction(pendingBattleStart);pendingBattleStart=null;
-        searchVS.battleStarted(dm.playersData[dm.LOCAL_OPPONENT_ID].mechStructures[1]);pickerPoint("confirmCloseDone");
+        searchVS.battleStarted(dm.playersData[dm.LOCAL_OPPONENT_ID].mechStructures[botSlots[0]]);pickerPoint("confirmCloseDone");
         return true;
     }
     public static function vsTip(dm:Object):String { return dm.tipsManager.getTip(); }
