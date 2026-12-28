@@ -21,17 +21,40 @@ public class LocalArenaBots {
         if(rank>=6)return [115+(10-rank)*6,135+(10-rank)*3,75+(10-rank)*7];
         return [145+(5-rank)*4,151,110+(5-rank)*5];
     }
-    private static function paint(dm:Object,sequence:uint,slot:int):int {
-        var want:int=PAINT[(sequence*2+slot-1)%PAINT.length];
-        if(dm.colorsDB && dm.colorsDB.hasOwnProperty(want))return want;
-        for each(var color:int in PAINT)if(dm.colorsDB && dm.colorsDB.hasOwnProperty(color))return color;
-        return 0;
+    // Optional cosmetics are rank-dependent but stable by identity + mech
+    // slot. Zero is NO optional paint; native level/tier color then applies.
+    // These are local design weights, not inferred original server purchase rates.
+    private static function cosmeticRoll(seed:uint,slot:int,salt:int):int {
+        var x:uint=uint((Number(seed)+1)*2654435761+Number(slot)*2246822519+Number(salt)*3266489917);
+        x^=x<<13;x^=x>>>17;x^=x<<5;
+        return int(x&0x7fffffff);
     }
-    private static function colored(parts:Array,color:int):Array {
-        var result:Array=[];
-        for each(var p:Array in parts){
-            var visible:Boolean=["torso","leg","sideWeapon","topWeapon","drone"].indexOf(p[1])>=0;
-            result.push([p[0],p[1],p[2],visible?color:0]);
+    private static function cosmeticChance(rank:int):int {
+        rank=Math.max(1,Math.min(25,rank));
+        if(rank>=21)return 5+(25-rank)*2;
+        if(rank>=16)return 15+(20-rank)*3;
+        if(rank>=11)return 30+(15-rank)*3;
+        if(rank>=6)return 45+(10-rank)*3;
+        return 60+(5-rank)*3;
+    }
+    private static function paint(dm:Object,sequence:uint,slot:int,rank:int):int {
+        if(cosmeticRoll(sequence,slot,1)%100>=cosmeticChance(rank))return 0;
+        var want:int=PAINT[cosmeticRoll(sequence,slot,2)%PAINT.length];
+        return dm.colorsDB&&dm.colorsDB.hasOwnProperty(want)?want:0;
+    }
+    private static function colored(dm:Object,parts:Array,color:int,seed:uint,slot:int):Array {
+        var result:Array=[],style:int=cosmeticRoll(seed,slot,3)%5;
+        for(var i:int=0;i<parts.length;i++){
+            var p:Array=parts[i],visible:Boolean=["torso","leg","sideWeapon","topWeapon","drone"].indexOf(p[1])>=0,defaultColor:int=0;
+            // Native LOCAL_OPPONENT_ID requires an explicit color value. For
+            // an unpainted item mirror the owner's native power/tier appearance,
+            // not a blank/flat tint. The staged opponent is ephemeral.
+            if(visible)defaultColor=int(dm.getItemIDPowerColorID(int(p[0])));
+            // Some cosmetic users paint a matching whole mech, others keep
+            // natural/default weapon and leg colors. Stable per slot + item
+            // position; no change to rarity, item record or upgrade level.
+            var painted:Boolean=color>0&&(style<3||p[1]=="torso"||cosmeticRoll(seed,slot,10+i)%100<40);
+            result.push([p[0],p[1],p[2],visible?(painted?color:defaultColor):0]);
         }
         return result;
     }
@@ -77,7 +100,7 @@ public class LocalArenaBots {
         var strength:Number=0.35+0.10*((sequence+slot-1)%7);
         var budget:int=rank<=5?int(limit[0])-int((sequence+slot-1)%3):
             int(Math.round(Number(limit[2])+(Number(limit[0])-Number(limit[2]))*strength));
-        var color:int=paint(dm,sequence,slot),which:int=archetype(sequence,slot);
+        var color:int=paint(dm,sequence,slot,rank),which:int=archetype(sequence,slot);
         // Prefer stable identity's theme, with other exact archetype profiles
         // only if its DB cannot be resolved. Never regenerate a random
         // inventory for a ranked identity when the exact catalog is missing.
@@ -87,7 +110,7 @@ public class LocalArenaBots {
                 var row:Array=rows[i];
                 if(row[0]<=budget&&row[1]<=limit[1]&&row[2]<=dm.weightMax&&validate(dm,row[3],budget,limit[1])){
                     status="rival seed "+sequence+" archetype "+((which+offset)%6)+" PR "+row[0]+" paint "+color;
-                    return colored(row[3],color);
+                    return colored(dm,row[3],color,sequence,slot);
                 }
             }
         }

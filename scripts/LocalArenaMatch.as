@@ -22,6 +22,7 @@ public class LocalArenaMatch {
     private static var id:uint=0;
     private static var parts:Array;
     private static var teamParts:Array;
+    private static var previewIndex:uint=0;
     private static var ownPickSlots:Array;
     private static var enemyPickSlots:Array;
     private static var teamCount:int=1;
@@ -433,7 +434,7 @@ public class LocalArenaMatch {
     private static function openNativeSearch(screen:Object):void {
         var sm:Object=screens(), C:Object=screenClass();
         if(sm.screenVS)sm.removeScreen(C.SCR_VS);
-        searchVS=null;nativeVSOpening=true;
+        searchVS=null;nativeVSOpening=true;previewIndex=0;
         LocalArena.setSearching(screen,true);
         sm.addScreen(C.SCR_VS,true,null,[true]);
         searchVS=sm.screenVS;nativeVSOpening=false;
@@ -484,8 +485,17 @@ public class LocalArenaMatch {
         return mech;
     }
     public static function vsPreview(dm:Object,min:Number,max:Number):Object {
-        if((phase=="search"||phase=="starting"||phase=="battle")&&!raidPractice&&parts)
+        if((phase=="search"||phase=="starting"||phase=="battle")&&!raidPractice&&parts){
+            // Original matchmaking owns one animated shadow holder at a time.
+            // Cycle the whole staged local team across its normal callbacks
+            // rather than displaying only the first build repeatedly.
+            if(phase=="search"&&ranked&&teamParts&&teamParts.length>1){
+                var build:Array=teamParts[previewIndex%teamParts.length];
+                previewIndex=(previewIndex+1)%teamParts.length;
+                return itemStructure(build);
+            }
             return itemStructure(parts);
+        }
         return dm.createSpecificMechStructure_ItemBased(min,max);
     }
     // Original 2v2 accepts any two of three ready/unlocked source slots.
