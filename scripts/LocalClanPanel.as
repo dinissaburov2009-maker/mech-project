@@ -27,6 +27,7 @@ public class LocalClanPanel {
     private static var index:int=-1;
     private static var page:int=0;
     private static var rewardWeek:int=-1;
+    private static var returnToNative:Boolean=false;
     private static var previewName:String=null;
     private static function data():Object {return Object(getDefinitionByName(PKG+"BMDataManager")).getInstance();}
     private static function screens():Object {return Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance();}
@@ -41,9 +42,14 @@ public class LocalClanPanel {
         t.defaultTextFormat=new TextFormat("_sans",15,0xFFFFFF,true,null,null,null,null,"center");t.text=value;
         b.addChild(t);b.addEventListener(MouseEvent.CLICK,function(event:MouseEvent):void {fn();});return b;
     }
+    public static function validState(s:Object):Boolean {
+        return s&&s.version===1&&s.members is Array&&s.members.length<MAX_MEMBERS&&
+            s.name is String&&validName(String(s.name))&&typeof s.createdAt=="number"&&isFinite(Number(s.createdAt))&&
+            Number(s.createdAt)>0&&Number(s.createdAt)<=8640000000000&&Math.floor(Number(s.createdAt))===Number(s.createdAt);
+    }
     private static function state(dm:Object):Object {
         var s:Object=dm.guestSharedObject.data.mechLocalClan;
-        return s&&s.version==1&&s.members is Array?s:null;
+        return validState(s)?s:null;
     }
     private static function saved(dm:Object):Array {
         var arena:Object=dm.guestSharedObject.data.mechLocalArena;
@@ -55,10 +61,15 @@ public class LocalClanPanel {
         parts.sort();return JSON.stringify([row.nick,row.weight,parts]);
     }
     public static function open(screen:Object):void {
-        if(LocalArenaMatch.active||!screen||!screen.parent)return;
+        if(LocalArenaMatch.active||LocalArenaReplay.isPlaying()||screens().isBattleOpened()||!screen||!screen.parent||
+            screen!==screens().screenMainMenu||Object(getDefinitionByName(PKG+"BMTutorialManager")).gi().isTutorialActive())return;
         var dm:Object=data();
-        if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||!dm.guestSharedObject||!dm.myProfile)return;
-        close();owner=screen;page=0;index=-1;previewName=null;
+        if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||!dm.guestSharedObject||!dm.myProfile||dm.myProfile.clanID!==0)return;
+        close();
+        if(dm.guestSharedObject.data.hasOwnProperty("mechLocalClan")&&!state(dm)){
+            screens().screenConfirmation.displayCustomMessage("Local clan data is invalid; preserved for recovery.");return;
+        }
+        owner=screen;page=0;index=-1;previewName=null;
         if(!state(dm)){
             var sm:Object=screens();
             sm.addScreen("screenClanCreate");sm.screenClanCreate.refreshScreen();sm.screenClanCreate.txtInputName.maxChars=24;
@@ -72,6 +83,14 @@ public class LocalClanPanel {
             return;
         }
         render();
+    }
+    public static function openFromNative(screen:Object,action:String):void {
+        open(screen);
+        if(owner===screen&&panel&&state(data())){
+            returnToNative=true;
+            if(action=="rewards"){rewardWeek=-1;renderRewards();}
+            else render();
+        }
     }
     // AIR on older Android may retain the native text popup after the soft
     // keyboard disappears. Clear stage focus on the original extension's
@@ -129,7 +148,7 @@ public class LocalClanPanel {
             panel.addChild(button("SAVE NAME",205,363,135,saveName));
         }
         message=label("",60,408,512,37,14,0xD6E4EE);panel.addChild(message);
-        panel.addChild(button("CLOSE",600,408,140,close));
+        panel.addChild(button(returnToNative?"BACK":"CLOSE",600,408,140,leave));
         (owner as DisplayObjectContainer).addChild(panel);
     }
     private static function renderRewards(notice:String=""):void {
@@ -162,7 +181,7 @@ public class LocalClanPanel {
             }
         }catch(e:Error){notice=e.message;}
         panel.addChild(label(notice?notice:"Local rewards only. Box contents are not yet verified.",55,385,686,28,14,0xE2B370));
-        panel.addChild(button("ROSTER",60,416,180,render));panel.addChild(button("CLOSE",600,416,140,close));
+        panel.addChild(button("ROSTER",60,416,180,render));panel.addChild(button(returnToNative?"BACK":"CLOSE",600,416,140,leave));
         (owner as DisplayObjectContainer).addChild(panel);
     }
     private static function claimAction(start:Number,index:int):Function {
@@ -175,7 +194,9 @@ public class LocalClanPanel {
     }
     public static function createNative(screen:Object):void {
         var dm:Object=data(),root:Object=dm.guestSharedObject.data,p:Object=dm.myProfile,sm:Object=screens();
-        if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||!owner||state(dm))return;
+        if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||!owner||!owner.parent||owner!==sm.screenMainMenu||
+            screen!==sm.screenClanCreate||!dm.myProfile||dm.myProfile.clanID!==0||LocalArenaMatch.active||
+            LocalArenaReplay.isPlaying()||sm.isBattleOpened()||root.hasOwnProperty("mechLocalClan"))return;
         var name:String=String(screen.txtInputName.text).replace(/^\s+|\s+$/g,"");
         if(name.length<3||name.length>24||/[\x00-\x1f<>&]/.test(name)){sm.screenConfirmation.displayCustomMessage("Enter a valid clan name (3–24 characters).");return;}
         if(p.gold<COST){sm.screenConfirmation.displayCustomMessage("Not enough gold.");return;}
@@ -188,6 +209,8 @@ public class LocalClanPanel {
         if(sm.stagePointer)sm.stagePointer.focus=null;
         screen.backClicked();
         if(sm.screenTopBar)sm.screenTopBar.refreshScreen(false,true);
+        var view:Object=owner;
+        if(LocalClanNativeShell.open(view)){close();return;}
         render();message.text="Local clan created for 5,000 gold.";
     }
     private static function pick(delta:int):void {
@@ -239,6 +262,11 @@ public class LocalClanPanel {
             previewName=null;render();message.text="Local clan name saved. No gold spent.";
         }catch(e:Error){s.name=old;dm.saveGuestData("local clan rename rollback");message.text=e.message;}
     }
-    private static function close():void {if(panel&&panel.parent)panel.parent.removeChild(panel);panel=null;owner=null;message=null;picker=null;previewName=null;}
+    private static function leave():void {
+        var view:Object=owner,back:Boolean=returnToNative;
+        close();
+        if(back&&view&&view.parent)LocalClanNativeShell.open(view);
+    }
+    private static function close():void {if(panel&&panel.parent)panel.parent.removeChild(panel);panel=null;owner=null;message=null;picker=null;previewName=null;returnToNative=false;}
 }
 }

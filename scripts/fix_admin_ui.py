@@ -353,6 +353,7 @@ src = once(src, '    local = Path("scripts/LocalBase.as")', """    from offline_
         Path(work + "/admin/"+raidSource+".as").write_text(Path("scripts/"+raidSource+".as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalDifficultyTouch.as").write_text(Path("scripts/LocalDifficultyTouch.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalClanPanel.as").write_text(Path("scripts/LocalClanPanel.as").read_text(encoding="utf-8"),encoding="utf-8")
+    Path(work + "/admin/LocalClanNativeShell.as").write_text(Path("scripts/LocalClanNativeShell.as").read_text(encoding="utf-8").replace("ENABLED:Boolean=false;","ENABLED:Boolean="+("true" if os.environ.get("MECH_CLAN_NATIVE_LAB")=="1" else "false")+";"),encoding="utf-8")
     Path(work + "/admin/LocalClanShopCatalog.as").write_text(Path("scripts/LocalClanShopCatalog.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalClanShopPreview.as").write_text(Path("scripts/LocalClanShopPreview.as").read_text(encoding="utf-8"),encoding="utf-8")
     Path(work + "/admin/LocalClanRewards.as").write_text(Path("scripts/LocalClanRewards.as").read_text(encoding="utf-8"),encoding="utf-8")
@@ -470,7 +471,7 @@ src = once(src, '        if (op==51 || (op>=11', """        if (op==15) { Offlin
         if (op==102) { LocalArenaChat.decorate(menu); return; }
         if (op==103) { LocalArenaChat.frame(menu); return; }
         if (op==104) { LocalArenaChat.unavailable(); return; }
-        if (op==31) { LocalClanPanel.open(Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().screenMainMenu); return; }
+        if (op==31) { var clanView:Object=Object(getDefinitionByName(PKG+"BMScreensManager")).getInstance().screenMainMenu; if(!LocalClanNativeShell.open(clanView))LocalClanPanel.open(clanView); return; }
         if (op==32) { LocalDifficultyTouch.install(menu,p); return; }
         if (op==33) { LocalClanPanel.createNative(menu); return; }
         if (op==34) { LocalArenaGhostPanel.open(menu); return; }
