@@ -45,7 +45,7 @@ assert 'score+=r.powerRating*r.weight*(type=="drone"?2:1)' in s
 assert 'weight>Math.min(1000,dm.weightMax)' in s and '!OfflineCatalog.imported(id)' in s and 'r.isDeprecated' in s
 assert 'parts=choose(dm,1);' in match and 'else {var valid:Object=LocalArenaGhost.validate' in match
 assert 'LocalArenaLeague.select(state,dm,uint(state.sequence)+1)' in match
-assert 'LocalArenaBots.choose(dm,slot,opponentSeed,int(opponentProgress))' in match
+assert 'LocalArenaBots.choose(dm,slot,opponentSeed,int(opponentProgress),opponentLevel)' in match
 assert 'dm.myPlayerData.getMechPowerRating' not in s and 'OfflineOpponents.make' not in s
 assert 'LocalArenaGhost.localMirror' not in match and 'LocalArenaGhost.localMirror' not in s
 league=Path('scripts/LocalArenaLeague.as').read_text()

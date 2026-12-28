@@ -1,10 +1,18 @@
 package {
+import flash.utils.getDefinitionByName;
 
 // Offline deterministic rival identities, native item records and native paint.
 // No online names, network, player inventory edits or global graphic changes.
 public class LocalArenaBots {
     private static const NAMES:Array=["Raven","Atlas","Copper","Echo","Nova","Valkyrie","Circuit","Granite"];
-    private static const PAINT:Array=[2,18,6,3,17,4,8,7,11,14,16,19,20,1,5,12,13,15,21,9];
+    // Exact original ItemCache in-shop cosmetic kit IDs (animation/color).
+    // Do not mistake default level colors 11–21 for purchased cosmetics.
+    private static const PAINT:Array=[1,3,4,5,7,8,9];
+    private static const BASIC:Array=[1,3,4,5,7]; // 5–7 T
+    private static const MID:Array=[8,500,501,502]; // 20–50 T
+    private static const VALUABLE:Array=[9,510,511]; // 100 T
+    private static const ELITE:Array=[520,521,522,530,531]; // 200–300 T
+    private static var patternValidated:Object={};
     private static var profileCache:Object={};
     public static var status:String="arena bot idle";
     private static function identity(sequence:uint):int{return int(sequence%NAMES.length);}
@@ -29,17 +37,54 @@ public class LocalArenaBots {
         x^=x<<13;x^=x>>>17;x^=x<<5;
         return int(x&0x7fffffff);
     }
-    private static function cosmeticChance(rank:int):int {
+    private static function cosmeticChance(rank:int,level:uint):int {
         rank=Math.max(1,Math.min(25,rank));
-        if(rank>=21)return 5+(25-rank)*2;
-        if(rank>=16)return 15+(20-rank)*3;
-        if(rank>=11)return 30+(15-rank)*3;
-        if(rank>=6)return 45+(10-rank)*3;
-        return 60+(5-rank)*3;
+        var n:int=rank>=21?4+(25-rank)*2:rank>=16?14+(20-rank)*2:rank>=11?25+(15-rank)*2:rank>=6?34+(10-rank)*2:43+(5-rank)*2;
+        return Math.min(55,n+(level>=220?4:level>=150?2:0));
     }
-    private static function paint(dm:Object,sequence:uint,slot:int,rank:int):int {
-        if(cosmeticRoll(sequence,slot,1)%100>=cosmeticChance(rank))return 0;
-        var want:int=PAINT[cosmeticRoll(sequence,slot,2)%PAINT.length];
+    // Local calibrated spending preference, not official purchase odds.
+    // Relative prices come from exact cached in-shop kit records.
+    private static function cosmeticTier(rank:int,roll:int):int {
+        rank=Math.max(1,Math.min(25,rank));
+        var elite:int=rank<=5?55+(5-rank)*5:rank<=10?20+(10-rank)*5:rank<=15?4+(15-rank)*3:0;
+        var valuable:int=rank<=5?elite+20:rank<=10?elite+30:rank<=15?elite+20:rank<=20?5+(20-rank)*2:0;
+        var mid:int=rank<=5?98:rank<=10?88+(10-rank):rank<=15?65+(15-rank)*3:rank<=20?30+(20-rank)*4:5+(25-rank)*5;
+        return roll<elite?4:roll<valuable?3:roll<mid?2:1;
+    }
+    private static function effectivePaintRank(dm:Object,rank:int,sequence:uint,progress:int,level:uint):int {
+        // Rival display level is nondecreasing. Its original deterministic
+        // level formula contains the strongest earned progress, so a rank loss
+        // cannot repeatedly confiscate a previously preferred cosmetic.
+        var inferred:int=Math.max(progress,Math.min(125,int(Math.ceil((Number(level)-1-int(sequence%7))/1.9))));
+        var earned:int=dm.getLadderRankByProgress(inferred);
+        return earned>=1&&earned<=25?Math.min(rank,earned):rank;
+    }
+    private static function cosmeticPreference(sequence:uint,slot:int,rank:int,level:uint):int {
+        if(cosmeticRoll(sequence,slot,1)%100>=cosmeticChance(rank,level))return 0;
+        var tier:int=cosmeticTier(rank,cosmeticRoll(sequence,slot,6)%100);
+        var palette:Array=tier==4?ELITE:tier==3?VALUABLE:tier==2?MID:BASIC;
+        return palette[cosmeticRoll(sequence,slot,2)%palette.length];
+    }
+    private static function patternReady(color:int):Boolean {
+        // Original pattern symbols are in generalLibraryExt; never give an
+        // unavailable/unloaded external symbol to the native colorItemGrp.
+        try{
+            var assets:Object=Object(getDefinitionByName("net.battleMechsMulti.managers.BMExternalAssetsManager")).getInstance();
+            if(!assets||!assets.generalLibraryExtensionLoaded)return false;
+            if(patternValidated[color]===true)return true;
+            var pattern:Object=assets.getAsset("general","ColorPattern"+color,0,0,false,false,false);
+            if(!pattern||pattern.loading===true||!(pattern.width>0)||!(pattern.height>0))return false;
+            patternValidated[color]=true;return true;
+        }catch(e:Error){return false;}
+    }
+    private static function paint(dm:Object,sequence:uint,slot:int,rank:int,level:uint):int {
+        var want:int=cosmeticPreference(sequence,slot,rank,level);
+        if(want==0)return 0;
+        if(want>=500){
+            if(patternReady(want))return want;
+            // Keep a genuine same-quality solid fallback until assets load.
+            want=want>=510?9:8;
+        }
         return dm.colorsDB&&dm.colorsDB.hasOwnProperty(want)?want:0;
     }
     private static function colored(dm:Object,parts:Array,color:int,seed:uint,slot:int):Array {
@@ -91,7 +136,7 @@ public class LocalArenaBots {
         }
         return true;
     }
-    public static function choose(dm:Object,slot:int,sequence:uint,progress:int):Array {
+    public static function choose(dm:Object,slot:int,sequence:uint,progress:int,level:uint=0):Array {
         if(dm.player1PlayerID!=dm.LOCAL_PLAYER_ID||slot<1||slot>3)return null;
         var rank:int=dm.getLadderRankByProgress(progress),limit:Array=caps(rank);
         // The build belongs to this stable identity and its saved rank, not
@@ -100,7 +145,8 @@ public class LocalArenaBots {
         var strength:Number=0.35+0.10*((sequence+slot-1)%7);
         var budget:int=rank<=5?int(limit[0])-int((sequence+slot-1)%3):
             int(Math.round(Number(limit[2])+(Number(limit[0])-Number(limit[2]))*strength));
-        var color:int=paint(dm,sequence,slot,rank),which:int=archetype(sequence,slot);
+        var paintRank:int=effectivePaintRank(dm,rank,sequence,progress,level);
+        var color:int=paint(dm,sequence,slot,paintRank,level),which:int=archetype(sequence,slot);
         // Prefer stable identity's theme, with other exact archetype profiles
         // only if its DB cannot be resolved. Never regenerate a random
         // inventory for a ranked identity when the exact catalog is missing.

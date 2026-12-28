@@ -1,0 +1,12 @@
+# Arena original cosmetic price/quality preference
+
+Extends dc12a081. The native original cache is the evidence: exact byte-for-byte 36,269 item records, 22 color kits, 18 marked in-shop including removal. All had a legacy isDeprecated marker, so these are historical cached shop data, not a live availability assertion. Original in-shop paid choices:
+- colors 3/5/7: 5T; 1/4: 7T; color8: 20T; white9: 100T.
+- marble 500/501/502: 50T; pattern 510/511: 100T; 520/521/522: 200T; 530/531: 300T.
+- Removal color0 is 300 gold. Color 2/6 and patterns 540/541 are not in-shop in capture; excluded. Native power colors 11–21 are not cosmetic shop kits. No purchased black kit in this evidence. Natural maximum-level/ascended black (native power color21) preserved.
+
+Native original generalLibraryExt lists all ten eligible pattern symbol classes and sprite assets. Use the original color ID path only if that specific native asset successfully resolves and has positive dimensions after the extension is loaded; no unchecked pattern IDs. Until then, prefer genuine solid8 (20T) or white9 (100T) fallback, or natural appearance if missing. Probe/cache successful definitions, not per-part rasterization. No global graphic change.
+
+Local estimated rank/earned-level spending preference, not official bot purchase probabilities. Stable seed+slot preference gradually upgrades; the existing nondecreasing strongest earned rival level is passed into choose(), and its native rank projection avoids reverting cosmetic preference on rank losses. At rank25 cosmetics 4% estimated, top rank ~55% cosmetics and ~45% natural. Higher ranks prefer real valuable and premium patterns while natural full Mythical/Divine level styling stays common. Item ID and native tier/upgrade colors unchanged; mixed and full cosmetic styles retained. Search shadow cycle unchanged.
+
+Tests: independent Python exact source cache/asset/price audit passed. Actual translated AS test exhausts 375,000 identity/rank/slot projections: rank25 3.98% cosmetic with ~7.84T mean, rank1 54.8% cosmetic, among those 95.02% >=100T and 75.58% >=200T, mean ~201.80T. Rank1 45.2% natural; exact default color21 across all visible max/Divine items verified with mocked native resolver; all 17 paid choices represented. Stable promotion and rank-loss persistence, pattern availability and fallback, original shadow rotation checks pass. No APK, no native Android execution.
